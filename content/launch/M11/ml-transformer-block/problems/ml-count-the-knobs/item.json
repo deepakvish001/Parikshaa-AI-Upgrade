@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-count-the-knobs",
+  "version": 1,
+  "title": "Count every knob in the machine",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "parameter-count",
+      "transformer"
+    ],
+    "patterns": [
+      "cost-model",
+      "exact-integers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own sheet of parts, numbers and tests; the classic parameter count of a GPT-like model.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "The transformer block",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line `vocab ctx d layers heads hidden bias tied`.",
+  "output_format": "For every case one line with the seven whole numbers in the order words, places, attention, feed-forward, norms, output, total.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ vocab, ctx ≤ 2000000`\n- `1 ≤ d ≤ 65536, a multiple of heads`\n- `1 ≤ layers ≤ 200`\n- `1 ≤ heads ≤ 256`\n- `1 ≤ hidden ≤ 400000`\n- `bias and tied are 0 or 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "vocab",
+      "type": "int",
+      "min": 1,
+      "max": 2000000
+    },
+    {
+      "name": "ctx",
+      "type": "int",
+      "min": 1,
+      "max": 2000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 65536
+    },
+    {
+      "name": "layers",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "heads",
+      "type": "int",
+      "min": 1,
+      "max": 256
+    },
+    {
+      "name": "hidden",
+      "type": "int",
+      "min": 1,
+      "max": 400000
+    },
+    {
+      "name": "bias",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "tied",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every size is at least 1, so nothing is ever empty; a tied output counts 0.",
+    "floating": "The answers are whole numbers and are compared digit by digit."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hidden-is-always-four-times.py"
+      },
+      "expect": "WA",
+      "why": "Takes the middle of the feed-forward part as 4 times d, as in many models, and never looks at hidden."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-norm-keeps-its-shift.py"
+      },
+      "expect": "WA",
+      "why": "Counts the shift of the norms even when the model has no biases."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-thirty-two-bit-sum.py"
+      },
+      "expect": "WA",
+      "why": "Adds the parts up in 32-bit integers, which wrap around silently for a large model."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n10 6 4 1 2 16 1 0\n10 6 4 2 1 16 1 1\n",
+          "expected": "40 24 80 148 24 40 356\n40 24 160 296 40 0 560\n",
+          "explanation": "Case 1: words 10 · 4 = 40, places 6 · 4 = 24, attention 4 · (16 + 4) = 80, feed-forward 64 + 16 + 64 + 4 = 148, three norms of 8 = 24, output 40. Case 2 has two layers and a tied output."
+        },
+        {
+          "input": "1\n50257 1024 768 12 12 3072 1 1\n",
+          "expected": "38597376 786432 28348416 56669184 38400 0 124439808\n",
+          "explanation": "The sizes of a well-known small model from 2019. The total, 124439808, is the \"124 million\" people quote."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 0 0\n",
+          "note": "everything is 1, no switches"
+        },
+        {
+          "input": "1\n1 1 1 1 1 1 1 1\n",
+          "note": "everything is 1, both switches"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2000000 2000000 65536 200 256 400000 1 0\n",
+          "note": "the largest model"
+        },
+        {
+          "input": "1\n2000000 2000000 1 200 1 400000 0 1\n",
+          "note": "largest tables, smallest width"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n100 20 12 3 4 48 0 0\n100 20 12 3 4 48 1 0\n100 20 12 3 4 48 0 1\n100 20 12 3 4 48 1 1\n",
+          "note": "all four pairs of switches"
+        },
+        {
+          "input": "1\n50 8 32 4 8 5 1 0\n",
+          "note": "the middle is narrower than the word"
+        },
+        {
+          "input": "3\n64 16 24 2 1 96 1 0\n64 16 24 2 6 96 1 0\n64 16 24 2 24 96 1 0\n",
+          "note": "only the number of heads changes: the count does not"
+        },
+        {
+          "input": "2\n32000 4096 4096 32 32 11008 0 0\n32000 4096 4096 32 32 11008 0 1\n",
+          "note": "no biases, middle not 4 times the width"
+        },
+        {
+          "input": "1\n32768 1 32768 1 1 16384 0 1\n",
+          "note": "the total just passes 2 to the power 31"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          "small"
+        ],
+        [
+          12,
+          60,
+          "small"
+        ],
+        [
+          13,
+          60,
+          "small"
+        ],
+        [
+          14,
+          60,
+          "real"
+        ],
+        [
+          15,
+          60,
+          "real"
+        ],
+        [
+          16,
+          40,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "real"
+        ],
+        [
+          22,
+          60,
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          "huge"
+        ],
+        [
+          32,
+          60,
+          "real"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down the shape of every matrix of one layer. The number of knobs of a matrix is its rows times its columns.",
+    "A matrix `(a, b)` with a bias holds `a · b + b` numbers. The two matrices of the feed-forward part have different output widths.",
+    "Count the norms first, then the numbers in one norm: `2 · layers + 1` of them, each with `d` or `2 · d` numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(layers)",
+      "space": "O(layers)",
+      "summary": "Write out the list of all arrays of the model with their shapes, then add up the sizes part by part."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1)",
+      "space": "O(1)",
+      "summary": "Each part has a short closed form; multiply the count of one layer by the number of layers and add the parts with exact whole numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six bars for the six parts of a small model fill up one after another while a running total grows. One control changes the width of the model, the other ties the output to the word table.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"width","kind":"slider","label":{"en":"Width d of a word","hi-Latn":"Shabd ki chaudai d"},"values":["64","128","256","512"],"start":1},{"id":"output","kind":"choice","label":{"en":"Output matrix","hi-Latn":"Output matrix"},"values":["own","tied"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"words: 512,000 knobs, 37.7% of the model.","hi-Latn":"words: 512,000 knobs, model ka 37.7%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[0.512,0,0,0,0,0],"range":[0,0.5376],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"512,000","tone":"main"},{"label":"Width","value":"64","tone":"second"}]},{"caption":{"en":"places: 32,768 knobs, 2.4% of the model.","hi-Latn":"places: 32,768 knobs, model ka 2.4%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[0.512,0.03277,0,0,0,0],"range":[0,0.5376],"tones":["second","main","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"544,768","tone":"main"},{"label":"Width","value":"64","tone":"second"}]},{"caption":{"en":"attention: 99,840 knobs, 7.4% of the model.","hi-Latn":"attention: 99,840 knobs, model ka 7.4%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[0.512,0.03277,0.09984,0,0,0],"range":[0,0.5376],"tones":["second","second","main","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"644,608","tone":"main"},{"label":"Width","value":"64","tone":"second"}]},{"caption":{"en":"feed-fwd: 198,528 knobs, 14.6% of the model.","hi-Latn":"feed-forward: 198,528 knobs, model ka 14.6%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[0.512,0.03277,0.09984,0.1985,0,0],"range":[0,0.5376],"tones":["second","second","second","main","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"843,136","tone":"main"},{"label":"Width","value":"64","tone":"second"}]},{"caption":{"en":"norms: 1,664 knobs, 0.1% of the model.","hi-Latn":"norms: 1,664 knobs, model ka 0.1%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[0.512,0.03277,0.09984,0.1985,0.001664,0],"range":[0,0.5376],"tones":["second","second","second","second","main","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"844,800","tone":"main"},{"label":"Width","value":"64","tone":"second"}]},{"caption":{"en":"output: 512,000 knobs, 37.7% of the model.","hi-Latn":"output: 512,000 knobs, model ka 37.7%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[0.512,0.03277,0.09984,0.1985,0.001664,0.512],"range":[0,0.5376],"tones":["second","second","second","second","second","main"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"1,356,800","tone":"main"},{"label":"Width","value":"64","tone":"second"}]},{"caption":{"en":"All parts: 1,356,800 knobs. The biggest part at width 64 is words.","hi-Latn":"Saare hisse: 1,356,800 knobs. Chaudai 64 par sabse bada hissa words hai."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[0.512,0.03277,0.09984,0.1985,0.001664,0.512],"range":[0,0.5376],"tones":["main","second","second","second","second","main"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"1,356,800","tone":"main"},{"label":"Width","value":"64","tone":"second"}]}]},{"frames":[{"caption":{"en":"words: 512,000 knobs, 60.6% of the model.","hi-Latn":"words: 512,000 knobs, model ka 60.6%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[0.512,0,0,0,0,0],"range":[0,0.5376],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"512,000","tone":"main"},{"label":"Width","value":"64","tone":"second"}]},{"caption":{"en":"places: 32,768 knobs, 3.9% of the model.","hi-Latn":"places: 32,768 knobs, model ka 3.9%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[0.512,0.03277,0,0,0,0],"range":[0,0.5376],"tones":["second","main","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"544,768","tone":"main"},{"label":"Width","value":"64","tone":"second"}]},{"caption":{"en":"attention: 99,840 knobs, 11.8% of the model.","hi-Latn":"attention: 99,840 knobs, model ka 11.8%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[0.512,0.03277,0.09984,0,0,0],"range":[0,0.5376],"tones":["second","second","main","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"644,608","tone":"main"},{"label":"Width","value":"64","tone":"second"}]},{"caption":{"en":"feed-fwd: 198,528 knobs, 23.5% of the model.","hi-Latn":"feed-forward: 198,528 knobs, model ka 23.5%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[0.512,0.03277,0.09984,0.1985,0,0],"range":[0,0.5376],"tones":["second","second","second","main","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"843,136","tone":"main"},{"label":"Width","value":"64","tone":"second"}]},{"caption":{"en":"norms: 1,664 knobs, 0.2% of the model.","hi-Latn":"norms: 1,664 knobs, model ka 0.2%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[0.512,0.03277,0.09984,0.1985,0.001664,0],"range":[0,0.5376],"tones":["second","second","second","second","main","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"844,800","tone":"main"},{"label":"Width","value":"64","tone":"second"}]},{"caption":{"en":"output: 0 new knobs, it uses the word table again.","hi-Latn":"output: 0 naye knobs, ye word table hi dobara use karta hai."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[0.512,0.03277,0.09984,0.1985,0.001664,0],"range":[0,0.5376],"tones":["second","second","second","second","second","main"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"844,800","tone":"main"},{"label":"Width","value":"64","tone":"second"}]},{"caption":{"en":"All parts: 844,800 knobs. The biggest part at width 64 is words.","hi-Latn":"Saare hisse: 844,800 knobs. Chaudai 64 par sabse bada hissa words hai."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[0.512,0.03277,0.09984,0.1985,0.001664,0],"range":[0,0.5376],"tones":["main","second","second","second","second","second"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"844,800","tone":"main"},{"label":"Width","value":"64","tone":"second"}]}]},{"frames":[{"caption":{"en":"words: 1,024,000 knobs, 31.0% of the model.","hi-Latn":"words: 1,024,000 knobs, model ka 31.0%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[1.024,0,0,0,0,0],"range":[0,1.075],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"1,024,000","tone":"main"},{"label":"Width","value":"128","tone":"second"}]},{"caption":{"en":"places: 65,536 knobs, 2.0% of the model.","hi-Latn":"places: 65,536 knobs, model ka 2.0%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[1.024,0.06554,0,0,0,0],"range":[0,1.075],"tones":["second","main","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"1,089,536","tone":"main"},{"label":"Width","value":"128","tone":"second"}]},{"caption":{"en":"attention: 396,288 knobs, 12.0% of the model.","hi-Latn":"attention: 396,288 knobs, model ka 12.0%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[1.024,0.06554,0.3963,0,0,0],"range":[0,1.075],"tones":["second","second","main","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"1,485,824","tone":"main"},{"label":"Width","value":"128","tone":"second"}]},{"caption":{"en":"feed-fwd: 790,272 knobs, 23.9% of the model.","hi-Latn":"feed-forward: 790,272 knobs, model ka 23.9%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[1.024,0.06554,0.3963,0.7903,0,0],"range":[0,1.075],"tones":["second","second","second","main","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"2,276,096","tone":"main"},{"label":"Width","value":"128","tone":"second"}]},{"caption":{"en":"norms: 3,328 knobs, 0.1% of the model.","hi-Latn":"norms: 3,328 knobs, model ka 0.1%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[1.024,0.06554,0.3963,0.7903,0.003328,0],"range":[0,1.075],"tones":["second","second","second","second","main","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"2,279,424","tone":"main"},{"label":"Width","value":"128","tone":"second"}]},{"caption":{"en":"output: 1,024,000 knobs, 31.0% of the model.","hi-Latn":"output: 1,024,000 knobs, model ka 31.0%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[1.024,0.06554,0.3963,0.7903,0.003328,1.024],"range":[0,1.075],"tones":["second","second","second","second","second","main"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"3,303,424","tone":"main"},{"label":"Width","value":"128","tone":"second"}]},{"caption":{"en":"All parts: 3,303,424 knobs. The biggest part at width 128 is words.","hi-Latn":"Saare hisse: 3,303,424 knobs. Chaudai 128 par sabse bada hissa words hai."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[1.024,0.06554,0.3963,0.7903,0.003328,1.024],"range":[0,1.075],"tones":["main","second","second","second","second","main"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"3,303,424","tone":"main"},{"label":"Width","value":"128","tone":"second"}]}]},{"frames":[{"caption":{"en":"words: 1,024,000 knobs, 44.9% of the model.","hi-Latn":"words: 1,024,000 knobs, model ka 44.9%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[1.024,0,0,0,0,0],"range":[0,1.075],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"1,024,000","tone":"main"},{"label":"Width","value":"128","tone":"second"}]},{"caption":{"en":"places: 65,536 knobs, 2.9% of the model.","hi-Latn":"places: 65,536 knobs, model ka 2.9%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[1.024,0.06554,0,0,0,0],"range":[0,1.075],"tones":["second","main","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"1,089,536","tone":"main"},{"label":"Width","value":"128","tone":"second"}]},{"caption":{"en":"attention: 396,288 knobs, 17.4% of the model.","hi-Latn":"attention: 396,288 knobs, model ka 17.4%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[1.024,0.06554,0.3963,0,0,0],"range":[0,1.075],"tones":["second","second","main","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"1,485,824","tone":"main"},{"label":"Width","value":"128","tone":"second"}]},{"caption":{"en":"feed-fwd: 790,272 knobs, 34.7% of the model.","hi-Latn":"feed-forward: 790,272 knobs, model ka 34.7%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[1.024,0.06554,0.3963,0.7903,0,0],"range":[0,1.075],"tones":["second","second","second","main","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"2,276,096","tone":"main"},{"label":"Width","value":"128","tone":"second"}]},{"caption":{"en":"norms: 3,328 knobs, 0.1% of the model.","hi-Latn":"norms: 3,328 knobs, model ka 0.1%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[1.024,0.06554,0.3963,0.7903,0.003328,0],"range":[0,1.075],"tones":["second","second","second","second","main","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"2,279,424","tone":"main"},{"label":"Width","value":"128","tone":"second"}]},{"caption":{"en":"output: 0 new knobs, it uses the word table again.","hi-Latn":"output: 0 naye knobs, ye word table hi dobara use karta hai."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[1.024,0.06554,0.3963,0.7903,0.003328,0],"range":[0,1.075],"tones":["second","second","second","second","second","main"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"2,279,424","tone":"main"},{"label":"Width","value":"128","tone":"second"}]},{"caption":{"en":"All parts: 2,279,424 knobs. The biggest part at width 128 is words.","hi-Latn":"Saare hisse: 2,279,424 knobs. Chaudai 128 par sabse bada hissa words hai."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[1.024,0.06554,0.3963,0.7903,0.003328,0],"range":[0,1.075],"tones":["main","second","second","second","second","second"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"2,279,424","tone":"main"},{"label":"Width","value":"128","tone":"second"}]}]},{"frames":[{"caption":{"en":"words: 2,048,000 knobs, 22.8% of the model.","hi-Latn":"words: 2,048,000 knobs, model ka 22.8%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[2.048,0,0,0,0,0],"range":[0,3.311],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"2,048,000","tone":"main"},{"label":"Width","value":"256","tone":"second"}]},{"caption":{"en":"places: 131,072 knobs, 1.5% of the model.","hi-Latn":"places: 131,072 knobs, model ka 1.5%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[2.048,0.1311,0,0,0,0],"range":[0,3.311],"tones":["second","main","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"2,179,072","tone":"main"},{"label":"Width","value":"256","tone":"second"}]},{"caption":{"en":"attention: 1,579,008 knobs, 17.6% of the model.","hi-Latn":"attention: 1,579,008 knobs, model ka 17.6%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[2.048,0.1311,1.579,0,0,0],"range":[0,3.311],"tones":["second","second","main","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"3,758,080","tone":"main"},{"label":"Width","value":"256","tone":"second"}]},{"caption":{"en":"feed-fwd: 3,153,408 knobs, 35.2% of the model.","hi-Latn":"feed-forward: 3,153,408 knobs, model ka 35.2%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[2.048,0.1311,1.579,3.153,0,0],"range":[0,3.311],"tones":["second","second","second","main","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"6,911,488","tone":"main"},{"label":"Width","value":"256","tone":"second"}]},{"caption":{"en":"norms: 6,656 knobs, 0.1% of the model.","hi-Latn":"norms: 6,656 knobs, model ka 0.1%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[2.048,0.1311,1.579,3.153,0.006656,0],"range":[0,3.311],"tones":["second","second","second","second","main","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"6,918,144","tone":"main"},{"label":"Width","value":"256","tone":"second"}]},{"caption":{"en":"output: 2,048,000 knobs, 22.8% of the model.","hi-Latn":"output: 2,048,000 knobs, model ka 22.8%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[2.048,0.1311,1.579,3.153,0.006656,2.048],"range":[0,3.311],"tones":["second","second","second","second","second","main"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"8,966,144","tone":"main"},{"label":"Width","value":"256","tone":"second"}]},{"caption":{"en":"All parts: 8,966,144 knobs. The biggest part at width 256 is feed-fwd.","hi-Latn":"Saare hisse: 8,966,144 knobs. Chaudai 256 par sabse bada hissa feed-forward hai."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[2.048,0.1311,1.579,3.153,0.006656,2.048],"range":[0,3.311],"tones":["second","second","second","main","second","second"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"8,966,144","tone":"main"},{"label":"Width","value":"256","tone":"second"}]}]},{"frames":[{"caption":{"en":"words: 2,048,000 knobs, 29.6% of the model.","hi-Latn":"words: 2,048,000 knobs, model ka 29.6%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[2.048,0,0,0,0,0],"range":[0,3.311],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"2,048,000","tone":"main"},{"label":"Width","value":"256","tone":"second"}]},{"caption":{"en":"places: 131,072 knobs, 1.9% of the model.","hi-Latn":"places: 131,072 knobs, model ka 1.9%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[2.048,0.1311,0,0,0,0],"range":[0,3.311],"tones":["second","main","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"2,179,072","tone":"main"},{"label":"Width","value":"256","tone":"second"}]},{"caption":{"en":"attention: 1,579,008 knobs, 22.8% of the model.","hi-Latn":"attention: 1,579,008 knobs, model ka 22.8%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[2.048,0.1311,1.579,0,0,0],"range":[0,3.311],"tones":["second","second","main","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"3,758,080","tone":"main"},{"label":"Width","value":"256","tone":"second"}]},{"caption":{"en":"feed-fwd: 3,153,408 knobs, 45.6% of the model.","hi-Latn":"feed-forward: 3,153,408 knobs, model ka 45.6%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[2.048,0.1311,1.579,3.153,0,0],"range":[0,3.311],"tones":["second","second","second","main","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"6,911,488","tone":"main"},{"label":"Width","value":"256","tone":"second"}]},{"caption":{"en":"norms: 6,656 knobs, 0.1% of the model.","hi-Latn":"norms: 6,656 knobs, model ka 0.1%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[2.048,0.1311,1.579,3.153,0.006656,0],"range":[0,3.311],"tones":["second","second","second","second","main","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"6,918,144","tone":"main"},{"label":"Width","value":"256","tone":"second"}]},{"caption":{"en":"output: 0 new knobs, it uses the word table again.","hi-Latn":"output: 0 naye knobs, ye word table hi dobara use karta hai."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[2.048,0.1311,1.579,3.153,0.006656,0],"range":[0,3.311],"tones":["second","second","second","second","second","main"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"6,918,144","tone":"main"},{"label":"Width","value":"256","tone":"second"}]},{"caption":{"en":"All parts: 6,918,144 knobs. The biggest part at width 256 is feed-fwd.","hi-Latn":"Saare hisse: 6,918,144 knobs. Chaudai 256 par sabse bada hissa feed-forward hai."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[2.048,0.1311,1.579,3.153,0.006656,0],"range":[0,3.311],"tones":["second","second","second","main","second","second"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"6,918,144","tone":"main"},{"label":"Width","value":"256","tone":"second"}]}]},{"frames":[{"caption":{"en":"words: 4,096,000 knobs, 15.0% of the model.","hi-Latn":"words: 4,096,000 knobs, model ka 15.0%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[4.096,0,0,0,0,0],"range":[0,13.23],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"4,096,000","tone":"main"},{"label":"Width","value":"512","tone":"second"}]},{"caption":{"en":"places: 262,144 knobs, 1.0% of the model.","hi-Latn":"places: 262,144 knobs, model ka 1.0%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[4.096,0.2621,0,0,0,0],"range":[0,13.23],"tones":["second","main","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"4,358,144","tone":"main"},{"label":"Width","value":"512","tone":"second"}]},{"caption":{"en":"attention: 6,303,744 knobs, 23.0% of the model.","hi-Latn":"attention: 6,303,744 knobs, model ka 23.0%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[4.096,0.2621,6.304,0,0,0],"range":[0,13.23],"tones":["second","second","main","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"10,661,888","tone":"main"},{"label":"Width","value":"512","tone":"second"}]},{"caption":{"en":"feed-fwd: 12,598,272 knobs, 46.0% of the model.","hi-Latn":"feed-forward: 12,598,272 knobs, model ka 46.0%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[4.096,0.2621,6.304,12.6,0,0],"range":[0,13.23],"tones":["second","second","second","main","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"23,260,160","tone":"main"},{"label":"Width","value":"512","tone":"second"}]},{"caption":{"en":"norms: 13,312 knobs, 0.0% of the model.","hi-Latn":"norms: 13,312 knobs, model ka 0.0%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[4.096,0.2621,6.304,12.6,0.01331,0],"range":[0,13.23],"tones":["second","second","second","second","main","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"23,273,472","tone":"main"},{"label":"Width","value":"512","tone":"second"}]},{"caption":{"en":"output: 4,096,000 knobs, 15.0% of the model.","hi-Latn":"output: 4,096,000 knobs, model ka 15.0%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[4.096,0.2621,6.304,12.6,0.01331,4.096],"range":[0,13.23],"tones":["second","second","second","second","second","main"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"27,369,472","tone":"main"},{"label":"Width","value":"512","tone":"second"}]},{"caption":{"en":"All parts: 27,369,472 knobs. The biggest part at width 512 is feed-fwd.","hi-Latn":"Saare hisse: 27,369,472 knobs. Chaudai 512 par sabse bada hissa feed-forward hai."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[4.096,0.2621,6.304,12.6,0.01331,4.096],"range":[0,13.23],"tones":["second","second","second","main","second","second"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"27,369,472","tone":"main"},{"label":"Width","value":"512","tone":"second"}]}]},{"frames":[{"caption":{"en":"words: 4,096,000 knobs, 17.6% of the model.","hi-Latn":"words: 4,096,000 knobs, model ka 17.6%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[4.096,0,0,0,0,0],"range":[0,13.23],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"4,096,000","tone":"main"},{"label":"Width","value":"512","tone":"second"}]},{"caption":{"en":"places: 262,144 knobs, 1.1% of the model.","hi-Latn":"places: 262,144 knobs, model ka 1.1%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[4.096,0.2621,0,0,0,0],"range":[0,13.23],"tones":["second","main","mute","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"4,358,144","tone":"main"},{"label":"Width","value":"512","tone":"second"}]},{"caption":{"en":"attention: 6,303,744 knobs, 27.1% of the model.","hi-Latn":"attention: 6,303,744 knobs, model ka 27.1%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[4.096,0.2621,6.304,0,0,0],"range":[0,13.23],"tones":["second","second","main","mute","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"10,661,888","tone":"main"},{"label":"Width","value":"512","tone":"second"}]},{"caption":{"en":"feed-fwd: 12,598,272 knobs, 54.1% of the model.","hi-Latn":"feed-forward: 12,598,272 knobs, model ka 54.1%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[4.096,0.2621,6.304,12.6,0,0],"range":[0,13.23],"tones":["second","second","second","main","mute","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"23,260,160","tone":"main"},{"label":"Width","value":"512","tone":"second"}]},{"caption":{"en":"norms: 13,312 knobs, 0.1% of the model.","hi-Latn":"norms: 13,312 knobs, model ka 0.1%."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[4.096,0.2621,6.304,12.6,0.01331,0],"range":[0,13.23],"tones":["second","second","second","second","main","mute"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"23,273,472","tone":"main"},{"label":"Width","value":"512","tone":"second"}]},{"caption":{"en":"output: 0 new knobs, it uses the word table again.","hi-Latn":"output: 0 naye knobs, ye word table hi dobara use karta hai."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[4.096,0.2621,6.304,12.6,0.01331,0],"range":[0,13.23],"tones":["second","second","second","second","second","main"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"23,273,472","tone":"main"},{"label":"Width","value":"512","tone":"second"}]},{"caption":{"en":"All parts: 23,273,472 knobs. The biggest part at width 512 is feed-fwd.","hi-Latn":"Saare hisse: 23,273,472 knobs. Chaudai 512 par sabse bada hissa feed-forward hai."},"panels":[{"type":"bars","names":["words","places","attention","feed-fwd","norms","output"],"values":[4.096,0.2621,6.304,12.6,0.01331,0],"range":[0,13.23],"tones":["second","second","second","main","second","second"],"title":{"en":"Million knobs in each part","hi-Latn":"Har hisse mein kitne million knobs"}}],"readouts":[{"label":"So far","value":"23,273,472","tone":"main"},{"label":"Width","value":"512","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which parts of a GPT-like model grow with the square of the width d?",
+    "back": "Attention (4 · d · d a layer) and feed-forward (2 · d · hidden, with hidden near 4 · d). The tables and norms grow only with d. The number of heads changes nothing."
+  },
+  "related": [
+    "ml-same-desk-every-word",
+    "ml-one-table-two-jobs",
+    "ml-tiny-writer-next-word"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Machine ka har knob gino",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line hai: `vocab ctx d layers heads hidden bias tied`.",
+      "output_format": "Har case ke liye ek line mein saat whole numbers, is kram mein: words, places, attention, feed-forward, norms, output, total.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ vocab, ctx ≤ 2000000`\n- `1 ≤ d ≤ 65536, a multiple of heads`\n- `1 ≤ layers ≤ 200`\n- `1 ≤ heads ≤ 256`\n- `1 ≤ hidden ≤ 400000`\n- `bias and tied are 0 or 1`",
+      "statement_rules": {
+        "output_when_empty": "Har size kam se kam 1 hai, isliye kuch khaali nahi hota; tied output 0 gina jaata hai.",
+        "floating": "Jawab whole numbers hain aur har digit milaya jaata hai."
+      },
+      "hints": [
+        "Ek layer ke har matrix ka shape likh lo. Matrix ke knobs yaani uski rows guna uske columns.",
+        "Bias wale `(a, b)` matrix mein `a · b + b` numbers hote hain. Feed-forward ke do matrices ki output chaudai alag hai.",
+        "Pehle norms gino, phir ek norm ke numbers: `2 · layers + 1` norms, har ek mein `d` ya `2 · d` numbers."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Model ke saare arrays ki list unke shapes ke saath likho, phir hissa dar hissa sizes jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har hisse ka ek chhota formula hai; ek layer ki ginti ko layers se guna karo aur exact whole numbers mein hisse jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: words 10 · 4 = 40, places 6 · 4 = 24, attention 4 · (16 + 4) = 80, feed-forward 64 + 16 + 64 + 4 = 148, 8 wale teen norms = 24, output 40. Case 2 mein do layers hain aur output tied hai."
+            },
+            {
+              "explanation": "2019 ke ek mashhoor chhote model ke sizes. Total 124439808 hi wo \"124 million\" hai jo log batate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhote model ke chhe hisson ki chhe patti ek ke baad ek bharti hain aur kul ginti badhti hai. Ek control model ki chaudai badalta hai, doosra output ko word table se baandhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "GPT jaise model ke kaunse hisse chaudai d ke square ke saath badhte hain?",
+        "back": "Attention (har layer 4 · d · d) aur feed-forward (2 · d · hidden, jahan hidden lagbhag 4 · d hai). Tables aur norms sirf d ke saath badhte hain. Heads ki ginti se kuch nahi badalta."
+      }
+    }
+  }
+}

@@ -1,0 +1,394 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-text-letters-and-bytes",
+  "version": 1,
+  "title": "How many slots does each letter need?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tokenizers",
+      "bytes"
+    ],
+    "patterns": [
+      "bit-manipulation",
+      "vectorised-masks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the idea is the public UTF-8 rule that turns a character's number into bytes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Tokenizers",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, then the `n` code points.",
+  "output_format": "For every case three lines: the number of characters and the number of bytes; then `sizes`; then `ids`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `0 ≤ code point ≤ 1114111, never from 55296 to 57343 (those are not characters)`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "code",
+      "type": "int",
+      "min": 0,
+      "max": 1114111
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one character."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-border-one-late.py"
+      },
+      "expect": "WA",
+      "why": "Uses \"greater than 128\", so code point 128 stays one byte although one byte ends at 127."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-three-bytes-at-most.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the four-byte characters, so emoji and other rare letters get a first byte that means something else."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-second-border-one-late.py"
+      },
+      "expect": "WA",
+      "why": "Uses \"greater than 2048\", so code point 2048 is squeezed into two bytes where it does not fit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3\n65 233 2325\n2\n2361 33\n",
+          "expected": "3 6\n1 2 3\n65 195 169 224 164 149\n2 4\n3 1\n224 164 185 33\n",
+          "explanation": "233 is 3 · 64 + 41, so its bytes are 192 + 3 = 195 and 128 + 41 = 169. 2325 leaves groups 0, 36 and 21: 224, 164, 149."
+        },
+        {
+          "input": "1\n4\n72 105 32 8377\n",
+          "expected": "4 6\n1 1 1 3\n72 105 32 226 130 185\n",
+          "explanation": "`H`, `i` and the space are one byte each. The rupee sign 8377 gives groups 2, 2 and 57, so 226, 130, 185."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0\n",
+          "note": "the smallest number"
+        },
+        {
+          "input": "1\n1\n128512\n",
+          "note": "one four-byte character"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\n127 128 2047 2048 65535 65536\n",
+          "note": "both sides of every border"
+        },
+        {
+          "input": "1\n3\n1114111 55295 57344\n",
+          "note": "the largest number and the edges of the forbidden band"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n65 66 67 122 126\n",
+          "note": "only one-byte letters"
+        },
+        {
+          "input": "1\n3\n128 128 128\n",
+          "note": "only 128, a letter many place on the wrong side"
+        },
+        {
+          "input": "1\n2\n2048 2048\n",
+          "note": "only 2048"
+        },
+        {
+          "input": "3\n1\n4096\n1\n65536\n1\n1048576\n",
+          "note": "groups that are all zero"
+        },
+        {
+          "input": "3\n1\n2047\n1\n65535\n1\n262143\n",
+          "note": "groups that are all one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          6,
+          "edge"
+        ],
+        [
+          13,
+          30,
+          8,
+          "hindi"
+        ],
+        [
+          14,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          5,
+          "edge"
+        ],
+        [
+          16,
+          10,
+          20,
+          "rare"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          500,
+          "edge"
+        ],
+        [
+          32,
+          1,
+          30000,
+          "rare"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First find only the sizes. Three comparisons with the borders 128, 2048 and 65536 are enough.",
+    "A group of 6 bits is a remainder by 64. After taking it, a whole division by 64 brings the next group to the right end.",
+    "Prepare all four byte places for every character in a table of shape `(n, 4)`, then keep only the places that the character really uses, row by row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Take the characters one at a time, let Python make the character's bytes and add them to a list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Compare the whole array with the three borders to get the sizes, fill a table with four byte places for each character, and keep the places in use with a mask."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One character's number in binary. Step by step its bits drop from the right into rows of eight boxes, one row a byte, next to the fixed marker bits. A choice changes the character.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"letter","kind":"choice","label":{"en":"Character","hi-Latn":"Character"},"values":["G (71)","ñ (241)","₹ (8377)","ह (2361)","emoji (128230)"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The number 71 needs 1 byte(s). In binary it is 1000111.","hi-Latn":"Number 71 ko 1 byte chahiye. Binary mein wo 1000111 hai."},"panels":[{"type":"cells","rows":[["1000111"]],"tones":[["main"]],"colNames":["group 1"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null]],"rowNames":["byte 1"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"71"},{"label":"Bytes","value":"1","tone":"second"}]},{"caption":{"en":"The marker bits go in first: byte 1 starts with 0.","hi-Latn":"Pehle marker bits lagte hain: byte 1 0 se shuru hoti hai."},"panels":[{"type":"cells","rows":[["1000111"]],"tones":[["main"]],"colNames":["group 1"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["0",null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null,null]],"rowNames":["byte 1"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"71"},{"label":"Bytes","value":"1","tone":"second"}]},{"caption":{"en":"Byte 1 takes the bits 1000111. With its marker it is worth 71.","hi-Latn":"Byte 1 ne bits 1000111 liye. Marker ke saath uski value 71 hai."},"panels":[{"type":"cells","rows":[["1000111"]],"tones":[["mute"]],"colNames":["group 1"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["0","1","0","0","0","1","1","1"]],"tones":[["second","main","main","main","main","main","main","main"]],"rowNames":["byte 1"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"71"},{"label":"Bytes","value":"1","tone":"second"},{"label":"Byte 1","value":"71","tone":"main"}]},{"caption":{"en":"Read from the top, the model gets: 71.","hi-Latn":"Upar se neeche padho, model ko milta hai: 71."},"panels":[{"type":"cells","rows":[["0","1","0","0","0","1","1","1"]],"tones":[["second","main","main","main","main","main","main","main"]],"rowNames":["byte 1"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}},{"type":"bars","names":["byte 1"],"values":[71],"range":[0,255],"tones":["good"],"title":{"en":"Byte values","hi-Latn":"Bytes ki value"}}],"readouts":[{"label":"Code point","value":"71"},{"label":"Bytes","value":"1","tone":"second"},{"label":"Result","value":"71","tone":"good"}]}]},{"frames":[{"caption":{"en":"The number 241 needs 2 byte(s). In binary it is 11110001.","hi-Latn":"Number 241 ko 2 byte chahiye. Binary mein wo 11110001 hai."},"panels":[{"type":"cells","rows":[["00011","110001"]],"tones":[["main","main"]],"colNames":["group 1","group 2"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["byte 1","byte 2"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"241"},{"label":"Bytes","value":"2","tone":"second"}]},{"caption":{"en":"The marker bits go in first: byte 1 starts with 110.","hi-Latn":"Pehle marker bits lagte hain: byte 1 110 se shuru hoti hai."},"panels":[{"type":"cells","rows":[["00011","110001"]],"tones":[["main","main"]],"colNames":["group 1","group 2"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","0",null,null,null,null,null],["1","0",null,null,null,null,null,null]],"tones":[["second","second","second",null,null,null,null,null],["second","second",null,null,null,null,null,null]],"rowNames":["byte 1","byte 2"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"241"},{"label":"Bytes","value":"2","tone":"second"}]},{"caption":{"en":"Byte 2 takes the bits 110001. With its marker it is worth 177.","hi-Latn":"Byte 2 ne bits 110001 liye. Marker ke saath uski value 177 hai."},"panels":[{"type":"cells","rows":[["00011","110001"]],"tones":[["main","mute"]],"colNames":["group 1","group 2"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","0",null,null,null,null,null],["1","0","1","1","0","0","0","1"]],"tones":[["second","second","second",null,null,null,null,null],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"241"},{"label":"Bytes","value":"2","tone":"second"},{"label":"Byte 2","value":"177","tone":"main"}]},{"caption":{"en":"Byte 1 takes the bits 00011. With its marker it is worth 195.","hi-Latn":"Byte 1 ne bits 00011 liye. Marker ke saath uski value 195 hai."},"panels":[{"type":"cells","rows":[["00011","110001"]],"tones":[["mute","mute"]],"colNames":["group 1","group 2"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","0","0","0","0","1","1"],["1","0","1","1","0","0","0","1"]],"tones":[["second","second","second","main","main","main","main","main"],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"241"},{"label":"Bytes","value":"2","tone":"second"},{"label":"Byte 1","value":"195","tone":"main"}]},{"caption":{"en":"Read from the top, the model gets: 195 177.","hi-Latn":"Upar se neeche padho, model ko milta hai: 195 177."},"panels":[{"type":"cells","rows":[["1","1","0","0","0","0","1","1"],["1","0","1","1","0","0","0","1"]],"tones":[["second","second","second","main","main","main","main","main"],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}},{"type":"bars","names":["byte 1","byte 2"],"values":[195,177],"range":[0,255],"tones":["good","good"],"title":{"en":"Byte values","hi-Latn":"Bytes ki value"}}],"readouts":[{"label":"Code point","value":"241"},{"label":"Bytes","value":"2","tone":"second"},{"label":"Result","value":"195 177","tone":"good"}]}]},{"frames":[{"caption":{"en":"The number 8377 needs 3 byte(s). In binary it is 10000010111001.","hi-Latn":"Number 8377 ko 3 byte chahiye. Binary mein wo 10000010111001 hai."},"panels":[{"type":"cells","rows":[["0010","000010","111001"]],"tones":[["main","main","main"]],"colNames":["group 1","group 2","group 3"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"8377"},{"label":"Bytes","value":"3","tone":"second"}]},{"caption":{"en":"The marker bits go in first: byte 1 starts with 1110.","hi-Latn":"Pehle marker bits lagte hain: byte 1 1110 se shuru hoti hai."},"panels":[{"type":"cells","rows":[["0010","000010","111001"]],"tones":[["main","main","main"]],"colNames":["group 1","group 2","group 3"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","1","0",null,null,null,null],["1","0",null,null,null,null,null,null],["1","0",null,null,null,null,null,null]],"tones":[["second","second","second","second",null,null,null,null],["second","second",null,null,null,null,null,null],["second","second",null,null,null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"8377"},{"label":"Bytes","value":"3","tone":"second"}]},{"caption":{"en":"Byte 3 takes the bits 111001. With its marker it is worth 185.","hi-Latn":"Byte 3 ne bits 111001 liye. Marker ke saath uski value 185 hai."},"panels":[{"type":"cells","rows":[["0010","000010","111001"]],"tones":[["main","main","mute"]],"colNames":["group 1","group 2","group 3"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","1","0",null,null,null,null],["1","0",null,null,null,null,null,null],["1","0","1","1","1","0","0","1"]],"tones":[["second","second","second","second",null,null,null,null],["second","second",null,null,null,null,null,null],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"8377"},{"label":"Bytes","value":"3","tone":"second"},{"label":"Byte 3","value":"185","tone":"main"}]},{"caption":{"en":"Byte 2 takes the bits 000010. With its marker it is worth 130.","hi-Latn":"Byte 2 ne bits 000010 liye. Marker ke saath uski value 130 hai."},"panels":[{"type":"cells","rows":[["0010","000010","111001"]],"tones":[["main","mute","mute"]],"colNames":["group 1","group 2","group 3"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","1","0",null,null,null,null],["1","0","0","0","0","0","1","0"],["1","0","1","1","1","0","0","1"]],"tones":[["second","second","second","second",null,null,null,null],["second","second","main","main","main","main","main","main"],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"8377"},{"label":"Bytes","value":"3","tone":"second"},{"label":"Byte 2","value":"130","tone":"main"}]},{"caption":{"en":"Byte 1 takes the bits 0010. With its marker it is worth 226.","hi-Latn":"Byte 1 ne bits 0010 liye. Marker ke saath uski value 226 hai."},"panels":[{"type":"cells","rows":[["0010","000010","111001"]],"tones":[["mute","mute","mute"]],"colNames":["group 1","group 2","group 3"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","1","0","0","0","1","0"],["1","0","0","0","0","0","1","0"],["1","0","1","1","1","0","0","1"]],"tones":[["second","second","second","second","main","main","main","main"],["second","second","main","main","main","main","main","main"],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"8377"},{"label":"Bytes","value":"3","tone":"second"},{"label":"Byte 1","value":"226","tone":"main"}]},{"caption":{"en":"Read from the top, the model gets: 226 130 185.","hi-Latn":"Upar se neeche padho, model ko milta hai: 226 130 185."},"panels":[{"type":"cells","rows":[["1","1","1","0","0","0","1","0"],["1","0","0","0","0","0","1","0"],["1","0","1","1","1","0","0","1"]],"tones":[["second","second","second","second","main","main","main","main"],["second","second","main","main","main","main","main","main"],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}},{"type":"bars","names":["byte 1","byte 2","byte 3"],"values":[226,130,185],"range":[0,255],"tones":["good","good","good"],"title":{"en":"Byte values","hi-Latn":"Bytes ki value"}}],"readouts":[{"label":"Code point","value":"8377"},{"label":"Bytes","value":"3","tone":"second"},{"label":"Result","value":"226 130 185","tone":"good"}]}]},{"frames":[{"caption":{"en":"The number 2361 needs 3 byte(s). In binary it is 100100111001.","hi-Latn":"Number 2361 ko 3 byte chahiye. Binary mein wo 100100111001 hai."},"panels":[{"type":"cells","rows":[["0000","100100","111001"]],"tones":[["main","main","main"]],"colNames":["group 1","group 2","group 3"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"2361"},{"label":"Bytes","value":"3","tone":"second"}]},{"caption":{"en":"The marker bits go in first: byte 1 starts with 1110.","hi-Latn":"Pehle marker bits lagte hain: byte 1 1110 se shuru hoti hai."},"panels":[{"type":"cells","rows":[["0000","100100","111001"]],"tones":[["main","main","main"]],"colNames":["group 1","group 2","group 3"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","1","0",null,null,null,null],["1","0",null,null,null,null,null,null],["1","0",null,null,null,null,null,null]],"tones":[["second","second","second","second",null,null,null,null],["second","second",null,null,null,null,null,null],["second","second",null,null,null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"2361"},{"label":"Bytes","value":"3","tone":"second"}]},{"caption":{"en":"Byte 3 takes the bits 111001. With its marker it is worth 185.","hi-Latn":"Byte 3 ne bits 111001 liye. Marker ke saath uski value 185 hai."},"panels":[{"type":"cells","rows":[["0000","100100","111001"]],"tones":[["main","main","mute"]],"colNames":["group 1","group 2","group 3"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","1","0",null,null,null,null],["1","0",null,null,null,null,null,null],["1","0","1","1","1","0","0","1"]],"tones":[["second","second","second","second",null,null,null,null],["second","second",null,null,null,null,null,null],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"2361"},{"label":"Bytes","value":"3","tone":"second"},{"label":"Byte 3","value":"185","tone":"main"}]},{"caption":{"en":"Byte 2 takes the bits 100100. With its marker it is worth 164.","hi-Latn":"Byte 2 ne bits 100100 liye. Marker ke saath uski value 164 hai."},"panels":[{"type":"cells","rows":[["0000","100100","111001"]],"tones":[["main","mute","mute"]],"colNames":["group 1","group 2","group 3"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","1","0",null,null,null,null],["1","0","1","0","0","1","0","0"],["1","0","1","1","1","0","0","1"]],"tones":[["second","second","second","second",null,null,null,null],["second","second","main","main","main","main","main","main"],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"2361"},{"label":"Bytes","value":"3","tone":"second"},{"label":"Byte 2","value":"164","tone":"main"}]},{"caption":{"en":"Byte 1 takes the bits 0000. With its marker it is worth 224.","hi-Latn":"Byte 1 ne bits 0000 liye. Marker ke saath uski value 224 hai."},"panels":[{"type":"cells","rows":[["0000","100100","111001"]],"tones":[["mute","mute","mute"]],"colNames":["group 1","group 2","group 3"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","1","0","0","0","0","0"],["1","0","1","0","0","1","0","0"],["1","0","1","1","1","0","0","1"]],"tones":[["second","second","second","second","main","main","main","main"],["second","second","main","main","main","main","main","main"],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"2361"},{"label":"Bytes","value":"3","tone":"second"},{"label":"Byte 1","value":"224","tone":"main"}]},{"caption":{"en":"Read from the top, the model gets: 224 164 185.","hi-Latn":"Upar se neeche padho, model ko milta hai: 224 164 185."},"panels":[{"type":"cells","rows":[["1","1","1","0","0","0","0","0"],["1","0","1","0","0","1","0","0"],["1","0","1","1","1","0","0","1"]],"tones":[["second","second","second","second","main","main","main","main"],["second","second","main","main","main","main","main","main"],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}},{"type":"bars","names":["byte 1","byte 2","byte 3"],"values":[224,164,185],"range":[0,255],"tones":["good","good","good"],"title":{"en":"Byte values","hi-Latn":"Bytes ki value"}}],"readouts":[{"label":"Code point","value":"2361"},{"label":"Bytes","value":"3","tone":"second"},{"label":"Result","value":"224 164 185","tone":"good"}]}]},{"frames":[{"caption":{"en":"The number 128230 needs 4 byte(s). In binary it is 11111010011100110.","hi-Latn":"Number 128230 ko 4 byte chahiye. Binary mein wo 11111010011100110 hai."},"panels":[{"type":"cells","rows":[["000","011111","010011","100110"]],"tones":[["main","main","main","main"]],"colNames":["group 1","group 2","group 3","group 4"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3","byte 4"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"128230"},{"label":"Bytes","value":"4","tone":"second"}]},{"caption":{"en":"The marker bits go in first: byte 1 starts with 11110.","hi-Latn":"Pehle marker bits lagte hain: byte 1 11110 se shuru hoti hai."},"panels":[{"type":"cells","rows":[["000","011111","010011","100110"]],"tones":[["main","main","main","main"]],"colNames":["group 1","group 2","group 3","group 4"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","1","1","0",null,null,null],["1","0",null,null,null,null,null,null],["1","0",null,null,null,null,null,null],["1","0",null,null,null,null,null,null]],"tones":[["second","second","second","second","second",null,null,null],["second","second",null,null,null,null,null,null],["second","second",null,null,null,null,null,null],["second","second",null,null,null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3","byte 4"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"128230"},{"label":"Bytes","value":"4","tone":"second"}]},{"caption":{"en":"Byte 4 takes the bits 100110. With its marker it is worth 166.","hi-Latn":"Byte 4 ne bits 100110 liye. Marker ke saath uski value 166 hai."},"panels":[{"type":"cells","rows":[["000","011111","010011","100110"]],"tones":[["main","main","main","mute"]],"colNames":["group 1","group 2","group 3","group 4"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","1","1","0",null,null,null],["1","0",null,null,null,null,null,null],["1","0",null,null,null,null,null,null],["1","0","1","0","0","1","1","0"]],"tones":[["second","second","second","second","second",null,null,null],["second","second",null,null,null,null,null,null],["second","second",null,null,null,null,null,null],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2","byte 3","byte 4"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"128230"},{"label":"Bytes","value":"4","tone":"second"},{"label":"Byte 4","value":"166","tone":"main"}]},{"caption":{"en":"Byte 3 takes the bits 010011. With its marker it is worth 147.","hi-Latn":"Byte 3 ne bits 010011 liye. Marker ke saath uski value 147 hai."},"panels":[{"type":"cells","rows":[["000","011111","010011","100110"]],"tones":[["main","main","mute","mute"]],"colNames":["group 1","group 2","group 3","group 4"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","1","1","0",null,null,null],["1","0",null,null,null,null,null,null],["1","0","0","1","0","0","1","1"],["1","0","1","0","0","1","1","0"]],"tones":[["second","second","second","second","second",null,null,null],["second","second",null,null,null,null,null,null],["second","second","main","main","main","main","main","main"],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2","byte 3","byte 4"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"128230"},{"label":"Bytes","value":"4","tone":"second"},{"label":"Byte 3","value":"147","tone":"main"}]},{"caption":{"en":"Byte 2 takes the bits 011111. With its marker it is worth 159.","hi-Latn":"Byte 2 ne bits 011111 liye. Marker ke saath uski value 159 hai."},"panels":[{"type":"cells","rows":[["000","011111","010011","100110"]],"tones":[["main","mute","mute","mute"]],"colNames":["group 1","group 2","group 3","group 4"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","1","1","0",null,null,null],["1","0","0","1","1","1","1","1"],["1","0","0","1","0","0","1","1"],["1","0","1","0","0","1","1","0"]],"tones":[["second","second","second","second","second",null,null,null],["second","second","main","main","main","main","main","main"],["second","second","main","main","main","main","main","main"],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2","byte 3","byte 4"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"128230"},{"label":"Bytes","value":"4","tone":"second"},{"label":"Byte 2","value":"159","tone":"main"}]},{"caption":{"en":"Byte 1 takes the bits 000. With its marker it is worth 240.","hi-Latn":"Byte 1 ne bits 000 liye. Marker ke saath uski value 240 hai."},"panels":[{"type":"cells","rows":[["000","011111","010011","100110"]],"tones":[["mute","mute","mute","mute"]],"colNames":["group 1","group 2","group 3","group 4"],"title":{"en":"Bits of the code point","hi-Latn":"Code point ke bits"}},{"type":"cells","rows":[["1","1","1","1","0","0","0","0"],["1","0","0","1","1","1","1","1"],["1","0","0","1","0","0","1","1"],["1","0","1","0","0","1","1","0"]],"tones":[["second","second","second","second","second","main","main","main"],["second","second","main","main","main","main","main","main"],["second","second","main","main","main","main","main","main"],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2","byte 3","byte 4"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}}],"readouts":[{"label":"Code point","value":"128230"},{"label":"Bytes","value":"4","tone":"second"},{"label":"Byte 1","value":"240","tone":"main"}]},{"caption":{"en":"Read from the top, the model gets: 240 159 147 166.","hi-Latn":"Upar se neeche padho, model ko milta hai: 240 159 147 166."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0"],["1","0","0","1","1","1","1","1"],["1","0","0","1","0","0","1","1"],["1","0","1","0","0","1","1","0"]],"tones":[["second","second","second","second","second","main","main","main"],["second","second","main","main","main","main","main","main"],["second","second","main","main","main","main","main","main"],["second","second","main","main","main","main","main","main"]],"rowNames":["byte 1","byte 2","byte 3","byte 4"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"The bytes, bit by bit","hi-Latn":"Bytes, bit by bit"}},{"type":"bars","names":["byte 1","byte 2","byte 3","byte 4"],"values":[240,159,147,166],"range":[0,255],"tones":["good","good","good","good"],"title":{"en":"Byte values","hi-Latn":"Bytes ki value"}}],"readouts":[{"label":"Code point","value":"128230"},{"label":"Bytes","value":"4","tone":"second"},{"label":"Result","value":"240 159 147 166","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does one Hindi letter cost three bytes when an English letter costs one?",
+    "back": "UTF-8 gives one byte up to 127, two up to 2047, three up to 65535 and four above. Hindi letters sit near 2300 to 2431, so each takes three."
+  },
+  "related": [
+    "ml-hindi-text-token-bill",
+    "ml-letter-pairs-learn-merges"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har letter ko kitne khaane chahiye?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, phir `n` code points.",
+      "output_format": "Har case ke liye teen lines: characters ki ginti aur bytes ki ginti; phir `sizes`; phir `ids`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `0 ≤ code point ≤ 1114111, never from 55296 to 57343 (those are not characters)`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek character hamesha hota hai."
+      },
+      "hints": [
+        "Pehle sirf sizes nikalo. 128, 2048 aur 65536 in borders se teen comparisons kaafi hain.",
+        "6 bits ka group matlab 64 se remainder. Use lene ke baad 64 se poora bhaag do to agla group daayein kinare par aa jaata hai.",
+        "Har character ke liye chaaron byte ki jagah `(n, 4)` shape ki table mein taiyaar karo, phir row by row sirf wo jagah rakho jo character sach mein use karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek character lo, Python se uski bytes banwao aur unhe list mein jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore array ko teen borders se compare karke sizes nikalo, har character ke liye chaar byte ki table bharo, aur mask se sirf kaam wali jagah rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "233 matlab 3 · 64 + 41, isliye bytes 192 + 3 = 195 aur 128 + 41 = 169 hain. 2325 se groups 0, 36 aur 21 milte hain: 224, 164, 149."
+            },
+            {
+              "explanation": "`H`, `i` aur space ek ek byte ke hain. Rupee ka nishaan 8377 groups 2, 2 aur 57 deta hai, yaani 226, 130, 185."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek character ka number binary mein. Step by step uske bits daayein se aath khaanon wali rows mein utarte hain, har row ek byte, tay marker bits ke saath. Choice se character badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek Hindi letter teen bytes kyon leta hai jab English letter ek leta hai?",
+        "back": "UTF-8 127 tak ek byte deta hai, 2047 tak do, 65535 tak teen aur uske upar chaar. Hindi letters 2300 se 2431 ke paas hain, isliye har ek teen leta hai."
+      }
+    }
+  }
+}

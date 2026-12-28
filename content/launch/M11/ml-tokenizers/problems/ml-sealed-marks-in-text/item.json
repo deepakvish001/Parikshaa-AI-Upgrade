@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-sealed-marks-in-text",
+  "version": 1,
+  "title": "Sealed stamps in the middle of a letter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1530,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tokenizers",
+      "special-tokens"
+    ],
+    "patterns": [
+      "longest-match",
+      "scanning",
+      "split-then-encode"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the idea is how tokenizers keep special tokens apart from ordinary text.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Tokenizers",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `m`, `g`, `n`. Then come `m` lines `left right made`, then `g` lines, one per mark: its number, `allowed`, its length and its code points. The last line of the case holds the `n` code points of the text.",
+  "output_format": "For every case two lines: the number of tokens, then the tokens.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 100, 1 ≤ g ≤ 20, 1 ≤ n ≤ 2000`\n- `the sum of n over all cases ≤ 20000`\n- `1 ≤ length of a mark ≤ 12, all marks of a case are different`\n- `32 ≤ code point ≤ 126`\n- `256 ≤ made ≤ 99999, 100000 ≤ number of a mark ≤ 199999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "code",
+      "type": "int",
+      "min": 32,
+      "max": 126
+    },
+    {
+      "name": "allowed",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "made",
+      "type": "int",
+      "min": 256,
+      "max": 99999
+    },
+    {
+      "name": "mark_id",
+      "type": "int",
+      "min": 100000,
+      "max": 199999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The text has at least one letter. Two marks side by side have no piece between them, and nothing is written for it.",
+    "ties": "The first place from the left counts first, and at one place the longest allowed mark. Marks are all different, so two of the same length never both fit."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-mark-in-the-list.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first mark of the list that fits, so a short mark hides a longer one that begins with it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closed-mark-hides-an-open-one.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the longest of all marks and only then asks if it is allowed, so a mark that is switched off swallows a shorter one that is on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-mark-in-the-whole-text-first.py"
+      },
+      "expect": "WA",
+      "why": "Cuts out the longest mark everywhere before the shorter ones, although a shorter mark that starts earlier must win."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 8\n97 98 300\n300 99 301\n100001 1 3 60 101 62\n100002 0 2 60 98\n97 98 60 101 62 97 98 99\n",
+          "expected": "3\n300 100001 301\n",
+          "explanation": "The text is `ab<e>abc`. The mark `<e>` (60, 101, 62) is allowed and becomes 100001. The piece `ab` gives 300, and `abc` gives 300 and then 301."
+        },
+        {
+          "input": "1\n1 2 7\n60 98 400\n100005 0 3 60 98 62\n100006 1 1 124\n60 98 62 124 124 60 98\n",
+          "expected": "5\n400 62 100006 100006 400\n",
+          "explanation": "The text is `<b>||<b`. The mark `<b>` is switched off, so it is plain text and the join `<`, `b` works inside it. The two `|` are sealed, with nothing between them."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n97 98 256\n100000 1 1 98\n97\n",
+          "note": "one plain letter"
+        },
+        {
+          "input": "1\n1 1 2\n60 62 256\n199999 1 2 60 62\n60 62\n",
+          "note": "the text is one mark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 23\n97 97 99999\n150000 1 12 97 97 97 97 97 97 97 97 97 97 97 98\n97 97 97 97 97 97 97 97 97 97 97 98 97 97 97 97 97 97 97 97 97 97 97\n",
+          "note": "a mark of 12 letters, whole and with the last letter missing"
+        },
+        {
+          "input": "1\n2 2 6\n60 97 300\n300 62 301\n100000 0 2 60 97\n100001 0 3 60 97 62\n60 97 62 60 97 62\n",
+          "note": "all marks are switched off"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 9\n97 97 256\n100001 1 2 60 97\n100002 1 3 60 97 62\n100003 1 4 60 97 62 62\n60 97 62 62 60 97 60 97 62\n",
+          "note": "a short mark in front of the list begins a longer one"
+        },
+        {
+          "input": "1\n1 2 6\n62 98 256\n100001 1 2 60 97\n100002 0 4 60 97 62 98\n60 97 62 98 98 98\n",
+          "note": "a longer mark that is off begins with a shorter one that is on"
+        },
+        {
+          "input": "1\n1 2 6\n97 98 256\n100001 1 3 120 97 98\n100002 1 4 97 98 99 100\n120 97 98 99 100 97\n",
+          "note": "the earlier start wins over the longer mark"
+        },
+        {
+          "input": "1\n2 1 5\n97 98 256\n98 97 257\n100001 1 1 124\n97 124 98 97 98\n",
+          "note": "a join must not reach across a mark"
+        },
+        {
+          "input": "1\n1 2 8\n97 97 256\n100001 1 2 60 62\n100002 1 1 60\n60 62 60 97 97 97 60 62\n",
+          "note": "marks at both ends and side by side"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          5,
+          16,
+          "two"
+        ],
+        [
+          13,
+          30,
+          5,
+          4,
+          14,
+          "closed"
+        ],
+        [
+          14,
+          30,
+          6,
+          5,
+          20,
+          "mixed"
+        ],
+        [
+          15,
+          40,
+          5,
+          6,
+          20,
+          "two"
+        ],
+        [
+          16,
+          10,
+          10,
+          8,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          100,
+          20,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          40,
+          60,
+          20,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          10,
+          12,
+          300,
+          "two"
+        ],
+        [
+          32,
+          60,
+          10,
+          12,
+          300,
+          "closed"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep two things while you walk: the tokens so far, and the place where the open ordinary piece began.",
+    "Marks that are not allowed can leave before you start. Put the others in falling order of length, and the first one that fits is the right one.",
+    "When a mark is found, first cut the open piece and add its tokens, then add the mark's number and jump behind it. One piece may still be open when the text ends."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n·g·12 + joins)",
+      "space": "O(n)",
+      "summary": "At every place try all marks and keep the longest allowed one that fits; cut each piece by reading the table from the top."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n·g + joins)",
+      "space": "O(n)",
+      "summary": "Walk once with the allowed marks sorted by falling length; at a mark close the open piece, write the number and jump, and close the last piece at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A text of 14 letters in a strip. A reader moves from left to right, colours sealed marks and plain pieces, and the token strip below grows. A choice switches the marks \"[e\" and \"[e]\" on or off.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"open","kind":"choice","label":{"en":"Marks that are on","hi-Latn":"Chalu marks"},"values":["both","only [e]","only [e","none"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Marks switched on: [e, [e]. All other letters are plain text.","hi-Latn":"Chalu marks: [e, [e]. Baaki saare letters saada text hain."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 0: no mark that is on begins with this o, so it is plain.","hi-Latn":"Jagah 0: is o se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 1: no mark that is on begins with this n, so it is plain.","hi-Latn":"Jagah 1: is n se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","main",null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 2: [e] and [e start here, the longer one wins. The plain piece before it gives 1 token(s).","hi-Latn":"Jagah 2: yahan se [e] aur [e shuru, lamba wala jeeta. Usse pehle ke saade piece se 1 token bane."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","main","main","main",null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]"]],"tones":[["second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Sealed","value":"1","tone":"good"}]},{"caption":{"en":"Place 5: no mark that is on begins with this s, so it is plain.","hi-Latn":"Jagah 5: is s se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","main",null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]"]],"tones":[["second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Sealed","value":"1","tone":"good"}]},{"caption":{"en":"Place 6: no mark that is on begins with this o, so it is plain.","hi-Latn":"Jagah 6: is o se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","second","main",null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]"]],"tones":[["second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Sealed","value":"1","tone":"good"}]},{"caption":{"en":"Place 7: [e starts here. The plain piece before it gives 1 token(s).","hi-Latn":"Jagah 7: yahan se [e shuru. Usse pehle ke saade piece se 1 token bane."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","second","second","main","main",null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]","so","[e"]],"tones":[["second","good","second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"4","tone":"main"},{"label":"Sealed","value":"2","tone":"good"}]},{"caption":{"en":"Place 9: no mark that is on begins with this o, so it is plain.","hi-Latn":"Jagah 9: is o se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","second","second","good","good","main",null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]","so","[e"]],"tones":[["second","good","second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"4","tone":"main"},{"label":"Sealed","value":"2","tone":"good"}]},{"caption":{"en":"Place 10: no mark that is on begins with this n, so it is plain.","hi-Latn":"Jagah 10: is n se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","second","second","good","good","second","main",null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]","so","[e"]],"tones":[["second","good","second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"4","tone":"main"},{"label":"Sealed","value":"2","tone":"good"}]},{"caption":{"en":"Place 11: [e] and [e start here, the longer one wins. The plain piece before it gives 1 token(s).","hi-Latn":"Jagah 11: yahan se [e] aur [e shuru, lamba wala jeeta. Usse pehle ke saade piece se 1 token bane."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","second","second","good","good","second","second","main","main","main"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]","so","[e","on","[e]"]],"tones":[["second","good","second","good","second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"6","tone":"main"},{"label":"Sealed","value":"3","tone":"good"}]},{"caption":{"en":"The text ends. The last plain piece gives 0 token(s), 6 tokens in all.","hi-Latn":"Text khatam. Aakhri saade piece se 0 token bane, kul 6 tokens."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","second","second","good","good","second","second","good","good","good"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]","so","[e","on","[e]"]],"tones":[["second","good","second","good","second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"6","tone":"main"},{"label":"Sealed","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Marks switched on: [e]. All other letters are plain text.","hi-Latn":"Chalu marks: [e]. Baaki saare letters saada text hain."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 0: no mark that is on begins with this o, so it is plain.","hi-Latn":"Jagah 0: is o se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 1: no mark that is on begins with this n, so it is plain.","hi-Latn":"Jagah 1: is n se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","main",null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 2: [e] starts here. The plain piece before it gives 1 token(s).","hi-Latn":"Jagah 2: yahan se [e] shuru. Usse pehle ke saade piece se 1 token bane."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","main","main","main",null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]"]],"tones":[["second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Sealed","value":"1","tone":"good"}]},{"caption":{"en":"Place 5: no mark that is on begins with this s, so it is plain.","hi-Latn":"Jagah 5: is s se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","main",null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]"]],"tones":[["second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Sealed","value":"1","tone":"good"}]},{"caption":{"en":"Place 6: no mark that is on begins with this o, so it is plain.","hi-Latn":"Jagah 6: is o se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","second","main",null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]"]],"tones":[["second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Sealed","value":"1","tone":"good"}]},{"caption":{"en":"Place 7: no mark that is on begins with this [, so it is plain.","hi-Latn":"Jagah 7: is [ se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","second","second","main",null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]"]],"tones":[["second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Sealed","value":"1","tone":"good"}]},{"caption":{"en":"Place 8: no mark that is on begins with this e, so it is plain.","hi-Latn":"Jagah 8: is e se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","second","second","second","main",null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]"]],"tones":[["second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Sealed","value":"1","tone":"good"}]},{"caption":{"en":"Place 9: no mark that is on begins with this o, so it is plain.","hi-Latn":"Jagah 9: is o se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","second","second","second","second","main",null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]"]],"tones":[["second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Sealed","value":"1","tone":"good"}]},{"caption":{"en":"Place 10: no mark that is on begins with this n, so it is plain.","hi-Latn":"Jagah 10: is n se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","second","second","second","second","second","main",null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]"]],"tones":[["second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Sealed","value":"1","tone":"good"}]},{"caption":{"en":"Place 11: [e] starts here. The plain piece before it gives 3 token(s).","hi-Latn":"Jagah 11: yahan se [e] shuru. Usse pehle ke saade piece se 3 token bane."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","second","second","second","second","second","second","main","main","main"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]","so","[e","on","[e]"]],"tones":[["second","good","second","second","second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"6","tone":"main"},{"label":"Sealed","value":"2","tone":"good"}]},{"caption":{"en":"The text ends. The last plain piece gives 0 token(s), 6 tokens in all.","hi-Latn":"Text khatam. Aakhri saade piece se 0 token bane, kul 6 tokens."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","good","second","second","second","second","second","second","good","good","good"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]","so","[e","on","[e]"]],"tones":[["second","good","second","second","second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"6","tone":"main"},{"label":"Sealed","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Marks switched on: [e. All other letters are plain text.","hi-Latn":"Chalu marks: [e. Baaki saare letters saada text hain."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 0: no mark that is on begins with this o, so it is plain.","hi-Latn":"Jagah 0: is o se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 1: no mark that is on begins with this n, so it is plain.","hi-Latn":"Jagah 1: is n se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","main",null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 2: [e starts here. The plain piece before it gives 1 token(s).","hi-Latn":"Jagah 2: yahan se [e shuru. Usse pehle ke saade piece se 1 token bane."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","main","main",null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e"]],"tones":[["second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Sealed","value":"1","tone":"good"}]},{"caption":{"en":"Place 4: no mark that is on begins with this ], so it is plain.","hi-Latn":"Jagah 4: is ] se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","main",null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e"]],"tones":[["second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Sealed","value":"1","tone":"good"}]},{"caption":{"en":"Place 5: no mark that is on begins with this s, so it is plain.","hi-Latn":"Jagah 5: is s se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","second","main",null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e"]],"tones":[["second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Sealed","value":"1","tone":"good"}]},{"caption":{"en":"Place 6: no mark that is on begins with this o, so it is plain.","hi-Latn":"Jagah 6: is o se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","second","second","main",null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e"]],"tones":[["second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Sealed","value":"1","tone":"good"}]},{"caption":{"en":"Place 7: [e starts here. The plain piece before it gives 2 token(s).","hi-Latn":"Jagah 7: yahan se [e shuru. Usse pehle ke saade piece se 2 token bane."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","second","second","second","main","main",null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e","]","so","[e"]],"tones":[["second","good","second","second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"5","tone":"main"},{"label":"Sealed","value":"2","tone":"good"}]},{"caption":{"en":"Place 9: no mark that is on begins with this o, so it is plain.","hi-Latn":"Jagah 9: is o se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","second","second","second","good","good","main",null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e","]","so","[e"]],"tones":[["second","good","second","second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"5","tone":"main"},{"label":"Sealed","value":"2","tone":"good"}]},{"caption":{"en":"Place 10: no mark that is on begins with this n, so it is plain.","hi-Latn":"Jagah 10: is n se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","second","second","second","good","good","second","main",null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e","]","so","[e"]],"tones":[["second","good","second","second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"5","tone":"main"},{"label":"Sealed","value":"2","tone":"good"}]},{"caption":{"en":"Place 11: [e starts here. The plain piece before it gives 1 token(s).","hi-Latn":"Jagah 11: yahan se [e shuru. Usse pehle ke saade piece se 1 token bane."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","second","second","second","good","good","second","second","main","main",null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e","]","so","[e","on","[e"]],"tones":[["second","good","second","second","good","second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"7","tone":"main"},{"label":"Sealed","value":"3","tone":"good"}]},{"caption":{"en":"Place 13: no mark that is on begins with this ], so it is plain.","hi-Latn":"Jagah 13: is ] se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","second","second","second","good","good","second","second","good","good","main"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e","]","so","[e","on","[e"]],"tones":[["second","good","second","second","good","second","good"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"7","tone":"main"},{"label":"Sealed","value":"3","tone":"good"}]},{"caption":{"en":"The text ends. The last plain piece gives 1 token(s), 8 tokens in all.","hi-Latn":"Text khatam. Aakhri saade piece se 1 token bane, kul 8 tokens."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","good","good","second","second","second","good","good","second","second","good","good","second"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e","]","so","[e","on","[e","]"]],"tones":[["second","good","second","second","good","second","good","second"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"8","tone":"main"},{"label":"Sealed","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Marks switched on: -. All other letters are plain text.","hi-Latn":"Chalu marks: -. Baaki saare letters saada text hain."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 0: no mark that is on begins with this o, so it is plain.","hi-Latn":"Jagah 0: is o se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 1: no mark that is on begins with this n, so it is plain.","hi-Latn":"Jagah 1: is n se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","main",null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 2: no mark that is on begins with this [, so it is plain.","hi-Latn":"Jagah 2: is [ se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","main",null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 3: no mark that is on begins with this e, so it is plain.","hi-Latn":"Jagah 3: is e se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","second","main",null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 4: no mark that is on begins with this ], so it is plain.","hi-Latn":"Jagah 4: is ] se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","second","second","main",null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 5: no mark that is on begins with this s, so it is plain.","hi-Latn":"Jagah 5: is s se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","second","second","second","main",null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 6: no mark that is on begins with this o, so it is plain.","hi-Latn":"Jagah 6: is o se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","second","second","second","second","main",null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 7: no mark that is on begins with this [, so it is plain.","hi-Latn":"Jagah 7: is [ se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","second","second","second","second","second","main",null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 8: no mark that is on begins with this e, so it is plain.","hi-Latn":"Jagah 8: is e se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","second","second","second","second","second","second","main",null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 9: no mark that is on begins with this o, so it is plain.","hi-Latn":"Jagah 9: is o se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","second","second","second","second","second","second","second","main",null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 10: no mark that is on begins with this n, so it is plain.","hi-Latn":"Jagah 10: is n se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","second","second","second","second","second","second","second","second","main",null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 11: no mark that is on begins with this [, so it is plain.","hi-Latn":"Jagah 11: is [ se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","second","second","second","second","second","second","second","second","second","main",null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 12: no mark that is on begins with this e, so it is plain.","hi-Latn":"Jagah 12: is e se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","second","second","second","second","second","second","second","second","second","second","main",null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"Place 13: no mark that is on begins with this ], so it is plain.","hi-Latn":"Jagah 13: is ] se koi chalu mark shuru nahi hota, ye saada hai."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","second","second","second","second","second","second","second","second","second","second","second","main"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[[null]],"tones":[[null]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"0","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]},{"caption":{"en":"The text ends. The last plain piece gives 6 token(s), 6 tokens in all.","hi-Latn":"Text khatam. Aakhri saade piece se 6 token bane, kul 6 tokens."},"panels":[{"type":"cells","rows":[["o","n","[","e","]","s","o","[","e","o","n","[","e","]"]],"tones":[["second","second","second","second","second","second","second","second","second","second","second","second","second","second"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"title":{"en":"Text","hi-Latn":"Text"}},{"type":"cells","rows":[["on","[e]","so","[e","on","[e]"]],"tones":[["second","second","second","second","second","second"]],"title":{"en":"Tokens so far","hi-Latn":"Ab tak ke tokens"}}],"readouts":[{"label":"Tokens","value":"6","tone":"main"},{"label":"Sealed","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How are special tokens kept apart from ordinary text in a tokenizer?",
+    "back": "Cut the text at the allowed marks first: from the left, the longest mark that starts at a place. Each mark is one token. Only the pieces between marks are encoded, each on its own. A mark that is not allowed is plain text."
+  },
+  "related": [
+    "ml-merge-table-lowest-first",
+    "ml-chat-marks-and-reply-mask",
+    "ml-parcel-text-comes-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chitthi ke beech lagi seal",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `m`, `g`, `n` se shuru hota hai. Phir `m` lines `left right made`, phir `g` lines, har mark ki ek: uska number, `allowed`, uski lambai aur uske code points. Case ki aakhri line mein text ke `n` code points hain.",
+      "output_format": "Har case ke liye do lines: tokens ki ginti, phir tokens.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 100, 1 ≤ g ≤ 20, 1 ≤ n ≤ 2000`\n- `the sum of n over all cases ≤ 20000`\n- `1 ≤ length of a mark ≤ 12, all marks of a case are different`\n- `32 ≤ code point ≤ 126`\n- `256 ≤ made ≤ 99999, 100000 ≤ number of a mark ≤ 199999`",
+      "statement_rules": {
+        "output_when_empty": "Text mein kam se kam ek letter hai. Do marks sate hue hon to unke beech koi piece nahi, aur uske liye kuch nahi likha jaata.",
+        "ties": "Baayein se pehli jagah pehle dekhi jaati hai, aur ek jagah par sabse lamba allowed mark. Saare marks alag hain, isliye barabar lambai ke do marks ek saath fit nahi hote."
+      },
+      "hints": [
+        "Chalte waqt do cheezein yaad rakho: ab tak ke tokens, aur wo jagah jahan se khula hua saada piece shuru hua.",
+        "Jo marks allowed nahi hain unhe shuru mein hi hata do. Baaki ko ghatti lambai ke kram mein rakho, to jo pehla fit ho wahi sahi hai.",
+        "Mark mile to pehle khule piece ko kaat kar uske tokens jodo, phir mark ka number jodo aur uske baad kood jao. Text khatam hone par bhi ek piece khula ho sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jagah saare marks aazmao aur fit hone wala sabse lamba allowed mark rakho; har piece ko table upar se padh kar kaato."
+        },
+        {
+          "name": "optimal",
+          "summary": "Allowed marks ko ghatti lambai mein rakh kar ek baar chalo; mark par khula piece band karo, number likho aur koodo, aur ant mein aakhri piece band karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Text hai `ab<e>abc`. Mark `<e>` (60, 101, 62) allowed hai aur 100001 banta hai. Piece `ab` se 300 milta hai, aur `abc` se pehle 300, phir 301."
+            },
+            {
+              "explanation": "Text hai `<b>||<b`. Mark `<b>` band hai, isliye wo saada text hai aur uske andar `<`, `b` ka join chalta hai. Dono `|` sealed hain, unke beech kuch nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "14 letters ka text ek patti mein. Padhne wala baayein se daayein chalta hai, sealed marks aur saade pieces par rang lagata hai, aur neeche tokens ki patti badhti hai. Choice se marks \"[e\" aur \"[e]\" chalu ya band hote hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Tokenizer mein special tokens ko saade text se alag kaise rakhte hain?",
+        "back": "Pehle text ko allowed marks par kaato: baayein se, us jagah se shuru hone wala sabse lamba mark. Har mark ek token hai. Sirf marks ke beech ke pieces encode hote hain, har ek alag se. Jo mark allowed nahi, wo saada text hai."
+      }
+    }
+  }
+}

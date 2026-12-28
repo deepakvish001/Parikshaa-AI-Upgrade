@@ -1,0 +1,451 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-table-two-jobs",
+  "version": 1,
+  "title": "One table, two jobs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "numpy",
+      "weight-tying",
+      "gradient"
+    ],
+    "patterns": [
+      "shared-parameters",
+      "scatter-add",
+      "cross-entropy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small model, numbers and tests; the classic idea of sharing the embedding and output matrices.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "The transformer block",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `V d n`. Then come the `V` rows of `E`, the `d` rows of `A`, one line with the `n` values of `ids` and one line with the `n` values of `target`.",
+  "output_format": "For every case first a line with the loss, then the `V` rows of the gradient with `d` numbers each, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ V ≤ 600`\n- `1 ≤ d ≤ 50`\n- `1 ≤ n ≤ 2000`\n- `the sum of V * d over all cases ≤ 30000`\n- `0 ≤ ids, target < V`\n- `-5 ≤ every number of E and A ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 2,
+      "max": 600
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 0,
+      "max": 599
+    },
+    {
+      "name": "target",
+      "type": "int",
+      "min": 0,
+      "max": 599
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one place.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeated-word-counts-once.py"
+      },
+      "expect": "WA",
+      "why": "Adds with a plain index, so of all the places that read the same word only the last one arrives."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-matrix-not-turned.py"
+      },
+      "expect": "WA",
+      "why": "Sends the error back through A instead of A transposed, which only a symmetric A forgives."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-end-job.py"
+      },
+      "expect": "WA",
+      "why": "Trains the table as an output matrix only and forgets that the same numbers were read at the start."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raw-exponentials.py"
+      },
+      "expect": "WA",
+      "why": "Takes the exponential of the raw scores, which overflows as soon as a score passes 710."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 1\n1 0\n0 1\n1 1\n1 0\n0 1\n0\n2\n",
+          "expected": "0.861995\n0.266956 -0.422319\n0.155362 0.000000\n-0.577681 0.000000\n",
+          "explanation": "The place reads word 0, so h = (1, 0) and the scores are 1, 0, 1. The chances are 0.422319, 0.155362, 0.422319, and the true word 2 costs -log 0.422319. The end job gives column 1 the values 0.422319, 0.155362, -0.577681. The start job adds (-0.155362, -0.422319) to row 0, the word that was read."
+        },
+        {
+          "input": "1\n4 2 3\n0.5 -1\n1 0.5\n-0.5 1\n0 2\n1 0.5\n0.5 -1\n0 1 2\n1 2 3\n",
+          "expected": "2.930554\n-0.032301 -0.854713\n0.470267 -0.023228\n-0.660667 1.012417\n0.060440 0.693613\n",
+          "explanation": "Three places read words 0, 1 and 2 and must guess 1, 2 and 3. Word 3 is never read, so its row of the gradient comes from the end job alone. The other rows hold both parts."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1\n1\n-1\n2\n0\n1\n",
+          "note": "two words with one number each"
+        },
+        {
+          "input": "1\n2 2 1\n1 2\n0.5 -1\n1 2\n0 1\n1\n1\n",
+          "note": "the word must guess itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 2\n5 5 5 5\n-5 -5 -5 -5\n5 -5 5 -5\n5 5 5 5\n5 5 5 5\n5 5 5 5\n5 5 5 5\n0 2\n1 0\n",
+          "note": "largest values: scores in the hundreds"
+        },
+        {
+          "input": "1\n3 2 2\n0 0\n0 0\n0 0\n1 2\n3 4\n0 1\n2 2\n",
+          "note": "a table of zeros: every chance is equal, no gradient"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 5\n0.5 1\n-1 0.5\n1 1\n0.2 -0.7\n1 2\n-1 0.5\n2 2 2 2 2\n0 1 2 3 0\n",
+          "note": "the same word read at every place, with different targets"
+        },
+        {
+          "input": "1\n3 2 4\n1 0.5\n-0.5 1\n0.3 0.8\n0 1\n-1 0\n1 1 1 1\n2 2 2 2\n",
+          "note": "the same pair again and again: the mean does not change"
+        },
+        {
+          "input": "1\n3 3 3\n1 0 2\n0 1 -1\n-1 1 0\n0 3 0\n0 0 1\n-2 0 0\n0 1 0\n1 0 2\n",
+          "note": "whole-number table and a matrix far from symmetric"
+        },
+        {
+          "input": "1\n3 2 2\n1 2\n-1 1\n0.5 -0.5\n0 0\n0 0\n0 1\n1 0\n",
+          "note": "A is zero: only the start job could learn, from scores that are all 0"
+        },
+        {
+          "input": "1\n4 3 3\n1 -1 0.5\n1 -1 0.5\n0 1 2\n-1 0 1\n0.5 1 0\n-1 0.2 1\n0 0 1.5\n0 0 2\n1 3 0\n",
+          "note": "two equal rows in the table, only one of them is read"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          3,
+          8,
+          "repeat"
+        ],
+        [
+          13,
+          25,
+          6,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          20,
+          4,
+          4,
+          4,
+          "big"
+        ],
+        [
+          15,
+          40,
+          3,
+          2,
+          8,
+          "repeat"
+        ],
+        [
+          16,
+          25,
+          6,
+          3,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          600,
+          50,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          200,
+          25,
+          800,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          500,
+          40,
+          2000,
+          "one"
+        ],
+        [
+          32,
+          20,
+          40,
+          30,
+          60,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Pretend for a moment that there are two tables, one for the start and one for the end. What is the gradient of each? What happens when they are in truth the same table?",
+    "For softmax with this loss, the gradient of the scores is (p minus 1 at the true word) / n; call it G, of shape (n, V). The table at the end gets G transposed times h. Sent back through the table and through A, G also gives a gradient for each row that was picked at the start.",
+    "Add both parts. In the first job, each place adds its row to the row of its word. If a word stands three times, all three must arrive; check what your way of adding does with a repeated row number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n V^2 d^2)",
+      "space": "O(V d)",
+      "summary": "Nudge one number of the table at a time and measure how the whole loss answers; the nudge is an imaginary number, so nothing is lost to rounding."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n V d + n d^2)",
+      "space": "O(n V + V d)",
+      "summary": "One pass forward, one error table G of the scores; the end job adds G transposed times h, the start job adds each place's row of G E A^T to the row of its word."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two heat maps of the same table, five words by three numbers. For each place of a short text, the left map gains one row, the row of the word that was read, and the right map changes in all rows. The last step shows both maps added.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"text","kind":"choice","label":{"en":"The text","hi-Latn":"Text"},"values":["all different","pen twice","pen four times"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Place 0 reads \"ink\" (time 1): left, only its row grows. It must guess \"pen\" (chance 0.40): right, all 5 rows move.","hi-Latn":"Jagah 0 \"ink\" padhti hai (baar 1): baayein sirf uski row badhti hai. \"pen\" batana hai (chance 0.40): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0.06,0.02,0.06],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3954,0.3954],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[-0.01,-0.01,-0.01],[0.16,0.17,0.09],[-0.01,-0.01,-0.01],[-0.02,-0.02,-0.01],[-0.12,-0.13,-0.07]],"tones":[[null,null,null],["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3954,0.3954],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"0","tone":"main"},{"label":"Size of job 1","value":"0.087","tone":"main"},{"label":"Size of job 2","value":"0.318","tone":"second"}]},{"caption":{"en":"Place 1 reads \"pen\" (time 1): left, only its row grows. It must guess \"desk\" (chance 0.03): right, all 5 rows move.","hi-Latn":"Jagah 1 \"pen\" padhti hai (baar 1): baayein sirf uski row badhti hai. \"desk\" batana hai (chance 0.03): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0.06,0.02,0.06],[-0.28,-0.11,-0.31],[0,0,0],[0,0,0],[0,0,0]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3954,0.3954],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[-0.03,-0.02,-0.09],[0.14,0.15,-0.02],[0.05,0.03,0.29],[-0.03,-0.02,-0.04],[-0.14,-0.14,-0.14]],"tones":[[null,null,null],[null,null,null],["second","second","second"],[null,null,null],[null,null,null]],"heat":[-0.3954,0.3954],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"1","tone":"main"},{"label":"Size of job 1","value":"0.446","tone":"main"},{"label":"Size of job 2","value":"0.443","tone":"second"}]},{"caption":{"en":"Place 2 reads \"desk\" (time 1): left, only its row grows. It must guess \"stamp\" (chance 0.22): right, all 5 rows move.","hi-Latn":"Jagah 2 \"desk\" padhti hai (baar 1): baayein sirf uski row badhti hai. \"stamp\" batana hai (chance 0.22): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0.06,0.02,0.06],[-0.28,-0.11,-0.31],[0,-0.04,0.02],[0,0,0],[0,0,0]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null]],"heat":[-0.3954,0.3954],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[0.09,0.09,-0.02],[0.15,0.16,-0.01],[0.17,0.15,0.35],[-0.28,-0.27,-0.18],[-0.13,-0.13,-0.13]],"tones":[[null,null,null],[null,null,null],[null,null,null],["second","second","second"],[null,null,null]],"heat":[-0.3954,0.3954],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"2","tone":"main"},{"label":"Size of job 1","value":"0.448","tone":"main"},{"label":"Size of job 2","value":"0.690","tone":"second"}]},{"caption":{"en":"Place 3 reads \"stamp\" (time 1): left, only its row grows. It must guess \"bag\" (chance 0.08): right, all 5 rows move.","hi-Latn":"Jagah 3 \"stamp\" padhti hai (baar 1): baayein sirf uski row badhti hai. \"bag\" batana hai (chance 0.08): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0.06,0.02,0.06],[-0.28,-0.11,-0.31],[0,-0.04,0.02],[0.02,-0.14,0.3],[0,0,0]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null]],"heat":[-0.3954,0.3954],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[0.13,0.15,0.01],[0.16,0.17,0],[0.22,0.2,0.39],[-0.24,-0.24,-0.16],[-0.27,-0.29,-0.23]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","second"]],"heat":[-0.3954,0.3954],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"3","tone":"main"},{"label":"Size of job 1","value":"0.559","tone":"main"},{"label":"Size of job 2","value":"0.822","tone":"second"}]},{"caption":{"en":"Place 4 reads \"bag\" (time 1): left, only its row grows. It must guess \"ink\" (chance 0.47): right, all 5 rows move.","hi-Latn":"Jagah 4 \"bag\" padhti hai (baar 1): baayein sirf uski row badhti hai. \"ink\" batana hai (chance 0.47): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0.06,0.02,0.06],[-0.28,-0.11,-0.31],[0,-0.04,0.02],[0.02,-0.14,0.3],[0.06,0.14,-0.12]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"heat":[-0.3954,0.3954],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[0.11,0.11,0.15],[0.17,0.19,-0.07],[0.22,0.2,0.38],[-0.24,-0.23,-0.19],[-0.26,-0.28,-0.26]],"tones":[["second","second","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3954,0.3954],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"4","tone":"main"},{"label":"Size of job 1","value":"0.590","tone":"main"},{"label":"Size of job 2","value":"0.841","tone":"second"}]},{"caption":{"en":"One table, one gradient: the two maps are added. Sizes 0.590 and 0.841 give a total of size 0.941.","hi-Latn":"Ek table, ek gradient: dono maps jud jaate hain. Size 0.590 aur 0.841 se kul size 0.941 banta hai."},"panels":[{"type":"cells","rows":[[0.17,0.14,0.21],[-0.11,0.08,-0.39],[0.22,0.17,0.4],[-0.22,-0.37,0.11],[-0.2,-0.14,-0.38]],"heat":[-0.3954,0.3954],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1 + job 2","hi-Latn":"Kaam 1 + kaam 2"}}],"readouts":[{"label":"Size of job 1","value":"0.590","tone":"main"},{"label":"Size of job 2","value":"0.841","tone":"second"},{"label":"Size of the sum","value":"0.941","tone":"good"}]}]},{"frames":[{"caption":{"en":"Place 0 reads \"ink\" (time 1): left, only its row grows. It must guess \"pen\" (chance 0.40): right, all 5 rows move.","hi-Latn":"Jagah 0 \"ink\" padhti hai (baar 1): baayein sirf uski row badhti hai. \"pen\" batana hai (chance 0.40): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0.06,0.02,0.06],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3793,0.3793],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[-0.01,-0.01,-0.01],[0.16,0.17,0.09],[-0.01,-0.01,-0.01],[-0.02,-0.02,-0.01],[-0.12,-0.13,-0.07]],"tones":[[null,null,null],["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3793,0.3793],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"0","tone":"main"},{"label":"Size of job 1","value":"0.087","tone":"main"},{"label":"Size of job 2","value":"0.318","tone":"second"}]},{"caption":{"en":"Place 1 reads \"pen\" (time 1): left, only its row grows. It must guess \"desk\" (chance 0.03): right, all 5 rows move.","hi-Latn":"Jagah 1 \"pen\" padhti hai (baar 1): baayein sirf uski row badhti hai. \"desk\" batana hai (chance 0.03): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0.06,0.02,0.06],[-0.28,-0.11,-0.31],[0,0,0],[0,0,0],[0,0,0]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3793,0.3793],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[-0.03,-0.02,-0.09],[0.14,0.15,-0.02],[0.05,0.03,0.29],[-0.03,-0.02,-0.04],[-0.14,-0.14,-0.14]],"tones":[[null,null,null],[null,null,null],["second","second","second"],[null,null,null],[null,null,null]],"heat":[-0.3793,0.3793],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"1","tone":"main"},{"label":"Size of job 1","value":"0.446","tone":"main"},{"label":"Size of job 2","value":"0.443","tone":"second"}]},{"caption":{"en":"Place 2 reads \"desk\" (time 1): left, only its row grows. It must guess \"stamp\" (chance 0.22): right, all 5 rows move.","hi-Latn":"Jagah 2 \"desk\" padhti hai (baar 1): baayein sirf uski row badhti hai. \"stamp\" batana hai (chance 0.22): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0.06,0.02,0.06],[-0.28,-0.11,-0.31],[0,-0.04,0.02],[0,0,0],[0,0,0]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null]],"heat":[-0.3793,0.3793],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[0.09,0.09,-0.02],[0.15,0.16,-0.01],[0.17,0.15,0.35],[-0.28,-0.27,-0.18],[-0.13,-0.13,-0.13]],"tones":[[null,null,null],[null,null,null],[null,null,null],["second","second","second"],[null,null,null]],"heat":[-0.3793,0.3793],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"2","tone":"main"},{"label":"Size of job 1","value":"0.448","tone":"main"},{"label":"Size of job 2","value":"0.690","tone":"second"}]},{"caption":{"en":"Place 3 reads \"pen\" (time 2): left, only its row grows. It must guess \"bag\" (chance 0.22): right, all 5 rows move.","hi-Latn":"Jagah 3 \"pen\" padhti hai (baar 2): baayein sirf uski row badhti hai. \"bag\" batana hai (chance 0.22): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0.06,0.02,0.06],[-0.35,-0.24,-0.19],[0,-0.04,0.02],[0,0,0],[0,0,0]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3793,0.3793],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[0.07,0.08,-0.11],[0.12,0.14,-0.13],[0.17,0.15,0.35],[-0.28,-0.28,-0.21],[-0.08,-0.09,0.1]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","second"]],"heat":[-0.3793,0.3793],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"3","tone":"main"},{"label":"Size of job 1","value":"0.469","tone":"main"},{"label":"Size of job 2","value":"0.685","tone":"second"}]},{"caption":{"en":"Place 4 reads \"bag\" (time 1): left, only its row grows. It must guess \"ink\" (chance 0.47): right, all 5 rows move.","hi-Latn":"Jagah 4 \"bag\" padhti hai (baar 1): baayein sirf uski row badhti hai. \"ink\" batana hai (chance 0.47): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0.06,0.02,0.06],[-0.35,-0.24,-0.19],[0,-0.04,0.02],[0,0,0],[0.06,0.14,-0.12]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"heat":[-0.3793,0.3793],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[0.04,0.04,0.03],[0.13,0.16,-0.19],[0.17,0.15,0.34],[-0.28,-0.27,-0.24],[-0.07,-0.08,0.06]],"tones":[["second","second","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3793,0.3793],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"4","tone":"main"},{"label":"Size of job 1","value":"0.506","tone":"main"},{"label":"Size of job 2","value":"0.688","tone":"second"}]},{"caption":{"en":"One table, one gradient: the two maps are added. Sizes 0.506 and 0.688 give a total of size 0.776.","hi-Latn":"Ek table, ek gradient: dono maps jud jaate hain. Size 0.506 aur 0.688 se kul size 0.776 banta hai."},"panels":[{"type":"cells","rows":[[0.1,0.07,0.09],[-0.21,-0.08,-0.38],[0.17,0.11,0.36],[-0.28,-0.27,-0.24],[-0.01,0.05,-0.05]],"heat":[-0.3793,0.3793],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1 + job 2","hi-Latn":"Kaam 1 + kaam 2"}}],"readouts":[{"label":"Size of job 1","value":"0.506","tone":"main"},{"label":"Size of job 2","value":"0.688","tone":"second"},{"label":"Size of the sum","value":"0.776","tone":"good"}]}]},{"frames":[{"caption":{"en":"Place 0 reads \"pen\" (time 1): left, only its row grows. It must guess \"pen\" (chance 0.38): right, all 5 rows move.","hi-Latn":"Jagah 0 \"pen\" padhti hai (baar 1): baayein sirf uski row badhti hai. \"pen\" batana hai (chance 0.38): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0,0,0],[0.02,-0.05,0.14],[0,0,0],[0,0,0],[0,0,0]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3826,0.3826],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[-0.02,-0.01,-0.09],[0.04,0.03,0.19],[0,0,-0.01],[-0.01,0,-0.03],[-0.02,-0.01,-0.07]],"tones":[[null,null,null],["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3826,0.3826],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"0","tone":"main"},{"label":"Size of job 1","value":"0.149","tone":"main"},{"label":"Size of job 2","value":"0.226","tone":"second"}]},{"caption":{"en":"Place 1 reads \"pen\" (time 2): left, only its row grows. It must guess \"desk\" (chance 0.03): right, all 5 rows move.","hi-Latn":"Jagah 1 \"pen\" padhti hai (baar 2): baayein sirf uski row badhti hai. \"desk\" batana hai (chance 0.03): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0,0,0],[-0.26,-0.16,-0.18],[0,0,0],[0,0,0],[0,0,0]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3826,0.3826],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[-0.04,-0.03,-0.17],[0.02,0.01,0.07],[0.06,0.05,0.28],[-0.01,-0.01,-0.05],[-0.03,-0.02,-0.13]],"tones":[[null,null,null],[null,null,null],["second","second","second"],[null,null,null],[null,null,null]],"heat":[-0.3826,0.3826],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"1","tone":"main"},{"label":"Size of job 1","value":"0.355","tone":"main"},{"label":"Size of job 2","value":"0.384","tone":"second"}]},{"caption":{"en":"Place 2 reads \"stamp\" (time 1): left, only its row grows. It must guess \"stamp\" (chance 0.21): right, all 5 rows move.","hi-Latn":"Jagah 2 \"stamp\" padhti hai (baar 1): baayein sirf uski row badhti hai. \"stamp\" batana hai (chance 0.21): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0,0,0],[-0.26,-0.16,-0.18],[0,0,0],[-0.02,-0.03,-0.03],[0,0,0]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null]],"heat":[-0.3826,0.3826],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[0.01,0.03,-0.14],[0.03,0.03,0.08],[0.11,0.1,0.32],[-0.13,-0.14,-0.13],[-0.02,-0.01,-0.13]],"tones":[[null,null,null],[null,null,null],[null,null,null],["second","second","second"],[null,null,null]],"heat":[-0.3826,0.3826],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"2","tone":"main"},{"label":"Size of job 1","value":"0.358","tone":"main"},{"label":"Size of job 2","value":"0.469","tone":"second"}]},{"caption":{"en":"Place 3 reads \"pen\" (time 3): left, only its row grows. It must guess \"bag\" (chance 0.22): right, all 5 rows move.","hi-Latn":"Jagah 3 \"pen\" padhti hai (baar 3): baayein sirf uski row badhti hai. \"bag\" batana hai (chance 0.22): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0,0,0],[-0.32,-0.29,-0.05],[0,0,0],[-0.02,-0.03,-0.03],[0,0,0]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3826,0.3826],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[-0.01,0.01,-0.22],[0,0.01,-0.03],[0.11,0.1,0.31],[-0.13,-0.15,-0.16],[0.03,0.03,0.11]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","second"]],"heat":[-0.3826,0.3826],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"3","tone":"main"},{"label":"Size of job 1","value":"0.440","tone":"main"},{"label":"Size of job 2","value":"0.495","tone":"second"}]},{"caption":{"en":"Place 4 reads \"pen\" (time 4): left, only its row grows. It must guess \"ink\" (chance 0.28): right, all 5 rows move.","hi-Latn":"Jagah 4 \"pen\" padhti hai (baar 4): baayein sirf uski row badhti hai. \"ink\" batana hai (chance 0.28): daayein paancho rows hilti hain."},"panels":[{"type":"cells","rows":[[0,0,0],[-0.25,-0.1,-0.24],[0,0,0],[-0.02,-0.03,-0.03],[0,0,0]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3826,0.3826],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1: picked at the start","hi-Latn":"Kaam 1: shuru mein uthayi"}},{"type":"cells","rows":[[0.04,0.05,-0.01],[-0.02,-0.01,-0.14],[0.11,0.09,0.3],[-0.14,-0.15,-0.19],[0.02,0.02,0.04]],"tones":[["second","second","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"heat":[-0.3826,0.3826],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 2: compared at the end","hi-Latn":"Kaam 2: ant mein milayi"}}],"readouts":[{"label":"Place","value":"4","tone":"main"},{"label":"Size of job 1","value":"0.362","tone":"main"},{"label":"Size of job 2","value":"0.464","tone":"second"}]},{"caption":{"en":"One table, one gradient: the two maps are added. Sizes 0.362 and 0.464 give a total of size 0.671.","hi-Latn":"Ek table, ek gradient: dono maps jud jaate hain. Size 0.362 aur 0.464 se kul size 0.671 banta hai."},"panels":[{"type":"cells","rows":[[0.04,0.05,-0.01],[-0.27,-0.11,-0.38],[0.11,0.09,0.3],[-0.16,-0.18,-0.21],[0.02,0.02,0.04]],"heat":[-0.3826,0.3826],"rowNames":["ink","pen","desk","stamp","bag"],"colNames":["1","2","3"],"title":{"en":"Job 1 + job 2","hi-Latn":"Kaam 1 + kaam 2"}}],"readouts":[{"label":"Size of job 1","value":"0.362","tone":"main"},{"label":"Size of job 2","value":"0.464","tone":"second"},{"label":"Size of the sum","value":"0.671","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A model uses one table to look words up and to score them at the end. What is the gradient of that table?",
+    "back": "The sum of two parts. End job: error of the scores, transposed, times the final vectors, which touches every row. Start job: each place adds its own part to the row of its word, repeats included."
+  },
+  "related": [
+    "ml-count-the-knobs",
+    "ml-answer-one-step-late",
+    "ml-tiny-writer-next-word"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek table, do kaam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `V d n` hai. Phir `E` ki `V` rows, `A` ki `d` rows, `ids` ki `n` values ki ek line aur `target` ki `n` values ki ek line.",
+      "output_format": "Har case ke liye pehle loss ki ek line, phir gradient ki `V` rows, har ek mein `d` numbers, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ V ≤ 600`\n- `1 ≤ d ≤ 50`\n- `1 ≤ n ≤ 2000`\n- `the sum of V * d over all cases ≤ 30000`\n- `0 ≤ ids, target < V`\n- `-5 ≤ every number of E and A ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek jagah hamesha hoti hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek pal ke liye maano ki do tables hain, ek shuru ki aur ek ant ki. Dono ka gradient kya hai? Aur jab asal mein wo ek hi table ho tab kya hota hai?",
+        "Softmax aur is loss ke saath scores ka gradient (p minus sahi shabd par 1) / n hai; ise G kaho, shape (n, V). Ant wali table ko G transpose guna h milta hai. G ko table aur A se hote hue peeche bhejo to shuru mein uthayi gayi har row ka bhi gradient milta hai.",
+        "Dono hisse jodo. Pehle kaam mein har jagah apni row apne shabd ki row mein jodti hai. Shabd teen baar aaye to teeno judne chahiye; dekho ki tumhara jodne ka tareeka dohraye gaye row number ke saath kya karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Table ka ek ek number zara sa hilao aur naapo ki poora loss kitna badalta hai; ye dhakka imaginary number hai, isliye rounding se kuch nahi khota."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar aage chalo, scores ki ek error table G banao; ant ka kaam G transpose guna h jodta hai, shuru ka kaam G E A^T ki har row ko uske shabd ki row mein jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jagah shabd 0 padhti hai, isliye h = (1, 0) aur scores 1, 0, 1 hain. Chances 0.422319, 0.155362, 0.422319 hain, aur sahi shabd 2 ka loss -log 0.422319 hai. Ant ka kaam column 1 mein 0.422319, 0.155362, -0.577681 deta hai. Shuru ka kaam row 0 mein, yaani padhe gaye shabd mein, (-0.155362, -0.422319) jodta hai."
+            },
+            {
+              "explanation": "Teen jagah shabd 0, 1 aur 2 padhti hain aur unhe 1, 2 aur 3 batana hai. Shabd 3 kabhi padha nahi gaya, isliye uski gradient row sirf ant ke kaam se aati hai. Baaki rows mein dono hisse hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek hi table ke do heat maps, paanch shabd aur teen numbers. Chhote text ki har jagah par baayein map ki ek row badhti hai, padhe gaye shabd ki, aur daayein map ki saari rows badalti hain. Aakhri step dono maps ka jod dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Model ek hi table se shabd uthata bhi hai aur ant mein score bhi deta hai. Us table ka gradient kya hai?",
+        "back": "Do hisson ka jod. Ant ka kaam: scores ka error, transpose karke, guna aakhri vectors; ye har row ko chhoota hai. Shuru ka kaam: har jagah apna hissa apne shabd ki row mein jodti hai, dohrav samet."
+      }
+    }
+  }
+}

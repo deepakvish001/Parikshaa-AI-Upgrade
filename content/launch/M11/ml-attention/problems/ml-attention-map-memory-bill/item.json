@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-attention-map-memory-bill",
+  "version": 1,
+  "title": "The bill for listening to everyone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "cost"
+    ],
+    "patterns": [
+      "cost-model",
+      "exact-integers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cost sheet, numbers and tests; the classic count of the work and memory of self-attention.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line `batch heads layers n d dtype`.",
+  "output_format": "For every case one line with two whole numbers: the multiplications and the bytes. Every digit must be right.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ batch ≤ 1024`\n- `1 ≤ heads, layers ≤ 128`\n- `1 ≤ n ≤ 1000000`\n- `1 ≤ d ≤ 65536, a multiple of heads`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "batch",
+      "type": "int",
+      "min": 1,
+      "max": 1024
+    },
+    {
+      "name": "heads",
+      "type": "int",
+      "min": 1,
+      "max": 128
+    },
+    {
+      "name": "layers",
+      "type": "int",
+      "min": 1,
+      "max": 128
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 65536
+    },
+    {
+      "name": "dtype",
+      "type": "string",
+      "min": 1,
+      "max": 7
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every number is at least 1, so nothing is ever empty.",
+    "floating": "The answers are whole numbers and are compared digit by digit."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-in-floats.py"
+      },
+      "expect": "WA",
+      "why": "Uses the division that gives a float, so answers with more than about 16 digits lose their last ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sixty-four-bits.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies in 64-bit NumPy integers, which wrap around in silence when the answer passes 2 to the power 63."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-head-full-size.py"
+      },
+      "expect": "WA",
+      "why": "Lets each head work with all d numbers, so the scores and the mix are counted heads times too often."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 2 1 3 4 float32\n2 4 3 10 8 float16\n",
+          "expected": "264 72\n24960 4800\n",
+          "explanation": "Case 1: the four products take 4 · 3 · 4 · 4 = 192 and scores and mixes 2 · 2 · (3 · 3 · 2) = 72, together 264. The 2 maps of 9 numbers with 4 bytes each are 72 bytes."
+        },
+        {
+          "input": "1\n32 12 12 1024 768 float32\n",
+          "expected": "1546188226560 19327352832\n",
+          "explanation": "A middle-sized model with 32 texts of 1024 tokens: about 1.5 million million multiplications, and 19327352832 bytes, which is exactly 18 GiB, for the maps alone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 float16\n",
+          "note": "everything is 1"
+        },
+        {
+          "input": "1\n1 4 1 1 4 float64\n",
+          "note": "one token, several heads"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1024 128 128 1000000 65536 float64\n",
+          "note": "the largest model of all"
+        },
+        {
+          "input": "1\n1 1 1 1000000 1 float16\n",
+          "note": "many tokens with the smallest list"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 8 2 5 8 float32\n3 16 2 5 16 float32\n",
+          "note": "each head has one number"
+        },
+        {
+          "input": "3\n2 2 2 7 6 float16\n2 2 2 7 6 float32\n2 2 2 7 6 float64\n",
+          "note": "the three types for one model"
+        },
+        {
+          "input": "2\n1 2 1 16 8 float32\n1 4 1 128 64 float32\n",
+          "note": "n is twice d: both parts of the work are equal"
+        },
+        {
+          "input": "2\n3 1 1 999999 4097 float64\n1 3 1 999999 9999 float32\n",
+          "note": "just past 2 to the power 53, with odd numbers"
+        },
+        {
+          "input": "2\n1 6 1 100 48 float64\n64 6 24 100 48 float64\n",
+          "note": "one text and one layer against many"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          "small"
+        ],
+        [
+          12,
+          40,
+          "small"
+        ],
+        [
+          13,
+          60,
+          "small"
+        ],
+        [
+          14,
+          40,
+          "one"
+        ],
+        [
+          15,
+          40,
+          "real"
+        ],
+        [
+          16,
+          60,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "huge"
+        ],
+        [
+          22,
+          60,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          "huge"
+        ],
+        [
+          32,
+          40,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do one layer for one text on paper first, with small numbers such as 3 tokens, `d` = 4 and 2 heads. Write the shapes of every product.",
+    "Add the scores of all heads together. Something in `heads · n · n · (d / heads)` cancels. Does the same happen for the bytes of the maps?",
+    "Stay with Python's own whole numbers and whole division. A float keeps only about 16 digits, and a 64-bit NumPy integer wraps around past $2^{63}$ without a word."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(batch + layers + heads)",
+      "space": "O(1)",
+      "summary": "Add up the bill piece by piece: head after head for one layer, then layer after layer, then text after text."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1)",
+      "space": "O(1)",
+      "summary": "Write the count of one layer in closed form, where the heads cancel in the work but not in the maps, and multiply by layers and batch with exact whole numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The work of one layer with lists of 64 numbers as the text grows. A straight line is the four big matrix products, a curve is the scores and mixes; they cross. Bars show the memory of the maps for the chosen number of heads.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"tokens","kind":"slider","label":{"en":"Tokens in the text","hi-Latn":"Text mein tokens"},"values":["32","64","96","128","160","192","224","256"],"start":1},{"id":"heads","kind":"choice","label":{"en":"Heads","hi-Latn":"Heads"},"values":["1","4","8"],"start":1}],"marks":[{"type":"line","points":[[32,0.5243],[64,1.049],[96,1.573],[128,2.097],[160,2.621],[192,3.146],[224,3.67],[256,4.194]],"tone":"second"},{"type":"line","points":[[32,0.1311],[64,0.5243],[96,1.18],[128,2.097],[160,3.277],[192,4.719],[224,6.423],[256,8.389]],"tone":"main"},{"type":"segments","pairs":[[32,0,32,9]],"tone":"mute","dashed":true},{"type":"dots","points":[[32,0.5243]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[32,0.1311]],"tone":"main","big":true},{"type":"words","at":[60,2.6],"text":{"en":"4 products","hi-Latn":"4 products"},"tone":"second"},{"type":"words","at":[205,3.4],"text":{"en":"scores + mix","hi-Latn":"scores + mix"},"tone":"main"},{"type":"segments","pairs":[[64,0,64,9]],"tone":"mute","dashed":true},{"type":"dots","points":[[64,1.049]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[64,0.5243]],"tone":"main","big":true},{"type":"segments","pairs":[[96,0,96,9]],"tone":"mute","dashed":true},{"type":"dots","points":[[96,1.573]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[96,1.18]],"tone":"main","big":true},{"type":"segments","pairs":[[128,0,128,9]],"tone":"mute","dashed":true},{"type":"dots","points":[[128,2.097]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[128,2.097]],"tone":"main","big":true},{"type":"segments","pairs":[[160,0,160,9]],"tone":"mute","dashed":true},{"type":"dots","points":[[160,2.621]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[160,3.277]],"tone":"main","big":true},{"type":"segments","pairs":[[192,0,192,9]],"tone":"mute","dashed":true},{"type":"dots","points":[[192,3.146]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[192,4.719]],"tone":"main","big":true},{"type":"segments","pairs":[[224,0,224,9]],"tone":"mute","dashed":true},{"type":"dots","points":[[224,3.67]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[224,6.423]],"tone":"main","big":true},{"type":"segments","pairs":[[256,0,256,9]],"tone":"mute","dashed":true},{"type":"dots","points":[[256,4.194]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[256,8.389]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"32 tokens: 0.52 million for the products, 0.13 million for scores and mixes; the four products cost more. Maps: 4 KB.","hi-Latn":"32 tokens: products ke 0.52 million, scores aur mix ke 0.13 million; chaar products zyada mehnge hain. Maps: 4 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,2,3,4,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[4,4],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"0.66 million","tone":"main"},{"label":"Maps","value":"4 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"32 tokens: 0.52 million for the products, 0.13 million for scores and mixes; the four products cost more. Maps: 16 KB.","hi-Latn":"32 tokens: products ke 0.52 million, scores aur mix ke 0.13 million; chaar products zyada mehnge hain. Maps: 16 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,2,3,4,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[4,16],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"0.66 million","tone":"main"},{"label":"Maps","value":"16 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"32 tokens: 0.52 million for the products, 0.13 million for scores and mixes; the four products cost more. Maps: 32 KB.","hi-Latn":"32 tokens: products ke 0.52 million, scores aur mix ke 0.13 million; chaar products zyada mehnge hain. Maps: 32 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,2,3,4,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[4,32],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"0.66 million","tone":"main"},{"label":"Maps","value":"32 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"64 tokens: 1.05 million for the products, 0.52 million for scores and mixes; the four products cost more. Maps: 16 KB.","hi-Latn":"64 tokens: products ke 1.05 million, scores aur mix ke 0.52 million; chaar products zyada mehnge hain. Maps: 16 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,7,8,9,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[16,16],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"1.57 million","tone":"main"},{"label":"Maps","value":"16 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"64 tokens: 1.05 million for the products, 0.52 million for scores and mixes; the four products cost more. Maps: 64 KB.","hi-Latn":"64 tokens: products ke 1.05 million, scores aur mix ke 0.52 million; chaar products zyada mehnge hain. Maps: 64 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,7,8,9,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[16,64],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"1.57 million","tone":"main"},{"label":"Maps","value":"64 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"64 tokens: 1.05 million for the products, 0.52 million for scores and mixes; the four products cost more. Maps: 128 KB.","hi-Latn":"64 tokens: products ke 1.05 million, scores aur mix ke 0.52 million; chaar products zyada mehnge hain. Maps: 128 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,7,8,9,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[16,128],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"1.57 million","tone":"main"},{"label":"Maps","value":"128 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"96 tokens: 1.57 million for the products, 1.18 million for scores and mixes; the four products cost more. Maps: 36 KB.","hi-Latn":"96 tokens: products ke 1.57 million, scores aur mix ke 1.18 million; chaar products zyada mehnge hain. Maps: 36 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,10,11,12,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[36,36],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"2.75 million","tone":"main"},{"label":"Maps","value":"36 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"96 tokens: 1.57 million for the products, 1.18 million for scores and mixes; the four products cost more. Maps: 144 KB.","hi-Latn":"96 tokens: products ke 1.57 million, scores aur mix ke 1.18 million; chaar products zyada mehnge hain. Maps: 144 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,10,11,12,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[36,144],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"2.75 million","tone":"main"},{"label":"Maps","value":"144 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"96 tokens: 1.57 million for the products, 1.18 million for scores and mixes; the four products cost more. Maps: 288 KB.","hi-Latn":"96 tokens: products ke 1.57 million, scores aur mix ke 1.18 million; chaar products zyada mehnge hain. Maps: 288 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,10,11,12,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[36,288],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"2.75 million","tone":"main"},{"label":"Maps","value":"288 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"128 tokens: 2.10 million for the products, 2.10 million for scores and mixes; both parts cost the same. Maps: 64 KB.","hi-Latn":"128 tokens: products ke 2.10 million, scores aur mix ke 2.10 million; dono hisse barabar hain. Maps: 64 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,13,14,15,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[64,64],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"4.19 million","tone":"main"},{"label":"Maps","value":"64 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"128 tokens: 2.10 million for the products, 2.10 million for scores and mixes; both parts cost the same. Maps: 256 KB.","hi-Latn":"128 tokens: products ke 2.10 million, scores aur mix ke 2.10 million; dono hisse barabar hain. Maps: 256 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,13,14,15,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[64,256],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"4.19 million","tone":"main"},{"label":"Maps","value":"256 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"128 tokens: 2.10 million for the products, 2.10 million for scores and mixes; both parts cost the same. Maps: 512 KB.","hi-Latn":"128 tokens: products ke 2.10 million, scores aur mix ke 2.10 million; dono hisse barabar hain. Maps: 512 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,13,14,15,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[64,512],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"4.19 million","tone":"main"},{"label":"Maps","value":"512 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"160 tokens: 2.62 million for the products, 3.28 million for scores and mixes; scores and mixes cost more. Maps: 100 KB.","hi-Latn":"160 tokens: products ke 2.62 million, scores aur mix ke 3.28 million; scores aur mix zyada mehnge hain. Maps: 100 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,16,17,18,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[100,100],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"5.90 million","tone":"main"},{"label":"Maps","value":"100 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"160 tokens: 2.62 million for the products, 3.28 million for scores and mixes; scores and mixes cost more. Maps: 400 KB.","hi-Latn":"160 tokens: products ke 2.62 million, scores aur mix ke 3.28 million; scores aur mix zyada mehnge hain. Maps: 400 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,16,17,18,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[100,400],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"5.90 million","tone":"main"},{"label":"Maps","value":"400 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"160 tokens: 2.62 million for the products, 3.28 million for scores and mixes; scores and mixes cost more. Maps: 800 KB.","hi-Latn":"160 tokens: products ke 2.62 million, scores aur mix ke 3.28 million; scores aur mix zyada mehnge hain. Maps: 800 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,16,17,18,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[100,800],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"5.90 million","tone":"main"},{"label":"Maps","value":"800 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"192 tokens: 3.15 million for the products, 4.72 million for scores and mixes; scores and mixes cost more. Maps: 144 KB.","hi-Latn":"192 tokens: products ke 3.15 million, scores aur mix ke 4.72 million; scores aur mix zyada mehnge hain. Maps: 144 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,19,20,21,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[144,144],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"7.86 million","tone":"main"},{"label":"Maps","value":"144 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"192 tokens: 3.15 million for the products, 4.72 million for scores and mixes; scores and mixes cost more. Maps: 576 KB.","hi-Latn":"192 tokens: products ke 3.15 million, scores aur mix ke 4.72 million; scores aur mix zyada mehnge hain. Maps: 576 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,19,20,21,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[144,576],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"7.86 million","tone":"main"},{"label":"Maps","value":"576 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"192 tokens: 3.15 million for the products, 4.72 million for scores and mixes; scores and mixes cost more. Maps: 1152 KB.","hi-Latn":"192 tokens: products ke 3.15 million, scores aur mix ke 4.72 million; scores aur mix zyada mehnge hain. Maps: 1152 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,19,20,21,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[144,1152],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"7.86 million","tone":"main"},{"label":"Maps","value":"1152 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"224 tokens: 3.67 million for the products, 6.42 million for scores and mixes; scores and mixes cost more. Maps: 196 KB.","hi-Latn":"224 tokens: products ke 3.67 million, scores aur mix ke 6.42 million; scores aur mix zyada mehnge hain. Maps: 196 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,22,23,24,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[196,196],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"10.09 million","tone":"main"},{"label":"Maps","value":"196 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"224 tokens: 3.67 million for the products, 6.42 million for scores and mixes; scores and mixes cost more. Maps: 784 KB.","hi-Latn":"224 tokens: products ke 3.67 million, scores aur mix ke 6.42 million; scores aur mix zyada mehnge hain. Maps: 784 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,22,23,24,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[196,784],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"10.09 million","tone":"main"},{"label":"Maps","value":"784 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"224 tokens: 3.67 million for the products, 6.42 million for scores and mixes; scores and mixes cost more. Maps: 1568 KB.","hi-Latn":"224 tokens: products ke 3.67 million, scores aur mix ke 6.42 million; scores aur mix zyada mehnge hain. Maps: 1568 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,22,23,24,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[196,1568],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"10.09 million","tone":"main"},{"label":"Maps","value":"1568 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"256 tokens: 4.19 million for the products, 8.39 million for scores and mixes; scores and mixes cost more. Maps: 256 KB.","hi-Latn":"256 tokens: products ke 4.19 million, scores aur mix ke 8.39 million; scores aur mix zyada mehnge hain. Maps: 256 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,25,26,27,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[256,256],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"12.58 million","tone":"main"},{"label":"Maps","value":"256 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"256 tokens: 4.19 million for the products, 8.39 million for scores and mixes; scores and mixes cost more. Maps: 1024 KB.","hi-Latn":"256 tokens: products ke 4.19 million, scores aur mix ke 8.39 million; scores aur mix zyada mehnge hain. Maps: 1024 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,25,26,27,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[256,1024],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"12.58 million","tone":"main"},{"label":"Maps","value":"1024 KB","tone":"second"}]}]},{"frames":[{"caption":{"en":"256 tokens: 4.19 million for the products, 8.39 million for scores and mixes; scores and mixes cost more. Maps: 2048 KB.","hi-Latn":"256 tokens: products ke 4.19 million, scores aur mix ke 8.39 million; scores aur mix zyada mehnge hain. Maps: 2048 KB."},"panels":[{"type":"plot","x":[0,260],"y":[0,9],"marks":[0,1,25,26,27,5,6],"xLabel":"tokens n","yLabel":"million mult.","title":{"en":"Work of one layer, d = 64","hi-Latn":"Ek layer ka kaam, d = 64"}},{"type":"bars","names":["1 head","all heads"],"values":[256,2048],"range":[0,2048],"tones":["second","main"],"title":{"en":"Maps in KB, float32","hi-Latn":"Maps KB mein, float32"}}],"readouts":[{"label":"Work","value":"12.58 million","tone":"main"},{"label":"Maps","value":"2048 KB","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do the work and the map memory of self-attention grow with the tokens n, the size d and the heads?",
+    "back": "Work of a layer: 4nd² for the matrices and 2n²d for scores and mixes, whatever the heads. Maps: heads · n² numbers for each layer and text. Twice the tokens, four times the maps."
+  },
+  "related": [
+    "ml-one-question-many-answers",
+    "ml-many-ears-split-join",
+    "ml-long-talk-running-totals"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabko sunne ka bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line hai: `batch heads layers n d dtype`.",
+      "output_format": "Har case ke liye ek line mein do whole numbers: multiplications aur bytes. Har digit sahi hona chahiye.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ batch ≤ 1024`\n- `1 ≤ heads, layers ≤ 128`\n- `1 ≤ n ≤ 1000000`\n- `1 ≤ d ≤ 65536, a multiple of heads`",
+      "statement_rules": {
+        "output_when_empty": "Har number kam se kam 1 hai, isliye kuch khaali nahi hota.",
+        "floating": "Jawab whole numbers hain aur har digit milaya jaata hai."
+      },
+      "hints": [
+        "Pehle ek text ki ek layer kaagaz par karo, chhote numbers ke saath, jaise 3 tokens, `d` = 4 aur 2 heads. Har product ke shapes likho.",
+        "Saare heads ke scores jodo. `heads · n · n · (d / heads)` mein kuch kat jaata hai. Kya maps ke bytes mein bhi aisa hota hai?",
+        "Python ke apne whole numbers aur whole division mein raho. Float sirf lagbhag 16 digits rakhta hai, aur 64-bit NumPy integer $2^{63}$ ke paar chupchaap ghoom jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bill ko tukde tukde jodo: ek layer ke liye head ke baad head, phir layer ke baad layer, phir text ke baad text."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek layer ki ginti ka seedha formula likho, jisme heads kaam mein kat jaate hain par maps mein nahi, aur exact whole numbers mein layers aur batch se guna karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: chaar products mein 4 · 3 · 4 · 4 = 192 aur scores aur mix mein 2 · 2 · (3 · 3 · 2) = 72, kul 264. 9 numbers ke 2 maps, har number 4 bytes ka, 72 bytes hain."
+            },
+            {
+              "explanation": "Beech ke size ka model, 1024 tokens ke 32 texts: lagbhag 1.5 million million multiplications, aur sirf maps ke liye 19327352832 bytes, yaani theek 18 GiB."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "64 numbers ki lists wali ek layer ka kaam, jab text lamba hota hai. Seedhi line chaar bade matrix products hai, curve scores aur mix hai; dono ek jagah kat-te hain. Bars chune hue heads ke liye maps ki memory dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Self-attention ka kaam aur maps ki memory tokens n, size d aur heads ke saath kaise badhte hain?",
+        "back": "Ek layer ka kaam: matrices ke 4nd² aur scores aur mix ke 2n²d, heads kitne bhi hon. Maps: har layer aur text ke heads · n² numbers. Tokens double, to maps chaar guna."
+      }
+    }
+  }
+}

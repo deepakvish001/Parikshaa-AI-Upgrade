@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-name-the-listening-head",
+  "version": 1,
+  "title": "Every ear has a habit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1580,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "metrics"
+    ],
+    "patterns": [
+      "diagonal-means",
+      "entropy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; looking at attention maps to see what a head does is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line `h n` and then `h · n` lines, head after head, with the `n` weights of a row in **thousandths**: whole numbers that add up to 1000. The program divides them by 1000 before it calls your function.",
+  "output_format": "For every case `h` lines, one for each head: its name and its `E` with 6 decimals. A difference up to `0.00001` in `E` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ h ≤ 16`\n- `3 ≤ n ≤ 120`\n- `the sum of h · n · n over all cases ≤ 200000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 3,
+      "max": 120
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "in thousandths; a row adds up to 1000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one head with at least three words.",
+    "ties": "The first true line of the list gives the name.",
+    "floating": "E is compared with a tolerance of 0.00001; the name must be exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-first-listeners.py"
+      },
+      "expect": "WA",
+      "why": "Takes the habit means over whole diagonals and the whole column, so listeners 0 and 1 decide too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-the-spread-first.py"
+      },
+      "expect": "WA",
+      "why": "Checks the entropy before the habits, so a head with half its weight on one place and the rest thinly spread loses its name."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-for-more-than-half.py"
+      },
+      "expect": "WA",
+      "why": "Wants a mean above 0.5, but exactly one half is enough."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 4\n1000 0 0 0\n500 500 0 0\n0 800 200 0\n0 0 1000 0\n250 250 250 250\n250 250 250 250\n250 250 250 250\n250 250 250 250\n",
+          "expected": "previous 0.360964\nspread 2.000000\n",
+          "explanation": "In head 0 listeners 2 and 3 give 0.8 and 1 to the word before them, mean 0.9: previous. Their entropies are 0.721928 and 0. Head 1 hears all four words equally: 2 bits, and the limit for spread is 1."
+        },
+        {
+          "input": "1\n3 3\n400 300 300\n300 400 300\n0 100 900\n300 300 400\n300 400 300\n900 50 50\n400 400 200\n400 200 400\n1000 0 0\n",
+          "expected": "itself 0.468996\nfirst 0.568996\nfirst 0.000000\n",
+          "explanation": "With three words only listener 2 counts. It hears itself with 0.9 in head 0, the first word with 0.9 in head 1 and with 1 in head 2, where the entropy is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\n1000 0 0\n1000 0 0\n490 0 510\n",
+          "note": "three words, one head, just over half"
+        },
+        {
+          "input": "1\n1 3\n333 333 334\n334 333 333\n333 334 333\n",
+          "note": "three equal parts"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4\n1000 0 0 0\n1000 0 0 0\n0 500 500 0\n0 0 500 500\n1000 0 0 0\n1000 0 0 0\n500 0 500 0\n500 0 0 500\n1000 0 0 0\n1000 0 0 0\n500 500 0 0\n500 0 500 0\n",
+          "note": "exactly one half, twice: the first line of the list wins"
+        },
+        {
+          "input": "1\n1 8\n1000 0 0 0 0 0 0 0\n1000 0 0 0 0 0 0 0\n250 0 0 250 250 250 0 0\n250 0 0 0 250 250 250 0\n250 250 250 0 0 0 0 250\n250 250 250 250 0 0 0 0\n250 250 250 250 0 0 0 0\n250 250 250 250 0 0 0 0\n",
+          "note": "an entropy exactly at the limit: 2 bits for 8 words"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 6\n500 100 100 100 100 100\n500 100 100 100 100 100\n100 500 100 100 100 100\n100 100 500 100 100 100\n100 100 100 500 100 100\n100 100 100 100 500 100\n",
+          "note": "half on the previous word, the rest thin: still previous"
+        },
+        {
+          "input": "1\n1 8\n125 125 125 125 125 125 125 125\n125 125 125 125 125 125 125 125\n400 0 0 0 0 0 600 0\n0 400 0 0 0 600 0 0\n400 0 0 600 0 0 0 0\n0 0 600 0 0 400 0 0\n0 600 0 0 0 0 400 0\n400 0 0 600 0 0 0 0\n",
+          "note": "a mixed head: two places only, never the same habit"
+        },
+        {
+          "input": "1\n1 5\n1000 0 0 0 0\n0 1000 0 0 0\n0 0 450 0 550\n0 550 0 450 0\n550 0 0 0 450\n",
+          "note": "listeners 0 and 1 hear themselves, the others do not reach half"
+        },
+        {
+          "input": "1\n1 5\n0 1000 0 0 0\n0 0 1000 0 0\n0 0 0 1000 0\n0 0 0 0 1000\n0 1000 0 0 0\n",
+          "note": "everybody hears the next word"
+        },
+        {
+          "input": "1\n2 4\n0 0 0 1000\n0 0 0 1000\n0 0 1000 0\n1000 0 0 0\n0 0 0 1000\n0 0 0 1000\n999 0 0 1\n0 1000 0 0\n",
+          "note": "one listener makes up for another: mean 0.5"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          9,
+          "early"
+        ],
+        [
+          13,
+          30,
+          3,
+          7,
+          "half"
+        ],
+        [
+          14,
+          30,
+          3,
+          8,
+          "half"
+        ],
+        [
+          15,
+          60,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          4,
+          12,
+          "early"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          13,
+          120,
+          "full"
+        ],
+        [
+          22,
+          1,
+          16,
+          110,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          8,
+          16,
+          "half"
+        ],
+        [
+          32,
+          40,
+          8,
+          16,
+          "early"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Where in the square map do the weights of the habit \"previous word\" lie? And those of \"itself\" and \"first word\"?",
+    "Two of the habits are diagonals and one is a column. Cut off the first two rows before you take a mean; a diagonal of the map without them starts at another column.",
+    "For the entropy, `log2(0)` must not reach the sum: use 1 in place of a weight of 0 inside the log, and the product is 0 anyway."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h n^2)",
+      "space": "O(n)",
+      "summary": "Walk through the listeners from the third on, add up the three habit weights and the entropy one weight at a time, then check the list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h n^2)",
+      "space": "O(h n^2)",
+      "summary": "Drop the first two rows of all maps at once, read two diagonals and one column, take means, and work out all entropies with a safe log."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The heat map of one head over six words. A switch picks one of four heads; the listeners are read one after another, the active row lights up, and bars show how the three habit means settle.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"head","kind":"choice","label":{"en":"Head","hi-Latn":"Head"},"values":["head A","head B","head C","head D"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Listener 'Ravi' is skipped: here two habits point at the same word or have no word.","hi-Latn":"Listener 'Ravi' chhoda jaata hai: yahan do aadatein ek hi word par hain ya word hai hi nahi."},"panels":[{"type":"cells","rows":[["0.89","0.03","0.02","0.02","0.02","0.02"],["0.85","0.02","0.02","0.05","0.03","0.02"],["0.02","0.89","0.03","0.03","0.02","0.02"],["0.03","0.02","0.87","0.02","0.04","0.02"],["0.02","0.03","0.02","0.89","0.03","0.01"],["0.04","0.02","0.04","0.03","0.83","0.03"]],"tones":[["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0,0,0],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"0"},{"label":"Entropy so far","value":"0.00 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"Listener 'asked' is skipped: here two habits point at the same word or have no word.","hi-Latn":"Listener 'asked' chhoda jaata hai: yahan do aadatein ek hi word par hain ya word hai hi nahi."},"panels":[{"type":"cells","rows":[["0.89","0.03","0.02","0.02","0.02","0.02"],["0.85","0.02","0.02","0.05","0.03","0.02"],["0.02","0.89","0.03","0.03","0.02","0.02"],["0.03","0.02","0.87","0.02","0.04","0.02"],["0.02","0.03","0.02","0.89","0.03","0.01"],["0.04","0.02","0.04","0.03","0.83","0.03"]],"tones":[[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0,0,0],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"0"},{"label":"Entropy so far","value":"0.00 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'why' hears 'asked' most, 0.89. Means so far: previous 0.89, itself 0.03, first 0.02.","hi-Latn":"'why' sabse zyada 'asked' ko sunta hai, 0.89. Ab tak ke mean: previous 0.89, itself 0.03, first 0.02."},"panels":[{"type":"cells","rows":[["0.89","0.03","0.02","0.02","0.02","0.02"],["0.85","0.02","0.02","0.05","0.03","0.02"],["0.02","0.89","0.03","0.03","0.02","0.02"],["0.03","0.02","0.87","0.02","0.04","0.02"],["0.02","0.03","0.02","0.89","0.03","0.01"],["0.04","0.02","0.04","0.03","0.83","0.03"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.8875,0.02786,0.01924],"range":[0,1],"tones":["good","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"1"},{"label":"Entropy so far","value":"0.77 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'the' hears 'why' most, 0.87. Means so far: previous 0.88, itself 0.03, first 0.03.","hi-Latn":"'the' sabse zyada 'why' ko sunta hai, 0.87. Ab tak ke mean: previous 0.88, itself 0.03, first 0.03."},"panels":[{"type":"cells","rows":[["0.89","0.03","0.02","0.02","0.02","0.02"],["0.85","0.02","0.02","0.05","0.03","0.02"],["0.02","0.89","0.03","0.03","0.02","0.02"],["0.03","0.02","0.87","0.02","0.04","0.02"],["0.02","0.03","0.02","0.89","0.03","0.01"],["0.04","0.02","0.04","0.03","0.83","0.03"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.8779,0.02547,0.02558],"range":[0,1],"tones":["good","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"2"},{"label":"Entropy so far","value":"0.81 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'moon' hears 'the' most, 0.89. Means so far: previous 0.88, itself 0.03, first 0.03.","hi-Latn":"'moon' sabse zyada 'the' ko sunta hai, 0.89. Ab tak ke mean: previous 0.88, itself 0.03, first 0.03."},"panels":[{"type":"cells","rows":[["0.89","0.03","0.02","0.02","0.02","0.02"],["0.85","0.02","0.02","0.05","0.03","0.02"],["0.02","0.89","0.03","0.03","0.02","0.02"],["0.03","0.02","0.87","0.02","0.04","0.02"],["0.02","0.03","0.02","0.89","0.03","0.01"],["0.04","0.02","0.04","0.03","0.83","0.03"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.8804,0.02665,0.02534],"range":[0,1],"tones":["good","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"3"},{"label":"Entropy so far","value":"0.80 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'shrinks' hears 'moon' most, 0.83. Means so far: previous 0.87, itself 0.03, first 0.03.","hi-Latn":"'shrinks' sabse zyada 'moon' ko sunta hai, 0.83. Ab tak ke mean: previous 0.87, itself 0.03, first 0.03."},"panels":[{"type":"cells","rows":[["0.89","0.03","0.02","0.02","0.02","0.02"],["0.85","0.02","0.02","0.05","0.03","0.02"],["0.02","0.89","0.03","0.03","0.02","0.02"],["0.03","0.02","0.87","0.02","0.04","0.02"],["0.02","0.03","0.02","0.89","0.03","0.01"],["0.04","0.02","0.04","0.03","0.83","0.03"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.869,0.02766,0.02943],"range":[0,1],"tones":["good","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"4"},{"label":"Entropy so far","value":"0.86 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Listener 'Ravi' is skipped: here two habits point at the same word or have no word.","hi-Latn":"Listener 'Ravi' chhoda jaata hai: yahan do aadatein ek hi word par hain ya word hai hi nahi."},"panels":[{"type":"cells","rows":[["0.84","0.04","0.03","0.03","0.02","0.03"],["0.79","0.03","0.03","0.06","0.05","0.03"],["0.76","0.06","0.05","0.05","0.04","0.04"],["0.83","0.03","0.04","0.03","0.05","0.03"],["0.81","0.05","0.03","0.05","0.05","0.02"],["0.85","0.02","0.04","0.03","0.03","0.03"]],"tones":[["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0,0,0],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"0"},{"label":"Entropy so far","value":"0.00 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"Listener 'asked' is skipped: here two habits point at the same word or have no word.","hi-Latn":"Listener 'asked' chhoda jaata hai: yahan do aadatein ek hi word par hain ya word hai hi nahi."},"panels":[{"type":"cells","rows":[["0.84","0.04","0.03","0.03","0.02","0.03"],["0.79","0.03","0.03","0.06","0.05","0.03"],["0.76","0.06","0.05","0.05","0.04","0.04"],["0.83","0.03","0.04","0.03","0.05","0.03"],["0.81","0.05","0.03","0.05","0.05","0.02"],["0.85","0.02","0.04","0.03","0.03","0.03"]],"tones":[[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0,0,0],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"0"},{"label":"Entropy so far","value":"0.00 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'why' hears 'Ravi' most, 0.76. Means so far: previous 0.06, itself 0.05, first 0.76.","hi-Latn":"'why' sabse zyada 'Ravi' ko sunta hai, 0.76. Ab tak ke mean: previous 0.06, itself 0.05, first 0.76."},"panels":[{"type":"cells","rows":[["0.84","0.04","0.03","0.03","0.02","0.03"],["0.79","0.03","0.03","0.06","0.05","0.03"],["0.76","0.06","0.05","0.05","0.04","0.04"],["0.83","0.03","0.04","0.03","0.05","0.03"],["0.81","0.05","0.03","0.05","0.05","0.02"],["0.85","0.02","0.04","0.03","0.03","0.03"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.05815,0.05469,0.7587],"range":[0,1],"tones":["second","second","good"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"1"},{"label":"Entropy so far","value":"1.35 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'the' hears 'Ravi' most, 0.83. Means so far: previous 0.05, itself 0.04, first 0.80.","hi-Latn":"'the' sabse zyada 'Ravi' ko sunta hai, 0.83. Ab tak ke mean: previous 0.05, itself 0.04, first 0.80."},"panels":[{"type":"cells","rows":[["0.84","0.04","0.03","0.03","0.02","0.03"],["0.79","0.03","0.03","0.06","0.05","0.03"],["0.76","0.06","0.05","0.05","0.04","0.04"],["0.83","0.03","0.04","0.03","0.05","0.03"],["0.81","0.05","0.03","0.05","0.05","0.02"],["0.85","0.02","0.04","0.03","0.03","0.03"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.04789,0.04234,0.7958],"range":[0,1],"tones":["second","second","good"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"2"},{"label":"Entropy so far","value":"1.19 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'moon' hears 'Ravi' most, 0.81. Means so far: previous 0.05, itself 0.04, first 0.80.","hi-Latn":"'moon' sabse zyada 'Ravi' ko sunta hai, 0.81. Ab tak ke mean: previous 0.05, itself 0.04, first 0.80."},"panels":[{"type":"cells","rows":[["0.84","0.04","0.03","0.03","0.02","0.03"],["0.79","0.03","0.03","0.06","0.05","0.03"],["0.76","0.06","0.05","0.05","0.04","0.04"],["0.83","0.03","0.04","0.03","0.05","0.03"],["0.81","0.05","0.03","0.05","0.05","0.02"],["0.85","0.02","0.04","0.03","0.03","0.03"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.04785,0.04385,0.7995],"range":[0,1],"tones":["second","second","good"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"3"},{"label":"Entropy so far","value":"1.18 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'shrinks' hears 'Ravi' most, 0.85. Means so far: previous 0.04, itself 0.04, first 0.81.","hi-Latn":"'shrinks' sabse zyada 'Ravi' ko sunta hai, 0.85. Ab tak ke mean: previous 0.04, itself 0.04, first 0.81."},"panels":[{"type":"cells","rows":[["0.84","0.04","0.03","0.03","0.02","0.03"],["0.79","0.03","0.03","0.06","0.05","0.03"],["0.76","0.06","0.05","0.05","0.04","0.04"],["0.83","0.03","0.04","0.03","0.05","0.03"],["0.81","0.05","0.03","0.05","0.05","0.02"],["0.85","0.02","0.04","0.03","0.03","0.03"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.04293,0.04065,0.8114],"range":[0,1],"tones":["second","second","good"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"4"},{"label":"Entropy so far","value":"1.12 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Listener 'Ravi' is skipped: here two habits point at the same word or have no word.","hi-Latn":"Listener 'Ravi' chhoda jaata hai: yahan do aadatein ek hi word par hain ya word hai hi nahi."},"panels":[{"type":"cells","rows":[["0.21","0.21","0.17","0.14","0.12","0.15"],["0.16","0.12","0.12","0.26","0.20","0.14"],["0.14","0.21","0.20","0.19","0.13","0.14"],["0.20","0.12","0.18","0.14","0.23","0.12"],["0.17","0.20","0.12","0.20","0.20","0.10"],["0.22","0.12","0.18","0.17","0.14","0.16"]],"tones":[["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0,0,0],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"0"},{"label":"Entropy so far","value":"0.00 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"Listener 'asked' is skipped: here two habits point at the same word or have no word.","hi-Latn":"Listener 'asked' chhoda jaata hai: yahan do aadatein ek hi word par hain ya word hai hi nahi."},"panels":[{"type":"cells","rows":[["0.21","0.21","0.17","0.14","0.12","0.15"],["0.16","0.12","0.12","0.26","0.20","0.14"],["0.14","0.21","0.20","0.19","0.13","0.14"],["0.20","0.12","0.18","0.14","0.23","0.12"],["0.17","0.20","0.12","0.20","0.20","0.10"],["0.22","0.12","0.18","0.17","0.14","0.16"]],"tones":[[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0,0,0],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"0"},{"label":"Entropy so far","value":"0.00 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'why' hears 'asked' most, 0.21. Means so far: previous 0.21, itself 0.20, first 0.14.","hi-Latn":"'why' sabse zyada 'asked' ko sunta hai, 0.21. Ab tak ke mean: previous 0.21, itself 0.20, first 0.14."},"panels":[{"type":"cells","rows":[["0.21","0.21","0.17","0.14","0.12","0.15"],["0.16","0.12","0.12","0.26","0.20","0.14"],["0.14","0.21","0.20","0.19","0.13","0.14"],["0.20","0.12","0.18","0.14","0.23","0.12"],["0.17","0.20","0.12","0.20","0.20","0.10"],["0.22","0.12","0.18","0.17","0.14","0.16"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.2083,0.196,0.1353],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"1"},{"label":"Entropy so far","value":"2.56 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'the' hears 'moon' most, 0.23. Means so far: previous 0.19, itself 0.17, first 0.17.","hi-Latn":"'the' sabse zyada 'moon' ko sunta hai, 0.23. Ab tak ke mean: previous 0.19, itself 0.17, first 0.17."},"panels":[{"type":"cells","rows":[["0.21","0.21","0.17","0.14","0.12","0.15"],["0.16","0.12","0.12","0.26","0.20","0.14"],["0.14","0.21","0.20","0.19","0.13","0.14"],["0.20","0.12","0.18","0.14","0.23","0.12"],["0.17","0.20","0.12","0.20","0.20","0.10"],["0.22","0.12","0.18","0.17","0.14","0.16"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.1944,0.1699,0.1671],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"2"},{"label":"Entropy so far","value":"2.55 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'moon' hears 'the' most, 0.20. Means so far: previous 0.20, itself 0.18, first 0.17.","hi-Latn":"'moon' sabse zyada 'the' ko sunta hai, 0.20. Ab tak ke mean: previous 0.20, itself 0.18, first 0.17."},"panels":[{"type":"cells","rows":[["0.21","0.21","0.17","0.14","0.12","0.15"],["0.16","0.12","0.12","0.26","0.20","0.14"],["0.14","0.21","0.20","0.19","0.13","0.14"],["0.20","0.12","0.18","0.14","0.23","0.12"],["0.17","0.20","0.12","0.20","0.20","0.10"],["0.22","0.12","0.18","0.17","0.14","0.16"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.1978,0.1802,0.1688],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"3"},{"label":"Entropy so far","value":"2.55 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'shrinks' hears 'Ravi' most, 0.22. Means so far: previous 0.18, itself 0.17, first 0.18.","hi-Latn":"'shrinks' sabse zyada 'Ravi' ko sunta hai, 0.22. Ab tak ke mean: previous 0.18, itself 0.17, first 0.18."},"panels":[{"type":"cells","rows":[["0.21","0.21","0.17","0.14","0.12","0.15"],["0.16","0.12","0.12","0.26","0.20","0.14"],["0.14","0.21","0.20","0.19","0.13","0.14"],["0.20","0.12","0.18","0.14","0.23","0.12"],["0.17","0.20","0.12","0.20","0.20","0.10"],["0.22","0.12","0.18","0.17","0.14","0.16"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.1845,0.175,0.1806],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"4"},{"label":"Entropy so far","value":"2.55 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Listener 'Ravi' is skipped: here two habits point at the same word or have no word.","hi-Latn":"Listener 'Ravi' chhoda jaata hai: yahan do aadatein ek hi word par hain ya word hai hi nahi."},"panels":[{"type":"cells","rows":[["0.50","0.00","0.00","0.49","0.00","0.00"],["0.00","0.29","0.00","0.01","0.70","0.00"],["0.00","0.00","0.47","0.00","0.00","0.51"],["0.66","0.00","0.00","0.32","0.00","0.00"],["0.00","0.59","0.00","0.00","0.40","0.00"],["0.00","0.00","0.62","0.00","0.00","0.36"]],"tones":[["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0,0,0],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"0"},{"label":"Entropy so far","value":"0.00 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"Listener 'asked' is skipped: here two habits point at the same word or have no word.","hi-Latn":"Listener 'asked' chhoda jaata hai: yahan do aadatein ek hi word par hain ya word hai hi nahi."},"panels":[{"type":"cells","rows":[["0.50","0.00","0.00","0.49","0.00","0.00"],["0.00","0.29","0.00","0.01","0.70","0.00"],["0.00","0.00","0.47","0.00","0.00","0.51"],["0.66","0.00","0.00","0.32","0.00","0.00"],["0.00","0.59","0.00","0.00","0.40","0.00"],["0.00","0.00","0.62","0.00","0.00","0.36"]],"tones":[[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0,0,0],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"0"},{"label":"Entropy so far","value":"0.00 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'why' hears 'shrinks' most, 0.51. Means so far: previous 0.00, itself 0.47, first 0.00.","hi-Latn":"'why' sabse zyada 'shrinks' ko sunta hai, 0.51. Ab tak ke mean: previous 0.00, itself 0.47, first 0.00."},"panels":[{"type":"cells","rows":[["0.50","0.00","0.00","0.49","0.00","0.00"],["0.00","0.29","0.00","0.01","0.70","0.00"],["0.00","0.00","0.47","0.00","0.00","0.51"],["0.66","0.00","0.00","0.32","0.00","0.00"],["0.00","0.59","0.00","0.00","0.40","0.00"],["0.00","0.00","0.62","0.00","0.00","0.36"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.004583,0.4739,0.002977],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"1"},{"label":"Entropy so far","value":"1.12 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'the' hears 'Ravi' most, 0.66. Means so far: previous 0.00, itself 0.40, first 0.33.","hi-Latn":"'the' sabse zyada 'Ravi' ko sunta hai, 0.66. Ab tak ke mean: previous 0.00, itself 0.40, first 0.33."},"panels":[{"type":"cells","rows":[["0.50","0.00","0.00","0.49","0.00","0.00"],["0.00","0.29","0.00","0.01","0.70","0.00"],["0.00","0.00","0.47","0.00","0.00","0.51"],["0.66","0.00","0.00","0.32","0.00","0.00"],["0.00","0.59","0.00","0.00","0.40","0.00"],["0.00","0.00","0.62","0.00","0.00","0.36"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.00413,0.398,0.3337],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"2"},{"label":"Entropy so far","value":"1.08 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'moon' hears 'asked' most, 0.59. Means so far: previous 0.00, itself 0.40, first 0.22.","hi-Latn":"'moon' sabse zyada 'asked' ko sunta hai, 0.59. Ab tak ke mean: previous 0.00, itself 0.40, first 0.22."},"panels":[{"type":"cells","rows":[["0.50","0.00","0.00","0.49","0.00","0.00"],["0.00","0.29","0.00","0.01","0.70","0.00"],["0.00","0.00","0.47","0.00","0.00","0.51"],["0.66","0.00","0.00","0.32","0.00","0.00"],["0.00","0.59","0.00","0.00","0.40","0.00"],["0.00","0.00","0.62","0.00","0.00","0.36"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.003981,0.3978,0.2235],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"3"},{"label":"Entropy so far","value":"1.07 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]},{"caption":{"en":"'shrinks' hears 'why' most, 0.62. Means so far: previous 0.00, itself 0.39, first 0.17.","hi-Latn":"'shrinks' sabse zyada 'why' ko sunta hai, 0.62. Ab tak ke mean: previous 0.00, itself 0.39, first 0.17."},"panels":[{"type":"cells","rows":[["0.50","0.00","0.00","0.49","0.00","0.00"],["0.00","0.29","0.00","0.01","0.70","0.00"],["0.00","0.00","0.47","0.00","0.00","0.51"],["0.66","0.00","0.00","0.32","0.00","0.00"],["0.00","0.59","0.00","0.00","0.40","0.00"],["0.00","0.00","0.62","0.00","0.00","0.36"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"]],"rowNames":["Ravi","asked","why","the","moon","shrinks"],"colNames":["Ravi","asked","why","the","moon","shrinks"],"title":{"en":"Rows listen, columns are heard","hi-Latn":"Rows sunti hain, columns sune jaate hain"}},{"type":"bars","names":["previous","itself","first"],"values":[0.003733,0.389,0.1688],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Means so far, limit 0.5","hi-Latn":"Ab tak ke mean, seema 0.5"}}],"readouts":[{"label":"Listeners counted","value":"4"},{"label":"Entropy so far","value":"1.07 bits","tone":"main"},{"label":"Limit for spread","value":"1.58 bits","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you see in an attention map that a head always hears the previous word?",
+    "back": "The weights lie on the diagonal just below the main one. Take the mean of that diagonal, without the first listeners, where several habits point at the same word."
+  },
+  "related": [
+    "ml-many-ears-split-join",
+    "ml-one-question-many-answers",
+    "ml-silent-row-safe-weights"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har kaan ki ek aadat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `h n` hai aur phir `h · n` lines, head ke baad head, jinme ek row ke `n` weights **hazaarwe hisson** mein hain: poore numbers jinka jod 1000 hai. Program aapka function bulane se pehle unhe 1000 se divide karta hai.",
+      "output_format": "Har case ke liye `h` lines, har head ki ek: uska naam aur uska `E`, 6 decimals ke saath. `E` mein `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ h ≤ 16`\n- `3 ≤ n ≤ 120`\n- `the sum of h · n · n over all cases ≤ 200000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek head aur teen words hamesha hote hain.",
+        "ties": "List ki pehli sahi line naam deti hai.",
+        "floating": "E 0.00001 ki chhoot ke saath dekha jaata hai; naam theek wahi hona chahiye."
+      },
+      "hints": [
+        "Chaukor map mein \"pichhla word\" wali aadat ke weights kahan pade hain? Aur \"khud\" aur \"pehla word\" ke?",
+        "Do aadatein diagonals hain aur ek column hai. Mean lene se pehle pehli do rows hata do; unke bina map ka diagonal kisi aur column se shuru hota hai.",
+        "Entropy mein `log2(0)` ko sum tak mat aane do: log ke andar 0 weight ki jagah 1 rakho, product to waise bhi 0 hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teesre listener se aage ek-ek karke chalo, teeno aadaton ke weights aur entropy har baar ek weight karke jodo, aur ant mein list ko upar se neeche dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare maps ki pehli do rows ek saath hatao, do diagonals aur ek column padho, mean lo, aur surakshit log se saari entropies nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Head 0 mein listener 2 aur 3 apne pehle wale word ko 0.8 aur 1 dete hain, mean 0.9: previous. Unki entropies 0.721928 aur 0 hain. Head 1 chaaron words barabar sunta hai: 2 bits, aur spread ki seema 1 hai."
+            },
+            {
+              "explanation": "Teen words mein sirf listener 2 gina jaata hai. Head 0 mein wo khud ko 0.9 se sunta hai, head 1 mein pehle word ko 0.9 se aur head 2 mein 1 se, jahan entropy 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe words par ek head ka heat map. Ek switch chaar mein se ek head chunta hai; listeners ek ke baad ek padhe jaate hain, chaalu row chamakti hai, aur bars dikhate hain ki teeno aadaton ke mean kaise tay hote hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Attention map mein kaise dikhta hai ki head hamesha pichhla word sunta hai?",
+        "back": "Weights main diagonal ke theek neeche wale diagonal par hote hain. Us diagonal ka mean lo, pehle listeners ke bina, kyunki wahan kai aadatein ek hi word par hoti hain."
+      }
+    }
+  }
+}

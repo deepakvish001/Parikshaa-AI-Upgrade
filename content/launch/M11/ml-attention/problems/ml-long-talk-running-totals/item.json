@@ -1,0 +1,457 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-long-talk-running-totals",
+  "version": 1,
+  "title": "The discussion that never slows down",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "linear-attention",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, feature map, numbers and tests; the idea is linear attention from the paper \"Transformers are RNNs\" (2020).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d m`, then a line with the `n` values of `start`. Then come `n` rows of `Q`, `n` rows of `K` and `n` rows of `V`, one row a line.",
+  "output_format": "For every case `n` lines with the `m` numbers of each output row, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ d, m ≤ 8`\n- `the sum of n · (2d + m) over all cases ≤ 120000`\n- `-5 ≤ q, k ≤ 5, at most 2 decimals`\n- `-10 ≤ v ≤ 10, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of n(2d + m) is at most 120000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "q",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "k",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one speaker, and every listener hears at least himself.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-talk-still-heard.py"
+      },
+      "expect": "WA",
+      "why": "Never empties the running totals, so the second talk still hears the first one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hears-the-whole-talk.py"
+      },
+      "expect": "WA",
+      "why": "Uses the totals of the whole talk for everybody, so a listener also hears people who speak later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-head-count.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the number of speakers heard and not by the sum of their weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-maps-after-the-product.py"
+      },
+      "expect": "WA",
+      "why": "Works with the plain keys and maps only the finished sums, but the map of a sum is not the sum of the maps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 1\n1 0\n1 0\n0 1\n0 1\n1 -1\n10\n2\n",
+          "expected": "10.000000\n7.000000\n",
+          "explanation": "The first listener hears only himself. For the second, the mapped query is (1, 2) and the mapped keys are (1, 2) and (2, 0.5), so the weights are 5 and 3: (5 · 10 + 3 · 2) / 8 = 7."
+        },
+        {
+          "input": "1\n4 1 2\n1 0 1 0\n0\n2\n-1\n1\n1\n-1\n3\n0\n8 0\n-2 5\n4 4\n9 -1\n",
+          "expected": "8.000000 0.000000\n6.000000 1.000000\n4.000000 4.000000\n5.000000 3.000000\n",
+          "explanation": "The third speaker starts a new talk, so he hears only himself. The mapped keys are 2, 0.5, 4 and 1; listener 2 weighs 4 to 1, and so does listener 4, but only over places 3 and 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1\n0\n0\n-3.5\n",
+          "note": "one speaker, one number"
+        },
+        {
+          "input": "1\n1 3 4\n1\n-5 5 0\n5 -5 0\n1 -2 3 -4\n",
+          "note": "one speaker with a wide value"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1\n1 0 0\n-5 -5\n5 5\n-5 5\n-5 -5\n5 5\n5 -5\n10\n-10\n10\n",
+          "note": "the smallest and the largest mapped numbers side by side"
+        },
+        {
+          "input": "1\n4 1 1\n1 1 1 1\n1\n2\n3\n4\n4\n3\n2\n1\n7\n-7\n5\n-5\n",
+          "note": "every place starts its own talk"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 1\n1 0 0 0\n1 2\n-3 0\n0 0\n5 -5\n1 -1\n1 -1\n1 -1\n1 -1\n4\n8\n-6\n10\n",
+          "note": "equal keys give a plain running mean"
+        },
+        {
+          "input": "1\n3 3 1\n1 0 0\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n3\n0\n9\n",
+          "note": "zeros: the map gives 1, not 0"
+        },
+        {
+          "input": "1\n4 1 1\n1 0 0 1\n2\n2\n2\n2\n-1\n0\n1\n2\n1\n2\n3\n4\n",
+          "note": "a new talk at the very last place"
+        },
+        {
+          "input": "1\n3 1 5\n1 1 0\n0.5\n-0.5\n1.5\n-2.25\n0.75\n3\n1 2 3 4 5\n-1 -2 -3 -4 -5\n10 0 -10 0 10\n",
+          "note": "values wider than keys, one restart"
+        },
+        {
+          "input": "1\n4 2 2\n1 0 0 0\n1 -1\n-1 1\n2 2\n-2 -2\n4 -4\n-4 4\n3 -3\n-3 3\n1 9\n2 8\n3 7\n4 6\n",
+          "note": "plain keys that cancel in the sum"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          12,
+          5,
+          2,
+          "long"
+        ],
+        [
+          14,
+          30,
+          7,
+          3,
+          1,
+          "whole"
+        ],
+        [
+          15,
+          15,
+          20,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          30,
+          4,
+          8,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          2,
+          1,
+          "one"
+        ],
+        [
+          22,
+          1,
+          12000,
+          4,
+          2,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          1,
+          4,
+          "every"
+        ],
+        [
+          32,
+          1,
+          6000,
+          8,
+          4,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "Write out the bottom sum for listener `i`. Which part of each term depends on `i`, and which only on `j`?",
+    "The part with `i` can stand outside the sum. What is left inside is a sum over the speakers so far, and it is the same kind of sum for every listener.",
+    "Keep two totals inside a talk: the sum of $\\phi(k_j)$, a list of `d` numbers, and the sum of $\\phi(k_j)$ times $v_j$, a table of `d` by `m`. Each listener multiplies both by $\\phi(q_i)$ and divides. A new talk starts them from 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 (d + m))",
+      "space": "O(n)",
+      "summary": "For each listener walk back to the start of the talk, work out every weight on its own and take the weighted mean."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d m)",
+      "space": "O(n d m)",
+      "summary": "Take the query out of the sums: running totals of the mapped keys and of mapped key times value, started again at each talk, give every listener's answer with one small product."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten speakers with one value each, drawn as dots. The listener moves from left to right; bars show how the weight is shared among the speakers heard, and a line grows with the outputs. A switch sets where a second talk begins.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"second","kind":"choice","label":{"en":"Second talk starts at","hi-Latn":"Doosri charcha kahan se"},"values":["none","4","7"],"start":1}],"marks":[{"type":"segments","pairs":[[0.5,0,10.5,0]],"tone":"mute"},{"type":"dots","points":[[1,6],[2,-4],[3,3],[4,8],[5,-7],[6,5],[7,-2],[8,9],[9,-5],[10,1]],"tone":"second"},{"type":"dots","points":[[1,6]],"tone":"main","big":true},{"type":"line","points":[[1,6],[2,-0.7273]],"tone":"main"},{"type":"dots","points":[[2,-0.7273]],"tone":"main","big":true},{"type":"line","points":[[1,6],[2,-0.7273],[3,2.462]],"tone":"main"},{"type":"dots","points":[[3,2.462]],"tone":"main","big":true},{"type":"line","points":[[1,6],[2,-0.7273],[3,2.462],[4,5.124]],"tone":"main"},{"type":"dots","points":[[4,5.124]],"tone":"main","big":true},{"type":"line","points":[[1,6],[2,-0.7273],[3,2.462],[4,5.124],[5,1.132]],"tone":"main"},{"type":"dots","points":[[5,1.132]],"tone":"main","big":true},{"type":"line","points":[[1,6],[2,-0.7273],[3,2.462],[4,5.124],[5,1.132],[6,2.327]],"tone":"main"},{"type":"dots","points":[[6,2.327]],"tone":"main","big":true},{"type":"line","points":[[1,6],[2,-0.7273],[3,2.462],[4,5.124],[5,1.132],[6,2.327],[7,3.579]],"tone":"main"},{"type":"dots","points":[[7,3.579]],"tone":"main","big":true},{"type":"line","points":[[1,6],[2,-0.7273],[3,2.462],[4,5.124],[5,1.132],[6,2.327],[7,3.579],[8,1.884]],"tone":"main"},{"type":"dots","points":[[8,1.884]],"tone":"main","big":true},{"type":"line","points":[[1,6],[2,-0.7273],[3,2.462],[4,5.124],[5,1.132],[6,2.327],[7,3.579],[8,1.884],[9,1.91]],"tone":"main"},{"type":"dots","points":[[9,1.91]],"tone":"main","big":true},{"type":"line","points":[[1,6],[2,-0.7273],[3,2.462],[4,5.124],[5,1.132],[6,2.327],[7,3.579],[8,1.884],[9,1.91],[10,3.831]],"tone":"main"},{"type":"dots","points":[[10,3.831]],"tone":"main","big":true},{"type":"segments","pairs":[[3.5,-10,3.5,10]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,8]],"tone":"main","big":true},{"type":"line","points":[[4,8],[5,-0.3333]],"tone":"main"},{"type":"dots","points":[[5,-0.3333]],"tone":"main","big":true},{"type":"line","points":[[4,8],[5,-0.3333],[6,3.603]],"tone":"main"},{"type":"dots","points":[[6,3.603]],"tone":"main","big":true},{"type":"line","points":[[4,8],[5,-0.3333],[6,3.603],[7,3.731]],"tone":"main"},{"type":"dots","points":[[7,3.731]],"tone":"main","big":true},{"type":"line","points":[[4,8],[5,-0.3333],[6,3.603],[7,3.731],[8,2.501]],"tone":"main"},{"type":"dots","points":[[8,2.501]],"tone":"main","big":true},{"type":"line","points":[[4,8],[5,-0.3333],[6,3.603],[7,3.731],[8,2.501],[9,1.619]],"tone":"main"},{"type":"dots","points":[[9,1.619]],"tone":"main","big":true},{"type":"line","points":[[4,8],[5,-0.3333],[6,3.603],[7,3.731],[8,2.501],[9,1.619],[10,3.657]],"tone":"main"},{"type":"dots","points":[[10,3.657]],"tone":"main","big":true},{"type":"segments","pairs":[[6.5,-10,6.5,10]],"tone":"bad","dashed":true},{"type":"dots","points":[[7,-2]],"tone":"main","big":true},{"type":"line","points":[[7,-2],[8,2.515]],"tone":"main"},{"type":"dots","points":[[8,2.515]],"tone":"main","big":true},{"type":"line","points":[[7,-2],[8,2.515],[9,-0.2041]],"tone":"main"},{"type":"dots","points":[[9,-0.2041]],"tone":"main","big":true},{"type":"line","points":[[7,-2],[8,2.515],[9,-0.2041],[10,2.203]],"tone":"main"},{"type":"dots","points":[[10,2.203]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Listener 1 hears 1 in all, most of all speaker 1 (100%). Output 6.00.","hi-Latn":"Listener 1 ne kul 1 ko suna, sabse zyada speaker 1 ko (100%). Output 6.00."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[1,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,1,2],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"1","tone":"second"},{"label":"Sum of raw weights","value":"6.17"},{"label":"Output","value":"6.00","tone":"main"}]},{"caption":{"en":"Listener 2 hears 2 in all, most of all speaker 2 (67%). Output -0.73.","hi-Latn":"Listener 2 ne kul 2 ko suna, sabse zyada speaker 2 ko (67%). Output -0.73."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.3273,0.6727,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,1,3,4],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"2","tone":"second"},{"label":"Sum of raw weights","value":"9.17"},{"label":"Output","value":"-0.73","tone":"main"}]},{"caption":{"en":"Listener 3 hears 3 in all, most of all speaker 3 (46%). Output 2.46.","hi-Latn":"Listener 3 ne kul 3 ko suna, sabse zyada speaker 3 ko (46%). Output 2.46."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.3231,0.2154,0.4615,0,0,0,0,0,0,0],"range":[0,1],"tones":["second","second","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,1,5,6],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"3","tone":"second"},{"label":"Sum of raw weights","value":"16.25"},{"label":"Output","value":"2.46","tone":"main"}]},{"caption":{"en":"Listener 4 hears 4 in all, most of all speaker 1 (43%). Output 5.12.","hi-Latn":"Listener 4 ne kul 4 ko suna, sabse zyada speaker 1 ko (43%). Output 5.12."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.4271,0.08135,0.2092,0.2824,0,0,0,0,0,0],"range":[0,1],"tones":["second","second","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,1,7,8],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"4","tone":"second"},{"label":"Sum of raw weights","value":"28.68"},{"label":"Output","value":"5.12","tone":"main"}]},{"caption":{"en":"Listener 5 hears 5 in all, most of all speaker 3 (51%). Output 1.13.","hi-Latn":"Listener 5 ne kul 5 ko suna, sabse zyada speaker 3 ko (51%). Output 1.13."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.1086,0.2535,0.5122,0.05587,0.06984,0,0,0,0,0],"range":[0,1],"tones":["second","second","second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,1,9,10],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"5","tone":"second"},{"label":"Sum of raw weights","value":"16.11"},{"label":"Output","value":"1.13","tone":"main"}]},{"caption":{"en":"Listener 6 hears 6 in all, most of all speaker 3 (37%). Output 2.33.","hi-Latn":"Listener 6 ne kul 6 ko suna, sabse zyada speaker 3 ko (37%). Output 2.33."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.127,0.1787,0.3669,0.07338,0.05644,0.1976,0,0,0,0],"range":[0,1],"tones":["second","second","second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,1,11,12],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"6","tone":"second"},{"label":"Sum of raw weights","value":"35.43"},{"label":"Output","value":"2.33","tone":"main"}]},{"caption":{"en":"Listener 7 hears 7 in all, most of all speaker 6 (29%). Output 3.58.","hi-Latn":"Listener 7 ne kul 7 ko suna, sabse zyada speaker 6 ko (29%). Output 3.58."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.2137,0.06749,0.1575,0.1395,0.04499,0.2925,0.08436,0,0,0],"range":[0,1],"tones":["second","second","second","second","second","second","main","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,1,13,14],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"7","tone":"second"},{"label":"Sum of raw weights","value":"44.45"},{"label":"Output","value":"3.58","tone":"main"}]},{"caption":{"en":"Listener 8 hears 8 in all, most of all speaker 3 (29%). Output 1.88.","hi-Latn":"Listener 8 ne kul 8 ko suna, sabse zyada speaker 3 ko (29%). Output 1.88."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.04986,0.144,0.2897,0.02374,0.03799,0.09023,0.2149,0.1496,0,0],"range":[0,1],"tones":["second","second","second","second","second","second","second","main","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,1,15,16],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"8","tone":"second"},{"label":"Sum of raw weights","value":"70.19"},{"label":"Output","value":"1.88","tone":"main"}]},{"caption":{"en":"Listener 9 hears 9 in all, most of all speaker 9 (18%). Output 1.91.","hi-Latn":"Listener 9 ne kul 9 ko suna, sabse zyada speaker 9 ko (18%). Output 1.91."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.1119,0.07459,0.1598,0.07032,0.03197,0.1598,0.1039,0.1119,0.1758,0],"range":[0,1],"tones":["second","second","second","second","second","second","second","second","main","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,1,17,18],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"9","tone":"second"},{"label":"Sum of raw weights","value":"62.57"},{"label":"Output","value":"1.91","tone":"main"}]},{"caption":{"en":"Listener 10 hears 10 in all, most of all speaker 6 (24%). Output 3.83.","hi-Latn":"Listener 10 ne kul 10 ko suna, sabse zyada speaker 6 ko (24%). Output 3.83."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.1765,0.02528,0.07,0.1172,0.03062,0.2362,0.02333,0.09333,0.04375,0.1837],"range":[0,1],"tones":["second","second","second","second","second","second","second","second","second","main"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,1,19,20],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"10","tone":"second"},{"label":"Sum of raw weights","value":"85.72"},{"label":"Output","value":"3.83","tone":"main"}]}]},{"frames":[{"caption":{"en":"Listener 1 hears 1 in all, most of all speaker 1 (100%). Output 6.00.","hi-Latn":"Listener 1 ne kul 1 ko suna, sabse zyada speaker 1 ko (100%). Output 6.00."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[1,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,21,1,2],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"1","tone":"second"},{"label":"Sum of raw weights","value":"6.17"},{"label":"Output","value":"6.00","tone":"main"}]},{"caption":{"en":"Listener 2 hears 2 in all, most of all speaker 2 (67%). Output -0.73.","hi-Latn":"Listener 2 ne kul 2 ko suna, sabse zyada speaker 2 ko (67%). Output -0.73."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.3273,0.6727,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,21,1,3,4],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"2","tone":"second"},{"label":"Sum of raw weights","value":"9.17"},{"label":"Output","value":"-0.73","tone":"main"}]},{"caption":{"en":"Listener 3 hears 3 in all, most of all speaker 3 (46%). Output 2.46.","hi-Latn":"Listener 3 ne kul 3 ko suna, sabse zyada speaker 3 ko (46%). Output 2.46."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.3231,0.2154,0.4615,0,0,0,0,0,0,0],"range":[0,1],"tones":["second","second","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,21,1,5,6],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"3","tone":"second"},{"label":"Sum of raw weights","value":"16.25"},{"label":"Output","value":"2.46","tone":"main"}]},{"caption":{"en":"A new talk starts, the old one is forgotten. Listener 4 hears 1 in all, most of all speaker 4 (100%). Output 8.00.","hi-Latn":"Nayi charcha shuru, purani bhool gaye. Listener 4 ne kul 1 ko suna, sabse zyada speaker 4 ko (100%). Output 8.00."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0,0,0,1,0,0,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,21,1,5,22],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"1","tone":"second"},{"label":"Sum of raw weights","value":"8.10"},{"label":"Output","value":"8.00","tone":"main"}]},{"caption":{"en":"Listener 5 hears 2 in all, most of all speaker 5 (56%). Output -0.33.","hi-Latn":"Listener 5 ne kul 2 ko suna, sabse zyada speaker 5 ko (56%). Output -0.33."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0,0,0,0.4444,0.5556,0,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,21,1,5,23,24],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"2","tone":"second"},{"label":"Sum of raw weights","value":"2.02"},{"label":"Output","value":"-0.33","tone":"main"}]},{"caption":{"en":"Listener 6 hears 3 in all, most of all speaker 6 (60%). Output 3.60.","hi-Latn":"Listener 6 ne kul 3 ko suna, sabse zyada speaker 6 ko (60%). Output 3.60."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0,0,0,0.2241,0.1724,0.6034,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","second","second","main","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,21,1,5,25,26],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"3","tone":"second"},{"label":"Sum of raw weights","value":"11.60"},{"label":"Output","value":"3.60","tone":"main"}]},{"caption":{"en":"Listener 7 hears 4 in all, most of all speaker 6 (52%). Output 3.73.","hi-Latn":"Listener 7 ne kul 4 ko suna, sabse zyada speaker 6 ko (52%). Output 3.73."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0,0,0,0.2485,0.08016,0.521,0.1503,0,0,0],"range":[0,1],"tones":["mute","mute","mute","second","second","second","main","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,21,1,5,27,28],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"4","tone":"second"},{"label":"Sum of raw weights","value":"24.95"},{"label":"Output","value":"3.73","tone":"main"}]},{"caption":{"en":"Listener 8 hears 5 in all, most of all speaker 7 (42%). Output 2.50.","hi-Latn":"Listener 8 ne kul 5 ko suna, sabse zyada speaker 7 ko (42%). Output 2.50."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0,0,0,0.04598,0.07356,0.1747,0.4161,0.2897,0,0],"range":[0,1],"tones":["mute","mute","mute","second","second","second","second","main","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,21,1,5,29,30],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"5","tone":"second"},{"label":"Sum of raw weights","value":"36.25"},{"label":"Output","value":"2.50","tone":"main"}]},{"caption":{"en":"Listener 9 hears 6 in all, most of all speaker 9 (27%). Output 1.62.","hi-Latn":"Listener 9 ne kul 6 ko suna, sabse zyada speaker 9 ko (27%). Output 1.62."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0,0,0,0.1076,0.0489,0.2445,0.1589,0.1711,0.2689,0],"range":[0,1],"tones":["mute","mute","mute","second","second","second","second","second","main","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,21,1,5,31,32],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"6","tone":"second"},{"label":"Sum of raw weights","value":"40.90"},{"label":"Output","value":"1.62","tone":"main"}]},{"caption":{"en":"Listener 10 hears 7 in all, most of all speaker 6 (32%). Output 3.66.","hi-Latn":"Listener 10 ne kul 7 ko suna, sabse zyada speaker 6 ko (32%). Output 3.66."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0,0,0,0.161,0.04205,0.3244,0.03204,0.1282,0.06007,0.2523],"range":[0,1],"tones":["mute","mute","mute","second","second","second","second","second","second","main"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,21,1,5,33,34],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"7","tone":"second"},{"label":"Sum of raw weights","value":"62.42"},{"label":"Output","value":"3.66","tone":"main"}]}]},{"frames":[{"caption":{"en":"Listener 1 hears 1 in all, most of all speaker 1 (100%). Output 6.00.","hi-Latn":"Listener 1 ne kul 1 ko suna, sabse zyada speaker 1 ko (100%). Output 6.00."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[1,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,35,1,2],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"1","tone":"second"},{"label":"Sum of raw weights","value":"6.17"},{"label":"Output","value":"6.00","tone":"main"}]},{"caption":{"en":"Listener 2 hears 2 in all, most of all speaker 2 (67%). Output -0.73.","hi-Latn":"Listener 2 ne kul 2 ko suna, sabse zyada speaker 2 ko (67%). Output -0.73."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.3273,0.6727,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,35,1,3,4],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"2","tone":"second"},{"label":"Sum of raw weights","value":"9.17"},{"label":"Output","value":"-0.73","tone":"main"}]},{"caption":{"en":"Listener 3 hears 3 in all, most of all speaker 3 (46%). Output 2.46.","hi-Latn":"Listener 3 ne kul 3 ko suna, sabse zyada speaker 3 ko (46%). Output 2.46."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.3231,0.2154,0.4615,0,0,0,0,0,0,0],"range":[0,1],"tones":["second","second","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,35,1,5,6],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"3","tone":"second"},{"label":"Sum of raw weights","value":"16.25"},{"label":"Output","value":"2.46","tone":"main"}]},{"caption":{"en":"Listener 4 hears 4 in all, most of all speaker 1 (43%). Output 5.12.","hi-Latn":"Listener 4 ne kul 4 ko suna, sabse zyada speaker 1 ko (43%). Output 5.12."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.4271,0.08135,0.2092,0.2824,0,0,0,0,0,0],"range":[0,1],"tones":["second","second","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,35,1,7,8],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"4","tone":"second"},{"label":"Sum of raw weights","value":"28.68"},{"label":"Output","value":"5.12","tone":"main"}]},{"caption":{"en":"Listener 5 hears 5 in all, most of all speaker 3 (51%). Output 1.13.","hi-Latn":"Listener 5 ne kul 5 ko suna, sabse zyada speaker 3 ko (51%). Output 1.13."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.1086,0.2535,0.5122,0.05587,0.06984,0,0,0,0,0],"range":[0,1],"tones":["second","second","second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,35,1,9,10],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"5","tone":"second"},{"label":"Sum of raw weights","value":"16.11"},{"label":"Output","value":"1.13","tone":"main"}]},{"caption":{"en":"Listener 6 hears 6 in all, most of all speaker 3 (37%). Output 2.33.","hi-Latn":"Listener 6 ne kul 6 ko suna, sabse zyada speaker 3 ko (37%). Output 2.33."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.127,0.1787,0.3669,0.07338,0.05644,0.1976,0,0,0,0],"range":[0,1],"tones":["second","second","second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,35,1,11,12],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"6","tone":"second"},{"label":"Sum of raw weights","value":"35.43"},{"label":"Output","value":"2.33","tone":"main"}]},{"caption":{"en":"A new talk starts, the old one is forgotten. Listener 7 hears 1 in all, most of all speaker 7 (100%). Output -2.00.","hi-Latn":"Nayi charcha shuru, purani bhool gaye. Listener 7 ne kul 1 ko suna, sabse zyada speaker 7 ko (100%). Output -2.00."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0,0,0,0,0,0,1,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","main","mute","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,35,1,11,36],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"1","tone":"second"},{"label":"Sum of raw weights","value":"3.75"},{"label":"Output","value":"-2.00","tone":"main"}]},{"caption":{"en":"Listener 8 hears 2 in all, most of all speaker 7 (59%). Output 2.51.","hi-Latn":"Listener 8 ne kul 2 ko suna, sabse zyada speaker 7 ko (59%). Output 2.51."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0,0,0,0,0,0,0.5896,0.4104,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","second","main","mute","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,35,1,11,37,38],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"2","tone":"second"},{"label":"Sum of raw weights","value":"25.58"},{"label":"Output","value":"2.51","tone":"main"}]},{"caption":{"en":"Listener 9 hears 3 in all, most of all speaker 9 (45%). Output -0.20.","hi-Latn":"Listener 9 ne kul 3 ko suna, sabse zyada speaker 9 ko (45%). Output -0.20."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0,0,0,0,0,0,0.2653,0.2857,0.449,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","second","second","main","mute"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,35,1,11,39,40],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"3","tone":"second"},{"label":"Sum of raw weights","value":"24.50"},{"label":"Output","value":"-0.20","tone":"main"}]},{"caption":{"en":"Listener 10 hears 4 in all, most of all speaker 10 (53%). Output 2.20.","hi-Latn":"Listener 10 ne kul 4 ko suna, sabse zyada speaker 10 ko (53%). Output 2.20."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0,0,0,0,0,0,0.0678,0.2712,0.1271,0.5339],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","second","second","second","main"],"title":{"en":"Share of the weight per speaker","hi-Latn":"Har speaker ka weight mein hissa"}},{"type":"plot","x":[0.5,10.5],"y":[-10,10],"marks":[0,35,1,11,41,42],"xLabel":"speaker","yLabel":"value","title":{"en":"Dots: values. Line: outputs","hi-Latn":"Dots: values. Line: outputs"}}],"readouts":[{"label":"Heard","value":"4","tone":"second"},{"label":"Sum of raw weights","value":"29.50"},{"label":"Output","value":"2.20","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When can causal attention run without its n by n table of weights?",
+    "back": "When a weight is a dot product of a mapped query and a mapped key. Then the query leaves the sum, and running totals of the mapped keys and of key times value serve every listener."
+  },
+  "related": [
+    "ml-attention-map-memory-bill",
+    "ml-no-peeking-no-blanks",
+    "ml-one-question-many-answers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Charcha jo kabhi dheemi nahi padti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d m` wali line se shuru hota hai, phir ek line mein `start` ki `n` values. Phir `Q` ki `n` rows, `K` ki `n` rows aur `V` ki `n` rows, har line mein ek row.",
+      "output_format": "Har case ke liye `n` lines, har ek mein output row ke `m` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ d, m ≤ 8`\n- `the sum of n · (2d + m) over all cases ≤ 120000`\n- `-5 ≤ q, k ≤ 5, at most 2 decimals`\n- `-10 ≤ v ≤ 10, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek speaker hamesha hota hai, aur har listener kam se kam khud ko sunta hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Listener `i` ka neeche wala sum khol kar likho. Har term ka kaunsa hissa `i` par tika hai, aur kaunsa sirf `j` par?",
+        "`i` wala hissa sum ke bahar aa sakta hai. Andar jo bachta hai wo ab tak ke speakers ka sum hai, aur har listener ke liye ek hi tarah ka sum hai.",
+        "Charcha ke andar do totals rakho: $\\phi(k_j)$ ka sum, `d` numbers ki list, aur $\\phi(k_j)$ guna $v_j$ ka sum, `d` by `m` ki table. Har listener dono ko $\\phi(q_i)$ se multiply karke divide karta hai. Nayi charcha inhe 0 se shuru karti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har listener ke liye charcha ki shuruaat tak peeche jao, har weight alag se nikalo aur weighted mean lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Query ko sum ke bahar nikalo: mapped keys ke aur mapped key guna value ke running totals, jo har charcha par naye shuru hote hain, har listener ka jawab ek chhote product se de dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla listener sirf khud ko sunta hai. Doosre ke liye mapped query (1, 2) hai aur mapped keys (1, 2) aur (2, 0.5), isliye weights 5 aur 3 hain: (5 · 10 + 3 · 2) / 8 = 7."
+            },
+            {
+              "explanation": "Teesra speaker nayi charcha shuru karta hai, isliye sirf khud ko sunta hai. Mapped keys 2, 0.5, 4 aur 1 hain; listener 2 ka tol 4 aur 1 ka hai, aur listener 4 ka bhi, par sirf jagah 3 aur 4 par."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das speakers, har ek ki ek value, dots ki tarah. Listener baayein se daayein badhta hai; bars dikhate hain ki weight sune gaye speakers mein kaise bantta hai, aur outputs ki line badhti jaati hai. Ek switch batata hai ki doosri charcha kahan shuru hoti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Causal attention apni n by n weights ki table ke bina kab chal sakti hai?",
+        "back": "Jab weight mapped query aur mapped key ka dot product ho. Tab query sum ke bahar aa jaati hai, aur mapped keys ke aur key guna value ke running totals har listener ke kaam aate hain."
+      }
+    }
+  }
+}

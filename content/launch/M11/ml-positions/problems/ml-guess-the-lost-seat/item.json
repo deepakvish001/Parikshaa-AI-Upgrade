@@ -1,0 +1,462 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-guess-the-lost-seat",
+  "version": 1,
+  "title": "Guess the lost seat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "positions",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "rotary-positions",
+      "vectorized-search",
+      "matrix-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, story, numbers and tests; it runs the classic rotary position embedding backwards, to find the position from the turned vector.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Position",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `n d P base`. Then come `n` lines, one a passenger: the `d` numbers of `x` and then the `d` numbers of `y`.",
+  "output_format": "For every case `n` lines: the seat and its miss with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 50, 1 ≤ n ≤ 2000, 1 ≤ P ≤ 20000`\n- `2 ≤ d ≤ 32, d mod 2 = 0`\n- `the sum of n · P over all cases ≤ 4000000`\n- `the sum of n · d over all cases ≤ 32000`\n- `2 ≤ base ≤ 100000`\n- `-100 ≤ x, y ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 2,
+      "max": 32
+    },
+    {
+      "name": "P",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "base",
+      "type": "int",
+      "min": 2,
+      "max": 100000
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one passenger and one seat.",
+    "ties": "The smallest seat among those with the same miss.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-other-way.py"
+      },
+      "expect": "WA",
+      "why": "Has the wrong sign in the sine part, so it looks for the seat that turns the vector backwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-seat-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last of the equal seats when a vector is all zeros."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-first-pair.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the fastest pair, which comes round again after about 6 seats and is then fooled by the noise."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strongest-agreement-of-any-sign.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest absolute agreement, so a seat where the vector points the opposite way can win."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-seats-from-one.py"
+      },
+      "expect": "WA",
+      "why": "Counts the seats from 1 to P when it makes the angles."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 4 10\n1 0 0.5 0.9\n2 1 -2.2 -0.7\n",
+          "expected": "1 0.005050\n3 0.006285\n",
+          "explanation": "One pair, 1 radian a seat. Seat 1 turns (1, 0) to (0.540, 0.841), very near the copy. For the second passenger seat 3 gives (-2.121, -0.708)."
+        },
+        {
+          "input": "2\n1 4 12 100\n1 2 3 0 1.4 1.7 2.4 1.9\n2 2 5 10\n0 0 3 4\n3 0 -3 0\n",
+          "expected": "6 0.065894\n0 25.000000\n3 0.180135\n",
+          "explanation": "The first passenger is on seat 6: the fast pair alone would nearly fit seat 0 too, but the slow pair has turned by 0.6. The second vector is all zeros, so every seat misses by 25 and seat 0 is taken. For the last one, 3 radians is nearly half a turn."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 2\n3 4 -4 3\n",
+          "note": "only one seat"
+        },
+        {
+          "input": "1\n1 2 2 10\n5 0 5 0\n",
+          "note": "two seats, no noise at seat 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 5 100000\n100 100 100 100 100 100 100 100\n-100 100 100 -100 -100 100 100 -100\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "1\n1 2 3 2\n1 0 -0.416 0.909\n",
+          "note": "smallest base, last seat of three"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 7 10\n0 0 0 0 1 2 3 4\n0 0 0 0 0 0 0 0\n",
+          "note": "x all zeros: every seat ties"
+        },
+        {
+          "input": "1\n1 2 6 10\n3 4 0 0\n",
+          "note": "y all zeros: every seat ties"
+        },
+        {
+          "input": "1\n1 2 4 10\n10 0 -10 0\n",
+          "note": "the copy points the opposite way: negative agreement is not a match"
+        },
+        {
+          "input": "1\n2 2 5 10\n2 0 -0.8 1.8\n0 2 -1.8 -0.8\n",
+          "note": "two passengers on the same seat"
+        },
+        {
+          "input": "1\n1 4 10 50\n8 0 0 8 0.1 0.05 -0.03 0.1\n",
+          "note": "the copy is much shorter than the vector"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          6,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          8,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          5,
+          6,
+          15,
+          "zero"
+        ],
+        [
+          14,
+          40,
+          3,
+          4,
+          12,
+          "last"
+        ],
+        [
+          15,
+          40,
+          4,
+          6,
+          20,
+          "flip"
+        ],
+        [
+          16,
+          30,
+          6,
+          10,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          16,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1000,
+          32,
+          4000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          200,
+          32,
+          20000,
+          "full"
+        ],
+        [
+          32,
+          50,
+          8,
+          12,
+          60,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Open the square $\\|u - y\\|^2$ with $u$ the turned vector. A turn does not change a vector's length, so which one of the three parts depends on the seat?",
+    "For one pair, the dot product of the turned $(a, b)$ with $(e, f)$ is a number times $\\cos\\theta$ plus another number times $\\sin\\theta$. Neither of the two numbers depends on the seat.",
+    "Put these numbers into two tables of shape `(n, d/2)`, and the cosines and sines of all seats into two tables of shape `(d/2, P)`. Two matrix products then give the agreement of every passenger with every seat."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n P d)",
+      "space": "O(d)",
+      "summary": "For every passenger try every seat: turn the vector there, add up the squared differences and keep the first smallest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n P d)",
+      "space": "O(n P)",
+      "summary": "The miss is a fixed part minus twice a dot product, and that dot product is two matrix products between passenger tables and seat tables; take its first largest value."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The miss of every seat from 0 to 23 for one passenger whose true seat is 13. With one pair of channels the curve has many deep valleys; each pair added makes one valley the clear winner. A dot walks along the seats while bars show what each pair adds.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pairs","kind":"choice","label":{"en":"Pairs of channels used","hi-Latn":"Kitne pairs lage"},"values":["1","2","4"],"start":0}],"marks":[{"type":"line","points":[[0,0.761],[1,0.3388],[2,3.268],[3,6.856],[4,7.804],[5,5.24],[6,1.522],[7,0.0677],[8,2.215],[9,5.989],[10,7.92],[11,6.233],[12,2.478],[13,0.1086],[14,1.302],[15,4.962],[16,7.723],[17,7.047]],"tone":"mute"},{"type":"segments","pairs":[[13,0,13,8.554]],"tone":"third","dashed":true},{"type":"dots","points":[[0,0.761]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0,0.761]],"tone":"main","big":true},{"type":"dots","points":[[1,0.3388]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,0.3388]],"tone":"main","big":true},{"type":"dots","points":[[2,3.268]],"tone":"main","big":true},{"type":"dots","points":[[3,6.856]],"tone":"main","big":true},{"type":"dots","points":[[4,7.804]],"tone":"main","big":true},{"type":"dots","points":[[5,5.24]],"tone":"main","big":true},{"type":"dots","points":[[6,1.522]],"tone":"main","big":true},{"type":"dots","points":[[7,0.0677]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[7,0.0677]],"tone":"main","big":true},{"type":"dots","points":[[8,2.215]],"tone":"main","big":true},{"type":"dots","points":[[9,5.989]],"tone":"main","big":true},{"type":"dots","points":[[10,7.92]],"tone":"main","big":true},{"type":"dots","points":[[11,6.233]],"tone":"main","big":true},{"type":"dots","points":[[12,2.478]],"tone":"main","big":true},{"type":"dots","points":[[13,0.1086]],"tone":"main","big":true},{"type":"dots","points":[[14,1.302]],"tone":"main","big":true},{"type":"dots","points":[[15,4.962]],"tone":"main","big":true},{"type":"dots","points":[[16,7.723]],"tone":"main","big":true},{"type":"dots","points":[[17,7.047]],"tone":"main","big":true},{"type":"line","points":[[0,0.8302],[1,1.05],[2,5.403],[3,10.89],[4,13.78],[5,12.79],[6,9.931],[7,8.427],[8,9.627],[9,11.77],[10,11.73],[11,8.184],[12,3.078],[13,0.1632],[14,1.739],[15,6.623],[16,11.18],[17,12.49]],"tone":"mute"},{"type":"segments","pairs":[[13,0,13,14.88]],"tone":"third","dashed":true},{"type":"dots","points":[[0,0.8302]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0,0.8302]],"tone":"main","big":true},{"type":"dots","points":[[1,1.05]],"tone":"main","big":true},{"type":"dots","points":[[2,5.403]],"tone":"main","big":true},{"type":"dots","points":[[3,10.89]],"tone":"main","big":true},{"type":"dots","points":[[4,13.78]],"tone":"main","big":true},{"type":"dots","points":[[5,12.79]],"tone":"main","big":true},{"type":"dots","points":[[6,9.931]],"tone":"main","big":true},{"type":"dots","points":[[7,8.427]],"tone":"main","big":true},{"type":"dots","points":[[8,9.627]],"tone":"main","big":true},{"type":"dots","points":[[9,11.77]],"tone":"main","big":true},{"type":"dots","points":[[10,11.73]],"tone":"main","big":true},{"type":"dots","points":[[11,8.184]],"tone":"main","big":true},{"type":"dots","points":[[12,3.078]],"tone":"main","big":true},{"type":"dots","points":[[13,0.1632]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[13,0.1632]],"tone":"main","big":true},{"type":"dots","points":[[14,1.739]],"tone":"main","big":true},{"type":"dots","points":[[15,6.623]],"tone":"main","big":true},{"type":"dots","points":[[16,11.18]],"tone":"main","big":true},{"type":"dots","points":[[17,12.49]],"tone":"main","big":true},{"type":"line","points":[[0,10.83],[1,10.36],[2,13.89],[3,18.44],[4,20.32],[5,18.28],[6,14.36],[7,11.83],[8,12.09],[9,13.4],[10,12.69],[11,8.637],[12,3.227],[13,0.2178],[14,1.911],[15,7.12],[16,12.2],[17,14.19]],"tone":"mute"},{"type":"segments","pairs":[[13,0,13,21.95]],"tone":"third","dashed":true},{"type":"dots","points":[[0,10.83]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0,10.83]],"tone":"main","big":true},{"type":"dots","points":[[1,10.36]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,10.36]],"tone":"main","big":true},{"type":"dots","points":[[2,13.89]],"tone":"main","big":true},{"type":"dots","points":[[3,18.44]],"tone":"main","big":true},{"type":"dots","points":[[4,20.32]],"tone":"main","big":true},{"type":"dots","points":[[5,18.28]],"tone":"main","big":true},{"type":"dots","points":[[6,14.36]],"tone":"main","big":true},{"type":"dots","points":[[7,11.83]],"tone":"main","big":true},{"type":"dots","points":[[8,12.09]],"tone":"main","big":true},{"type":"dots","points":[[9,13.4]],"tone":"main","big":true},{"type":"dots","points":[[10,12.69]],"tone":"main","big":true},{"type":"dots","points":[[11,8.637]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[11,8.637]],"tone":"main","big":true},{"type":"dots","points":[[12,3.227]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[12,3.227]],"tone":"main","big":true},{"type":"dots","points":[[13,0.2178]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[13,0.2178]],"tone":"main","big":true},{"type":"dots","points":[[14,1.911]],"tone":"main","big":true},{"type":"dots","points":[[15,7.12]],"tone":"main","big":true},{"type":"dots","points":[[16,12.2]],"tone":"main","big":true},{"type":"dots","points":[[17,14.19]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Seat 0: miss 0.76. Smallest so far: seat 0 with 0.76.","hi-Latn":"Seat 0: miss 0.76. Ab tak sabse kam: seat 0, 0.76."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,2,3],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[0.761,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"0.76","tone":"good"}]},{"caption":{"en":"Seat 1: miss 0.34. Smallest so far: seat 1 with 0.34.","hi-Latn":"Seat 1: miss 0.34. Ab tak sabse kam: seat 1, 0.34."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,4,5],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[0.3388,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"0.34","tone":"good"}]},{"caption":{"en":"Seat 2: miss 3.27. Smallest so far: seat 1 with 0.34.","hi-Latn":"Seat 2: miss 3.27. Ab tak sabse kam: seat 1, 0.34."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,4,6],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[3.268,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"0.34","tone":"good"}]},{"caption":{"en":"Seat 3: miss 6.86. Smallest so far: seat 1 with 0.34.","hi-Latn":"Seat 3: miss 6.86. Ab tak sabse kam: seat 1, 0.34."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,4,7],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[6.856,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"0.34","tone":"good"}]},{"caption":{"en":"Seat 4: miss 7.80. Smallest so far: seat 1 with 0.34.","hi-Latn":"Seat 4: miss 7.80. Ab tak sabse kam: seat 1, 0.34."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,4,8],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[7.804,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"0.34","tone":"good"}]},{"caption":{"en":"Seat 5: miss 5.24. Smallest so far: seat 1 with 0.34.","hi-Latn":"Seat 5: miss 5.24. Ab tak sabse kam: seat 1, 0.34."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,4,9],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[5.24,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"0.34","tone":"good"}]},{"caption":{"en":"Seat 6: miss 1.52. Smallest so far: seat 1 with 0.34.","hi-Latn":"Seat 6: miss 1.52. Ab tak sabse kam: seat 1, 0.34."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,4,10],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[1.522,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"0.34","tone":"good"}]},{"caption":{"en":"Seat 7: miss 0.07. Smallest so far: seat 7 with 0.07.","hi-Latn":"Seat 7: miss 0.07. Ab tak sabse kam: seat 7, 0.07."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,11,12],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[0.0677,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"7","tone":"good"},{"label":"Its miss","value":"0.07","tone":"good"}]},{"caption":{"en":"Seat 8: miss 2.21. Smallest so far: seat 7 with 0.07.","hi-Latn":"Seat 8: miss 2.21. Ab tak sabse kam: seat 7, 0.07."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,11,13],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[2.215,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"7","tone":"good"},{"label":"Its miss","value":"0.07","tone":"good"}]},{"caption":{"en":"Seat 9: miss 5.99. Smallest so far: seat 7 with 0.07.","hi-Latn":"Seat 9: miss 5.99. Ab tak sabse kam: seat 7, 0.07."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,11,14],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[5.989,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"7","tone":"good"},{"label":"Its miss","value":"0.07","tone":"good"}]},{"caption":{"en":"Seat 10: miss 7.92. Smallest so far: seat 7 with 0.07.","hi-Latn":"Seat 10: miss 7.92. Ab tak sabse kam: seat 7, 0.07."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,11,15],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[7.92,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"7","tone":"good"},{"label":"Its miss","value":"0.07","tone":"good"}]},{"caption":{"en":"Seat 11: miss 6.23. Smallest so far: seat 7 with 0.07.","hi-Latn":"Seat 11: miss 6.23. Ab tak sabse kam: seat 7, 0.07."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,11,16],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[6.233,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"7","tone":"good"},{"label":"Its miss","value":"0.07","tone":"good"}]},{"caption":{"en":"Seat 12: miss 2.48. Smallest so far: seat 7 with 0.07.","hi-Latn":"Seat 12: miss 2.48. Ab tak sabse kam: seat 7, 0.07."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,11,17],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[2.478,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"7","tone":"good"},{"label":"Its miss","value":"0.07","tone":"good"}]},{"caption":{"en":"Seat 13: miss 0.11. Smallest so far: seat 7 with 0.07.","hi-Latn":"Seat 13: miss 0.11. Ab tak sabse kam: seat 7, 0.07."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,11,18],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[0.1086,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"7","tone":"good"},{"label":"Its miss","value":"0.07","tone":"good"}]},{"caption":{"en":"Seat 14: miss 1.30. Smallest so far: seat 7 with 0.07.","hi-Latn":"Seat 14: miss 1.30. Ab tak sabse kam: seat 7, 0.07."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,11,19],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[1.302,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"7","tone":"good"},{"label":"Its miss","value":"0.07","tone":"good"}]},{"caption":{"en":"Seat 15: miss 4.96. Smallest so far: seat 7 with 0.07.","hi-Latn":"Seat 15: miss 4.96. Ab tak sabse kam: seat 7, 0.07."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,11,20],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[4.962,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"7","tone":"good"},{"label":"Its miss","value":"0.07","tone":"good"}]},{"caption":{"en":"Seat 16: miss 7.72. Smallest so far: seat 7 with 0.07.","hi-Latn":"Seat 16: miss 7.72. Ab tak sabse kam: seat 7, 0.07."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,11,21],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[7.723,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"7","tone":"good"},{"label":"Its miss","value":"0.07","tone":"good"}]},{"caption":{"en":"All seats tried with 1 of 4 pairs: seat 7 wins with 0.07. The true seat is 13.","hi-Latn":"4 mein se 1 pairs se saari seats dekh li: seat 7 jeeti, miss 0.07. Asli seat 13 hai."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,8.554],"marks":[0,1,11,22],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[7.047,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute"]}],"readouts":[{"label":"Best seat","value":"7","tone":"good"},{"label":"Its miss","value":"0.07","tone":"good"}]}]},{"frames":[{"caption":{"en":"Seat 0: miss 0.83. Smallest so far: seat 0 with 0.83.","hi-Latn":"Seat 0: miss 0.83. Ab tak sabse kam: seat 0, 0.83."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,25,26],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[0.761,0.06926,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"0.83","tone":"good"}]},{"caption":{"en":"Seat 1: miss 1.05. Smallest so far: seat 0 with 0.83.","hi-Latn":"Seat 1: miss 1.05. Ab tak sabse kam: seat 0, 0.83."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,25,27],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[0.3388,0.7108,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"0.83","tone":"good"}]},{"caption":{"en":"Seat 2: miss 5.40. Smallest so far: seat 0 with 0.83.","hi-Latn":"Seat 2: miss 5.40. Ab tak sabse kam: seat 0, 0.83."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,25,28],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[3.268,2.135,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"0.83","tone":"good"}]},{"caption":{"en":"Seat 3: miss 10.89. Smallest so far: seat 0 with 0.83.","hi-Latn":"Seat 3: miss 10.89. Ab tak sabse kam: seat 0, 0.83."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,25,29],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[6.856,4.029,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"0.83","tone":"good"}]},{"caption":{"en":"Seat 4: miss 13.78. Smallest so far: seat 0 with 0.83.","hi-Latn":"Seat 4: miss 13.78. Ab tak sabse kam: seat 0, 0.83."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,25,30],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[7.804,5.978,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"0.83","tone":"good"}]},{"caption":{"en":"Seat 5: miss 12.79. Smallest so far: seat 0 with 0.83.","hi-Latn":"Seat 5: miss 12.79. Ab tak sabse kam: seat 0, 0.83."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,25,31],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[5.24,7.554,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"0.83","tone":"good"}]},{"caption":{"en":"Seat 6: miss 9.93. Smallest so far: seat 0 with 0.83.","hi-Latn":"Seat 6: miss 9.93. Ab tak sabse kam: seat 0, 0.83."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,25,32],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[1.522,8.41,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"0.83","tone":"good"}]},{"caption":{"en":"Seat 7: miss 8.43. Smallest so far: seat 0 with 0.83.","hi-Latn":"Seat 7: miss 8.43. Ab tak sabse kam: seat 0, 0.83."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,25,33],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[0.0677,8.359,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"0.83","tone":"good"}]},{"caption":{"en":"Seat 8: miss 9.63. Smallest so far: seat 0 with 0.83.","hi-Latn":"Seat 8: miss 9.63. Ab tak sabse kam: seat 0, 0.83."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,25,34],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[2.215,7.412,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"0.83","tone":"good"}]},{"caption":{"en":"Seat 9: miss 11.77. Smallest so far: seat 0 with 0.83.","hi-Latn":"Seat 9: miss 11.77. Ab tak sabse kam: seat 0, 0.83."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,25,35],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[5.989,5.778,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"0.83","tone":"good"}]},{"caption":{"en":"Seat 10: miss 11.73. Smallest so far: seat 0 with 0.83.","hi-Latn":"Seat 10: miss 11.73. Ab tak sabse kam: seat 0, 0.83."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,25,36],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[7.92,3.814,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"0.83","tone":"good"}]},{"caption":{"en":"Seat 11: miss 8.18. Smallest so far: seat 0 with 0.83.","hi-Latn":"Seat 11: miss 8.18. Ab tak sabse kam: seat 0, 0.83."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,25,37],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[6.233,1.951,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"0.83","tone":"good"}]},{"caption":{"en":"Seat 12: miss 3.08. Smallest so far: seat 0 with 0.83.","hi-Latn":"Seat 12: miss 3.08. Ab tak sabse kam: seat 0, 0.83."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,25,38],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[2.478,0.5993,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"0.83","tone":"good"}]},{"caption":{"en":"Seat 13: miss 0.16. Smallest so far: seat 13 with 0.16.","hi-Latn":"Seat 13: miss 0.16. Ab tak sabse kam: seat 13, 0.16."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,39,40],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[0.1086,0.05456,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"13","tone":"good"},{"label":"Its miss","value":"0.16","tone":"good"}]},{"caption":{"en":"Seat 14: miss 1.74. Smallest so far: seat 13 with 0.16.","hi-Latn":"Seat 14: miss 1.74. Ab tak sabse kam: seat 13, 0.16."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,39,41],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[1.302,0.4365,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"13","tone":"good"},{"label":"Its miss","value":"0.16","tone":"good"}]},{"caption":{"en":"Seat 15: miss 6.62. Smallest so far: seat 13 with 0.16.","hi-Latn":"Seat 15: miss 6.62. Ab tak sabse kam: seat 13, 0.16."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,39,42],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[4.962,1.661,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"13","tone":"good"},{"label":"Its miss","value":"0.16","tone":"good"}]},{"caption":{"en":"Seat 16: miss 11.18. Smallest so far: seat 13 with 0.16.","hi-Latn":"Seat 16: miss 11.18. Ab tak sabse kam: seat 13, 0.16."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,39,43],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[7.723,3.46,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"13","tone":"good"},{"label":"Its miss","value":"0.16","tone":"good"}]},{"caption":{"en":"All seats tried with 2 of 4 pairs: seat 13 wins with 0.16. The true seat is 13.","hi-Latn":"4 mein se 2 pairs se saari seats dekh li: seat 13 jeeti, miss 0.16. Asli seat 13 hai."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,14.88],"marks":[23,24,39,44],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[7.047,5.438,0,0],"range":[0,10],"tones":["main","main","mute","mute"]}],"readouts":[{"label":"Best seat","value":"13","tone":"good"},{"label":"Its miss","value":"0.16","tone":"good"}]}]},{"frames":[{"caption":{"en":"Seat 0: miss 10.83. Smallest so far: seat 0 with 10.83.","hi-Latn":"Seat 0: miss 10.83. Ab tak sabse kam: seat 0, 10.83."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,47,48],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[0.761,0.06926,6.675,3.323],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"0","tone":"good"},{"label":"Its miss","value":"10.83","tone":"good"}]},{"caption":{"en":"Seat 1: miss 10.36. Smallest so far: seat 1 with 10.36.","hi-Latn":"Seat 1: miss 10.36. Ab tak sabse kam: seat 1, 10.36."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,49,50],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[0.3388,0.7108,6.392,2.92],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"10.36","tone":"good"}]},{"caption":{"en":"Seat 2: miss 13.89. Smallest so far: seat 1 with 10.36.","hi-Latn":"Seat 2: miss 13.89. Ab tak sabse kam: seat 1, 10.36."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,49,51],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[3.268,2.135,5.961,2.528],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"10.36","tone":"good"}]},{"caption":{"en":"Seat 3: miss 18.44. Smallest so far: seat 1 with 10.36.","hi-Latn":"Seat 3: miss 18.44. Ab tak sabse kam: seat 1, 10.36."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,49,52],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[6.856,4.029,5.403,2.152],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"10.36","tone":"good"}]},{"caption":{"en":"Seat 4: miss 20.32. Smallest so far: seat 1 with 10.36.","hi-Latn":"Seat 4: miss 20.32. Ab tak sabse kam: seat 1, 10.36."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,49,53],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[7.804,5.978,4.745,1.796],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"10.36","tone":"good"}]},{"caption":{"en":"Seat 5: miss 18.28. Smallest so far: seat 1 with 10.36.","hi-Latn":"Seat 5: miss 18.28. Ab tak sabse kam: seat 1, 10.36."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,49,54],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[5.24,7.554,4.021,1.464],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"10.36","tone":"good"}]},{"caption":{"en":"Seat 6: miss 14.36. Smallest so far: seat 1 with 10.36.","hi-Latn":"Seat 6: miss 14.36. Ab tak sabse kam: seat 1, 10.36."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,49,55],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[1.522,8.41,3.265,1.159],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"10.36","tone":"good"}]},{"caption":{"en":"Seat 7: miss 11.83. Smallest so far: seat 1 with 10.36.","hi-Latn":"Seat 7: miss 11.83. Ab tak sabse kam: seat 1, 10.36."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,49,56],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[0.0677,8.359,2.517,0.8857],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"10.36","tone":"good"}]},{"caption":{"en":"Seat 8: miss 12.09. Smallest so far: seat 1 with 10.36.","hi-Latn":"Seat 8: miss 12.09. Ab tak sabse kam: seat 1, 10.36."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,49,57],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[2.215,7.412,1.813,0.6463],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"10.36","tone":"good"}]},{"caption":{"en":"Seat 9: miss 13.40. Smallest so far: seat 1 with 10.36.","hi-Latn":"Seat 9: miss 13.40. Ab tak sabse kam: seat 1, 10.36."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,49,58],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[5.989,5.778,1.188,0.4438],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"10.36","tone":"good"}]},{"caption":{"en":"Seat 10: miss 12.69. Smallest so far: seat 1 with 10.36.","hi-Latn":"Seat 10: miss 12.69. Ab tak sabse kam: seat 1, 10.36."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,49,59],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[7.92,3.814,0.6742,0.2802],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"1","tone":"good"},{"label":"Its miss","value":"10.36","tone":"good"}]},{"caption":{"en":"Seat 11: miss 8.64. Smallest so far: seat 11 with 8.64.","hi-Latn":"Seat 11: miss 8.64. Ab tak sabse kam: seat 11, 8.64."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,60,61],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[6.233,1.951,0.2959,0.1575],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"11","tone":"good"},{"label":"Its miss","value":"8.64","tone":"good"}]},{"caption":{"en":"Seat 12: miss 3.23. Smallest so far: seat 12 with 3.23.","hi-Latn":"Seat 12: miss 3.23. Ab tak sabse kam: seat 12, 3.23."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,62,63],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[2.478,0.5993,0.07244,0.07708],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"12","tone":"good"},{"label":"Its miss","value":"3.23","tone":"good"}]},{"caption":{"en":"Seat 13: miss 0.22. Smallest so far: seat 13 with 0.22.","hi-Latn":"Seat 13: miss 0.22. Ab tak sabse kam: seat 13, 0.22."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,64,65],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[0.1086,0.05456,0.01493,0.03975],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"13","tone":"good"},{"label":"Its miss","value":"0.22","tone":"good"}]},{"caption":{"en":"Seat 14: miss 1.91. Smallest so far: seat 13 with 0.22.","hi-Latn":"Seat 14: miss 1.91. Ab tak sabse kam: seat 13, 0.22."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,64,66],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[1.302,0.4365,0.1262,0.04597],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"13","tone":"good"},{"label":"Its miss","value":"0.22","tone":"good"}]},{"caption":{"en":"Seat 15: miss 7.12. Smallest so far: seat 13 with 0.22.","hi-Latn":"Seat 15: miss 7.12. Ab tak sabse kam: seat 13, 0.22."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,64,67],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[4.962,1.661,0.4008,0.09567],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"13","tone":"good"},{"label":"Its miss","value":"0.22","tone":"good"}]},{"caption":{"en":"Seat 16: miss 12.20. Smallest so far: seat 13 with 0.22.","hi-Latn":"Seat 16: miss 12.20. Ab tak sabse kam: seat 13, 0.22."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,64,68],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[7.723,3.46,0.825,0.1883],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"13","tone":"good"},{"label":"Its miss","value":"0.22","tone":"good"}]},{"caption":{"en":"All seats tried with 4 of 4 pairs: seat 13 wins with 0.22. The true seat is 13.","hi-Latn":"4 mein se 4 pairs se saari seats dekh li: seat 13 jeeti, miss 0.22. Asli seat 13 hai."},"panels":[{"type":"plot","x":[-0.5,17.5],"y":[0,21.95],"marks":[45,46,64,69],"xLabel":"seat","yLabel":"miss"},{"type":"bars","names":["pair 0","pair 1","pair 2","pair 3"],"values":[7.047,5.438,1.378,0.3228],"range":[0,10],"tones":["main","main","main","main"]}],"readouts":[{"label":"Best seat","value":"13","tone":"good"},{"label":"Its miss","value":"0.22","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You have a vector and its rotary-turned copy. How do you find the position for many vectors at once?",
+    "back": "Smallest distance means largest dot product, as a turn keeps the length. For each pair it is A cos + B sin with A and B free of the position, so two matrix products score all vectors against all positions."
+  },
+  "related": [
+    "ml-turning-pairs-of-numbers",
+    "ml-photo-tiles-row-column",
+    "ml-stretch-the-old-ruler"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khoyi hui seat pehchaano",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d P base` line se shuru hota hai. Phir `n` lines hain, har passenger ki ek: `x` ke `d` numbers aur phir `y` ke `d` numbers.",
+      "output_format": "Har case ke liye `n` lines: seat aur uska miss, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 50, 1 ≤ n ≤ 2000, 1 ≤ P ≤ 20000`\n- `2 ≤ d ≤ 32, d mod 2 = 0`\n- `the sum of n · P over all cases ≤ 4000000`\n- `the sum of n · d over all cases ≤ 32000`\n- `2 ≤ base ≤ 100000`\n- `-100 ≤ x, y ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek passenger aur ek seat hamesha hote hain.",
+        "ties": "Barabar miss wali seats mein sabse chhoti seat.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Square $\\|u - y\\|^2$ ko kholo, jahan $u$ ghuma hua vector hai. Ghumne se vector ki lambai nahi badalti, to teen hisson mein se kaunsa seat par tika hai?",
+        "Ek pair ke liye, ghume hue $(a, b)$ ka $(e, f)$ ke saath dot product hai: ek number guna $\\cos\\theta$, plus ek aur number guna $\\sin\\theta$. Ye dono numbers seat par nahi tikte.",
+        "In numbers ko shape `(n, d/2)` ki do tables mein rakho, aur saari seats ke cosines aur sines ko shape `(d/2, P)` ki do tables mein. Phir do matrix products se har passenger ka har seat ke saath mel mil jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har passenger ke liye har seat aazmao: vector ko wahan tak ghumao, squared farq jodo aur pehla sabse chhota rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Miss ek fixed hissa minus dot product ka dugna hai, aur wo dot product passenger tables aur seat tables ke do matrix products hain; uski pehli sabse badi value lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek pair, har seat par 1 radian. Seat 1 vector (1, 0) ko (0.540, 0.841) bana deti hai, jo copy ke bahut paas hai. Doosre passenger ke liye seat 3 se (-2.121, -0.708) milta hai."
+            },
+            {
+              "explanation": "Pehla passenger seat 6 par hai: akela tez pair seat 0 par bhi lagbhag baith jaata, par dheema pair 0.6 ghum chuka hai. Doosra vector poora zero hai, isliye har seat ka miss 25 hai aur seat 0 li jaati hai. Aakhri ke liye 3 radian lagbhag aadha chakkar hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek passenger ke liye seat 0 se 17 tak har seat ka miss; uski asli seat 13 hai. Channels ke ek pair se curve mein kai gehri ghaatiyan hain; har naya pair ek ghaati ko saaf jeeta deta hai. Ek dot seats par chalta hai aur bars har pair ka hissa dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Tumhare paas vector aur uski rotary se ghumi copy hai. Bahut saare vectors ki position ek saath kaise nikaaloge?",
+        "back": "Sabse kam distance ka matlab sabse bada dot product, kyunki ghumne se lambai nahi badalti. Har pair ke liye wo A cos + B sin hai, jahan A aur B position par nahi tikte, isliye do matrix products saare vectors ko saari positions se mila dete hain."
+      }
+    }
+  }
+}

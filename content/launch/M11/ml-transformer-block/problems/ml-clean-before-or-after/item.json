@@ -1,0 +1,452 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-clean-before-or-after",
+  "version": 1,
+  "title": "Clean before the desk or after it",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1440,
+  "tags": {
+    "topics": [
+      "numpy",
+      "layer-norm",
+      "residual-connection"
+    ],
+    "patterns": [
+      "residual-stack",
+      "normalisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own numbers and tests; the classic choice between post-norm (the 2017 transformer) and pre-norm blocks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "The transformer block",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `T d h times eps`. Then come `T` lines of `d` numbers for `x`, `T` lines of `T` numbers for `M`, `d` lines of `h` numbers for `W1`, `h` lines of `d` numbers for `W2`, 2 lines of `d` numbers for `gain` and 2 lines of `d` numbers for `shift`.",
+  "output_format": "For every case `T` lines with the table of the order *after*, then `T` lines with the table of the order *before*, all numbers with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T, d, h ≤ 200`\n- `1 ≤ times ≤ 12`\n- `0.000000000001 ≤ eps ≤ 0.1`\n- `the sum of T · T, of T · d and of d · h over all cases: each ≤ 40000`\n- `every number of the arrays is from -100 to 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "times",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.000000000001 to 0.1"
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word and one pass through the block.",
+    "floating": "Numbers are compared with a tolerance of 0.000001. A row of equal numbers has variance 0; eps keeps the division possible."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-to-the-cleaned-table.py"
+      },
+      "expect": "WA",
+      "why": "In the order before, it adds the result to the cleaned table, so the untouched path through the block is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-eps-outside-the-root.py"
+      },
+      "expect": "WA",
+      "why": "Adds eps to the standard deviation and not to the variance, which shows as soon as eps is not tiny."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-norm-for-the-table.py"
+      },
+      "expect": "WA",
+      "why": "Takes one mean and one variance over all words, so a loud word changes the cleaning of a quiet one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2 1 0.000000000001\n1 3\n4 0\n0.5 0.5\n0 1\n1 0\n0 1\n1 0\n0 2\n1 1\n1 1\n0 0\n0 0\n",
+          "expected": "-1.000000 1.000000\n1.000000 -1.000000\n1.000000 5.000000\n6.000000 -1.000000\n",
+          "explanation": "With two numbers a row, cleaning always gives -1 and 1. After: row 1 is 1, 3 plus the mix 2.5, 1.5, cleaned to -1, 1; think adds 0, 2 and cleaning gives -1, 1 again. Before: row 1 keeps 1, 3 (the mix of the clean rows is 0, 0) and think adds 0, 2."
+        },
+        {
+          "input": "1\n1 3 2 2 0.000000000001\n10 20 60\n0.5\n0.5 0\n0 -0.5\n1 1\n1 0 -1\n0 2 0\n1 1 1\n2 1 0.5\n0 0 0\n0 1 0\n",
+          "expected": "-2.202497 2.319024 -0.108888\n9.065021 21.223981 61.386320\n",
+          "explanation": "One word goes twice through the block. In the order after it ends small; in the order before the big numbers 10, 20, 60 are still easy to see."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0.1\n5\n2\n1\n3\n2\n1\n0.5\n-1\n",
+          "note": "one word, one number: the variance is 0"
+        },
+        {
+          "input": "1\n1 2 1 1 0.1\n1 2\n1\n1\n1\n0.5 -0.5\n1 2\n2 1\n0 0\n1 -1\n",
+          "note": "two numbers, one pass, eps large"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 1 0.000000000001\n100 -100\n-100 50\n100 -100\n0 100\n100\n-100\n100 100\n100 1\n1 100\n0 100\n-100 0\n",
+          "note": "largest numbers, smallest eps"
+        },
+        {
+          "input": "1\n2 3 2 12 0.01\n1 0 -1\n0.5 2 1\n0.5 0.5\n0.2 0.8\n0.3 -0.2\n0.1 0.4\n-0.5 0.2\n0.2 0.1 -0.3\n0.4 -0.2 0.1\n1 1 1\n1 1 1\n0 0 0\n0 0 0\n",
+          "note": "12 passes through a small block"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 1 0.01\n4 4 4\n0 0 0\n1 0\n0 1\n1 0\n0 1\n1 1\n1 0 0\n0 1 0\n2 2 2\n3 3 3\n1 0 -1\n0.5 0 0\n",
+          "note": "rows of equal numbers: only the shift is left of them"
+        },
+        {
+          "input": "1\n2 2 1 1 0.01\n100 -100\n0.1 0.2\n0.5 0.5\n0.5 0.5\n1\n1\n1 1\n1 1\n1 1\n0 0\n0 0\n",
+          "note": "one loud word beside a quiet one"
+        },
+        {
+          "input": "1\n1 3 1 1 0.00001\n1 2 4\n1\n1\n0\n1\n1 -1 2\n1 1 1\n5 0 -2\n0 0 0\n1 2 3\n",
+          "note": "the two norms have different gains and shifts"
+        },
+        {
+          "input": "1\n3 2 2 2 0.01\n1 2\n3 -1\n0 1\n1 1 1\n0 1 1\n0 0 0\n1 -1\n0.5 1\n1 0\n-1 1\n1 1\n1 1\n0 0\n0 0\n",
+          "note": "M is not symmetric: the last word hears nobody"
+        },
+        {
+          "input": "1\n2 2 1 1 0.1\n1 2\n2 1\n1 0\n0 1\n0\n0\n3 4\n1 1\n1 1\n0 0\n0 0\n",
+          "note": "think gives nothing: every middle number is below 0 or 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          4,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          5,
+          3,
+          3,
+          "eps"
+        ],
+        [
+          13,
+          30,
+          5,
+          3,
+          4,
+          2,
+          "loud"
+        ],
+        [
+          14,
+          30,
+          1,
+          5,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          5,
+          1,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          6,
+          7,
+          9,
+          4,
+          "loud"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          100,
+          150,
+          12,
+          "full"
+        ],
+        [
+          22,
+          1,
+          120,
+          200,
+          200,
+          12,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          8,
+          6,
+          6,
+          5,
+          "loud"
+        ],
+        [
+          32,
+          60,
+          6,
+          8,
+          6,
+          5,
+          "eps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the layer norm first as a small function of a table and a number `k`, and test it on one row: the mean of the cleaned row is 0 before gain and shift.",
+    "The mean and the variance are taken along the last axis. Keep that axis with length 1 so that the subtraction works row by row.",
+    "In the order *before*, two different tables are alive at once: the clean one goes into the step, the uncleaned one is what the result is added to."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(times · T d (T + h))",
+      "space": "O(T (d + h))",
+      "summary": "Follow the four update rules with lists and plain loops, one word and one number at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(times · T d (T + h))",
+      "space": "O(T (d + h))",
+      "summary": "One layer norm for a whole table along its last axis, and matrix products for both steps; the two orders differ only in where the norm is called."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The block drawn as a small map of parts, with the active part lit, and bars for the four numbers of one word at that moment. The controls switch between cleaning before and after and make the input quiet or loud.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"order","kind":"choice","label":{"en":"Cleaning","hi-Latn":"Safai"},"values":["before","after"],"start":0},{"id":"loud","kind":"choice","label":{"en":"Input times","hi-Latn":"Input guna"},"values":["1","10"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The word comes in. Its biggest number is 2.00 in size, its spread 0.92.","hi-Latn":"Shabd andar aata hai. Uska sabse bada number 2.00 ka hai, phailaav 0.92."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"main"},{"id":"norm 1","x":0.17,"y":0.25,"text":"norm 1","tone":"mute"},{"id":"mix","x":0.31,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.43,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 2","x":0.56,"y":0.25,"text":"norm 2","tone":"mute"},{"id":"think","x":0.7,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.82,"y":0.75,"text":"+2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"norm 1"},{"from":"norm 1","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 2"},{"from":"norm 2","to":"think"},{"from":"think","to":"+2"},{"from":"+1","to":"+2"},{"from":"+2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[1,-0.5,2,0.3],"range":[-2.474,2.474],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"2.00","tone":"main"},{"label":"Spread","value":"0.92","tone":"second"}]},{"caption":{"en":"norm 1 cleans the word: mean 0, spread 1. Now the biggest number is 1.41 in size.","hi-Latn":"norm 1 shabd saaf karta hai: mean 0, phailaav 1. Ab sabse bada number 1.41 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"norm 1","x":0.17,"y":0.25,"text":"norm 1","tone":"good"},{"id":"mix","x":0.31,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.43,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 2","x":0.56,"y":0.25,"text":"norm 2","tone":"mute"},{"id":"think","x":0.7,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.82,"y":0.75,"text":"+2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"norm 1"},{"from":"norm 1","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 2"},{"from":"norm 2","to":"think"},{"from":"think","to":"+2"},{"from":"+1","to":"+2"},{"from":"+2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[0.3264,-1.305,1.414,-0.4351],"range":[-2.474,2.474],"tones":["good","good","good","good"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"1.41","tone":"main"},{"label":"Spread","value":"1.00","tone":"second"}]},{"caption":{"en":"mix makes its note from both words. Now the biggest number is 0.29 in size.","hi-Latn":"mix dono shabdon se apna note banata hai. Ab sabse bada number 0.29 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"norm 1","x":0.17,"y":0.25,"text":"norm 1","tone":"mute"},{"id":"mix","x":0.31,"y":0.25,"text":"mix","tone":"main"},{"id":"+1","x":0.43,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 2","x":0.56,"y":0.25,"text":"norm 2","tone":"mute"},{"id":"think","x":0.7,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.82,"y":0.75,"text":"+2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"norm 1"},{"from":"norm 1","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 2"},{"from":"norm 2","to":"think"},{"from":"think","to":"+2"},{"from":"+1","to":"+2"},{"from":"+2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[0.1195,-0.2928,0.2491,-0.07581],"range":[-2.474,2.474],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"0.29","tone":"main"},{"label":"Spread","value":"0.20","tone":"second"}]},{"caption":{"en":"+1 adds the note to what came in. Now the biggest number is 2.25 in size.","hi-Latn":"+1 note ko aaye hue numbers mein jodta hai. Ab sabse bada number 2.25 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"norm 1","x":0.17,"y":0.25,"text":"norm 1","tone":"mute"},{"id":"mix","x":0.31,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.43,"y":0.75,"text":"+1","tone":"main"},{"id":"norm 2","x":0.56,"y":0.25,"text":"norm 2","tone":"mute"},{"id":"think","x":0.7,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.82,"y":0.75,"text":"+2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"norm 1"},{"from":"norm 1","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 2"},{"from":"norm 2","to":"think"},{"from":"think","to":"+2"},{"from":"+1","to":"+2"},{"from":"+2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[1.12,-0.7928,2.249,0.2242],"range":[-2.474,2.474],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"2.25","tone":"main"},{"label":"Spread","value":"1.12","tone":"second"}]},{"caption":{"en":"norm 2 cleans the word: mean 0, spread 1. Now the biggest number is 1.38 in size.","hi-Latn":"norm 2 shabd saaf karta hai: mean 0, phailaav 1. Ab sabse bada number 1.38 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"norm 1","x":0.17,"y":0.25,"text":"norm 1","tone":"mute"},{"id":"mix","x":0.31,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.43,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 2","x":0.56,"y":0.25,"text":"norm 2","tone":"good"},{"id":"think","x":0.7,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.82,"y":0.75,"text":"+2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"norm 1"},{"from":"norm 1","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 2"},{"from":"norm 2","to":"think"},{"from":"think","to":"+2"},{"from":"+1","to":"+2"},{"from":"+2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[0.3741,-1.331,1.381,-0.4243],"range":[-2.474,2.474],"tones":["good","good","good","good"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"1.38","tone":"main"},{"label":"Spread","value":"1.00","tone":"second"}]},{"caption":{"en":"think makes its note from this word alone. Now the biggest number is 1.37 in size.","hi-Latn":"think sirf is shabd se apna note banata hai. Ab sabse bada number 1.37 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"norm 1","x":0.17,"y":0.25,"text":"norm 1","tone":"mute"},{"id":"mix","x":0.31,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.43,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 2","x":0.56,"y":0.25,"text":"norm 2","tone":"mute"},{"id":"think","x":0.7,"y":0.25,"text":"think","tone":"main"},{"id":"+2","x":0.82,"y":0.75,"text":"+2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"norm 1"},{"from":"norm 1","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 2"},{"from":"norm 2","to":"think"},{"from":"think","to":"+2"},{"from":"+1","to":"+2"},{"from":"+2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[-1.177,-0.181,-1.372,-0.2113],"range":[-2.474,2.474],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"1.37","tone":"main"},{"label":"Spread","value":"0.54","tone":"second"}]},{"caption":{"en":"+2 adds the note to what came in. Now the biggest number is 0.97 in size. This goes out.","hi-Latn":"+2 note ko aaye hue numbers mein jodta hai. Ab sabse bada number 0.97 ka hai. Yahi bahar jaata hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"norm 1","x":0.17,"y":0.25,"text":"norm 1","tone":"mute"},{"id":"mix","x":0.31,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.43,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 2","x":0.56,"y":0.25,"text":"norm 2","tone":"mute"},{"id":"think","x":0.7,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.82,"y":0.75,"text":"+2","tone":"main"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"norm 1"},{"from":"norm 1","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 2"},{"from":"norm 2","to":"think"},{"from":"think","to":"+2"},{"from":"+1","to":"+2"},{"from":"+2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[-0.05715,-0.9738,0.8772,0.01289],"range":[-2.474,2.474],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"0.97","tone":"main"},{"label":"Spread","value":"0.66","tone":"second"}]}]},{"frames":[{"caption":{"en":"The word comes in. Its biggest number is 20.00 in size, its spread 9.19.","hi-Latn":"Shabd andar aata hai. Uska sabse bada number 20.00 ka hai, phailaav 9.19."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"main"},{"id":"norm 1","x":0.17,"y":0.25,"text":"norm 1","tone":"mute"},{"id":"mix","x":0.31,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.43,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 2","x":0.56,"y":0.25,"text":"norm 2","tone":"mute"},{"id":"think","x":0.7,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.82,"y":0.75,"text":"+2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"norm 1"},{"from":"norm 1","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 2"},{"from":"norm 2","to":"think"},{"from":"think","to":"+2"},{"from":"+1","to":"+2"},{"from":"+2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[10,-5,20,3],"range":[-22.27,22.27],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"20.00","tone":"main"},{"label":"Spread","value":"9.19","tone":"second"}]},{"caption":{"en":"norm 1 cleans the word: mean 0, spread 1. Now the biggest number is 1.41 in size.","hi-Latn":"norm 1 shabd saaf karta hai: mean 0, phailaav 1. Ab sabse bada number 1.41 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"norm 1","x":0.17,"y":0.25,"text":"norm 1","tone":"good"},{"id":"mix","x":0.31,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.43,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 2","x":0.56,"y":0.25,"text":"norm 2","tone":"mute"},{"id":"think","x":0.7,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.82,"y":0.75,"text":"+2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"norm 1"},{"from":"norm 1","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 2"},{"from":"norm 2","to":"think"},{"from":"think","to":"+2"},{"from":"+1","to":"+2"},{"from":"+2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[0.3264,-1.305,1.414,-0.4351],"range":[-22.27,22.27],"tones":["good","good","good","good"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"1.41","tone":"main"},{"label":"Spread","value":"1.00","tone":"second"}]},{"caption":{"en":"mix makes its note from both words. Now the biggest number is 0.29 in size.","hi-Latn":"mix dono shabdon se apna note banata hai. Ab sabse bada number 0.29 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"norm 1","x":0.17,"y":0.25,"text":"norm 1","tone":"mute"},{"id":"mix","x":0.31,"y":0.25,"text":"mix","tone":"main"},{"id":"+1","x":0.43,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 2","x":0.56,"y":0.25,"text":"norm 2","tone":"mute"},{"id":"think","x":0.7,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.82,"y":0.75,"text":"+2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"norm 1"},{"from":"norm 1","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 2"},{"from":"norm 2","to":"think"},{"from":"think","to":"+2"},{"from":"+1","to":"+2"},{"from":"+2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[0.1195,-0.2928,0.2491,-0.07581],"range":[-22.27,22.27],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"0.29","tone":"main"},{"label":"Spread","value":"0.20","tone":"second"}]},{"caption":{"en":"+1 adds the note to what came in. Now the biggest number is 20.25 in size.","hi-Latn":"+1 note ko aaye hue numbers mein jodta hai. Ab sabse bada number 20.25 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"norm 1","x":0.17,"y":0.25,"text":"norm 1","tone":"mute"},{"id":"mix","x":0.31,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.43,"y":0.75,"text":"+1","tone":"main"},{"id":"norm 2","x":0.56,"y":0.25,"text":"norm 2","tone":"mute"},{"id":"think","x":0.7,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.82,"y":0.75,"text":"+2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"norm 1"},{"from":"norm 1","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 2"},{"from":"norm 2","to":"think"},{"from":"think","to":"+2"},{"from":"+1","to":"+2"},{"from":"+2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[10.12,-5.293,20.25,2.924],"range":[-22.27,22.27],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"20.25","tone":"main"},{"label":"Spread","value":"9.39","tone":"second"}]},{"caption":{"en":"norm 2 cleans the word: mean 0, spread 1. Now the biggest number is 1.41 in size.","hi-Latn":"norm 2 shabd saaf karta hai: mean 0, phailaav 1. Ab sabse bada number 1.41 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"norm 1","x":0.17,"y":0.25,"text":"norm 1","tone":"mute"},{"id":"mix","x":0.31,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.43,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 2","x":0.56,"y":0.25,"text":"norm 2","tone":"good"},{"id":"think","x":0.7,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.82,"y":0.75,"text":"+2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"norm 1"},{"from":"norm 1","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 2"},{"from":"norm 2","to":"think"},{"from":"think","to":"+2"},{"from":"+1","to":"+2"},{"from":"+2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[0.3321,-1.309,1.41,-0.4339],"range":[-22.27,22.27],"tones":["good","good","good","good"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"1.41","tone":"main"},{"label":"Spread","value":"1.00","tone":"second"}]},{"caption":{"en":"think makes its note from this word alone. Now the biggest number is 1.41 in size.","hi-Latn":"think sirf is shabd se apna note banata hai. Ab sabse bada number 1.41 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"norm 1","x":0.17,"y":0.25,"text":"norm 1","tone":"mute"},{"id":"mix","x":0.31,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.43,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 2","x":0.56,"y":0.25,"text":"norm 2","tone":"mute"},{"id":"think","x":0.7,"y":0.25,"text":"think","tone":"main"},{"id":"+2","x":0.82,"y":0.75,"text":"+2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"norm 1"},{"from":"norm 1","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 2"},{"from":"norm 2","to":"think"},{"from":"think","to":"+2"},{"from":"+1","to":"+2"},{"from":"+2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[-1.184,-0.1873,-1.414,-0.1673],"range":[-22.27,22.27],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"1.41","tone":"main"},{"label":"Spread","value":"0.57","tone":"second"}]},{"caption":{"en":"+2 adds the note to what came in. Now the biggest number is 18.83 in size. This goes out.","hi-Latn":"+2 note ko aaye hue numbers mein jodta hai. Ab sabse bada number 18.83 ka hai. Yahi bahar jaata hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"norm 1","x":0.17,"y":0.25,"text":"norm 1","tone":"mute"},{"id":"mix","x":0.31,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.43,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 2","x":0.56,"y":0.25,"text":"norm 2","tone":"mute"},{"id":"think","x":0.7,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.82,"y":0.75,"text":"+2","tone":"main"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"norm 1"},{"from":"norm 1","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 2"},{"from":"norm 2","to":"think"},{"from":"think","to":"+2"},{"from":"+1","to":"+2"},{"from":"+2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[8.935,-5.48,18.83,2.757],"range":[-22.27,22.27],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"18.83","tone":"main"},{"label":"Spread","value":"8.88","tone":"second"}]}]},{"frames":[{"caption":{"en":"The word comes in. Its biggest number is 2.00 in size, its spread 0.92.","hi-Latn":"Shabd andar aata hai. Uska sabse bada number 2.00 ka hai, phailaav 0.92."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"main"},{"id":"mix","x":0.17,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.29,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 1","x":0.43,"y":0.75,"text":"norm 1","tone":"mute"},{"id":"think","x":0.56,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.69,"y":0.75,"text":"+2","tone":"mute"},{"id":"norm 2","x":0.82,"y":0.75,"text":"norm 2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 1"},{"from":"norm 1","to":"think"},{"from":"think","to":"+2"},{"from":"norm 1","to":"+2"},{"from":"+2","to":"norm 2"},{"from":"norm 2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[1,-0.5,2,0.3],"range":[-3.08,3.08],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"2.00","tone":"main"},{"label":"Spread","value":"0.92","tone":"second"}]},{"caption":{"en":"mix makes its note from both words. Now the biggest number is 0.80 in size.","hi-Latn":"mix dono shabdon se apna note banata hai. Ab sabse bada number 0.80 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"mix","x":0.17,"y":0.25,"text":"mix","tone":"main"},{"id":"+1","x":0.29,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 1","x":0.43,"y":0.75,"text":"norm 1","tone":"mute"},{"id":"think","x":0.56,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.69,"y":0.75,"text":"+2","tone":"mute"},{"id":"norm 2","x":0.82,"y":0.75,"text":"norm 2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 1"},{"from":"norm 1","to":"think"},{"from":"think","to":"+2"},{"from":"norm 1","to":"+2"},{"from":"+2","to":"norm 2"},{"from":"norm 2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[0.68,0.3,0.8,0.5],"range":[-3.08,3.08],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"0.80","tone":"main"},{"label":"Spread","value":"0.19","tone":"second"}]},{"caption":{"en":"+1 adds the note to what came in. Now the biggest number is 2.80 in size.","hi-Latn":"+1 note ko aaye hue numbers mein jodta hai. Ab sabse bada number 2.80 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"mix","x":0.17,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.29,"y":0.75,"text":"+1","tone":"main"},{"id":"norm 1","x":0.43,"y":0.75,"text":"norm 1","tone":"mute"},{"id":"think","x":0.56,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.69,"y":0.75,"text":"+2","tone":"mute"},{"id":"norm 2","x":0.82,"y":0.75,"text":"norm 2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 1"},{"from":"norm 1","to":"think"},{"from":"think","to":"+2"},{"from":"norm 1","to":"+2"},{"from":"+2","to":"norm 2"},{"from":"norm 2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[1.68,-0.2,2.8,0.8],"range":[-3.08,3.08],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"2.80","tone":"main"},{"label":"Spread","value":"1.11","tone":"second"}]},{"caption":{"en":"norm 1 cleans the word: mean 0, spread 1. Now the biggest number is 1.38 in size.","hi-Latn":"norm 1 shabd saaf karta hai: mean 0, phailaav 1. Ab sabse bada number 1.38 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"mix","x":0.17,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.29,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 1","x":0.43,"y":0.75,"text":"norm 1","tone":"good"},{"id":"think","x":0.56,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.69,"y":0.75,"text":"+2","tone":"mute"},{"id":"norm 2","x":0.82,"y":0.75,"text":"norm 2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 1"},{"from":"norm 1","to":"think"},{"from":"think","to":"+2"},{"from":"norm 1","to":"+2"},{"from":"+2","to":"norm 2"},{"from":"norm 2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[0.3708,-1.329,1.384,-0.425],"range":[-3.08,3.08],"tones":["good","good","good","good"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"1.38","tone":"main"},{"label":"Spread","value":"1.00","tone":"second"}]},{"caption":{"en":"think makes its note from this word alone. Now the biggest number is 1.38 in size.","hi-Latn":"think sirf is shabd se apna note banata hai. Ab sabse bada number 1.38 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"mix","x":0.17,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.29,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 1","x":0.43,"y":0.75,"text":"norm 1","tone":"mute"},{"id":"think","x":0.56,"y":0.25,"text":"think","tone":"main"},{"id":"+2","x":0.69,"y":0.75,"text":"+2","tone":"mute"},{"id":"norm 2","x":0.82,"y":0.75,"text":"norm 2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 1"},{"from":"norm 1","to":"think"},{"from":"think","to":"+2"},{"from":"norm 1","to":"+2"},{"from":"+2","to":"norm 2"},{"from":"norm 2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[-1.177,-0.1815,-1.375,-0.2078],"range":[-3.08,3.08],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"1.38","tone":"main"},{"label":"Spread","value":"0.55","tone":"second"}]},{"caption":{"en":"+2 adds the note to what came in. Now the biggest number is 1.51 in size.","hi-Latn":"+2 note ko aaye hue numbers mein jodta hai. Ab sabse bada number 1.51 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"mix","x":0.17,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.29,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 1","x":0.43,"y":0.75,"text":"norm 1","tone":"mute"},{"id":"think","x":0.56,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.69,"y":0.75,"text":"+2","tone":"main"},{"id":"norm 2","x":0.82,"y":0.75,"text":"norm 2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 1"},{"from":"norm 1","to":"think"},{"from":"think","to":"+2"},{"from":"norm 1","to":"+2"},{"from":"+2","to":"norm 2"},{"from":"norm 2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[-0.8065,-1.511,0.008416,-0.6329],"range":[-3.08,3.08],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"1.51","tone":"main"},{"label":"Spread","value":"0.54","tone":"second"}]},{"caption":{"en":"norm 2 cleans the word: mean 0, spread 1. Now the biggest number is 1.43 in size. This goes out.","hi-Latn":"norm 2 shabd saaf karta hai: mean 0, phailaav 1. Ab sabse bada number 1.43 ka hai. Yahi bahar jaata hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"mix","x":0.17,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.29,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 1","x":0.43,"y":0.75,"text":"norm 1","tone":"mute"},{"id":"think","x":0.56,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.69,"y":0.75,"text":"+2","tone":"mute"},{"id":"norm 2","x":0.82,"y":0.75,"text":"norm 2","tone":"good"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 1"},{"from":"norm 1","to":"think"},{"from":"think","to":"+2"},{"from":"norm 1","to":"+2"},{"from":"+2","to":"norm 2"},{"from":"norm 2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[-0.1313,-1.434,1.375,0.1897],"range":[-3.08,3.08],"tones":["good","good","good","good"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"1.43","tone":"main"},{"label":"Spread","value":"1.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"The word comes in. Its biggest number is 20.00 in size, its spread 9.19.","hi-Latn":"Shabd andar aata hai. Uska sabse bada number 20.00 ka hai, phailaav 9.19."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"main"},{"id":"mix","x":0.17,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.29,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 1","x":0.43,"y":0.75,"text":"norm 1","tone":"mute"},{"id":"think","x":0.56,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.69,"y":0.75,"text":"+2","tone":"mute"},{"id":"norm 2","x":0.82,"y":0.75,"text":"norm 2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 1"},{"from":"norm 1","to":"think"},{"from":"think","to":"+2"},{"from":"norm 1","to":"+2"},{"from":"+2","to":"norm 2"},{"from":"norm 2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[10,-5,20,3],"range":[-30.8,30.8],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"20.00","tone":"main"},{"label":"Spread","value":"9.19","tone":"second"}]},{"caption":{"en":"mix makes its note from both words. Now the biggest number is 8.00 in size.","hi-Latn":"mix dono shabdon se apna note banata hai. Ab sabse bada number 8.00 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"mix","x":0.17,"y":0.25,"text":"mix","tone":"main"},{"id":"+1","x":0.29,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 1","x":0.43,"y":0.75,"text":"norm 1","tone":"mute"},{"id":"think","x":0.56,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.69,"y":0.75,"text":"+2","tone":"mute"},{"id":"norm 2","x":0.82,"y":0.75,"text":"norm 2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 1"},{"from":"norm 1","to":"think"},{"from":"think","to":"+2"},{"from":"norm 1","to":"+2"},{"from":"+2","to":"norm 2"},{"from":"norm 2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[6.8,3,8,5],"range":[-30.8,30.8],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"8.00","tone":"main"},{"label":"Spread","value":"1.89","tone":"second"}]},{"caption":{"en":"+1 adds the note to what came in. Now the biggest number is 28.00 in size.","hi-Latn":"+1 note ko aaye hue numbers mein jodta hai. Ab sabse bada number 28.00 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"mix","x":0.17,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.29,"y":0.75,"text":"+1","tone":"main"},{"id":"norm 1","x":0.43,"y":0.75,"text":"norm 1","tone":"mute"},{"id":"think","x":0.56,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.69,"y":0.75,"text":"+2","tone":"mute"},{"id":"norm 2","x":0.82,"y":0.75,"text":"norm 2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 1"},{"from":"norm 1","to":"think"},{"from":"think","to":"+2"},{"from":"norm 1","to":"+2"},{"from":"+2","to":"norm 2"},{"from":"norm 2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[16.8,-2,28,8],"range":[-30.8,30.8],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"28.00","tone":"main"},{"label":"Spread","value":"11.06","tone":"second"}]},{"caption":{"en":"norm 1 cleans the word: mean 0, spread 1. Now the biggest number is 1.38 in size.","hi-Latn":"norm 1 shabd saaf karta hai: mean 0, phailaav 1. Ab sabse bada number 1.38 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"mix","x":0.17,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.29,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 1","x":0.43,"y":0.75,"text":"norm 1","tone":"good"},{"id":"think","x":0.56,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.69,"y":0.75,"text":"+2","tone":"mute"},{"id":"norm 2","x":0.82,"y":0.75,"text":"norm 2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 1"},{"from":"norm 1","to":"think"},{"from":"think","to":"+2"},{"from":"norm 1","to":"+2"},{"from":"+2","to":"norm 2"},{"from":"norm 2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[0.3708,-1.329,1.384,-0.425],"range":[-30.8,30.8],"tones":["good","good","good","good"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"1.38","tone":"main"},{"label":"Spread","value":"1.00","tone":"second"}]},{"caption":{"en":"think makes its note from this word alone. Now the biggest number is 1.38 in size.","hi-Latn":"think sirf is shabd se apna note banata hai. Ab sabse bada number 1.38 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"mix","x":0.17,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.29,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 1","x":0.43,"y":0.75,"text":"norm 1","tone":"mute"},{"id":"think","x":0.56,"y":0.25,"text":"think","tone":"main"},{"id":"+2","x":0.69,"y":0.75,"text":"+2","tone":"mute"},{"id":"norm 2","x":0.82,"y":0.75,"text":"norm 2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 1"},{"from":"norm 1","to":"think"},{"from":"think","to":"+2"},{"from":"norm 1","to":"+2"},{"from":"+2","to":"norm 2"},{"from":"norm 2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[-1.177,-0.1815,-1.375,-0.2078],"range":[-30.8,30.8],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"1.38","tone":"main"},{"label":"Spread","value":"0.55","tone":"second"}]},{"caption":{"en":"+2 adds the note to what came in. Now the biggest number is 1.51 in size.","hi-Latn":"+2 note ko aaye hue numbers mein jodta hai. Ab sabse bada number 1.51 ka hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"mix","x":0.17,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.29,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 1","x":0.43,"y":0.75,"text":"norm 1","tone":"mute"},{"id":"think","x":0.56,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.69,"y":0.75,"text":"+2","tone":"main"},{"id":"norm 2","x":0.82,"y":0.75,"text":"norm 2","tone":"mute"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 1"},{"from":"norm 1","to":"think"},{"from":"think","to":"+2"},{"from":"norm 1","to":"+2"},{"from":"+2","to":"norm 2"},{"from":"norm 2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[-0.8065,-1.511,0.008416,-0.6329],"range":[-30.8,30.8],"tones":["main","main","main","main"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"1.51","tone":"main"},{"label":"Spread","value":"0.54","tone":"second"}]},{"caption":{"en":"norm 2 cleans the word: mean 0, spread 1. Now the biggest number is 1.43 in size. This goes out.","hi-Latn":"norm 2 shabd saaf karta hai: mean 0, phailaav 1. Ab sabse bada number 1.43 ka hai. Yahi bahar jaata hai."},"panels":[{"type":"net","nodes":[{"id":"in","x":0.05,"y":0.75,"text":"in","tone":"mute"},{"id":"mix","x":0.17,"y":0.25,"text":"mix","tone":"mute"},{"id":"+1","x":0.29,"y":0.75,"text":"+1","tone":"mute"},{"id":"norm 1","x":0.43,"y":0.75,"text":"norm 1","tone":"mute"},{"id":"think","x":0.56,"y":0.25,"text":"think","tone":"mute"},{"id":"+2","x":0.69,"y":0.75,"text":"+2","tone":"mute"},{"id":"norm 2","x":0.82,"y":0.75,"text":"norm 2","tone":"good"},{"id":"out","x":0.95,"y":0.75,"text":"out","tone":"mute"}],"edges":[{"from":"in","to":"mix"},{"from":"mix","to":"+1"},{"from":"in","to":"+1"},{"from":"+1","to":"norm 1"},{"from":"norm 1","to":"think"},{"from":"think","to":"+2"},{"from":"norm 1","to":"+2"},{"from":"+2","to":"norm 2"},{"from":"norm 2","to":"out"}],"title":{"en":"Parts of the block","hi-Latn":"Block ke hisse"}},{"type":"bars","names":["n1","n2","n3","n4"],"values":[-0.1313,-1.434,1.375,0.1897],"range":[-30.8,30.8],"tones":["good","good","good","good"],"title":{"en":"The word's 4 numbers now","hi-Latn":"Shabd ke 4 numbers abhi"}}],"readouts":[{"label":"Biggest","value":"1.43","tone":"main"},{"label":"Spread","value":"1.00","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Write one step f of a block in post-norm and in pre-norm order.",
+    "back": "Post: x = N(x + f(x)). Pre: x = x + f(N(x)). In pre-norm the input passes through untouched, so deep stacks train more calmly, and one more norm is put after the last block."
+  },
+  "related": [
+    "ml-keep-the-original-letter",
+    "ml-same-desk-every-word",
+    "ml-listener-reads-the-notes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Desk se pehle safai ya baad mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `T d h times eps` wali line se shuru hota hai. Phir `x` ke liye `d` numbers ki `T` lines, `M` ke liye `T` numbers ki `T` lines, `W1` ke liye `h` numbers ki `d` lines, `W2` ke liye `d` numbers ki `h` lines, `gain` ke liye `d` numbers ki 2 lines aur `shift` ke liye `d` numbers ki 2 lines.",
+      "output_format": "Har case ke liye *after* kram ki table ki `T` lines, phir *before* kram ki table ki `T` lines, saare numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T, d, h ≤ 200`\n- `1 ≤ times ≤ 12`\n- `0.000000000001 ≤ eps ≤ 0.1`\n- `the sum of T · T, of T · d and of d · h over all cases: each ≤ 40000`\n- `every number of the arrays is from -100 to 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek shabd aur block ka ek chakkar hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain. Barabar numbers ki row ka variance 0 hota hai; eps ki wajah se division tab bhi ho paata hai."
+      },
+      "hints": [
+        "Pehle layer norm ko table aur number `k` ke chhote function ki tarah likho, aur ek row par jaancho: gain aur shift se pehle saaf row ka mean 0 hota hai.",
+        "Mean aur variance aakhri axis par lete hain. Us axis ko lambai 1 ke saath rehne do, taaki ghatana row dar row chale.",
+        "*before* kram mein ek saath do alag tables zinda hain: saaf wali kadam ke andar jaati hai, aur result us table mein judta hai jiski safai nahi hui."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chaaron update niyam lists aur seedhe loops se chalao, ek shabd aur ek number karke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poori table ke liye aakhri axis par ek layer norm, aur dono kadam matrix products se; do kram mein farq sirf itna hai ki norm kahan bulaya jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row mein do numbers hon to safai se hamesha -1 aur 1 milte hain. After: row 1 mein 1, 3 aur mix 2.5, 1.5 judte hain, saaf hokar -1, 1; think 0, 2 jodta hai aur safai se phir -1, 1. Before: row 1 mein 1, 3 hi rehta hai (saaf rows ka mix 0, 0 hai) aur think 0, 2 jodta hai."
+            },
+            {
+              "explanation": "Ek shabd block se do baar guzarta hai. After kram mein wo chhota ho jaata hai; before kram mein bade numbers 10, 20, 60 abhi bhi saaf dikhte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Block ke hisse ek chhote nakshe mein hain, chalta hua hissa ubhra hota hai, aur us waqt ek shabd ke chaar numbers bars mein hain. Controls se safai pehle ya baad mein hoti hai aur input dheema ya tez hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Block ka ek kadam f post-norm aur pre-norm kram mein likho.",
+        "back": "Post: x = N(x + f(x)). Pre: x = x + f(N(x)). Pre-norm mein input bina chhue aage jaata hai, isliye gehre stack shaanti se train hote hain, aur aakhri block ke baad ek aur norm lagta hai."
+      }
+    }
+  }
+}

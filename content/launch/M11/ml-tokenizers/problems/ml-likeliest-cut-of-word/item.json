@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-likeliest-cut-of-word",
+  "version": 1,
+  "title": "The most believable way to split a name",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tokenizers",
+      "probability"
+    ],
+    "patterns": [
+      "dynamic-programming",
+      "viterbi"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tie rule, numbers and tests; the classic idea is the best segmentation of a unigram tokenizer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Tokenizers",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `v` and `miss`; then the `v` pieces; then the `v` scores; then the name.",
+  "output_format": "For every case one line: the best score, the number of pieces and then their ids from left to right.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ v ≤ 5000`\n- a piece has 1 to 12 letters, and the pieces of a case are different\n- a name has 1 to 60000 letters, and all names together at most `60000`\n- `-20000 ≤ score ≤ 0`\n- `-40000 ≤ miss ≤ -1`\n- letters are `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "miss",
+      "type": "int",
+      "min": -40000,
+      "max": -1
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": -20000,
+      "max": 0
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one piece and one letter.",
+    "ties": "Fewest pieces first; then, at the first difference from the left, the longer piece.",
+    "no_answer": "A split always exists, because a letter that is not a piece may be unknown."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-score-alone.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the score, so among equal scores the split may have more pieces than needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-short-piece-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Tries the short pieces first, so equal splits begin with the shorter piece."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-for-any-letter.py"
+      },
+      "expect": "WA",
+      "why": "Lets every letter be unknown, also one that is a piece, whenever miss is better than the score of that piece."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-only-when-stuck.py"
+      },
+      "expect": "WA",
+      "why": "Uses the unknown piece only where no listed piece starts, and so misses better splits that need it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 -9000\nram ramp ur p pur u\n-3000 -2500 -3500 -4000 -4500 -4200\nrampur\n",
+          "expected": "-6000 2 1 2\n",
+          "explanation": "`ramp` + `ur` gives -2500 - 3500 = -6000. `ram` + `pur` gives -7500 and `ram` + `p` + `ur` gives -10500, so the first is best."
+        },
+        {
+          "input": "2\n3 -6000\ndelhi del hi\n-7000 -3000 -3800\ndelhix\n3 -2000\ngo goa a\n-2500 -7000 -3000\ngoa\n",
+          "expected": "-12800 3 1 2 -1\n-5500 2 0 2\n",
+          "explanation": "In case 1 `delhi` scores -7000 and `del` + `hi` only -6800, so the two pieces win; `x` is not in the list, so it is unknown and adds -6000. In case 2 `go` + `a` gives -5500, more than the -7000 of `goa`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 -5\na\n-3\na\n",
+          "note": "one listed letter"
+        },
+        {
+          "input": "1\n1 -5\nb\n-3\na\n",
+          "note": "one unknown letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 -40000\na bb\n-20000 0\nabba\n1 -1\nabcdefghijkl\n-20000\nabcdefghijkl\n",
+          "note": "scores and miss at their limits"
+        },
+        {
+          "input": "1\n2 -1\na aa\n0 0\naaaaaaaaaaa\n",
+          "note": "a score of 0, probability 1, used many times"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 -50\na b ab ba\n-10 -10 -20 -20\nabab\n",
+          "note": "equal scores: fewer pieces win"
+        },
+        {
+          "input": "1\n4 -50\na ab bc c\n-10 -20 -20 -10\nabc\n",
+          "note": "equal scores and equal counts: the longer first piece wins"
+        },
+        {
+          "input": "1\n2 -5\na b\n-100 -2\nabab\n",
+          "note": "a listed letter may not be unknown, even if that would score more"
+        },
+        {
+          "input": "1\n2 -5\nab bcd\n-10 -10\nabcd\n",
+          "note": "a letter covered by a longer piece may still be unknown"
+        },
+        {
+          "input": "1\n2 -30\nab z\n-10 -1\nxxabxxxz\n",
+          "note": "a run of unknown letters pays for each one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          9,
+          "miss"
+        ],
+        [
+          14,
+          60,
+          10,
+          "tie"
+        ],
+        [
+          15,
+          60,
+          10,
+          "miss"
+        ],
+        [
+          16,
+          60,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          10000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          60000,
+          "same"
+        ],
+        [
+          32,
+          60,
+          1000,
+          "even"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Taking the longest piece at every place can force a very poor piece later. What would you need to know about the rest of the name to choose the piece at one place safely?",
+    "The best split of the rest does not depend on how you reached it. So keep, for each place, one best result for the part from there to the end: its score and its number of pieces.",
+    "Work from the last letter to the first, because the tie rule reads from the left. At each place try the piece sizes from long to short and change the choice only when the pair (score, fewer pieces) is strictly better."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n)",
+      "space": "O(n)",
+      "summary": "Build every possible split of the name, piece by piece, and compare the complete splits by score, number of pieces and sizes from the left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(12 · n)",
+      "space": "O(n)",
+      "summary": "From the end to the start keep for each place the best score and piece count of the rest, trying long pieces first; then read the choices from the left."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The places between the letters of a name are points on an arc, and each piece is a line that jumps over its letters. Every full path from start to end is one split; its score joins the bars. The control changes how common one long piece is.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"naga","kind":"choice","label":{"en":"Share of naga, in %","hi-Latn":"naga ka hissa, % mein"},"values":["0.1","1","5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"na+g+ar: (-2996) + (-3912) + (-3219) = -10127. Best so far.","hi-Latn":"na+g+ar: (-2996) + (-3912) + (-3219) = -10127. Ab tak ka best."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"good"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"good"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"good"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"mute"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"good"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"good"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"good"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"good"},{"from":"p4","to":"p5","text":"r","tone":"mute"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,0,0,0,0,0,0,0,0],"range":[-20000,0],"tones":["good","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-10127","tone":"good"},{"label":"Best","value":"-10127","tone":"good"}]},{"caption":{"en":"n+a+gar: (-3912) + (-2526) + (-4423) = -10861. The best is still -10127.","hi-Latn":"n+a+gar: (-3912) + (-2526) + (-4423) = -10861. Best abhi bhi -10127 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"main"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"mute"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"main"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"main"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"main"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"mute"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,0,0,0,0,0,0,0],"range":[-20000,0],"tones":["good","second","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-10861","tone":"main"},{"label":"Best","value":"-10127","tone":"good"}]},{"caption":{"en":"naga+r: (-6908) + (-3507) = -10415. The best is still -10127.","hi-Latn":"naga+r: (-6908) + (-3507) = -10415. Best abhi bhi -10127 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"mute"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"main"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"main"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"main"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,0,0,0,0,0,0],"range":[-20000,0],"tones":["good","second","second","mute","mute","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-10415","tone":"main"},{"label":"Best","value":"-10127","tone":"good"}]},{"caption":{"en":"na+ga+r: (-2996) + (-3912) + (-3507) = -10415. The best is still -10127.","hi-Latn":"na+ga+r: (-2996) + (-3912) + (-3507) = -10415. Best abhi bhi -10127 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"main"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"main"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"main"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"main"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,-10420,0,0,0,0,0],"range":[-20000,0],"tones":["good","second","second","second","mute","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-10415","tone":"main"},{"label":"Best","value":"-10127","tone":"good"}]},{"caption":{"en":"na+gar: (-2996) + (-4423) = -7419. Best so far.","hi-Latn":"na+gar: (-2996) + (-4423) = -7419. Ab tak ka best."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"good"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"good"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"mute"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"good"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"good"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"good"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"mute"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,-10420,-7419,0,0,0,0],"range":[-20000,0],"tones":["second","second","second","second","good","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-7419","tone":"good"},{"label":"Best","value":"-7419","tone":"good"}]},{"caption":{"en":"n+a+g+a+r: (-3912) + (-2526) + (-3912) + (-2526) + (-3507) = -16383. The best is still -7419.","hi-Latn":"n+a+g+a+r: (-3912) + (-2526) + (-3912) + (-2526) + (-3507) = -16383. Best abhi bhi -7419 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"main"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"main"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"main"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"main"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"main"},{"from":"p2","to":"p3","text":"g","tone":"main"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"main"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"main"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,-10420,-7419,-16380,0,0,0],"range":[-20000,0],"tones":["second","second","second","second","good","second","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-16383","tone":"main"},{"label":"Best","value":"-7419","tone":"good"}]},{"caption":{"en":"na+g+a+r: (-2996) + (-3912) + (-2526) + (-3507) = -12941. The best is still -7419.","hi-Latn":"na+g+a+r: (-2996) + (-3912) + (-2526) + (-3507) = -12941. Best abhi bhi -7419 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"main"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"main"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"main"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"main"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"main"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"main"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,-10420,-7419,-16380,-12940,0,0],"range":[-20000,0],"tones":["second","second","second","second","good","second","second","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-12941","tone":"main"},{"label":"Best","value":"-7419","tone":"good"}]},{"caption":{"en":"n+a+g+ar: (-3912) + (-2526) + (-3912) + (-3219) = -13569. The best is still -7419.","hi-Latn":"n+a+g+ar: (-3912) + (-2526) + (-3912) + (-3219) = -13569. Best abhi bhi -7419 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"main"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"main"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"mute"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"main"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"main"},{"from":"p2","to":"p3","text":"g","tone":"main"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"main"},{"from":"p4","to":"p5","text":"r","tone":"mute"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,-10420,-7419,-16380,-12940,-13570,0],"range":[-20000,0],"tones":["second","second","second","second","good","second","second","second","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-13569","tone":"main"},{"label":"Best","value":"-7419","tone":"good"}]},{"caption":{"en":"n+a+ga+r: (-3912) + (-2526) + (-3912) + (-3507) = -13857. The best is still -7419.","hi-Latn":"n+a+ga+r: (-3912) + (-2526) + (-3912) + (-3507) = -13857. Best abhi bhi -7419 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"main"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"main"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"main"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"main"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"main"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"main"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,-10420,-7419,-16380,-12940,-13570,-13860],"range":[-20000,0],"tones":["second","second","second","second","good","second","second","second","second"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-13857","tone":"main"},{"label":"Best","value":"-7419","tone":"good"}]},{"caption":{"en":"Of 9 splits, na+gar has the largest sum, -7419.","hi-Latn":"9 splits mein se na+gar ka sum sabse bada hai, -7419."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"good"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"good"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"mute"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"good"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"good"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"good"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"mute"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,-10420,-7419,-16380,-12940,-13570,-13860],"range":[-20000,0],"tones":["second","second","second","second","good","second","second","second","second"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-7419","tone":"good"},{"label":"Best","value":"-7419","tone":"good"}]}]},{"frames":[{"caption":{"en":"naga+r: (-4605) + (-3507) = -8112. Best so far.","hi-Latn":"naga+r: (-4605) + (-3507) = -8112. Ab tak ka best."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"good"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"mute"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"good"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"good"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"good"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"good"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-8112,0,0,0,0,0,0,0,0],"range":[-20000,0],"tones":["good","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-8112","tone":"good"},{"label":"Best","value":"-8112","tone":"good"}]},{"caption":{"en":"na+g+ar: (-2996) + (-3912) + (-3219) = -10127. The best is still -8112.","hi-Latn":"na+g+ar: (-2996) + (-3912) + (-3219) = -10127. Best abhi bhi -8112 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"main"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"mute"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"main"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"main"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"main"},{"from":"p4","to":"p5","text":"r","tone":"mute"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-8112,-10130,0,0,0,0,0,0,0],"range":[-20000,0],"tones":["good","second","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-10127","tone":"main"},{"label":"Best","value":"-8112","tone":"good"}]},{"caption":{"en":"n+a+gar: (-3912) + (-2526) + (-4423) = -10861. The best is still -8112.","hi-Latn":"n+a+gar: (-3912) + (-2526) + (-4423) = -10861. Best abhi bhi -8112 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"main"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"mute"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"main"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"main"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"main"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"mute"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-8112,-10130,-10860,0,0,0,0,0,0],"range":[-20000,0],"tones":["good","second","second","mute","mute","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-10861","tone":"main"},{"label":"Best","value":"-8112","tone":"good"}]},{"caption":{"en":"na+ga+r: (-2996) + (-3912) + (-3507) = -10415. The best is still -8112.","hi-Latn":"na+ga+r: (-2996) + (-3912) + (-3507) = -10415. Best abhi bhi -8112 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"main"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"main"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"main"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"main"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-8112,-10130,-10860,-10420,0,0,0,0,0],"range":[-20000,0],"tones":["good","second","second","second","mute","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-10415","tone":"main"},{"label":"Best","value":"-8112","tone":"good"}]},{"caption":{"en":"na+gar: (-2996) + (-4423) = -7419. Best so far.","hi-Latn":"na+gar: (-2996) + (-4423) = -7419. Ab tak ka best."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"good"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"good"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"mute"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"good"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"good"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"good"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"mute"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-8112,-10130,-10860,-10420,-7419,0,0,0,0],"range":[-20000,0],"tones":["second","second","second","second","good","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-7419","tone":"good"},{"label":"Best","value":"-7419","tone":"good"}]},{"caption":{"en":"n+a+g+a+r: (-3912) + (-2526) + (-3912) + (-2526) + (-3507) = -16383. The best is still -7419.","hi-Latn":"n+a+g+a+r: (-3912) + (-2526) + (-3912) + (-2526) + (-3507) = -16383. Best abhi bhi -7419 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"main"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"main"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"main"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"main"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"main"},{"from":"p2","to":"p3","text":"g","tone":"main"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"main"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"main"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-8112,-10130,-10860,-10420,-7419,-16380,0,0,0],"range":[-20000,0],"tones":["second","second","second","second","good","second","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-16383","tone":"main"},{"label":"Best","value":"-7419","tone":"good"}]},{"caption":{"en":"na+g+a+r: (-2996) + (-3912) + (-2526) + (-3507) = -12941. The best is still -7419.","hi-Latn":"na+g+a+r: (-2996) + (-3912) + (-2526) + (-3507) = -12941. Best abhi bhi -7419 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"main"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"main"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"main"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"main"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"main"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"main"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-8112,-10130,-10860,-10420,-7419,-16380,-12940,0,0],"range":[-20000,0],"tones":["second","second","second","second","good","second","second","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-12941","tone":"main"},{"label":"Best","value":"-7419","tone":"good"}]},{"caption":{"en":"n+a+g+ar: (-3912) + (-2526) + (-3912) + (-3219) = -13569. The best is still -7419.","hi-Latn":"n+a+g+ar: (-3912) + (-2526) + (-3912) + (-3219) = -13569. Best abhi bhi -7419 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"main"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"main"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"mute"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"main"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"main"},{"from":"p2","to":"p3","text":"g","tone":"main"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"main"},{"from":"p4","to":"p5","text":"r","tone":"mute"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-8112,-10130,-10860,-10420,-7419,-16380,-12940,-13570,0],"range":[-20000,0],"tones":["second","second","second","second","good","second","second","second","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-13569","tone":"main"},{"label":"Best","value":"-7419","tone":"good"}]},{"caption":{"en":"n+a+ga+r: (-3912) + (-2526) + (-3912) + (-3507) = -13857. The best is still -7419.","hi-Latn":"n+a+ga+r: (-3912) + (-2526) + (-3912) + (-3507) = -13857. Best abhi bhi -7419 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"main"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"main"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"main"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"main"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"main"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"main"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-8112,-10130,-10860,-10420,-7419,-16380,-12940,-13570,-13860],"range":[-20000,0],"tones":["second","second","second","second","good","second","second","second","second"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-13857","tone":"main"},{"label":"Best","value":"-7419","tone":"good"}]},{"caption":{"en":"Of 9 splits, na+gar has the largest sum, -7419.","hi-Latn":"9 splits mein se na+gar ka sum sabse bada hai, -7419."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"good"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"good"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"mute"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"good"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"good"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"good"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"mute"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-8112,-10130,-10860,-10420,-7419,-16380,-12940,-13570,-13860],"range":[-20000,0],"tones":["second","second","second","second","good","second","second","second","second"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-7419","tone":"good"},{"label":"Best","value":"-7419","tone":"good"}]}]},{"frames":[{"caption":{"en":"na+g+ar: (-2996) + (-3912) + (-3219) = -10127. Best so far.","hi-Latn":"na+g+ar: (-2996) + (-3912) + (-3219) = -10127. Ab tak ka best."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"good"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"good"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"good"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"mute"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"good"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"good"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"good"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"good"},{"from":"p4","to":"p5","text":"r","tone":"mute"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,0,0,0,0,0,0,0,0],"range":[-20000,0],"tones":["good","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-10127","tone":"good"},{"label":"Best","value":"-10127","tone":"good"}]},{"caption":{"en":"n+a+gar: (-3912) + (-2526) + (-4423) = -10861. The best is still -10127.","hi-Latn":"n+a+gar: (-3912) + (-2526) + (-4423) = -10861. Best abhi bhi -10127 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"main"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"mute"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"main"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"main"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"main"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"mute"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,0,0,0,0,0,0,0],"range":[-20000,0],"tones":["good","second","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-10861","tone":"main"},{"label":"Best","value":"-10127","tone":"good"}]},{"caption":{"en":"na+ga+r: (-2996) + (-3912) + (-3507) = -10415. The best is still -10127.","hi-Latn":"na+ga+r: (-2996) + (-3912) + (-3507) = -10415. Best abhi bhi -10127 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"main"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"main"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"main"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"main"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,0,0,0,0,0,0],"range":[-20000,0],"tones":["good","second","second","mute","mute","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-10415","tone":"main"},{"label":"Best","value":"-10127","tone":"good"}]},{"caption":{"en":"naga+r: (-2996) + (-3507) = -6503. Best so far.","hi-Latn":"naga+r: (-2996) + (-3507) = -6503. Ab tak ka best."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"good"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"mute"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"good"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"good"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"good"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"good"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,-6503,0,0,0,0,0],"range":[-20000,0],"tones":["second","second","second","good","mute","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-6503","tone":"good"},{"label":"Best","value":"-6503","tone":"good"}]},{"caption":{"en":"na+gar: (-2996) + (-4423) = -7419. The best is still -6503.","hi-Latn":"na+gar: (-2996) + (-4423) = -7419. Best abhi bhi -6503 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"mute"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"main"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"main"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"mute"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,-6503,-7419,0,0,0,0],"range":[-20000,0],"tones":["second","second","second","good","second","mute","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-7419","tone":"main"},{"label":"Best","value":"-6503","tone":"good"}]},{"caption":{"en":"n+a+g+a+r: (-3912) + (-2526) + (-3912) + (-2526) + (-3507) = -16383. The best is still -6503.","hi-Latn":"n+a+g+a+r: (-3912) + (-2526) + (-3912) + (-2526) + (-3507) = -16383. Best abhi bhi -6503 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"main"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"main"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"main"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"main"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"main"},{"from":"p2","to":"p3","text":"g","tone":"main"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"main"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"main"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,-6503,-7419,-16380,0,0,0],"range":[-20000,0],"tones":["second","second","second","good","second","second","mute","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-16383","tone":"main"},{"label":"Best","value":"-6503","tone":"good"}]},{"caption":{"en":"na+g+a+r: (-2996) + (-3912) + (-2526) + (-3507) = -12941. The best is still -6503.","hi-Latn":"na+g+a+r: (-2996) + (-3912) + (-2526) + (-3507) = -12941. Best abhi bhi -6503 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"main"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"main"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"main"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"main"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"main"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"main"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,-6503,-7419,-16380,-12940,0,0],"range":[-20000,0],"tones":["second","second","second","good","second","second","second","mute","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-12941","tone":"main"},{"label":"Best","value":"-6503","tone":"good"}]},{"caption":{"en":"n+a+g+ar: (-3912) + (-2526) + (-3912) + (-3219) = -13569. The best is still -6503.","hi-Latn":"n+a+g+ar: (-3912) + (-2526) + (-3912) + (-3219) = -13569. Best abhi bhi -6503 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"main"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"main"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"mute"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"main"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"main"},{"from":"p2","to":"p3","text":"g","tone":"main"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"main"},{"from":"p4","to":"p5","text":"r","tone":"mute"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,-6503,-7419,-16380,-12940,-13570,0],"range":[-20000,0],"tones":["second","second","second","good","second","second","second","second","mute"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-13569","tone":"main"},{"label":"Best","value":"-6503","tone":"good"}]},{"caption":{"en":"n+a+ga+r: (-3912) + (-2526) + (-3912) + (-3507) = -13857. The best is still -6503.","hi-Latn":"n+a+ga+r: (-3912) + (-2526) + (-3912) + (-3507) = -13857. Best abhi bhi -6503 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"main"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"main"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"main"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"main"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"main"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"main"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"mute"},{"from":"p1","to":"p2","text":"a","tone":"main"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"main"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"main"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,-6503,-7419,-16380,-12940,-13570,-13860],"range":[-20000,0],"tones":["second","second","second","good","second","second","second","second","second"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-13857","tone":"main"},{"label":"Best","value":"-6503","tone":"good"}]},{"caption":{"en":"Of 9 splits, naga+r has the largest sum, -6503.","hi-Latn":"9 splits mein se naga+r ka sum sabse bada hai, -6503."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.06,"y":0.12,"text":"0","tone":"good"},{"id":"p1","x":0.144,"y":0.555,"text":"1","tone":"mute"},{"id":"p2","x":0.364,"y":0.8238,"text":"2","tone":"mute"},{"id":"p3","x":0.636,"y":0.8238,"text":"3","tone":"mute"},{"id":"p4","x":0.856,"y":0.555,"text":"4","tone":"good"},{"id":"p5","x":0.94,"y":0.12,"text":"5","tone":"good"}],"edges":[{"from":"p0","to":"p1","text":"n","tone":"mute"},{"from":"p0","to":"p2","text":"na","tone":"mute"},{"from":"p0","to":"p4","text":"naga","tone":"good"},{"from":"p1","to":"p2","text":"a","tone":"mute"},{"from":"p2","to":"p3","text":"g","tone":"mute"},{"from":"p2","to":"p4","text":"ga","tone":"mute"},{"from":"p2","to":"p5","text":"gar","tone":"mute"},{"from":"p3","to":"p4","text":"a","tone":"mute"},{"from":"p3","to":"p5","text":"ar","tone":"mute"},{"from":"p4","to":"p5","text":"r","tone":"good"}]},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[-10130,-10860,-10420,-6503,-7419,-16380,-12940,-13570,-13860],"range":[-20000,0],"tones":["second","second","second","good","second","second","second","second","second"],"title":{"en":"Score of each split","hi-Latn":"Har split ka score"}}],"readouts":[{"label":"This split","value":"-6503","tone":"good"},{"label":"Best","value":"-6503","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a unigram tokenizer choose the pieces of a word?",
+    "back": "It takes the split with the largest sum of log probabilities. For each place keep the best result of the rest, so one pass over the letters is enough; greedy choices can be wrong."
+  },
+  "related": [
+    "ml-word-tiles-longest-first",
+    "ml-long-text-merge-queue",
+    "ml-every-prefix-token-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Naam todne ka sabse bharosemand tareeka",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `v` aur `miss`; phir `v` pieces; phir `v` scores; phir naam.",
+      "output_format": "Har case ke liye ek line: best score, pieces ki ginti aur phir baayein se daayein unki ids.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ v ≤ 5000`\n- ek piece mein 1 se 12 letters, aur ek case ke pieces alag-alag hain\n- ek naam mein 1 se 60000 letters, aur saare naam milakar zyada se zyada `60000`\n- `-20000 ≤ score ≤ 0`\n- `-40000 ≤ miss ≤ -1`\n- letters `a` se `z` hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek piece aur ek letter hamesha hota hai.",
+        "ties": "Pehle sabse kam pieces; phir baayein se pehle farq par lamba piece.",
+        "no_answer": "Split hamesha milta hai, kyunki jo letter piece nahi hai wo unknown ban sakta hai."
+      },
+      "hints": [
+        "Har jagah sabse lamba piece lene se aage bahut kharab piece lena pad sakta hai. Ek jagah ka piece bharose se chunne ke liye bache hue naam ke baare mein kya pata hona chahiye?",
+        "Bache hisse ka best split is par depend nahi karta ki tum wahan kaise pahunche. Isliye har jagah ke liye, wahan se ant tak ke hisse ka ek best result rakho: score aur pieces ki ginti.",
+        "Aakhri letter se pehle ki taraf chalo, kyunki tie rule baayein se padhta hai. Har jagah piece ke size lambe se chhote try karo aur choice tabhi badlo jab (score, kam pieces) ka pair sach mein behtar ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Naam ka har mumkin split piece by piece banao, aur poore splits ko score, pieces ki ginti aur baayein se sizes par compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ant se shuru tak har jagah ke liye bache hisse ka best score aur pieces ki ginti rakho, lambe pieces pehle try karo; phir choices baayein se padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`ramp` + `ur` se -2500 - 3500 = -6000 milta hai. `ram` + `pur` se -7500 aur `ram` + `p` + `ur` se -10500, isliye pehla sabse achha hai."
+            },
+            {
+              "explanation": "Case 1 mein `delhi` ka score -7000 hai aur `del` + `hi` ka sirf -6800, isliye do pieces jeette hain; `x` list mein nahi hai, isliye wo unknown hai aur -6000 jodta hai. Case 2 mein `go` + `a` se -5500 milta hai, `goa` ke -7000 se zyada."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Naam ke letters ke beech ki jagahein ek arc par points hain, aur har piece ek line hai jo apne letters ke upar se jaati hai. Shuru se ant tak har poora raasta ek split hai; uska score bars mein judta hai. Control badalta hai ki ek lamba piece kitna aam hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Unigram tokenizer word ke pieces kaise chunta hai?",
+        "back": "Wo split leta hai jisme log probabilities ka sum sabse bada ho. Har jagah ke liye bache hisse ka best result rakho, isliye letters par ek hi pass kaafi hai; greedy choice galat ho sakti hai."
+      }
+    }
+  }
+}

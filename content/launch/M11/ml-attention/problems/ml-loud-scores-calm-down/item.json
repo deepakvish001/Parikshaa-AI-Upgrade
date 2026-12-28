@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-loud-scores-calm-down",
+  "version": 1,
+  "title": "When longer lists make louder scores",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1180,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "softmax"
+    ],
+    "patterns": [
+      "scaled-dot-product",
+      "entropy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own report, numbers and tests; the classic idea is the scaling of dot-product attention by the root of the key size.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `m n d`. Then come `m` lines with the rows of `Q` and `n` lines with the rows of `K`.",
+  "output_format": "For every case `m` lines with four numbers each, with 6 decimals: biggest weight and entropy of the plain scores, then the same two of the calm scores. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 1000`\n- `1 ≤ d ≤ 256`\n- `the sum of m · n over all cases ≤ 200000`\n- `the sum of (m + n) · d over all cases ≤ 80000`\n- `-100 ≤ every number of Q and K ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 256
+    },
+    {
+      "name": "Q",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "K",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one listener and one speaker.",
+    "ties": "Equal scores get equal weights; the biggest weight is then the same for all of them.",
+    "floating": "Every number is compared with a tolerance of 0.000001. The entropy uses the logarithm to base 2."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-root-of-the-speakers.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the root of the number of speakers, the rows of K, and not by the root of the key size."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-zero.py"
+      },
+      "expect": "WA",
+      "why": "Takes the logarithm of weights that are 0, so the entropy of a very sharp row becomes nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-d.py"
+      },
+      "expect": "WA",
+      "why": "Divides by d itself and not by its root, which flattens the weights too much."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 3 4\n1 1 1 1\n1 1 1 1\n1 1 0 0\n0 0 0 0\n",
+          "expected": "0.866813 0.636311 0.665241 1.200893\n",
+          "explanation": "The plain scores are 4, 2 and 0. The root of 4 is 2, so the calm scores are 2, 1 and 0: the biggest weight falls from 0.866813 to 0.665241 and the entropy rises."
+        },
+        {
+          "input": "2\n2 4 1\n0\n2\n1\n0\n0\n-1\n1 2 9\n3 0 0 0 0 0 0 0 0\n1 0 0 0 0 0 0 0 0\n0 5 5 5 5 5 5 5 5\n",
+          "expected": "0.250000 2.000000 0.250000 2.000000\n0.775803 1.054131 0.775803 1.054131\n0.952574 0.275360 0.731059 0.839942\n",
+          "explanation": "In case 1 the size is 1, so both halves agree; the zero query spreads evenly over 4 speakers, which is 2 bits. In case 2 the scores 3 and 0 become 1 and 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n2\n3\n",
+          "note": "one listener, one speaker: no choice at all"
+        },
+        {
+          "input": "1\n1 2 2\n1 0\n1 0\n0 1\n",
+          "note": "two speakers, size 2"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2\n100 100\n-100 100\n100 100\n-100 -100\n100 99\n",
+          "note": "the largest numbers: the scores are far apart"
+        },
+        {
+          "input": "1\n3 2 1\n100\n-100\n0\n100\n99.99\n",
+          "note": "size 1 with the largest numbers: the root changes nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 3\n1 1 1\n2 -1 0\n1 1 1\n1 1 1\n1 1 1\n1 1 1\n1 1 1\n",
+          "note": "all scores equal: the entropy is the logarithm of 5"
+        },
+        {
+          "input": "1\n1 3 4\n20 20 20 20\n10 10 0 0\n0 0 0 0\n9 9 0 0\n",
+          "note": "plain weights become exactly 0, calm ones do not"
+        },
+        {
+          "input": "1\n2 3 2\n30 30\n-1 2\n30 30\n30 30\n-30 -30\n",
+          "note": "two speakers share the top"
+        },
+        {
+          "input": "1\n1 3 3\n1 2 3\n1 0 0\n0 1 0\n0 0 1\n",
+          "note": "as many speakers as numbers in a key"
+        },
+        {
+          "input": "1\n5 2 3\n1 0 0\n0 1 0\n0 0 1\n1 1 1\n-1 -1 -1\n2 1 0\n0 1 2\n",
+          "note": "more listeners than speakers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          8,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          5,
+          5,
+          "ties"
+        ],
+        [
+          14,
+          30,
+          5,
+          4,
+          "loud"
+        ],
+        [
+          15,
+          20,
+          6,
+          6,
+          "square"
+        ],
+        [
+          16,
+          20,
+          10,
+          12,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          60,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          250,
+          256,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          20,
+          10,
+          "loud"
+        ],
+        [
+          32,
+          20,
+          30,
+          30,
+          "loud"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Both halves of the report need the same work on a different table of scores. Can one small helper do it for any table?",
+    "`d` is the number of columns of `K`, not its number of rows. And before `exp`, take each row's largest score away.",
+    "`log2(0)` is minus infinity, and 0 times that is nan. Put a 1 in place of every weight that is 0 before taking the logarithm: the product is then 0, as the rule asks."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * n * d)",
+      "space": "O(n)",
+      "summary": "For each listener and each of the two kinds of score, list the scores, find the weights and add up the entropy term by term, leaving out weights of 0."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m * n * d)",
+      "space": "O(m * n)",
+      "summary": "One matrix product gives the plain scores; the same helper then measures them and the scores divided by the root of d, row by row at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Random queries and keys of growing length. One plot shows the average biggest weight against the size, climbing towards 1 for plain scores and staying flat for calm ones; the other shows both sets of weights for one listener.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"slider","label":{"en":"Size of a key, d","hi-Latn":"Key ka size, d"},"values":["1","2","4","8","16","32","64","128","256","512"],"start":2}],"marks":[{"type":"line","points":[[0,0.3601],[1,0.4675],[2,0.5731],[3,0.6824],[4,0.7653],[5,0.8391],[6,0.8878],[7,0.9174],[8,0.9392],[9,0.9621]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.3601],[1,0.3909],[2,0.3991],[3,0.4012],[4,0.4081],[5,0.4178],[6,0.4276],[7,0.423],[8,0.4254],[9,0.4213]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,0.3601]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0.3601]],"tone":"good"},{"type":"dots","points":[[0,0.3601]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,0.3601]],"tone":"good","big":true},{"type":"rects","boxes":[[0.65,0,0.97,0.1478],[1.65,0,1.97,0.09095],[2.65,0,2.97,0.0475],[3.65,0,3.97,0.09543],[4.65,0,4.97,0.2582],[5.65,0,5.97,0.3601]],"tone":"bad"},{"type":"rects","boxes":[[1.03,0,1.35,0.1478],[2.03,0,2.35,0.09095],[3.03,0,3.35,0.0475],[4.03,0,4.35,0.09543],[5.03,0,5.35,0.2582],[6.03,0,6.35,0.3601]],"tone":"good"},{"type":"dots","points":[[0,0.3601],[1,0.4675]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0.3601],[1,0.3909]],"tone":"good"},{"type":"dots","points":[[1,0.4675]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.3909]],"tone":"good","big":true},{"type":"rects","boxes":[[0.65,0,0.97,0.1061],[1.65,0,1.97,0.1688],[2.65,0,2.97,0.4711],[3.65,0,3.97,0.02886],[4.65,0,4.97,0.03599],[5.65,0,5.97,0.1892]],"tone":"bad"},{"type":"rects","boxes":[[1.03,0,1.35,0.1311],[2.03,0,2.35,0.182],[3.03,0,3.35,0.3762],[4.03,0,4.35,0.05222],[5.03,0,5.35,0.06104],[6.03,0,6.35,0.1974]],"tone":"good"},{"type":"dots","points":[[0,0.3601],[1,0.4675],[2,0.5731]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0.3601],[1,0.3909],[2,0.3991]],"tone":"good"},{"type":"dots","points":[[2,0.5731]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2,0.3991]],"tone":"good","big":true},{"type":"rects","boxes":[[0.65,0,0.97,0.5713],[1.65,0,1.97,0.01545],[2.65,0,2.97,0.05742],[3.65,0,3.97,0.2255],[4.65,0,4.97,0.06919],[5.65,0,5.97,0.06111]],"tone":"bad"},{"type":"rects","boxes":[[1.03,0,1.35,0.3591],[2.03,0,2.35,0.05904],[3.03,0,3.35,0.1138],[4.03,0,4.35,0.2256],[5.03,0,5.35,0.125],[6.03,0,6.35,0.1174]],"tone":"good"},{"type":"dots","points":[[0,0.3601],[1,0.4675],[2,0.5731],[3,0.6824]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0.3601],[1,0.3909],[2,0.3991],[3,0.4012]],"tone":"good"},{"type":"dots","points":[[3,0.6824]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[3,0.4012]],"tone":"good","big":true},{"type":"rects","boxes":[[0.65,0,0.97,0.6828],[1.65,0,1.97,0.067],[2.65,0,2.97,0.1516],[3.65,0,3.97,0.05955],[4.65,0,4.97,0.0178],[5.65,0,5.97,0.02128]],"tone":"bad"},{"type":"rects","boxes":[[1.03,0,1.35,0.3313],[2.03,0,2.35,0.1458],[3.03,0,3.35,0.1946],[4.03,0,4.35,0.1398],[5.03,0,5.35,0.09125],[6.03,0,6.35,0.09719]],"tone":"good"},{"type":"dots","points":[[0,0.3601],[1,0.4675],[2,0.5731],[3,0.6824],[4,0.7653]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0.3601],[1,0.3909],[2,0.3991],[3,0.4012],[4,0.4081]],"tone":"good"},{"type":"dots","points":[[4,0.7653]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[4,0.4081]],"tone":"good","big":true},{"type":"rects","boxes":[[0.65,0,0.97,0.003],[1.65,0,1.97,0.2331],[2.65,0,2.97,0.766],[3.65,0,3.97,0.003],[4.65,0,4.97,0.003],[5.65,0,5.97,0.003]],"tone":"bad"},{"type":"rects","boxes":[[1.03,0,1.35,0.02915],[2.03,0,2.35,0.3612],[3.03,0,3.35,0.4863],[4.03,0,4.35,0.01503],[5.03,0,5.35,0.01802],[6.03,0,6.35,0.09036]],"tone":"good"},{"type":"dots","points":[[0,0.3601],[1,0.4675],[2,0.5731],[3,0.6824],[4,0.7653],[5,0.8391]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0.3601],[1,0.3909],[2,0.3991],[3,0.4012],[4,0.4081],[5,0.4178]],"tone":"good"},{"type":"dots","points":[[5,0.8391]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5,0.4178]],"tone":"good","big":true},{"type":"rects","boxes":[[0.65,0,0.97,0.8415],[1.65,0,1.97,0.003],[2.65,0,2.97,0.003],[3.65,0,3.97,0.003],[4.65,0,4.97,0.009294],[5.65,0,5.97,0.1487]],"tone":"bad"},{"type":"rects","boxes":[[1.03,0,1.35,0.3544],[2.03,0,2.35,0.06683],[3.03,0,3.35,0.08928],[4.03,0,4.35,0.06883],[5.03,0,5.35,0.1598],[6.03,0,6.35,0.2609]],"tone":"good"},{"type":"dots","points":[[0,0.3601],[1,0.4675],[2,0.5731],[3,0.6824],[4,0.7653],[5,0.8391],[6,0.8878]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0.3601],[1,0.3909],[2,0.3991],[3,0.4012],[4,0.4081],[5,0.4178],[6,0.4276]],"tone":"good"},{"type":"dots","points":[[6,0.8878]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[6,0.4276]],"tone":"good","big":true},{"type":"rects","boxes":[[0.65,0,0.97,0.8896],[1.65,0,1.97,0.003],[2.65,0,2.97,0.1103],[3.65,0,3.97,0.003],[4.65,0,4.97,0.003],[5.65,0,5.97,0.003]],"tone":"bad"},{"type":"rects","boxes":[[1.03,0,1.35,0.4296],[2.03,0,2.35,0.02443],[3.03,0,3.35,0.3309],[4.03,0,4.35,0.1399],[5.03,0,5.35,0.06663],[6.03,0,6.35,0.008454]],"tone":"good"},{"type":"dots","points":[[0,0.3601],[1,0.4675],[2,0.5731],[3,0.6824],[4,0.7653],[5,0.8391],[6,0.8878],[7,0.9174]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0.3601],[1,0.3909],[2,0.3991],[3,0.4012],[4,0.4081],[5,0.4178],[6,0.4276],[7,0.423]],"tone":"good"},{"type":"dots","points":[[7,0.9174]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[7,0.423]],"tone":"good","big":true},{"type":"rects","boxes":[[0.65,0,0.97,0.003],[1.65,0,1.97,0.04083],[2.65,0,2.97,0.003],[3.65,0,3.97,0.9159],[4.65,0,4.97,0.003],[5.65,0,5.97,0.04323]],"tone":"bad"},{"type":"rects","boxes":[[1.03,0,1.35,0.04164],[2.03,0,2.35,0.2648],[3.03,0,3.35,0.04671],[4.03,0,4.35,0.3486],[5.03,0,5.35,0.03211],[6.03,0,6.35,0.2661]],"tone":"good"},{"type":"dots","points":[[0,0.3601],[1,0.4675],[2,0.5731],[3,0.6824],[4,0.7653],[5,0.8391],[6,0.8878],[7,0.9174],[8,0.9392]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0.3601],[1,0.3909],[2,0.3991],[3,0.4012],[4,0.4081],[5,0.4178],[6,0.4276],[7,0.423],[8,0.4254]],"tone":"good"},{"type":"dots","points":[[8,0.9392]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[8,0.4254]],"tone":"good","big":true},{"type":"rects","boxes":[[0.65,0,0.97,0.9391],[1.65,0,1.97,0.003],[2.65,0,2.97,0.06092],[3.65,0,3.97,0.003],[4.65,0,4.97,0.003],[5.65,0,5.97,0.003]],"tone":"bad"},{"type":"rects","boxes":[[1.03,0,1.35,0.3798],[2.03,0,2.35,0.1751],[3.03,0,3.35,0.3201],[4.03,0,4.35,0.02484],[5.03,0,5.35,0.02666],[6.03,0,6.35,0.07354]],"tone":"good"},{"type":"dots","points":[[0,0.3601],[1,0.4675],[2,0.5731],[3,0.6824],[4,0.7653],[5,0.8391],[6,0.8878],[7,0.9174],[8,0.9392],[9,0.9621]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[0,0.3601],[1,0.3909],[2,0.3991],[3,0.4012],[4,0.4081],[5,0.4178],[6,0.4276],[7,0.423],[8,0.4254],[9,0.4213]],"tone":"good"},{"type":"dots","points":[[9,0.9621]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[9,0.4213]],"tone":"good","big":true},{"type":"rects","boxes":[[0.65,0,0.97,0.006919],[1.65,0,1.97,0.9629],[2.65,0,2.97,0.003],[3.65,0,3.97,0.003],[4.65,0,4.97,0.003],[5.65,0,5.97,0.03002]],"tone":"bad"},{"type":"rects","boxes":[[1.03,0,1.35,0.1986],[2.03,0,2.35,0.247],[3.03,0,3.35,0.1691],[4.03,0,4.35,0.1147],[5.03,0,5.35,0.05882],[6.03,0,6.35,0.2119]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Size 1: plain scores give the top speaker 0.36 on average, calm scores 0.36. This listener: 2.29 and 2.29 bits.","hi-Latn":"Size 1: plain scores top bolne wale ko ausat 0.36 dete hain, calm scores 0.36. Ye sunne wala: 2.29 aur 2.29 bits."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[0,1],"marks":[0,1,2,3,4,5],"xLabel":"log2 of d","yLabel":"biggest weight","title":{"en":"Average of 400 listeners","hi-Latn":"400 sunne walon ka ausat"}},{"type":"plot","x":[0.4,6.6],"y":[0,1],"marks":[6,7],"xLabel":"speaker","yLabel":"weight","title":{"en":"One listener: plain left, calm right","hi-Latn":"Ek listener: plain baayein, calm daayein"}}],"readouts":[{"label":"Plain, biggest","value":"0.36","tone":"bad"},{"label":"Calm, biggest","value":"0.36","tone":"good"},{"label":"Root of d","value":"1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Size 2: plain scores give the top speaker 0.47 on average, calm scores 0.39. This listener: 2.06 and 2.29 bits.","hi-Latn":"Size 2: plain scores top bolne wale ko ausat 0.47 dete hain, calm scores 0.39. Ye sunne wala: 2.06 aur 2.29 bits."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[0,1],"marks":[0,1,8,9,10,11],"xLabel":"log2 of d","yLabel":"biggest weight","title":{"en":"Average of 400 listeners","hi-Latn":"400 sunne walon ka ausat"}},{"type":"plot","x":[0.4,6.6],"y":[0,1],"marks":[12,13],"xLabel":"speaker","yLabel":"weight","title":{"en":"One listener: plain left, calm right","hi-Latn":"Ek listener: plain baayein, calm daayein"}}],"readouts":[{"label":"Plain, biggest","value":"0.47","tone":"bad"},{"label":"Calm, biggest","value":"0.39","tone":"good"},{"label":"Root of d","value":"1.41","tone":"main"}]}]},{"frames":[{"caption":{"en":"Size 4: plain scores give the top speaker 0.57 on average, calm scores 0.40. This listener: 1.79 and 2.35 bits.","hi-Latn":"Size 4: plain scores top bolne wale ko ausat 0.57 dete hain, calm scores 0.40. Ye sunne wala: 1.79 aur 2.35 bits."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[0,1],"marks":[0,1,14,15,16,17],"xLabel":"log2 of d","yLabel":"biggest weight","title":{"en":"Average of 400 listeners","hi-Latn":"400 sunne walon ka ausat"}},{"type":"plot","x":[0.4,6.6],"y":[0,1],"marks":[18,19],"xLabel":"speaker","yLabel":"weight","title":{"en":"One listener: plain left, calm right","hi-Latn":"Ek listener: plain baayein, calm daayein"}}],"readouts":[{"label":"Plain, biggest","value":"0.57","tone":"bad"},{"label":"Calm, biggest","value":"0.40","tone":"good"},{"label":"Root of d","value":"2.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Size 8: plain scores give the top speaker 0.68 on average, calm scores 0.40. This listener: 1.51 and 2.43 bits.","hi-Latn":"Size 8: plain scores top bolne wale ko ausat 0.68 dete hain, calm scores 0.40. Ye sunne wala: 1.51 aur 2.43 bits."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[0,1],"marks":[0,1,20,21,22,23],"xLabel":"log2 of d","yLabel":"biggest weight","title":{"en":"Average of 400 listeners","hi-Latn":"400 sunne walon ka ausat"}},{"type":"plot","x":[0.4,6.6],"y":[0,1],"marks":[24,25],"xLabel":"speaker","yLabel":"weight","title":{"en":"One listener: plain left, calm right","hi-Latn":"Ek listener: plain baayein, calm daayein"}}],"readouts":[{"label":"Plain, biggest","value":"0.68","tone":"bad"},{"label":"Calm, biggest","value":"0.40","tone":"good"},{"label":"Root of d","value":"2.83","tone":"main"}]}]},{"frames":[{"caption":{"en":"Size 16: plain scores give the top speaker 0.77 on average, calm scores 0.41. This listener: 0.79 and 1.69 bits.","hi-Latn":"Size 16: plain scores top bolne wale ko ausat 0.77 dete hain, calm scores 0.41. Ye sunne wala: 0.79 aur 1.69 bits."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[0,1],"marks":[0,1,26,27,28,29],"xLabel":"log2 of d","yLabel":"biggest weight","title":{"en":"Average of 400 listeners","hi-Latn":"400 sunne walon ka ausat"}},{"type":"plot","x":[0.4,6.6],"y":[0,1],"marks":[30,31],"xLabel":"speaker","yLabel":"weight","title":{"en":"One listener: plain left, calm right","hi-Latn":"Ek listener: plain baayein, calm daayein"}}],"readouts":[{"label":"Plain, biggest","value":"0.77","tone":"bad"},{"label":"Calm, biggest","value":"0.41","tone":"good"},{"label":"Root of d","value":"4.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Size 32: plain scores give the top speaker 0.84 on average, calm scores 0.42. This listener: 0.69 and 2.30 bits.","hi-Latn":"Size 32: plain scores top bolne wale ko ausat 0.84 dete hain, calm scores 0.42. Ye sunne wala: 0.69 aur 2.30 bits."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[0,1],"marks":[0,1,32,33,34,35],"xLabel":"log2 of d","yLabel":"biggest weight","title":{"en":"Average of 400 listeners","hi-Latn":"400 sunne walon ka ausat"}},{"type":"plot","x":[0.4,6.6],"y":[0,1],"marks":[36,37],"xLabel":"speaker","yLabel":"weight","title":{"en":"One listener: plain left, calm right","hi-Latn":"Ek listener: plain baayein, calm daayein"}}],"readouts":[{"label":"Plain, biggest","value":"0.84","tone":"bad"},{"label":"Calm, biggest","value":"0.42","tone":"good"},{"label":"Root of d","value":"5.66","tone":"main"}]}]},{"frames":[{"caption":{"en":"Size 64: plain scores give the top speaker 0.89 on average, calm scores 0.43. This listener: 0.50 and 1.90 bits.","hi-Latn":"Size 64: plain scores top bolne wale ko ausat 0.89 dete hain, calm scores 0.43. Ye sunne wala: 0.50 aur 1.90 bits."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[0,1],"marks":[0,1,38,39,40,41],"xLabel":"log2 of d","yLabel":"biggest weight","title":{"en":"Average of 400 listeners","hi-Latn":"400 sunne walon ka ausat"}},{"type":"plot","x":[0.4,6.6],"y":[0,1],"marks":[42,43],"xLabel":"speaker","yLabel":"weight","title":{"en":"One listener: plain left, calm right","hi-Latn":"Ek listener: plain baayein, calm daayein"}}],"readouts":[{"label":"Plain, biggest","value":"0.89","tone":"bad"},{"label":"Calm, biggest","value":"0.43","tone":"good"},{"label":"Root of d","value":"8.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Size 128: plain scores give the top speaker 0.92 on average, calm scores 0.42. This listener: 0.50 and 2.10 bits.","hi-Latn":"Size 128: plain scores top bolne wale ko ausat 0.92 dete hain, calm scores 0.42. Ye sunne wala: 0.50 aur 2.10 bits."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[0,1],"marks":[0,1,44,45,46,47],"xLabel":"log2 of d","yLabel":"biggest weight","title":{"en":"Average of 400 listeners","hi-Latn":"400 sunne walon ka ausat"}},{"type":"plot","x":[0.4,6.6],"y":[0,1],"marks":[48,49],"xLabel":"speaker","yLabel":"weight","title":{"en":"One listener: plain left, calm right","hi-Latn":"Ek listener: plain baayein, calm daayein"}}],"readouts":[{"label":"Plain, biggest","value":"0.92","tone":"bad"},{"label":"Calm, biggest","value":"0.42","tone":"good"},{"label":"Root of d","value":"11.31","tone":"main"}]}]},{"frames":[{"caption":{"en":"Size 256: plain scores give the top speaker 0.94 on average, calm scores 0.43. This listener: 0.33 and 2.05 bits.","hi-Latn":"Size 256: plain scores top bolne wale ko ausat 0.94 dete hain, calm scores 0.43. Ye sunne wala: 0.33 aur 2.05 bits."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[0,1],"marks":[0,1,50,51,52,53],"xLabel":"log2 of d","yLabel":"biggest weight","title":{"en":"Average of 400 listeners","hi-Latn":"400 sunne walon ka ausat"}},{"type":"plot","x":[0.4,6.6],"y":[0,1],"marks":[54,55],"xLabel":"speaker","yLabel":"weight","title":{"en":"One listener: plain left, calm right","hi-Latn":"Ek listener: plain baayein, calm daayein"}}],"readouts":[{"label":"Plain, biggest","value":"0.94","tone":"bad"},{"label":"Calm, biggest","value":"0.43","tone":"good"},{"label":"Root of d","value":"16.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Size 512: plain scores give the top speaker 0.96 on average, calm scores 0.42. This listener: 0.26 and 2.47 bits.","hi-Latn":"Size 512: plain scores top bolne wale ko ausat 0.96 dete hain, calm scores 0.42. Ye sunne wala: 0.26 aur 2.47 bits."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[0,1],"marks":[0,1,56,57,58,59],"xLabel":"log2 of d","yLabel":"biggest weight","title":{"en":"Average of 400 listeners","hi-Latn":"400 sunne walon ka ausat"}},{"type":"plot","x":[0.4,6.6],"y":[0,1],"marks":[60,61],"xLabel":"speaker","yLabel":"weight","title":{"en":"One listener: plain left, calm right","hi-Latn":"Ek listener: plain baayein, calm daayein"}}],"readouts":[{"label":"Plain, biggest","value":"0.96","tone":"bad"},{"label":"Calm, biggest","value":"0.42","tone":"good"},{"label":"Root of d","value":"22.63","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why are attention scores divided by the root of the key size d?",
+    "back": "A dot product of random lists of length d spreads like the root of d. Without the division softmax gets very sharp for large d. Dividing keeps the spread near 1 at every size."
+  },
+  "related": [
+    "ml-weights-that-add-wrong",
+    "ml-one-question-many-answers",
+    "ml-name-the-listening-head"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lambi list, zyada tez scores",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `m n d` hai. Phir `m` lines mein `Q` ki rows aur `n` lines mein `K` ki rows.",
+      "output_format": "Har case ke liye `m` lines, har line mein 6 decimals wale chaar numbers: plain scores ka sabse bada weight aur entropy, phir calm scores ke wahi do. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 1000`\n- `1 ≤ d ≤ 256`\n- `the sum of m · n over all cases ≤ 200000`\n- `the sum of (m + n) · d over all cases ≤ 80000`\n- `-100 ≤ every number of Q and K ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sunne wala aur ek bolne wala hamesha hota hai.",
+        "ties": "Barabar scores ko barabar weights milte hain; tab sabse bada weight un sabka ek hi hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai. Entropy mein logarithm ka base 2 hai."
+      },
+      "hints": [
+        "Report ke dono hisson mein ek hi kaam hai, bas scores ki table alag hai. Kya ek chhota helper kisi bhi table ke liye ye kar sakta hai?",
+        "`d` matlab `K` ke columns ki ginti, rows ki nahi. Aur `exp` se pehle har row ka sabse bada score ghatao.",
+        "`log2(0)` minus infinity hai, aur 0 guna wo nan hai. Logarithm lene se pehle jo weight 0 hai uski jagah 1 rakho: tab guna-phal 0 hai, jaisa niyam kehta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sunne wale aur dono tarah ke scores ke liye scores ki list banao, weights nikaalo aur entropy ek ek term karke jodo, 0 wale weights chhod kar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix product se plain scores milte hain; phir wahi helper unhe aur root d se divide kiye scores ko saari rows par ek saath naapta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Plain scores 4, 2 aur 0 hain. 4 ka root 2 hai, isliye calm scores 2, 1 aur 0 hain: sabse bada weight 0.866813 se 0.665241 par aata hai aur entropy badhti hai."
+            },
+            {
+              "explanation": "Case 1 mein size 1 hai, isliye dono hisse barabar hain; zero query 4 bolne walon par barabar bantti hai, yaani 2 bits. Case 2 mein scores 3 aur 0 badal kar 1 aur 0 ho jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Badhti lambai ki random queries aur keys. Ek plot mein size ke saath ausat sabse bada weight hai, jo plain scores mein 1 ki taraf chadhta hai aur calm mein lagbhag seedha rehta hai; doosre mein ek sunne wale ke dono tarah ke weights hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Attention scores ko key size d ke root se divide kyun karte hain?",
+        "back": "Lambai d ki random lists ka dot product root d jitna phailta hai. Divide na karein to bade d par softmax bahut teekha ho jaata hai. Divide karne se phailaav har size par 1 ke paas rehta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,463 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-blame-flows-to-qkv",
+  "version": 1,
+  "title": "Who gets the blame for a wrong note",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "backpropagation",
+      "softmax-gradient"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the backward pass through scaled dot-product attention.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m d p`. Then come the `n` rows of `Q`, the `m` rows of `K`, the `m` rows of `V`, then `n` words of `m` characters for `allow` (`1` allowed, `0` not), and the `n` rows of `G`, one row a line.",
+  "output_format": "For every case the `n` rows of the gradient for `Q`, then the `m` rows for `K`, then the `m` rows for `V`, one row a line, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ n, m ≤ 800`\n- `1 ≤ d ≤ 64`\n- `1 ≤ p ≤ 8`\n- `the sum of n · m over all cases ≤ 500000`\n- `the sum of n(d + p) + m(d + p) over all cases ≤ 40000`\n- `-10 ≤ every number ≤ 10, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 800
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 800,
+      "note": "the sum of n times m is at most 500000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10,
+      "note": "every number of Q, K, V and G"
+    },
+    {
+      "name": "allow",
+      "type": "string",
+      "min": 1,
+      "max": 800,
+      "note": "m characters 0 or 1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A listener who may hear nobody gets a row of 0 in the gradient for Q and gives no blame to any speaker.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-weight-alone.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the slope of a weight by its own score and forgets that this score also takes weight from the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-root-going-back.py"
+      },
+      "expect": "WA",
+      "why": "Divides the scores by the root of d going forward but not the gradients going back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-silent-listener-gives-nan.py"
+      },
+      "expect": "WA",
+      "why": "Divides 0 by 0 for a listener who may hear nobody, and the nan spreads to every speaker."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-of-raw-scores.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of the scores as they are, which overflows for large ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 1 1\n0\n1\n1\n3\n2\n6\n11\n10\n1\n2\n",
+          "expected": "2.000000\n0.000000\n0.000000\n0.000000\n2.500000\n0.500000\n",
+          "explanation": "Listener 1 gives both speakers weight 0.5. The blames of the weights are 2 and 6 with mean 4, so the scores get -1 and 1, and his query gets -1 · 1 + 1 · 3 = 2. Listener 2 hears only speaker 1: his weight cannot move, but speaker 1's value gets 0.5 + 2."
+        },
+        {
+          "input": "1\n1 2 4 2\n1 1 0 0\n2 0 0 0\n0 2 0 0\n4 0\n0 8\n11\n1 1\n",
+          "expected": "-1.000000 1.000000 0.000000 0.000000\n-0.500000 -0.500000 0.000000 0.000000\n0.500000 0.500000 0.000000 0.000000\n0.500000 0.500000\n0.500000 0.500000\n",
+          "explanation": "The root of d is 2 and both scores are 1, so the weights are 0.5 each. Their blames are 4 and 8 with mean 6; the scores get -1 and 1, and both are divided by 2 on the way to the query and the keys."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n2\n3\n4\n1\n5\n",
+          "note": "one listener, one speaker: the weight is stuck at 1"
+        },
+        {
+          "input": "1\n1 1 1 1\n2\n3\n4\n0\n5\n",
+          "note": "one listener who may hear nobody"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 2 3\n1 2\n3 4\n5 6\n1 -1\n1 2 3\n1\n0\n1\n1 1 1\n2 2 2\n-3 0 3\n",
+          "note": "one speaker, many listeners, some silent"
+        },
+        {
+          "input": "1\n2 3 1 1\n10\n-10\n10\n-10\n9.99\n10\n-10\n5\n111\n111\n-10\n10\n",
+          "note": "the largest numbers with d = 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 1\n0 0\n0 0\n1 2\n3 4\n5 6\n1\n2\n6\n111\n110\n3\n-3\n",
+          "note": "all scores equal, blames differ"
+        },
+        {
+          "input": "1\n2 2 2 2\n1 2\n3 -1\n0.5 1\n-1 2\n1 2\n3 4\n11\n11\n0 0\n0 0\n",
+          "note": "zero blame on every note"
+        },
+        {
+          "input": "1\n2 3 2 1\n1 2\n3 4\n1 1\n2 2\n3 3\n1\n2\n3\n000\n000\n4\n5\n",
+          "note": "every listener silent"
+        },
+        {
+          "input": "1\n3 2 3 1\n1 0 -1\n2 2 2\n0.5 1 0\n1 1 0\n0 -1 1\n4\n-2\n11\n00\n01\n1\n9\n-2\n",
+          "note": "a silent listener between two others"
+        },
+        {
+          "input": "1\n1 4 2 2\n2 1\n0.5 0.5\n5 5\n1 -1\n0 1\n1 2\n10 0\n3 4\n5 6\n1011\n1 -2\n",
+          "note": "the best score is blocked"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          5,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          3,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          5,
+          5,
+          3,
+          3,
+          "silent"
+        ],
+        [
+          14,
+          30,
+          3,
+          7,
+          6,
+          4,
+          "open"
+        ],
+        [
+          15,
+          10,
+          12,
+          9,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          6,
+          7,
+          11,
+          64,
+          2,
+          "loud"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          700,
+          700,
+          16,
+          8,
+          "full"
+        ],
+        [
+          22,
+          1,
+          800,
+          600,
+          20,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          200,
+          64,
+          8,
+          "loud"
+        ],
+        [
+          32,
+          40,
+          25,
+          15,
+          8,
+          4,
+          "silent"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go back one step at a time: from the notes to `V` and to the weights `A`, from `A` to the scores `S`, from `S` to `Q` and `K`. At each step ask which numbers a small change touches.",
+    "For $Y = M X$ the blame for $X$ is $M^\\top$ times the blame for $Y$, and for $M$ it is the blame for $Y$ times $X^\\top$. This settles every step but softmax.",
+    "In softmax one score that grows takes weight from all others of its row. So the blame of a score is its weight times (the blame of that weight minus the weighted mean of the blames in the row)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n m^2 + n m (d + p))",
+      "space": "O(m (m + d + p))",
+      "summary": "For every listener write out the full table of how each weight reacts to each score and add up every path from the notes back to each number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n m (d + p))",
+      "space": "O(n m)",
+      "summary": "Run the notes forward with a safe masked softmax, then go back with four matrix products; the softmax step only needs the weighted mean of each row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A plot of the loss while one single number of Q, K or V is nudged up and down. A straight dashed line touches the curve at the start: its slope is the blame of that number. Bars show the weights of listener 1 during the nudge.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"number","kind":"choice","label":{"en":"Number to nudge","hi-Latn":"Kaunsa number badlein"},"values":["q, listener 1","k, speaker 1","v, speaker 3","k, speaker 4"],"start":0}],"marks":[{"type":"line","points":[[-3,1.77],[2.75,5.096]],"tone":"second","dashed":true},{"type":"line","points":[[-3,-0.1039],[-2.75,0.198],[-2.5,0.5341],[-2.25,0.896],[-2,1.272],[-1.75,1.648],[-1.5,2.012],[-1.25,2.35],[-1,2.655],[-0.75,2.923],[-0.5,3.153],[-0.25,3.345],[0,3.505],[0.25,3.636],[0.5,3.743],[0.75,3.83],[1,3.901],[1.25,3.959],[1.5,4.007],[1.75,4.047],[2,4.081],[2.25,4.11],[2.5,4.136],[2.75,4.158],[3,4.178]],"tone":"main"},{"type":"dots","points":[[0,3.505]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-3,-0.1039]],"tone":"main","big":true},{"type":"dots","points":[[-2.5,0.5341]],"tone":"main","big":true},{"type":"dots","points":[[-2,1.272]],"tone":"main","big":true},{"type":"dots","points":[[-1.5,2.012]],"tone":"main","big":true},{"type":"dots","points":[[-1,2.655]],"tone":"main","big":true},{"type":"dots","points":[[-0.5,3.153]],"tone":"main","big":true},{"type":"dots","points":[[0,3.505]],"tone":"main","big":true},{"type":"dots","points":[[0.5,3.743]],"tone":"main","big":true},{"type":"dots","points":[[1,3.901]],"tone":"main","big":true},{"type":"dots","points":[[1.5,4.007]],"tone":"main","big":true},{"type":"dots","points":[[2,4.081]],"tone":"main","big":true},{"type":"dots","points":[[2.5,4.136]],"tone":"main","big":true},{"type":"dots","points":[[3,4.178]],"tone":"main","big":true},{"type":"line","points":[[-3,3.826],[3,3.184]],"tone":"second","dashed":true},{"type":"line","points":[[-3,3.689],[-2.75,3.683],[-2.5,3.675],[-2.25,3.666],[-2,3.655],[-1.75,3.643],[-1.5,3.63],[-1.25,3.614],[-1,3.596],[-0.75,3.577],[-0.5,3.555],[-0.25,3.531],[0,3.505],[0.25,3.478],[0.5,3.449],[0.75,3.418],[1,3.388],[1.25,3.357],[1.5,3.326],[1.75,3.296],[2,3.267],[2.25,3.24],[2.5,3.215],[2.75,3.191],[3,3.17]],"tone":"main"},{"type":"dots","points":[[-3,3.689]],"tone":"main","big":true},{"type":"dots","points":[[-2.5,3.675]],"tone":"main","big":true},{"type":"dots","points":[[-2,3.655]],"tone":"main","big":true},{"type":"dots","points":[[-1.5,3.63]],"tone":"main","big":true},{"type":"dots","points":[[-1,3.596]],"tone":"main","big":true},{"type":"dots","points":[[-0.5,3.555]],"tone":"main","big":true},{"type":"dots","points":[[0.5,3.449]],"tone":"main","big":true},{"type":"dots","points":[[1,3.388]],"tone":"main","big":true},{"type":"dots","points":[[1.5,3.326]],"tone":"main","big":true},{"type":"dots","points":[[2,3.267]],"tone":"main","big":true},{"type":"dots","points":[[2.5,3.215]],"tone":"main","big":true},{"type":"dots","points":[[3,3.17]],"tone":"main","big":true},{"type":"line","points":[[-3,1.563],[3,5.448]],"tone":"second","dashed":true},{"type":"line","points":[[-3,1.563],[-2.75,1.725],[-2.5,1.886],[-2.25,2.048],[-2,2.21],[-1.75,2.372],[-1.5,2.534],[-1.25,2.696],[-1,2.858],[-0.75,3.02],[-0.5,3.181],[-0.25,3.343],[0,3.505],[0.25,3.667],[0.5,3.829],[0.75,3.991],[1,4.153],[1.25,4.315],[1.5,4.476],[1.75,4.638],[2,4.8],[2.25,4.962],[2.5,5.124],[2.75,5.286],[3,5.448]],"tone":"main"},{"type":"dots","points":[[-3,1.563]],"tone":"main","big":true},{"type":"dots","points":[[-2.5,1.886]],"tone":"main","big":true},{"type":"dots","points":[[-2,2.21]],"tone":"main","big":true},{"type":"dots","points":[[-1.5,2.534]],"tone":"main","big":true},{"type":"dots","points":[[-1,2.858]],"tone":"main","big":true},{"type":"dots","points":[[-0.5,3.181]],"tone":"main","big":true},{"type":"dots","points":[[0.5,3.829]],"tone":"main","big":true},{"type":"dots","points":[[1,4.153]],"tone":"main","big":true},{"type":"dots","points":[[1.5,4.476]],"tone":"main","big":true},{"type":"dots","points":[[2,4.8]],"tone":"main","big":true},{"type":"dots","points":[[2.5,5.124]],"tone":"main","big":true},{"type":"dots","points":[[3,5.448]],"tone":"main","big":true},{"type":"line","points":[[-3,3.505],[3,3.505]],"tone":"second","dashed":true},{"type":"line","points":[[-3,3.505],[-2.75,3.505],[-2.5,3.505],[-2.25,3.505],[-2,3.505],[-1.75,3.505],[-1.5,3.505],[-1.25,3.505],[-1,3.505],[-0.75,3.505],[-0.5,3.505],[-0.25,3.505],[0,3.505],[0.25,3.505],[0.5,3.505],[0.75,3.505],[1,3.505],[1.25,3.505],[1.5,3.505],[1.75,3.505],[2,3.505],[2.25,3.505],[2.5,3.505],[2.75,3.505],[3,3.505]],"tone":"main"},{"type":"dots","points":[[-3,3.505]],"tone":"main","big":true},{"type":"dots","points":[[-2.5,3.505]],"tone":"main","big":true},{"type":"dots","points":[[-2,3.505]],"tone":"main","big":true},{"type":"dots","points":[[-1.5,3.505]],"tone":"main","big":true},{"type":"dots","points":[[-1,3.505]],"tone":"main","big":true},{"type":"dots","points":[[-0.5,3.505]],"tone":"main","big":true},{"type":"dots","points":[[0.5,3.505]],"tone":"main","big":true},{"type":"dots","points":[[1,3.505]],"tone":"main","big":true},{"type":"dots","points":[[1.5,3.505]],"tone":"main","big":true},{"type":"dots","points":[[2,3.505]],"tone":"main","big":true},{"type":"dots","points":[[2.5,3.505]],"tone":"main","big":true},{"type":"dots","points":[[3,3.505]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Nudge -3.0: the loss is -0.10. The straight line says 1.77, so it is off by 1.87.","hi-Latn":"Nudge -3.0: loss -0.10 hai. Seedhi line 1.77 kehti hai, yaani 1.87 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.104,5.178],"marks":[1,0,2,3],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.1306,0.7387,0.1306,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"-0.10","tone":"main"},{"label":"Slope at 0","value":"0.58","tone":"second"}]},{"caption":{"en":"Nudge -2.5: the loss is 0.53. The straight line says 2.06, so it is off by 1.53.","hi-Latn":"Nudge -2.5: loss 0.53 hai. Seedhi line 2.06 kehti hai, yaani 1.53 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.104,5.178],"marks":[1,0,2,4],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.1799,0.6201,0.2,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"0.53","tone":"main"},{"label":"Slope at 0","value":"0.58","tone":"second"}]},{"caption":{"en":"Nudge -2.0: the loss is 1.27. The straight line says 2.35, so it is off by 1.08.","hi-Latn":"Nudge -2.0: loss 1.27 hai. Seedhi line 2.35 kehti hai, yaani 1.08 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.104,5.178],"marks":[1,0,2,5],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.2306,0.4844,0.285,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"1.27","tone":"main"},{"label":"Slope at 0","value":"0.58","tone":"second"}]},{"caption":{"en":"Nudge -1.5: the loss is 2.01. The straight line says 2.64, so it is off by 0.63.","hi-Latn":"Nudge -1.5: loss 2.01 hai. Seedhi line 2.64 kehti hai, yaani 0.63 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.104,5.178],"marks":[1,0,2,6],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.2736,0.3504,0.3761,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"2.01","tone":"main"},{"label":"Slope at 0","value":"0.58","tone":"second"}]},{"caption":{"en":"Nudge -1.0: the loss is 2.66. The straight line says 2.93, so it is off by 0.27.","hi-Latn":"Nudge -1.0: loss 2.66 hai. Seedhi line 2.93 kehti hai, yaani 0.27 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.104,5.178],"marks":[1,0,2,7],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3022,0.2359,0.4619,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"2.66","tone":"main"},{"label":"Slope at 0","value":"0.58","tone":"second"}]},{"caption":{"en":"Nudge -0.5: the loss is 3.15. The straight line says 3.22, so it is off by 0.07.","hi-Latn":"Nudge -0.5: loss 3.15 hai. Seedhi line 3.22 kehti hai, yaani 0.07 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.104,5.178],"marks":[1,0,2,8],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3149,0.1499,0.5352,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.15","tone":"main"},{"label":"Slope at 0","value":"0.58","tone":"second"}]},{"caption":{"en":"No nudge yet: the loss is 3.51. The slope here is 0.58, and that is the blame of this number.","hi-Latn":"Abhi koi nudge nahi: loss 3.51 hai. Yahan slope 0.58 hai, aur wahi is number ka blame hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.104,5.178],"marks":[1,0,2,9],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.58","tone":"second"}]},{"caption":{"en":"Nudge +0.5: the loss is 3.74. The straight line says 3.79, so it is off by 0.05.","hi-Latn":"Nudge +0.5: loss 3.74 hai. Seedhi line 3.79 kehti hai, yaani 0.05 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.104,5.178],"marks":[1,0,2,10],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3051,0.05395,0.641,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.74","tone":"main"},{"label":"Slope at 0","value":"0.58","tone":"second"}]},{"caption":{"en":"Nudge +1.0: the loss is 3.90. The straight line says 4.08, so it is off by 0.18.","hi-Latn":"Nudge +1.0: loss 3.90 hai. Seedhi line 4.08 kehti hai, yaani 0.18 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.104,5.178],"marks":[1,0,2,11],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.2904,0.0313,0.6783,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.90","tone":"main"},{"label":"Slope at 0","value":"0.58","tone":"second"}]},{"caption":{"en":"Nudge +1.5: the loss is 4.01. The straight line says 4.37, so it is off by 0.36.","hi-Latn":"Nudge +1.5: loss 4.01 hai. Seedhi line 4.37 kehti hai, yaani 0.36 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.104,5.178],"marks":[1,0,2,12],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.273,0.01794,0.7091,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"4.01","tone":"main"},{"label":"Slope at 0","value":"0.58","tone":"second"}]},{"caption":{"en":"Nudge +2.0: the loss is 4.08. The straight line says 4.66, so it is off by 0.58.","hi-Latn":"Nudge +2.0: loss 4.08 hai. Seedhi line 4.66 kehti hai, yaani 0.58 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.104,5.178],"marks":[1,0,2,13],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.2546,0.0102,0.7352,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"4.08","tone":"main"},{"label":"Slope at 0","value":"0.58","tone":"second"}]},{"caption":{"en":"Nudge +2.5: the loss is 4.14. The straight line says 4.95, so it is off by 0.81.","hi-Latn":"Nudge +2.5: loss 4.14 hai. Seedhi line 4.95 kehti hai, yaani 0.81 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.104,5.178],"marks":[1,0,2,14],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.2361,0.005765,0.7582,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"4.14","tone":"main"},{"label":"Slope at 0","value":"0.58","tone":"second"}]},{"caption":{"en":"Nudge +3.0: the loss is 4.18. The straight line says 5.24, so it is off by 1.06.","hi-Latn":"Nudge +3.0: loss 4.18 hai. Seedhi line 5.24 kehti hai, yaani 1.06 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[-1.104,5.178],"marks":[1,0,2,15],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.2181,0.003246,0.7787,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"4.18","tone":"main"},{"label":"Slope at 0","value":"0.58","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nudge -3.0: the loss is 3.69. The straight line says 3.83, so it is off by 0.14.","hi-Latn":"Nudge -3.0: loss 3.69 hai. Seedhi line 3.83 kehti hai, yaani 0.14 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[2.17,4.689],"marks":[17,16,2,18],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.05213,0.1262,0.8217,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.69","tone":"main"},{"label":"Slope at 0","value":"-0.11","tone":"second"}]},{"caption":{"en":"Nudge -2.5: the loss is 3.67. The straight line says 3.77, so it is off by 0.10.","hi-Latn":"Nudge -2.5: loss 3.67 hai. Seedhi line 3.77 kehti hai, yaani 0.10 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[2.17,4.689],"marks":[17,16,2,19],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.07263,0.1234,0.8039,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.67","tone":"main"},{"label":"Slope at 0","value":"-0.11","tone":"second"}]},{"caption":{"en":"Nudge -2.0: the loss is 3.66. The straight line says 3.72, so it is off by 0.06.","hi-Latn":"Nudge -2.0: loss 3.66 hai. Seedhi line 3.72 kehti hai, yaani 0.06 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[2.17,4.689],"marks":[17,16,2,20],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.1003,0.1197,0.7799,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.66","tone":"main"},{"label":"Slope at 0","value":"-0.11","tone":"second"}]},{"caption":{"en":"Nudge -1.5: the loss is 3.63. The straight line says 3.67, so it is off by 0.04.","hi-Latn":"Nudge -1.5: loss 3.63 hai. Seedhi line 3.67 kehti hai, yaani 0.04 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[2.17,4.689],"marks":[17,16,2,21],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.1371,0.1149,0.7481,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.63","tone":"main"},{"label":"Slope at 0","value":"-0.11","tone":"second"}]},{"caption":{"en":"Nudge -1.0: the loss is 3.60. The straight line says 3.61, so it is off by 0.01.","hi-Latn":"Nudge -1.0: loss 3.60 hai. Seedhi line 3.61 kehti hai, yaani 0.01 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[2.17,4.689],"marks":[17,16,2,22],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.1845,0.1085,0.707,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.60","tone":"main"},{"label":"Slope at 0","value":"-0.11","tone":"second"}]},{"caption":{"en":"Nudge -0.5: the loss is 3.55. The straight line says 3.56, so it is off by 0.01.","hi-Latn":"Nudge -0.5: loss 3.55 hai. Seedhi line 3.56 kehti hai, yaani 0.01 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[2.17,4.689],"marks":[17,16,2,23],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.2436,0.1007,0.6557,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.55","tone":"main"},{"label":"Slope at 0","value":"-0.11","tone":"second"}]},{"caption":{"en":"No nudge yet: the loss is 3.51. The slope here is -0.11, and that is the blame of this number.","hi-Latn":"Abhi koi nudge nahi: loss 3.51 hai. Yahan slope -0.11 hai, aur wahi is number ka blame hai."},"panels":[{"type":"plot","x":[-3,3],"y":[2.17,4.689],"marks":[17,16,2,9],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"-0.11","tone":"second"}]},{"caption":{"en":"Nudge +0.5: the loss is 3.45. The straight line says 3.45, so it is off by 0.00.","hi-Latn":"Nudge +0.5: loss 3.45 hai. Seedhi line 3.45 kehti hai, yaani 0.00 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[2.17,4.689],"marks":[17,16,2,24],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3952,0.0805,0.5243,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.45","tone":"main"},{"label":"Slope at 0","value":"-0.11","tone":"second"}]},{"caption":{"en":"Nudge +1.0: the loss is 3.39. The straight line says 3.40, so it is off by 0.01.","hi-Latn":"Nudge +1.0: loss 3.39 hai. Seedhi line 3.40 kehti hai, yaani 0.01 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[2.17,4.689],"marks":[17,16,2,25],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.482,0.06895,0.4491,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.39","tone":"main"},{"label":"Slope at 0","value":"-0.11","tone":"second"}]},{"caption":{"en":"Nudge +1.5: the loss is 3.33. The straight line says 3.34, so it is off by 0.01.","hi-Latn":"Nudge +1.5: loss 3.33 hai. Seedhi line 3.34 kehti hai, yaani 0.01 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[2.17,4.689],"marks":[17,16,2,26],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.5699,0.05725,0.3729,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.33","tone":"main"},{"label":"Slope at 0","value":"-0.11","tone":"second"}]},{"caption":{"en":"Nudge +2.0: the loss is 3.27. The straight line says 3.29, so it is off by 0.02.","hi-Latn":"Nudge +2.0: loss 3.27 hai. Seedhi line 3.29 kehti hai, yaani 0.02 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[2.17,4.689],"marks":[17,16,2,27],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.6536,0.0461,0.3003,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.27","tone":"main"},{"label":"Slope at 0","value":"-0.11","tone":"second"}]},{"caption":{"en":"Nudge +2.5: the loss is 3.21. The straight line says 3.24, so it is off by 0.03.","hi-Latn":"Nudge +2.5: loss 3.21 hai. Seedhi line 3.24 kehti hai, yaani 0.03 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[2.17,4.689],"marks":[17,16,2,28],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.7288,0.0361,0.2351,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.21","tone":"main"},{"label":"Slope at 0","value":"-0.11","tone":"second"}]},{"caption":{"en":"Nudge +3.0: the loss is 3.17. The straight line says 3.18, so it is off by 0.01.","hi-Latn":"Nudge +3.0: loss 3.17 hai. Seedhi line 3.18 kehti hai, yaani 0.01 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[2.17,4.689],"marks":[17,16,2,29],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.7928,0.02757,0.1796,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.17","tone":"main"},{"label":"Slope at 0","value":"-0.11","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nudge -3.0: the loss is 1.56. The straight line says 1.56, so it is off by 0.00.","hi-Latn":"Nudge -3.0: loss 1.56 hai. Seedhi line 1.56 kehti hai, yaani 0.00 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[0.5627,6.448],"marks":[31,30,2,32],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"1.56","tone":"main"},{"label":"Slope at 0","value":"0.65","tone":"second"}]},{"caption":{"en":"Nudge -2.5: the loss is 1.89. The straight line says 1.89, so it is off by 0.00.","hi-Latn":"Nudge -2.5: loss 1.89 hai. Seedhi line 1.89 kehti hai, yaani 0.00 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[0.5627,6.448],"marks":[31,30,2,33],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"1.89","tone":"main"},{"label":"Slope at 0","value":"0.65","tone":"second"}]},{"caption":{"en":"Nudge -2.0: the loss is 2.21. The straight line says 2.21, so it is off by 0.00.","hi-Latn":"Nudge -2.0: loss 2.21 hai. Seedhi line 2.21 kehti hai, yaani 0.00 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[0.5627,6.448],"marks":[31,30,2,34],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"2.21","tone":"main"},{"label":"Slope at 0","value":"0.65","tone":"second"}]},{"caption":{"en":"Nudge -1.5: the loss is 2.53. The straight line says 2.53, so it is off by 0.00.","hi-Latn":"Nudge -1.5: loss 2.53 hai. Seedhi line 2.53 kehti hai, yaani 0.00 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[0.5627,6.448],"marks":[31,30,2,35],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"2.53","tone":"main"},{"label":"Slope at 0","value":"0.65","tone":"second"}]},{"caption":{"en":"Nudge -1.0: the loss is 2.86. The straight line says 2.86, so it is off by 0.00.","hi-Latn":"Nudge -1.0: loss 2.86 hai. Seedhi line 2.86 kehti hai, yaani 0.00 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[0.5627,6.448],"marks":[31,30,2,36],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"2.86","tone":"main"},{"label":"Slope at 0","value":"0.65","tone":"second"}]},{"caption":{"en":"Nudge -0.5: the loss is 3.18. The straight line says 3.18, so it is off by 0.00.","hi-Latn":"Nudge -0.5: loss 3.18 hai. Seedhi line 3.18 kehti hai, yaani 0.00 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[0.5627,6.448],"marks":[31,30,2,37],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.18","tone":"main"},{"label":"Slope at 0","value":"0.65","tone":"second"}]},{"caption":{"en":"No nudge yet: the loss is 3.51. The slope here is 0.65, and that is the blame of this number.","hi-Latn":"Abhi koi nudge nahi: loss 3.51 hai. Yahan slope 0.65 hai, aur wahi is number ka blame hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0.5627,6.448],"marks":[31,30,2,9],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.65","tone":"second"}]},{"caption":{"en":"Nudge +0.5: the loss is 3.83. The straight line says 3.83, so it is off by 0.00.","hi-Latn":"Nudge +0.5: loss 3.83 hai. Seedhi line 3.83 kehti hai, yaani 0.00 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[0.5627,6.448],"marks":[31,30,2,38],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.83","tone":"main"},{"label":"Slope at 0","value":"0.65","tone":"second"}]},{"caption":{"en":"Nudge +1.0: the loss is 4.15. The straight line says 4.15, so it is off by 0.00.","hi-Latn":"Nudge +1.0: loss 4.15 hai. Seedhi line 4.15 kehti hai, yaani 0.00 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[0.5627,6.448],"marks":[31,30,2,39],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"4.15","tone":"main"},{"label":"Slope at 0","value":"0.65","tone":"second"}]},{"caption":{"en":"Nudge +1.5: the loss is 4.48. The straight line says 4.48, so it is off by 0.00.","hi-Latn":"Nudge +1.5: loss 4.48 hai. Seedhi line 4.48 kehti hai, yaani 0.00 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[0.5627,6.448],"marks":[31,30,2,40],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"4.48","tone":"main"},{"label":"Slope at 0","value":"0.65","tone":"second"}]},{"caption":{"en":"Nudge +2.0: the loss is 4.80. The straight line says 4.80, so it is off by 0.00.","hi-Latn":"Nudge +2.0: loss 4.80 hai. Seedhi line 4.80 kehti hai, yaani 0.00 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[0.5627,6.448],"marks":[31,30,2,41],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"4.80","tone":"main"},{"label":"Slope at 0","value":"0.65","tone":"second"}]},{"caption":{"en":"Nudge +2.5: the loss is 5.12. The straight line says 5.12, so it is off by 0.00.","hi-Latn":"Nudge +2.5: loss 5.12 hai. Seedhi line 5.12 kehti hai, yaani 0.00 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[0.5627,6.448],"marks":[31,30,2,42],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"5.12","tone":"main"},{"label":"Slope at 0","value":"0.65","tone":"second"}]},{"caption":{"en":"Nudge +3.0: the loss is 5.45. The straight line says 5.45, so it is off by 0.00.","hi-Latn":"Nudge +3.0: loss 5.45 hai. Seedhi line 5.45 kehti hai, yaani 0.00 ka farq."},"panels":[{"type":"plot","x":[-3,3],"y":[0.5627,6.448],"marks":[31,30,2,43],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"5.45","tone":"main"},{"label":"Slope at 0","value":"0.65","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nudge -3.0: nobody may hear speaker 4, so the loss stays 3.51. His key gets no blame.","hi-Latn":"Nudge -3.0: speaker 4 ko koi nahi sun sakta, isliye loss 3.51 hi rehta hai. Uski key ko blame nahi."},"panels":[{"type":"plot","x":[-3,3],"y":[2.505,4.505],"marks":[45,44,2,46],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.00","tone":"second"}]},{"caption":{"en":"Nudge -2.5: nobody may hear speaker 4, so the loss stays 3.51. His key gets no blame.","hi-Latn":"Nudge -2.5: speaker 4 ko koi nahi sun sakta, isliye loss 3.51 hi rehta hai. Uski key ko blame nahi."},"panels":[{"type":"plot","x":[-3,3],"y":[2.505,4.505],"marks":[45,44,2,47],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.00","tone":"second"}]},{"caption":{"en":"Nudge -2.0: nobody may hear speaker 4, so the loss stays 3.51. His key gets no blame.","hi-Latn":"Nudge -2.0: speaker 4 ko koi nahi sun sakta, isliye loss 3.51 hi rehta hai. Uski key ko blame nahi."},"panels":[{"type":"plot","x":[-3,3],"y":[2.505,4.505],"marks":[45,44,2,48],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.00","tone":"second"}]},{"caption":{"en":"Nudge -1.5: nobody may hear speaker 4, so the loss stays 3.51. His key gets no blame.","hi-Latn":"Nudge -1.5: speaker 4 ko koi nahi sun sakta, isliye loss 3.51 hi rehta hai. Uski key ko blame nahi."},"panels":[{"type":"plot","x":[-3,3],"y":[2.505,4.505],"marks":[45,44,2,49],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.00","tone":"second"}]},{"caption":{"en":"Nudge -1.0: nobody may hear speaker 4, so the loss stays 3.51. His key gets no blame.","hi-Latn":"Nudge -1.0: speaker 4 ko koi nahi sun sakta, isliye loss 3.51 hi rehta hai. Uski key ko blame nahi."},"panels":[{"type":"plot","x":[-3,3],"y":[2.505,4.505],"marks":[45,44,2,50],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.00","tone":"second"}]},{"caption":{"en":"Nudge -0.5: nobody may hear speaker 4, so the loss stays 3.51. His key gets no blame.","hi-Latn":"Nudge -0.5: speaker 4 ko koi nahi sun sakta, isliye loss 3.51 hi rehta hai. Uski key ko blame nahi."},"panels":[{"type":"plot","x":[-3,3],"y":[2.505,4.505],"marks":[45,44,2,51],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.00","tone":"second"}]},{"caption":{"en":"No nudge yet: the loss is 3.51. The slope here is 0.00, and that is the blame of this number.","hi-Latn":"Abhi koi nudge nahi: loss 3.51 hai. Yahan slope 0.00 hai, aur wahi is number ka blame hai."},"panels":[{"type":"plot","x":[-3,3],"y":[2.505,4.505],"marks":[45,44,2,9],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.00","tone":"second"}]},{"caption":{"en":"Nudge +0.5: nobody may hear speaker 4, so the loss stays 3.51. His key gets no blame.","hi-Latn":"Nudge +0.5: speaker 4 ko koi nahi sun sakta, isliye loss 3.51 hi rehta hai. Uski key ko blame nahi."},"panels":[{"type":"plot","x":[-3,3],"y":[2.505,4.505],"marks":[45,44,2,52],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.00","tone":"second"}]},{"caption":{"en":"Nudge +1.0: nobody may hear speaker 4, so the loss stays 3.51. His key gets no blame.","hi-Latn":"Nudge +1.0: speaker 4 ko koi nahi sun sakta, isliye loss 3.51 hi rehta hai. Uski key ko blame nahi."},"panels":[{"type":"plot","x":[-3,3],"y":[2.505,4.505],"marks":[45,44,2,53],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.00","tone":"second"}]},{"caption":{"en":"Nudge +1.5: nobody may hear speaker 4, so the loss stays 3.51. His key gets no blame.","hi-Latn":"Nudge +1.5: speaker 4 ko koi nahi sun sakta, isliye loss 3.51 hi rehta hai. Uski key ko blame nahi."},"panels":[{"type":"plot","x":[-3,3],"y":[2.505,4.505],"marks":[45,44,2,54],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.00","tone":"second"}]},{"caption":{"en":"Nudge +2.0: nobody may hear speaker 4, so the loss stays 3.51. His key gets no blame.","hi-Latn":"Nudge +2.0: speaker 4 ko koi nahi sun sakta, isliye loss 3.51 hi rehta hai. Uski key ko blame nahi."},"panels":[{"type":"plot","x":[-3,3],"y":[2.505,4.505],"marks":[45,44,2,55],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.00","tone":"second"}]},{"caption":{"en":"Nudge +2.5: nobody may hear speaker 4, so the loss stays 3.51. His key gets no blame.","hi-Latn":"Nudge +2.5: speaker 4 ko koi nahi sun sakta, isliye loss 3.51 hi rehta hai. Uski key ko blame nahi."},"panels":[{"type":"plot","x":[-3,3],"y":[2.505,4.505],"marks":[45,44,2,56],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.00","tone":"second"}]},{"caption":{"en":"Nudge +3.0: nobody may hear speaker 4, so the loss stays 3.51. His key gets no blame.","hi-Latn":"Nudge +3.0: speaker 4 ko koi nahi sun sakta, isliye loss 3.51 hi rehta hai. Uski key ko blame nahi."},"panels":[{"type":"plot","x":[-3,3],"y":[2.505,4.505],"marks":[45,44,2,57],"xLabel":"nudge","yLabel":"loss","title":{"en":"Loss, and the line with its slope at 0","hi-Latn":"Loss, aur 0 par uske slope wali line"}},{"type":"bars","names":["speaker 1","speaker 2","speaker 3","speaker 4"],"values":[0.3145,0.09124,0.5943,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Listener 1: weights (4 is blocked)","hi-Latn":"Listener 1: weights (4 band hai)"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"Slope at 0","value":"0.00","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does the blame pass back through one row of softmax weights?",
+    "back": "The blame of a score is its weight times (the blame of that weight minus the weighted mean of the blames in the row). The blames of one row's scores add up to 0."
+  },
+  "related": [
+    "ml-silent-row-safe-weights",
+    "ml-weights-that-add-wrong",
+    "ml-loud-scores-calm-down"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Galat note ka blame kis par",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n m d p` wali line se shuru hota hai. Phir `Q` ki `n` rows, `K` ki `m` rows, `V` ki `m` rows, phir `allow` ke liye `m` characters wale `n` words (`1` ijaazat, `0` nahi), aur `G` ki `n` rows, har line mein ek row.",
+      "output_format": "Har case ke liye `Q` ke gradient ki `n` rows, phir `K` ki `m` rows, phir `V` ki `m` rows, har line mein ek row, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ n, m ≤ 800`\n- `1 ≤ d ≤ 64`\n- `1 ≤ p ≤ 8`\n- `the sum of n · m over all cases ≤ 500000`\n- `the sum of n(d + p) + m(d + p) over all cases ≤ 40000`\n- `-10 ≤ every number ≤ 10, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Jo listener kisi ko nahi sun sakta, uski row Q ke gradient mein 0 hai aur wo kisi speaker ko blame nahi deta.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek ek kadam peeche jao: notes se `V` aur weights `A` tak, `A` se scores `S` tak, `S` se `Q` aur `K` tak. Har kadam par poocho ki chhota badlaav kin numbers ko chhoota hai.",
+        "$Y = M X$ ke liye $X$ ka blame $M^\\top$ guna $Y$ ka blame hai, aur $M$ ka blame $Y$ ka blame guna $X^\\top$. Isse softmax ko chhod kar har kadam ho jaata hai.",
+        "Softmax mein ek score badhe to wo apni row ke baaki sab se weight leta hai. Isliye score ka blame hai uska weight guna (us weight ka blame minus row ke blames ka weighted mean)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har listener ke liye poori table likho ki har weight har score par kaise badalta hai, aur notes se har number tak ka har raasta jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Safe masked softmax ke saath notes aage chalao, phir chaar matrix products se peeche aao; softmax wale kadam ko har row ka sirf weighted mean chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Listener 1 dono speakers ko weight 0.5 deta hai. Weights ke blame 2 aur 6 hain, mean 4, isliye scores ko -1 aur 1 milta hai, aur uski query ko -1 · 1 + 1 · 3 = 2. Listener 2 sirf speaker 1 ko sunta hai: uska weight hil nahi sakta, par speaker 1 ki value ko 0.5 + 2 milta hai."
+            },
+            {
+              "explanation": "d ka root 2 hai aur dono scores 1 hain, isliye har weight 0.5 hai. Unke blame 4 aur 8 hain, mean 6; scores ko -1 aur 1 milta hai, aur query aur keys tak jaate hue dono 2 se divide hote hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Loss ka plot, jab Q, K ya V ka sirf ek number thoda upar neeche kiya jaata hai. Ek seedhi dashed line curve ko shuruaat par chhooti hai: uska slope hi us number ka blame hai. Bars nudge ke dauraan listener 1 ke weights dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Softmax weights ki ek row se blame peeche kaise jaata hai?",
+        "back": "Score ka blame hai uska weight guna (us weight ka blame minus row ke blames ka weighted mean). Ek row ke scores ke blames ka jod 0 hota hai."
+      }
+    }
+  }
+}

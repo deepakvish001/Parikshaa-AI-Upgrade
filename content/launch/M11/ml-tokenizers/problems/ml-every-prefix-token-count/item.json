@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-every-prefix-token-count",
+  "version": 1,
+  "title": "The stamp meter that ticks at every letter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tokenizers",
+      "bpe"
+    ],
+    "patterns": [
+      "prefix-dp",
+      "bpe-locality",
+      "memoization"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; uses the known fact that a byte pair encoding is fixed by which tokens may stand next to each other.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Tokenizers",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `m` and `base`, a line with the `n` symbols, and then `m` lines with `left[r]` and `right[r]`, rank 0 first.",
+  "output_format": "For every case one line with the `n` counts. All are whole numbers and must match exactly.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 30000`\n- `0 ≤ m, the sum of m over all cases ≤ 2000`\n- `1 ≤ base ≤ 200`\n- `0 ≤ left[r], right[r] < base + r`\n- `every rule keeps the promise; no spelling is longer than 16`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 2000,
+      "note": "the sum over all cases is at most 2000"
+    },
+    {
+      "name": "base",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The text always has at least one symbol; with no rules the counts are 1 to n.",
+    "ties": "Places of the same pair are joined from left to right."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-token-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Takes the longest token that ends at each place and never asks whether it can stand next to the one before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fewest-tokens.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the cut with the fewest tokens; the lowest-rank rule often gives more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-asks-the-table.py"
+      },
+      "expect": "WA",
+      "why": "Lets two tokens stand together whenever the table has no rule for them, though parts of them may join across the border."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-opens-a-token.py"
+      },
+      "expect": "WA",
+      "why": "Adds each new letter to the finished tokens and joins from there, so a token once made is never cut again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 3 4\n0 1 2 3 0 1\n1 2\n0 1\n4 3\n",
+          "expected": "1 1 2 2 3 3\n",
+          "explanation": "The rules spell 4 = `1 2`, 5 = `0 1` and 6 = `1 2 3`. The text `0 1` is the one token 5. With the next symbol 2, rank 0 takes `1 2` first, so the tokens are 0 and 4: two. The symbol 3 turns 4 into 6, still two. The last 0 and 1 add one token: first 0, then 5."
+        },
+        {
+          "input": "2\n5 1 1\n0 0 0 0 0\n0 0\n3 0 7\n6 2 6\n",
+          "expected": "1 1 2 2 3\n1 2 3\n",
+          "explanation": "In case 1 the only token of two symbols is `0 0`, joined from the left, so the count goes up at every second symbol. In case 2 there are no rules and every symbol is a token."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 1\n0\n",
+          "note": "one symbol"
+        },
+        {
+          "input": "1\n2 1 2\n1 0\n1 0\n",
+          "note": "two symbols that join"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n20 4 1\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n0 0\n1 1\n2 2\n3 3\n",
+          "note": "a spelling of 16 symbols built by doubling"
+        },
+        {
+          "input": "1\n5 1 200\n199 199 199 198 0\n199 199\n",
+          "note": "the largest base, a rule for its last symbols"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2 3\n0 1 2 0 1 2\n1 2\n0 1\n",
+          "note": "one letter opens the token before it"
+        },
+        {
+          "input": "1\n5 4 5\n0 1 2 3 4\n3 4\n2 5\n1 6\n0 7\n",
+          "note": "the count falls"
+        },
+        {
+          "input": "1\n9 4 3\n0 1 0 1 0 1 0 1 2\n1 2\n1 0\n0 1\n4 4\n",
+          "note": "the change runs back through many tokens"
+        },
+        {
+          "input": "1\n8 3 4\n0 1 2 3 0 1 2 3\n1 2\n0 1\n2 3\n",
+          "note": "two tokens have no rule together, but their parts join"
+        },
+        {
+          "input": "2\n11 2 1\n0 0 0 0 0 0 0 0 0 0 0\n0 0\n1 0\n11 3 1\n0 0 0 0 0 0 0 0 0 0 0\n0 0\n1 1\n2 1\n",
+          "note": "runs of one symbol with odd pieces"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          16,
+          8,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          25,
+          14,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          30,
+          6,
+          1,
+          16,
+          "run"
+        ],
+        [
+          14,
+          60,
+          30,
+          20,
+          4,
+          16,
+          "short"
+        ],
+        [
+          15,
+          60,
+          20,
+          30,
+          2,
+          16,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          40,
+          30,
+          5,
+          12,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          2000,
+          26,
+          16,
+          "mix"
+        ],
+        [
+          22,
+          40,
+          750,
+          50,
+          4,
+          16,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          30000,
+          900,
+          2,
+          16,
+          "mix"
+        ],
+        [
+          32,
+          1,
+          30000,
+          2000,
+          5,
+          16,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look only at the last token of each beginning of the text. If you take it away, what is left is again a beginning of the text. Is what is left cut in the same way as when it stands alone?",
+    "Joins are local. Two tokens can stand side by side in an encoded text exactly when their two spellings, written together and encoded, give those same two tokens back.",
+    "For place `i`, try each token whose spelling ends there. Its start is a shorter beginning whose last token you already know. Only one candidate can stand next to that token; its count is one more. Remember the answers for pairs of tokens."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 * rules used)",
+      "space": "O(n + m)",
+      "summary": "Encode every beginning of the text from its plain symbols, exactly as the statement says, and count what is left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * L + P * L^2), L the longest spelling, P the different token pairs met",
+      "space": "O(n + m + P)",
+      "summary": "The last token of each beginning is the only token ending there that can stand next to the last token of the beginning before it. Find it by trying the spellings that end there, with a remembered check for each pair."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Letters arrive one by one under their tokens, drawn as boxes. Boxes in the second colour are new or cut again since the last letter. The plot below draws the token count so far, which climbs, rests and sometimes falls.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"text","kind":"choice","label":{"en":"Text","hi-Latn":"Text"},"values":["lettersatlast","steelletters","alerttester"],"start":0}],"marks":[{"type":"rects","boxes":[[0.05,0.15,0.95,0.85]],"tone":"second","labels":["l"]},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"rects","boxes":[[0.05,0.15,1.95,0.85]],"tone":"second","labels":["le"]},{"type":"line","points":[[1,1],[2,1]],"tone":"main"},{"type":"dots","points":[[2,1]],"tone":"main","big":true},{"type":"rects","boxes":[[0.05,0.15,1.95,0.85]],"tone":"mute","labels":["le"]},{"type":"rects","boxes":[[2.05,0.15,2.95,0.85]],"tone":"second","labels":["t"]},{"type":"line","points":[[1,1],[2,1],[3,2]],"tone":"main"},{"type":"dots","points":[[3,2]],"tone":"main","big":true},{"type":"rects","boxes":[[0.05,0.15,3.95,0.85]],"tone":"second","labels":["lett"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,1]],"tone":"main"},{"type":"dots","points":[[4,1]],"tone":"good","big":true},{"type":"rects","boxes":[[0.05,0.15,1.95,0.85],[2.05,0.15,2.95,0.85],[3.05,0.15,4.95,0.85]],"tone":"second","labels":["le","t","te"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,1],[5,3]],"tone":"main"},{"type":"dots","points":[[5,3]],"tone":"main","big":true},{"type":"rects","boxes":[[0.05,0.15,5.95,0.85]],"tone":"second","labels":["letter"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,1],[5,3],[6,1]],"tone":"main"},{"type":"dots","points":[[6,1]],"tone":"good","big":true},{"type":"rects","boxes":[[0.05,0.15,5.95,0.85]],"tone":"mute","labels":["letter"]},{"type":"rects","boxes":[[6.05,0.15,6.95,0.85]],"tone":"second","labels":["s"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,1],[5,3],[6,1],[7,2]],"tone":"main"},{"type":"dots","points":[[7,2]],"tone":"main","big":true},{"type":"rects","boxes":[[0.05,0.15,5.95,0.85],[6.05,0.15,6.95,0.85]],"tone":"mute","labels":["letter","s"]},{"type":"rects","boxes":[[7.05,0.15,7.95,0.85]],"tone":"second","labels":["a"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,1],[5,3],[6,1],[7,2],[8,3]],"tone":"main"},{"type":"dots","points":[[8,3]],"tone":"main","big":true},{"type":"rects","boxes":[[7.05,0.15,8.95,0.85]],"tone":"second","labels":["at"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,1],[5,3],[6,1],[7,2],[8,3],[9,3]],"tone":"main"},{"type":"dots","points":[[9,3]],"tone":"main","big":true},{"type":"rects","boxes":[[0.05,0.15,5.95,0.85],[6.05,0.15,6.95,0.85],[7.05,0.15,8.95,0.85]],"tone":"mute","labels":["letter","s","at"]},{"type":"rects","boxes":[[9.05,0.15,9.95,0.85]],"tone":"second","labels":["l"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,1],[5,3],[6,1],[7,2],[8,3],[9,3],[10,4]],"tone":"main"},{"type":"dots","points":[[10,4]],"tone":"main","big":true},{"type":"rects","boxes":[[0.05,0.15,5.95,0.85],[6.05,0.15,6.95,0.85],[7.05,0.15,8.95,0.85],[9.05,0.15,9.95,0.85]],"tone":"mute","labels":["letter","s","at","l"]},{"type":"rects","boxes":[[10.05,0.15,10.95,0.85]],"tone":"second","labels":["a"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,1],[5,3],[6,1],[7,2],[8,3],[9,3],[10,4],[11,5]],"tone":"main"},{"type":"dots","points":[[11,5]],"tone":"main","big":true},{"type":"rects","boxes":[[0.05,0.15,5.95,0.85],[6.05,0.15,6.95,0.85],[7.05,0.15,8.95,0.85],[9.05,0.15,9.95,0.85],[10.05,0.15,10.95,0.85]],"tone":"mute","labels":["letter","s","at","l","a"]},{"type":"rects","boxes":[[11.05,0.15,11.95,0.85]],"tone":"second","labels":["s"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,1],[5,3],[6,1],[7,2],[8,3],[9,3],[10,4],[11,5],[12,6]],"tone":"main"},{"type":"dots","points":[[12,6]],"tone":"main","big":true},{"type":"rects","boxes":[[0.05,0.15,5.95,0.85],[6.05,0.15,6.95,0.85],[7.05,0.15,8.95,0.85],[9.05,0.15,9.95,0.85],[10.05,0.15,10.95,0.85],[11.05,0.15,11.95,0.85]],"tone":"mute","labels":["letter","s","at","l","a","s"]},{"type":"rects","boxes":[[12.05,0.15,12.95,0.85]],"tone":"second","labels":["t"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,1],[5,3],[6,1],[7,2],[8,3],[9,3],[10,4],[11,5],[12,6],[13,7]],"tone":"main"},{"type":"dots","points":[[13,7]],"tone":"main","big":true},{"type":"rects","boxes":[[0.05,0.15,0.95,0.85]],"tone":"second","labels":["s"]},{"type":"rects","boxes":[[0.05,0.15,0.95,0.85]],"tone":"mute","labels":["s"]},{"type":"rects","boxes":[[1.05,0.15,1.95,0.85]],"tone":"second","labels":["t"]},{"type":"line","points":[[1,1],[2,2]],"tone":"main"},{"type":"dots","points":[[2,2]],"tone":"main","big":true},{"type":"rects","boxes":[[0.05,0.15,2.95,0.85]],"tone":"second","labels":["ste"]},{"type":"line","points":[[1,1],[2,2],[3,1]],"tone":"main"},{"type":"dots","points":[[3,1]],"tone":"good","big":true},{"type":"rects","boxes":[[0.05,0.15,2.95,0.85]],"tone":"mute","labels":["ste"]},{"type":"rects","boxes":[[3.05,0.15,3.95,0.85]],"tone":"second","labels":["e"]},{"type":"line","points":[[1,1],[2,2],[3,1],[4,2]],"tone":"main"},{"type":"dots","points":[[4,2]],"tone":"main","big":true},{"type":"rects","boxes":[[0.05,0.15,2.95,0.85],[3.05,0.15,3.95,0.85]],"tone":"mute","labels":["ste","e"]},{"type":"rects","boxes":[[4.05,0.15,4.95,0.85]],"tone":"second","labels":["l"]},{"type":"line","points":[[1,1],[2,2],[3,1],[4,2],[5,3]],"tone":"main"},{"type":"rects","boxes":[[0.05,0.15,2.95,0.85],[3.05,0.15,3.95,0.85],[4.05,0.15,4.95,0.85]],"tone":"mute","labels":["ste","e","l"]},{"type":"rects","boxes":[[5.05,0.15,5.95,0.85]],"tone":"second","labels":["l"]},{"type":"line","points":[[1,1],[2,2],[3,1],[4,2],[5,3],[6,4]],"tone":"main"},{"type":"dots","points":[[6,4]],"tone":"main","big":true},{"type":"rects","boxes":[[5.05,0.15,6.95,0.85]],"tone":"second","labels":["le"]},{"type":"line","points":[[1,1],[2,2],[3,1],[4,2],[5,3],[6,4],[7,4]],"tone":"main"},{"type":"dots","points":[[7,4]],"tone":"main","big":true},{"type":"rects","boxes":[[0.05,0.15,2.95,0.85],[3.05,0.15,3.95,0.85],[4.05,0.15,4.95,0.85],[5.05,0.15,6.95,0.85]],"tone":"mute","labels":["ste","e","l","le"]},{"type":"rects","boxes":[[7.05,0.15,7.95,0.85]],"tone":"second","labels":["t"]},{"type":"line","points":[[1,1],[2,2],[3,1],[4,2],[5,3],[6,4],[7,4],[8,5]],"tone":"main"},{"type":"dots","points":[[8,5]],"tone":"main","big":true},{"type":"rects","boxes":[[5.05,0.15,8.95,0.85]],"tone":"second","labels":["lett"]},{"type":"line","points":[[1,1],[2,2],[3,1],[4,2],[5,3],[6,4],[7,4],[8,5],[9,4]],"tone":"main"},{"type":"dots","points":[[9,4]],"tone":"good","big":true},{"type":"rects","boxes":[[5.05,0.15,6.95,0.85],[7.05,0.15,7.95,0.85],[8.05,0.15,9.95,0.85]],"tone":"second","labels":["le","t","te"]},{"type":"line","points":[[1,1],[2,2],[3,1],[4,2],[5,3],[6,4],[7,4],[8,5],[9,4],[10,6]],"tone":"main"},{"type":"dots","points":[[10,6]],"tone":"main","big":true},{"type":"rects","boxes":[[5.05,0.15,10.95,0.85]],"tone":"second","labels":["letter"]},{"type":"line","points":[[1,1],[2,2],[3,1],[4,2],[5,3],[6,4],[7,4],[8,5],[9,4],[10,6],[11,4]],"tone":"main"},{"type":"dots","points":[[11,4]],"tone":"good","big":true},{"type":"rects","boxes":[[0.05,0.15,2.95,0.85],[3.05,0.15,3.95,0.85],[4.05,0.15,4.95,0.85],[5.05,0.15,10.95,0.85]],"tone":"mute","labels":["ste","e","l","letter"]},{"type":"line","points":[[1,1],[2,2],[3,1],[4,2],[5,3],[6,4],[7,4],[8,5],[9,4],[10,6],[11,4],[12,5]],"tone":"main"},{"type":"dots","points":[[12,5]],"tone":"main","big":true},{"type":"rects","boxes":[[0.05,0.15,0.95,0.85]],"tone":"second","labels":["a"]},{"type":"rects","boxes":[[0.05,0.15,1.95,0.85]],"tone":"second","labels":["al"]},{"type":"rects","boxes":[[0.05,0.15,0.95,0.85],[1.05,0.15,2.95,0.85]],"tone":"second","labels":["a","le"]},{"type":"rects","boxes":[[0.05,0.15,1.95,0.85],[2.05,0.15,3.95,0.85]],"tone":"second","labels":["al","er"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,2]],"tone":"main"},{"type":"rects","boxes":[[0.05,0.15,1.95,0.85],[2.05,0.15,3.95,0.85]],"tone":"mute","labels":["al","er"]},{"type":"rects","boxes":[[4.05,0.15,4.95,0.85]],"tone":"second","labels":["t"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,2],[5,3]],"tone":"main"},{"type":"rects","boxes":[[4.05,0.15,5.95,0.85]],"tone":"second","labels":["tt"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,2],[5,3],[6,3]],"tone":"main"},{"type":"dots","points":[[6,3]],"tone":"main","big":true},{"type":"rects","boxes":[[4.05,0.15,4.95,0.85],[5.05,0.15,6.95,0.85]],"tone":"second","labels":["t","te"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,2],[5,3],[6,3],[7,4]],"tone":"main"},{"type":"rects","boxes":[[0.05,0.15,1.95,0.85],[2.05,0.15,3.95,0.85],[4.05,0.15,4.95,0.85],[5.05,0.15,6.95,0.85]],"tone":"mute","labels":["al","er","t","te"]},{"type":"rects","boxes":[[7.05,0.15,7.95,0.85]],"tone":"second","labels":["s"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,2],[5,3],[6,3],[7,4],[8,5]],"tone":"main"},{"type":"rects","boxes":[[0.05,0.15,1.95,0.85],[2.05,0.15,3.95,0.85],[4.05,0.15,4.95,0.85],[5.05,0.15,6.95,0.85],[7.05,0.15,7.95,0.85]],"tone":"mute","labels":["al","er","t","te","s"]},{"type":"rects","boxes":[[8.05,0.15,8.95,0.85]],"tone":"second","labels":["t"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,2],[5,3],[6,3],[7,4],[8,5],[9,6]],"tone":"main"},{"type":"dots","points":[[9,6]],"tone":"main","big":true},{"type":"rects","boxes":[[7.05,0.15,9.95,0.85]],"tone":"second","labels":["ste"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,2],[5,3],[6,3],[7,4],[8,5],[9,6],[10,5]],"tone":"main"},{"type":"dots","points":[[10,5]],"tone":"good","big":true},{"type":"rects","boxes":[[7.05,0.15,7.95,0.85],[8.05,0.15,8.95,0.85],[9.05,0.15,10.95,0.85]],"tone":"second","labels":["s","t","er"]},{"type":"line","points":[[1,1],[2,1],[3,2],[4,2],[5,3],[6,3],[7,4],[8,5],[9,6],[10,5],[11,7]],"tone":"main"},{"type":"dots","points":[[11,7]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Letter l: l stands on its own. 1 token now.","hi-Latn":"Letter l: l akela khada hai. Ab 1 token."},"panels":[{"type":"plot","x":[0,13],"y":[0,1],"marks":[0],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,13],"y":[0,7],"marks":[1],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"1","tone":"main"},{"label":"Letters","value":"1"}]},{"caption":{"en":"Letter e: l became le. 1 token now.","hi-Latn":"Letter e: l ab le ban gaya. Ab 1 token."},"panels":[{"type":"plot","x":[0,13],"y":[0,1],"marks":[2],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,13],"y":[0,7],"marks":[3,4],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"1","tone":"main"},{"label":"Letters","value":"2"}]},{"caption":{"en":"Letter t: t stands on its own. 2 tokens now.","hi-Latn":"Letter t: t akela khada hai. Ab 2 tokens."},"panels":[{"type":"plot","x":[0,13],"y":[0,1],"marks":[5,6],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,13],"y":[0,7],"marks":[7,8],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Letters","value":"3"}]},{"caption":{"en":"Letter t: le t became lett. 1 token now.","hi-Latn":"Letter t: le t ab lett ban gaya. Ab 1 token."},"panels":[{"type":"plot","x":[0,13],"y":[0,1],"marks":[9],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,13],"y":[0,7],"marks":[10,11],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"1","tone":"good"},{"label":"Letters","value":"4"}]},{"caption":{"en":"Letter e: lett became le t te. 3 tokens now.","hi-Latn":"Letter e: lett ab le t te ban gaya. Ab 3 tokens."},"panels":[{"type":"plot","x":[0,13],"y":[0,1],"marks":[12],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,13],"y":[0,7],"marks":[13,14],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"3","tone":"main"},{"label":"Letters","value":"5"}]},{"caption":{"en":"Letter r: le t te became letter. 1 token now.","hi-Latn":"Letter r: le t te ab letter ban gaya. Ab 1 token."},"panels":[{"type":"plot","x":[0,13],"y":[0,1],"marks":[15],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,13],"y":[0,7],"marks":[16,17],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"1","tone":"good"},{"label":"Letters","value":"6"}]},{"caption":{"en":"Letter s: s stands on its own. 2 tokens now.","hi-Latn":"Letter s: s akela khada hai. Ab 2 tokens."},"panels":[{"type":"plot","x":[0,13],"y":[0,1],"marks":[18,19],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,13],"y":[0,7],"marks":[20,21],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Letters","value":"7"}]},{"caption":{"en":"Letter a: a stands on its own. 3 tokens now.","hi-Latn":"Letter a: a akela khada hai. Ab 3 tokens."},"panels":[{"type":"plot","x":[0,13],"y":[0,1],"marks":[22,23],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,13],"y":[0,7],"marks":[24,25],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"3","tone":"main"},{"label":"Letters","value":"8"}]},{"caption":{"en":"Letter t: a became at. 3 tokens now.","hi-Latn":"Letter t: a ab at ban gaya. Ab 3 tokens."},"panels":[{"type":"plot","x":[0,13],"y":[0,1],"marks":[22,26],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,13],"y":[0,7],"marks":[27,28],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"3","tone":"main"},{"label":"Letters","value":"9"}]},{"caption":{"en":"Letter l: l stands on its own. 4 tokens now.","hi-Latn":"Letter l: l akela khada hai. Ab 4 tokens."},"panels":[{"type":"plot","x":[0,13],"y":[0,1],"marks":[29,30],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,13],"y":[0,7],"marks":[31,32],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"4","tone":"main"},{"label":"Letters","value":"10"}]},{"caption":{"en":"Letter a: a stands on its own. 5 tokens now.","hi-Latn":"Letter a: a akela khada hai. Ab 5 tokens."},"panels":[{"type":"plot","x":[0,13],"y":[0,1],"marks":[33,34],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,13],"y":[0,7],"marks":[35,36],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"5","tone":"main"},{"label":"Letters","value":"11"}]},{"caption":{"en":"Letter s: s stands on its own. 6 tokens now.","hi-Latn":"Letter s: s akela khada hai. Ab 6 tokens."},"panels":[{"type":"plot","x":[0,13],"y":[0,1],"marks":[37,38],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,13],"y":[0,7],"marks":[39,40],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"6","tone":"main"},{"label":"Letters","value":"12"}]},{"caption":{"en":"Letter t: t stands on its own. 7 tokens now.","hi-Latn":"Letter t: t akela khada hai. Ab 7 tokens."},"panels":[{"type":"plot","x":[0,13],"y":[0,1],"marks":[41,42],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,13],"y":[0,7],"marks":[43,44],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"7","tone":"main"},{"label":"Letters","value":"13"}]}]},{"frames":[{"caption":{"en":"Letter s: s stands on its own. 1 token now.","hi-Latn":"Letter s: s akela khada hai. Ab 1 token."},"panels":[{"type":"plot","x":[0,12],"y":[0,1],"marks":[45],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,12],"y":[0,7],"marks":[1],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"1","tone":"main"},{"label":"Letters","value":"1"}]},{"caption":{"en":"Letter t: t stands on its own. 2 tokens now.","hi-Latn":"Letter t: t akela khada hai. Ab 2 tokens."},"panels":[{"type":"plot","x":[0,12],"y":[0,1],"marks":[46,47],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,12],"y":[0,7],"marks":[48,49],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Letters","value":"2"}]},{"caption":{"en":"Letter e: s t became ste. 1 token now.","hi-Latn":"Letter e: s t ab ste ban gaya. Ab 1 token."},"panels":[{"type":"plot","x":[0,12],"y":[0,1],"marks":[50],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,12],"y":[0,7],"marks":[51,52],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"1","tone":"good"},{"label":"Letters","value":"3"}]},{"caption":{"en":"Letter e: e stands on its own. 2 tokens now.","hi-Latn":"Letter e: e akela khada hai. Ab 2 tokens."},"panels":[{"type":"plot","x":[0,12],"y":[0,1],"marks":[53,54],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,12],"y":[0,7],"marks":[55,56],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Letters","value":"4"}]},{"caption":{"en":"Letter l: l stands on its own. 3 tokens now.","hi-Latn":"Letter l: l akela khada hai. Ab 3 tokens."},"panels":[{"type":"plot","x":[0,12],"y":[0,1],"marks":[57,58],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,12],"y":[0,7],"marks":[59,14],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"3","tone":"main"},{"label":"Letters","value":"5"}]},{"caption":{"en":"Letter l: l stands on its own. 4 tokens now.","hi-Latn":"Letter l: l akela khada hai. Ab 4 tokens."},"panels":[{"type":"plot","x":[0,12],"y":[0,1],"marks":[60,61],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,12],"y":[0,7],"marks":[62,63],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"4","tone":"main"},{"label":"Letters","value":"6"}]},{"caption":{"en":"Letter e: l became le. 4 tokens now.","hi-Latn":"Letter e: l ab le ban gaya. Ab 4 tokens."},"panels":[{"type":"plot","x":[0,12],"y":[0,1],"marks":[60,64],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,12],"y":[0,7],"marks":[65,66],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"4","tone":"main"},{"label":"Letters","value":"7"}]},{"caption":{"en":"Letter t: t stands on its own. 5 tokens now.","hi-Latn":"Letter t: t akela khada hai. Ab 5 tokens."},"panels":[{"type":"plot","x":[0,12],"y":[0,1],"marks":[67,68],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,12],"y":[0,7],"marks":[69,70],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"5","tone":"main"},{"label":"Letters","value":"8"}]},{"caption":{"en":"Letter t: le t became lett. 4 tokens now.","hi-Latn":"Letter t: le t ab lett ban gaya. Ab 4 tokens."},"panels":[{"type":"plot","x":[0,12],"y":[0,1],"marks":[60,71],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,12],"y":[0,7],"marks":[72,73],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"4","tone":"good"},{"label":"Letters","value":"9"}]},{"caption":{"en":"Letter e: lett became le t te. 6 tokens now.","hi-Latn":"Letter e: lett ab le t te ban gaya. Ab 6 tokens."},"panels":[{"type":"plot","x":[0,12],"y":[0,1],"marks":[60,74],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,12],"y":[0,7],"marks":[75,76],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"6","tone":"main"},{"label":"Letters","value":"10"}]},{"caption":{"en":"Letter r: le t te became letter. 4 tokens now.","hi-Latn":"Letter r: le t te ab letter ban gaya. Ab 4 tokens."},"panels":[{"type":"plot","x":[0,12],"y":[0,1],"marks":[60,77],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,12],"y":[0,7],"marks":[78,79],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"4","tone":"good"},{"label":"Letters","value":"11"}]},{"caption":{"en":"Letter s: s stands on its own. 5 tokens now.","hi-Latn":"Letter s: s akela khada hai. Ab 5 tokens."},"panels":[{"type":"plot","x":[0,12],"y":[0,1],"marks":[80,38],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,12],"y":[0,7],"marks":[81,82],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"5","tone":"main"},{"label":"Letters","value":"12"}]}]},{"frames":[{"caption":{"en":"Letter a: a stands on its own. 1 token now.","hi-Latn":"Letter a: a akela khada hai. Ab 1 token."},"panels":[{"type":"plot","x":[0,11],"y":[0,1],"marks":[83],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,11],"y":[0,7],"marks":[1],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"1","tone":"main"},{"label":"Letters","value":"1"}]},{"caption":{"en":"Letter l: a became al. 1 token now.","hi-Latn":"Letter l: a ab al ban gaya. Ab 1 token."},"panels":[{"type":"plot","x":[0,11],"y":[0,1],"marks":[84],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,11],"y":[0,7],"marks":[3,4],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"1","tone":"main"},{"label":"Letters","value":"2"}]},{"caption":{"en":"Letter e: al became a le. 2 tokens now.","hi-Latn":"Letter e: al ab a le ban gaya. Ab 2 tokens."},"panels":[{"type":"plot","x":[0,11],"y":[0,1],"marks":[85],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,11],"y":[0,7],"marks":[7,8],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Letters","value":"3"}]},{"caption":{"en":"Letter r: a le became al er. 2 tokens now.","hi-Latn":"Letter r: a le ab al er ban gaya. Ab 2 tokens."},"panels":[{"type":"plot","x":[0,11],"y":[0,1],"marks":[86],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,11],"y":[0,7],"marks":[87,56],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"2","tone":"main"},{"label":"Letters","value":"4"}]},{"caption":{"en":"Letter t: t stands on its own. 3 tokens now.","hi-Latn":"Letter t: t akela khada hai. Ab 3 tokens."},"panels":[{"type":"plot","x":[0,11],"y":[0,1],"marks":[88,89],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,11],"y":[0,7],"marks":[90,14],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"3","tone":"main"},{"label":"Letters","value":"5"}]},{"caption":{"en":"Letter t: t became tt. 3 tokens now.","hi-Latn":"Letter t: t ab tt ban gaya. Ab 3 tokens."},"panels":[{"type":"plot","x":[0,11],"y":[0,1],"marks":[88,91],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,11],"y":[0,7],"marks":[92,93],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"3","tone":"main"},{"label":"Letters","value":"6"}]},{"caption":{"en":"Letter e: tt became t te. 4 tokens now.","hi-Latn":"Letter e: tt ab t te ban gaya. Ab 4 tokens."},"panels":[{"type":"plot","x":[0,11],"y":[0,1],"marks":[88,94],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,11],"y":[0,7],"marks":[95,66],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"4","tone":"main"},{"label":"Letters","value":"7"}]},{"caption":{"en":"Letter s: s stands on its own. 5 tokens now.","hi-Latn":"Letter s: s akela khada hai. Ab 5 tokens."},"panels":[{"type":"plot","x":[0,11],"y":[0,1],"marks":[96,97],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,11],"y":[0,7],"marks":[98,70],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"5","tone":"main"},{"label":"Letters","value":"8"}]},{"caption":{"en":"Letter t: t stands on its own. 6 tokens now.","hi-Latn":"Letter t: t akela khada hai. Ab 6 tokens."},"panels":[{"type":"plot","x":[0,11],"y":[0,1],"marks":[99,100],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,11],"y":[0,7],"marks":[101,102],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"6","tone":"main"},{"label":"Letters","value":"9"}]},{"caption":{"en":"Letter e: s t became ste. 5 tokens now.","hi-Latn":"Letter e: s t ab ste ban gaya. Ab 5 tokens."},"panels":[{"type":"plot","x":[0,11],"y":[0,1],"marks":[96,103],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,11],"y":[0,7],"marks":[104,105],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"5","tone":"good"},{"label":"Letters","value":"10"}]},{"caption":{"en":"Letter r: ste became s t er. 7 tokens now.","hi-Latn":"Letter r: ste ab s t er ban gaya. Ab 7 tokens."},"panels":[{"type":"plot","x":[0,11],"y":[0,1],"marks":[96,106],"xLabel":"letters typed","title":{"en":"Tokens of the text so far","hi-Latn":"Ab tak ke text ke tokens"}},{"type":"plot","x":[0,11],"y":[0,7],"marks":[107,108],"xLabel":"letters typed","yLabel":"tokens"}],"readouts":[{"label":"Tokens","value":"7","tone":"main"},{"label":"Letters","value":"11"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the token count of every beginning of a text under a ranked merge table?",
+    "back": "Each beginning has one last token. It is the only token ending there that can stand next to the last token of the shorter beginning: their spellings together encode to those two tokens. The count is one more than there."
+  },
+  "related": [
+    "ml-long-text-merge-queue",
+    "ml-merge-table-lowest-first",
+    "ml-likeliest-cut-of-word"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har letter par badalta stamp meter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `n`, `m` aur `base` ki, ek line `n` symbols ki, aur phir `m` lines `left[r]` aur `right[r]` ki, rank 0 pehle.",
+      "output_format": "Har case ke liye ek line, jismein `n` gintiyan hain. Sab whole numbers hain aur bilkul same hone chahiye.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 30000`\n- `0 ≤ m, the sum of m over all cases ≤ 2000`\n- `1 ≤ base ≤ 200`\n- `0 ≤ left[r], right[r] < base + r`\n- `every rule keeps the promise; no spelling is longer than 16`",
+      "statement_rules": {
+        "output_when_empty": "Text mein kam se kam ek symbol hota hai; rules na hon to gintiyan 1 se n hain.",
+        "ties": "Ek hi pair ki jagahen left se right judti hain."
+      },
+      "hints": [
+        "Text ki har shuruaat ka sirf aakhri token dekho. Use hata do to jo bachta hai wo bhi text ki ek shuruaat hai. Kya wo waise hi kata hai jaise akele hone par katta?",
+        "Jod aas paas ki baat hai. Do tokens encoded text mein saath tabhi khade ho sakte hain jab unki spellings ko saath likhkar encode karne par wahi do tokens wapas milen.",
+        "Jagah `i` ke liye har wo token aazmao jiski spelling wahan khatam hoti hai. Uski shuruaat par ek chhoti shuruaat hai jiska aakhri token pata hai. Sirf ek candidate us token ke saath khada ho sakta hai; ginti usse ek zyada. Token pairs ke jawab yaad rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text ki har shuruaat ko saade symbols se, bilkul statement ke tareeke se encode karo aur bache hue symbols gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har shuruaat ka aakhri token wahi ek token hai jo wahan khatam hota hai aur usse pehle ki shuruaat ke aakhri token ke saath khada ho sakta hai. Wahan khatam hone wali spellings aazmakar use dhoondho, aur har pair ki jaanch yaad rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rules ki spellings hain 4 = `1 2`, 5 = `0 1` aur 6 = `1 2 3`. Text `0 1` ek hi token 5 hai. Agla symbol 2 aate hi rank 0 pehle `1 2` le leti hai, isliye tokens 0 aur 4 hain: do. Symbol 3 se 4 badalkar 6 banta hai, ab bhi do. Aakhri 0 aur 1 ek token jodte hain: pehle 0, phir 5."
+            },
+            {
+              "explanation": "Case 1 mein do symbols ka ek hi token hai `0 0`, jo left se judta hai, isliye ginti har doosre symbol par badhti hai. Case 2 mein koi rule nahi, isliye har symbol ek token hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Letters ek ek karke aate hain aur unke tokens dabbon mein dikhte hain. Doosre rang ke dabbe pichhle letter ke baad naye bane ya dobara kate hain. Neeche ka plot ab tak ki token ginti dikhata hai, jo chadhti hai, rukti hai aur kabhi girti bhi hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ranked merge table ke saath text ki har shuruaat ki token ginti kaise milti hai?",
+        "back": "Har shuruaat ka ek aakhri token hota hai. Wahan khatam hone wala wahi ek token chhoti shuruaat ke aakhri token ke saath khada ho sakta hai: dono ki spellings saath mein un hi do tokens mein encode hoti hain. Ginti wahan se ek zyada."
+      }
+    }
+  }
+}

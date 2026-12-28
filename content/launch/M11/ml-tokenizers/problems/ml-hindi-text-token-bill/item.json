@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hindi-text-token-bill",
+  "version": 1,
+  "title": "The same notice, three different bills",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tokenizers",
+      "cost"
+    ],
+    "patterns": [
+      "axis-reduction",
+      "weighted-ratio"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the idea is the everyday sum of tokens, price and use for text in several scripts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Tokenizers",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `k`, `m`, `extra`, `sends`, `price`. Then come `k` lines with `m` letter counts each, then `k` lines with `m` token counts each.",
+  "output_format": "For every case `k` lines, one per script: tokens per letter, the bill, and times the first script, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 12, 1 ≤ m ≤ 5000`\n- `the sum of k · m over all cases ≤ 60000`\n- `0 ≤ letters ≤ 5000, 0 ≤ tokens ≤ 20000`\n- `every script has at least 1 letter and 1 token in all`\n- `0 ≤ extra ≤ 100, 1000 ≤ sends ≤ 1000000`\n- `10 ≤ price ≤ 2000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "letters",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "tokens",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "extra",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "sends",
+      "type": "int",
+      "min": 1000,
+      "max": 1000000
+    },
+    {
+      "name": "price",
+      "type": "float",
+      "min": 10,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one script and one notice, and no script is empty as a whole.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-the-ratios.py"
+      },
+      "expect": "WA",
+      "why": "Averages each notice's own tokens per letter, so a two-word notice weighs as much as a full page."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-wrapper-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Adds the wrapper once for the whole set, although every notice is sent in a wrapper of its own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-with-the-cheapest.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the smallest bill instead of the first script's bill, which is the same only while the first script is the cheapest."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 10 100000 250.00\n40\n44\n38\n10\n22\n70\n",
+          "expected": "0.250000 500.000000 1.000000\n0.500000 800.000000 1.600000\n1.842105 2000.000000 4.000000\n",
+          "explanation": "The third script pays for 70 + 10 = 80 tokens. Sent 100000 times that is 8 million tokens at 250 rupees each million: 2000 rupees, 4 times the first script."
+        },
+        {
+          "input": "1\n2 3 0 50000 120.00\n20 40 60\n10 30 40\n5 10 15\n15 45 60\n",
+          "expected": "0.250000 180.000000 1.000000\n1.500000 720.000000 4.000000\n",
+          "explanation": "Without a wrapper the first script pays for 30 tokens and the second for 120. 50000 sends make 1.5 and 6 million tokens at 120 rupees a million."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 1000 10.00\n1\n1\n",
+          "note": "one script, one notice, no wrapper"
+        },
+        {
+          "input": "1\n1 1 5 1000 99.99\n10\n3\n",
+          "note": "one script with a wrapper"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 100 1000000 2000.00\n5000\n1\n20000\n1\n",
+          "note": "the largest values in one cell"
+        },
+        {
+          "input": "1\n2 2 0 1000 10.00\n0 1\n1 0\n0 1\n2 0\n",
+          "note": "the smallest price and sends, one notice empty"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 4 200000 310.50\n10 12\n30 28\n11 9\n40 44\n8 7\n20 18\n",
+          "note": "the first script is the most expensive"
+        },
+        {
+          "input": "1\n2 2 0 10000 500.00\n1000 2\n800 3\n200 8\n1600 1\n",
+          "note": "one long and one short notice with very different ratios"
+        },
+        {
+          "input": "1\n2 4 50 1000 100.00\n0 0 0 9\n3 0 0 0\n0 0 0 4\n9 0 0 0\n",
+          "note": "empty notices still travel in a wrapper"
+        },
+        {
+          "input": "1\n3 3 2 30000 75.25\n10 20 30\n40 50 60\n70 80 90\n9 8 7\n60 50 40\n100 200 300\n",
+          "note": "square tables, where a wrong axis does not show in the shape"
+        },
+        {
+          "input": "2\n5 1 1 1000 60.00\n5\n6\n7\n8\n9\n9\n8\n7\n6\n5\n1 5 3 1000 60.00\n5 6 7 8 9\n9 8 7 6 5\n",
+          "note": "many scripts, one notice; one script, many notices"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          5,
+          "holes"
+        ],
+        [
+          13,
+          30,
+          3,
+          7,
+          "bare"
+        ],
+        [
+          14,
+          30,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          6,
+          2,
+          "holes"
+        ],
+        [
+          16,
+          10,
+          2,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          4,
+          2500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          80,
+          "holes"
+        ],
+        [
+          32,
+          2,
+          6,
+          5000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One row is one script. Which axis must disappear when you add up the notices of a script?",
+    "Tokens per letter is a sum divided by a sum. It is not the average of the notices' own ratios: a long notice must weigh more than a short one.",
+    "The wrapper is paid once for each notice, so a script's paid tokens are its own tokens plus `m` times `extra`. The third number comes from the finished bills."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k·m)",
+      "space": "O(k)",
+      "summary": "Walk over every notice of every script and add letters, tokens and wrapper by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k·m)",
+      "space": "O(k)",
+      "summary": "Sum both tables along the notices, add the wrapper once per notice, and build the three columns from these sums."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars for one short notice in English, in Hindi with English letters and in Hindi script. A slider lets a small tokenizer learn more pieces, a choice changes what it learns from, and the token bars and bills shrink unevenly.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"learned","kind":"slider","label":{"en":"Pieces learned","hi-Latn":"Seekhe hue tukde"},"values":["0","10","20","40","60","80"],"start":3},{"id":"diet","kind":"choice","label":{"en":"Learned from","hi-Latn":"Kis text se seekha"},"values":["mostly English","half and half"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"English: 26 letters became 26 tokens. Sent 100000 times at Rs 200 a million, that is Rs 520.","hi-Latn":"English: 26 letters ke 26 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 520."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[26,0,0],"range":[0,60],"tones":["main","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[520,0,0],"range":[0,1200],"tones":["main","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"1.00","tone":"main"},{"label":"Bill","value":"Rs 520","tone":"main"},{"label":"Times English","value":"1.00","tone":"good"}]},{"caption":{"en":"Roman Hindi: 25 letters became 25 tokens. Sent 100000 times at Rs 200 a million, that is Rs 500.","hi-Latn":"Roman Hindi: 25 letters ke 25 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 500."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[26,25,0],"range":[0,60],"tones":["second","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[520,500,0],"range":[0,1200],"tones":["second","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"1.00","tone":"main"},{"label":"Bill","value":"Rs 500","tone":"main"},{"label":"Times English","value":"0.96","tone":"good"}]},{"caption":{"en":"Hindi script: 21 letters became 55 tokens. Sent 100000 times at Rs 200 a million, that is Rs 1100.","hi-Latn":"Hindi script: 21 letters ke 55 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 1100."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[26,25,55],"range":[0,60],"tones":["second","second","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[520,500,1100],"range":[0,1200],"tones":["second","second","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"2.62","tone":"main"},{"label":"Bill","value":"Rs 1100","tone":"main"},{"label":"Times English","value":"2.12","tone":"bad"}]}]},{"frames":[{"caption":{"en":"English: 26 letters became 26 tokens. Sent 100000 times at Rs 200 a million, that is Rs 520.","hi-Latn":"English: 26 letters ke 26 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 520."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[26,0,0],"range":[0,60],"tones":["main","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[520,0,0],"range":[0,1200],"tones":["main","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"1.00","tone":"main"},{"label":"Bill","value":"Rs 520","tone":"main"},{"label":"Times English","value":"1.00","tone":"good"}]},{"caption":{"en":"Roman Hindi: 25 letters became 25 tokens. Sent 100000 times at Rs 200 a million, that is Rs 500.","hi-Latn":"Roman Hindi: 25 letters ke 25 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 500."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[26,25,0],"range":[0,60],"tones":["second","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[520,500,0],"range":[0,1200],"tones":["second","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"1.00","tone":"main"},{"label":"Bill","value":"Rs 500","tone":"main"},{"label":"Times English","value":"0.96","tone":"good"}]},{"caption":{"en":"Hindi script: 21 letters became 55 tokens. Sent 100000 times at Rs 200 a million, that is Rs 1100.","hi-Latn":"Hindi script: 21 letters ke 55 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 1100."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[26,25,55],"range":[0,60],"tones":["second","second","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[520,500,1100],"range":[0,1200],"tones":["second","second","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"2.62","tone":"main"},{"label":"Bill","value":"Rs 1100","tone":"main"},{"label":"Times English","value":"2.12","tone":"bad"}]}]},{"frames":[{"caption":{"en":"English: 26 letters became 19 tokens. Sent 100000 times at Rs 200 a million, that is Rs 380.","hi-Latn":"English: 26 letters ke 19 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 380."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[19,0,0],"range":[0,60],"tones":["main","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[380,0,0],"range":[0,1200],"tones":["main","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.73","tone":"main"},{"label":"Bill","value":"Rs 380","tone":"main"},{"label":"Times English","value":"1.00","tone":"good"}]},{"caption":{"en":"Roman Hindi: 25 letters became 22 tokens. Sent 100000 times at Rs 200 a million, that is Rs 440.","hi-Latn":"Roman Hindi: 25 letters ke 22 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 440."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[19,22,0],"range":[0,60],"tones":["second","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[380,440,0],"range":[0,1200],"tones":["second","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.88","tone":"main"},{"label":"Bill","value":"Rs 440","tone":"main"},{"label":"Times English","value":"1.16","tone":"good"}]},{"caption":{"en":"Hindi script: 21 letters became 41 tokens. Sent 100000 times at Rs 200 a million, that is Rs 820.","hi-Latn":"Hindi script: 21 letters ke 41 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 820."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[19,22,41],"range":[0,60],"tones":["second","second","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[380,440,820],"range":[0,1200],"tones":["second","second","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"1.95","tone":"main"},{"label":"Bill","value":"Rs 820","tone":"main"},{"label":"Times English","value":"2.16","tone":"bad"}]}]},{"frames":[{"caption":{"en":"English: 26 letters became 23 tokens. Sent 100000 times at Rs 200 a million, that is Rs 460.","hi-Latn":"English: 26 letters ke 23 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 460."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[23,0,0],"range":[0,60],"tones":["main","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[460,0,0],"range":[0,1200],"tones":["main","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.88","tone":"main"},{"label":"Bill","value":"Rs 460","tone":"main"},{"label":"Times English","value":"1.00","tone":"good"}]},{"caption":{"en":"Roman Hindi: 25 letters became 25 tokens. Sent 100000 times at Rs 200 a million, that is Rs 500.","hi-Latn":"Roman Hindi: 25 letters ke 25 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 500."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[23,25,0],"range":[0,60],"tones":["second","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[460,500,0],"range":[0,1200],"tones":["second","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"1.00","tone":"main"},{"label":"Bill","value":"Rs 500","tone":"main"},{"label":"Times English","value":"1.09","tone":"good"}]},{"caption":{"en":"Hindi script: 21 letters became 27 tokens. Sent 100000 times at Rs 200 a million, that is Rs 540.","hi-Latn":"Hindi script: 21 letters ke 27 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 540."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[23,25,27],"range":[0,60],"tones":["second","second","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[460,500,540],"range":[0,1200],"tones":["second","second","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"1.29","tone":"main"},{"label":"Bill","value":"Rs 540","tone":"main"},{"label":"Times English","value":"1.17","tone":"good"}]}]},{"frames":[{"caption":{"en":"English: 26 letters became 13 tokens. Sent 100000 times at Rs 200 a million, that is Rs 260.","hi-Latn":"English: 26 letters ke 13 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 260."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[13,0,0],"range":[0,60],"tones":["main","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[260,0,0],"range":[0,1200],"tones":["main","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.50","tone":"main"},{"label":"Bill","value":"Rs 260","tone":"main"},{"label":"Times English","value":"1.00","tone":"good"}]},{"caption":{"en":"Roman Hindi: 25 letters became 18 tokens. Sent 100000 times at Rs 200 a million, that is Rs 360.","hi-Latn":"Roman Hindi: 25 letters ke 18 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 360."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[13,18,0],"range":[0,60],"tones":["second","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[260,360,0],"range":[0,1200],"tones":["second","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.72","tone":"main"},{"label":"Bill","value":"Rs 360","tone":"main"},{"label":"Times English","value":"1.38","tone":"good"}]},{"caption":{"en":"Hindi script: 21 letters became 37 tokens. Sent 100000 times at Rs 200 a million, that is Rs 740.","hi-Latn":"Hindi script: 21 letters ke 37 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 740."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[13,18,37],"range":[0,60],"tones":["second","second","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[260,360,740],"range":[0,1200],"tones":["second","second","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"1.76","tone":"main"},{"label":"Bill","value":"Rs 740","tone":"main"},{"label":"Times English","value":"2.85","tone":"bad"}]}]},{"frames":[{"caption":{"en":"English: 26 letters became 21 tokens. Sent 100000 times at Rs 200 a million, that is Rs 420.","hi-Latn":"English: 26 letters ke 21 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 420."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[21,0,0],"range":[0,60],"tones":["main","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[420,0,0],"range":[0,1200],"tones":["main","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.81","tone":"main"},{"label":"Bill","value":"Rs 420","tone":"main"},{"label":"Times English","value":"1.00","tone":"good"}]},{"caption":{"en":"Roman Hindi: 25 letters became 24 tokens. Sent 100000 times at Rs 200 a million, that is Rs 480.","hi-Latn":"Roman Hindi: 25 letters ke 24 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 480."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[21,24,0],"range":[0,60],"tones":["second","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[420,480,0],"range":[0,1200],"tones":["second","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.96","tone":"main"},{"label":"Bill","value":"Rs 480","tone":"main"},{"label":"Times English","value":"1.14","tone":"good"}]},{"caption":{"en":"Hindi script: 21 letters became 20 tokens. Sent 100000 times at Rs 200 a million, that is Rs 400.","hi-Latn":"Hindi script: 21 letters ke 20 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 400."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[21,24,20],"range":[0,60],"tones":["second","second","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[420,480,400],"range":[0,1200],"tones":["second","second","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.95","tone":"main"},{"label":"Bill","value":"Rs 400","tone":"main"},{"label":"Times English","value":"0.95","tone":"good"}]}]},{"frames":[{"caption":{"en":"English: 26 letters became 8 tokens. Sent 100000 times at Rs 200 a million, that is Rs 160.","hi-Latn":"English: 26 letters ke 8 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 160."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[8,0,0],"range":[0,60],"tones":["main","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[160,0,0],"range":[0,1200],"tones":["main","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.31","tone":"main"},{"label":"Bill","value":"Rs 160","tone":"main"},{"label":"Times English","value":"1.00","tone":"good"}]},{"caption":{"en":"Roman Hindi: 25 letters became 15 tokens. Sent 100000 times at Rs 200 a million, that is Rs 300.","hi-Latn":"Roman Hindi: 25 letters ke 15 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 300."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[8,15,0],"range":[0,60],"tones":["second","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[160,300,0],"range":[0,1200],"tones":["second","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.60","tone":"main"},{"label":"Bill","value":"Rs 300","tone":"main"},{"label":"Times English","value":"1.88","tone":"bad"}]},{"caption":{"en":"Hindi script: 21 letters became 30 tokens. Sent 100000 times at Rs 200 a million, that is Rs 600.","hi-Latn":"Hindi script: 21 letters ke 30 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 600."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[8,15,30],"range":[0,60],"tones":["second","second","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[160,300,600],"range":[0,1200],"tones":["second","second","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"1.43","tone":"main"},{"label":"Bill","value":"Rs 600","tone":"main"},{"label":"Times English","value":"3.75","tone":"bad"}]}]},{"frames":[{"caption":{"en":"English: 26 letters became 17 tokens. Sent 100000 times at Rs 200 a million, that is Rs 340.","hi-Latn":"English: 26 letters ke 17 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 340."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[17,0,0],"range":[0,60],"tones":["main","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[340,0,0],"range":[0,1200],"tones":["main","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.65","tone":"main"},{"label":"Bill","value":"Rs 340","tone":"main"},{"label":"Times English","value":"1.00","tone":"good"}]},{"caption":{"en":"Roman Hindi: 25 letters became 20 tokens. Sent 100000 times at Rs 200 a million, that is Rs 400.","hi-Latn":"Roman Hindi: 25 letters ke 20 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 400."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[17,20,0],"range":[0,60],"tones":["second","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[340,400,0],"range":[0,1200],"tones":["second","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.80","tone":"main"},{"label":"Bill","value":"Rs 400","tone":"main"},{"label":"Times English","value":"1.18","tone":"good"}]},{"caption":{"en":"Hindi script: 21 letters became 12 tokens. Sent 100000 times at Rs 200 a million, that is Rs 240.","hi-Latn":"Hindi script: 21 letters ke 12 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 240."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[17,20,12],"range":[0,60],"tones":["second","second","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[340,400,240],"range":[0,1200],"tones":["second","second","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.57","tone":"main"},{"label":"Bill","value":"Rs 240","tone":"main"},{"label":"Times English","value":"0.71","tone":"good"}]}]},{"frames":[{"caption":{"en":"English: 26 letters became 6 tokens. Sent 100000 times at Rs 200 a million, that is Rs 120.","hi-Latn":"English: 26 letters ke 6 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 120."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[6,0,0],"range":[0,60],"tones":["main","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[120,0,0],"range":[0,1200],"tones":["main","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.23","tone":"main"},{"label":"Bill","value":"Rs 120","tone":"main"},{"label":"Times English","value":"1.00","tone":"good"}]},{"caption":{"en":"Roman Hindi: 25 letters became 13 tokens. Sent 100000 times at Rs 200 a million, that is Rs 260.","hi-Latn":"Roman Hindi: 25 letters ke 13 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 260."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[6,13,0],"range":[0,60],"tones":["second","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[120,260,0],"range":[0,1200],"tones":["second","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.52","tone":"main"},{"label":"Bill","value":"Rs 260","tone":"main"},{"label":"Times English","value":"2.17","tone":"bad"}]},{"caption":{"en":"Hindi script: 21 letters became 28 tokens. Sent 100000 times at Rs 200 a million, that is Rs 560.","hi-Latn":"Hindi script: 21 letters ke 28 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 560."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[6,13,28],"range":[0,60],"tones":["second","second","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[120,260,560],"range":[0,1200],"tones":["second","second","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"1.33","tone":"main"},{"label":"Bill","value":"Rs 560","tone":"main"},{"label":"Times English","value":"4.67","tone":"bad"}]}]},{"frames":[{"caption":{"en":"English: 26 letters became 9 tokens. Sent 100000 times at Rs 200 a million, that is Rs 180.","hi-Latn":"English: 26 letters ke 9 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 180."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[9,0,0],"range":[0,60],"tones":["main","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[180,0,0],"range":[0,1200],"tones":["main","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.35","tone":"main"},{"label":"Bill","value":"Rs 180","tone":"main"},{"label":"Times English","value":"1.00","tone":"good"}]},{"caption":{"en":"Roman Hindi: 25 letters became 15 tokens. Sent 100000 times at Rs 200 a million, that is Rs 300.","hi-Latn":"Roman Hindi: 25 letters ke 15 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 300."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[9,15,0],"range":[0,60],"tones":["second","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[180,300,0],"range":[0,1200],"tones":["second","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.60","tone":"main"},{"label":"Bill","value":"Rs 300","tone":"main"},{"label":"Times English","value":"1.67","tone":"bad"}]},{"caption":{"en":"Hindi script: 21 letters became 9 tokens. Sent 100000 times at Rs 200 a million, that is Rs 180.","hi-Latn":"Hindi script: 21 letters ke 9 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 180."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[9,15,9],"range":[0,60],"tones":["second","second","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[180,300,180],"range":[0,1200],"tones":["second","second","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.43","tone":"main"},{"label":"Bill","value":"Rs 180","tone":"main"},{"label":"Times English","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"English: 26 letters became 6 tokens. Sent 100000 times at Rs 200 a million, that is Rs 120.","hi-Latn":"English: 26 letters ke 6 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 120."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[6,0,0],"range":[0,60],"tones":["main","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[120,0,0],"range":[0,1200],"tones":["main","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.23","tone":"main"},{"label":"Bill","value":"Rs 120","tone":"main"},{"label":"Times English","value":"1.00","tone":"good"}]},{"caption":{"en":"Roman Hindi: 25 letters became 13 tokens. Sent 100000 times at Rs 200 a million, that is Rs 260.","hi-Latn":"Roman Hindi: 25 letters ke 13 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 260."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[6,13,0],"range":[0,60],"tones":["second","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[120,260,0],"range":[0,1200],"tones":["second","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.52","tone":"main"},{"label":"Bill","value":"Rs 260","tone":"main"},{"label":"Times English","value":"2.17","tone":"bad"}]},{"caption":{"en":"Hindi script: 21 letters became 12 tokens. Sent 100000 times at Rs 200 a million, that is Rs 240.","hi-Latn":"Hindi script: 21 letters ke 12 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 240."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[6,13,12],"range":[0,60],"tones":["second","second","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[120,260,240],"range":[0,1200],"tones":["second","second","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.57","tone":"main"},{"label":"Bill","value":"Rs 240","tone":"main"},{"label":"Times English","value":"2.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"English: 26 letters became 8 tokens. Sent 100000 times at Rs 200 a million, that is Rs 160.","hi-Latn":"English: 26 letters ke 8 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 160."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[8,0,0],"range":[0,60],"tones":["main","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[160,0,0],"range":[0,1200],"tones":["main","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.31","tone":"main"},{"label":"Bill","value":"Rs 160","tone":"main"},{"label":"Times English","value":"1.00","tone":"good"}]},{"caption":{"en":"Roman Hindi: 25 letters became 15 tokens. Sent 100000 times at Rs 200 a million, that is Rs 300.","hi-Latn":"Roman Hindi: 25 letters ke 15 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 300."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[8,15,0],"range":[0,60],"tones":["second","main","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[160,300,0],"range":[0,1200],"tones":["second","main","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.60","tone":"main"},{"label":"Bill","value":"Rs 300","tone":"main"},{"label":"Times English","value":"1.88","tone":"bad"}]},{"caption":{"en":"Hindi script: 21 letters became 8 tokens. Sent 100000 times at Rs 200 a million, that is Rs 160.","hi-Latn":"Hindi script: 21 letters ke 8 tokens bane. 100000 baar bhejo, Rs 200 per million par, to Rs 160."},"panels":[{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[8,15,8],"range":[0,60],"tones":["second","second","main"],"title":{"en":"Tokens in the notice","hi-Latn":"Notice ke tokens"}},{"type":"bars","names":["English","Roman Hindi","Hindi script"],"values":[160,300,160],"range":[0,1200],"tones":["second","second","main"],"title":{"en":"Bill in rupees","hi-Latn":"Bill rupaye mein"}}],"readouts":[{"label":"Tokens per letter","value":"0.38","tone":"main"},{"label":"Bill","value":"Rs 160","tone":"main"},{"label":"Times English","value":"1.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why is the average of each message's tokens per letter the wrong number for a bill?",
+    "back": "It gives a short message the same weight as a long one. Divide all tokens by all letters. For the money, count every token that is sent, the wrapper of each message too."
+  },
+  "related": [
+    "ml-text-letters-and-bytes",
+    "ml-letter-pairs-learn-merges"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi notice, teen alag bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `k`, `m`, `extra`, `sends`, `price`. Phir `k` lines, har ek mein `m` letters ki ginti, phir `k` lines, har ek mein `m` tokens ki ginti.",
+      "output_format": "Har case ke liye `k` lines, har script ki ek: tokens per letter, bill, aur pehli script ka kitna guna, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 12, 1 ≤ m ≤ 5000`\n- `the sum of k · m over all cases ≤ 60000`\n- `0 ≤ letters ≤ 5000, 0 ≤ tokens ≤ 20000`\n- `every script has at least 1 letter and 1 token in all`\n- `0 ≤ extra ≤ 100, 1000 ≤ sends ≤ 1000000`\n- `10 ≤ price ≤ 2000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek script aur ek notice hamesha hota hai, aur koi poori script khaali nahi hoti.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek row matlab ek script. Script ke notices jodte waqt kaunsi axis gayab honi chahiye?",
+        "Tokens per letter ek sum bhaag doosra sum hai. Ye notices ke apne ratios ka average nahi hai: lambe notice ka wazan chhote se zyada hona chahiye.",
+        "Wrapper har notice par ek baar lagta hai, isliye script ke paid tokens uske apne tokens plus `m` guna `extra` hain. Teesra number taiyaar bills se nikalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har script ke har notice par jao aur letters, tokens aur wrapper ko haath se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono tables ko notices ki taraf jodo, har notice ka wrapper ek baar jodo, aur inhi sums se teeno columns banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesri script 70 + 10 = 80 tokens ke paise deti hai. 100000 baar bhejne par 8 million tokens, 250 rupaye per million: 2000 rupaye, pehli script ka 4 guna."
+            },
+            {
+              "explanation": "Bina wrapper ke pehli script 30 tokens ke paise deti hai aur doosri 120 ke. 50000 baar bhejne par 1.5 aur 6 million tokens, 120 rupaye per million."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhote notice ke bars: English, English letters mein Hindi, aur Hindi script. Slider se chhota tokenizer aur tukde seekhta hai, choice se uska seekhne wala text badalta hai, aur bars aur bill alag alag raftaar se ghatte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Har message ke tokens per letter ka average bill ke liye galat number kyon hai?",
+        "back": "Usme chhote message ka wazan lambe ke barabar ho jaata hai. Saare tokens ko saare letters se bhaag do. Paise ke liye bheja gaya har token gino, har message ka wrapper bhi."
+      }
+    }
+  }
+}

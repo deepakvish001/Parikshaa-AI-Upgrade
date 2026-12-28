@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-farther-costs-more",
+  "version": 1,
+  "title": "The farther the word, the higher the fare",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "positions",
+      "attention"
+    ],
+    "patterns": [
+      "linear-distance-penalty",
+      "causal-mask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, story and tests; the classic idea is attention with linear biases (ALiBi), with its rule for the slopes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Position",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `H m n`. Then come `H * m` lines with `n` scores each, head by head.",
+  "output_format": "For every case `H * m` lines with `n` weights each, in the same order, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H ≤ 64`\n- `1 ≤ m ≤ n ≤ 1000`\n- `the sum of H * m * n over all cases ≤ 60000`\n- `-1000 ≤ score ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every row may at least look at its own seat, so no softmax is empty.",
+    "floating": "Every weight is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-left-over-heads-in-a-row.py"
+      },
+      "expect": "WA",
+      "why": "Gives the left-over heads the first slopes of the longer list one after another instead of every second one, which shows only when two or more heads are left over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raw-exponentials.py"
+      },
+      "expect": "WA",
+      "why": "Takes the exponential of the sums as they are, so a score of 1000 becomes infinity and the weights become nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-score-from-the-future.py"
+      },
+      "expect": "WA",
+      "why": "Takes away the largest value of the whole row, forbidden seats included; when a later word has a huge score, all allowed exponentials fall to 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 3\n0 0 9\n0 0 0\n1 0 0\n0 1 0\n0 0 0\n2 1 0\n",
+          "expected": "0.484380 0.515620 0.000000\n0.312730 0.332900 0.354370\n0.730290 0.269710 0.000000\n0.211115 0.576115 0.212770\n0.437823 0.562177 0.000000\n0.589798 0.278601 0.131602\n",
+          "explanation": "The slopes are 1/16, 1/256 and 1/4. The rows stand on seats 1 and 2, so the first row of a head never sees seat 2, not even its score 9. For head 3 on seat 2 the sums are 2 - 0.5, 1 - 0.25 and 0."
+        },
+        {
+          "input": "2\n1 1 4\n0 0 0 0\n2 1 2\n3 1\n0 0.5\n",
+          "expected": "0.248537 0.249510 0.250486 0.251467\n0.874077 0.125923\n0.376623 0.623377\n",
+          "explanation": "In case 1 one head has slope 1/256, so four equal scores stay nearly equal. In case 2 the slopes are 1/16 and 1/256; the first head compares 3 - 0.0625 with 1, the second 0 - 0.00390625 with 0.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n5\n",
+          "note": "one word looks at itself"
+        },
+        {
+          "input": "1\n1 2 2\n0 7\n0 0\n",
+          "note": "two words, one head"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3\n1000 1000 -1000\n-1000 1000 1000\n-1000 -1000 1000\n1000 -1000 -1000\n",
+          "note": "the largest and smallest scores"
+        },
+        {
+          "input": "1\n6 1 5\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n",
+          "note": "six heads: two are left over"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 5 5\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n2 2 2 2 2\n",
+          "note": "every word looks, all scores equal"
+        },
+        {
+          "input": "1\n1 3 4\n0 1 1000 1000\n1 0 2 1000\n0 0 0 0\n",
+          "note": "huge scores only on forbidden seats"
+        },
+        {
+          "input": "1\n5 1 3\n1 2 3\n1 2 3\n1 2 3\n1 2 3\n1 2 3\n",
+          "note": "five heads: one left over"
+        },
+        {
+          "input": "1\n7 1 4\n3 2 1 0\n3 2 1 0\n3 2 1 0\n3 2 1 0\n3 2 1 0\n3 2 1 0\n3 2 1 0\n",
+          "note": "seven heads: three left over"
+        },
+        {
+          "input": "1\n3 1 4\n-1000 -1000 -1000 -1000\n-999 -1000 -1000 -1000\n-998 -999 -1000 -1000\n",
+          "note": "all scores very low"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          15,
+          7,
+          "square"
+        ],
+        [
+          14,
+          15,
+          7,
+          "loud"
+        ],
+        [
+          15,
+          20,
+          6,
+          "future"
+        ],
+        [
+          16,
+          6,
+          6,
+          "heads"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          130,
+          "big"
+        ],
+        [
+          22,
+          1,
+          1000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          14,
+          "future"
+        ],
+        [
+          32,
+          12,
+          16,
+          "heads"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do three small things one after another: the list of `H` slopes, the table of distances with shape `(m, n)`, and a softmax that sees only the allowed seats.",
+    "The distance is `q - j` with `q = n - m + i`. Where it is negative the seat lies ahead. Shapes `(H, 1, 1)` and `(m, n)` multiply into `(H, m, n)`.",
+    "Put minus infinity on the seats ahead before you look for a row's largest value. Then take that value away and use the exponential: minus infinity turns into exactly 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(H·m·n)",
+      "space": "O(n)",
+      "summary": "For each head find its slope, and for each row build the list of allowed sums and one softmax with plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(H·m·n)",
+      "space": "O(H·m·n)",
+      "summary": "Broadcast the slopes against one table of distances, set the seats ahead to minus infinity, and take one safe softmax over the last axis."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A fan of straight lines falling from one point, one line for each head, showing what a word loses with distance. Play lights up one head after another, and bars show how its attention spreads over ten words with equal scores.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"heads","kind":"choice","label":{"en":"Number of heads","hi-Latn":"Heads ki ginti"},"values":["4","6","8"],"start":1}],"marks":[{"type":"line","points":[[0,0],[9,-0.5625]],"tone":"mute"},{"type":"line","points":[[0,0],[9,-0.1406]],"tone":"mute"},{"type":"line","points":[[0,0],[9,-0.03516]],"tone":"mute"},{"type":"line","points":[[0,0],[9,-2.25]],"tone":"main"},{"type":"line","points":[[0,0],[9,-2.25]],"tone":"mute"},{"type":"line","points":[[0,0],[9,-0.5625]],"tone":"main"},{"type":"line","points":[[0,0],[9,-0.1406]],"tone":"main"},{"type":"line","points":[[0,0],[9,-0.03516]],"tone":"main"},{"type":"line","points":[[0,0],[9,-4.5]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0],[9,-1.125]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0],[9,-4.5]],"tone":"main"},{"type":"line","points":[[0,0],[9,-1.125]],"tone":"main"},{"type":"line","points":[[0,0],[9,-1.125]],"tone":"mute"},{"type":"line","points":[[0,0],[9,-0.2812]],"tone":"mute"},{"type":"line","points":[[0,0],[9,-0.07031]],"tone":"mute"},{"type":"line","points":[[0,0],[9,-4.5]],"tone":"mute"},{"type":"line","points":[[0,0],[9,-0.2812]],"tone":"main"},{"type":"line","points":[[0,0],[9,-0.07031]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Head 1 of 4: slope 0.250. The three nearest words get 57% of its attention.","hi-Latn":"Head 1, kul 4: slope 0.250. Sabse paas ke teen shabd iska 57% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[0,1,2,3],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.241,0.1877,0.1462,0.1138,0.08865,0.06904,0.05377,0.04188,0.03261,0.0254],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.250","tone":"main"},{"label":"Off at 9 back","value":"2.25","tone":"bad"},{"label":"Nearest three","value":"57%","tone":"good"}]},{"caption":{"en":"Head 2 of 4: slope 0.062. The three nearest words get 37% of its attention.","hi-Latn":"Head 2, kul 4: slope 0.062. Sabse paas ke teen shabd iska 37% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[4,1,2,5],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.1304,0.1225,0.115,0.1081,0.1015,0.09538,0.0896,0.08417,0.07907,0.07428],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.062","tone":"main"},{"label":"Off at 9 back","value":"0.56","tone":"bad"},{"label":"Nearest three","value":"37%","tone":"good"}]},{"caption":{"en":"Head 3 of 4: slope 0.016. The three nearest words get 32% of its attention.","hi-Latn":"Head 3, kul 4: slope 0.016. Sabse paas ke teen shabd iska 32% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[4,0,2,6],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.1072,0.1055,0.1039,0.1023,0.1007,0.09912,0.09759,0.09607,0.09458,0.09312],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.016","tone":"main"},{"label":"Off at 9 back","value":"0.14","tone":"bad"},{"label":"Nearest three","value":"32%","tone":"good"}]},{"caption":{"en":"Head 4 of 4: slope 0.004. The three nearest words get 30% of its attention.","hi-Latn":"Head 4, kul 4: slope 0.004. Sabse paas ke teen shabd iska 30% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[4,0,1,7],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.1018,0.1014,0.101,0.1006,0.1002,0.0998,0.09941,0.09902,0.09864,0.09825],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.004","tone":"main"},{"label":"Off at 9 back","value":"0.04","tone":"bad"},{"label":"Nearest three","value":"30%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Head 1 of 6: slope 0.250. The three nearest words get 57% of its attention.","hi-Latn":"Head 1, kul 6: slope 0.250. Sabse paas ke teen shabd iska 57% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[0,1,2,8,9,3],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.241,0.1877,0.1462,0.1138,0.08865,0.06904,0.05377,0.04188,0.03261,0.0254],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.250","tone":"main"},{"label":"Off at 9 back","value":"2.25","tone":"bad"},{"label":"Nearest three","value":"57%","tone":"good"}]},{"caption":{"en":"Head 2 of 6: slope 0.062. The three nearest words get 37% of its attention.","hi-Latn":"Head 2, kul 6: slope 0.062. Sabse paas ke teen shabd iska 37% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[4,1,2,8,9,5],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.1304,0.1225,0.115,0.1081,0.1015,0.09538,0.0896,0.08417,0.07907,0.07428],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.062","tone":"main"},{"label":"Off at 9 back","value":"0.56","tone":"bad"},{"label":"Nearest three","value":"37%","tone":"good"}]},{"caption":{"en":"Head 3 of 6: slope 0.016. The three nearest words get 32% of its attention.","hi-Latn":"Head 3, kul 6: slope 0.016. Sabse paas ke teen shabd iska 32% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[4,0,2,8,9,6],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.1072,0.1055,0.1039,0.1023,0.1007,0.09912,0.09759,0.09607,0.09458,0.09312],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.016","tone":"main"},{"label":"Off at 9 back","value":"0.14","tone":"bad"},{"label":"Nearest three","value":"32%","tone":"good"}]},{"caption":{"en":"Head 4 of 6: slope 0.004. The three nearest words get 30% of its attention.","hi-Latn":"Head 4, kul 6: slope 0.004. Sabse paas ke teen shabd iska 30% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[4,0,1,8,9,7],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.1018,0.1014,0.101,0.1006,0.1002,0.0998,0.09941,0.09902,0.09864,0.09825],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.004","tone":"main"},{"label":"Off at 9 back","value":"0.04","tone":"bad"},{"label":"Nearest three","value":"30%","tone":"good"}]},{"caption":{"en":"Head 5 of 6, left over: slope 0.500. The three nearest words get 78% of its attention.","hi-Latn":"Head 5, kul 6, bacha hua: slope 0.500. Sabse paas ke teen shabd iska 78% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[4,0,1,2,9,10],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.3961,0.2403,0.1457,0.08839,0.05361,0.03252,0.01972,0.01196,0.007256,0.004401],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.500","tone":"main"},{"label":"Off at 9 back","value":"4.50","tone":"bad"},{"label":"Nearest three","value":"78%","tone":"good"}]},{"caption":{"en":"Head 6 of 6, left over: slope 0.125. The three nearest words get 44% of its attention.","hi-Latn":"Head 6, kul 6, bacha hua: slope 0.125. Sabse paas ke teen shabd iska 44% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[4,0,1,2,8,11],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.1647,0.1453,0.1283,0.1132,0.09989,0.08815,0.07779,0.06865,0.06058,0.05347],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.125","tone":"main"},{"label":"Off at 9 back","value":"1.12","tone":"bad"},{"label":"Nearest three","value":"44%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Head 1 of 8: slope 0.500. The three nearest words get 78% of its attention.","hi-Latn":"Head 1, kul 8: slope 0.500. Sabse paas ke teen shabd iska 78% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[4,12,0,13,1,14,2,10],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.3961,0.2403,0.1457,0.08839,0.05361,0.03252,0.01972,0.01196,0.007256,0.004401],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.500","tone":"main"},{"label":"Off at 9 back","value":"4.50","tone":"bad"},{"label":"Nearest three","value":"78%","tone":"good"}]},{"caption":{"en":"Head 2 of 8: slope 0.250. The three nearest words get 57% of its attention.","hi-Latn":"Head 2, kul 8: slope 0.250. Sabse paas ke teen shabd iska 57% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[15,12,0,13,1,14,2,3],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.241,0.1877,0.1462,0.1138,0.08865,0.06904,0.05377,0.04188,0.03261,0.0254],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.250","tone":"main"},{"label":"Off at 9 back","value":"2.25","tone":"bad"},{"label":"Nearest three","value":"57%","tone":"good"}]},{"caption":{"en":"Head 3 of 8: slope 0.125. The three nearest words get 44% of its attention.","hi-Latn":"Head 3, kul 8: slope 0.125. Sabse paas ke teen shabd iska 44% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[15,4,0,13,1,14,2,11],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.1647,0.1453,0.1283,0.1132,0.09989,0.08815,0.07779,0.06865,0.06058,0.05347],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.125","tone":"main"},{"label":"Off at 9 back","value":"1.12","tone":"bad"},{"label":"Nearest three","value":"44%","tone":"good"}]},{"caption":{"en":"Head 4 of 8: slope 0.062. The three nearest words get 37% of its attention.","hi-Latn":"Head 4, kul 8: slope 0.062. Sabse paas ke teen shabd iska 37% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[15,4,12,13,1,14,2,5],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.1304,0.1225,0.115,0.1081,0.1015,0.09538,0.0896,0.08417,0.07907,0.07428],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.062","tone":"main"},{"label":"Off at 9 back","value":"0.56","tone":"bad"},{"label":"Nearest three","value":"37%","tone":"good"}]},{"caption":{"en":"Head 5 of 8: slope 0.031. The three nearest words get 33% of its attention.","hi-Latn":"Head 5, kul 8: slope 0.031. Sabse paas ke teen shabd iska 33% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[15,4,12,0,1,14,2,16],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.1146,0.1111,0.1077,0.1044,0.1012,0.09805,0.09504,0.09211,0.08928,0.08653],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.031","tone":"main"},{"label":"Off at 9 back","value":"0.28","tone":"bad"},{"label":"Nearest three","value":"33%","tone":"good"}]},{"caption":{"en":"Head 6 of 8: slope 0.016. The three nearest words get 32% of its attention.","hi-Latn":"Head 6, kul 8: slope 0.016. Sabse paas ke teen shabd iska 32% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[15,4,12,0,13,14,2,6],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.1072,0.1055,0.1039,0.1023,0.1007,0.09912,0.09759,0.09607,0.09458,0.09312],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.016","tone":"main"},{"label":"Off at 9 back","value":"0.14","tone":"bad"},{"label":"Nearest three","value":"32%","tone":"good"}]},{"caption":{"en":"Head 7 of 8: slope 0.008. The three nearest words get 31% of its attention.","hi-Latn":"Head 7, kul 8: slope 0.008. Sabse paas ke teen shabd iska 31% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[15,4,12,0,13,1,2,17],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.1036,0.1027,0.1019,0.1012,0.1004,0.09959,0.09881,0.09804,0.09728,0.09652],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.008","tone":"main"},{"label":"Off at 9 back","value":"0.07","tone":"bad"},{"label":"Nearest three","value":"31%","tone":"good"}]},{"caption":{"en":"Head 8 of 8: slope 0.004. The three nearest words get 30% of its attention.","hi-Latn":"Head 8, kul 8: slope 0.004. Sabse paas ke teen shabd iska 30% dhyaan paate hain."},"panels":[{"type":"plot","x":[0,9],"y":[-6.5,0.3],"marks":[15,4,12,0,13,1,14,7],"xLabel":"seats back","yLabel":"taken off","title":{"en":"What distance takes off the score","hi-Latn":"Doori score se kitna kaatti hai"}},{"type":"bars","names":["0 back","1 back","2 back","3 back","4 back","5 back","6 back","7 back","8 back","9 back"],"values":[0.1018,0.1014,0.101,0.1006,0.1002,0.0998,0.09941,0.09902,0.09864,0.09825],"range":[0,0.6],"tones":["main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Weights when all scores are equal","hi-Latn":"Weights jab saare scores barabar"}}],"readouts":[{"label":"Slope","value":"0.004","tone":"main"},{"label":"Off at 9 back","value":"0.04","tone":"bad"},{"label":"Nearest three","value":"30%","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does attention with a linear distance penalty work, and which slopes do the heads get?",
+    "back": "Subtract slope times distance from each score, forbid later words, then softmax. For p heads, a power of two, the slopes are 2^(-8i/p). Left-over heads take every second slope of the list for 2p heads."
+  },
+  "related": [
+    "ml-how-far-behind-buckets",
+    "ml-seat-rows-that-learn",
+    "ml-next-seat-after-the-memory"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shabd jitna door, kiraya utna zyada",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `H m n` hai. Phir `H * m` lines, har ek mein `n` scores, head ke baad head.",
+      "output_format": "Har case ke liye `H * m` lines, har ek mein `n` weights, usi kram mein, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H ≤ 64`\n- `1 ≤ m ≤ n ≤ 1000`\n- `the sum of H * m * n over all cases ≤ 60000`\n- `-1000 ≤ score ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Har row kam se kam apni seat dekh sakti hai, isliye koi softmax khaali nahi hota.",
+        "floating": "Har weight 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Teen chhote kaam ek ke baad ek karo: `H` slopes ki list, `(m, n)` shape ki doori wali table, aur aisa softmax jo sirf allowed seats dekhe.",
+        "Doori `q - j` hai, jahan `q = n - m + i`. Jahan wo negative hai, wo seat aage hai. Shapes `(H, 1, 1)` aur `(m, n)` multiply hokar `(H, m, n)` bante hain.",
+        "Row ki sabse badi value dhoondhne se pehle aage wali seats par minus infinity rakho. Phir wo value ghatao aur exponential lo: minus infinity theek 0 ban jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har head ka slope nikaalo, aur har row ke liye allowed jodon ki list aur ek softmax seedhe loops se banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Slopes ko doori ki ek table ke saath broadcast karo, aage wali seats ko minus infinity do, aur aakhri axis par ek safe softmax lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Slopes 1/16, 1/256 aur 1/4 hain. Rows seats 1 aur 2 par hain, isliye head ki pehli row seat 2 ko kabhi nahi dekhti, uske score 9 ko bhi nahi. Head 3 ke liye seat 2 par jod 2 - 0.5, 1 - 0.25 aur 0 hain."
+            },
+            {
+              "explanation": "Case 1 mein ek head ka slope 1/256 hai, isliye chaar barabar scores lagbhag barabar rehte hain. Case 2 mein slopes 1/16 aur 1/256 hain; pehla head 3 - 0.0625 ko 1 se milata hai, doosra 0 - 0.00390625 ko 0.5 se."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek point se neeche girti seedhi lines ka pankha, har head ki ek line, jo dikhati hai ki doori ke saath shabd kitna khota hai. Play ek ek head ko chamkata hai, aur bars dikhate hain ki barabar scores wale das shabdon par uska dhyaan kaise bantta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Doori ke seedhe jurmaane wala attention kaise chalta hai, aur heads ko kaunse slopes milte hain?",
+        "back": "Har score se slope guna doori ghatao, baad wale shabd mana karo, phir softmax lo. p heads (do ki power) ke slopes 2^(-8i/p) hain. Bache heads 2p wali list ka har doosra slope lete hain."
+      }
+    }
+  }
+}

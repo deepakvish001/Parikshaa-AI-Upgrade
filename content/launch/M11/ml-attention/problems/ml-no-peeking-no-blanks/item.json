@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-no-peeking-no-blanks",
+  "version": 1,
+  "title": "No peeking, no blanks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1340,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "masking"
+    ],
+    "patterns": [
+      "causal-mask",
+      "padding-mask",
+      "batched-attention"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting with the blanks in front, our own numbers and tests; the classic causal and padding masks of attention.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `B T d m` and a line with the `B` lengths. Then come `B · T` lines with the rows of `Q`, text after text and place after place, then `B · T` lines for `K` and `B · T` lines for `V`.",
+  "output_format": "For every case `B · T` lines with `m` numbers each, in the same order as the input, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B ≤ 32`\n- `1 ≤ T ≤ 1000`\n- `1 ≤ d, m ≤ 16`\n- `1 ≤ lengths[b] ≤ T`\n- `the sum of B · T · T over all cases ≤ 4000000`\n- `the sum of B · T · (2 · d + m) over all cases ≤ 100000`\n- `-1000 ≤ every number of Q, K and V ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "lengths",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "Q",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "K",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "V",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every text has at least one real word. A blank place gives a row of zeros.",
+    "ties": "Equal scores get equal weights.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-listens-to-blanks.py"
+      },
+      "expect": "WA",
+      "why": "Uses the causal rule and gives blank places zeros, but lets real words listen to the blanks in front of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-masks-after-softmax.py"
+      },
+      "expect": "WA",
+      "why": "Takes the softmax over all places and sets the forbidden weights to 0 afterwards, so the rest no longer adds to 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-score-before-the-mask.py"
+      },
+      "expect": "WA",
+      "why": "Takes away the largest score of the whole row, forbidden places too; next to a huge left-over number every allowed exp becomes 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 1 1\n3 2\n1\n1\n0\n50\n1\n2\n1\n2\n5\n80\n0\n1\n10\n20\n30\n999\n40\n80\n",
+          "expected": "10.000000\n17.310586\n20.000000\n0.000000\n40.000000\n75.231883\n",
+          "explanation": "Text 1 has no blanks: its place 1 hears only itself, place 2 has the scores 1 and 2, and place 3 has a zero query, so it takes the plain average 20. Text 2 has one blank in front: that row is 0, and its number 999 reaches nobody."
+        },
+        {
+          "input": "1\n1 4 4 2\n2\n9 9 9 9\n9 9 9 9\n1 1 0 0\n0 2 0 2\n9 9 9 9\n9 9 9 9\n1 0 1 0\n0 1 0 1\n7 7\n7 7\n1 -1\n3 5\n",
+          "expected": "0.000000 0.000000\n0.000000 0.000000\n1.000000 -1.000000\n2.761594 4.284782\n",
+          "explanation": "Two blanks, then two words. Place 3 hears only itself. Place 4 has the products 0 and 4; divided by the root of 4 they are 0 and 2, so most of the weight stays with itself."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1\n2\n3\n4\n",
+          "note": "one text, one place"
+        },
+        {
+          "input": "1\n1 2 1 1\n1\n1000\n1\n1000\n1\n500\n6\n",
+          "note": "one word behind one blank"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 1\n2 3\n1000 1000\n1000 1000\n1000 -1000\n-1000 1000\n-1000 -1000\n1000 1000\n1000 1000\n1000 999.99\n1000 1000\n-1000 1000\n1000 1000\n1000 1000\n1000\n10\n20\n-1000\n0\n1000\n",
+          "note": "the largest numbers, in words and in blanks"
+        },
+        {
+          "input": "1\n3 4 1 2\n1 1 1\n5\n5\n5\n-1\n6\n6\n6\n0\n7\n7\n7\n1\n100\n200\n300\n1\n100\n200\n300\n2\n100\n200\n300\n3\n9 9\n9 9\n9 9\n1 2\n9 9\n9 9\n9 9\n3 4\n9 9\n9 9\n9 9\n5 6\n",
+          "note": "only the last place is real in every text"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 1 1\n4\n1\n-1\n2\n0.5\n1\n2\n0\n-1\n4\n8\n16\n32\n",
+          "note": "a batch of one text without blanks"
+        },
+        {
+          "input": "1\n3 3 3 3\n1 2 3\n1 0 0\n0 1 0\n0 0 1\n1 1 0\n0 1 1\n1 0 1\n2 0 0\n0 2 0\n0 0 2\n1 2 3\n3 2 1\n2 1 3\n1 0 1\n0 1 0\n1 1 1\n2 2 0\n0 2 2\n2 0 2\n9 8 7\n6 5 4\n3 2 1\n1 1 1\n2 2 2\n3 3 3\n1 4 7\n2 5 8\n3 6 9\n",
+          "note": "as many places as numbers and as texts"
+        },
+        {
+          "input": "1\n1 5 2 1\n4\n0 0\n0 0\n0 0\n0 0\n0 0\n1 2\n3 4\n5 6\n7 8\n9 1\n100\n2\n4\n9\n13\n",
+          "note": "all scores equal: running averages of the real words"
+        },
+        {
+          "input": "1\n1 3 1 1\n3\n10\n10\n10\n1\n2\n900\n5\n6\n-700\n",
+          "note": "a later word with a huge score must stay unseen"
+        },
+        {
+          "input": "1\n2 2 1 1\n2 1\n30\n40\n-30\n50\n-30\n-31\n-30\n-32\n3\n5\n7\n11\n",
+          "note": "very low scores in every allowed place"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          25,
+          3,
+          6,
+          "same"
+        ],
+        [
+          14,
+          25,
+          3,
+          9,
+          "short"
+        ],
+        [
+          15,
+          25,
+          3,
+          6,
+          "loud"
+        ],
+        [
+          16,
+          12,
+          5,
+          10,
+          "loud"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4,
+          980,
+          "full"
+        ],
+        [
+          22,
+          5,
+          4,
+          430,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          6,
+          20,
+          "short"
+        ],
+        [
+          32,
+          20,
+          6,
+          20,
+          "loud"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "Draw the table of allowed pairs for one text with `T` = 5 and 3 real words. The first real word may listen to exactly one place. Which one?",
+    "Both rules are tables of true and false. One has the shape `(T, T)` and is the same for all texts; the other says which places of each text are real. Give them axes so that together they have the shape `(B, T, T)`.",
+    "Put minus infinity in the place of every forbidden score **before** you look for the largest score of the row: a left-over number must not win. A blank place has no allowed score at all, so treat its row on its own and make its output 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B * T^2 * (d + m))",
+      "space": "O(T)",
+      "summary": "For every real place, walk from the first real word of its text up to the place itself, score only those, and mix their values."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B * T^2 * (d + m))",
+      "space": "O(B * T^2)",
+      "summary": "Build one table of allowed pairs for the whole batch, set all other scores to minus infinity before the softmax, and give the blank rows their zeros separately."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of six listening places and six speaking places of one text, blanks in front. The slider sets how many words are real and Play moves the listening row down: allowed cells show weights, blanks and later places are marked with words.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"count","kind":"slider","label":{"en":"Real words","hi-Latn":"Asli shabd"},"values":["2","3","4","5","6"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Place 1 is a blank. It listens to nobody and its output is 0.","hi-Latn":"Jagah 1 blank hai. Wo kisi ko nahi sunti aur uska output 0 hai."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","","later"],["blank","blank","blank","blank","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute",null,null],["mute","mute","mute","mute",null,null]],"rowNames":["1 blank","2 blank","3 blank","4 blank","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"0","tone":"good"},{"label":"Later","value":"5","tone":"bad"},{"label":"Sum of weights","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 2 is a blank. It listens to nobody and its output is 0.","hi-Latn":"Jagah 2 blank hai. Wo kisi ko nahi sunti aur uska output 0 hai."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","","later"],["blank","blank","blank","blank","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute",null,null],["mute","mute","mute","mute",null,null]],"rowNames":["1 blank","2 blank","3 blank","4 blank","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"0","tone":"good"},{"label":"Later","value":"4","tone":"bad"},{"label":"Sum of weights","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 3 is a blank. It listens to nobody and its output is 0.","hi-Latn":"Jagah 3 blank hai. Wo kisi ko nahi sunti aur uska output 0 hai."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","","later"],["blank","blank","blank","blank","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute",null,null],["mute","mute","mute","mute",null,null]],"rowNames":["1 blank","2 blank","3 blank","4 blank","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"0","tone":"good"},{"label":"Later","value":"3","tone":"bad"},{"label":"Sum of weights","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 4 is a blank. It listens to nobody and its output is 0.","hi-Latn":"Jagah 4 blank hai. Wo kisi ko nahi sunti aur uska output 0 hai."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","","later"],["blank","blank","blank","blank","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute",null,null],["mute","mute","mute","mute",null,null]],"rowNames":["1 blank","2 blank","3 blank","4 blank","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"0","tone":"good"},{"label":"Later","value":"2","tone":"bad"},{"label":"Sum of weights","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 5, \"se\", may listen to 1: from place 5 to itself. Hidden: 1 later, 4 blank. The weights add to 1.00.","hi-Latn":"Jagah 5, \"se\", 1 ko sun sakti hai: jagah 5 se khud tak. Chhupe: 1 baad ke, 4 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","1.00","later"],["blank","blank","blank","blank","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","good","bad"],["mute","mute","mute","mute",null,null]],"rowNames":["1 blank","2 blank","3 blank","4 blank","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"1","tone":"good"},{"label":"Later","value":"1","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 6, \"aayi\", may listen to 2: from place 5 to itself. Hidden: 0 later, 4 blank. The weights add to 1.00.","hi-Latn":"Jagah 6, \"aayi\", 2 ko sun sakti hai: jagah 5 se khud tak. Chhupe: 0 baad ke, 4 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","1.00","later"],["blank","blank","blank","blank","0.35","0.65"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute",null,null],["mute","mute","mute","mute","good","good"]],"rowNames":["1 blank","2 blank","3 blank","4 blank","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"2","tone":"good"},{"label":"Later","value":"0","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Place 1 is a blank. It listens to nobody and its output is 0.","hi-Latn":"Jagah 1 blank hai. Wo kisi ko nahi sunti aur uska output 0 hai."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","","later","later"],["blank","blank","blank","","","later"],["blank","blank","blank","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["1 blank","2 blank","3 blank","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"0","tone":"good"},{"label":"Later","value":"5","tone":"bad"},{"label":"Sum of weights","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 2 is a blank. It listens to nobody and its output is 0.","hi-Latn":"Jagah 2 blank hai. Wo kisi ko nahi sunti aur uska output 0 hai."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","","later","later"],["blank","blank","blank","","","later"],["blank","blank","blank","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["1 blank","2 blank","3 blank","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"0","tone":"good"},{"label":"Later","value":"4","tone":"bad"},{"label":"Sum of weights","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 3 is a blank. It listens to nobody and its output is 0.","hi-Latn":"Jagah 3 blank hai. Wo kisi ko nahi sunti aur uska output 0 hai."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","","later","later"],["blank","blank","blank","","","later"],["blank","blank","blank","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["1 blank","2 blank","3 blank","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"0","tone":"good"},{"label":"Later","value":"3","tone":"bad"},{"label":"Sum of weights","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 4, \"der\", may listen to 1: from place 4 to itself. Hidden: 2 later, 3 blank. The weights add to 1.00.","hi-Latn":"Jagah 4, \"der\", 1 ko sun sakti hai: jagah 4 se khud tak. Chhupe: 2 baad ke, 3 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","1.00","later","later"],["blank","blank","blank","","","later"],["blank","blank","blank","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","good","bad","bad"],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null]],"rowNames":["1 blank","2 blank","3 blank","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"1","tone":"good"},{"label":"Later","value":"2","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 5, \"se\", may listen to 2: from place 4 to itself. Hidden: 1 later, 3 blank. The weights add to 1.00.","hi-Latn":"Jagah 5, \"se\", 2 ko sun sakti hai: jagah 4 se khud tak. Chhupe: 1 baad ke, 3 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","1.00","later","later"],["blank","blank","blank","0.49","0.51","later"],["blank","blank","blank","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute",null,null,null],["mute","mute","mute","good","good","bad"],["mute","mute","mute",null,null,null]],"rowNames":["1 blank","2 blank","3 blank","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"2","tone":"good"},{"label":"Later","value":"1","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 6, \"aayi\", may listen to 3: from place 4 to itself. Hidden: 0 later, 3 blank. The weights add to 1.00.","hi-Latn":"Jagah 6, \"aayi\", 3 ko sun sakti hai: jagah 4 se khud tak. Chhupe: 0 baad ke, 3 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","1.00","later","later"],["blank","blank","blank","0.49","0.51","later"],["blank","blank","blank","0.37","0.22","0.41"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute",null,null,null],["mute","mute","mute",null,null,null],["mute","mute","mute","good","good","good"]],"rowNames":["1 blank","2 blank","3 blank","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"3","tone":"good"},{"label":"Later","value":"0","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Place 1 is a blank. It listens to nobody and its output is 0.","hi-Latn":"Jagah 1 blank hai. Wo kisi ko nahi sunti aur uska output 0 hai."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","","later","later","later"],["blank","blank","","","later","later"],["blank","blank","","","","later"],["blank","blank","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute",null,null,null,null],["mute","mute",null,null,null,null],["mute","mute",null,null,null,null],["mute","mute",null,null,null,null]],"rowNames":["1 blank","2 blank","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"0","tone":"good"},{"label":"Later","value":"5","tone":"bad"},{"label":"Sum of weights","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 2 is a blank. It listens to nobody and its output is 0.","hi-Latn":"Jagah 2 blank hai. Wo kisi ko nahi sunti aur uska output 0 hai."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","","later","later","later"],["blank","blank","","","later","later"],["blank","blank","","","","later"],["blank","blank","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute",null,null,null,null],["mute","mute",null,null,null,null],["mute","mute",null,null,null,null],["mute","mute",null,null,null,null]],"rowNames":["1 blank","2 blank","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"0","tone":"good"},{"label":"Later","value":"4","tone":"bad"},{"label":"Sum of weights","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 3, \"bus\", may listen to 1: from place 3 to itself. Hidden: 3 later, 2 blank. The weights add to 1.00.","hi-Latn":"Jagah 3, \"bus\", 1 ko sun sakti hai: jagah 3 se khud tak. Chhupe: 3 baad ke, 2 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","1.00","later","later","later"],["blank","blank","","","later","later"],["blank","blank","","","","later"],["blank","blank","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","good","bad","bad","bad"],["mute","mute",null,null,null,null],["mute","mute",null,null,null,null],["mute","mute",null,null,null,null]],"rowNames":["1 blank","2 blank","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"1","tone":"good"},{"label":"Later","value":"3","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 4, \"der\", may listen to 2: from place 3 to itself. Hidden: 2 later, 2 blank. The weights add to 1.00.","hi-Latn":"Jagah 4, \"der\", 2 ko sun sakti hai: jagah 3 se khud tak. Chhupe: 2 baad ke, 2 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","1.00","later","later","later"],["blank","blank","0.16","0.84","later","later"],["blank","blank","","","","later"],["blank","blank","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute",null,null,null,null],["mute","mute","good","good","bad","bad"],["mute","mute",null,null,null,null],["mute","mute",null,null,null,null]],"rowNames":["1 blank","2 blank","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"2","tone":"good"},{"label":"Later","value":"2","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 5, \"se\", may listen to 3: from place 3 to itself. Hidden: 1 later, 2 blank. The weights add to 1.00.","hi-Latn":"Jagah 5, \"se\", 3 ko sun sakti hai: jagah 3 se khud tak. Chhupe: 1 baad ke, 2 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","1.00","later","later","later"],["blank","blank","0.16","0.84","later","later"],["blank","blank","0.85","0.07","0.08","later"],["blank","blank","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute",null,null,null,null],["mute","mute",null,null,null,null],["mute","mute","good","good","good","bad"],["mute","mute",null,null,null,null]],"rowNames":["1 blank","2 blank","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"3","tone":"good"},{"label":"Later","value":"1","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 6, \"aayi\", may listen to 4: from place 3 to itself. Hidden: 0 later, 2 blank. The weights add to 1.00.","hi-Latn":"Jagah 6, \"aayi\", 4 ko sun sakti hai: jagah 3 se khud tak. Chhupe: 0 baad ke, 2 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","blank","blank","blank","blank","blank"],["blank","blank","1.00","later","later","later"],["blank","blank","0.16","0.84","later","later"],["blank","blank","0.85","0.07","0.08","later"],["blank","blank","0.34","0.24","0.14","0.27"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute",null,null,null,null],["mute","mute",null,null,null,null],["mute","mute",null,null,null,null],["mute","mute","good","good","good","good"]],"rowNames":["1 blank","2 blank","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"4","tone":"good"},{"label":"Later","value":"0","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Place 1 is a blank. It listens to nobody and its output is 0.","hi-Latn":"Jagah 1 blank hai. Wo kisi ko nahi sunti aur uska output 0 hai."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","","later","later","later","later"],["blank","","","later","later","later"],["blank","","","","later","later"],["blank","","","","","later"],["blank","","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute",null,null,null,null,null],["mute",null,null,null,null,null],["mute",null,null,null,null,null],["mute",null,null,null,null,null],["mute",null,null,null,null,null]],"rowNames":["1 blank","2 subah","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"0","tone":"good"},{"label":"Later","value":"5","tone":"bad"},{"label":"Sum of weights","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 2, \"subah\", may listen to 1: from place 2 to itself. Hidden: 4 later, 1 blank. The weights add to 1.00.","hi-Latn":"Jagah 2, \"subah\", 1 ko sun sakti hai: jagah 2 se khud tak. Chhupe: 4 baad ke, 1 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","1.00","later","later","later","later"],["blank","","","later","later","later"],["blank","","","","later","later"],["blank","","","","","later"],["blank","","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","good","bad","bad","bad","bad"],["mute",null,null,null,null,null],["mute",null,null,null,null,null],["mute",null,null,null,null,null],["mute",null,null,null,null,null]],"rowNames":["1 blank","2 subah","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"1","tone":"good"},{"label":"Later","value":"4","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 3, \"bus\", may listen to 2: from place 2 to itself. Hidden: 3 later, 1 blank. The weights add to 1.00.","hi-Latn":"Jagah 3, \"bus\", 2 ko sun sakti hai: jagah 2 se khud tak. Chhupe: 3 baad ke, 1 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","1.00","later","later","later","later"],["blank","0.60","0.40","later","later","later"],["blank","","","","later","later"],["blank","","","","","later"],["blank","","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute",null,null,null,null,null],["mute","good","good","bad","bad","bad"],["mute",null,null,null,null,null],["mute",null,null,null,null,null],["mute",null,null,null,null,null]],"rowNames":["1 blank","2 subah","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"2","tone":"good"},{"label":"Later","value":"3","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 4, \"der\", may listen to 3: from place 2 to itself. Hidden: 2 later, 1 blank. The weights add to 1.00.","hi-Latn":"Jagah 4, \"der\", 3 ko sun sakti hai: jagah 2 se khud tak. Chhupe: 2 baad ke, 1 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","1.00","later","later","later","later"],["blank","0.60","0.40","later","later","later"],["blank","0.11","0.14","0.75","later","later"],["blank","","","","","later"],["blank","","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute",null,null,null,null,null],["mute",null,null,null,null,null],["mute","good","good","good","bad","bad"],["mute",null,null,null,null,null],["mute",null,null,null,null,null]],"rowNames":["1 blank","2 subah","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"3","tone":"good"},{"label":"Later","value":"2","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 5, \"se\", may listen to 4: from place 2 to itself. Hidden: 1 later, 1 blank. The weights add to 1.00.","hi-Latn":"Jagah 5, \"se\", 4 ko sun sakti hai: jagah 2 se khud tak. Chhupe: 1 baad ke, 1 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","1.00","later","later","later","later"],["blank","0.60","0.40","later","later","later"],["blank","0.11","0.14","0.75","later","later"],["blank","0.15","0.72","0.06","0.07","later"],["blank","","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute",null,null,null,null,null],["mute",null,null,null,null,null],["mute",null,null,null,null,null],["mute","good","good","good","good","bad"],["mute",null,null,null,null,null]],"rowNames":["1 blank","2 subah","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"4","tone":"good"},{"label":"Later","value":"1","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 6, \"aayi\", may listen to 5: from place 2 to itself. Hidden: 0 later, 1 blank. The weights add to 1.00.","hi-Latn":"Jagah 6, \"aayi\", 5 ko sun sakti hai: jagah 2 se khud tak. Chhupe: 0 baad ke, 1 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["blank","blank","blank","blank","blank","blank"],["blank","1.00","later","later","later","later"],["blank","0.60","0.40","later","later","later"],["blank","0.11","0.14","0.75","later","later"],["blank","0.15","0.72","0.06","0.07","later"],["blank","0.09","0.31","0.22","0.13","0.25"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute",null,null,null,null,null],["mute",null,null,null,null,null],["mute",null,null,null,null,null],["mute",null,null,null,null,null],["mute","good","good","good","good","good"]],"rowNames":["1 blank","2 subah","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"5","tone":"good"},{"label":"Later","value":"0","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Place 1, \"Kal\", may listen to 1: from place 1 to itself. Hidden: 5 later, 0 blank. The weights add to 1.00.","hi-Latn":"Jagah 1, \"Kal\", 1 ko sun sakti hai: jagah 1 se khud tak. Chhupe: 5 baad ke, 0 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["1.00","later","later","later","later","later"],["","","later","later","later","later"],["","","","later","later","later"],["","","","","later","later"],["","","","","","later"],["","","","","",""]],"tones":[["good","bad","bad","bad","bad","bad"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["1 Kal","2 subah","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"1","tone":"good"},{"label":"Later","value":"5","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 2, \"subah\", may listen to 2: from place 1 to itself. Hidden: 4 later, 0 blank. The weights add to 1.00.","hi-Latn":"Jagah 2, \"subah\", 2 ko sun sakti hai: jagah 1 se khud tak. Chhupe: 4 baad ke, 0 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["1.00","later","later","later","later","later"],["0.12","0.88","later","later","later","later"],["","","","later","later","later"],["","","","","later","later"],["","","","","","later"],["","","","","",""]],"tones":[[null,null,null,null,null,null],["good","good","bad","bad","bad","bad"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["1 Kal","2 subah","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"2","tone":"good"},{"label":"Later","value":"4","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 3, \"bus\", may listen to 3: from place 1 to itself. Hidden: 3 later, 0 blank. The weights add to 1.00.","hi-Latn":"Jagah 3, \"bus\", 3 ko sun sakti hai: jagah 1 se khud tak. Chhupe: 3 baad ke, 0 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["1.00","later","later","later","later","later"],["0.12","0.88","later","later","later","later"],["0.48","0.31","0.21","later","later","later"],["","","","","later","later"],["","","","","","later"],["","","","","",""]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["good","good","good","bad","bad","bad"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["1 Kal","2 subah","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"3","tone":"good"},{"label":"Later","value":"3","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 4, \"der\", may listen to 4: from place 1 to itself. Hidden: 2 later, 0 blank. The weights add to 1.00.","hi-Latn":"Jagah 4, \"der\", 4 ko sun sakti hai: jagah 1 se khud tak. Chhupe: 2 baad ke, 0 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["1.00","later","later","later","later","later"],["0.12","0.88","later","later","later","later"],["0.48","0.31","0.21","later","later","later"],["0.28","0.08","0.10","0.54","later","later"],["","","","","","later"],["","","","","",""]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["good","good","good","good","bad","bad"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["1 Kal","2 subah","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"4","tone":"good"},{"label":"Later","value":"2","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 5, \"se\", may listen to 5: from place 1 to itself. Hidden: 1 later, 0 blank. The weights add to 1.00.","hi-Latn":"Jagah 5, \"se\", 5 ko sun sakti hai: jagah 1 se khud tak. Chhupe: 1 baad ke, 0 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["1.00","later","later","later","later","later"],["0.12","0.88","later","later","later","later"],["0.48","0.31","0.21","later","later","later"],["0.28","0.08","0.10","0.54","later","later"],["0.07","0.14","0.67","0.06","0.06","later"],["","","","","",""]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["good","good","good","good","good","bad"],[null,null,null,null,null,null]],"rowNames":["1 Kal","2 subah","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"5","tone":"good"},{"label":"Later","value":"1","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 6, \"aayi\", may listen to 6: from place 1 to itself. Hidden: 0 later, 0 blank. The weights add to 1.00.","hi-Latn":"Jagah 6, \"aayi\", 6 ko sun sakti hai: jagah 1 se khud tak. Chhupe: 0 baad ke, 0 blank. Weights ka jod 1.00."},"panels":[{"type":"cells","rows":[["1.00","later","later","later","later","later"],["0.12","0.88","later","later","later","later"],["0.48","0.31","0.21","later","later","later"],["0.28","0.08","0.10","0.54","later","later"],["0.07","0.14","0.67","0.06","0.06","later"],["0.04","0.08","0.30","0.21","0.13","0.24"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["good","good","good","good","good","good"]],"rowNames":["1 Kal","2 subah","3 bus","4 der","5 se","6 aayi"],"colNames":["1","2","3","4","5","6"],"title":{"en":"Row listens, column speaks","hi-Latn":"Row sunti hai, column bolta hai"}}],"readouts":[{"label":"Allowed","value":"6","tone":"good"},{"label":"Later","value":"0","tone":"bad"},{"label":"Sum of weights","value":"1.00","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you combine a causal and a padding mask for a batch, and when are they applied?",
+    "back": "Make one true and false table of shape (B, T, T): j ≤ i, and j is real. Set forbidden scores to minus infinity before the softmax and before taking the row's largest score. Blank rows give 0."
+  },
+  "related": [
+    "ml-loud-scores-calm-down",
+    "ml-silent-row-safe-weights",
+    "ml-two-rooms-one-discussion"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Na aage jhaankna, na khaali jagah sunna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein pehle line `B T d m` hai aur phir ek line mein `B` lengths. Phir `B · T` lines mein `Q` ki rows, text ke baad text aur jagah ke baad jagah, phir `B · T` lines `K` ki aur `B · T` lines `V` ki.",
+      "output_format": "Har case ke liye `B · T` lines, har ek mein `m` numbers, input wale kram mein, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B ≤ 32`\n- `1 ≤ T ≤ 1000`\n- `1 ≤ d, m ≤ 16`\n- `1 ≤ lengths[b] ≤ T`\n- `the sum of B · T · T over all cases ≤ 4000000`\n- `the sum of B · T · (2 · d + m) over all cases ≤ 100000`\n- `-1000 ≤ every number of Q, K and V ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Har text mein kam se kam ek asli shabd hai. Blank jagah zeros ki row deti hai.",
+        "ties": "Barabar scores ko barabar weights milte hain.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "`T` = 5 aur 3 asli shabdon wale ek text ke liye allowed jodon ki table banao. Pehla asli shabd theek ek jagah ko sun sakta hai. Kaunsi?",
+        "Dono niyam true aur false ki tables hain. Ek ka shape `(T, T)` hai aur wo sab texts ke liye ek hi hai; doosri batati hai ki har text ki kaunsi jagah asli hai. Unhe aise axes do ki milkar shape `(B, T, T)` bane.",
+        "Row ka sabse bada score dhoondhne se **pehle** har mana kiye score ki jagah minus infinity rakho: koi bacha hua number jeetna nahi chahiye. Blank jagah ke paas ek bhi allowed score nahi hai, isliye uski row alag sambhalo aur output 0 karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har asli jagah ke liye uske text ke pehle asli shabd se us jagah tak chalo, sirf unhe score do, aur unki values mix karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore batch ke liye allowed jodon ki ek table banao, baaki saare scores softmax se pehle minus infinity karo, aur blank rows ko unke zeros alag se do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Text 1 mein blank nahi hai: uski jagah 1 sirf khud ko sunti hai, jagah 2 ke scores 1 aur 2 hain, aur jagah 3 ki query zero hai, isliye use seedha average 20 milta hai. Text 2 mein aage ek blank hai: wo row 0 hai, aur uska number 999 kisi tak nahi pahunchta."
+            },
+            {
+              "explanation": "Pehle do blanks, phir do shabd. Jagah 3 sirf khud ko sunti hai. Jagah 4 ke products 0 aur 4 hain; 4 ke root se divide karke 0 aur 2, isliye zyada weight khud par hi rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek text ki chhe sunne wali aur chhe bolne wali jagahon ki table, blanks aage hain. Slider asli shabdon ki ginti tay karta hai aur Play sunne wali row ko neeche le jaata hai: allowed cells mein weights hain, blank aur baad ki jagah par shabd likhe hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Batch ke liye causal aur padding mask kaise jodte hain, aur kab lagate hain?",
+        "back": "Shape (B, T, T) ki ek true false table banao: j ≤ i, aur j asli ho. Mana kiye scores ko softmax se aur row ka sabse bada score lene se pehle minus infinity karo. Blank rows 0 deti hain."
+      }
+    }
+  }
+}

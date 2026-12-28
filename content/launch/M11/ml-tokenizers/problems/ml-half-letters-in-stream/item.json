@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-half-letters-in-stream",
+  "version": 1,
+  "title": "Show each letter the moment it is whole",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tokenizers",
+      "streaming"
+    ],
+    "patterns": [
+      "state-machine",
+      "incremental-decoding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken-byte rule and tests; the classic idea is decoding UTF-8 bytes that arrive in pieces.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Tokenizers",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `m`, the number of tokens. Then come `m` lines, one a token: the number of its bytes and then the bytes.",
+  "output_format": "For every case `m + 1` lines, one for each `push` and one for `close`. Each line holds the number of letters returned and then their code points (the number of each letter in Unicode).",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 60000`, and at most `60000` tokens over all cases\n- `0 ≤ byte ≤ 255`\n- at most `90000` bytes over all cases",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum over all cases is at most 60000"
+    },
+    {
+      "name": "byte",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A call that returns an empty string prints 0.",
+    "no_answer": "Every broken byte gives exactly one sign with code point 65533."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-sign-for-a-group.py"
+      },
+      "expect": "WA",
+      "why": "Shows a single sign for all held bytes together, as many ready decoders do, but here every broken byte has its own sign."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-the-breaking-byte.py"
+      },
+      "expect": "WA",
+      "why": "Throws away the byte that did not fit, although it may be a letter itself or start a new one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-range-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Accepts any byte from 128 to 191 as the second one and finds out only at the last byte that no such letter exists, so signs come too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-upper-limits.py"
+      },
+      "expect": "WA",
+      "why": "Knows the lower limits after 224 and 240 but not the upper limits after 237 and 244."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\n4 67 104 224 164\n0\n2 154 224\n3 164 190 33\n",
+          "expected": "2 67 104\n0\n1 2330\n2 2366 33\n0\n",
+          "explanation": "`C` and `h` show at once and 224, 164 are held. The empty token changes nothing. 154 finishes a letter, and the next token finishes the second one before `!`."
+        },
+        {
+          "input": "2\n2\n2 65 255\n2 128 66\n2\n3 240 159 147\n2 166 226\n",
+          "expected": "2 65 65533\n2 65533 66\n0\n0\n1 128230\n1 65533\n",
+          "explanation": "In case 1 the bytes 255 and 128 can start nothing, so each gives a sign at once. In case 2 the emoji shows after its fourth byte; 226 is held until the end and then gives a sign."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0\n",
+          "note": "one empty token"
+        },
+        {
+          "input": "1\n1\n1 0\n",
+          "note": "one plain letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8\n1 127\n2 194 128\n2 223 191\n3 224 160 128\n3 239 191 191\n4 240 144 128 128\n4 244 143 191 191\n1 0\n",
+          "note": "the first and last letter of every length"
+        },
+        {
+          "input": "1\n3\n1 240\n1 144\n1 128\n",
+          "note": "three bytes held at the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\n2 224 159\n1 191\n2 240 143\n1 191\n1 191\n1 65\n",
+          "note": "a second byte below the limit after 224 and 240"
+        },
+        {
+          "input": "1\n6\n2 237 160\n1 128\n2 244 144\n1 128\n1 128\n1 66\n",
+          "note": "a second byte above the limit after 237 and 244"
+        },
+        {
+          "input": "1\n4\n3 226 130 65\n3 240 159 194\n3 178 224 164\n4 224 164 154 226\n",
+          "note": "the byte that breaks a letter is a letter, or starts one"
+        },
+        {
+          "input": "2\n3\n2 192 128\n2 193 191\n2 245 128\n1\n4 191 128 254 255\n",
+          "note": "bytes that never start a letter"
+        },
+        {
+          "input": "3\n1\n2 224 164\n1\n1 154\n1\n3 240 159 147\n",
+          "note": "the hold of one case does not reach the next"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          "edge"
+        ],
+        [
+          13,
+          40,
+          12,
+          "cut"
+        ],
+        [
+          14,
+          60,
+          8,
+          "edge"
+        ],
+        [
+          15,
+          60,
+          8,
+          "cut"
+        ],
+        [
+          16,
+          60,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          90000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          60000,
+          "single"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          90000,
+          "junk"
+        ],
+        [
+          32,
+          60,
+          1000,
+          "cut"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many bytes can be held at most? Think of an emoji that lacks its last byte. Everything before those bytes is already decided.",
+    "Go byte by byte. With bytes held, ask one question: does this byte fit as the next one? The limits of the second byte depend on the first byte.",
+    "If the new byte does not fit, each held byte gives one sign and the hold is empty again. The new byte is not used up by this: look at it afresh, it may start a letter."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B^2)",
+      "space": "O(B)",
+      "summary": "After every token read the whole stream again from its first byte by the three rules, and return only what is longer than last time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B)",
+      "space": "O(1)",
+      "summary": "Keep at most three held bytes and the range the next byte must lie in; each new byte finishes a letter, joins the hold, or turns the held bytes into signs and is looked at afresh."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bytes reach the window one by one, coloured by the token they came in. A small map of four states shows how many bytes are held, and a tape shows the letters on the screen. The control picks the stream.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"stream","kind":"choice","label":{"en":"Stream","hi-Latn":"Stream"},"values":["Hindi halves","Split emoji","Lost byte"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"8 bytes will come in 3 tokens. Nothing is held yet.","hi-Latn":"8 bytes 3 tokens mein aayenge. Abhi kuch ruka nahi hai."},"panels":[{"type":"cells","rows":[["72","224","164","154","224","164","190","33"],["T1","T1","T1","T2","T3","T3","T3","T3"]],"tones":[[null,null,null,null,null,null,null,null],["third","third","third","second","third","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 0","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"-","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"Byte 72 makes a letter whole (length in bytes: 1). The screen shows it now.","hi-Latn":"Byte 72 se letter poora hua (bytes mein lambai: 1). Screen use abhi dikhati hai."},"panels":[{"type":"cells","rows":[["72","224","164","154","224","164","190","33"],["T1","T1","T1","T2","T3","T3","T3","T3"]],"tones":[["mute",null,null,null,null,null,null,null],["third","third","third","second","third","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 1","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"good"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"H","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"Byte 224 may still become a letter. Bytes held: 1.","hi-Latn":"Byte 224 abhi letter ban sakta hai. Ruke bytes: 1."},"panels":[{"type":"cells","rows":[["72","224","164","154","224","164","190","33"],["T1","T1","T1","T2","T3","T3","T3","T3"]],"tones":[["mute","main",null,null,null,null,null,null],["third","third","third","second","third","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"mute"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"main"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 1","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"H","tone":"good"},{"label":"Held","value":"1","tone":"main"}]},{"caption":{"en":"Byte 164 may still become a letter. Bytes held: 2.","hi-Latn":"Byte 164 abhi letter ban sakta hai. Ruke bytes: 2."},"panels":[{"type":"cells","rows":[["72","224","164","154","224","164","190","33"],["T1","T1","T1","T2","T3","T3","T3","T3"]],"tones":[["mute","main","main",null,null,null,null,null],["third","third","third","second","third","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"mute"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"main"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 1","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"H","tone":"good"},{"label":"Held","value":"2","tone":"main"}]},{"caption":{"en":"Byte 154 makes a letter whole (length in bytes: 3). The screen shows it now.","hi-Latn":"Byte 154 se letter poora hua (bytes mein lambai: 3). Screen use abhi dikhati hai."},"panels":[{"type":"cells","rows":[["72","224","164","154","224","164","190","33"],["T1","T1","T1","T2","T3","T3","T3","T3"]],"tones":[["mute","mute","mute","mute",null,null,null,null],["third","third","third","second","third","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 2","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"good"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"Hच","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"Byte 224 may still become a letter. Bytes held: 1.","hi-Latn":"Byte 224 abhi letter ban sakta hai. Ruke bytes: 1."},"panels":[{"type":"cells","rows":[["72","224","164","154","224","164","190","33"],["T1","T1","T1","T2","T3","T3","T3","T3"]],"tones":[["mute","mute","mute","mute","main",null,null,null],["third","third","third","second","third","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"mute"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"main"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 2","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"Hच","tone":"good"},{"label":"Held","value":"1","tone":"main"}]},{"caption":{"en":"Byte 164 may still become a letter. Bytes held: 2.","hi-Latn":"Byte 164 abhi letter ban sakta hai. Ruke bytes: 2."},"panels":[{"type":"cells","rows":[["72","224","164","154","224","164","190","33"],["T1","T1","T1","T2","T3","T3","T3","T3"]],"tones":[["mute","mute","mute","mute","main","main",null,null],["third","third","third","second","third","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"mute"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"main"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 2","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"Hच","tone":"good"},{"label":"Held","value":"2","tone":"main"}]},{"caption":{"en":"Byte 190 makes a letter whole (length in bytes: 3). The screen shows it now.","hi-Latn":"Byte 190 se letter poora hua (bytes mein lambai: 3). Screen use abhi dikhati hai."},"panels":[{"type":"cells","rows":[["72","224","164","154","224","164","190","33"],["T1","T1","T1","T2","T3","T3","T3","T3"]],"tones":[["mute","mute","mute","mute","mute","mute","mute",null],["third","third","third","second","third","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 3","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"good"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"Hचा","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"Byte 33 makes a letter whole (length in bytes: 1). The screen shows it now.","hi-Latn":"Byte 33 se letter poora hua (bytes mein lambai: 1). Screen use abhi dikhati hai."},"panels":[{"type":"cells","rows":[["72","224","164","154","224","164","190","33"],["T1","T1","T1","T2","T3","T3","T3","T3"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["third","third","third","second","third","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"good"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"Hचा!","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"The stream ends. Bytes still held: 0, so signs added: 0.","hi-Latn":"Stream khatam. Ab tak ruke bytes: 0, isliye naye signs: 0."},"panels":[{"type":"cells","rows":[["72","224","164","154","224","164","190","33"],["T1","T1","T1","T2","T3","T3","T3","T3"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["third","third","third","second","third","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 4","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"Hचा!","tone":"good"},{"label":"Held","value":"0","tone":"main"}]}]},{"frames":[{"caption":{"en":"8 bytes will come in 3 tokens. Nothing is held yet.","hi-Latn":"8 bytes 3 tokens mein aayenge. Abhi kuch ruka nahi hai."},"panels":[{"type":"cells","rows":[["79","75","240","159","147","166","32","53"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[[null,null,null,null,null,null,null,null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 0","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"-","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"Byte 79 makes a letter whole (length in bytes: 1). The screen shows it now.","hi-Latn":"Byte 79 se letter poora hua (bytes mein lambai: 1). Screen use abhi dikhati hai."},"panels":[{"type":"cells","rows":[["79","75","240","159","147","166","32","53"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute",null,null,null,null,null,null,null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 1","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"good"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"O","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"Byte 75 makes a letter whole (length in bytes: 1). The screen shows it now.","hi-Latn":"Byte 75 se letter poora hua (bytes mein lambai: 1). Screen use abhi dikhati hai."},"panels":[{"type":"cells","rows":[["79","75","240","159","147","166","32","53"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","mute",null,null,null,null,null,null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 2","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"good"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"OK","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"Byte 240 may still become a letter. Bytes held: 1.","hi-Latn":"Byte 240 abhi letter ban sakta hai. Ruke bytes: 1."},"panels":[{"type":"cells","rows":[["79","75","240","159","147","166","32","53"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","mute","main",null,null,null,null,null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"mute"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"main"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 2","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"OK","tone":"good"},{"label":"Held","value":"1","tone":"main"}]},{"caption":{"en":"Byte 159 may still become a letter. Bytes held: 2.","hi-Latn":"Byte 159 abhi letter ban sakta hai. Ruke bytes: 2."},"panels":[{"type":"cells","rows":[["79","75","240","159","147","166","32","53"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","mute","main","main",null,null,null,null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"mute"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"main"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 2","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"OK","tone":"good"},{"label":"Held","value":"2","tone":"main"}]},{"caption":{"en":"Byte 147 may still become a letter. Bytes held: 3.","hi-Latn":"Byte 147 abhi letter ban sakta hai. Ruke bytes: 3."},"panels":[{"type":"cells","rows":[["79","75","240","159","147","166","32","53"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","mute","main","main","main",null,null,null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"mute"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"main"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 2","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"main"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"OK","tone":"good"},{"label":"Held","value":"3","tone":"main"}]},{"caption":{"en":"Byte 166 makes a letter whole (length in bytes: 4). The screen shows it now.","hi-Latn":"Byte 166 se letter poora hua (bytes mein lambai: 4). Screen use abhi dikhati hai."},"panels":[{"type":"cells","rows":[["79","75","240","159","147","166","32","53"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","mute","mute","mute","mute","mute",null,null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 3","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"good"}]}],"readouts":[{"label":"Screen","value":"OK📦","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"Byte 32 makes a letter whole (length in bytes: 1). The screen shows it now.","hi-Latn":"Byte 32 se letter poora hua (bytes mein lambai: 1). Screen use abhi dikhati hai."},"panels":[{"type":"cells","rows":[["79","75","240","159","147","166","32","53"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","mute","mute","mute","mute","mute","mute",null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"good"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"OK📦 ","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"Byte 53 makes a letter whole (length in bytes: 1). The screen shows it now.","hi-Latn":"Byte 53 se letter poora hua (bytes mein lambai: 1). Screen use abhi dikhati hai."},"panels":[{"type":"cells","rows":[["79","75","240","159","147","166","32","53"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 5","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"good"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"OK📦 5","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"The stream ends. Bytes still held: 0, so signs added: 0.","hi-Latn":"Stream khatam. Ab tak ruke bytes: 0, isliye naye signs: 0."},"panels":[{"type":"cells","rows":[["79","75","240","159","147","166","32","53"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 5","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"OK📦 5","tone":"good"},{"label":"Held","value":"0","tone":"main"}]}]},{"frames":[{"caption":{"en":"8 bytes will come in 3 tokens. Nothing is held yet.","hi-Latn":"8 bytes 3 tokens mein aayenge. Abhi kuch ruka nahi hai."},"panels":[{"type":"cells","rows":[["82","224","164","82","194","178","226","130"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[[null,null,null,null,null,null,null,null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 0","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"-","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"Byte 82 makes a letter whole (length in bytes: 1). The screen shows it now.","hi-Latn":"Byte 82 se letter poora hua (bytes mein lambai: 1). Screen use abhi dikhati hai."},"panels":[{"type":"cells","rows":[["82","224","164","82","194","178","226","130"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute",null,null,null,null,null,null,null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 1","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"good"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"R","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"Byte 224 may still become a letter. Bytes held: 1.","hi-Latn":"Byte 224 abhi letter ban sakta hai. Ruke bytes: 1."},"panels":[{"type":"cells","rows":[["82","224","164","82","194","178","226","130"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","main",null,null,null,null,null,null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"mute"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"main"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 1","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"R","tone":"good"},{"label":"Held","value":"1","tone":"main"}]},{"caption":{"en":"Byte 164 may still become a letter. Bytes held: 2.","hi-Latn":"Byte 164 abhi letter ban sakta hai. Ruke bytes: 2."},"panels":[{"type":"cells","rows":[["82","224","164","82","194","178","226","130"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","main","main",null,null,null,null,null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"mute"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"main"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 1","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"R","tone":"good"},{"label":"Held","value":"2","tone":"main"}]},{"caption":{"en":"Byte 82 does not fit after the 2 held. Signs: 2, letters: 1, still held: 0.","hi-Latn":"Byte 82 ruke hue 2 ke baad fit nahi. Signs: 2, letters: 1, ab ruke: 0."},"panels":[{"type":"cells","rows":[["82","224","164","82","194","178","226","130"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","mute","mute","mute",null,null,null,null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 4","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"good"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"R��R","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"Byte 194 may still become a letter. Bytes held: 1.","hi-Latn":"Byte 194 abhi letter ban sakta hai. Ruke bytes: 1."},"panels":[{"type":"cells","rows":[["82","224","164","82","194","178","226","130"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","mute","mute","mute","main",null,null,null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"mute"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"main"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 4","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"R��R","tone":"good"},{"label":"Held","value":"1","tone":"main"}]},{"caption":{"en":"Byte 178 makes a letter whole (length in bytes: 2). The screen shows it now.","hi-Latn":"Byte 178 se letter poora hua (bytes mein lambai: 2). Screen use abhi dikhati hai."},"panels":[{"type":"cells","rows":[["82","224","164","82","194","178","226","130"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","mute","mute","mute","mute","mute",null,null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 5","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"good"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"R��R²","tone":"good"},{"label":"Held","value":"0","tone":"main"}]},{"caption":{"en":"Byte 226 may still become a letter. Bytes held: 1.","hi-Latn":"Byte 226 abhi letter ban sakta hai. Ruke bytes: 1."},"panels":[{"type":"cells","rows":[["82","224","164","82","194","178","226","130"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","mute","mute","mute","mute","mute","main",null],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"mute"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"main"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 5","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"main"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"R��R²","tone":"good"},{"label":"Held","value":"1","tone":"main"}]},{"caption":{"en":"Byte 130 may still become a letter. Bytes held: 2.","hi-Latn":"Byte 130 abhi letter ban sakta hai. Ruke bytes: 2."},"panels":[{"type":"cells","rows":[["82","224","164","82","194","178","226","130"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","mute","mute","mute","mute","mute","main","main"],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"mute"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"main"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 5","tone":"mute"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"main"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"mute"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"R��R²","tone":"good"},{"label":"Held","value":"2","tone":"main"}]},{"caption":{"en":"The stream ends. Bytes still held: 2, so signs added: 2.","hi-Latn":"Stream khatam. Ab tak ruke bytes: 2, isliye naye signs: 2."},"panels":[{"type":"cells","rows":[["82","224","164","82","194","178","226","130"],["T1","T1","T1","T2","T2","T3","T3","T3"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["third","third","third","second","second","third","third","third"]],"rowNames":["byte","token"],"title":{"en":"Bytes; the held ones are lit","hi-Latn":"Bytes; ruke hue chamak rahe hain"}},{"type":"net","nodes":[{"id":"s0","x":0.12,"y":0.65,"text":"0 held","tone":"main"},{"id":"s1","x":0.37,"y":0.65,"text":"1 held","tone":"mute"},{"id":"s2","x":0.62,"y":0.65,"text":"2 held","tone":"mute"},{"id":"s3","x":0.87,"y":0.65,"text":"3 held","tone":"mute"},{"id":"screen","x":0.5,"y":0.15,"text":"screen: 7","tone":"good"}],"edges":[{"from":"s0","to":"s1","tone":"mute"},{"from":"s1","to":"s2","tone":"mute"},{"from":"s2","to":"s3","tone":"mute"},{"from":"s0","to":"screen","tone":"mute"},{"from":"s1","to":"screen","tone":"mute"},{"from":"s2","to":"screen","tone":"good"},{"from":"s3","to":"screen","tone":"mute"}]}],"readouts":[{"label":"Screen","value":"R��R²��","tone":"good"},{"label":"Held","value":"0","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Token bytes arrive in pieces. What may a streaming decoder show, and what must it hold?",
+    "back": "Show every finished letter at once. Hold only the last 1 to 3 bytes that are a true beginning of a letter. A byte that does not fit breaks the held ones and is then looked at afresh."
+  },
+  "related": [
+    "ml-text-letters-and-bytes",
+    "ml-parcel-text-comes-back",
+    "ml-chat-marks-and-reply-mask"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har letter poora hote hi dikhao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `m` hai, tokens ki ginti. Phir `m` lines aati hain, har token ki ek: uske bytes ki ginti aur phir bytes.",
+      "output_format": "Har case ke liye `m + 1` lines, har `push` ki ek aur `close` ki ek. Har line mein return hue letters ki ginti aur phir unke code points (Unicode mein har letter ka number).",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 60000`, aur saare cases milakar zyada se zyada `60000` tokens\n- `0 ≤ byte ≤ 255`\n- saare cases milakar zyada se zyada `90000` bytes",
+      "statement_rules": {
+        "output_when_empty": "Jo call khaali string return kare uske liye 0 print hota hai.",
+        "no_answer": "Har toote byte ka theek ek sign banta hai, code point 65533."
+      },
+      "hints": [
+        "Zyada se zyada kitne bytes ruke ho sakte hain? Aise emoji ko socho jiska aakhri byte nahi aaya. Unse pehle ka sab kuch tay ho chuka hai.",
+        "Byte by byte chalo. Kuch bytes ruke hon to ek hi sawaal poocho: kya ye byte agla ban sakta hai? Doosre byte ki seema pehle byte par depend karti hai.",
+        "Naya byte fit na ho to har ruke byte ka ek sign banta hai aur hold khaali ho jaata hai. Naya byte isme kharch nahi hua: use phir se dekho, wo letter shuru kar sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har token ke baad poori stream ko pehle byte se teen rules ke hisaab se dobara padho, aur sirf wo do jo pichhli baar se zyada hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Zyada se zyada teen ruke bytes aur agle byte ki range yaad rakho; har naya byte letter poora karta hai, hold mein judta hai, ya ruke bytes ko signs bana deta hai aur phir se dekha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`C` aur `h` turant dikhte hain aur 224, 164 rukte hain. Khaali token se kuch nahi badalta. 154 ek letter poora karta hai, aur agla token `!` se pehle doosra letter poora karta hai."
+            },
+            {
+              "explanation": "Case 1 mein bytes 255 aur 128 kuch shuru nahi kar sakte, isliye har ek ka sign turant banta hai. Case 2 mein emoji chauthe byte ke baad dikhta hai; 226 ant tak rukta hai aur phir uska sign banta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bytes ek-ek karke window tak aate hain, har token ka apna rang hai. Chaar states ka chhota map dikhata hai ki kitne bytes ruke hain, aur ek patti screen ke letters dikhati hai. Control se stream chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "Token ke bytes tukdon mein aate hain. Streaming decoder kya dikhaye aur kya roke?",
+        "back": "Har poora letter turant dikhao. Sirf aakhri 1 se 3 bytes roko jo sach mein kisi letter ki shuruaat hain. Jo byte fit na ho wo ruke bytes ko todta hai aur phir khud dobara dekha jaata hai."
+      }
+    }
+  }
+}

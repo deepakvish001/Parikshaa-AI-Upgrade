@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-rooms-one-discussion",
+  "version": 1,
+  "title": "Two rooms, one discussion",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1380,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "cross-attention",
+      "padding-mask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the idea of self and cross attention is from the paper \"Attention Is All You Need\" (2017).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `b n d m e k v`; `m = e = 0` means that `speakers` is `None`. The next line holds the `b` lengths. Then come, one row a line: the `b · n` rows of `listeners`, the `b · m` rows of `speakers`, the `d` rows of `WQ`, then the rows of `WK` and of `WV` (`e` each, or `d` each when `speakers` is `None`).",
+  "output_format": "For every case `b · n` lines, call after call and listener after listener: the `v` output numbers with 6 decimals. A difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ b ≤ 8`\n- `1 ≤ n, m ≤ 1500 (or m = 0)`\n- `1 ≤ d, e, k, v ≤ 16 (or e = 0)`\n- `1 ≤ lengths[c] ≤ the number of speaker rows`\n- `-100 ≤ every number ≤ 100, at most 4 decimals`\n- `-300 ≤ every score ≤ 300`\n- `at most 80000 numbers in one input`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1500
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 1500,
+      "note": "0 when there is no second room"
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 0,
+      "max": 16
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one listener and one real speaker.",
+    "floating": "Numbers are compared with a tolerance of 0.00001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scales-by-the-word-width.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the root of the width of a listener row and not by the root of the key size k."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-blanks-in-self.py"
+      },
+      "expect": "WA",
+      "why": "Hides the blank rows only when there is a second room, so a class listening to itself hears its own filling."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-silences-blank-listeners.py"
+      },
+      "expect": "WA",
+      "why": "In the self case it also sets the output of the blank rows to 0, although every listener row must get an output."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 1 3 2 1 1\n2\n0.0000\n1.0986\n1.0000 10.0000\n0.0000 20.0000\n9.0000 99.0000\n1.0000\n1.0000\n0.0000\n0.0000\n1.0000\n",
+          "expected": "15.000000\n12.500023\n",
+          "explanation": "Only the first two of the three speaker rows are real. Listener 1 has query 0, so both scores are 0 and the output is the middle of 10 and 20. Listener 2 has scores 1.0986 and 0, so the weights are about 0.75 and 0.25."
+        },
+        {
+          "input": "1\n2 2 2 0 0 2 1\n2 2\n1.0000 0.0000\n0.0000 1.0000\n2.0000 0.0000\n0.0000 0.0000\n1.0000 0.0000\n0.0000 1.0000\n1.0000 0.0000\n0.0000 1.0000\n3.0000\n6.0000\n",
+          "expected": "3.990715\n5.009285\n5.665157\n3.000000\n",
+          "explanation": "There is no second room, so each class listens to itself. In call 1 listener 1 has scores 1/√2 and 0, weights 0.6698 and 0.3302, and values 3 and 6. In call 2 the second word is all zeros but it is a real row: it hears both values 6 and 0 equally, so 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 1\n1\n2.0000\n3.0000\n1.0000\n1.0000\n-4.0000\n",
+          "note": "one listener, one speaker"
+        },
+        {
+          "input": "1\n1 1 2 0 0 1 2\n1\n1.0000 -2.0000\n0.5000\n0.5000\n1.0000\n1.0000\n2.0000 3.0000\n4.0000 -5.0000\n",
+          "note": "one word listens to itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 2 1 1 1\n2\n3.0000\n-3.0000\n1.0000\n-1.0000\n10.0000\n10.0000\n7.0000\n",
+          "note": "scores of 300 and -300"
+        },
+        {
+          "input": "1\n1 1 1 2 2 1 2\n2\n0.0000\n100.0000 -100.0000\n-100.0000 50.0000\n1.0000\n0.0000\n0.0000\n100.0000 0.0000\n0.0000 100.0000\n",
+          "note": "the largest values, equal scores"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 2 0 0 2 1\n1\n1.0000 0.5000\n2.0000 -1.0000\n0.5000 3.0000\n1.0000 0.0000\n0.0000 1.0000\n0.5000 0.2000\n0.1000 1.0000\n4.0000\n-3.0000\n",
+          "note": "blank rows in a class that listens to itself; the blank row still listens"
+        },
+        {
+          "input": "1\n3 1 1 3 1 1 1\n1 2 3\n1.0000\n1.0000\n1.0000\n1.0000\n2.0000\n3.0000\n1.0000\n2.0000\n3.0000\n1.0000\n2.0000\n3.0000\n1.0000\n1.0000\n10.0000\n",
+          "note": "different lengths in one batch"
+        },
+        {
+          "input": "1\n1 4 1 2 2 4 3\n2\n1.0000\n-1.0000\n0.5000\n2.0000\n1.0000 0.0000\n0.0000 1.0000\n1.0000 1.0000 1.0000 1.0000\n0.5000 0.5000 0.5000 0.5000\n-0.5000 0.5000 0.5000 0.5000\n1.0000 2.0000 3.0000\n4.0000 5.0000 -6.0000\n",
+          "note": "more listeners than speakers and k = 4"
+        },
+        {
+          "input": "1\n2 2 2 2 2 2 2\n1 2\n1.0000 2.0000\n-1.0000 0.5000\n0.3000 0.7000\n2.0000 -2.0000\n1.0000 1.0000\n50.0000 -50.0000\n0.5000 -0.5000\n1.5000 0.2000\n0.1000 0.2000\n0.3000 -0.4000\n0.2000 0.1000\n-0.3000 0.4000\n1.0000 2.0000\n3.0000 -4.0000\n",
+          "note": "as many calls as listeners and speakers"
+        },
+        {
+          "input": "1\n1 2 2 3 1 1 1\n3\n0 0\n1 1\n1\n2\n4\n1\n1\n1\n6\n",
+          "note": "whole numbers and a listener of zeros"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          5,
+          "self"
+        ],
+        [
+          13,
+          20,
+          6,
+          "cross"
+        ],
+        [
+          14,
+          20,
+          5,
+          "one"
+        ],
+        [
+          15,
+          15,
+          6,
+          "loud"
+        ],
+        [
+          16,
+          25,
+          4,
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1500,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1500,
+          "fullself"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          14,
+          "self"
+        ],
+        [
+          32,
+          40,
+          14,
+          "loud"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "Write down the shape after every product. Which of `n` and `m` belongs to the rows of the score table, and which to its columns?",
+    "Only the queries come from the listeners. Settle first who the speakers are; after that both kinds of call are the same work.",
+    "The blanks are columns of the score table, not rows. Build a table of shape `(b, 1, m)` that says which columns are real and give the others a score that softmax turns into 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b n m (k + v))",
+      "space": "O(m (k + v))",
+      "summary": "Take one listener at a time, work out its score for each real speaker, then add up the values with the weights."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b n m (k + v))",
+      "space": "O(b n m)",
+      "summary": "Decide who the speakers are, make Q, K and V with matrix products, hide the blank columns of the whole score table at once and take softmax along the speakers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three listeners on the left and four speakers on the right, joined by lines that carry the attention weights. A switch makes the class listen to itself, a slider sets how many speaker rows are real, and each step moves to the next listener.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"room","kind":"choice","label":{"en":"Who speaks","hi-Latn":"Kaun bolta hai"},"values":["other room","own room"],"start":0},{"id":"real","kind":"slider","label":{"en":"Real speaker rows","hi-Latn":"Asli speaker rows"},"values":["1","2","3","4"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"L1 asks 1 real rows; S1 gets the most, 1.00. Blank rows left out: 3. Mixed value 10.0.","hi-Latn":"L1 1 asli rows se poochta hai; sabse zyada S1 ko, 1.00. Chhodi gayi khaali rows: 3. Mila hua value 10.0."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"main"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"S1","tone":"good"},{"id":"k1","x":0.88,"y":0.3667,"text":"S2 blank","tone":"bad"},{"id":"k2","x":0.88,"y":0.6333,"text":"S3 blank","tone":"bad"},{"id":"k3","x":0.88,"y":0.9,"text":"S4 blank","tone":"bad"}],"edges":[{"from":"q0","to":"k0","text":"1.00","tone":"good"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["S1","S2","S3","S4"],"values":[1,0,0,0],"range":[0,1],"tones":["good","bad","bad","bad"],"title":{"en":"Weights of L1","hi-Latn":"L1 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 4"},{"label":"Real rows","value":"1","tone":"second"},{"label":"Mixed value","value":"10.0","tone":"main"}]},{"caption":{"en":"L2 asks 1 real rows; S1 gets the most, 1.00. Blank rows left out: 3. Mixed value 10.0.","hi-Latn":"L2 1 asli rows se poochta hai; sabse zyada S1 ko, 1.00. Chhodi gayi khaali rows: 3. Mila hua value 10.0."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"main"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"S1","tone":"good"},{"id":"k1","x":0.88,"y":0.3667,"text":"S2 blank","tone":"bad"},{"id":"k2","x":0.88,"y":0.6333,"text":"S3 blank","tone":"bad"},{"id":"k3","x":0.88,"y":0.9,"text":"S4 blank","tone":"bad"}],"edges":[{"from":"q1","to":"k0","text":"1.00","tone":"good"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["S1","S2","S3","S4"],"values":[1,0,0,0],"range":[0,1],"tones":["good","bad","bad","bad"],"title":{"en":"Weights of L2","hi-Latn":"L2 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 4"},{"label":"Real rows","value":"1","tone":"second"},{"label":"Mixed value","value":"10.0","tone":"main"}]},{"caption":{"en":"L3 asks 1 real rows; S1 gets the most, 1.00. Blank rows left out: 3. Mixed value 10.0.","hi-Latn":"L3 1 asli rows se poochta hai; sabse zyada S1 ko, 1.00. Chhodi gayi khaali rows: 3. Mila hua value 10.0."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"main"},{"id":"k0","x":0.88,"y":0.1,"text":"S1","tone":"good"},{"id":"k1","x":0.88,"y":0.3667,"text":"S2 blank","tone":"bad"},{"id":"k2","x":0.88,"y":0.6333,"text":"S3 blank","tone":"bad"},{"id":"k3","x":0.88,"y":0.9,"text":"S4 blank","tone":"bad"}],"edges":[{"from":"q2","to":"k0","text":"1.00","tone":"good"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["S1","S2","S3","S4"],"values":[1,0,0,0],"range":[0,1],"tones":["good","bad","bad","bad"],"title":{"en":"Weights of L3","hi-Latn":"L3 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 4"},{"label":"Real rows","value":"1","tone":"second"},{"label":"Mixed value","value":"10.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"L1 asks 2 real rows; S1 gets the most, 0.67. Blank rows left out: 2. Mixed value 13.3.","hi-Latn":"L1 2 asli rows se poochta hai; sabse zyada S1 ko, 0.67. Chhodi gayi khaali rows: 2. Mila hua value 13.3."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"main"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"S1","tone":"good"},{"id":"k1","x":0.88,"y":0.3667,"text":"S2","tone":"second"},{"id":"k2","x":0.88,"y":0.6333,"text":"S3 blank","tone":"bad"},{"id":"k3","x":0.88,"y":0.9,"text":"S4 blank","tone":"bad"}],"edges":[{"from":"q0","to":"k0","text":"0.67","tone":"good"},{"from":"q0","to":"k1","text":"0.33","tone":"main"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["S1","S2","S3","S4"],"values":[0.6746,0.3254,0,0],"range":[0,1],"tones":["good","main","bad","bad"],"title":{"en":"Weights of L1","hi-Latn":"L1 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 4"},{"label":"Real rows","value":"2","tone":"second"},{"label":"Mixed value","value":"13.3","tone":"main"}]},{"caption":{"en":"L2 asks 2 real rows; S2 gets the most, 0.91. Blank rows left out: 2. Mixed value 19.1.","hi-Latn":"L2 2 asli rows se poochta hai; sabse zyada S2 ko, 0.91. Chhodi gayi khaali rows: 2. Mila hua value 19.1."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"main"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"S1","tone":"second"},{"id":"k1","x":0.88,"y":0.3667,"text":"S2","tone":"good"},{"id":"k2","x":0.88,"y":0.6333,"text":"S3 blank","tone":"bad"},{"id":"k3","x":0.88,"y":0.9,"text":"S4 blank","tone":"bad"}],"edges":[{"from":"q1","to":"k0","text":"0.09","tone":"main"},{"from":"q1","to":"k1","text":"0.91","tone":"good"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["S1","S2","S3","S4"],"values":[0.09237,0.9076,0,0],"range":[0,1],"tones":["main","good","bad","bad"],"title":{"en":"Weights of L2","hi-Latn":"L2 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 4"},{"label":"Real rows","value":"2","tone":"second"},{"label":"Mixed value","value":"19.1","tone":"main"}]},{"caption":{"en":"L3 asks 2 real rows; S2 gets the most, 0.94. Blank rows left out: 2. Mixed value 19.4.","hi-Latn":"L3 2 asli rows se poochta hai; sabse zyada S2 ko, 0.94. Chhodi gayi khaali rows: 2. Mila hua value 19.4."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"main"},{"id":"k0","x":0.88,"y":0.1,"text":"S1","tone":"second"},{"id":"k1","x":0.88,"y":0.3667,"text":"S2","tone":"good"},{"id":"k2","x":0.88,"y":0.6333,"text":"S3 blank","tone":"bad"},{"id":"k3","x":0.88,"y":0.9,"text":"S4 blank","tone":"bad"}],"edges":[{"from":"q2","to":"k0","text":"0.06","tone":"main"},{"from":"q2","to":"k1","text":"0.94","tone":"good"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["S1","S2","S3","S4"],"values":[0.0629,0.9371,0,0],"range":[0,1],"tones":["main","good","bad","bad"],"title":{"en":"Weights of L3","hi-Latn":"L3 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 4"},{"label":"Real rows","value":"2","tone":"second"},{"label":"Mixed value","value":"19.4","tone":"main"}]}]},{"frames":[{"caption":{"en":"L1 asks 3 real rows; S1 gets the most, 0.60. Blank rows left out: 1. Mixed value 15.2.","hi-Latn":"L1 3 asli rows se poochta hai; sabse zyada S1 ko, 0.60. Chhodi gayi khaali rows: 1. Mila hua value 15.2."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"main"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"S1","tone":"good"},{"id":"k1","x":0.88,"y":0.3667,"text":"S2","tone":"second"},{"id":"k2","x":0.88,"y":0.6333,"text":"S3","tone":"second"},{"id":"k3","x":0.88,"y":0.9,"text":"S4 blank","tone":"bad"}],"edges":[{"from":"q0","to":"k0","text":"0.60","tone":"good"},{"from":"q0","to":"k1","text":"0.29","tone":"main"},{"from":"q0","to":"k2","text":"0.11","tone":"main"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["S1","S2","S3","S4"],"values":[0.5979,0.2885,0.1136,0],"range":[0,1],"tones":["good","main","main","bad"],"title":{"en":"Weights of L1","hi-Latn":"L1 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 4"},{"label":"Real rows","value":"3","tone":"second"},{"label":"Mixed value","value":"15.2","tone":"main"}]},{"caption":{"en":"L2 asks 3 real rows; S2 gets the most, 0.81. Blank rows left out: 1. Mixed value 20.3.","hi-Latn":"L2 3 asli rows se poochta hai; sabse zyada S2 ko, 0.81. Chhodi gayi khaali rows: 1. Mila hua value 20.3."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"main"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"S1","tone":"second"},{"id":"k1","x":0.88,"y":0.3667,"text":"S2","tone":"good"},{"id":"k2","x":0.88,"y":0.6333,"text":"S3","tone":"second"},{"id":"k3","x":0.88,"y":0.9,"text":"S4 blank","tone":"bad"}],"edges":[{"from":"q1","to":"k0","text":"0.08","tone":"main"},{"from":"q1","to":"k1","text":"0.81","tone":"good"},{"from":"q1","to":"k2","text":"0.11","tone":"main"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["S1","S2","S3","S4"],"values":[0.08213,0.8071,0.1108,0],"range":[0,1],"tones":["main","good","main","bad"],"title":{"en":"Weights of L2","hi-Latn":"L2 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 4"},{"label":"Real rows","value":"3","tone":"second"},{"label":"Mixed value","value":"20.3","tone":"main"}]},{"caption":{"en":"L3 asks 3 real rows; S2 gets the most, 0.69. Blank rows left out: 1. Mixed value 22.2.","hi-Latn":"L3 3 asli rows se poochta hai; sabse zyada S2 ko, 0.69. Chhodi gayi khaali rows: 1. Mila hua value 22.2."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"main"},{"id":"k0","x":0.88,"y":0.1,"text":"S1","tone":"second"},{"id":"k1","x":0.88,"y":0.3667,"text":"S2","tone":"good"},{"id":"k2","x":0.88,"y":0.6333,"text":"S3","tone":"second"},{"id":"k3","x":0.88,"y":0.9,"text":"S4 blank","tone":"bad"}],"edges":[{"from":"q2","to":"k0","text":"0.05","tone":"main"},{"from":"q2","to":"k1","text":"0.69","tone":"good"},{"from":"q2","to":"k2","text":"0.27","tone":"main"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["S1","S2","S3","S4"],"values":[0.04622,0.6887,0.2651,0],"range":[0,1],"tones":["main","good","main","bad"],"title":{"en":"Weights of L3","hi-Latn":"L3 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 4"},{"label":"Real rows","value":"3","tone":"second"},{"label":"Mixed value","value":"22.2","tone":"main"}]}]},{"frames":[{"caption":{"en":"L1 asks 4 real rows; S4 gets the most, 0.43. Blank rows left out: 0. Mixed value 25.7.","hi-Latn":"L1 4 asli rows se poochta hai; sabse zyada S4 ko, 0.43. Chhodi gayi khaali rows: 0. Mila hua value 25.7."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"main"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"S1","tone":"second"},{"id":"k1","x":0.88,"y":0.3667,"text":"S2","tone":"second"},{"id":"k2","x":0.88,"y":0.6333,"text":"S3","tone":"second"},{"id":"k3","x":0.88,"y":0.9,"text":"S4","tone":"good"}],"edges":[{"from":"q0","to":"k0","text":"0.34","tone":"main"},{"from":"q0","to":"k1","text":"0.17","tone":"main"},{"from":"q0","to":"k2","text":"0.07","tone":"main"},{"from":"q0","to":"k3","text":"0.43","tone":"good"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["S1","S2","S3","S4"],"values":[0.3433,0.1656,0.06524,0.4259],"range":[0,1],"tones":["main","main","main","good"],"title":{"en":"Weights of L1","hi-Latn":"L1 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 4"},{"label":"Real rows","value":"4","tone":"second"},{"label":"Mixed value","value":"25.7","tone":"main"}]},{"caption":{"en":"L2 asks 4 real rows; S2 gets the most, 0.78. Blank rows left out: 0. Mixed value 20.9.","hi-Latn":"L2 4 asli rows se poochta hai; sabse zyada S2 ko, 0.78. Chhodi gayi khaali rows: 0. Mila hua value 20.9."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"main"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"S1","tone":"second"},{"id":"k1","x":0.88,"y":0.3667,"text":"S2","tone":"good"},{"id":"k2","x":0.88,"y":0.6333,"text":"S3","tone":"second"},{"id":"k3","x":0.88,"y":0.9,"text":"S4","tone":"second"}],"edges":[{"from":"q1","to":"k0","text":"0.08","tone":"main"},{"from":"q1","to":"k1","text":"0.78","tone":"good"},{"from":"q1","to":"k2","text":"0.11","tone":"main"},{"from":"q1","to":"k3","text":"0.03","tone":"main"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["S1","S2","S3","S4"],"values":[0.0795,0.7812,0.1073,0.03201],"range":[0,1],"tones":["main","good","main","main"],"title":{"en":"Weights of L2","hi-Latn":"L2 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 4"},{"label":"Real rows","value":"4","tone":"second"},{"label":"Mixed value","value":"20.9","tone":"main"}]},{"caption":{"en":"L3 asks 4 real rows; S2 gets the most, 0.68. Blank rows left out: 0. Mixed value 22.5.","hi-Latn":"L3 4 asli rows se poochta hai; sabse zyada S2 ko, 0.68. Chhodi gayi khaali rows: 0. Mila hua value 22.5."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"main"},{"id":"k0","x":0.88,"y":0.1,"text":"S1","tone":"second"},{"id":"k1","x":0.88,"y":0.3667,"text":"S2","tone":"good"},{"id":"k2","x":0.88,"y":0.6333,"text":"S3","tone":"second"},{"id":"k3","x":0.88,"y":0.9,"text":"S4","tone":"second"}],"edges":[{"from":"q2","to":"k0","text":"0.05","tone":"main"},{"from":"q2","to":"k1","text":"0.68","tone":"good"},{"from":"q2","to":"k2","text":"0.26","tone":"main"},{"from":"q2","to":"k3","text":"0.02","tone":"main"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["S1","S2","S3","S4"],"values":[0.04546,0.6772,0.2607,0.01657],"range":[0,1],"tones":["main","good","main","main"],"title":{"en":"Weights of L3","hi-Latn":"L3 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 4"},{"label":"Real rows","value":"4","tone":"second"},{"label":"Mixed value","value":"22.5","tone":"main"}]}]},{"frames":[{"caption":{"en":"L1 asks 1 real rows; L1 gets the most, 1.00. Blank rows left out: 2. Mixed value 10.0.","hi-Latn":"L1 1 asli rows se poochta hai; sabse zyada L1 ko, 1.00. Chhodi gayi khaali rows: 2. Mila hua value 10.0."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"main"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"L1","tone":"good"},{"id":"k1","x":0.88,"y":0.5,"text":"L2 blank","tone":"bad"},{"id":"k2","x":0.88,"y":0.9,"text":"L3 blank","tone":"bad"}],"edges":[{"from":"q0","to":"k0","text":"1.00","tone":"good"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["L1","L2","L3"],"values":[1,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"Weights of L1","hi-Latn":"L1 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 3"},{"label":"Real rows","value":"1","tone":"second"},{"label":"Mixed value","value":"10.0","tone":"main"}]},{"caption":{"en":"L2 asks 1 real rows; L1 gets the most, 1.00. Blank rows left out: 2. Mixed value 10.0.","hi-Latn":"L2 1 asli rows se poochta hai; sabse zyada L1 ko, 1.00. Chhodi gayi khaali rows: 2. Mila hua value 10.0."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"main"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"L1","tone":"good"},{"id":"k1","x":0.88,"y":0.5,"text":"L2 blank","tone":"bad"},{"id":"k2","x":0.88,"y":0.9,"text":"L3 blank","tone":"bad"}],"edges":[{"from":"q1","to":"k0","text":"1.00","tone":"good"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["L1","L2","L3"],"values":[1,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"Weights of L2","hi-Latn":"L2 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 3"},{"label":"Real rows","value":"1","tone":"second"},{"label":"Mixed value","value":"10.0","tone":"main"}]},{"caption":{"en":"L3 asks 1 real rows; L1 gets the most, 1.00. Blank rows left out: 2. Mixed value 10.0.","hi-Latn":"L3 1 asli rows se poochta hai; sabse zyada L1 ko, 1.00. Chhodi gayi khaali rows: 2. Mila hua value 10.0."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"main"},{"id":"k0","x":0.88,"y":0.1,"text":"L1","tone":"good"},{"id":"k1","x":0.88,"y":0.5,"text":"L2 blank","tone":"bad"},{"id":"k2","x":0.88,"y":0.9,"text":"L3 blank","tone":"bad"}],"edges":[{"from":"q2","to":"k0","text":"1.00","tone":"good"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["L1","L2","L3"],"values":[1,0,0],"range":[0,1],"tones":["good","bad","bad"],"title":{"en":"Weights of L3","hi-Latn":"L3 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 3"},{"label":"Real rows","value":"1","tone":"second"},{"label":"Mixed value","value":"10.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"L1 asks 2 real rows; L1 gets the most, 0.63. Blank rows left out: 1. Mixed value 13.7.","hi-Latn":"L1 2 asli rows se poochta hai; sabse zyada L1 ko, 0.63. Chhodi gayi khaali rows: 1. Mila hua value 13.7."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"main"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"L1","tone":"good"},{"id":"k1","x":0.88,"y":0.5,"text":"L2","tone":"second"},{"id":"k2","x":0.88,"y":0.9,"text":"L3 blank","tone":"bad"}],"edges":[{"from":"q0","to":"k0","text":"0.63","tone":"good"},{"from":"q0","to":"k1","text":"0.37","tone":"main"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["L1","L2","L3"],"values":[0.6287,0.3713,0],"range":[0,1],"tones":["good","main","bad"],"title":{"en":"Weights of L1","hi-Latn":"L1 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 3"},{"label":"Real rows","value":"2","tone":"second"},{"label":"Mixed value","value":"13.7","tone":"main"}]},{"caption":{"en":"L2 asks 2 real rows; L2 gets the most, 0.83. Blank rows left out: 1. Mixed value 18.3.","hi-Latn":"L2 2 asli rows se poochta hai; sabse zyada L2 ko, 0.83. Chhodi gayi khaali rows: 1. Mila hua value 18.3."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"main"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"L1","tone":"second"},{"id":"k1","x":0.88,"y":0.5,"text":"L2","tone":"good"},{"id":"k2","x":0.88,"y":0.9,"text":"L3 blank","tone":"bad"}],"edges":[{"from":"q1","to":"k0","text":"0.17","tone":"main"},{"from":"q1","to":"k1","text":"0.83","tone":"good"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["L1","L2","L3"],"values":[0.1709,0.8291,0],"range":[0,1],"tones":["main","good","bad"],"title":{"en":"Weights of L2","hi-Latn":"L2 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 3"},{"label":"Real rows","value":"2","tone":"second"},{"label":"Mixed value","value":"18.3","tone":"main"}]},{"caption":{"en":"L3 asks 2 real rows; L2 gets the most, 0.87. Blank rows left out: 1. Mixed value 18.7.","hi-Latn":"L3 2 asli rows se poochta hai; sabse zyada L2 ko, 0.87. Chhodi gayi khaali rows: 1. Mila hua value 18.7."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"main"},{"id":"k0","x":0.88,"y":0.1,"text":"L1","tone":"second"},{"id":"k1","x":0.88,"y":0.5,"text":"L2","tone":"good"},{"id":"k2","x":0.88,"y":0.9,"text":"L3 blank","tone":"bad"}],"edges":[{"from":"q2","to":"k0","text":"0.13","tone":"main"},{"from":"q2","to":"k1","text":"0.87","tone":"good"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["L1","L2","L3"],"values":[0.1315,0.8685,0],"range":[0,1],"tones":["main","good","bad"],"title":{"en":"Weights of L3","hi-Latn":"L3 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 3"},{"label":"Real rows","value":"2","tone":"second"},{"label":"Mixed value","value":"18.7","tone":"main"}]}]},{"frames":[{"caption":{"en":"L1 asks 3 real rows; L1 gets the most, 0.57. Blank rows left out: 0. Mixed value 15.2.","hi-Latn":"L1 3 asli rows se poochta hai; sabse zyada L1 ko, 0.57. Chhodi gayi khaali rows: 0. Mila hua value 15.2."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"main"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"L1","tone":"good"},{"id":"k1","x":0.88,"y":0.5,"text":"L2","tone":"second"},{"id":"k2","x":0.88,"y":0.9,"text":"L3","tone":"second"}],"edges":[{"from":"q0","to":"k0","text":"0.57","tone":"good"},{"from":"q0","to":"k1","text":"0.34","tone":"main"},{"from":"q0","to":"k2","text":"0.09","tone":"main"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["L1","L2","L3"],"values":[0.5722,0.3379,0.08986],"range":[0,1],"tones":["good","main","main"],"title":{"en":"Weights of L1","hi-Latn":"L1 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 3"},{"label":"Real rows","value":"3","tone":"second"},{"label":"Mixed value","value":"15.2","tone":"main"}]},{"caption":{"en":"L2 asks 3 real rows; L2 gets the most, 0.53. Blank rows left out: 0. Mixed value 22.5.","hi-Latn":"L2 3 asli rows se poochta hai; sabse zyada L2 ko, 0.53. Chhodi gayi khaali rows: 0. Mila hua value 22.5."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"main"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"L1","tone":"second"},{"id":"k1","x":0.88,"y":0.5,"text":"L2","tone":"good"},{"id":"k2","x":0.88,"y":0.9,"text":"L3","tone":"second"}],"edges":[{"from":"q1","to":"k0","text":"0.11","tone":"main"},{"from":"q1","to":"k1","text":"0.53","tone":"good"},{"from":"q1","to":"k2","text":"0.36","tone":"main"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["L1","L2","L3"],"values":[0.1094,0.5306,0.36],"range":[0,1],"tones":["main","good","main"],"title":{"en":"Weights of L2","hi-Latn":"L2 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 3"},{"label":"Real rows","value":"3","tone":"second"},{"label":"Mixed value","value":"22.5","tone":"main"}]},{"caption":{"en":"L3 asks 3 real rows; L3 gets the most, 0.67. Blank rows left out: 0. Mixed value 26.2.","hi-Latn":"L3 3 asli rows se poochta hai; sabse zyada L3 ko, 0.67. Chhodi gayi khaali rows: 0. Mila hua value 26.2."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"main"},{"id":"k0","x":0.88,"y":0.1,"text":"L1","tone":"second"},{"id":"k1","x":0.88,"y":0.5,"text":"L2","tone":"second"},{"id":"k2","x":0.88,"y":0.9,"text":"L3","tone":"good"}],"edges":[{"from":"q2","to":"k0","text":"0.04","tone":"main"},{"from":"q2","to":"k1","text":"0.29","tone":"main"},{"from":"q2","to":"k2","text":"0.67","tone":"good"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["L1","L2","L3"],"values":[0.04396,0.2902,0.6658],"range":[0,1],"tones":["main","main","good"],"title":{"en":"Weights of L3","hi-Latn":"L3 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 3"},{"label":"Real rows","value":"3","tone":"second"},{"label":"Mixed value","value":"26.2","tone":"main"}]}]},{"frames":[{"caption":{"en":"L1 asks 3 real rows; L1 gets the most, 0.57. Blank rows left out: 0. Mixed value 15.2.","hi-Latn":"L1 3 asli rows se poochta hai; sabse zyada L1 ko, 0.57. Chhodi gayi khaali rows: 0. Mila hua value 15.2."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"main"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"L1","tone":"good"},{"id":"k1","x":0.88,"y":0.5,"text":"L2","tone":"second"},{"id":"k2","x":0.88,"y":0.9,"text":"L3","tone":"second"}],"edges":[{"from":"q0","to":"k0","text":"0.57","tone":"good"},{"from":"q0","to":"k1","text":"0.34","tone":"main"},{"from":"q0","to":"k2","text":"0.09","tone":"main"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["L1","L2","L3"],"values":[0.5722,0.3379,0.08986],"range":[0,1],"tones":["good","main","main"],"title":{"en":"Weights of L1","hi-Latn":"L1 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 3"},{"label":"Real rows","value":"3","tone":"second"},{"label":"Mixed value","value":"15.2","tone":"main"}]},{"caption":{"en":"L2 asks 3 real rows; L2 gets the most, 0.53. Blank rows left out: 0. Mixed value 22.5.","hi-Latn":"L2 3 asli rows se poochta hai; sabse zyada L2 ko, 0.53. Chhodi gayi khaali rows: 0. Mila hua value 22.5."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"main"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"mute"},{"id":"k0","x":0.88,"y":0.1,"text":"L1","tone":"second"},{"id":"k1","x":0.88,"y":0.5,"text":"L2","tone":"good"},{"id":"k2","x":0.88,"y":0.9,"text":"L3","tone":"second"}],"edges":[{"from":"q1","to":"k0","text":"0.11","tone":"main"},{"from":"q1","to":"k1","text":"0.53","tone":"good"},{"from":"q1","to":"k2","text":"0.36","tone":"main"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["L1","L2","L3"],"values":[0.1094,0.5306,0.36],"range":[0,1],"tones":["main","good","main"],"title":{"en":"Weights of L2","hi-Latn":"L2 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 3"},{"label":"Real rows","value":"3","tone":"second"},{"label":"Mixed value","value":"22.5","tone":"main"}]},{"caption":{"en":"L3 asks 3 real rows; L3 gets the most, 0.67. Blank rows left out: 0. Mixed value 26.2.","hi-Latn":"L3 3 asli rows se poochta hai; sabse zyada L3 ko, 0.67. Chhodi gayi khaali rows: 0. Mila hua value 26.2."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.2,"text":"L1","tone":"mute"},{"id":"q1","x":0.12,"y":0.5,"text":"L2","tone":"mute"},{"id":"q2","x":0.12,"y":0.8,"text":"L3","tone":"main"},{"id":"k0","x":0.88,"y":0.1,"text":"L1","tone":"second"},{"id":"k1","x":0.88,"y":0.5,"text":"L2","tone":"second"},{"id":"k2","x":0.88,"y":0.9,"text":"L3","tone":"good"}],"edges":[{"from":"q2","to":"k0","text":"0.04","tone":"main"},{"from":"q2","to":"k1","text":"0.29","tone":"main"},{"from":"q2","to":"k2","text":"0.67","tone":"good"}],"title":{"en":"Queries left, keys right","hi-Latn":"Queries baayein, keys daayein"}},{"type":"bars","names":["L1","L2","L3"],"values":[0.04396,0.2902,0.6658],"range":[0,1],"tones":["main","main","good"],"title":{"en":"Weights of L3","hi-Latn":"L3 ke weights"}}],"readouts":[{"label":"Score table","value":"3 x 3"},{"label":"Real rows","value":"3","tone":"second"},{"label":"Mixed value","value":"26.2","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What changes between self attention and cross attention?",
+    "back": "Only where the keys and values come from. Queries always come from the listeners. The score table is listeners by speakers, and the blanks to hide are speaker columns."
+  },
+  "related": [
+    "ml-no-peeking-no-blanks",
+    "ml-many-ears-split-join",
+    "ml-one-question-many-answers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do kamre, ek charcha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `b n d m e k v` wali line se shuru hota hai; `m = e = 0` ka matlab hai ki `speakers` `None` hai. Agli line mein `b` lengths hain. Phir, har line mein ek row: `listeners` ki `b · n` rows, `speakers` ki `b · m` rows, `WQ` ki `d` rows, phir `WK` aur `WV` ki rows (har ek ki `e`, ya `speakers` `None` ho to `d`).",
+      "output_format": "Har case ke liye `b · n` lines, call ke baad call aur listener ke baad listener: `v` output numbers, 6 decimals ke saath. `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ b ≤ 8`\n- `1 ≤ n, m ≤ 1500 (or m = 0)`\n- `1 ≤ d, e, k, v ≤ 16 (or e = 0)`\n- `1 ≤ lengths[c] ≤ the number of speaker rows`\n- `-100 ≤ every number ≤ 100, at most 4 decimals`\n- `-300 ≤ every score ≤ 300`\n- `at most 80000 numbers in one input`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek listener aur ek asli speaker hamesha hota hai.",
+        "floating": "Numbers 0.00001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Har product ke baad shape likho. Score table ki rows `n` ki hain ya `m` ki, aur columns kiske?",
+        "Sirf queries listeners se aati hain. Pehle tay karo ki speakers kaun hain; uske baad dono tarah ki call ek hi kaam hai.",
+        "Khaali jagah score table ke columns hain, rows nahi. Shape `(b, 1, m)` ki table banao jo bataye kaunse columns asli hain, aur baaki ko aisa score do jise softmax 0 bana de."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek-ek listener lo, har asli speaker ke liye uska score nikalo, phir values ko weights ke saath jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tay karo speakers kaun hain, matrix products se Q, K aur V banao, poori score table ke khaali columns ek saath chhupao aur speakers ki taraf softmax lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen speaker rows mein se sirf pehli do asli hain. Listener 1 ki query 0 hai, isliye dono scores 0 hain aur output 10 aur 20 ke beech ka hai. Listener 2 ke scores 1.0986 aur 0 hain, isliye weights lagbhag 0.75 aur 0.25 hain."
+            },
+            {
+              "explanation": "Doosra kamra nahi hai, isliye har class khud ko sunti hai. Call 1 mein listener 1 ke scores 1/√2 aur 0 hain, weights 0.6698 aur 0.3302, aur values 3 aur 6. Call 2 mein doosra word poora zero hai par wo asli row hai: use dono values 6 aur 0 barabar sunai deti hain, isliye 3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein teen listeners aur daayein speakers, beech ki lines par attention weights likhe hain. Ek switch se class khud ko sunti hai, ek slider batata hai ki kitni speaker rows asli hain, aur har step agle listener par jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Self attention aur cross attention mein kya badalta hai?",
+        "back": "Sirf ye ki keys aur values kahan se aate hain. Queries hamesha listeners se aati hain. Score table listeners by speakers hoti hai, aur chhupane wali khaali jagah speakers ke columns hain."
+      }
+    }
+  }
+}

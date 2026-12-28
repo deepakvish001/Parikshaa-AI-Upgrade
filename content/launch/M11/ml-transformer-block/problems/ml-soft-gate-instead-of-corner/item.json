@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-soft-gate-instead-of-corner",
+  "version": 1,
+  "title": "A soft gate instead of a corner",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "activation-functions",
+      "feed-forward"
+    ],
+    "patterns": [
+      "gated-layer",
+      "stable-sigmoid"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; GELU is from Hendrycks and Gimpel (2016), SwiGLU from Shazeer (2020).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "The transformer block",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d kind multiple size`, where `size` is the length of `weights`. Then come `n` lines of `d` numbers for `x` and one line with the `size` weights.",
+  "output_format": "For every case one line with `h`, then `n` lines with the `d` numbers of each word, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d ≤ 100`\n- `1 ≤ multiple ≤ 256`\n- `size ≤ 80000 and the sum of size over all cases ≤ 200000`\n- `the sum of n · d over all cases ≤ 60000`\n- `every number of x is from -300 to 300, every weight from -5 to 5, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "min": 4,
+      "max": 9
+    },
+    {
+      "name": "multiple",
+      "type": "int",
+      "min": 1,
+      "max": 256
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -300,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, so the exact and the tanh form are not the same answer."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-gelu-for-both.py"
+      },
+      "expect": "WA",
+      "why": "Uses the tanh form for the exact GELU too; the two differ from the fourth decimal on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-infinity-over-infinity.py"
+      },
+      "expect": "WA",
+      "why": "Writes the gate with the growing power above and below, which is not a number for large inputs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-up-twice.py"
+      },
+      "expect": "FAIL",
+      "why": "Rounds 8d / 3 up instead of down before it looks for the multiple, so the matrices are cut at the wrong places."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 1 swiglu 3 9\n1\n-2\n1 0 -1 2 1 1 1 3 0.5\n1 1 gelu_tanh 1 8\n1\n1 -1 0.5 0 2 1 1 3\n",
+          "expected": "3\n1.327646\n-0.807971\n4\n1.869290\n",
+          "explanation": "Case 1: 8 · 1 / 3 goes down to 2, and the next multiple of 3 is 3. For the word 1 the gate is s(1), s(0), s(-1) = 0.731059, 0, -0.268941 and the other half is 2, 1, 1. Case 2 has a middle of 4 · 1 = 4."
+        },
+        {
+          "input": "1\n2 1 gelu 1 8\n10\n0\n1 -1 0.8 0 1 5 2 4\n",
+          "expected": "4\n26.000000\n0.000000\n",
+          "explanation": "The middle numbers of the first word are 10, -10, 8 and 0. So far from 0 the soft bend is almost the corner: 10, 0, 8 and 0. The second word is 0 everywhere."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 gelu 1 8\n0.5\n1 -1 2 -2 1 1 1 1\n",
+          "note": "one number through the exact GELU, close to 0"
+        },
+        {
+          "input": "1\n1 1 swiglu 1 6\n1.5\n1 -1 0.5 2 1 -1\n",
+          "note": "one number through the gate, middle size 2"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 1 swiglu 1 6\n300\n-300\n5 -5 1 1 1 1\n2 1 gelu 1 8\n300\n-300\n5 -5 1 -1 1 1 1 1\n2 1 gelu_tanh 1 8\n300\n-300\n5 -5 1 -1 1 1 1 1\n",
+          "note": "numbers past 1000 in all three kinds"
+        },
+        {
+          "input": "1\n1 1 swiglu 8 24\n1\n1 0.5 -1 -0.5 2 -2 0.1 0 1 1 1 1 1 1 1 1 1 2 3 4 5 -1 -2 -3\n",
+          "note": "a multiple much larger than 8d / 3"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 swiglu 8 72\n1 -1 0.5\n1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 1 1 1 1 1 1 1 0 1 0 1 0 1 0 1 2 0 2 0 2 0 2 0 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0\n",
+          "note": "8d / 3 is a whole number and already a multiple"
+        },
+        {
+          "input": "1\n2 1 swiglu 2 6\n1\n-1\n1 2 3 4 1 1\n",
+          "note": "8 divided by 3 is 2 rounded down, and 2 is already a multiple of 2"
+        },
+        {
+          "input": "2\n3 1 gelu 1 8\n1\n2\n-1\n1 -1 0.5 -0.5 1 2 3 4\n3 1 gelu_tanh 1 8\n1\n2\n-1\n1 -1 0.5 -0.5 1 2 3 4\n",
+          "note": "exact and tanh form side by side on the same numbers"
+        },
+        {
+          "input": "1\n1 1 swiglu 1 6\n-250\n4 4 5 5 5 5\n",
+          "note": "the gate closes for large negative numbers, whatever the other half says"
+        },
+        {
+          "input": "2\n1 2 gelu 1 32\n0 0\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n1 1 swiglu 4 12\n0\n1 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "a word of zeros"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          4,
+          "any",
+          "mix"
+        ],
+        [
+          12,
+          40,
+          3,
+          5,
+          "swiglu",
+          "mix"
+        ],
+        [
+          13,
+          40,
+          3,
+          3,
+          "gelu",
+          "mix"
+        ],
+        [
+          14,
+          40,
+          3,
+          3,
+          "gelu_tanh",
+          "mix"
+        ],
+        [
+          15,
+          30,
+          4,
+          2,
+          "any",
+          "huge"
+        ],
+        [
+          16,
+          20,
+          5,
+          7,
+          "any",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          600,
+          96,
+          "swiglu",
+          "full"
+        ],
+        [
+          22,
+          1,
+          600,
+          90,
+          "gelu",
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          5,
+          3,
+          "swiglu",
+          "huge"
+        ],
+        [
+          32,
+          60,
+          10,
+          10,
+          "swiglu",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First find $h$, because it tells you where one matrix ends in `weights` and the next begins.",
+    "To go up to a multiple with whole numbers only, add `multiple - 1` and then use whole division. Do the `8d / 3` with whole division too.",
+    "Look at $e^{z} / (1 + e^{z})$ for z = 1000: it is infinity over infinity. The form $1 / (1 + e^{-z})$ has no such place: its power may grow to infinity, and then the result is simply 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d h)",
+      "space": "O(size)",
+      "summary": "Follow the formulas number by number with plain loops, and find the middle size by counting up."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d h)",
+      "space": "O(n h + size)",
+      "summary": "Find the middle size with whole division, cut the flat array into matrices, and do each layer with matrix products and one bend that stays finite for any input."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two plots of a bend: its value on the left and its slope on the right. A point walks from -4 to 4; the choice switches between the sharp corner, GELU and the gate used in SwiGLU, with the corner always dashed behind.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bend","kind":"choice","label":{"en":"Bend","hi-Latn":"Mod"},"values":["corner","GELU","SwiGLU gate"],"start":1}],"marks":[{"type":"line","points":[[-4,0],[0,0],[4,4]],"tone":"mute","dashed":true},{"type":"line","points":[[-4,0],[0,0],[0,1],[4,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[-4,0]],"tone":"main","big":true},{"type":"dots","points":[[-4,0]],"tone":"second","big":true},{"type":"dots","points":[[-3.5,0]],"tone":"main","big":true},{"type":"dots","points":[[-3.5,0]],"tone":"second","big":true},{"type":"dots","points":[[-3,0]],"tone":"main","big":true},{"type":"dots","points":[[-3,0]],"tone":"second","big":true},{"type":"dots","points":[[-2.5,0]],"tone":"main","big":true},{"type":"dots","points":[[-2.5,0]],"tone":"second","big":true},{"type":"dots","points":[[-2,0]],"tone":"main","big":true},{"type":"dots","points":[[-2,0]],"tone":"second","big":true},{"type":"dots","points":[[-1.5,0]],"tone":"main","big":true},{"type":"dots","points":[[-1.5,0]],"tone":"second","big":true},{"type":"dots","points":[[-1,0]],"tone":"main","big":true},{"type":"dots","points":[[-1,0]],"tone":"second","big":true},{"type":"dots","points":[[-0.5,0]],"tone":"main","big":true},{"type":"dots","points":[[-0.5,0]],"tone":"second","big":true},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"dots","points":[[0,0]],"tone":"second","big":true},{"type":"dots","points":[[0.5,0.5]],"tone":"main","big":true},{"type":"dots","points":[[0.5,1]],"tone":"second","big":true},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"dots","points":[[1,1]],"tone":"second","big":true},{"type":"dots","points":[[1.5,1.5]],"tone":"main","big":true},{"type":"dots","points":[[1.5,1]],"tone":"second","big":true},{"type":"dots","points":[[2,2]],"tone":"main","big":true},{"type":"dots","points":[[2,1]],"tone":"second","big":true},{"type":"dots","points":[[2.5,2.5]],"tone":"main","big":true},{"type":"dots","points":[[2.5,1]],"tone":"second","big":true},{"type":"dots","points":[[3,3]],"tone":"main","big":true},{"type":"dots","points":[[3,1]],"tone":"second","big":true},{"type":"dots","points":[[3.5,3.5]],"tone":"main","big":true},{"type":"dots","points":[[3.5,1]],"tone":"second","big":true},{"type":"dots","points":[[4,4]],"tone":"main","big":true},{"type":"dots","points":[[4,1]],"tone":"second","big":true},{"type":"line","points":[[-4,-0.0001267],[-3.833,-0.0002423],[-3.667,-0.0004505],[-3.5,-0.0008142],[-3.333,-0.00143],[-3.167,-0.002441],[-3,-0.00405],[-2.833,-0.006526],[-2.667,-0.01021],[-2.5,-0.01552],[-2.333,-0.0229],[-2.167,-0.03278],[-2,-0.0455],[-1.833,-0.06119],[-1.667,-0.07965],[-1.5,-0.1002],[-1.333,-0.1216],[-1.167,-0.142],[-1,-0.1587],[-0.8333,-0.1686],[-0.6667,-0.1683],[-0.5,-0.1543],[-0.3333,-0.1231],[-0.1667,-0.0723],[0,0],[0.1667,0.09436],[0.3333,0.2102],[0.5,0.3457],[0.6667,0.4983],[0.8333,0.6647],[1,0.8413],[1.167,1.025],[1.333,1.212],[1.5,1.4],[1.667,1.587],[1.833,1.772],[2,1.954],[2.167,2.134],[2.333,2.31],[2.5,2.484],[2.667,2.656],[2.833,2.827],[3,2.996],[3.167,3.164],[3.333,3.332],[3.5,3.499],[3.667,3.666],[3.833,3.833],[4,4]],"tone":"main"},{"type":"line","points":[[-4,-0.0005036],[-3.833,-0.0009222],[-3.667,-0.001638],[-3.5,-0.002822],[-3.333,-0.004712],[-3.167,-0.007624],[-3,-0.01195],[-2.833,-0.01811],[-2.667,-0.02656],[-2.5,-0.03761],[-2.333,-0.05137],[-2.167,-0.06753],[-2,-0.08523],[-1.833,-0.1029],[-1.667,-0.118],[-1.5,-0.1275],[-1.333,-0.1275],[-1.167,-0.114],[-1,-0.08332],[-0.8333,-0.0326],[-0.6667,0.03953],[-0.5,0.1325],[-0.3333,0.2436],[-0.1667,0.3682],[0,0.5],[0.1667,0.6318],[0.3333,0.7564],[0.5,0.8675],[0.6667,0.9605],[0.8333,1.033],[1,1.083],[1.167,1.114],[1.333,1.127],[1.5,1.127],[1.667,1.118],[1.833,1.103],[2,1.085],[2.167,1.068],[2.333,1.051],[2.5,1.038],[2.667,1.027],[2.833,1.018],[3,1.012],[3.167,1.008],[3.333,1.005],[3.5,1.003],[3.667,1.002],[3.833,1.001],[4,1.001]],"tone":"second"},{"type":"dots","points":[[-4,-0.0001267]],"tone":"main","big":true},{"type":"dots","points":[[-4,-0.0005036]],"tone":"second","big":true},{"type":"dots","points":[[-3.5,-0.0008142]],"tone":"main","big":true},{"type":"dots","points":[[-3.5,-0.002822]],"tone":"second","big":true},{"type":"dots","points":[[-3,-0.00405]],"tone":"main","big":true},{"type":"dots","points":[[-3,-0.01195]],"tone":"second","big":true},{"type":"dots","points":[[-2.5,-0.01552]],"tone":"main","big":true},{"type":"dots","points":[[-2.5,-0.03761]],"tone":"second","big":true},{"type":"dots","points":[[-2,-0.0455]],"tone":"main","big":true},{"type":"dots","points":[[-2,-0.08523]],"tone":"second","big":true},{"type":"dots","points":[[-1.5,-0.1002]],"tone":"main","big":true},{"type":"dots","points":[[-1.5,-0.1275]],"tone":"second","big":true},{"type":"dots","points":[[-1,-0.1587]],"tone":"main","big":true},{"type":"dots","points":[[-1,-0.08332]],"tone":"second","big":true},{"type":"dots","points":[[-0.5,-0.1543]],"tone":"main","big":true},{"type":"dots","points":[[-0.5,0.1325]],"tone":"second","big":true},{"type":"dots","points":[[0,0.5]],"tone":"second","big":true},{"type":"dots","points":[[0.5,0.3457]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.8675]],"tone":"second","big":true},{"type":"dots","points":[[1,0.8413]],"tone":"main","big":true},{"type":"dots","points":[[1,1.083]],"tone":"second","big":true},{"type":"dots","points":[[1.5,1.4]],"tone":"main","big":true},{"type":"dots","points":[[1.5,1.127]],"tone":"second","big":true},{"type":"dots","points":[[2,1.954]],"tone":"main","big":true},{"type":"dots","points":[[2,1.085]],"tone":"second","big":true},{"type":"dots","points":[[2.5,2.484]],"tone":"main","big":true},{"type":"dots","points":[[2.5,1.038]],"tone":"second","big":true},{"type":"dots","points":[[3,2.996]],"tone":"main","big":true},{"type":"dots","points":[[3,1.012]],"tone":"second","big":true},{"type":"dots","points":[[3.5,3.499]],"tone":"main","big":true},{"type":"dots","points":[[3.5,1.003]],"tone":"second","big":true},{"type":"dots","points":[[4,1.001]],"tone":"second","big":true},{"type":"line","points":[[-4,-0.07194],[-3.833,-0.08119],[-3.667,-0.09139],[-3.5,-0.1026],[-3.333,-0.1148],[-3.167,-0.1281],[-3,-0.1423],[-2.833,-0.1574],[-2.667,-0.1733],[-2.5,-0.1896],[-2.333,-0.2063],[-2.167,-0.2227],[-2,-0.2384],[-1.833,-0.2527],[-1.667,-0.2648],[-1.5,-0.2736],[-1.333,-0.2781],[-1.167,-0.277],[-1,-0.2689],[-0.8333,-0.2525],[-0.6667,-0.2262],[-0.5,-0.1888],[-0.3333,-0.1391],[-0.1667,-0.0764],[0,0],[0.1667,0.09026],[0.3333,0.1942],[0.5,0.3112],[0.6667,0.4405],[0.8333,0.5809],[1,0.7311],[1.167,0.8896],[1.333,1.055],[1.5,1.226],[1.667,1.402],[1.833,1.581],[2,1.762],[2.167,1.944],[2.333,2.127],[2.5,2.31],[2.667,2.493],[2.833,2.676],[3,2.858],[3.167,3.039],[3.333,3.219],[3.5,3.397],[3.667,3.575],[3.833,3.752],[4,3.928]],"tone":"main"},{"type":"line","points":[[-4,-0.05266],[-3.833,-0.05829],[-3.667,-0.06419],[-3.5,-0.07027],[-3.333,-0.07642],[-3.167,-0.08244],[-3,-0.0881],[-2.833,-0.0931],[-2.667,-0.09703],[-2.5,-0.0994],[-2.333,-0.09963],[-2.167,-0.09702],[-2,-0.09078],[-1.833,-0.08003],[-1.667,-0.06385],[-1.5,-0.04129],[-1.333,-0.01151],[-1.167,0.02621],[-1,0.07233],[-0.8333,0.127],[-0.6667,0.1898],[-0.5,0.26],[-0.3333,0.3364],[-0.1667,0.4171],[0,0.5],[0.1667,0.5829],[0.3333,0.6636],[0.5,0.74],[0.6667,0.8102],[0.8333,0.873],[1,0.9277],[1.167,0.9738],[1.333,1.012],[1.5,1.041],[1.667,1.064],[1.833,1.08],[2,1.091],[2.167,1.097],[2.333,1.1],[2.5,1.099],[2.667,1.097],[2.833,1.093],[3,1.088],[3.167,1.082],[3.333,1.076],[3.5,1.07],[3.667,1.064],[3.833,1.058],[4,1.053]],"tone":"second"},{"type":"dots","points":[[-4,-0.07194]],"tone":"main","big":true},{"type":"dots","points":[[-4,-0.05266]],"tone":"second","big":true},{"type":"dots","points":[[-3.5,-0.1026]],"tone":"main","big":true},{"type":"dots","points":[[-3.5,-0.07027]],"tone":"second","big":true},{"type":"dots","points":[[-3,-0.1423]],"tone":"main","big":true},{"type":"dots","points":[[-3,-0.0881]],"tone":"second","big":true},{"type":"dots","points":[[-2.5,-0.1896]],"tone":"main","big":true},{"type":"dots","points":[[-2.5,-0.0994]],"tone":"second","big":true},{"type":"dots","points":[[-2,-0.2384]],"tone":"main","big":true},{"type":"dots","points":[[-2,-0.09078]],"tone":"second","big":true},{"type":"dots","points":[[-1.5,-0.2736]],"tone":"main","big":true},{"type":"dots","points":[[-1.5,-0.04129]],"tone":"second","big":true},{"type":"dots","points":[[-1,-0.2689]],"tone":"main","big":true},{"type":"dots","points":[[-1,0.07233]],"tone":"second","big":true},{"type":"dots","points":[[-0.5,-0.1888]],"tone":"main","big":true},{"type":"dots","points":[[-0.5,0.26]],"tone":"second","big":true},{"type":"dots","points":[[0.5,0.3112]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.74]],"tone":"second","big":true},{"type":"dots","points":[[1,0.7311]],"tone":"main","big":true},{"type":"dots","points":[[1,0.9277]],"tone":"second","big":true},{"type":"dots","points":[[1.5,1.226]],"tone":"main","big":true},{"type":"dots","points":[[1.5,1.041]],"tone":"second","big":true},{"type":"dots","points":[[2,1.762]],"tone":"main","big":true},{"type":"dots","points":[[2,1.091]],"tone":"second","big":true},{"type":"dots","points":[[2.5,2.31]],"tone":"main","big":true},{"type":"dots","points":[[2.5,1.099]],"tone":"second","big":true},{"type":"dots","points":[[3,2.858]],"tone":"main","big":true},{"type":"dots","points":[[3,1.088]],"tone":"second","big":true},{"type":"dots","points":[[3.5,3.397]],"tone":"main","big":true},{"type":"dots","points":[[3.5,1.07]],"tone":"second","big":true},{"type":"dots","points":[[4,3.928]],"tone":"main","big":true},{"type":"dots","points":[[4,1.053]],"tone":"second","big":true}],"scenes":[{"frames":[{"caption":{"en":"z = -4.0: the value is 0.0 and the slope is 0: nothing to learn from here.","hi-Latn":"z = -4.0: value 0.0 hai aur slope 0: yahan seekhne ko kuch nahi."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,2],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,3],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-4.0"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.000","tone":"second"}]},{"caption":{"en":"z = -3.5: the value is 0.0 and the slope is 0: nothing to learn from here.","hi-Latn":"z = -3.5: value 0.0 hai aur slope 0: yahan seekhne ko kuch nahi."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,4],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,5],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-3.5"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.000","tone":"second"}]},{"caption":{"en":"z = -3.0: the value is 0.0 and the slope is 0: nothing to learn from here.","hi-Latn":"z = -3.0: value 0.0 hai aur slope 0: yahan seekhne ko kuch nahi."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,6],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,7],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-3.0"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.000","tone":"second"}]},{"caption":{"en":"z = -2.5: the value is 0.0 and the slope is 0: nothing to learn from here.","hi-Latn":"z = -2.5: value 0.0 hai aur slope 0: yahan seekhne ko kuch nahi."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,8],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,9],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-2.5"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.000","tone":"second"}]},{"caption":{"en":"z = -2.0: the value is 0.0 and the slope is 0: nothing to learn from here.","hi-Latn":"z = -2.0: value 0.0 hai aur slope 0: yahan seekhne ko kuch nahi."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,10],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,11],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-2.0"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.000","tone":"second"}]},{"caption":{"en":"z = -1.5: the value is 0.0 and the slope is 0: nothing to learn from here.","hi-Latn":"z = -1.5: value 0.0 hai aur slope 0: yahan seekhne ko kuch nahi."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,12],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,13],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-1.5"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.000","tone":"second"}]},{"caption":{"en":"z = -1.0: the value is 0.0 and the slope is 0: nothing to learn from here.","hi-Latn":"z = -1.0: value 0.0 hai aur slope 0: yahan seekhne ko kuch nahi."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,14],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,15],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-1.0"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.000","tone":"second"}]},{"caption":{"en":"z = -0.5: the value is 0.0 and the slope is 0: nothing to learn from here.","hi-Latn":"z = -0.5: value 0.0 hai aur slope 0: yahan seekhne ko kuch nahi."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,16],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,17],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-0.5"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.000","tone":"second"}]},{"caption":{"en":"z = 0.0: right at the corner the slope jumps from 0 to 1.","hi-Latn":"z = 0.0: theek kone par slope 0 se 1 par kood jaata hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,18],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,19],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"0.0"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.000","tone":"second"}]},{"caption":{"en":"z = 0.5: the value is 0.5 and the slope is 1.","hi-Latn":"z = 0.5: value 0.5 hai aur slope 1."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,20],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,21],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"0.5"},{"label":"Value","value":"0.500","tone":"main"},{"label":"Slope","value":"1.000","tone":"second"}]},{"caption":{"en":"z = 1.0: the value is 1.0 and the slope is 1.","hi-Latn":"z = 1.0: value 1.0 hai aur slope 1."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,22],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,23],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"1.0"},{"label":"Value","value":"1.000","tone":"main"},{"label":"Slope","value":"1.000","tone":"second"}]},{"caption":{"en":"z = 1.5: the value is 1.5 and the slope is 1.","hi-Latn":"z = 1.5: value 1.5 hai aur slope 1."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,24],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,25],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"1.5"},{"label":"Value","value":"1.500","tone":"main"},{"label":"Slope","value":"1.000","tone":"second"}]},{"caption":{"en":"z = 2.0: the value is 2.0 and the slope is 1.","hi-Latn":"z = 2.0: value 2.0 hai aur slope 1."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,26],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,27],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"2.0"},{"label":"Value","value":"2.000","tone":"main"},{"label":"Slope","value":"1.000","tone":"second"}]},{"caption":{"en":"z = 2.5: the value is 2.5 and the slope is 1.","hi-Latn":"z = 2.5: value 2.5 hai aur slope 1."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,28],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,29],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"2.5"},{"label":"Value","value":"2.500","tone":"main"},{"label":"Slope","value":"1.000","tone":"second"}]},{"caption":{"en":"z = 3.0: the value is 3.0 and the slope is 1.","hi-Latn":"z = 3.0: value 3.0 hai aur slope 1."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,30],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,31],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"3.0"},{"label":"Value","value":"3.000","tone":"main"},{"label":"Slope","value":"1.000","tone":"second"}]},{"caption":{"en":"z = 3.5: the value is 3.5 and the slope is 1.","hi-Latn":"z = 3.5: value 3.5 hai aur slope 1."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,32],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,33],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"3.5"},{"label":"Value","value":"3.500","tone":"main"},{"label":"Slope","value":"1.000","tone":"second"}]},{"caption":{"en":"z = 4.0: the value is 4.0 and the slope is 1.","hi-Latn":"z = 4.0: value 4.0 hai aur slope 1."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,34],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,35],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"4.0"},{"label":"Value","value":"4.000","tone":"main"},{"label":"Slope","value":"1.000","tone":"second"}]}]},{"frames":[{"caption":{"en":"z = -4.0: the value is -0.000, 0.000 away from the corner. The slope is -0.001.","hi-Latn":"z = -4.0: value -0.000 hai, kone se 0.000 door. Slope -0.001 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,38],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,39],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-4.0"},{"label":"Value","value":"-0.000","tone":"main"},{"label":"Slope","value":"-0.001","tone":"second"}]},{"caption":{"en":"z = -3.5: the value is -0.001, 0.001 away from the corner. The slope is -0.003.","hi-Latn":"z = -3.5: value -0.001 hai, kone se 0.001 door. Slope -0.003 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,40],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,41],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-3.5"},{"label":"Value","value":"-0.001","tone":"main"},{"label":"Slope","value":"-0.003","tone":"second"}]},{"caption":{"en":"z = -3.0: the value is -0.004, 0.004 away from the corner. The slope is -0.012.","hi-Latn":"z = -3.0: value -0.004 hai, kone se 0.004 door. Slope -0.012 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,42],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,43],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-3.0"},{"label":"Value","value":"-0.004","tone":"main"},{"label":"Slope","value":"-0.012","tone":"second"}]},{"caption":{"en":"z = -2.5: the value is -0.016, 0.016 away from the corner. The slope is -0.038.","hi-Latn":"z = -2.5: value -0.016 hai, kone se 0.016 door. Slope -0.038 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,44],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,45],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-2.5"},{"label":"Value","value":"-0.016","tone":"main"},{"label":"Slope","value":"-0.038","tone":"second"}]},{"caption":{"en":"z = -2.0: the value is -0.046, 0.046 away from the corner. The slope is -0.085.","hi-Latn":"z = -2.0: value -0.046 hai, kone se 0.046 door. Slope -0.085 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,46],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,47],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-2.0"},{"label":"Value","value":"-0.046","tone":"main"},{"label":"Slope","value":"-0.085","tone":"second"}]},{"caption":{"en":"z = -1.5: the value is -0.100, 0.100 away from the corner. The slope is -0.127.","hi-Latn":"z = -1.5: value -0.100 hai, kone se 0.100 door. Slope -0.127 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,48],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,49],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-1.5"},{"label":"Value","value":"-0.100","tone":"main"},{"label":"Slope","value":"-0.127","tone":"second"}]},{"caption":{"en":"z = -1.0: the value is -0.159, 0.159 away from the corner. The slope is -0.083.","hi-Latn":"z = -1.0: value -0.159 hai, kone se 0.159 door. Slope -0.083 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,50],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,51],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-1.0"},{"label":"Value","value":"-0.159","tone":"main"},{"label":"Slope","value":"-0.083","tone":"second"}]},{"caption":{"en":"z = -0.5: the value is -0.154, 0.154 away from the corner. The slope is 0.133.","hi-Latn":"z = -0.5: value -0.154 hai, kone se 0.154 door. Slope 0.133 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,52],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,53],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-0.5"},{"label":"Value","value":"-0.154","tone":"main"},{"label":"Slope","value":"0.133","tone":"second"}]},{"caption":{"en":"z = 0.0: the value is 0.000, 0.000 away from the corner. The slope is 0.500.","hi-Latn":"z = 0.0: value 0.000 hai, kone se 0.000 door. Slope 0.500 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,18],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,54],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"0.0"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.500","tone":"second"}]},{"caption":{"en":"z = 0.5: the value is 0.346, 0.154 away from the corner. The slope is 0.867.","hi-Latn":"z = 0.5: value 0.346 hai, kone se 0.154 door. Slope 0.867 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,55],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,56],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"0.5"},{"label":"Value","value":"0.346","tone":"main"},{"label":"Slope","value":"0.867","tone":"second"}]},{"caption":{"en":"z = 1.0: the value is 0.841, 0.159 away from the corner. The slope is 1.083.","hi-Latn":"z = 1.0: value 0.841 hai, kone se 0.159 door. Slope 1.083 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,57],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,58],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"1.0"},{"label":"Value","value":"0.841","tone":"main"},{"label":"Slope","value":"1.083","tone":"second"}]},{"caption":{"en":"z = 1.5: the value is 1.400, 0.100 away from the corner. The slope is 1.127.","hi-Latn":"z = 1.5: value 1.400 hai, kone se 0.100 door. Slope 1.127 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,59],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,60],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"1.5"},{"label":"Value","value":"1.400","tone":"main"},{"label":"Slope","value":"1.127","tone":"second"}]},{"caption":{"en":"z = 2.0: the value is 1.954, 0.046 away from the corner. The slope is 1.085.","hi-Latn":"z = 2.0: value 1.954 hai, kone se 0.046 door. Slope 1.085 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,61],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,62],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"2.0"},{"label":"Value","value":"1.954","tone":"main"},{"label":"Slope","value":"1.085","tone":"second"}]},{"caption":{"en":"z = 2.5: the value is 2.484, 0.016 away from the corner. The slope is 1.038.","hi-Latn":"z = 2.5: value 2.484 hai, kone se 0.016 door. Slope 1.038 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,63],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,64],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"2.5"},{"label":"Value","value":"2.484","tone":"main"},{"label":"Slope","value":"1.038","tone":"second"}]},{"caption":{"en":"z = 3.0: the value is 2.996, 0.004 away from the corner. The slope is 1.012.","hi-Latn":"z = 3.0: value 2.996 hai, kone se 0.004 door. Slope 1.012 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,65],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,66],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"3.0"},{"label":"Value","value":"2.996","tone":"main"},{"label":"Slope","value":"1.012","tone":"second"}]},{"caption":{"en":"z = 3.5: the value is 3.499, 0.001 away from the corner. The slope is 1.003.","hi-Latn":"z = 3.5: value 3.499 hai, kone se 0.001 door. Slope 1.003 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,67],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,68],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"3.5"},{"label":"Value","value":"3.499","tone":"main"},{"label":"Slope","value":"1.003","tone":"second"}]},{"caption":{"en":"z = 4.0: the value is 4.000, 0.000 away from the corner. The slope is 1.001.","hi-Latn":"z = 4.0: value 4.000 hai, kone se 0.000 door. Slope 1.001 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,36,34],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,37,69],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"4.0"},{"label":"Value","value":"4.000","tone":"main"},{"label":"Slope","value":"1.001","tone":"second"}]}]},{"frames":[{"caption":{"en":"z = -4.0: the value is -0.072, 0.072 away from the corner. The slope is -0.053.","hi-Latn":"z = -4.0: value -0.072 hai, kone se 0.072 door. Slope -0.053 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,72],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,73],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-4.0"},{"label":"Value","value":"-0.072","tone":"main"},{"label":"Slope","value":"-0.053","tone":"second"}]},{"caption":{"en":"z = -3.5: the value is -0.103, 0.103 away from the corner. The slope is -0.070.","hi-Latn":"z = -3.5: value -0.103 hai, kone se 0.103 door. Slope -0.070 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,74],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,75],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-3.5"},{"label":"Value","value":"-0.103","tone":"main"},{"label":"Slope","value":"-0.070","tone":"second"}]},{"caption":{"en":"z = -3.0: the value is -0.142, 0.142 away from the corner. The slope is -0.088.","hi-Latn":"z = -3.0: value -0.142 hai, kone se 0.142 door. Slope -0.088 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,76],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,77],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-3.0"},{"label":"Value","value":"-0.142","tone":"main"},{"label":"Slope","value":"-0.088","tone":"second"}]},{"caption":{"en":"z = -2.5: the value is -0.190, 0.190 away from the corner. The slope is -0.099.","hi-Latn":"z = -2.5: value -0.190 hai, kone se 0.190 door. Slope -0.099 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,78],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,79],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-2.5"},{"label":"Value","value":"-0.190","tone":"main"},{"label":"Slope","value":"-0.099","tone":"second"}]},{"caption":{"en":"z = -2.0: the value is -0.238, 0.238 away from the corner. The slope is -0.091.","hi-Latn":"z = -2.0: value -0.238 hai, kone se 0.238 door. Slope -0.091 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,80],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,81],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-2.0"},{"label":"Value","value":"-0.238","tone":"main"},{"label":"Slope","value":"-0.091","tone":"second"}]},{"caption":{"en":"z = -1.5: the value is -0.274, 0.274 away from the corner. The slope is -0.041.","hi-Latn":"z = -1.5: value -0.274 hai, kone se 0.274 door. Slope -0.041 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,82],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,83],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-1.5"},{"label":"Value","value":"-0.274","tone":"main"},{"label":"Slope","value":"-0.041","tone":"second"}]},{"caption":{"en":"z = -1.0: the value is -0.269, 0.269 away from the corner. The slope is 0.072.","hi-Latn":"z = -1.0: value -0.269 hai, kone se 0.269 door. Slope 0.072 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,84],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,85],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-1.0"},{"label":"Value","value":"-0.269","tone":"main"},{"label":"Slope","value":"0.072","tone":"second"}]},{"caption":{"en":"z = -0.5: the value is -0.189, 0.189 away from the corner. The slope is 0.260.","hi-Latn":"z = -0.5: value -0.189 hai, kone se 0.189 door. Slope 0.260 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,86],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,87],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"-0.5"},{"label":"Value","value":"-0.189","tone":"main"},{"label":"Slope","value":"0.260","tone":"second"}]},{"caption":{"en":"z = 0.0: the value is 0.000, 0.000 away from the corner. The slope is 0.500.","hi-Latn":"z = 0.0: value 0.000 hai, kone se 0.000 door. Slope 0.500 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,18],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,54],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"0.0"},{"label":"Value","value":"0.000","tone":"main"},{"label":"Slope","value":"0.500","tone":"second"}]},{"caption":{"en":"z = 0.5: the value is 0.311, 0.189 away from the corner. The slope is 0.740.","hi-Latn":"z = 0.5: value 0.311 hai, kone se 0.189 door. Slope 0.740 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,88],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,89],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"0.5"},{"label":"Value","value":"0.311","tone":"main"},{"label":"Slope","value":"0.740","tone":"second"}]},{"caption":{"en":"z = 1.0: the value is 0.731, 0.269 away from the corner. The slope is 0.928.","hi-Latn":"z = 1.0: value 0.731 hai, kone se 0.269 door. Slope 0.928 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,90],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,91],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"1.0"},{"label":"Value","value":"0.731","tone":"main"},{"label":"Slope","value":"0.928","tone":"second"}]},{"caption":{"en":"z = 1.5: the value is 1.226, 0.274 away from the corner. The slope is 1.041.","hi-Latn":"z = 1.5: value 1.226 hai, kone se 0.274 door. Slope 1.041 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,92],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,93],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"1.5"},{"label":"Value","value":"1.226","tone":"main"},{"label":"Slope","value":"1.041","tone":"second"}]},{"caption":{"en":"z = 2.0: the value is 1.762, 0.238 away from the corner. The slope is 1.091.","hi-Latn":"z = 2.0: value 1.762 hai, kone se 0.238 door. Slope 1.091 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,94],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,95],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"2.0"},{"label":"Value","value":"1.762","tone":"main"},{"label":"Slope","value":"1.091","tone":"second"}]},{"caption":{"en":"z = 2.5: the value is 2.310, 0.190 away from the corner. The slope is 1.099.","hi-Latn":"z = 2.5: value 2.310 hai, kone se 0.190 door. Slope 1.099 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,96],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,97],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"2.5"},{"label":"Value","value":"2.310","tone":"main"},{"label":"Slope","value":"1.099","tone":"second"}]},{"caption":{"en":"z = 3.0: the value is 2.858, 0.142 away from the corner. The slope is 1.088.","hi-Latn":"z = 3.0: value 2.858 hai, kone se 0.142 door. Slope 1.088 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,98],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,99],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"3.0"},{"label":"Value","value":"2.858","tone":"main"},{"label":"Slope","value":"1.088","tone":"second"}]},{"caption":{"en":"z = 3.5: the value is 3.397, 0.103 away from the corner. The slope is 1.070.","hi-Latn":"z = 3.5: value 3.397 hai, kone se 0.103 door. Slope 1.070 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,100],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,101],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"3.5"},{"label":"Value","value":"3.397","tone":"main"},{"label":"Slope","value":"1.070","tone":"second"}]},{"caption":{"en":"z = 4.0: the value is 3.928, 0.072 away from the corner. The slope is 1.053.","hi-Latn":"z = 4.0: value 3.928 hai, kone se 0.072 door. Slope 1.053 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.6,4.2],"marks":[0,70,102],"xLabel":"z","yLabel":"value","title":{"en":"Value of the bend","hi-Latn":"Mod ki value"}},{"type":"plot","x":[-4,4],"y":[-0.25,1.25],"marks":[1,71,103],"xLabel":"z","yLabel":"slope","title":{"en":"Slope of the bend","hi-Latn":"Mod ka slope"}}],"readouts":[{"label":"z","value":"4.0"},{"label":"Value","value":"3.928","tone":"main"},{"label":"Slope","value":"1.053","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does SwiGLU differ from a feed-forward layer with GELU, and how wide is its middle?",
+    "back": "Two matrices widen the word: one makes a smooth gate, the other the content, and they are multiplied number by number. With three matrices the middle is about 8d/3, rounded up to a handy multiple, instead of 4d."
+  },
+  "related": [
+    "ml-same-desk-every-word",
+    "ml-clean-before-or-after",
+    "ml-count-the-knobs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kone ki jagah naram gate",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d kind multiple size` wali line se shuru hota hai, jahan `size` `weights` ki lambai hai. Phir `x` ke liye `d` numbers ki `n` lines aur ek line mein `size` weights.",
+      "output_format": "Har case ke liye ek line mein `h`, phir `n` lines, har ek mein ek shabd ke `d` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d ≤ 100`\n- `1 ≤ multiple ≤ 256`\n- `size ≤ 80000 and the sum of size over all cases ≤ 200000`\n- `the sum of n · d over all cases ≤ 60000`\n- `every number of x is from -300 to 300, every weight from -5 to 5, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek shabd hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, isliye exact aur tanh wala roop ek hi jawab nahi hain."
+      },
+      "hints": [
+        "Pehle $h$ nikaalo, kyunki usi se pata chalta hai ki `weights` mein ek matrix kahan khatam aur agla kahan shuru hota hai.",
+        "Sirf whole numbers se multiple tak upar jaana ho to `multiple - 1` jodo aur phir whole division karo. `8d / 3` bhi whole division se karo.",
+        "z = 1000 par $e^{z} / (1 + e^{z})$ dekho: ye infinity bata infinity hai. $1 / (1 + e^{-z})$ mein aisi jagah nahi hai: power infinity ho bhi jaaye to result seedha 0 hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Formulas ko number dar number seedhe loops se chalao, aur beech ka size ek ek badha kar dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Whole division se beech ka size nikaalo, flat array ko matrices mein kaato, aur layer ko matrix products aur aise mod se chalao jo har input par finite rahe."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: 8 · 1 / 3 neeche aakar 2 hota hai, aur 3 ka agla multiple 3 hai. Shabd 1 ke liye gate s(1), s(0), s(-1) = 0.731059, 0, -0.268941 hai aur doosra hissa 2, 1, 1. Case 2 mein beech ka size 4 · 1 = 4 hai."
+            },
+            {
+              "explanation": "Pehle shabd ke beech ke numbers 10, -10, 8 aur 0 hain. 0 se itni door naram mod lagbhag kona hi hai: 10, 0, 8 aur 0. Doosra shabd har jagah 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Mod ke do plots: baayein uski value aur daayein uska slope. Ek point -4 se 4 tak chalta hai; choice se tez kona, GELU aur SwiGLU ka gate badalta hai, aur kona hamesha peeche dashed dikhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "SwiGLU GELU wali feed-forward layer se kaise alag hai, aur uska beech kitna chauda hota hai?",
+        "back": "Do matrices shabd ko chauda karte hain: ek naram gate banata hai, doosra content, aur dono number dar number guna hote hain. Teen matrices hone se beech 4d ki jagah lagbhag 8d/3 hota hai, ek sahuliyat wale multiple tak upar."
+      }
+    }
+  }
+}

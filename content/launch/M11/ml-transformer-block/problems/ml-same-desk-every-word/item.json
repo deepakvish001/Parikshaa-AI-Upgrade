@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-same-desk-every-word",
+  "version": 1,
+  "title": "One desk, the same for every word",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "feed-forward",
+      "transformer"
+    ],
+    "patterns": [
+      "position-wise-layer",
+      "matrix-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own sorting-office picture, numbers and tests; the classic position-wise feed-forward layer of the transformer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "The transformer block",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `B T d h`. Then come `B · T` lines of `d` numbers, the words of text 1, then of text 2 and so on; `d` lines of `h` numbers for `W1`; one line of `h` numbers for `b1`; `h` lines of `d` numbers for `W2`; one line of `d` numbers for `b2`.",
+  "output_format": "For every case `B · T` lines with the `d` numbers of each word, in the order of the input, with 6 decimals; then one line with the number of places asleep. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B, T ≤ 200`\n- `1 ≤ d, h ≤ 200`\n- `the sum of B · T · d over all cases ≤ 40000`\n- `the sum of d · h over all cases ≤ 20000`\n- `every number is from -100 to 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one text with one word.",
+    "ties": "A middle number of exactly 0 counts as 0, so it does not keep its place awake.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bends-the-output-too.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the narrowed list at 0 as well, so the layer can never give a negative number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bias-after-the-bend.py"
+      },
+      "expect": "WA",
+      "why": "Bends first and adds the bias afterwards, so the bias can no longer open or close a place."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asleep-in-one-text.py"
+      },
+      "expect": "WA",
+      "why": "Counts a place once for each text in which it is asleep, though another text may wake it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 2 3\n1 2\n2 -1\n1 0 -1\n0 1 -1\n1 0 0\n1 0\n0 2\n5 5\n0.5 1\n",
+          "expected": "2.500000 5.000000\n3.500000 1.000000\n1\n",
+          "explanation": "Word 1 widens to 2, 2, -3 and bends to 2, 2, 0; word 2 widens to 3, -1, -1 and bends to 3, 0, 0. Place 3 is 0 for both words, so one place is asleep; place 2 is awake for word 1."
+        },
+        {
+          "input": "1\n2 1 3 2\n1 0 1\n0 2 1\n1 0\n0 1\n1 1\n0 0.5\n1 0 2\n0.5 1 0\n0 0 -1\n",
+          "expected": "2.750000 1.500000 3.000000\n2.750000 3.500000 1.000000\n0\n",
+          "explanation": "Two texts of one word each. The middle lists are 2, 1.5 and 1, 3.5: nothing is below 0, so no place is asleep."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n2\n3\n1\n-1\n0.5\n",
+          "note": "one word of one number, awake, negative result"
+        },
+        {
+          "input": "1\n1 1 1 1\n2\n-3\n1\n4\n-0.75\n",
+          "note": "one word of one number, asleep: only the last bias is left"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2 1\n100 -100\n100 100\n100\n100\n-100\n-100 100\n100 -100\n",
+          "note": "largest values"
+        },
+        {
+          "input": "1\n2 1 1 2\n1\n2\n0 1\n0 -2\n3\n4\n0\n",
+          "note": "a middle value of exactly 0 stays asleep"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 2\n1\n2\n-1\n-3\n1 -1\n0 0\n1\n2\n0\n",
+          "note": "each text puts a different place to sleep, no place sleeps in both"
+        },
+        {
+          "input": "1\n3 1 2 3\n1 1\n2 0\n0 2\n-1 -1 -1\n-1 -1 -1\n-1 -2 0\n1 2\n3 4\n5 6\n-1 2\n",
+          "note": "every place asleep in every text: count each once"
+        },
+        {
+          "input": "1\n1 1 2 2\n1 1\n-1 1\n-1 1\n3 -5\n1 -1\n2 2\n0 0\n",
+          "note": "the bias alone opens a place, and closes another"
+        },
+        {
+          "input": "1\n1 2 3 2\n0 0 0\n0 0 0\n1 2\n3 4\n5 6\n-1 1\n1 2 3\n4 -5 6\n0 0 1\n",
+          "note": "a word of zeros"
+        },
+        {
+          "input": "1\n2 2 3 1\n1 2 3\n-1 -2 -3\n0.5 0.5 0.5\n1 0 0\n1\n-1\n1\n0\n1 -2 3\n0 -1 1\n",
+          "note": "narrower in the middle than outside"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          4,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          3,
+          4,
+          3,
+          5,
+          "sleepy"
+        ],
+        [
+          13,
+          30,
+          4,
+          2,
+          5,
+          3,
+          "sleepy"
+        ],
+        [
+          14,
+          30,
+          1,
+          5,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          5,
+          1,
+          4,
+          4,
+          "sleepy"
+        ],
+        [
+          16,
+          20,
+          3,
+          3,
+          4,
+          6,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20,
+          40,
+          50,
+          200,
+          "full"
+        ],
+        [
+          22,
+          4,
+          10,
+          50,
+          20,
+          80,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          200,
+          5,
+          40,
+          160,
+          "sleepy"
+        ],
+        [
+          32,
+          50,
+          12,
+          6,
+          8,
+          30,
+          "sleepy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do one word on paper first: a row of `d` numbers times a `(d, h)` table gives a row of `h` numbers.",
+    "`@` works on the last two axes, so an array of shape `(B, T, d)` can meet a `(d, h)` matrix without any loop. The bias is added to every row by broadcasting.",
+    "Keep the middle array of shape `(B, T, h)`. A place is asleep when that array is 0 along both the text axis and the word axis."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B T d h)",
+      "space": "O(B T h)",
+      "summary": "Take one word at a time and work out every middle number and every output number with plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B T d h)",
+      "space": "O(B T h)",
+      "summary": "Two matrix products on the whole batch with one element-wise maximum between them; the zeros of the middle array, checked over texts and words together, give the count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small network for one word: two input numbers, four middle places, two output numbers. Play it to see the word widened, bent at zero and narrowed; pick another word and the weights on the lines stay the same.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"word","kind":"choice","label":{"en":"Word","hi-Latn":"Shabd"},"values":["chai","garam","hai"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The word 'chai' comes to the desk as 2 numbers: 1.0 and 2.0.","hi-Latn":"Shabd 'chai' 2 numbers ban kar desk par aata hai: 1.0 aur 2.0."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.7,"text":"1.0","tone":"main"},{"id":"x1","x":0.08,"y":0.3,"text":"2.0","tone":"main"},{"id":"m0","x":0.5,"y":0.86,"text":"?","tone":"mute"},{"id":"m1","x":0.5,"y":0.62,"text":"?","tone":"mute"},{"id":"m2","x":0.5,"y":0.38,"text":"?","tone":"mute"},{"id":"m3","x":0.5,"y":0.14,"text":"?","tone":"mute"},{"id":"y0","x":0.92,"y":0.7,"text":"?","tone":"mute"},{"id":"y1","x":0.92,"y":0.3,"text":"?","tone":"mute"}],"edges":[{"from":"x0","to":"m0","tone":"mute"},{"from":"x0","to":"m1","tone":"mute"},{"from":"x0","to":"m2","tone":"mute"},{"from":"x0","to":"m3","tone":"mute"},{"from":"x1","to":"m0","tone":"mute"},{"from":"x1","to":"m1","tone":"mute"},{"from":"x1","to":"m2","tone":"mute"},{"from":"x1","to":"m3","tone":"mute"},{"from":"m0","to":"y0","tone":"mute"},{"from":"m0","to":"y1","tone":"mute"},{"from":"m1","to":"y0","tone":"mute"},{"from":"m1","to":"y1","tone":"mute"},{"from":"m2","to":"y0","tone":"mute"},{"from":"m2","to":"y1","tone":"mute"},{"from":"m3","to":"y0","tone":"mute"},{"from":"m3","to":"y1","tone":"mute"}],"title":{"en":"One word through the desk","hi-Latn":"Ek shabd desk se guzarta hua"}},{"type":"bars","names":["place 1","place 2","place 3","place 4"],"values":[0,0,0,0],"range":[-4,4],"tones":["good","good","good","good"],"title":{"en":"The four middle places","hi-Latn":"Beech ki chaar jagah"}}],"readouts":[{"label":"Word","value":"chai","tone":"main"},{"label":"Places at 0","value":"-","tone":"bad"}]},{"caption":{"en":"Widen: the 2 numbers become 4. Place 1 holds 2.00.","hi-Latn":"Chauda karo: 2 numbers se 4 bante hain. Jagah 1 mein 2.00 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.7,"text":"1.0","tone":"main"},{"id":"x1","x":0.08,"y":0.3,"text":"2.0","tone":"main"},{"id":"m0","x":0.5,"y":0.86,"text":"2.00","tone":"good"},{"id":"m1","x":0.5,"y":0.62,"text":"1.50","tone":"good"},{"id":"m2","x":0.5,"y":0.38,"text":"-1.50","tone":"bad"},{"id":"m3","x":0.5,"y":0.14,"text":"-2.50","tone":"bad"},{"id":"y0","x":0.92,"y":0.7,"text":"?","tone":"mute"},{"id":"y1","x":0.92,"y":0.3,"text":"?","tone":"mute"}],"edges":[{"from":"x0","to":"m0","tone":"main"},{"from":"x0","to":"m1","tone":"main"},{"from":"x0","to":"m2","tone":"main"},{"from":"x0","to":"m3","tone":"main"},{"from":"x1","to":"m0","tone":"main"},{"from":"x1","to":"m1","tone":"main"},{"from":"x1","to":"m2","tone":"main"},{"from":"x1","to":"m3","tone":"main"},{"from":"m0","to":"y0","tone":"mute"},{"from":"m0","to":"y1","tone":"mute"},{"from":"m1","to":"y0","tone":"mute"},{"from":"m1","to":"y1","tone":"mute"},{"from":"m2","to":"y0","tone":"mute"},{"from":"m2","to":"y1","tone":"mute"},{"from":"m3","to":"y0","tone":"mute"},{"from":"m3","to":"y1","tone":"mute"}],"title":{"en":"One word through the desk","hi-Latn":"Ek shabd desk se guzarta hua"}},{"type":"bars","names":["place 1","place 2","place 3","place 4"],"values":[2,1.5,-1.5,-2.5],"range":[-4,4],"tones":["good","good","bad","bad"],"title":{"en":"The four middle places","hi-Latn":"Beech ki chaar jagah"}}],"readouts":[{"label":"Word","value":"chai","tone":"main"},{"label":"Places at 0","value":"-","tone":"bad"}]},{"caption":{"en":"Bend: 2 of the 4 places were below 0 and now hold 0.","hi-Latn":"Modo: 4 mein se 2 jagah 0 se neeche thi, ab unmein 0 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.7,"text":"1.0","tone":"mute"},{"id":"x1","x":0.08,"y":0.3,"text":"2.0","tone":"mute"},{"id":"m0","x":0.5,"y":0.86,"text":"2.00","tone":"good"},{"id":"m1","x":0.5,"y":0.62,"text":"1.50","tone":"good"},{"id":"m2","x":0.5,"y":0.38,"text":"0.00","tone":"bad"},{"id":"m3","x":0.5,"y":0.14,"text":"0.00","tone":"bad"},{"id":"y0","x":0.92,"y":0.7,"text":"?","tone":"mute"},{"id":"y1","x":0.92,"y":0.3,"text":"?","tone":"mute"}],"edges":[{"from":"x0","to":"m0","tone":"mute"},{"from":"x0","to":"m1","tone":"mute"},{"from":"x0","to":"m2","tone":"mute"},{"from":"x0","to":"m3","tone":"mute"},{"from":"x1","to":"m0","tone":"mute"},{"from":"x1","to":"m1","tone":"mute"},{"from":"x1","to":"m2","tone":"mute"},{"from":"x1","to":"m3","tone":"mute"},{"from":"m0","to":"y0","tone":"mute"},{"from":"m0","to":"y1","tone":"mute"},{"from":"m1","to":"y0","tone":"mute"},{"from":"m1","to":"y1","tone":"mute"},{"from":"m2","to":"y0","tone":"mute"},{"from":"m2","to":"y1","tone":"mute"},{"from":"m3","to":"y0","tone":"mute"},{"from":"m3","to":"y1","tone":"mute"}],"title":{"en":"One word through the desk","hi-Latn":"Ek shabd desk se guzarta hua"}},{"type":"bars","names":["place 1","place 2","place 3","place 4"],"values":[2,1.5,0,0],"range":[-4,4],"tones":["good","good","bad","bad"],"title":{"en":"The four middle places","hi-Latn":"Beech ki chaar jagah"}}],"readouts":[{"label":"Word","value":"chai","tone":"main"},{"label":"Places at 0","value":"2","tone":"bad"}]},{"caption":{"en":"Narrow: 4 numbers become 2 again: 2.75 and -1.00. The next word meets the same weights.","hi-Latn":"Patla karo: 4 numbers phir 2 bante hain: 2.75 aur -1.00. Agle shabd ko bhi yahi weights milte hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.7,"text":"1.0","tone":"mute"},{"id":"x1","x":0.08,"y":0.3,"text":"2.0","tone":"mute"},{"id":"m0","x":0.5,"y":0.86,"text":"2.00","tone":"good"},{"id":"m1","x":0.5,"y":0.62,"text":"1.50","tone":"good"},{"id":"m2","x":0.5,"y":0.38,"text":"0.00","tone":"bad"},{"id":"m3","x":0.5,"y":0.14,"text":"0.00","tone":"bad"},{"id":"y0","x":0.92,"y":0.7,"text":"2.75","tone":"main"},{"id":"y1","x":0.92,"y":0.3,"text":"-1.00","tone":"main"}],"edges":[{"from":"x0","to":"m0","tone":"mute"},{"from":"x0","to":"m1","tone":"mute"},{"from":"x0","to":"m2","tone":"mute"},{"from":"x0","to":"m3","tone":"mute"},{"from":"x1","to":"m0","tone":"mute"},{"from":"x1","to":"m1","tone":"mute"},{"from":"x1","to":"m2","tone":"mute"},{"from":"x1","to":"m3","tone":"mute"},{"from":"m0","to":"y0","tone":"main"},{"from":"m0","to":"y1","tone":"main"},{"from":"m1","to":"y0","tone":"main"},{"from":"m1","to":"y1","tone":"main"},{"from":"m2","to":"y0","tone":"mute"},{"from":"m2","to":"y1","tone":"mute"},{"from":"m3","to":"y0","tone":"mute"},{"from":"m3","to":"y1","tone":"mute"}],"title":{"en":"One word through the desk","hi-Latn":"Ek shabd desk se guzarta hua"}},{"type":"bars","names":["place 1","place 2","place 3","place 4"],"values":[2,1.5,0,0],"range":[-4,4],"tones":["good","good","bad","bad"],"title":{"en":"The four middle places","hi-Latn":"Beech ki chaar jagah"}}],"readouts":[{"label":"Word","value":"chai","tone":"main"},{"label":"Places at 0","value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The word 'garam' comes to the desk as 2 numbers: -1.0 and 1.5.","hi-Latn":"Shabd 'garam' 2 numbers ban kar desk par aata hai: -1.0 aur 1.5."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.7,"text":"-1.0","tone":"main"},{"id":"x1","x":0.08,"y":0.3,"text":"1.5","tone":"main"},{"id":"m0","x":0.5,"y":0.86,"text":"?","tone":"mute"},{"id":"m1","x":0.5,"y":0.62,"text":"?","tone":"mute"},{"id":"m2","x":0.5,"y":0.38,"text":"?","tone":"mute"},{"id":"m3","x":0.5,"y":0.14,"text":"?","tone":"mute"},{"id":"y0","x":0.92,"y":0.7,"text":"?","tone":"mute"},{"id":"y1","x":0.92,"y":0.3,"text":"?","tone":"mute"}],"edges":[{"from":"x0","to":"m0","tone":"mute"},{"from":"x0","to":"m1","tone":"mute"},{"from":"x0","to":"m2","tone":"mute"},{"from":"x0","to":"m3","tone":"mute"},{"from":"x1","to":"m0","tone":"mute"},{"from":"x1","to":"m1","tone":"mute"},{"from":"x1","to":"m2","tone":"mute"},{"from":"x1","to":"m3","tone":"mute"},{"from":"m0","to":"y0","tone":"mute"},{"from":"m0","to":"y1","tone":"mute"},{"from":"m1","to":"y0","tone":"mute"},{"from":"m1","to":"y1","tone":"mute"},{"from":"m2","to":"y0","tone":"mute"},{"from":"m2","to":"y1","tone":"mute"},{"from":"m3","to":"y0","tone":"mute"},{"from":"m3","to":"y1","tone":"mute"}],"title":{"en":"One word through the desk","hi-Latn":"Ek shabd desk se guzarta hua"}},{"type":"bars","names":["place 1","place 2","place 3","place 4"],"values":[0,0,0,0],"range":[-4,4],"tones":["good","good","good","good"],"title":{"en":"The four middle places","hi-Latn":"Beech ki chaar jagah"}}],"readouts":[{"label":"Word","value":"garam","tone":"main"},{"label":"Places at 0","value":"-","tone":"bad"}]},{"caption":{"en":"Widen: the 2 numbers become 4. Place 1 holds -0.25.","hi-Latn":"Chauda karo: 2 numbers se 4 bante hain. Jagah 1 mein -0.25 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.7,"text":"-1.0","tone":"main"},{"id":"x1","x":0.08,"y":0.3,"text":"1.5","tone":"main"},{"id":"m0","x":0.5,"y":0.86,"text":"-0.25","tone":"bad"},{"id":"m1","x":0.5,"y":0.62,"text":"3.00","tone":"good"},{"id":"m2","x":0.5,"y":0.38,"text":"-2.00","tone":"bad"},{"id":"m3","x":0.5,"y":0.14,"text":"-1.25","tone":"bad"},{"id":"y0","x":0.92,"y":0.7,"text":"?","tone":"mute"},{"id":"y1","x":0.92,"y":0.3,"text":"?","tone":"mute"}],"edges":[{"from":"x0","to":"m0","tone":"main"},{"from":"x0","to":"m1","tone":"main"},{"from":"x0","to":"m2","tone":"main"},{"from":"x0","to":"m3","tone":"main"},{"from":"x1","to":"m0","tone":"main"},{"from":"x1","to":"m1","tone":"main"},{"from":"x1","to":"m2","tone":"main"},{"from":"x1","to":"m3","tone":"main"},{"from":"m0","to":"y0","tone":"mute"},{"from":"m0","to":"y1","tone":"mute"},{"from":"m1","to":"y0","tone":"mute"},{"from":"m1","to":"y1","tone":"mute"},{"from":"m2","to":"y0","tone":"mute"},{"from":"m2","to":"y1","tone":"mute"},{"from":"m3","to":"y0","tone":"mute"},{"from":"m3","to":"y1","tone":"mute"}],"title":{"en":"One word through the desk","hi-Latn":"Ek shabd desk se guzarta hua"}},{"type":"bars","names":["place 1","place 2","place 3","place 4"],"values":[-0.25,3,-2,-1.25],"range":[-4,4],"tones":["bad","good","bad","bad"],"title":{"en":"The four middle places","hi-Latn":"Beech ki chaar jagah"}}],"readouts":[{"label":"Word","value":"garam","tone":"main"},{"label":"Places at 0","value":"-","tone":"bad"}]},{"caption":{"en":"Bend: 3 of the 4 places were below 0 and now hold 0.","hi-Latn":"Modo: 4 mein se 3 jagah 0 se neeche thi, ab unmein 0 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.7,"text":"-1.0","tone":"mute"},{"id":"x1","x":0.08,"y":0.3,"text":"1.5","tone":"mute"},{"id":"m0","x":0.5,"y":0.86,"text":"0.00","tone":"bad"},{"id":"m1","x":0.5,"y":0.62,"text":"3.00","tone":"good"},{"id":"m2","x":0.5,"y":0.38,"text":"0.00","tone":"bad"},{"id":"m3","x":0.5,"y":0.14,"text":"0.00","tone":"bad"},{"id":"y0","x":0.92,"y":0.7,"text":"?","tone":"mute"},{"id":"y1","x":0.92,"y":0.3,"text":"?","tone":"mute"}],"edges":[{"from":"x0","to":"m0","tone":"mute"},{"from":"x0","to":"m1","tone":"mute"},{"from":"x0","to":"m2","tone":"mute"},{"from":"x0","to":"m3","tone":"mute"},{"from":"x1","to":"m0","tone":"mute"},{"from":"x1","to":"m1","tone":"mute"},{"from":"x1","to":"m2","tone":"mute"},{"from":"x1","to":"m3","tone":"mute"},{"from":"m0","to":"y0","tone":"mute"},{"from":"m0","to":"y1","tone":"mute"},{"from":"m1","to":"y0","tone":"mute"},{"from":"m1","to":"y1","tone":"mute"},{"from":"m2","to":"y0","tone":"mute"},{"from":"m2","to":"y1","tone":"mute"},{"from":"m3","to":"y0","tone":"mute"},{"from":"m3","to":"y1","tone":"mute"}],"title":{"en":"One word through the desk","hi-Latn":"Ek shabd desk se guzarta hua"}},{"type":"bars","names":["place 1","place 2","place 3","place 4"],"values":[0,3,0,0],"range":[-4,4],"tones":["bad","good","bad","bad"],"title":{"en":"The four middle places","hi-Latn":"Beech ki chaar jagah"}}],"readouts":[{"label":"Word","value":"garam","tone":"main"},{"label":"Places at 0","value":"3","tone":"bad"}]},{"caption":{"en":"Narrow: 4 numbers become 2 again: 1.50 and -2.50. The next word meets the same weights.","hi-Latn":"Patla karo: 4 numbers phir 2 bante hain: 1.50 aur -2.50. Agle shabd ko bhi yahi weights milte hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.7,"text":"-1.0","tone":"mute"},{"id":"x1","x":0.08,"y":0.3,"text":"1.5","tone":"mute"},{"id":"m0","x":0.5,"y":0.86,"text":"0.00","tone":"bad"},{"id":"m1","x":0.5,"y":0.62,"text":"3.00","tone":"good"},{"id":"m2","x":0.5,"y":0.38,"text":"0.00","tone":"bad"},{"id":"m3","x":0.5,"y":0.14,"text":"0.00","tone":"bad"},{"id":"y0","x":0.92,"y":0.7,"text":"1.50","tone":"main"},{"id":"y1","x":0.92,"y":0.3,"text":"-2.50","tone":"main"}],"edges":[{"from":"x0","to":"m0","tone":"mute"},{"from":"x0","to":"m1","tone":"mute"},{"from":"x0","to":"m2","tone":"mute"},{"from":"x0","to":"m3","tone":"mute"},{"from":"x1","to":"m0","tone":"mute"},{"from":"x1","to":"m1","tone":"mute"},{"from":"x1","to":"m2","tone":"mute"},{"from":"x1","to":"m3","tone":"mute"},{"from":"m0","to":"y0","tone":"mute"},{"from":"m0","to":"y1","tone":"mute"},{"from":"m1","to":"y0","tone":"main"},{"from":"m1","to":"y1","tone":"main"},{"from":"m2","to":"y0","tone":"mute"},{"from":"m2","to":"y1","tone":"mute"},{"from":"m3","to":"y0","tone":"mute"},{"from":"m3","to":"y1","tone":"mute"}],"title":{"en":"One word through the desk","hi-Latn":"Ek shabd desk se guzarta hua"}},{"type":"bars","names":["place 1","place 2","place 3","place 4"],"values":[0,3,0,0],"range":[-4,4],"tones":["bad","good","bad","bad"],"title":{"en":"The four middle places","hi-Latn":"Beech ki chaar jagah"}}],"readouts":[{"label":"Word","value":"garam","tone":"main"},{"label":"Places at 0","value":"3","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The word 'hai' comes to the desk as 2 numbers: 2.0 and -1.0.","hi-Latn":"Shabd 'hai' 2 numbers ban kar desk par aata hai: 2.0 aur -1.0."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.7,"text":"2.0","tone":"main"},{"id":"x1","x":0.08,"y":0.3,"text":"-1.0","tone":"main"},{"id":"m0","x":0.5,"y":0.86,"text":"?","tone":"mute"},{"id":"m1","x":0.5,"y":0.62,"text":"?","tone":"mute"},{"id":"m2","x":0.5,"y":0.38,"text":"?","tone":"mute"},{"id":"m3","x":0.5,"y":0.14,"text":"?","tone":"mute"},{"id":"y0","x":0.92,"y":0.7,"text":"?","tone":"mute"},{"id":"y1","x":0.92,"y":0.3,"text":"?","tone":"mute"}],"edges":[{"from":"x0","to":"m0","tone":"mute"},{"from":"x0","to":"m1","tone":"mute"},{"from":"x0","to":"m2","tone":"mute"},{"from":"x0","to":"m3","tone":"mute"},{"from":"x1","to":"m0","tone":"mute"},{"from":"x1","to":"m1","tone":"mute"},{"from":"x1","to":"m2","tone":"mute"},{"from":"x1","to":"m3","tone":"mute"},{"from":"m0","to":"y0","tone":"mute"},{"from":"m0","to":"y1","tone":"mute"},{"from":"m1","to":"y0","tone":"mute"},{"from":"m1","to":"y1","tone":"mute"},{"from":"m2","to":"y0","tone":"mute"},{"from":"m2","to":"y1","tone":"mute"},{"from":"m3","to":"y0","tone":"mute"},{"from":"m3","to":"y1","tone":"mute"}],"title":{"en":"One word through the desk","hi-Latn":"Ek shabd desk se guzarta hua"}},{"type":"bars","names":["place 1","place 2","place 3","place 4"],"values":[0,0,0,0],"range":[-4,4],"tones":["good","good","good","good"],"title":{"en":"The four middle places","hi-Latn":"Beech ki chaar jagah"}}],"readouts":[{"label":"Word","value":"hai","tone":"main"},{"label":"Places at 0","value":"-","tone":"bad"}]},{"caption":{"en":"Widen: the 2 numbers become 4. Place 1 holds 1.50.","hi-Latn":"Chauda karo: 2 numbers se 4 bante hain. Jagah 1 mein 1.50 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.7,"text":"2.0","tone":"main"},{"id":"x1","x":0.08,"y":0.3,"text":"-1.0","tone":"main"},{"id":"m0","x":0.5,"y":0.86,"text":"1.50","tone":"good"},{"id":"m1","x":0.5,"y":0.62,"text":"-2.50","tone":"bad"},{"id":"m2","x":0.5,"y":0.38,"text":"2.00","tone":"good"},{"id":"m3","x":0.5,"y":0.14,"text":"-1.50","tone":"bad"},{"id":"y0","x":0.92,"y":0.7,"text":"?","tone":"mute"},{"id":"y1","x":0.92,"y":0.3,"text":"?","tone":"mute"}],"edges":[{"from":"x0","to":"m0","tone":"main"},{"from":"x0","to":"m1","tone":"main"},{"from":"x0","to":"m2","tone":"main"},{"from":"x0","to":"m3","tone":"main"},{"from":"x1","to":"m0","tone":"main"},{"from":"x1","to":"m1","tone":"main"},{"from":"x1","to":"m2","tone":"main"},{"from":"x1","to":"m3","tone":"main"},{"from":"m0","to":"y0","tone":"mute"},{"from":"m0","to":"y1","tone":"mute"},{"from":"m1","to":"y0","tone":"mute"},{"from":"m1","to":"y1","tone":"mute"},{"from":"m2","to":"y0","tone":"mute"},{"from":"m2","to":"y1","tone":"mute"},{"from":"m3","to":"y0","tone":"mute"},{"from":"m3","to":"y1","tone":"mute"}],"title":{"en":"One word through the desk","hi-Latn":"Ek shabd desk se guzarta hua"}},{"type":"bars","names":["place 1","place 2","place 3","place 4"],"values":[1.5,-2.5,2,-1.5],"range":[-4,4],"tones":["good","bad","good","bad"],"title":{"en":"The four middle places","hi-Latn":"Beech ki chaar jagah"}}],"readouts":[{"label":"Word","value":"hai","tone":"main"},{"label":"Places at 0","value":"-","tone":"bad"}]},{"caption":{"en":"Bend: 2 of the 4 places were below 0 and now hold 0.","hi-Latn":"Modo: 4 mein se 2 jagah 0 se neeche thi, ab unmein 0 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.7,"text":"2.0","tone":"mute"},{"id":"x1","x":0.08,"y":0.3,"text":"-1.0","tone":"mute"},{"id":"m0","x":0.5,"y":0.86,"text":"1.50","tone":"good"},{"id":"m1","x":0.5,"y":0.62,"text":"0.00","tone":"bad"},{"id":"m2","x":0.5,"y":0.38,"text":"2.00","tone":"good"},{"id":"m3","x":0.5,"y":0.14,"text":"0.00","tone":"bad"},{"id":"y0","x":0.92,"y":0.7,"text":"?","tone":"mute"},{"id":"y1","x":0.92,"y":0.3,"text":"?","tone":"mute"}],"edges":[{"from":"x0","to":"m0","tone":"mute"},{"from":"x0","to":"m1","tone":"mute"},{"from":"x0","to":"m2","tone":"mute"},{"from":"x0","to":"m3","tone":"mute"},{"from":"x1","to":"m0","tone":"mute"},{"from":"x1","to":"m1","tone":"mute"},{"from":"x1","to":"m2","tone":"mute"},{"from":"x1","to":"m3","tone":"mute"},{"from":"m0","to":"y0","tone":"mute"},{"from":"m0","to":"y1","tone":"mute"},{"from":"m1","to":"y0","tone":"mute"},{"from":"m1","to":"y1","tone":"mute"},{"from":"m2","to":"y0","tone":"mute"},{"from":"m2","to":"y1","tone":"mute"},{"from":"m3","to":"y0","tone":"mute"},{"from":"m3","to":"y1","tone":"mute"}],"title":{"en":"One word through the desk","hi-Latn":"Ek shabd desk se guzarta hua"}},{"type":"bars","names":["place 1","place 2","place 3","place 4"],"values":[1.5,0,2,0],"range":[-4,4],"tones":["good","bad","good","bad"],"title":{"en":"The four middle places","hi-Latn":"Beech ki chaar jagah"}}],"readouts":[{"label":"Word","value":"hai","tone":"main"},{"label":"Places at 0","value":"2","tone":"bad"}]},{"caption":{"en":"Narrow: 4 numbers become 2 again: 1.50 and 4.50. The next word meets the same weights.","hi-Latn":"Patla karo: 4 numbers phir 2 bante hain: 1.50 aur 4.50. Agle shabd ko bhi yahi weights milte hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.08,"y":0.7,"text":"2.0","tone":"mute"},{"id":"x1","x":0.08,"y":0.3,"text":"-1.0","tone":"mute"},{"id":"m0","x":0.5,"y":0.86,"text":"1.50","tone":"good"},{"id":"m1","x":0.5,"y":0.62,"text":"0.00","tone":"bad"},{"id":"m2","x":0.5,"y":0.38,"text":"2.00","tone":"good"},{"id":"m3","x":0.5,"y":0.14,"text":"0.00","tone":"bad"},{"id":"y0","x":0.92,"y":0.7,"text":"1.50","tone":"main"},{"id":"y1","x":0.92,"y":0.3,"text":"4.50","tone":"main"}],"edges":[{"from":"x0","to":"m0","tone":"mute"},{"from":"x0","to":"m1","tone":"mute"},{"from":"x0","to":"m2","tone":"mute"},{"from":"x0","to":"m3","tone":"mute"},{"from":"x1","to":"m0","tone":"mute"},{"from":"x1","to":"m1","tone":"mute"},{"from":"x1","to":"m2","tone":"mute"},{"from":"x1","to":"m3","tone":"mute"},{"from":"m0","to":"y0","tone":"main"},{"from":"m0","to":"y1","tone":"main"},{"from":"m1","to":"y0","tone":"mute"},{"from":"m1","to":"y1","tone":"mute"},{"from":"m2","to":"y0","tone":"main"},{"from":"m2","to":"y1","tone":"main"},{"from":"m3","to":"y0","tone":"mute"},{"from":"m3","to":"y1","tone":"mute"}],"title":{"en":"One word through the desk","hi-Latn":"Ek shabd desk se guzarta hua"}},{"type":"bars","names":["place 1","place 2","place 3","place 4"],"values":[1.5,0,2,0],"range":[-4,4],"tones":["good","bad","good","bad"],"title":{"en":"The four middle places","hi-Latn":"Beech ki chaar jagah"}}],"readouts":[{"label":"Word","value":"hai","tone":"main"},{"label":"Places at 0","value":"2","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the feed-forward layer of a transformer do to one word, and what do two words share?",
+    "back": "Widen with one matrix, set numbers below 0 to 0, narrow with another matrix. Each word is done alone; all words share the weights."
+  },
+  "related": [
+    "ml-keep-the-original-letter",
+    "ml-count-the-knobs",
+    "ml-soft-gate-instead-of-corner"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har shabd ke liye wahi desk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `B T d h` wali line se shuru hota hai. Phir `d` numbers ki `B · T` lines, pehle text 1 ke shabd, phir text 2 ke aur aage isi tarah; `W1` ke liye `h` numbers ki `d` lines; `b1` ke liye `h` numbers ki ek line; `W2` ke liye `d` numbers ki `h` lines; `b2` ke liye `d` numbers ki ek line.",
+      "output_format": "Har case ke liye `B · T` lines, har ek mein ek shabd ke `d` numbers, input wale kram mein, 6 decimals ke saath; phir ek line mein soyi hui jagahon ki ginti. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B, T ≤ 200`\n- `1 ≤ d, h ≤ 200`\n- `the sum of B · T · d over all cases ≤ 40000`\n- `the sum of d · h over all cases ≤ 20000`\n- `every number is from -100 to 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek text aur usme ek shabd hamesha hota hai.",
+        "ties": "Beech ka number theek 0 ho to wo 0 hi gina jaata hai, us se jagah jaagti nahi.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle ek shabd kaagaz par karo: `d` numbers ki row guna `(d, h)` ki table se `h` numbers ki row milti hai.",
+        "`@` aakhri do axes par kaam karta hai, isliye `(B, T, d)` ka array bina loop ke `(d, h)` matrix se mil sakta hai. Bias broadcasting se har row mein judta hai.",
+        "Beech ka `(B, T, h)` array sambhal kar rakho. Jagah soyi hui hai jab wo array text axis aur shabd axis dono par 0 ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek shabd lo aur beech ka har number aur output ka har number seedhe loops se nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore batch par do matrix products aur unke beech ek element-wise maximum; beech ke array ke zeros ko texts aur shabdon par ek saath dekhne se ginti milti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shabd 1 chauda hokar 2, 2, -3 banta hai aur mud kar 2, 2, 0; shabd 2 chauda hokar 3, -1, -1 banta hai aur mud kar 3, 0, 0. Jagah 3 dono shabdon ke liye 0 hai, isliye ek jagah soyi hui hai; jagah 2 shabd 1 par jaagi hai."
+            },
+            {
+              "explanation": "Ek ek shabd ke do texts. Beech ki lists 2, 1.5 aur 1, 3.5 hain: kuch bhi 0 se neeche nahi, isliye koi jagah soyi hui nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek shabd ka chhota network: do input numbers, beech mein chaar jagah, do output numbers. Play karo to shabd chauda hota hai, zero par mudta hai aur patla hota hai; doosra shabd chuno to lines ke weights wahi rehte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Transformer ki feed-forward layer ek shabd ke saath kya karti hai, aur do shabdon mein kya common hai?",
+        "back": "Ek matrix se chauda karo, 0 se chhote numbers ko 0 karo, doosre matrix se patla karo. Har shabd akela chalta hai; weights sabke wahi hain."
+      }
+    }
+  }
+}
