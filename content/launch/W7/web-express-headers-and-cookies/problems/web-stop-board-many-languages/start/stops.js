@@ -2,11 +2,11 @@
 const stops = {
   1042: {
     hi: { name: "स्वारगेट", notice: "कात्रज की बसें गेट 2 से चलती हैं" },
-    mr: { name: "स्वारगेट", notice: "कात्रजच्या बस गेट 2 वरून सुटतात" },
+    mr: { name: "स्वारगेट", notice: "कात्रजची बस गेट 2 वरून सुटते" },
     en: { name: "Swargate", notice: "Buses to Katraj leave from gate 2" },
   },
   2015: {
-    hi: { name: "कोथरूड डिपो", notice: "आख़िरी बस रात 11:20 पर है" },
+    hi: { name: "कोथरूड डिपो", notice: "आखिरी बस रात 11:20 बजे है" },
     mr: { name: "कोथरूड डेपो", notice: "शेवटची बस रात्री 11:20 वाजता आहे" },
     en: { name: "Kothrud Depot", notice: "The last bus is at 11:20 at night" },
   },

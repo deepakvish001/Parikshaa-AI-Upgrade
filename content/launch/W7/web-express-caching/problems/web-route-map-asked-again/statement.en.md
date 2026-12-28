@@ -1,10 +1,10 @@
-Screens at Pune's bus stops ask for their route map every minute. It changes twice a month, yet it is drawn anew each time, and that is costly. **Write `answerMap` in `answer.js`**, which answers `GET /maps/:route`. `maps.js` gives `stamp(route)`, quick, and `draw(route, kind)`, slow.
+Screens at Pune's bus stops ask for their route map every minute. It changes twice a month, yet it is drawn anew each time, which is costly. **Write `answerMap` in `answer.js`**, which answers `GET /maps/:route`. `maps.js` gives `stamp(route)`, quick, and `draw(route, kind)`, slow.
 
-**Which kind.** `Accept` decides: `application/json` or `image/svg+xml`. A caller who takes anything gets JSON, one who takes neither gets `406` and `{"error": "..."}`. An unknown route: `404` and `{"error": "No such route"}`.
+**Which kind.** `Accept` decides: `application/json` or `image/svg+xml`. Anything will do: JSON. Neither will do: `406` and `{"error": "..."}`. An unknown route: `404` and `{"error": "No such route"}`.
 
 **Every `200` and `304`** carries
 
-- `ETag`: a tag that begins and ends with a double quote. It changes with each change of the map, even with two in one second, and JSON and SVG have different tags.
+- `ETag`: a tag in double quotes. It changes with each change of the map, even with two in one second, and JSON and SVG have different tags.
 - `Last-Modified`: `changedAt` from the stamp, as an HTTP date
 - `Cache-Control: no-cache`, and a `Vary` that names `Accept`
 
