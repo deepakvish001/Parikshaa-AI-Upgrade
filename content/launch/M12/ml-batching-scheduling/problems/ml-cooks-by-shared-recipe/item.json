@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-cooks-by-shared-recipe",
+  "version": 1,
+  "title": "Cooks who share a recipe",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "routing",
+      "prefix-sharing",
+      "load-balancing"
+    ],
+    "patterns": [
+      "binary-search-on-answer",
+      "greedy",
+      "longest-common-prefix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, numbers and tests; the classic ideas are routing by shared prompt prefix and cutting a row into parts with the smallest largest load.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Batching and scheduling",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `s`, then a line with the `s` speeds, then `n` lines: the length of a request, followed by its tokens.",
+  "output_format": "For every case one line: the smallest possible largest time in seconds, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, the sum of n over all cases ≤ 20000`\n- `1 ≤ s ≤ 2000, the sum of s over all cases ≤ 2000`\n- `1 ≤ speed ≤ 1000`\n- `1 ≤ length of a request, the sum of all lengths over all cases ≤ 120000`\n- `0 ≤ token ≤ 30000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum over all cases is at most 2000"
+    },
+    {
+      "name": "speed",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 120000,
+      "note": "the sum over all cases is at most 120000"
+    },
+    {
+      "name": "token",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request, and no request is empty; a server with an empty part needs 0 seconds.",
+    "ties": "Only the time is asked, so it does not matter which best cut is used.",
+    "floating": "The time is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-opening-comes-for-free.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a new server has read nothing yet, so the first request of its part must be read in full."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-order-of-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the requests as they came and does not sort them, so equal openings land on different servers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-server-must-work.py"
+      },
+      "expect": "WA",
+      "why": "Gives up when the next request does not fit a slow server, though that server may stay empty."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the full lengths of the requests, as if a common beginning were read again for each one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2\n2 1\n3 5 1 2\n3 5 1 3\n1 7\n2 5 2\n",
+          "expected": "2.500000\n",
+          "explanation": "Sorted: 5 1 2, then 5 1 3, then 5 2, then 7. Server 0 takes the first three with 5 different beginnings: 5 / 2 = 2.5 seconds. Server 1 takes 7: 1 second. Giving 5 2 to server 1 as well makes its work 3, because it must read 5 again: 3 seconds."
+        },
+        {
+          "input": "2\n1 2\n1 3\n3 4 4 4\n3 2\n1 1\n1 9\n1 9\n1 9\n",
+          "expected": "1.000000\n1.000000\n",
+          "explanation": "In case 1 the slow server 0 stays empty and server 1 reads 3 tokens in 1 second. In case 2 all requests are equal: one server reads the token 9 once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n1 0\n",
+          "note": "one request, one server"
+        },
+        {
+          "input": "1\n1 1\n3\n2 8 8\n",
+          "note": "one request, a speed that does not divide it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n1000\n2 30000 30000\n2 30000 0\n",
+          "note": "the largest token and the fastest server"
+        },
+        {
+          "input": "1\n2 7\n1 1 1 1 1 1 1\n2 1 2\n2 2 1\n",
+          "note": "far more servers than requests"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n1 1\n4 6 6 6 6\n3 6 6 6\n2 6 6\n1 6\n",
+          "note": "requests that are beginnings of each other, given longest first"
+        },
+        {
+          "input": "1\n4 2\n1 1\n2 10 1\n2 9 1\n2 10 2\n2 9 2\n",
+          "note": "numbers and not words: 9 comes before 10"
+        },
+        {
+          "input": "1\n3 3\n1 50 1\n4 3 1 4 1\n4 3 1 5 9\n4 2 7 1 8\n",
+          "note": "slow servers first and last, the fast one in the middle takes all"
+        },
+        {
+          "input": "1\n4 2\n1 1\n6 1 1 1 1 1 2\n6 1 1 1 1 1 3\n6 1 1 1 1 1 4\n1 5\n",
+          "note": "the shared opening is long: cutting it costs more than keeping it"
+        },
+        {
+          "input": "1\n6 2\n2 3\n3 8 1 1\n3 4 1 1\n3 8 1 1\n3 4 1 1\n3 8 1 1\n3 4 1 1\n",
+          "note": "equal requests in two groups, far apart in the input"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          50,
+          8,
+          "many"
+        ],
+        [
+          14,
+          40,
+          7,
+          "same"
+        ],
+        [
+          15,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          50,
+          10,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          1500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          480,
+          "chain"
+        ],
+        [
+          32,
+          1,
+          300,
+          "long"
+        ],
+        [
+          33,
+          1,
+          20000,
+          "alone"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In dictionary order, how many beginnings of a request has the request just before it not already brought? Only its neighbour matters. And what about the first request of a part?",
+    "Turn the question round: given a time T, can all requests be served within it? Server j then may do at most `T · speeds[j]` work, and taking as many requests as fit never harms the servers after it.",
+    "With running sums of the new beginnings, the work of a part is the full length of its first request plus a difference of two sums. So the end of each part is found by halving, and T itself too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · n² · tokens)",
+      "space": "O(s · n + tokens)",
+      "summary": "Try every place for every cut: the best time for the first i requests on the first j servers, with the beginnings of each part collected in a set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L log n + 60 · s · log n), where L is the number of all tokens",
+      "space": "O(L)",
+      "summary": "After sorting, the common beginning with the neighbour gives running sums of new work; a guess of the time is checked by letting each server take the longest part that fits, and the guess is halved."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A tree of beginnings with seven sorted requests. For a time chosen by the slider, one server after another takes the next requests as long as they fit, colours its tokens in the tree, and a bar shows how long it needs.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"time","kind":"slider","label":{"en":"Allowed time","hi-Latn":"Allowed time"},"values":["2","2.5","3","3.5","4","5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Seven requests in dictionary order. Each server may take 2 seconds.","hi-Latn":"Saat requests dictionary order mein. Har server 2 seconds le sakta hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"mute"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"mute"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"mute"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"mute"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"mute"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"mute"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"mute"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"mute"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[0,0,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"2 s"},{"label":"Served","value":"0 of 7"}]},{"caption":{"en":"Server 0 takes requests 1 to 2: 4 tokens in 2 seconds. The next one does not fit.","hi-Latn":"Server 0 request 1 se 2 leta hai: 4 tokens, 2 seconds mein. Agli fit nahi hoti."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"main"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"mute"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"mute"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"mute"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"mute"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[2,0,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"2 s"},{"label":"Served","value":"2 of 7","tone":"main"}]},{"caption":{"en":"Server 1 takes request 3: 2 tokens in 2 seconds. The next one does not fit.","hi-Latn":"Server 1 request 3 leta hai: 2 tokens, 2 seconds mein. Agli fit nahi hoti."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A ×2","tone":"second"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"second"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"mute"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"mute"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"mute"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[2,2,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"2 s"},{"label":"Served","value":"3 of 7","tone":"main"}]},{"caption":{"en":"Server 2 takes request 4: 2 tokens in 2 seconds. 3 left over: the time is too short.","hi-Latn":"Server 2 request 4 leta hai: 2 tokens, 2 seconds mein. 3 bach gayi: time kam hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A ×2","tone":"second"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"second"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"third"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"third"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"mute"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[2,2,2],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"2 s"},{"label":"Served","value":"4 of 7","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Seven requests in dictionary order. Each server may take 2.5 seconds.","hi-Latn":"Saat requests dictionary order mein. Har server 2.5 seconds le sakta hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"mute"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"mute"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"mute"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"mute"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"mute"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"mute"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"mute"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"mute"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[0,0,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"2.5 s"},{"label":"Served","value":"0 of 7"}]},{"caption":{"en":"Server 0 takes requests 1 to 3: 5 tokens in 2.5 seconds. The next one does not fit.","hi-Latn":"Server 0 request 1 se 3 leta hai: 5 tokens, 2.5 seconds mein. Agli fit nahi hoti."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"main"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"main"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"mute"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"mute"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"mute"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[2.5,0,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"2.5 s"},{"label":"Served","value":"3 of 7","tone":"main"}]},{"caption":{"en":"Server 1 takes request 4: 2 tokens in 2 seconds. The next one does not fit.","hi-Latn":"Server 1 request 4 leta hai: 2 tokens, 2 seconds mein. Agli fit nahi hoti."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"main"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"main"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"second"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"second"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"mute"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[2.5,2,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"2.5 s"},{"label":"Served","value":"4 of 7","tone":"main"}]},{"caption":{"en":"Server 2 can take nothing within 2.5 seconds. 3 left over: the time is too short.","hi-Latn":"Server 2 ko 2.5 seconds mein kuch nahi milta. 3 bach gayi: time kam hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"main"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"main"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"second"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"second"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"mute"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[2.5,2,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"2.5 s"},{"label":"Served","value":"4 of 7","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Seven requests in dictionary order. Each server may take 3 seconds.","hi-Latn":"Saat requests dictionary order mein. Har server 3 seconds le sakta hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"mute"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"mute"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"mute"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"mute"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"mute"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"mute"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"mute"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"mute"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[0,0,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"3 s"},{"label":"Served","value":"0 of 7"}]},{"caption":{"en":"Server 0 takes requests 1 to 3: 5 tokens in 2.5 seconds. The next one does not fit.","hi-Latn":"Server 0 request 1 se 3 leta hai: 5 tokens, 2.5 seconds mein. Agli fit nahi hoti."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"main"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"main"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"mute"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"mute"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"mute"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[2.5,0,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"3 s"},{"label":"Served","value":"3 of 7","tone":"main"}]},{"caption":{"en":"Server 1 takes requests 4 to 5: 3 tokens in 3 seconds. The next one does not fit.","hi-Latn":"Server 1 request 4 se 5 leta hai: 3 tokens, 3 seconds mein. Agli fit nahi hoti."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"main"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"main"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"second"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"second"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"second"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[2.5,3,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"3 s"},{"label":"Served","value":"5 of 7","tone":"main"}]},{"caption":{"en":"Server 2 takes requests 6 to 7: 3 tokens in 3 seconds. All seven are served: the time is enough.","hi-Latn":"Server 2 request 6 se 7 leta hai: 3 tokens, 3 seconds mein. Saaton ho gayi: time kaafi hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"main"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"main"},{"id":"B","x":0.35,"y":0.3567,"text":"B ×2","tone":"third"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"second"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"second"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"third"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"third"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[2.5,3,3],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"3 s"},{"label":"Served","value":"7 of 7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Seven requests in dictionary order. Each server may take 3.5 seconds.","hi-Latn":"Saat requests dictionary order mein. Har server 3.5 seconds le sakta hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"mute"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"mute"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"mute"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"mute"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"mute"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"mute"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"mute"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"mute"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[0,0,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"3.5 s"},{"label":"Served","value":"0 of 7"}]},{"caption":{"en":"Server 0 takes requests 1 to 4: 7 tokens in 3.5 seconds. The next one does not fit.","hi-Latn":"Server 0 request 1 se 4 leta hai: 7 tokens, 3.5 seconds mein. Agli fit nahi hoti."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"main"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"main"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"main"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"main"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"mute"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[3.5,0,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"3.5 s"},{"label":"Served","value":"4 of 7","tone":"main"}]},{"caption":{"en":"Server 1 takes request 5: 3 tokens in 3 seconds. The next one does not fit.","hi-Latn":"Server 1 request 5 leta hai: 3 tokens, 3 seconds mein. Agli fit nahi hoti."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"main"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"main"},{"id":"B","x":0.35,"y":0.3567,"text":"B ×2","tone":"second"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4) ×2","tone":"second"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"second"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[3.5,3,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"3.5 s"},{"label":"Served","value":"5 of 7","tone":"main"}]},{"caption":{"en":"Server 2 takes requests 6 to 7: 3 tokens in 3 seconds. All seven are served: the time is enough.","hi-Latn":"Server 2 request 6 se 7 leta hai: 3 tokens, 3 seconds mein. Saaton ho gayi: time kaafi hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"main"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"main"},{"id":"B","x":0.35,"y":0.3567,"text":"B ×3","tone":"third"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4) ×2","tone":"second"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"second"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"third"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"third"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[3.5,3,3],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"3.5 s"},{"label":"Served","value":"7 of 7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Seven requests in dictionary order. Each server may take 4 seconds.","hi-Latn":"Saat requests dictionary order mein. Har server 4 seconds le sakta hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"mute"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"mute"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"mute"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"mute"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"mute"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"mute"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"mute"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"mute"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[0,0,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"4 s"},{"label":"Served","value":"0 of 7"}]},{"caption":{"en":"Server 0 takes requests 1 to 5: 8 tokens in 4 seconds. The next one does not fit.","hi-Latn":"Server 0 request 1 se 5 leta hai: 8 tokens, 4 seconds mein. Agli fit nahi hoti."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"main"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"main"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"main"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"main"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"main"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[4,0,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"4 s"},{"label":"Served","value":"5 of 7","tone":"main"}]},{"caption":{"en":"Server 1 takes requests 6 to 7: 3 tokens in 3 seconds. All seven are served: the time is enough.","hi-Latn":"Server 1 request 6 se 7 leta hai: 3 tokens, 3 seconds mein. Saaton ho gayi: time kaafi hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"main"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"main"},{"id":"B","x":0.35,"y":0.3567,"text":"B ×2","tone":"second"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"main"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"main"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"second"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"second"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[4,3,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"4 s"},{"label":"Served","value":"7 of 7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Seven requests in dictionary order. Each server may take 5 seconds.","hi-Latn":"Saat requests dictionary order mein. Har server 5 seconds le sakta hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"mute"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"mute"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"mute"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"mute"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"mute"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"mute"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"mute"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"mute"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"mute"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"mute"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[0,0,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"5 s"},{"label":"Served","value":"0 of 7"}]},{"caption":{"en":"Server 0 takes requests 1 to 7: 10 tokens in 5 seconds. All seven are served: the time is enough.","hi-Latn":"Server 0 request 1 se 7 leta hai: 10 tokens, 5 seconds mein. Saaton ho gayi: time kaafi hai."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.06,"y":0.5,"text":"start","tone":"mute"},{"id":"A","x":0.35,"y":0.7867,"text":"A","tone":"main"},{"id":"AA","x":0.64,"y":0.8583,"text":"A","tone":"main"},{"id":"AAB","x":0.93,"y":0.93,"text":"B (1)","tone":"main"},{"id":"AAC","x":0.93,"y":0.7867,"text":"C (2)","tone":"main"},{"id":"AB","x":0.64,"y":0.6433,"text":"B (3)","tone":"main"},{"id":"B","x":0.35,"y":0.3567,"text":"B","tone":"main"},{"id":"BA","x":0.64,"y":0.4283,"text":"A (4)","tone":"main"},{"id":"BAC","x":0.93,"y":0.3567,"text":"C (5)","tone":"main"},{"id":"BB","x":0.64,"y":0.2133,"text":"B (6)","tone":"main"},{"id":"C","x":0.35,"y":0.07,"text":"C (7)","tone":"main"}],"edges":[{"from":"root","to":"A"},{"from":"A","to":"AA"},{"from":"AA","to":"AAB"},{"from":"AA","to":"AAC"},{"from":"A","to":"AB"},{"from":"root","to":"B"},{"from":"B","to":"BA"},{"from":"BA","to":"BAC"},{"from":"B","to":"BB"},{"from":"root","to":"C"}],"title":{"en":"(3) ends request 3, ×2: read twice","hi-Latn":"(3): request 3 khatam, ×2: do baar padha"}},{"type":"bars","names":["0 (speed 2)","1 (speed 1)","2 (speed 1)"],"values":[5,0,0],"range":[0,5],"tones":["main","second","third"],"title":{"en":"Seconds each server needs","hi-Latn":"Har server ko kitne seconds"}}],"readouts":[{"label":"Allowed","value":"5 s"},{"label":"Served","value":"7 of 7","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Requests in dictionary order are cut into consecutive parts for servers of different speeds. How is the smallest largest time found?",
+    "back": "Guess the time. Each server in turn takes the longest part that fits: full length of its first request plus the new tokens of the others. Halve the guess."
+  },
+  "related": [
+    "ml-shared-openings-tree",
+    "ml-let-in-by-future-room",
+    "ml-every-customer-fair-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek jaisi recipe wale cooks",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `n` aur `s` hain, phir ek line mein `s` speeds, phir `n` lines: request ki length aur uske baad uske tokens.",
+      "output_format": "Har case ke liye ek line: sabse bade time ki sabse chhoti possible value seconds mein, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, the sum of n over all cases ≤ 20000`\n- `1 ≤ s ≤ 2000, the sum of s over all cases ≤ 2000`\n- `1 ≤ speed ≤ 1000`\n- `1 ≤ length of a request, the sum of all lengths over all cases ≤ 120000`\n- `0 ≤ token ≤ 30000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai, aur koi request khaali nahi; khaali hisse wale server ko 0 seconds chahiye.",
+        "ties": "Sirf time poocha gaya hai, isliye kaunsa best cut liya, isse farq nahi padta.",
+        "floating": "Time 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Dictionary order mein, kisi request ki kitni shuruaatein theek pehle wali request nahi laayi? Sirf padosi matter karta hai. Aur hisse ki pehli request ka kya?",
+        "Sawaal ko ulta karo: time T diya ho, to kya saari requests usme ho sakti hain? Tab server j zyada se zyada `T · speeds[j]` work kar sakta hai, aur jitni requests fit hon utni lene se baad wale servers ka kabhi nuksaan nahi hota.",
+        "Nayi shuruaaton ke running sums ke saath, hisse ka work uski pehli request ki poori length plus do sums ka farq hai. Isliye har hisse ka ant aadha-aadha karke milta hai, aur T bhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cut ki har jagah try karo: pehle j servers par pehli i requests ka sabse achha time, har hisse ki shuruaatein ek set mein jama karke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sort karne ke baad, padosi ke saath common shuruaat se naye work ke running sums milte hain; time ka andaaza aise check hota hai ki har server sabse lamba hissa le jo fit ho, aur andaaza aadha-aadha hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sorted: 5 1 2, phir 5 1 3, phir 5 2, phir 7. Server 0 pehli teen leta hai, 5 alag shuruaatein: 5 / 2 = 2.5 seconds. Server 1 sirf 7 leta hai: 1 second. Agar 5 2 bhi server 1 ko do, to uska work 3 hota hai, kyunki 5 dobara padhna padta hai: 3 seconds."
+            },
+            {
+              "explanation": "Case 1 mein dheema server 0 khaali rehta hai aur server 1 3 tokens 1 second mein padhta hai. Case 2 mein saari requests barabar hain: ek server token 9 ko ek baar padhta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat sorted requests ki shuruaaton ka tree. Slider se chune gaye time ke liye ek ke baad ek server agli requests leta hai jab tak fit hon, tree mein apne tokens rangta hai, aur bar dikhata hai use kitna time chahiye."
+        }
+      ],
+      "revision_card": {
+        "front": "Dictionary order ki requests alag speed wale servers ke liye lagataar hisson mein katti hain. Sabse chhota sabse bada time kaise milta hai?",
+        "back": "Time ka andaaza lo. Har server baari baari sabse lamba hissa le jo fit ho: pehli request ki poori length plus baaki ke naye tokens. Andaaze ko aadha karte jao."
+      }
+    }
+  }
+}

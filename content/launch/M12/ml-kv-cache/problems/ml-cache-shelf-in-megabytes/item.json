@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-cache-shelf-in-megabytes",
+  "version": 1,
+  "title": "How big a shelf do the notes need?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "memory",
+      "attention"
+    ],
+    "patterns": [
+      "memory-count",
+      "floor-division"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic idea of counting the memory of a key-value cache.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "The KV cache",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `layers`, `kv_heads`, `head_size`, `bits`, `n` and `room`; then the `n` lengths.",
+  "output_format": "For every case one line: `reserved` and `used` with 6 decimals, then `longest` as a whole number. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ layers, kv_heads ≤ 128`\n- `1 ≤ head_size ≤ 256`\n- `bits ∈ {4, 8, 16, 32}`\n- `1 ≤ n ≤ 256`\n- `1 ≤ length ≤ 100000`\n- `1 ≤ room ≤ 1000000, a whole number`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "layers",
+      "type": "int",
+      "min": 1,
+      "max": 128
+    },
+    {
+      "name": "kv_heads",
+      "type": "int",
+      "min": 1,
+      "max": 128
+    },
+    {
+      "name": "head_size",
+      "type": "int",
+      "min": 1,
+      "max": 256
+    },
+    {
+      "name": "bits",
+      "type": "int",
+      "min": 4,
+      "max": 32
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 256
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request.",
+    "floating": "The MB are compared with a tolerance of 0.000001, absolute or relative; the token count is rounded down."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-to-the-nearest.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the longest length to the nearest whole number, so the last token may not fit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-integers-overflow.py"
+      },
+      "expect": "WA",
+      "why": "Counts the bits in 32-bit integers, which wrap around for a real model."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-empty-places.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the real tokens for the shelf, though every request gets the length of the longest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-room-for-one-request.py"
+      },
+      "expect": "WA",
+      "why": "Gives the whole room to one request and forgets that all of the batch must fit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 4 8 16 2 1\n1024 3072\n",
+          "expected": "1.500000 1.000000 2048\n",
+          "explanation": "One token takes 2 x 2 x 4 x 8 x 16 = 2048 bits, which is 256 bytes. The shelf has 2 x 3072 places: 1.5 MB. Only 4096 places are used: 1 MB. In 1 MB two requests can have 2048 tokens each."
+        },
+        {
+          "input": "2\n1 1 64 4 1 3\n16384\n1 3 64 8 2 1\n8192 8192\n",
+          "expected": "1.000000 1.000000 49152\n6.000000 6.000000 1365\n",
+          "explanation": "In case 1 a token takes 512 bits, 64 bytes. In case 2 a token takes 384 bytes, so one more token for both requests takes 768; 1048576 / 768 is 1365.33, and only 1365 fit."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 4 1 1\n1\n",
+          "note": "one of everything, four bits"
+        },
+        {
+          "input": "1\n1 1 2 8 1 1\n3\n",
+          "note": "one short request, eight bits"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n128 128 256 32 1 1000000\n100000\n",
+          "note": "the largest model, longest request and largest room"
+        },
+        {
+          "input": "1\n128 128 256 32 3 1\n1 2 1\n",
+          "note": "the largest model in the smallest room: nothing fits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 3 1 8 1 1\n7\n1 5 1 8 1 1\n7\n",
+          "note": "the fraction is just above one half: still rounded down"
+        },
+        {
+          "input": "1\n4 8 32 16 4 8\n100 200 300 400\n",
+          "note": "exactly full"
+        },
+        {
+          "input": "1\n12 12 64 16 6 100\n1 1 1 1 1 50000\n",
+          "note": "one long request among short ones"
+        },
+        {
+          "input": "1\n24 2 64 8 5 7\n777 777 777 777 777\n",
+          "note": "all lengths are equal"
+        },
+        {
+          "input": "1\n7 11 13 4 9 2\n9 8 7 6 5 4 3 2 1\n",
+          "note": "a room that is short by one token"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "small"
+        ],
+        [
+          12,
+          60,
+          9,
+          "small"
+        ],
+        [
+          13,
+          60,
+          4,
+          "tight"
+        ],
+        [
+          14,
+          60,
+          12,
+          "tight"
+        ],
+        [
+          15,
+          60,
+          8,
+          "real"
+        ],
+        [
+          16,
+          60,
+          30,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          256,
+          "real"
+        ],
+        [
+          22,
+          60,
+          256,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          200,
+          "tight"
+        ],
+        [
+          32,
+          60,
+          100,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First find the cost of one token of one request in bits. What does each of the five factors stand for?",
+    "The whole shelf has `n` rows, each as long as the longest request. The used part has only as many places as the sum of the lengths.",
+    "For the last answer turn `room` into bits too, and divide whole numbers by the cost of one more token for all `n` requests. Rounding down is what \"still fits\" means."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + layers)",
+      "space": "O(1)",
+      "summary": "Walk over the layers to add up the bits of one token, then over the requests to add up both sums of tokens."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "One product gives the bits of a token; multiply it by the reserved places and by the used places, and divide the room by it for the longest length."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four bars show the memory of one request with 32, 16, 8 and 4 bits a number. The bars grow as more tokens are kept, and turn red when they pass the room. A control changes the number of key-value heads.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"heads","kind":"choice","label":{"en":"Key-value heads","hi-Latn":"Key-value heads"},"values":["32","8","2"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"512 tokens, 32 key-value heads: 256 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"512 tokens, 32 key-value heads: 16 bits par 256 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[512,256,128,64],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"512","tone":"main"},{"label":"One token, 16 bits","value":"512 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"1024 tokens, 32 key-value heads: 512 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"1024 tokens, 32 key-value heads: 16 bits par 512 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[1024,512,256,128],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"1024","tone":"main"},{"label":"One token, 16 bits","value":"512 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"1536 tokens, 32 key-value heads: 768 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"1536 tokens, 32 key-value heads: 16 bits par 768 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[1536,768,384,192],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"1536","tone":"main"},{"label":"One token, 16 bits","value":"512 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"2048 tokens, 32 key-value heads: 1024 MB with 16 bits. The room is 1536 MB; 3 of the 4 number sizes fit.","hi-Latn":"2048 tokens, 32 key-value heads: 16 bits par 1024 MB. Room 1536 MB hai; 4 mein se 3 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[2048,1024,512,256],"range":[0,4096],"tones":["bad","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"2048","tone":"main"},{"label":"One token, 16 bits","value":"512 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"2560 tokens, 32 key-value heads: 1280 MB with 16 bits. The room is 1536 MB; 3 of the 4 number sizes fit.","hi-Latn":"2560 tokens, 32 key-value heads: 16 bits par 1280 MB. Room 1536 MB hai; 4 mein se 3 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[2560,1280,640,320],"range":[0,4096],"tones":["bad","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"2560","tone":"main"},{"label":"One token, 16 bits","value":"512 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"3072 tokens, 32 key-value heads: 1536 MB with 16 bits. The room is 1536 MB; 3 of the 4 number sizes fit.","hi-Latn":"3072 tokens, 32 key-value heads: 16 bits par 1536 MB. Room 1536 MB hai; 4 mein se 3 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[3072,1536,768,384],"range":[0,4096],"tones":["bad","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"3072","tone":"main"},{"label":"One token, 16 bits","value":"512 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"3584 tokens, 32 key-value heads: 1792 MB with 16 bits. The room is 1536 MB; 2 of the 4 number sizes fit.","hi-Latn":"3584 tokens, 32 key-value heads: 16 bits par 1792 MB. Room 1536 MB hai; 4 mein se 2 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[3584,1792,896,448],"range":[0,4096],"tones":["bad","bad","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"3584","tone":"main"},{"label":"One token, 16 bits","value":"512 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"4096 tokens, 32 key-value heads: 2048 MB with 16 bits. The room is 1536 MB; 2 of the 4 number sizes fit.","hi-Latn":"4096 tokens, 32 key-value heads: 16 bits par 2048 MB. Room 1536 MB hai; 4 mein se 2 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[4096,2048,1024,512],"range":[0,4096],"tones":["bad","bad","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"4096","tone":"main"},{"label":"One token, 16 bits","value":"512 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]}]},{"frames":[{"caption":{"en":"512 tokens, 8 key-value heads: 64 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"512 tokens, 8 key-value heads: 16 bits par 64 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[128,64,32,16],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"512","tone":"main"},{"label":"One token, 16 bits","value":"128 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"1024 tokens, 8 key-value heads: 128 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"1024 tokens, 8 key-value heads: 16 bits par 128 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[256,128,64,32],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"1024","tone":"main"},{"label":"One token, 16 bits","value":"128 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"1536 tokens, 8 key-value heads: 192 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"1536 tokens, 8 key-value heads: 16 bits par 192 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[384,192,96,48],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"1536","tone":"main"},{"label":"One token, 16 bits","value":"128 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"2048 tokens, 8 key-value heads: 256 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"2048 tokens, 8 key-value heads: 16 bits par 256 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[512,256,128,64],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"2048","tone":"main"},{"label":"One token, 16 bits","value":"128 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"2560 tokens, 8 key-value heads: 320 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"2560 tokens, 8 key-value heads: 16 bits par 320 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[640,320,160,80],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"2560","tone":"main"},{"label":"One token, 16 bits","value":"128 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"3072 tokens, 8 key-value heads: 384 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"3072 tokens, 8 key-value heads: 16 bits par 384 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[768,384,192,96],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"3072","tone":"main"},{"label":"One token, 16 bits","value":"128 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"3584 tokens, 8 key-value heads: 448 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"3584 tokens, 8 key-value heads: 16 bits par 448 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[896,448,224,112],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"3584","tone":"main"},{"label":"One token, 16 bits","value":"128 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"4096 tokens, 8 key-value heads: 512 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"4096 tokens, 8 key-value heads: 16 bits par 512 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[1024,512,256,128],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"4096","tone":"main"},{"label":"One token, 16 bits","value":"128 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]}]},{"frames":[{"caption":{"en":"512 tokens, 2 key-value heads: 16 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"512 tokens, 2 key-value heads: 16 bits par 16 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[32,16,8,4],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"512","tone":"main"},{"label":"One token, 16 bits","value":"32 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"1024 tokens, 2 key-value heads: 32 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"1024 tokens, 2 key-value heads: 16 bits par 32 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[64,32,16,8],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"1024","tone":"main"},{"label":"One token, 16 bits","value":"32 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"1536 tokens, 2 key-value heads: 48 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"1536 tokens, 2 key-value heads: 16 bits par 48 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[96,48,24,12],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"1536","tone":"main"},{"label":"One token, 16 bits","value":"32 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"2048 tokens, 2 key-value heads: 64 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"2048 tokens, 2 key-value heads: 16 bits par 64 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[128,64,32,16],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"2048","tone":"main"},{"label":"One token, 16 bits","value":"32 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"2560 tokens, 2 key-value heads: 80 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"2560 tokens, 2 key-value heads: 16 bits par 80 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[160,80,40,20],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"2560","tone":"main"},{"label":"One token, 16 bits","value":"32 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"3072 tokens, 2 key-value heads: 96 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"3072 tokens, 2 key-value heads: 16 bits par 96 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[192,96,48,24],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"3072","tone":"main"},{"label":"One token, 16 bits","value":"32 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"3584 tokens, 2 key-value heads: 112 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"3584 tokens, 2 key-value heads: 16 bits par 112 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[224,112,56,28],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"3584","tone":"main"},{"label":"One token, 16 bits","value":"32 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]},{"caption":{"en":"4096 tokens, 2 key-value heads: 128 MB with 16 bits. The room is 1536 MB; 4 of the 4 number sizes fit.","hi-Latn":"4096 tokens, 2 key-value heads: 16 bits par 128 MB. Room 1536 MB hai; 4 mein se 4 number sizes fit hote hain."},"panels":[{"type":"bars","names":["32 bits","16 bits","8 bits","4 bits"],"values":[256,128,64,32],"range":[0,4096],"tones":["good","good","good","good"],"title":{"en":"MB for one request","hi-Latn":"Ek request ke MB"}}],"readouts":[{"label":"Tokens","value":"4096","tone":"main"},{"label":"One token, 16 bits","value":"32 KB","tone":"second"},{"label":"Room","value":"1536 MB","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How many bytes does a KV cache take?",
+    "back": "2 (key and value) x layers x key-value heads x head size x bits / 8 for one token; times the batch, times the longest length when requests are padded."
+  },
+  "related": [
+    "ml-reading-then-writing-work",
+    "ml-heads-that-share-notes",
+    "ml-notes-in-few-bits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Notes ke liye kitni badi shelf chahiye?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `layers`, `kv_heads`, `head_size`, `bits`, `n` aur `room`; phir `n` lengths.",
+      "output_format": "Har case ke liye ek line: `reserved` aur `used` 6 decimals ke saath, phir `longest` poore number mein. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ layers, kv_heads ≤ 128`\n- `1 ≤ head_size ≤ 256`\n- `bits ∈ {4, 8, 16, 32}`\n- `1 ≤ n ≤ 256`\n- `1 ≤ length ≤ 100000`\n- `1 ≤ room ≤ 1000000, a whole number`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai.",
+        "floating": "MB 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative; tokens ki ginti neeche ki taraf round hoti hai."
+      },
+      "hints": [
+        "Pehle ek request ke ek token ka kharch bits mein nikalo. Paanchon factors kis cheez ke liye hain?",
+        "Poori shelf mein `n` rows hain, har ek sabse lambi request jitni. Used hisse mein sirf lengths ke sum jitni jagah hain.",
+        "Aakhri jawab ke liye `room` ko bhi bits mein badlo, aur saari `n` requests ke ek aur token ke kharch se poore numbers mein divide karo. Neeche round karna hi \"abhi fit hota hai\" ka matlab hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Layers par chal kar ek token ke bits jodo, phir requests par chal kar dono tarah ke tokens ka sum jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek product se ek token ke bits milte hain; use reserved jagah aur used jagah se multiply karo, aur longest ke liye room ko usse divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek token 2 x 2 x 4 x 8 x 16 = 2048 bits leta hai, yaani 256 bytes. Shelf mein 2 x 3072 jagah hain: 1.5 MB. Sirf 4096 jagah use hui: 1 MB. 1 MB mein do requests ke 2048 tokens har ek aa sakte hain."
+            },
+            {
+              "explanation": "Case 1 mein ek token 512 bits leta hai, 64 bytes. Case 2 mein ek token 384 bytes leta hai, isliye dono requests ka ek aur token 768 leta hai; 1048576 / 768 = 1365.33 hai, aur sirf 1365 fit hote hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar bars ek request ki memory dikhate hain, har number 32, 16, 8 ya 4 bits ka. Zyada tokens rakhne par bars badhte hain, aur room se bade hone par laal ho jaate hain. Control se key-value heads ki ginti badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "KV cache kitne bytes leta hai?",
+        "back": "Ek token ke liye 2 (key aur value) x layers x key-value heads x head size x bits / 8; phir batch se, aur padding ho to sabse lambi length se multiply karo."
+      }
+    }
+  }
+}

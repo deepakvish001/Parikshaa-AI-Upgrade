@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-last-in-steps-aside",
+  "version": 1,
+  "title": "The last one in steps aside",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "scheduling",
+      "memory",
+      "simulation"
+    ],
+    "patterns": [
+      "event-simulation",
+      "queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, numbers and tests; the classic idea is pre-emption with recomputation in a language model server whose cache memory runs out.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Batching and scheduling",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `limit`, then come `n` lines with `arrive`, `prompt` and `need` of one request.",
+  "output_format": "For every case two lines: the `n` finishing steps; then `thrown` and `again`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000, the sum of n over all cases ≤ 2000`\n- `0 ≤ arrive ≤ 10^9, never falling`\n- `1 ≤ prompt, need ≤ 100000`\n- `prompt + need ≤ limit ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum over all cases is at most 2000"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 2,
+      "max": 1000000
+    },
+    {
+      "name": "arrive",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "prompt",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request.",
+    "ties": "Requests that arrive together count in the order of the input; the largest index is thrown out first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-one-is-thrown-out.py"
+      },
+      "expect": "WA",
+      "why": "Throws out the request that has been inside longest instead of the latest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-to-the-end-of-the-queue.py"
+      },
+      "expect": "WA",
+      "why": "Sends the thrown-out request to the back of the queue, behind people who came after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-only-the-prompt.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the prompt as read again, though the tokens already written have to be read again too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-it-all-anew.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the tokens already written when a request is thrown out, so it starts its answer from the beginning."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 10\n0 2 5\n0 3 3\n1 5\n4 1 1\n",
+          "expected": "5 6\n1 5\n5\n0 0\n",
+          "explanation": "In case 1 both write in steps 1 and 2 and hold 4 + 5 = 9. Step 3 would need 11, so the second is thrown out with 2 tokens written. The first ends in step 5; in step 6 the second reads 3 + 2 = 5 tokens again and writes its last one."
+        },
+        {
+          "input": "1\n3 12\n0 4 3\n0 2 4\n1 3 2\n",
+          "expected": "3 4 5\n0 0\n",
+          "explanation": "The third request finds no room in steps 2 and 3. The first ends in step 3, exactly at the limit of 12, so nobody is thrown out and the third runs in steps 4 and 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\n0 1 1\n",
+          "note": "one request, one token"
+        },
+        {
+          "input": "1\n1 9\n3 4 5\n",
+          "note": "one request that fills the memory exactly"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 200000\n1000000000 100000 100000\n",
+          "note": "the largest single request, very late"
+        },
+        {
+          "input": "1\n2 200000\n0 100000 100000\n0 1 100000\n",
+          "note": "two long ones that push each other for many steps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 12\n0 1 9\n0 3 5\n0 3 5\n",
+          "note": "two are thrown out before one step"
+        },
+        {
+          "input": "1\n4 10\n0 1 4\n0 1 6\n0 1 8\n0 1 8\n",
+          "note": "thrown out twice"
+        },
+        {
+          "input": "1\n3 9\n0 2 6\n0 2 6\n2 1 1\n",
+          "note": "the one thrown out stands before one that came later"
+        },
+        {
+          "input": "1\n3 6\n2 2 2\n9 1 5\n30 3 3\n",
+          "note": "idle steps between two arrivals"
+        },
+        {
+          "input": "1\n3 10\n0 4 6\n0 4 2\n1 1 1\n",
+          "note": "a small late one may not jump over the front of the queue"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          6,
+          "roomy"
+        ],
+        [
+          14,
+          40,
+          7,
+          "gaps"
+        ],
+        [
+          15,
+          40,
+          10,
+          "roomy"
+        ],
+        [
+          16,
+          40,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          8,
+          250,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2000,
+          "long"
+        ],
+        [
+          32,
+          1,
+          2000,
+          "crowd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep three things: the queue, the list of requests inside, and the number of places held. Write down one step with exactly the two parts of the statement, first out, then in.",
+    "Most steps are boring: nobody leaves, enters or ends. How many steps can pass before one of these things can happen?",
+    "The next event is the nearest of three: somebody inside writes its last token, the free places are used up at one per request and step, or the front of the queue arrives. Jump there in one go."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(all tokens + idle steps)",
+      "space": "O(n)",
+      "summary": "Play every single step exactly as the rules say and add up the places held from the start each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(events · requests inside)",
+      "space": "O(n)",
+      "summary": "Do the out and in parts only at events, and between them jump over all the steps in which nothing changes but the number of tokens."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A bar for each of five requests shows the tokens it holds, and below a line shows the whole memory climbing to the limit. When it would pass the limit, the latest request loses its bar and waits. The control sets the limit.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"limit","kind":"choice","label":{"en":"Memory limit","hi-Latn":"Memory ki limit"},"values":["12","16","24"],"start":1}],"marks":[{"type":"line","points":[[0,0],[1,7]],"tone":"main"},{"type":"dots","points":[[1,7]],"tone":"main","big":true},{"type":"segments","pairs":[[0,12,20,12]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,7],[2,9]],"tone":"main"},{"type":"dots","points":[[2,9]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,9],[3,11]],"tone":"main"},{"type":"dots","points":[[3,11]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,9],[3,11],[4,7]],"tone":"main"},{"type":"dots","points":[[4,7]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,9],[3,11],[4,7],[5,8]],"tone":"main"},{"type":"dots","points":[[5,8]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,9],[3,11],[4,7],[5,8],[6,9]],"tone":"main"},{"type":"dots","points":[[6,9]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,9],[3,11],[4,7],[5,8],[6,9],[7,11]],"tone":"main"},{"type":"dots","points":[[7,11]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,9],[3,11],[4,7],[5,8],[6,9],[7,11],[8,7]],"tone":"main"},{"type":"dots","points":[[8,7]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,9],[3,11],[4,7],[5,8],[6,9],[7,11],[8,7],[9,8]],"tone":"main"},{"type":"dots","points":[[9,8]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,9],[3,11],[4,7],[5,8],[6,9],[7,11],[8,7],[9,8],[10,9]],"tone":"main"},{"type":"dots","points":[[10,9]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,9],[3,11],[4,7],[5,8],[6,9],[7,11],[8,7],[9,8],[10,9],[11,11]],"tone":"main"},{"type":"dots","points":[[11,11]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,9],[3,11],[4,7],[5,8],[6,9],[7,11],[8,7],[9,8],[10,9],[11,11],[12,10]],"tone":"main"},{"type":"dots","points":[[12,10]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,9],[3,11],[4,7],[5,8],[6,9],[7,11],[8,7],[9,8],[10,9],[11,11],[12,10],[13,12]],"tone":"main"},{"type":"dots","points":[[13,12]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,9],[3,11],[4,7],[5,8],[6,9],[7,11],[8,7],[9,8],[10,9],[11,11],[12,10],[13,12],[14,9]],"tone":"main"},{"type":"dots","points":[[14,9]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,9],[3,11],[4,7],[5,8],[6,9],[7,11],[8,7],[9,8],[10,9],[11,11],[12,10],[13,12],[14,9],[15,9]],"tone":"main"},{"type":"dots","points":[[15,9]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,9],[3,11],[4,7],[5,8],[6,9],[7,11],[8,7],[9,8],[10,9],[11,11],[12,10],[13,12],[14,9],[15,9],[16,5]],"tone":"main"},{"type":"dots","points":[[16,5]],"tone":"main","big":true},{"type":"segments","pairs":[[0,16,20,16]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,7],[2,14]],"tone":"main"},{"type":"dots","points":[[2,14]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,11]],"tone":"main"},{"type":"line","points":[[0,0],[1,7],[2,14],[3,11],[4,13]],"tone":"main"},{"type":"dots","points":[[4,13]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,11],[4,13],[5,15]],"tone":"main"},{"type":"dots","points":[[5,15]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,11],[4,13],[5,15],[6,9]],"tone":"main"},{"type":"line","points":[[0,0],[1,7],[2,14],[3,11],[4,13],[5,15],[6,9],[7,16]],"tone":"main"},{"type":"dots","points":[[7,16]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,11],[4,13],[5,15],[6,9],[7,16],[8,16]],"tone":"main"},{"type":"dots","points":[[8,16]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,11],[4,13],[5,15],[6,9],[7,16],[8,16],[9,14]],"tone":"main"},{"type":"dots","points":[[9,14]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,11],[4,13],[5,15],[6,9],[7,16],[8,16],[9,14],[10,13]],"tone":"main"},{"type":"dots","points":[[10,13]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,11],[4,13],[5,15],[6,9],[7,16],[8,16],[9,14],[10,13],[11,9]],"tone":"main"},{"type":"dots","points":[[11,9]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,11],[4,13],[5,15],[6,9],[7,16],[8,16],[9,14],[10,13],[11,9],[12,5]],"tone":"main"},{"type":"dots","points":[[12,5]],"tone":"main","big":true},{"type":"segments","pairs":[[0,24,20,24]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,19]],"tone":"main"},{"type":"dots","points":[[3,19]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,19],[4,23]],"tone":"main"},{"type":"dots","points":[[4,23]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,19],[4,23],[5,23]],"tone":"main"},{"type":"dots","points":[[5,23]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,19],[4,23],[5,23],[6,17]],"tone":"main"},{"type":"dots","points":[[6,17]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,19],[4,23],[5,23],[6,17],[7,22]],"tone":"main"},{"type":"dots","points":[[7,22]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,19],[4,23],[5,23],[6,17],[7,22],[8,8]],"tone":"main"},{"type":"dots","points":[[8,8]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,19],[4,23],[5,23],[6,17],[7,22],[8,8],[9,4]],"tone":"main"},{"type":"dots","points":[[9,4]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,7],[2,14],[3,19],[4,23],[5,23],[6,17],[7,22],[8,8],[9,4],[10,5]],"tone":"main"},{"type":"dots","points":[[10,5]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 1: A, B in. 7 of 12 places are held.","hi-Latn":"Step 1: A, B andar. 12 mein se 7 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B","C -","D -","E -"],"values":[4,3,0,0,0],"range":[0,12],"tones":["main","main","mute","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[0,1,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"7 of 12","tone":"main"},{"label":"Thrown out so far","value":"0","tone":"bad"}]},{"caption":{"en":"Step 2: 9 of 12 places are held.","hi-Latn":"Step 2: 12 mein se 9 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B","C waits","D -","E -"],"values":[5,4,0,0,0],"range":[0,12],"tones":["main","main","mute","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[3,4,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"9 of 12","tone":"main"},{"label":"Thrown out so far","value":"0","tone":"bad"}]},{"caption":{"en":"Step 3: 11 of 12 places are held.","hi-Latn":"Step 3: 12 mein se 11 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B","C waits","D waits","E -"],"values":[6,5,0,0,0],"range":[0,12],"tones":["main","main","mute","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[5,6,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"11 of 12","tone":"main"},{"label":"Thrown out so far","value":"0","tone":"bad"}]},{"caption":{"en":"Step 4: no room for one more token each, so B steps aside. 7 of 12 places are held.","hi-Latn":"Step 4: sabke ek aur token ki jagah nahi, isliye B hat jaati hai. 12 mein se 7 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B out","C waits","D waits","E -"],"values":[7,0,0,0,0],"range":[0,12],"tones":["main","bad","mute","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[7,8,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"7 of 12","tone":"main"},{"label":"Thrown out so far","value":"1","tone":"bad"}]},{"caption":{"en":"Step 5: 8 of 12 places are held.","hi-Latn":"Step 5: 12 mein se 8 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B waits","C waits","D waits","E waits"],"values":[8,0,0,0,0],"range":[0,12],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[9,10,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"8 of 12","tone":"main"},{"label":"Thrown out so far","value":"1","tone":"bad"}]},{"caption":{"en":"Step 6: A finished. 9 of 12 places are held.","hi-Latn":"Step 6: A khatam. 12 mein se 9 jagah li hui hai."},"panels":[{"type":"bars","names":["A ends","B waits","C waits","D waits","E waits"],"values":[9,0,0,0,0],"range":[0,12],"tones":["good","mute","mute","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[11,12,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"9 of 12","tone":"main"},{"label":"Thrown out so far","value":"1","tone":"bad"}]},{"caption":{"en":"Step 7: B, C in. 11 of 12 places are held.","hi-Latn":"Step 7: B, C andar. 12 mein se 11 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B","C","D waits","E waits"],"values":[0,6,5,0,0],"range":[0,12],"tones":["mute","main","main","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[13,14,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"11 of 12","tone":"main"},{"label":"Thrown out so far","value":"1","tone":"bad"}]},{"caption":{"en":"Step 8: no room for one more token each, so C steps aside. 7 of 12 places are held.","hi-Latn":"Step 8: sabke ek aur token ki jagah nahi, isliye C hat jaati hai. 12 mein se 7 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B","C out","D waits","E waits"],"values":[0,7,0,0,0],"range":[0,12],"tones":["mute","main","bad","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[15,16,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"7 of 12","tone":"main"},{"label":"Thrown out so far","value":"2","tone":"bad"}]},{"caption":{"en":"Step 9: 8 of 12 places are held.","hi-Latn":"Step 9: 12 mein se 8 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B","C waits","D waits","E waits"],"values":[0,8,0,0,0],"range":[0,12],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[17,18,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"8 of 12","tone":"main"},{"label":"Thrown out so far","value":"2","tone":"bad"}]},{"caption":{"en":"Step 10: B finished. 9 of 12 places are held.","hi-Latn":"Step 10: B khatam. 12 mein se 9 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B ends","C waits","D waits","E waits"],"values":[0,9,0,0,0],"range":[0,12],"tones":["mute","good","mute","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[19,20,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"9 of 12","tone":"main"},{"label":"Thrown out so far","value":"2","tone":"bad"}]},{"caption":{"en":"Step 11: C, D, E in. 11 of 12 places are held.","hi-Latn":"Step 11: C, D, E andar. 12 mein se 11 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B done","C","D","E"],"values":[0,0,6,2,3],"range":[0,12],"tones":["mute","mute","main","main","main"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[21,22,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"11 of 12","tone":"main"},{"label":"Thrown out so far","value":"2","tone":"bad"}]},{"caption":{"en":"Step 12: no room for one more token each, so E steps aside. 10 of 12 places are held.","hi-Latn":"Step 12: sabke ek aur token ki jagah nahi, isliye E hat jaati hai. 12 mein se 10 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B done","C","D","E out"],"values":[0,0,7,3,0],"range":[0,12],"tones":["mute","mute","main","main","bad"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[23,24,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"10 of 12","tone":"main"},{"label":"Thrown out so far","value":"3","tone":"bad"}]},{"caption":{"en":"Step 13: 12 of 12 places are held.","hi-Latn":"Step 13: 12 mein se 12 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B done","C","D","E waits"],"values":[0,0,8,4,0],"range":[0,12],"tones":["mute","mute","main","main","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[25,26,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"12 of 12","tone":"main"},{"label":"Thrown out so far","value":"3","tone":"bad"}]},{"caption":{"en":"Step 14: no room for one more token each, so D steps aside. C finished. 9 of 12 places are held.","hi-Latn":"Step 14: sabke ek aur token ki jagah nahi, isliye D hat jaati hai. C khatam. 12 mein se 9 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B done","C ends","D out","E waits"],"values":[0,0,9,0,0],"range":[0,12],"tones":["mute","mute","good","bad","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[27,28,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"9 of 12","tone":"main"},{"label":"Thrown out so far","value":"4","tone":"bad"}]},{"caption":{"en":"Step 15: D, E in. D finished. 9 of 12 places are held.","hi-Latn":"Step 15: D, E andar. D khatam. 12 mein se 9 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B done","C done","D ends","E"],"values":[0,0,0,5,4],"range":[0,12],"tones":["mute","mute","mute","good","main"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[29,30,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"9 of 12","tone":"main"},{"label":"Thrown out so far","value":"4","tone":"bad"}]},{"caption":{"en":"Step 16: E finished. 5 of 12 places are held.","hi-Latn":"Step 16: E khatam. 12 mein se 5 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B done","C done","D done","E ends"],"values":[0,0,0,0,5],"range":[0,12],"tones":["mute","mute","mute","mute","good"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[31,32,2],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"5 of 12","tone":"main"},{"label":"Thrown out so far","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 1: A, B in. 7 of 16 places are held.","hi-Latn":"Step 1: A, B andar. 16 mein se 7 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B","C -","D -","E -"],"values":[4,3,0,0,0],"range":[0,12],"tones":["main","main","mute","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[0,1,33],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"7 of 16","tone":"main"},{"label":"Thrown out so far","value":"0","tone":"bad"}]},{"caption":{"en":"Step 2: C in. 14 of 16 places are held.","hi-Latn":"Step 2: C andar. 16 mein se 14 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B","C","D -","E -"],"values":[5,4,5,0,0],"range":[0,12],"tones":["main","main","main","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[34,35,33],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"14 of 16","tone":"main"},{"label":"Thrown out so far","value":"0","tone":"bad"}]},{"caption":{"en":"Step 3: no room for one more token each, so C steps aside. 11 of 16 places are held.","hi-Latn":"Step 3: sabke ek aur token ki jagah nahi, isliye C hat jaati hai. 16 mein se 11 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B","C out","D waits","E -"],"values":[6,5,0,0,0],"range":[0,12],"tones":["main","main","bad","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[36,6,33],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"11 of 16","tone":"main"},{"label":"Thrown out so far","value":"1","tone":"bad"}]},{"caption":{"en":"Step 4: 13 of 16 places are held.","hi-Latn":"Step 4: 16 mein se 13 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B","C waits","D waits","E -"],"values":[7,6,0,0,0],"range":[0,12],"tones":["main","main","mute","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[37,38,33],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"13 of 16","tone":"main"},{"label":"Thrown out so far","value":"1","tone":"bad"}]},{"caption":{"en":"Step 5: 15 of 16 places are held.","hi-Latn":"Step 5: 16 mein se 15 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B","C waits","D waits","E waits"],"values":[8,7,0,0,0],"range":[0,12],"tones":["main","main","mute","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[39,40,33],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"15 of 16","tone":"main"},{"label":"Thrown out so far","value":"1","tone":"bad"}]},{"caption":{"en":"Step 6: no room for one more token each, so B steps aside. A finished. 9 of 16 places are held.","hi-Latn":"Step 6: sabke ek aur token ki jagah nahi, isliye B hat jaati hai. A khatam. 16 mein se 9 jagah li hui hai."},"panels":[{"type":"bars","names":["A ends","B out","C waits","D waits","E waits"],"values":[9,0,0,0,0],"range":[0,12],"tones":["good","bad","mute","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[41,12,33],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"9 of 16","tone":"main"},{"label":"Thrown out so far","value":"2","tone":"bad"}]},{"caption":{"en":"Step 7: B, C, D in. 16 of 16 places are held.","hi-Latn":"Step 7: B, C, D andar. 16 mein se 16 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B","C","D","E waits"],"values":[0,8,6,2,0],"range":[0,12],"tones":["mute","main","main","main","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[42,43,33],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"16 of 16","tone":"main"},{"label":"Thrown out so far","value":"2","tone":"bad"}]},{"caption":{"en":"Step 8: no room for one more token each, so D steps aside. B finished. 16 of 16 places are held.","hi-Latn":"Step 8: sabke ek aur token ki jagah nahi, isliye D hat jaati hai. B khatam. 16 mein se 16 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B ends","C","D out","E waits"],"values":[0,9,7,0,0],"range":[0,12],"tones":["mute","good","main","bad","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[44,45,33],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"16 of 16","tone":"main"},{"label":"Thrown out so far","value":"3","tone":"bad"}]},{"caption":{"en":"Step 9: D, E in. 14 of 16 places are held.","hi-Latn":"Step 9: D, E andar. 16 mein se 14 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B done","C","D","E"],"values":[0,0,8,3,3],"range":[0,12],"tones":["mute","mute","main","main","main"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[46,47,33],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"14 of 16","tone":"main"},{"label":"Thrown out so far","value":"3","tone":"bad"}]},{"caption":{"en":"Step 10: no room for one more token each, so E steps aside. C finished. 13 of 16 places are held.","hi-Latn":"Step 10: sabke ek aur token ki jagah nahi, isliye E hat jaati hai. C khatam. 16 mein se 13 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B done","C ends","D","E out"],"values":[0,0,9,4,0],"range":[0,12],"tones":["mute","mute","good","main","bad"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[48,49,33],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"13 of 16","tone":"main"},{"label":"Thrown out so far","value":"4","tone":"bad"}]},{"caption":{"en":"Step 11: E in. D finished. 9 of 16 places are held.","hi-Latn":"Step 11: E andar. D khatam. 16 mein se 9 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B done","C done","D ends","E"],"values":[0,0,0,5,4],"range":[0,12],"tones":["mute","mute","mute","good","main"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[50,51,33],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"9 of 16","tone":"main"},{"label":"Thrown out so far","value":"4","tone":"bad"}]},{"caption":{"en":"Step 12: E finished. 5 of 16 places are held.","hi-Latn":"Step 12: E khatam. 16 mein se 5 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B done","C done","D done","E ends"],"values":[0,0,0,0,5],"range":[0,12],"tones":["mute","mute","mute","mute","good"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[52,53,33],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"5 of 16","tone":"main"},{"label":"Thrown out so far","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 1: A, B in. 7 of 24 places are held.","hi-Latn":"Step 1: A, B andar. 24 mein se 7 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B","C -","D -","E -"],"values":[4,3,0,0,0],"range":[0,12],"tones":["main","main","mute","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[0,1,54],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"7 of 24","tone":"main"},{"label":"Thrown out so far","value":"0","tone":"bad"}]},{"caption":{"en":"Step 2: C in. 14 of 24 places are held.","hi-Latn":"Step 2: C andar. 24 mein se 14 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B","C","D -","E -"],"values":[5,4,5,0,0],"range":[0,12],"tones":["main","main","main","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[34,35,54],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"14 of 24","tone":"main"},{"label":"Thrown out so far","value":"0","tone":"bad"}]},{"caption":{"en":"Step 3: D in. 19 of 24 places are held.","hi-Latn":"Step 3: D andar. 24 mein se 19 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B","C","D","E -"],"values":[6,5,6,2,0],"range":[0,12],"tones":["main","main","main","main","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[55,56,54],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"19 of 24","tone":"main"},{"label":"Thrown out so far","value":"0","tone":"bad"}]},{"caption":{"en":"Step 4: 23 of 24 places are held.","hi-Latn":"Step 4: 24 mein se 23 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B","C","D","E -"],"values":[7,6,7,3,0],"range":[0,12],"tones":["main","main","main","main","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[57,58,54],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"23 of 24","tone":"main"},{"label":"Thrown out so far","value":"0","tone":"bad"}]},{"caption":{"en":"Step 5: no room for one more token each, so D steps aside. 23 of 24 places are held.","hi-Latn":"Step 5: sabke ek aur token ki jagah nahi, isliye D hat jaati hai. 24 mein se 23 jagah li hui hai."},"panels":[{"type":"bars","names":["A","B","C","D out","E waits"],"values":[8,7,8,0,0],"range":[0,12],"tones":["main","main","main","bad","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[59,60,54],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"23 of 24","tone":"main"},{"label":"Thrown out so far","value":"1","tone":"bad"}]},{"caption":{"en":"Step 6: no room for one more token each, so C steps aside. A finished. 17 of 24 places are held.","hi-Latn":"Step 6: sabke ek aur token ki jagah nahi, isliye C hat jaati hai. A khatam. 24 mein se 17 jagah li hui hai."},"panels":[{"type":"bars","names":["A ends","B","C out","D waits","E waits"],"values":[9,8,0,0,0],"range":[0,12],"tones":["good","main","bad","mute","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[61,62,54],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"17 of 24","tone":"main"},{"label":"Thrown out so far","value":"2","tone":"bad"}]},{"caption":{"en":"Step 7: C, D in. B, C finished. 22 of 24 places are held.","hi-Latn":"Step 7: C, D andar. B, C khatam. 24 mein se 22 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B ends","C ends","D","E waits"],"values":[0,9,9,4,0],"range":[0,12],"tones":["mute","good","good","main","mute"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[63,64,54],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"22 of 24","tone":"main"},{"label":"Thrown out so far","value":"2","tone":"bad"}]},{"caption":{"en":"Step 8: E in. D finished. 8 of 24 places are held.","hi-Latn":"Step 8: E andar. D khatam. 24 mein se 8 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B done","C done","D ends","E"],"values":[0,0,0,5,3],"range":[0,12],"tones":["mute","mute","mute","good","main"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[65,66,54],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"8 of 24","tone":"main"},{"label":"Thrown out so far","value":"2","tone":"bad"}]},{"caption":{"en":"Step 9: 4 of 24 places are held.","hi-Latn":"Step 9: 24 mein se 4 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B done","C done","D done","E"],"values":[0,0,0,0,4],"range":[0,12],"tones":["mute","mute","mute","mute","main"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[67,68,54],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"4 of 24","tone":"main"},{"label":"Thrown out so far","value":"2","tone":"bad"}]},{"caption":{"en":"Step 10: E finished. 5 of 24 places are held.","hi-Latn":"Step 10: E khatam. 24 mein se 5 jagah li hui hai."},"panels":[{"type":"bars","names":["A done","B done","C done","D done","E ends"],"values":[0,0,0,0,5],"range":[0,12],"tones":["mute","mute","mute","mute","good"],"title":{"en":"Tokens held by each request","hi-Latn":"Har request ke paas tokens"}},{"type":"plot","x":[0,20],"y":[0,26],"marks":[69,70,54],"xLabel":"step","yLabel":"all tokens"}],"readouts":[{"label":"Held","value":"5 of 24","tone":"main"},{"label":"Thrown out so far","value":"2","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A server lets requests in without knowing their final length. What does it do when the next token does not fit?",
+    "back": "It drops the memory of the latest request and puts it first in the queue. Later that request reads its prompt and its own written tokens again."
+  },
+  "related": [
+    "ml-let-in-by-future-room",
+    "ml-seat-freed-seat-filled",
+    "ml-notes-in-fixed-pages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo aakhir mein aaya, wahi hatega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `n` aur `limit` hain, phir `n` lines mein ek ek request ke `arrive`, `prompt` aur `need`.",
+      "output_format": "Har case ke liye do lines: khatam hone ke `n` steps; phir `thrown` aur `again`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000, the sum of n over all cases ≤ 2000`\n- `0 ≤ arrive ≤ 10^9, never falling`\n- `1 ≤ prompt, need ≤ 100000`\n- `prompt + need ≤ limit ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai.",
+        "ties": "Ek saath aane wali requests input ke order mein gini jaati hain; sabse bada index sabse pehle bahar jaata hai."
+      },
+      "hints": [
+        "Teen cheezein rakho: queue, andar ki requests ki list, aur li hui jagah ki ginti. Ek step ko statement ke do hisson ke hisaab se hi likho, pehle bahar, phir andar.",
+        "Zyadatar steps mein kuch nahi hota: na koi jaata hai, na aata hai, na khatam hota hai. Inme se kuch hone se pehle kitne steps nikal sakte hain?",
+        "Agla event teen mein se sabse paas wala hai: andar koi apna aakhri token likhta hai, khaali jagah har step har request ek ke hisaab se khatam hoti hai, ya queue ki sabse aage wali request aati hai. Seedha wahan jump karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ek step ko niyam ke hisaab se chalao aur li hui jagah har baar shuru se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bahar aur andar wale hisse sirf events par karo, aur beech mein un saare steps ke upar se jump karo jinme sirf tokens ki ginti badalti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein dono steps 1 aur 2 mein likhte hain aur 4 + 5 = 9 jagah lete hain. Step 3 ko 11 chahiye, isliye doosri 2 tokens likh kar bahar jaati hai. Pehli step 5 mein khatam hoti hai; step 6 mein doosri 3 + 2 = 5 tokens dobara padhti hai aur apna aakhri likhti hai."
+            },
+            {
+              "explanation": "Teesri request ko steps 2 aur 3 mein jagah nahi milti. Pehli step 3 mein theek 12 ki limit par khatam hoti hai, isliye koi bahar nahi jaata aur teesri steps 4 aur 5 mein chalti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch requests mein har ek ka bar dikhata hai ki wo kitne tokens rakhti hai, aur neeche ek line poori memory ko limit tak chadhte dikhati hai. Limit paar hone lage to sabse baad wali apna bar kho kar wait karti hai. Control limit set karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Server requests ko unki final length jaane bina andar leta hai. Agla token fit na ho to wo kya karta hai?",
+        "back": "Wo sabse baad wali request ki memory hata kar use queue mein sabse aage rakhta hai. Baad mein wo request apna prompt aur apne likhe tokens dobara padhti hai."
+      }
+    }
+  }
+}

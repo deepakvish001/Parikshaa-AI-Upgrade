@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-every-customer-fair-share",
+  "version": 1,
+  "title": "Every customer a fair share",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "scheduling",
+      "fairness"
+    ],
+    "patterns": [
+      "priority-queue",
+      "event-simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, numbers and tests; the classic idea is fair scheduling of a language model server by a counter of weighted tokens for each client.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Batching and scheduling",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `m`, `u` and `v`, then come `n` lines with `client`, `arrive`, `prompt` and `out` of one request.",
+  "output_format": "For every case two lines: the `n` start times; then the `m` final counters.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000, the sum of n over all cases ≤ 30000`\n- `1 ≤ m ≤ 30000, the sum of m over all cases ≤ 30000`\n- `1 ≤ u, v ≤ 100`\n- `0 ≤ arrive ≤ 10^9, never falling`\n- `1 ≤ prompt, out ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "arrive",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "prompt",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "out",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request. A client without requests ends with counter 0.",
+    "ties": "Equal counters: the smallest client number. Requests of one client run in the order of the input."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-idle-time-is-saved-up.py"
+      },
+      "expect": "WA",
+      "why": "Never raises the counter of a client who comes back, so somebody who was away for long blocks everybody else afterwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-service-is-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Sets the counter of a returning client to the smallest one even if it was higher, so the client loses what it already used."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-tokens-weigh-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Adds the plain number of tokens to the counter and forgets that reading and writing have different weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raised-to-the-largest.py"
+      },
+      "expect": "WA",
+      "why": "Raises a returning client to the largest counter among the waiting ones, so it has to stand behind everybody."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 1 2\n0 0 2 1\n0 0 1 1\n0 0 2 2\n1 1 1 1\n1 2 2 1\n",
+          "expected": "0 4 10 7 16\n13 11\n",
+          "explanation": "Client 0 starts with cost 4. Client 1 arrives at 1 with counter 0 and is raised to 4. At time 4 both have 4, so client 0 goes first and climbs to 7. Client 1 follows at 7 and climbs to 7. At 10 both have 7 again, so client 0 is first once more."
+        },
+        {
+          "input": "2\n2 3 1 1\n2 5 1 1\n0 6 3 1\n1 1 2 5\n0 0 10 1\n",
+          "expected": "5 7\n4 0 2\n0\n25\n",
+          "explanation": "In case 1 nobody else is waiting when client 0 arrives at 6, so its counter stays 0. Client 1 never comes and keeps 0. In case 2 the only request costs 2 · 10 + 5 = 25."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0 0 1 1\n",
+          "note": "one request at time 0"
+        },
+        {
+          "input": "1\n2 2 1 1\n1 3 1 1\n0 3 1 1\n",
+          "note": "two clients at the same moment"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 100 100\n0 0 10000 10000\n0 1000000000 10000 10000\n",
+          "note": "the largest cost and the latest arrival"
+        },
+        {
+          "input": "1\n2 6 1 1\n5 0 1 1\n4 0 1 1\n",
+          "note": "smallest weights, more clients than requests"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3 1 1\n0 0 9 9\n1 1 1 1\n2 1 1 1\n0 19 1 1\n1 19 5 5\n",
+          "note": "a client comes back with a counter above the smallest: nothing is lowered"
+        },
+        {
+          "input": "1\n3 3 1 1\n2 0 2 2\n1 1 1 1\n0 4 1 1\n",
+          "note": "the arrival at the moment the server becomes free takes part in the choice"
+        },
+        {
+          "input": "1\n4 2 1 1\n0 0 1 1\n1 1 3 3\n0 1 1 1\n0 1 1 1\n",
+          "note": "the client being served comes again while another waits"
+        },
+        {
+          "input": "1\n8 2 1 1\n0 0 5 5\n0 0 5 5\n0 0 5 5\n0 0 5 5\n1 15 2 2\n1 15 2 2\n1 15 2 2\n1 15 2 2\n",
+          "note": "a long pause, then the one who was away sends many"
+        },
+        {
+          "input": "1\n6 2 1 10\n0 0 9 1\n0 0 9 1\n0 0 9 1\n1 0 1 4\n1 0 1 4\n1 0 1 4\n",
+          "note": "writing weighs ten times as much as reading"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          "burst"
+        ],
+        [
+          13,
+          40,
+          9,
+          "same"
+        ],
+        [
+          14,
+          40,
+          12,
+          "greedy"
+        ],
+        [
+          15,
+          40,
+          12,
+          "burst"
+        ],
+        [
+          16,
+          40,
+          25,
+          "greedy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          30000,
+          "crowd"
+        ],
+        [
+          32,
+          1,
+          30000,
+          "heavy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The state changes at two kinds of moments only: a request arrives, or the server starts one. What do you need to know about the waiting clients at each of them?",
+    "Both moments ask the same question: who has the smallest counter among the waiting clients? The counter of a waiting client changes only when it is chosen itself.",
+    "Keep one entry (counter, number) for each waiting client in a structure that gives the smallest quickly, and a queue of requests for each client. Before each choice, let in all requests that have arrived by then."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · (n + m))",
+      "space": "O(n + m)",
+      "summary": "At every arrival and every choice, look through all requests to find out who is waiting, and pick the smallest counter by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log m)",
+      "space": "O(n + m)",
+      "summary": "A heap holds one pair (counter, number) for each waiting client; an arrival reads its top, a choice pops it and puts it back if the client still waits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three counters climb like runners over time, one line for each client; below, blocks show whom the machine serves. Asha orders a lot, Bilal steadily, Charu comes back late. The control switches the raise of her counter on and off.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"raise","kind":"choice","label":{"en":"Raise on return","hi-Latn":"Lautne par badhao"},"values":["on","off"],"start":0}],"marks":[{"type":"line","points":[[0,0],[0,0],[6,6]],"tone":"main"},{"type":"line","points":[[0,0],[6,0]],"tone":"second"},{"type":"line","points":[[0,0],[6,0]],"tone":"third"},{"type":"dots","points":[[6,6]],"tone":"main","big":true},{"type":"words","at":[10,41],"text":{"en":"Asha 6"},"tone":"main"},{"type":"words","at":[10,37],"text":{"en":"Bilal 0"},"tone":"second"},{"type":"words","at":[10,33],"text":{"en":"Charu 0"},"tone":"third"},{"type":"rects","boxes":[[0,0,6,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0],[6,6],[6,6],[12,12]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[6,6],[12,6]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[12,0]],"tone":"third"},{"type":"dots","points":[[12,12]],"tone":"main","big":true},{"type":"words","at":[10,41],"text":{"en":"Asha 12"},"tone":"main"},{"type":"words","at":[10,37],"text":{"en":"Bilal 6"},"tone":"second"},{"type":"rects","boxes":[[0,0,6,1],[6,0,12,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0],[6,6],[6,6],[12,12],[16,12]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[6,6],[12,6],[12,6],[16,10]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[12,0],[16,0]],"tone":"third"},{"type":"dots","points":[[16,10]],"tone":"second","big":true},{"type":"words","at":[10,37],"text":{"en":"Bilal 10"},"tone":"second"},{"type":"rects","boxes":[[12,0,16,1]],"tone":"second"},{"type":"line","points":[[0,0],[0,0],[6,6],[6,6],[12,12],[16,12],[20,12]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[6,6],[12,6],[12,6],[16,10],[16,10],[20,14]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[12,0],[16,0],[20,0]],"tone":"third"},{"type":"dots","points":[[20,14]],"tone":"second","big":true},{"type":"words","at":[10,37],"text":{"en":"Bilal 14"},"tone":"second"},{"type":"rects","boxes":[[12,0,16,1],[16,0,20,1]],"tone":"second"},{"type":"line","points":[[0,0],[0,0],[6,6],[6,6],[12,12],[16,12],[20,12],[20,12],[26,18]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[6,6],[12,6],[12,6],[16,10],[16,10],[20,14],[26,14]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[12,0],[16,0],[20,0],[26,0]],"tone":"third"},{"type":"dots","points":[[26,18]],"tone":"main","big":true},{"type":"words","at":[10,41],"text":{"en":"Asha 18"},"tone":"main"},{"type":"rects","boxes":[[0,0,6,1],[6,0,12,1],[20,0,26,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0],[6,6],[6,6],[12,12],[16,12],[20,12],[20,12],[26,18],[30,18]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[6,6],[12,6],[12,6],[16,10],[16,10],[20,14],[26,14],[26,14],[30,18]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[12,0],[16,0],[20,0],[26,0],[30,0]],"tone":"third"},{"type":"dots","points":[[30,18]],"tone":"second","big":true},{"type":"words","at":[10,37],"text":{"en":"Bilal 18"},"tone":"second"},{"type":"rects","boxes":[[12,0,16,1],[16,0,20,1],[26,0,30,1]],"tone":"second"},{"type":"line","points":[[0,0],[0,0],[6,6],[6,6],[12,12],[16,12],[20,12],[20,12],[26,18],[30,18],[30,18],[36,24]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[6,6],[12,6],[12,6],[16,10],[16,10],[20,14],[26,14],[26,14],[30,18],[36,18]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[12,0],[16,0],[20,0],[26,0],[30,0],[30,0],[30,18],[36,18]],"tone":"third"},{"type":"dots","points":[[36,24]],"tone":"main","big":true},{"type":"words","at":[10,41],"text":{"en":"Asha 24"},"tone":"main"},{"type":"words","at":[10,33],"text":{"en":"Charu 18"},"tone":"third"},{"type":"rects","boxes":[[0,0,6,1],[6,0,12,1],[20,0,26,1],[30,0,36,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0],[6,6],[6,6],[12,12],[16,12],[20,12],[20,12],[26,18],[30,18],[30,18],[36,24],[40,24]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[6,6],[12,6],[12,6],[16,10],[16,10],[20,14],[26,14],[26,14],[30,18],[36,18],[36,18],[40,22]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[12,0],[16,0],[20,0],[26,0],[30,0],[30,0],[30,18],[36,18],[40,18]],"tone":"third"},{"type":"dots","points":[[40,22]],"tone":"second","big":true},{"type":"words","at":[10,37],"text":{"en":"Bilal 22"},"tone":"second"},{"type":"rects","boxes":[[12,0,16,1],[16,0,20,1],[26,0,30,1],[36,0,40,1]],"tone":"second"},{"type":"line","points":[[0,0],[0,0],[6,6],[6,6],[12,12],[16,12],[20,12],[20,12],[26,18],[30,18],[30,18],[36,24],[40,24],[44,24]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[6,6],[12,6],[12,6],[16,10],[16,10],[20,14],[26,14],[26,14],[30,18],[36,18],[36,18],[40,22],[44,22]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[12,0],[16,0],[20,0],[26,0],[30,0],[30,0],[30,18],[36,18],[40,18],[40,18],[44,22]],"tone":"third"},{"type":"dots","points":[[44,22]],"tone":"third","big":true},{"type":"words","at":[10,33],"text":{"en":"Charu 22"},"tone":"third"},{"type":"rects","boxes":[[40,0,44,1]],"tone":"third"},{"type":"line","points":[[0,0],[0,0],[6,6],[6,6],[12,12],[16,12],[20,12],[20,12],[26,18],[30,18],[30,18],[36,24],[40,24],[44,24],[48,24]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[6,6],[12,6],[12,6],[16,10],[16,10],[20,14],[26,14],[26,14],[30,18],[36,18],[36,18],[40,22],[44,22],[48,22]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[12,0],[16,0],[20,0],[26,0],[30,0],[30,0],[30,18],[36,18],[40,18],[40,18],[44,22],[44,22],[48,26]],"tone":"third"},{"type":"dots","points":[[48,26]],"tone":"third","big":true},{"type":"words","at":[10,33],"text":{"en":"Charu 26"},"tone":"third"},{"type":"rects","boxes":[[40,0,44,1],[44,0,48,1]],"tone":"third"},{"type":"line","points":[[0,0],[0,0],[6,6],[6,6],[12,12],[16,12],[20,12],[20,12],[26,18],[30,18],[30,18],[36,24],[40,24],[44,24],[48,24],[48,24],[54,30]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[6,6],[12,6],[12,6],[16,10],[16,10],[20,14],[26,14],[26,14],[30,18],[36,18],[36,18],[40,22],[44,22],[48,22],[54,22]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[12,0],[16,0],[20,0],[26,0],[30,0],[30,0],[30,18],[36,18],[40,18],[40,18],[44,22],[44,22],[48,26],[54,26]],"tone":"third"},{"type":"dots","points":[[54,30]],"tone":"main","big":true},{"type":"words","at":[10,41],"text":{"en":"Asha 30"},"tone":"main"},{"type":"rects","boxes":[[0,0,6,1],[6,0,12,1],[20,0,26,1],[30,0,36,1],[48,0,54,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0],[6,6],[6,6],[12,12],[16,12],[20,12],[20,12],[26,18],[30,18],[30,18],[36,24],[40,24],[44,24],[48,24],[48,24],[54,30],[58,30]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[6,6],[12,6],[12,6],[16,10],[16,10],[20,14],[26,14],[26,14],[30,18],[36,18],[36,18],[40,22],[44,22],[48,22],[54,22],[58,22]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[12,0],[16,0],[20,0],[26,0],[30,0],[30,0],[30,18],[36,18],[40,18],[40,18],[44,22],[44,22],[48,26],[54,26],[54,26],[58,30]],"tone":"third"},{"type":"dots","points":[[58,30]],"tone":"third","big":true},{"type":"words","at":[10,33],"text":{"en":"Charu 30"},"tone":"third"},{"type":"rects","boxes":[[40,0,44,1],[44,0,48,1],[54,0,58,1]],"tone":"third"},{"type":"line","points":[[0,0],[0,0],[6,6],[6,6],[12,12],[16,12],[20,12],[20,12],[26,18],[30,18],[30,18],[36,24],[40,24],[44,24],[48,24],[48,24],[54,30],[58,30],[62,30]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[6,6],[12,6],[12,6],[16,10],[16,10],[20,14],[26,14],[26,14],[30,18],[36,18],[36,18],[40,22],[44,22],[48,22],[54,22],[58,22],[62,22]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[12,0],[16,0],[20,0],[26,0],[30,0],[30,0],[30,18],[36,18],[40,18],[40,18],[44,22],[44,22],[48,26],[54,26],[54,26],[58,30],[58,30],[62,34]],"tone":"third"},{"type":"dots","points":[[62,34]],"tone":"third","big":true},{"type":"words","at":[10,33],"text":{"en":"Charu 34"},"tone":"third"},{"type":"rects","boxes":[[40,0,44,1],[44,0,48,1],[54,0,58,1],[58,0,62,1]],"tone":"third"},{"type":"line","points":[[0,0],[0,0],[6,6],[6,6],[12,12],[16,12],[20,12],[20,12],[26,18],[30,18],[30,18],[36,24],[40,24],[44,24],[48,24],[48,24],[54,30],[58,30],[62,30],[66,30]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[6,6],[12,6],[12,6],[16,10],[16,10],[20,14],[26,14],[26,14],[30,18],[36,18],[36,18],[40,22],[44,22],[48,22],[54,22],[58,22],[62,22],[66,22]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[12,0],[16,0],[20,0],[26,0],[30,0],[30,0],[30,18],[36,18],[40,18],[40,18],[44,22],[44,22],[48,26],[54,26],[54,26],[58,30],[58,30],[62,34],[62,34],[66,38]],"tone":"third"},{"type":"dots","points":[[66,38]],"tone":"third","big":true},{"type":"words","at":[10,33],"text":{"en":"Charu 38"},"tone":"third"},{"type":"rects","boxes":[[40,0,44,1],[44,0,48,1],[54,0,58,1],[58,0,62,1],[62,0,66,1]],"tone":"third"},{"type":"line","points":[[0,0],[0,0],[6,6],[10,6]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[10,4]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[10,0]],"tone":"third"},{"type":"dots","points":[[10,4]],"tone":"second","big":true},{"type":"words","at":[10,37],"text":{"en":"Bilal 4"},"tone":"second"},{"type":"rects","boxes":[[6,0,10,1]],"tone":"second"},{"type":"line","points":[[0,0],[0,0],[6,6],[10,6],[14,6]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[10,4],[10,4],[14,8]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[10,0],[14,0]],"tone":"third"},{"type":"dots","points":[[14,8]],"tone":"second","big":true},{"type":"words","at":[10,37],"text":{"en":"Bilal 8"},"tone":"second"},{"type":"rects","boxes":[[6,0,10,1],[10,0,14,1]],"tone":"second"},{"type":"line","points":[[0,0],[0,0],[6,6],[10,6],[14,6],[14,6],[20,12]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[10,4],[10,4],[14,8],[20,8]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[10,0],[14,0],[20,0]],"tone":"third"},{"type":"dots","points":[[20,12]],"tone":"main","big":true},{"type":"rects","boxes":[[0,0,6,1],[14,0,20,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0],[6,6],[10,6],[14,6],[14,6],[20,12],[24,12]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[10,4],[10,4],[14,8],[20,8],[20,8],[24,12]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[10,0],[14,0],[20,0],[24,0]],"tone":"third"},{"type":"dots","points":[[24,12]],"tone":"second","big":true},{"type":"words","at":[10,37],"text":{"en":"Bilal 12"},"tone":"second"},{"type":"rects","boxes":[[6,0,10,1],[10,0,14,1],[20,0,24,1]],"tone":"second"},{"type":"line","points":[[0,0],[0,0],[6,6],[10,6],[14,6],[14,6],[20,12],[24,12],[24,12],[30,18]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[10,4],[10,4],[14,8],[20,8],[20,8],[24,12],[30,12]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[10,0],[14,0],[20,0],[24,0],[30,0]],"tone":"third"},{"type":"dots","points":[[30,18]],"tone":"main","big":true},{"type":"rects","boxes":[[0,0,6,1],[14,0,20,1],[24,0,30,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0],[6,6],[10,6],[14,6],[14,6],[20,12],[24,12],[24,12],[30,18],[34,18]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[10,4],[10,4],[14,8],[20,8],[20,8],[24,12],[30,12],[34,12]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[10,0],[14,0],[20,0],[24,0],[30,0],[30,0],[34,4]],"tone":"third"},{"type":"dots","points":[[34,4]],"tone":"third","big":true},{"type":"words","at":[10,33],"text":{"en":"Charu 4"},"tone":"third"},{"type":"rects","boxes":[[30,0,34,1]],"tone":"third"},{"type":"line","points":[[0,0],[0,0],[6,6],[10,6],[14,6],[14,6],[20,12],[24,12],[24,12],[30,18],[34,18],[38,18]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[10,4],[10,4],[14,8],[20,8],[20,8],[24,12],[30,12],[34,12],[38,12]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[10,0],[14,0],[20,0],[24,0],[30,0],[30,0],[34,4],[34,4],[38,8]],"tone":"third"},{"type":"dots","points":[[38,8]],"tone":"third","big":true},{"type":"words","at":[10,33],"text":{"en":"Charu 8"},"tone":"third"},{"type":"rects","boxes":[[30,0,34,1],[34,0,38,1]],"tone":"third"},{"type":"line","points":[[0,0],[0,0],[6,6],[10,6],[14,6],[14,6],[20,12],[24,12],[24,12],[30,18],[34,18],[38,18],[42,18]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[10,4],[10,4],[14,8],[20,8],[20,8],[24,12],[30,12],[34,12],[38,12],[42,12]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[10,0],[14,0],[20,0],[24,0],[30,0],[30,0],[34,4],[34,4],[38,8],[38,8],[42,12]],"tone":"third"},{"type":"dots","points":[[42,12]],"tone":"third","big":true},{"type":"words","at":[10,33],"text":{"en":"Charu 12"},"tone":"third"},{"type":"rects","boxes":[[30,0,34,1],[34,0,38,1],[38,0,42,1]],"tone":"third"},{"type":"line","points":[[0,0],[0,0],[6,6],[10,6],[14,6],[14,6],[20,12],[24,12],[24,12],[30,18],[34,18],[38,18],[42,18],[46,18]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[10,4],[10,4],[14,8],[20,8],[20,8],[24,12],[30,12],[34,12],[38,12],[42,12],[42,12],[46,16]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[10,0],[14,0],[20,0],[24,0],[30,0],[30,0],[34,4],[34,4],[38,8],[38,8],[42,12],[46,12]],"tone":"third"},{"type":"dots","points":[[46,16]],"tone":"second","big":true},{"type":"words","at":[10,37],"text":{"en":"Bilal 16"},"tone":"second"},{"type":"rects","boxes":[[6,0,10,1],[10,0,14,1],[20,0,24,1],[42,0,46,1]],"tone":"second"},{"type":"line","points":[[0,0],[0,0],[6,6],[10,6],[14,6],[14,6],[20,12],[24,12],[24,12],[30,18],[34,18],[38,18],[42,18],[46,18],[50,18]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[10,4],[10,4],[14,8],[20,8],[20,8],[24,12],[30,12],[34,12],[38,12],[42,12],[42,12],[46,16],[50,16]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[10,0],[14,0],[20,0],[24,0],[30,0],[30,0],[34,4],[34,4],[38,8],[38,8],[42,12],[46,12],[46,12],[50,16]],"tone":"third"},{"type":"dots","points":[[50,16]],"tone":"third","big":true},{"type":"words","at":[10,33],"text":{"en":"Charu 16"},"tone":"third"},{"type":"rects","boxes":[[30,0,34,1],[34,0,38,1],[38,0,42,1],[46,0,50,1]],"tone":"third"},{"type":"line","points":[[0,0],[0,0],[6,6],[10,6],[14,6],[14,6],[20,12],[24,12],[24,12],[30,18],[34,18],[38,18],[42,18],[46,18],[50,18],[54,18]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[10,4],[10,4],[14,8],[20,8],[20,8],[24,12],[30,12],[34,12],[38,12],[42,12],[42,12],[46,16],[50,16],[54,16]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[10,0],[14,0],[20,0],[24,0],[30,0],[30,0],[34,4],[34,4],[38,8],[38,8],[42,12],[46,12],[46,12],[50,16],[50,16],[54,20]],"tone":"third"},{"type":"dots","points":[[54,20]],"tone":"third","big":true},{"type":"words","at":[10,33],"text":{"en":"Charu 20"},"tone":"third"},{"type":"rects","boxes":[[30,0,34,1],[34,0,38,1],[38,0,42,1],[46,0,50,1],[50,0,54,1]],"tone":"third"},{"type":"line","points":[[0,0],[0,0],[6,6],[10,6],[14,6],[14,6],[20,12],[24,12],[24,12],[30,18],[34,18],[38,18],[42,18],[46,18],[50,18],[54,18],[54,18],[60,24]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[10,4],[10,4],[14,8],[20,8],[20,8],[24,12],[30,12],[34,12],[38,12],[42,12],[42,12],[46,16],[50,16],[54,16],[60,16]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[10,0],[14,0],[20,0],[24,0],[30,0],[30,0],[34,4],[34,4],[38,8],[38,8],[42,12],[46,12],[46,12],[50,16],[50,16],[54,20],[60,20]],"tone":"third"},{"type":"dots","points":[[60,24]],"tone":"main","big":true},{"type":"rects","boxes":[[0,0,6,1],[14,0,20,1],[24,0,30,1],[54,0,60,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0],[6,6],[10,6],[14,6],[14,6],[20,12],[24,12],[24,12],[30,18],[34,18],[38,18],[42,18],[46,18],[50,18],[54,18],[54,18],[60,24],[60,24],[66,30]],"tone":"main"},{"type":"line","points":[[0,0],[6,0],[6,0],[10,4],[10,4],[14,8],[20,8],[20,8],[24,12],[30,12],[34,12],[38,12],[42,12],[42,12],[46,16],[50,16],[54,16],[60,16],[66,16]],"tone":"second"},{"type":"line","points":[[0,0],[6,0],[10,0],[14,0],[20,0],[24,0],[30,0],[30,0],[34,4],[34,4],[38,8],[38,8],[42,12],[46,12],[46,12],[50,16],[50,16],[54,20],[60,20],[66,20]],"tone":"third"},{"type":"dots","points":[[66,30]],"tone":"main","big":true},{"type":"rects","boxes":[[0,0,6,1],[14,0,20,1],[24,0,30,1],[54,0,60,1],[60,0,66,1]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Waiting: Asha 0. Asha has the smallest counter and gets 6 ms.","hi-Latn":"Waiting: Asha 0. Asha ka counter sabse chhota, 6 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[0,1,2,3,4,5,6],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[7],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"6","tone":"main"},{"label":"Bilal","value":"0","tone":"second"},{"label":"Charu","value":"0","tone":"third"}]},{"caption":{"en":"Bilal starts to wait: counter raised from 0 to 6. Waiting: Asha 6, Bilal 6. Asha comes first in the tie and gets 6 ms.","hi-Latn":"Bilal ka wait shuru: counter 0 se 6 tak badha. Waiting: Asha 6, Bilal 6. Barabari mein Asha pehle, 6 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[8,9,10,11,12,13,6],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[14],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"12","tone":"main"},{"label":"Bilal","value":"6","tone":"second"},{"label":"Charu","value":"0","tone":"third"}]},{"caption":{"en":"Waiting: Asha 12, Bilal 6. Bilal has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Asha 12, Bilal 6. Bilal ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[15,16,17,18,12,19,6],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[14,20],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"12","tone":"main"},{"label":"Bilal","value":"10","tone":"second"},{"label":"Charu","value":"0","tone":"third"}]},{"caption":{"en":"Waiting: Asha 12, Bilal 10. Bilal has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Asha 12, Bilal 10. Bilal ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[21,22,23,24,12,25,6],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[14,26],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"12","tone":"main"},{"label":"Bilal","value":"14","tone":"second"},{"label":"Charu","value":"0","tone":"third"}]},{"caption":{"en":"Waiting: Asha 12, Bilal 14. Asha has the smallest counter and gets 6 ms.","hi-Latn":"Waiting: Asha 12, Bilal 14. Asha ka counter sabse chhota, 6 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[27,28,29,30,31,25,6],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[32,26],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"18","tone":"main"},{"label":"Bilal","value":"14","tone":"second"},{"label":"Charu","value":"0","tone":"third"}]},{"caption":{"en":"Waiting: Asha 18, Bilal 14. Bilal has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Asha 18, Bilal 14. Bilal ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[33,34,35,36,31,37,6],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[32,38],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"18","tone":"main"},{"label":"Bilal","value":"18","tone":"second"},{"label":"Charu","value":"0","tone":"third"}]},{"caption":{"en":"Charu starts to wait: counter raised from 0 to 18. Waiting: Asha 18, Bilal 18, Charu 18. Asha comes first in the tie and gets 6 ms.","hi-Latn":"Charu ka wait shuru: counter 0 se 18 tak badha. Waiting: Asha 18, Bilal 18, Charu 18. Barabari mein Asha pehle, 6 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[39,40,41,42,43,37,44],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[45,38],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"24","tone":"main"},{"label":"Bilal","value":"18","tone":"second"},{"label":"Charu","value":"18","tone":"third"}]},{"caption":{"en":"Waiting: Asha 24, Bilal 18, Charu 18. Bilal comes first in the tie and gets 4 ms.","hi-Latn":"Waiting: Asha 24, Bilal 18, Charu 18. Barabari mein Bilal pehle, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[46,47,48,49,43,50,44],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[45,51],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"24","tone":"main"},{"label":"Bilal","value":"22","tone":"second"},{"label":"Charu","value":"18","tone":"third"}]},{"caption":{"en":"Waiting: Asha 24, Charu 18. Charu has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Asha 24, Charu 18. Charu ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[52,53,54,55,43,50,56],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[45,51,57],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"24","tone":"main"},{"label":"Bilal","value":"22","tone":"second"},{"label":"Charu","value":"22","tone":"third"}]},{"caption":{"en":"Waiting: Asha 24, Charu 22. Charu has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Asha 24, Charu 22. Charu ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[58,59,60,61,43,50,62],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[45,51,63],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"24","tone":"main"},{"label":"Bilal","value":"22","tone":"second"},{"label":"Charu","value":"26","tone":"third"}]},{"caption":{"en":"Waiting: Asha 24, Charu 26. Asha has the smallest counter and gets 6 ms.","hi-Latn":"Waiting: Asha 24, Charu 26. Asha ka counter sabse chhota, 6 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[64,65,66,67,68,50,62],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[69,51,63],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"30","tone":"main"},{"label":"Bilal","value":"22","tone":"second"},{"label":"Charu","value":"26","tone":"third"}]},{"caption":{"en":"Waiting: Charu 26. Charu has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Charu 26. Charu ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[70,71,72,73,68,50,74],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[69,51,75],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"30","tone":"main"},{"label":"Bilal","value":"22","tone":"second"},{"label":"Charu","value":"30","tone":"third"}]},{"caption":{"en":"Waiting: Charu 30. Charu has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Charu 30. Charu ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[76,77,78,79,68,50,80],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[69,51,81],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"30","tone":"main"},{"label":"Bilal","value":"22","tone":"second"},{"label":"Charu","value":"34","tone":"third"}]},{"caption":{"en":"Waiting: Charu 34. Charu has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Charu 34. Charu ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[82,83,84,85,68,50,86],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[69,51,87],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"30","tone":"main"},{"label":"Bilal","value":"22","tone":"second"},{"label":"Charu","value":"38","tone":"third"}]}]},{"frames":[{"caption":{"en":"Waiting: Asha 0. Asha has the smallest counter and gets 6 ms.","hi-Latn":"Waiting: Asha 0. Asha ka counter sabse chhota, 6 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[0,1,2,3,4,5,6],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[7],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"6","tone":"main"},{"label":"Bilal","value":"0","tone":"second"},{"label":"Charu","value":"0","tone":"third"}]},{"caption":{"en":"Waiting: Asha 6, Bilal 0. Bilal has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Asha 6, Bilal 0. Bilal ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[88,89,90,91,4,92,6],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[7,93],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"6","tone":"main"},{"label":"Bilal","value":"4","tone":"second"},{"label":"Charu","value":"0","tone":"third"}]},{"caption":{"en":"Waiting: Asha 6, Bilal 4. Bilal has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Asha 6, Bilal 4. Bilal ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[94,95,96,97,4,98,6],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[7,99],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"6","tone":"main"},{"label":"Bilal","value":"8","tone":"second"},{"label":"Charu","value":"0","tone":"third"}]},{"caption":{"en":"Waiting: Asha 6, Bilal 8. Asha has the smallest counter and gets 6 ms.","hi-Latn":"Waiting: Asha 6, Bilal 8. Asha ka counter sabse chhota, 6 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[100,101,102,103,12,98,6],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[104,99],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"12","tone":"main"},{"label":"Bilal","value":"8","tone":"second"},{"label":"Charu","value":"0","tone":"third"}]},{"caption":{"en":"Waiting: Asha 12, Bilal 8. Bilal has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Asha 12, Bilal 8. Bilal ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[105,106,107,108,12,109,6],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[104,110],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"12","tone":"main"},{"label":"Bilal","value":"12","tone":"second"},{"label":"Charu","value":"0","tone":"third"}]},{"caption":{"en":"Waiting: Asha 12, Bilal 12. Asha comes first in the tie and gets 6 ms.","hi-Latn":"Waiting: Asha 12, Bilal 12. Barabari mein Asha pehle, 6 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[111,112,113,114,31,109,6],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[115,110],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"18","tone":"main"},{"label":"Bilal","value":"12","tone":"second"},{"label":"Charu","value":"0","tone":"third"}]},{"caption":{"en":"Waiting: Asha 18, Bilal 12, Charu 0. Charu has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Asha 18, Bilal 12, Charu 0. Charu ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[116,117,118,119,31,109,120],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[115,110,121],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"18","tone":"main"},{"label":"Bilal","value":"12","tone":"second"},{"label":"Charu","value":"4","tone":"third"}]},{"caption":{"en":"Waiting: Asha 18, Bilal 12, Charu 4. Charu has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Asha 18, Bilal 12, Charu 4. Charu ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[122,123,124,125,31,109,126],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[115,110,127],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"18","tone":"main"},{"label":"Bilal","value":"12","tone":"second"},{"label":"Charu","value":"8","tone":"third"}]},{"caption":{"en":"Waiting: Asha 18, Bilal 12, Charu 8. Charu has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Asha 18, Bilal 12, Charu 8. Charu ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[128,129,130,131,31,109,132],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[115,110,133],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"18","tone":"main"},{"label":"Bilal","value":"12","tone":"second"},{"label":"Charu","value":"12","tone":"third"}]},{"caption":{"en":"Waiting: Asha 18, Bilal 12, Charu 12. Bilal comes first in the tie and gets 4 ms.","hi-Latn":"Waiting: Asha 18, Bilal 12, Charu 12. Barabari mein Bilal pehle, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[134,135,136,137,31,138,132],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[115,139,133],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"18","tone":"main"},{"label":"Bilal","value":"16","tone":"second"},{"label":"Charu","value":"12","tone":"third"}]},{"caption":{"en":"Waiting: Asha 18, Charu 12. Charu has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Asha 18, Charu 12. Charu ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[140,141,142,143,31,138,144],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[115,139,145],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"18","tone":"main"},{"label":"Bilal","value":"16","tone":"second"},{"label":"Charu","value":"16","tone":"third"}]},{"caption":{"en":"Waiting: Asha 18, Charu 16. Charu has the smallest counter and gets 4 ms.","hi-Latn":"Waiting: Asha 18, Charu 16. Charu ka counter sabse chhota, 4 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[146,147,148,149,31,138,150],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[115,139,151],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"18","tone":"main"},{"label":"Bilal","value":"16","tone":"second"},{"label":"Charu","value":"20","tone":"third"}]},{"caption":{"en":"Waiting: Asha 18. Asha has the smallest counter and gets 6 ms.","hi-Latn":"Waiting: Asha 18. Asha ka counter sabse chhota, 6 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[152,153,154,155,43,138,150],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[156,139,151],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"24","tone":"main"},{"label":"Bilal","value":"16","tone":"second"},{"label":"Charu","value":"20","tone":"third"}]},{"caption":{"en":"Waiting: Asha 24. Asha has the smallest counter and gets 6 ms.","hi-Latn":"Waiting: Asha 24. Asha ka counter sabse chhota, 6 ms milte hain."},"panels":[{"type":"plot","x":[0,74],"y":[0,44],"marks":[157,158,159,160,68,138,150],"xLabel":"ms","yLabel":"counter"},{"type":"plot","x":[0,74],"y":[0,1],"marks":[161,139,151],"xLabel":"ms","title":{"en":"Whom the machine serves","hi-Latn":"Machine kiska kaam kar rahi hai"}}],"readouts":[{"label":"Asha","value":"30","tone":"main"},{"label":"Bilal","value":"16","tone":"second"},{"label":"Charu","value":"20","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A client was idle and comes back to a fair queue with a very low counter. What happens to the counter, and why?",
+    "back": "It is raised to the smallest counter of the waiting clients, never lowered. Otherwise the client could spend saved-up idle time and block all others."
+  },
+  "related": [
+    "ml-counter-waits-a-little",
+    "ml-last-in-steps-aside",
+    "ml-first-word-and-speed"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har customer ko barabar hissa",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `n`, `m`, `u` aur `v` hain, phir `n` lines mein ek ek request ke `client`, `arrive`, `prompt` aur `out`.",
+      "output_format": "Har case ke liye do lines: shuru hone ke `n` times; phir `m` final counters.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000, the sum of n over all cases ≤ 30000`\n- `1 ≤ m ≤ 30000, the sum of m over all cases ≤ 30000`\n- `1 ≤ u, v ≤ 100`\n- `0 ≤ arrive ≤ 10^9, never falling`\n- `1 ≤ prompt, out ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai. Jis client ki koi request nahi, uska counter 0 rehta hai.",
+        "ties": "Barabar counters: sabse chhota client number. Ek client ki requests input ke order mein chalti hain."
+      },
+      "hints": [
+        "State sirf do tarah ke palon mein badalti hai: request aati hai, ya server koi request shuru karta hai. Har baar waiting clients ke baare mein kya jaanna zaroori hai?",
+        "Dono pal ek hi sawaal poochte hain: waiting clients mein sabse chhota counter kiska hai? Waiting client ka counter sirf tab badalta hai jab wo khud chuna jaata hai.",
+        "Har waiting client ki ek entry (counter, number) aise structure mein rakho jo sabse chhota jaldi de, aur har client ke liye requests ki ek queue. Har chunaav se pehle tab tak aayi saari requests andar lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har arrival aur har chunaav par saari requests dekh kar pata karo kaun waiting hai, aur sabse chhota counter haath se chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Heap mein har waiting client ka ek pair (counter, number) rehta hai; arrival uska top padhti hai, chunaav use nikaal kar wapas daalta hai agar client ab bhi waiting hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Client 0 cost 4 se shuru karta hai. Client 1 time 1 par counter 0 ke saath aata hai aur 4 tak badhaya jaata hai. Time 4 par dono ke paas 4 hain, isliye client 0 pehle jaata hai aur 7 par pahunchta hai. Client 1 time 7 par aata hai aur 7 tak jaata hai. Time 10 par phir dono ke paas 7 hain, isliye client 0 phir pehle hai."
+            },
+            {
+              "explanation": "Case 1 mein client 0 ke 6 par aane par koi aur waiting nahi hai, isliye uska counter 0 rehta hai. Client 1 kabhi nahi aata aur 0 par rehta hai. Case 2 mein akeli request ki cost 2 · 10 + 5 = 25 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen counters time ke saath runners ki tarah chadhte hain, har client ki ek line; neeche blocks dikhate hain ki machine kiska kaam kar rahi hai. Asha bahut order deti hai, Bilal lagataar, Charu der se lautti hai. Control uska counter badhana chalu ya band karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Client khaali baitha tha aur bahut chhote counter ke saath fair queue mein lautta hai. Counter ka kya hota hai, aur kyun?",
+        "back": "Use waiting clients ke sabse chhote counter tak badhaya jaata hai, kabhi ghataya nahi. Warna client bacha hua khaali time kharch karke sabko rok sakta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,475 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-reading-many-endings",
+  "version": 1,
+  "title": "Read once, judge many endings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "language-model",
+      "attention",
+      "kv-cache"
+    ],
+    "patterns": [
+      "prefix-reuse",
+      "cached-keys-values"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small model, numbers and tests; the classic idea is reusing the keys and values of a shared prompt when many continuations are scored.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Faster decoding",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `V d h n M`. Then come: the `n` words of the passage; `M` lines, each with a length `m` and the `m` words of an ending; `V` lines of `E` with `d` numbers; one line with the `d` numbers of `u`; `d` lines each of `Wq`, `Wk` and `Wv` with `h` numbers; `h` lines of `U` with `V` numbers.",
+  "output_format": "For every case `M` lines: the score of each ending with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ V ≤ 60`\n- `1 ≤ d, h ≤ 8`\n- `1 ≤ n, the sum of n over all cases ≤ 3000`\n- `1 ≤ m, the sum of all ending lengths ≤ 6000`\n- `0 ≤ word < V`\n- `-100 ≤ every number in E, u, Wq, Wk, Wv, U ≤ 100, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 2,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum over all cases is at most 3000"
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 6000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 6000,
+      "note": "the sum over all endings and cases is at most 6000"
+    },
+    {
+      "name": "word",
+      "type": "int",
+      "min": 0,
+      "max": 59
+    },
+    {
+      "name": "entry",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The passage and every ending hold at least one word.",
+    "floating": "Scores are natural logarithms, compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-endings-start-at-zero.py"
+      },
+      "expect": "WA",
+      "why": "Gives the words of an ending the positions 0, 1, 2 instead of going on from the length of the passage."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-notes-leak-to-the-next.py"
+      },
+      "expect": "WA",
+      "why": "Adds the keys and values of one ending to the shared ones for good, so the next ending reads words that are not its own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-first-word.py"
+      },
+      "expect": "WA",
+      "why": "Scores only the words predicted inside the ending and skips the one predicted by the passage's last word."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ending-peeks-ahead.py"
+      },
+      "expect": "WA",
+      "why": "Lets a word of the ending attend to the words after it, because the passage needs no mask and the ending's own block was forgotten."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 2 3\n0 0\n1 1\n2 0 1\n2 1 1\n0\n1\n0\n0\n1\n1\n0 1\n",
+          "expected": "-0.693147\n-1.386294\n-1.233453\n",
+          "explanation": "All queries are 0, so attention is a plain mean of the values. After 0 0 both words have chance 1/2. After 0 0 1 the mean is 1/3, so word 1 has chance 1 / (1 + exp(-1/3)) = 0.5826, whose logarithm is -0.540305."
+        },
+        {
+          "input": "1\n2 1 1 1 1\n0\n3 1 1 1\n0\n0\n1\n0\n1\n1\n0 1\n",
+          "expected": "-1.480486\n",
+          "explanation": "Here only the position counts: the rows are 0, 1, 2. The outputs are 0, 1/2 and 1, so the three logarithms are -0.693147, -0.474077 and -0.313262, together -1.480486."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1 1\n1\n1 0\n0.5\n-0.5\n0\n1\n1\n1\n0.3 -0.7\n",
+          "note": "one word of passage, one word of ending"
+        },
+        {
+          "input": "1\n3 1 2 1 1\n2\n2 0 1\n0.5\n-0.5\n1.5\n0.25\n1 0.5\n0.5 -1\n1 2\n0.3 -0.7 0.1\n1 0.2 -0.4\n",
+          "note": "one word of passage, an ending of two"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 2 2\n0 1\n2 1 0\n2 0 0\n100 -100\n-100 100\n0 0\n100\n-100\n100\n100\n1\n0.5\n0.1 -0.1\n",
+          "note": "the largest numbers: exp of a raw score overflows"
+        },
+        {
+          "input": "1\n3 1 1 2 3\n0 1\n1 0\n1 2\n2 2 0\n30\n30\n30\n0\n1\n1\n1\n-30 0 30\n",
+          "note": "a word whose chance underflows to 0 still has a finite logarithm"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 3 3\n0 1 2\n3 2 1 0\n3 2 1 0\n3 2 1 0\n0.2 1\n-1 0.4\n0.7 0.7\n0.1 -0.2\n1 0\n0.5 1\n1 0.3\n0 1\n0.6 -0.2\n0.1 0.9\n1 -1 0.5\n0 0.8 -0.6\n",
+          "note": "the same ending three times gets the same score"
+        },
+        {
+          "input": "1\n3 2 1 2 3\n0 1\n5 2 1 0 1 2\n1 1\n2 1 1\n0.2 1\n-1 0.4\n0.7 0.7\n0.3 -0.2\n1\n0.5\n-0.4\n1\n0.6\n-0.2\n1 -1 0.5\n",
+          "note": "a one-word ending after a long one"
+        },
+        {
+          "input": "1\n2 1 1 3 2\n0 1 0\n3 1 0 1\n2 0 0\n0.4\n0.4\n-0.5\n1\n0.5\n1\n0.7 -0.7\n",
+          "note": "words do not matter, only positions do"
+        },
+        {
+          "input": "1\n2 1 4 2 1\n1 0\n3 0 1 1\n1.5\n-0.5\n0\n1 1 1 1\n1 1 1 1\n1 0 0 1\n1 0\n0 1\n1 1\n0.5 0\n",
+          "note": "four parts of the head: the root of h matters"
+        },
+        {
+          "input": "2\n2 1 1 1 1\n0\n2 1 1\n1\n2\n0\n1\n1\n1\n0 0.5\n3 1 1 2 1\n2 2\n2 0 1\n1\n2\n-1\n0.5\n0\n1\n1\n0 0.5 1\n",
+          "note": "two cases in a row, the second with other sizes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          6,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          8,
+          5,
+          5,
+          "same"
+        ],
+        [
+          13,
+          20,
+          6,
+          5,
+          4,
+          6,
+          "long"
+        ],
+        [
+          14,
+          20,
+          4,
+          6,
+          4,
+          4,
+          "huge"
+        ],
+        [
+          15,
+          20,
+          5,
+          6,
+          4,
+          5,
+          "still"
+        ],
+        [
+          16,
+          20,
+          3,
+          3,
+          6,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60,
+          3000,
+          1500,
+          4,
+          "full"
+        ],
+        [
+          22,
+          1,
+          50,
+          2500,
+          600,
+          10,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40,
+          3000,
+          2000,
+          3,
+          "full"
+        ],
+        [
+          32,
+          1,
+          60,
+          3000,
+          60,
+          100,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "What does the model compute for the passage that does not depend on the ending? Which of it do later words still need?",
+    "Keep the passage's keys and values, and the output of its last position: that one already judges the first word of every ending. The words of an ending need only their own queries, keys and values.",
+    "For one ending, feed all its words but the last, at positions `n`, `n + 1`, and so on. Score them against the kept keys joined with their own, hide the later words of the ending, and throw its own keys away afterwards."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(M * (n + m)^2 * h)",
+      "space": "O((n + m) * h)",
+      "summary": "For every ending join passage and ending, run the whole model from the first word, and add the logarithms at the ending's places."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S * (n + L) * h + S * h * V), S = all ending words, L = longest ending",
+      "space": "O(L * (n + L) + n * h)",
+      "summary": "Compute the passage's keys, values and last output once; each ending adds only its own few rows and attends to the shared ones."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A passage of four words as one trunk with three endings as branches. Words light up as the model reads them, and two bars count the words read with a shared passage and with reading it again for each ending.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"Passage","hi-Latn":"Passage"},"values":["read once","read again"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"One passage of 4 words, three endings to judge.","hi-Latn":"4 words ka ek passage, teen endings parakhni hain."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"mute"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"mute"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"mute"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"mute"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"mute"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"mute"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"mute"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"mute"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"mute"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"mute"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[0,0],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"0","tone":"main"},{"label":"Last score","value":"-","tone":"good"}]},{"caption":{"en":"Ending 1: the passage is read, 4 words. Its keys and values are kept.","hi-Latn":"Ending 1: passage padha gaya, 4 words. Uske keys aur values rakhe gaye."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"main"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"main"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"main"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"main"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"mute"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"mute"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"mute"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"mute"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"mute"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"mute"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[4,4],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"0","tone":"main"},{"label":"Last score","value":"-","tone":"good"}]},{"caption":{"en":"'an' is read; then 'auto' gets log chance -2.39. The sum is -7.25.","hi-Latn":"'an' padha gaya; phir 'auto' ko log chance -2.39 mila. Jod -7.25 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"second"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"second"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"second"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"second"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"main"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"mute"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"mute"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"mute"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"mute"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"mute"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"main"},{"from":"e00","to":"e01","tone":"main"},{"from":"e01","to":"e02","tone":"main"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[5,5],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"0","tone":"main"},{"label":"Last score","value":"-","tone":"good"}]},{"caption":{"en":"'auto' is read; then 'home' gets log chance -3.16. The sum is -10.41.","hi-Latn":"'auto' padha gaya; phir 'home' ko log chance -3.16 mila. Jod -10.41 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"second"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"second"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"second"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"second"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"good"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"main"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"mute"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"mute"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"mute"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"mute"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"main"},{"from":"e00","to":"e01","tone":"main"},{"from":"e01","to":"e02","tone":"main"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[6,6],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"0","tone":"main"},{"label":"Last score","value":"-","tone":"good"}]},{"caption":{"en":"Ending 2: the kept keys and values are used, 0 words read again.","hi-Latn":"Ending 2: rakhe hue keys aur values kaam aaye, 0 words dobara padhe."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"second"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"second"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"second"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"second"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"good"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"good"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"good"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"mute"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"mute"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"mute"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"main"},{"from":"e10","to":"e11","tone":"main"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[6,10],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"1","tone":"main"},{"label":"Last score","value":"-10.41","tone":"good"}]},{"caption":{"en":"'our' is read; then 'boots' gets log chance -3.12. The sum is -8.34.","hi-Latn":"'our' padha gaya; phir 'boots' ko log chance -3.12 mila. Jod -8.34 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"second"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"second"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"second"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"second"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"good"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"good"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"good"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"main"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"mute"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"mute"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"main"},{"from":"e10","to":"e11","tone":"main"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[7,11],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"1","tone":"main"},{"label":"Last score","value":"-10.41","tone":"good"}]},{"caption":{"en":"Ending 3: the kept keys and values are used, 0 words read again.","hi-Latn":"Ending 3: rakhe hue keys aur values kaam aaye, 0 words dobara padhe."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"second"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"second"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"second"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"second"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"good"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"good"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"good"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"good"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"good"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"mute"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"main"},{"from":"e20","to":"e21","tone":"main"},{"from":"e21","to":"e22","tone":"main"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[7,15],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"2","tone":"main"},{"label":"Last score","value":"-8.34","tone":"good"}]},{"caption":{"en":"'the' is read; then 'late' gets log chance -4.81. The sum is -6.31.","hi-Latn":"'the' padha gaya; phir 'late' ko log chance -4.81 mila. Jod -6.31 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"second"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"second"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"second"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"second"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"good"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"good"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"good"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"good"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"good"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"main"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"main"},{"from":"e20","to":"e21","tone":"main"},{"from":"e21","to":"e22","tone":"main"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[8,16],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"2","tone":"main"},{"label":"Last score","value":"-8.34","tone":"good"}]},{"caption":{"en":"'late' is read; then 'bus' gets log chance -2.74. The sum is -9.05.","hi-Latn":"'late' padha gaya; phir 'bus' ko log chance -2.74 mila. Jod -9.05 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"second"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"second"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"second"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"second"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"good"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"good"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"good"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"good"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"good"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"good"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"main"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"main"},{"from":"e20","to":"e21","tone":"main"},{"from":"e21","to":"e22","tone":"main"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[9,17],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"2","tone":"main"},{"label":"Last score","value":"-8.34","tone":"good"}]},{"caption":{"en":"All three are judged: 9 words read with sharing, 17 without.","hi-Latn":"Teeno parkhi gayin: sharing ke saath 9 words padhe, bina sharing 17."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"second"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"second"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"second"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"second"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"good"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"good"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"good"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"good"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"good"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"good"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"good"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"good"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[9,17],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"3","tone":"main"},{"label":"Last score","value":"-9.05","tone":"good"}]}]},{"frames":[{"caption":{"en":"One passage of 4 words, three endings to judge.","hi-Latn":"4 words ka ek passage, teen endings parakhni hain."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"mute"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"mute"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"mute"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"mute"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"mute"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"mute"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"mute"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"mute"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"mute"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"mute"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[0,0],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"0","tone":"main"},{"label":"Last score","value":"-","tone":"good"}]},{"caption":{"en":"Ending 1: the passage is read, 4 words. Nothing is kept from before.","hi-Latn":"Ending 1: passage padha gaya, 4 words. Pehle ka kuch nahi rakha tha."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"main"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"main"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"main"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"main"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"mute"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"mute"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"mute"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"mute"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"mute"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"mute"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[4,4],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"0","tone":"main"},{"label":"Last score","value":"-","tone":"good"}]},{"caption":{"en":"'an' is read; then 'auto' gets log chance -2.39. The sum is -7.25.","hi-Latn":"'an' padha gaya; phir 'auto' ko log chance -2.39 mila. Jod -7.25 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"second"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"second"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"second"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"second"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"main"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"mute"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"mute"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"mute"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"mute"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"mute"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"main"},{"from":"e00","to":"e01","tone":"main"},{"from":"e01","to":"e02","tone":"main"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[5,5],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"0","tone":"main"},{"label":"Last score","value":"-","tone":"good"}]},{"caption":{"en":"'auto' is read; then 'home' gets log chance -3.16. The sum is -10.41.","hi-Latn":"'auto' padha gaya; phir 'home' ko log chance -3.16 mila. Jod -10.41 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"second"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"second"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"second"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"second"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"good"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"main"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"mute"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"mute"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"mute"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"mute"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"main"},{"from":"e00","to":"e01","tone":"main"},{"from":"e01","to":"e02","tone":"main"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[6,6],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"0","tone":"main"},{"label":"Last score","value":"-","tone":"good"}]},{"caption":{"en":"Ending 2: the passage is read, 4 words. Nothing is kept from before.","hi-Latn":"Ending 2: passage padha gaya, 4 words. Pehle ka kuch nahi rakha tha."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"main"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"main"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"main"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"main"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"good"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"good"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"good"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"mute"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"mute"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"mute"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[6,10],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"1","tone":"main"},{"label":"Last score","value":"-10.41","tone":"good"}]},{"caption":{"en":"'our' is read; then 'boots' gets log chance -3.12. The sum is -8.34.","hi-Latn":"'our' padha gaya; phir 'boots' ko log chance -3.12 mila. Jod -8.34 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"second"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"second"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"second"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"second"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"good"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"good"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"good"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"main"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"mute"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"mute"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"main"},{"from":"e10","to":"e11","tone":"main"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[7,11],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"1","tone":"main"},{"label":"Last score","value":"-10.41","tone":"good"}]},{"caption":{"en":"Ending 3: the passage is read, 4 words. Nothing is kept from before.","hi-Latn":"Ending 3: passage padha gaya, 4 words. Pehle ka kuch nahi rakha tha."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"main"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"main"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"main"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"main"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"good"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"good"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"good"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"good"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"good"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"mute"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[7,15],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"2","tone":"main"},{"label":"Last score","value":"-8.34","tone":"good"}]},{"caption":{"en":"'the' is read; then 'late' gets log chance -4.81. The sum is -6.31.","hi-Latn":"'the' padha gaya; phir 'late' ko log chance -4.81 mila. Jod -6.31 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"second"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"second"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"second"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"second"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"good"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"good"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"good"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"good"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"good"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"main"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"mute"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"main"},{"from":"e20","to":"e21","tone":"main"},{"from":"e21","to":"e22","tone":"main"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[8,16],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"2","tone":"main"},{"label":"Last score","value":"-8.34","tone":"good"}]},{"caption":{"en":"'late' is read; then 'bus' gets log chance -2.74. The sum is -9.05.","hi-Latn":"'late' padha gaya; phir 'bus' ko log chance -2.74 mila. Jod -9.05 hai."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"second"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"second"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"second"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"second"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"good"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"good"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"good"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"good"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"good"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"good"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"main"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"mute"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"main"},{"from":"e20","to":"e21","tone":"main"},{"from":"e21","to":"e22","tone":"main"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[9,17],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"2","tone":"main"},{"label":"Last score","value":"-8.34","tone":"good"}]},{"caption":{"en":"All three are judged: 9 words read with sharing, 17 without.","hi-Latn":"Teeno parkhi gayin: sharing ke saath 9 words padhe, bina sharing 17."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.05,"y":0.5,"text":"rain","tone":"second"},{"id":"p1","x":0.2,"y":0.5,"text":"so","tone":"second"},{"id":"p2","x":0.35,"y":0.5,"text":"we","tone":"second"},{"id":"p3","x":0.5,"y":0.5,"text":"took","tone":"second"},{"id":"e00","x":0.67,"y":0.14,"text":"an","tone":"good"},{"id":"e01","x":0.81,"y":0.14,"text":"auto","tone":"good"},{"id":"e02","x":0.95,"y":0.14,"text":"home","tone":"good"},{"id":"e10","x":0.67,"y":0.5,"text":"our","tone":"good"},{"id":"e11","x":0.81,"y":0.5,"text":"boots","tone":"good"},{"id":"e20","x":0.67,"y":0.86,"text":"the","tone":"good"},{"id":"e21","x":0.81,"y":0.86,"text":"late","tone":"good"},{"id":"e22","x":0.95,"y":0.86,"text":"bus","tone":"good"}],"edges":[{"from":"p0","to":"p1"},{"from":"p1","to":"p2"},{"from":"p2","to":"p3"},{"from":"p3","to":"e00","tone":"mute"},{"from":"e00","to":"e01","tone":"mute"},{"from":"e01","to":"e02","tone":"mute"},{"from":"p3","to":"e10","tone":"mute"},{"from":"e10","to":"e11","tone":"mute"},{"from":"p3","to":"e20","tone":"mute"},{"from":"e20","to":"e21","tone":"mute"},{"from":"e21","to":"e22","tone":"mute"}],"title":{"en":"Passage, then three endings","hi-Latn":"Passage, phir teen endings"}},{"type":"bars","names":["read once","read again"],"values":[9,17],"range":[0,20],"tones":["good","bad"],"title":{"en":"Words read so far","hi-Latn":"Ab tak padhe gaye words"}}],"readouts":[{"label":"Endings judged","value":"3","tone":"main"},{"label":"Last score","value":"-9.05","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Many endings must be scored after one long prompt. What is computed once, and what is kept?",
+    "back": "The prompt's keys and values, and the output of its last position, which already judges every first word. Each ending adds its own rows at positions n, n + 1, … and drops them afterwards."
+  },
+  "related": [
+    "ml-shared-openings-tree",
+    "ml-speak-one-token-at-a-time",
+    "ml-how-many-guesses-pay"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek baar padho, kai endings parkho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `V d h n M` wali line se shuru hota hai. Phir aate hain: passage ke `n` words; `M` lines, har ek mein length `m` aur ending ke `m` words; `E` ki `V` lines, har ek mein `d` numbers; `u` ke `d` numbers ki ek line; `Wq`, `Wk` aur `Wv`, teeno ki `d` lines, har line mein `h` numbers; `U` ki `h` lines, har ek mein `V` numbers.",
+      "output_format": "Har case ke liye `M` lines: har ending ka score 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ V ≤ 60`\n- `1 ≤ d, h ≤ 8`\n- `1 ≤ n, the sum of n over all cases ≤ 3000`\n- `1 ≤ m, the sum of all ending lengths ≤ 6000`\n- `0 ≤ word < V`\n- `-100 ≤ every number in E, u, Wq, Wk, Wv, U ≤ 100, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Passage aur har ending mein kam se kam ek word hota hai.",
+        "floating": "Scores natural logarithms hain aur 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Model passage ke liye aisa kya nikalta hai jo ending par depend nahi karta? Baad ke words ko usmein se kya chahiye?",
+        "Passage ke keys aur values rakho, aur uski aakhri position ka output bhi: wahi har ending ke pehle word ko parakh leta hai. Ending ke words ko sirf apne query, key aur value chahiye.",
+        "Ek ending ke liye aakhri ko chhod kar uske saare words do, positions `n`, `n + 1` aur aage. Unhe rakhe hue keys aur unke apne keys ke saath score karo, ending ke baad wale words chhupao, aur baad mein uske apne keys phenk do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ending ke liye passage aur ending jodo, poora model pehle word se chalao, aur ending ki jagahon ke logarithm jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Passage ke keys, values aur aakhri output ek baar nikalo; har ending sirf apni kuch rows jodti hai aur shared rows par attend karti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saare queries 0 hain, isliye attention values ka seedha mean hai. 0 0 ke baad dono words ka chance 1/2 hai. 0 0 1 ke baad mean 1/3 hai, isliye word 1 ka chance 1 / (1 + exp(-1/3)) = 0.5826 hai, jiska logarithm -0.540305 hai."
+            },
+            {
+              "explanation": "Yahan sirf position ka asar hai: rows 0, 1, 2 hain. Outputs 0, 1/2 aur 1 hain, isliye teen logarithms -0.693147, -0.474077 aur -0.313262 hain. Inka jod -1.480486 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar words ka passage ek tana hai aur teen endings uski shaakhein hain. Model jo word padhta hai wo chamakta hai, aur do bars ginte hain ki shared passage aur har baar dobara padhne mein kitne words padhe gaye."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek lambe prompt ke baad kai endings score karni hain. Ek baar kya nikalta hai, aur kya rakha jaata hai?",
+        "back": "Prompt ke keys aur values, aur uski aakhri position ka output, jo har pehle word ko parakh leta hai. Har ending positions n, n + 1, … par apni rows jodti hai aur baad mein unhe phenk deti hai."
+      }
+    }
+  }
+}

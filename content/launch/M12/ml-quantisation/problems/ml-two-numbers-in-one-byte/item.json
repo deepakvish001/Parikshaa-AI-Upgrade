@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-numbers-in-one-byte",
+  "version": 1,
+  "title": "Two small numbers in one byte",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "quantisation",
+      "bits"
+    ],
+    "patterns": [
+      "bit-packing",
+      "sign-extension"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic storage of signed 4-bit weights as pairs in bytes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Quantisation",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `scale`; the `n` weights; the `n` inputs `v`.",
+  "output_format": "For every case three lines: the packed bytes as numbers from 0 to 255; the `n` weights unpacked from them; the scaled sum with 6 decimals. A difference up to `0.000001` is accepted in the last line.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 60000`\n- `the sum of n over all cases ≤ 60000`\n- `-8 ≤ q ≤ 7`\n- `-128 ≤ v ≤ 127`\n- `0.0001 ≤ scale ≤ 1, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum over all cases is at most 60000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": -8,
+      "max": 7
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -128,
+      "max": 127
+    },
+    {
+      "name": "scale",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one weight.",
+    "floating": "The scaled sum is compared with a tolerance of 0.000001; bytes and weights must be exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-low-half-not-masked.py"
+      },
+      "expect": "WA",
+      "why": "Joins the halves without cutting the low one to 4 bits, so a negative first weight fills the high half with ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-product-in-eight-bits.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies two int8 arrays, and a product above 127 wraps around before it is added."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lowest-weight-turns-positive.py"
+      },
+      "expect": "WA",
+      "why": "Takes 16 off only from 9 up, so the bits 1000 are read as 8 and not as -8."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-odd-one-goes-high.py"
+      },
+      "expect": "WA",
+      "why": "Pads an odd list at the front, so the pairs are shifted and the last weight lands in the high half."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 0.5000\n5 -3 2 7\n10 4 -6 3\n",
+          "expected": "213 114\n5 -3 2 7\n23.500000\n",
+          "explanation": "The first byte is 13 times 16 + 5 = 213, because -3 is stored as 13. The second is 7 times 16 + 2 = 114. The sum is 50 - 12 - 12 + 21 = 47, and half of it is 23.5."
+        },
+        {
+          "input": "1\n2 0.1000\n0 -7\n-128 -9\n",
+          "expected": "144\n0 -7\n6.300000\n",
+          "explanation": "-7 is stored as 9, so the byte is 9 times 16 + 0 = 144. The sum is 0 + 63, and 0.1 of it is 6.3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1.0000\n3\n2\n",
+          "note": "one weight: the high half is padding"
+        },
+        {
+          "input": "1\n1 0.5000\n-1\n1\n",
+          "note": "one negative weight"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0.0001\n-8 -8\n-128 -128\n",
+          "note": "the largest product there is, smallest scale"
+        },
+        {
+          "input": "1\n4 1.0000\n-8 7 -8 7\n127 -128 -128 127\n",
+          "note": "every end of both ranges"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1.0000\n-1 0\n1 1\n",
+          "note": "the first of a pair is negative, the second is not"
+        },
+        {
+          "input": "1\n5 0.2500\n1 2 3 4 5\n1 1 1 1 1\n",
+          "note": "odd length"
+        },
+        {
+          "input": "1\n3 1.0000\n-8 -8 -8\n1 2 3\n",
+          "note": "only -8"
+        },
+        {
+          "input": "1\n4 1.0000\n7 7 -7 -6\n100 90 100 90\n",
+          "note": "products beyond 127 that still add to a small number"
+        },
+        {
+          "input": "2\n2 1.0000\n0 0\n5 -5\n3 0.3000\n0 0 -2\n9 9 9\n",
+          "note": "all zeros, then an odd list that ends with a negative weight"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          9,
+          "odd"
+        ],
+        [
+          13,
+          30,
+          6,
+          "neg"
+        ],
+        [
+          14,
+          40,
+          5,
+          "ends"
+        ],
+        [
+          15,
+          40,
+          12,
+          "any"
+        ],
+        [
+          16,
+          40,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60000,
+          "full"
+        ],
+        [
+          22,
+          12,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          60000,
+          "low"
+        ],
+        [
+          32,
+          50,
+          1200,
+          "odd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write -1, -8, 0 and 7 as 4 bits on paper. What does keeping only the last 4 bits do to a negative number?",
+    "Take the weights at even places and the weights at odd places as two arrays. Multiplying by 16 moves a number to the high half of a byte.",
+    "After cutting a byte into two halves from 0 to 15, take 16 off every half that is 8 or more. Move to a wide integer type before you multiply and add."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Write each weight as a text of 4 bits, join two texts into a byte, and read the texts back one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Mask the weights to 4 bits, shift every second one up by 4 and join; to read, cut the halves apart and take 16 off those from 8 up."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The bits of two small numbers, one table row each, and an empty byte with 8 places below them. Step by step the bits slide into the low and the high half, and then the byte is cut and both signs are found again.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pair","kind":"choice","label":{"en":"Two numbers","hi-Latn":"Do numbers"},"values":["6 and -5","-1 and 7","-8 and 2","-6 and -4"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The first number is 6 and the second is -5. A negative one is written as itself plus 16: 6 and 11.","hi-Latn":"Pehla number 6 hai aur doosra -5. Negative ko 16 jod kar likhte hain: 6 aur 11."},"panels":[{"type":"cells","rows":[[null,null,null,null,"0","1","1","0"],[null,null,null,null,"1","0","1","1"],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"third","third","third","third"],[null,null,null,null,null,null,null,null]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"first","value":"6","tone":"second"},{"label":"second","value":"-5","tone":"third"}]},{"caption":{"en":"The first number takes the low half of the byte. So far the byte is worth 6.","hi-Latn":"Pehla number byte ka low half leta hai. Abhi byte ki keemat 6 hai."},"panels":[{"type":"cells","rows":[[null,null,null,null,"0","1","1","0"],[null,null,null,null,"1","0","1","1"],[null,null,null,null,"0","1","1","0"]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"third","third","third","third"],[null,null,null,null,"second","second","second","second"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"byte","value":"6","tone":"main"}]},{"caption":{"en":"The second number moves 4 places up, where each bit is worth 16 times more: 11 becomes 176.","hi-Latn":"Doosra number 4 jagah upar jaata hai, jahan har bit 16 guna keemti hai: 11 ban jaata hai 176."},"panels":[{"type":"cells","rows":[[null,null,null,null,"0","1","1","0"],[null,null,null,null,"1","0","1","1"],["1","0","1","1","0","1","1","0"]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"third","third","third","third"],["third","third","third","third","second","second","second","second"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"low half","value":"6","tone":"second"},{"label":"high half","value":"176","tone":"third"}]},{"caption":{"en":"Both together are one byte: 176 + 6 = 182.","hi-Latn":"Dono milkar ek byte hain: 176 + 6 = 182."},"panels":[{"type":"cells","rows":[[null,null,null,null,"0","1","1","0"],[null,null,null,null,"1","0","1","1"],["1","0","1","1","0","1","1","0"]],"tones":[[null,null,null,null,"main","main","main","main"],[null,null,null,null,"main","main","main","main"],["main","main","main","main","main","main","main","main"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"byte","value":"182","tone":"main"}]},{"caption":{"en":"Reading back, the low half of 182 is 6. Its top bit is 0, so it is 6 as it stands.","hi-Latn":"Wapas padhne par 182 ka low half 6 hai. Uska sabse upar ka bit 0 hai, isliye wo seedha 6 hai."},"panels":[{"type":"cells","rows":[[null,null,null,null,"0","1","1","0"],[null,null,null,null,"1","0","1","1"],["1","0","1","1","0","1","1","0"]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"mute","mute","mute","mute"],["mute","mute","mute","mute","second","second","second","second"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}},{"type":"cells","rows":[["0","1","1","0"]],"tones":[["second","second","second","second"]],"rowNames":["low half"],"colNames":["8","4","2","1"],"title":{"en":"One half, cut out","hi-Latn":"Ek half, kaata hua"}}],"readouts":[{"label":"half","value":"6","tone":"second"},{"label":"number","value":"6","tone":"good"}]},{"caption":{"en":"Reading back, the high half of 182 is 11. Its top bit is 1, so it is negative: 11 - 16 = -5.","hi-Latn":"Wapas padhne par 182 ka high half 11 hai. Uska sabse upar ka bit 1 hai, isliye wo negative hai: 11 - 16 = -5."},"panels":[{"type":"cells","rows":[[null,null,null,null,"0","1","1","0"],[null,null,null,null,"1","0","1","1"],["1","0","1","1","0","1","1","0"]],"tones":[[null,null,null,null,"mute","mute","mute","mute"],[null,null,null,null,"third","third","third","third"],["third","third","third","third","mute","mute","mute","mute"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}},{"type":"cells","rows":[["1","0","1","1"]],"tones":[["bad","third","third","third"]],"rowNames":["high half"],"colNames":["8","4","2","1"],"title":{"en":"One half, cut out","hi-Latn":"Ek half, kaata hua"}}],"readouts":[{"label":"half","value":"11","tone":"third"},{"label":"number","value":"-5","tone":"good"}]}]},{"frames":[{"caption":{"en":"The first number is -1 and the second is 7. A negative one is written as itself plus 16: 15 and 7.","hi-Latn":"Pehla number -1 hai aur doosra 7. Negative ko 16 jod kar likhte hain: 15 aur 7."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","1","1","1"],[null,null,null,null,"0","1","1","1"],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"third","third","third","third"],[null,null,null,null,null,null,null,null]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"first","value":"-1","tone":"second"},{"label":"second","value":"7","tone":"third"}]},{"caption":{"en":"The first number takes the low half of the byte. So far the byte is worth 15.","hi-Latn":"Pehla number byte ka low half leta hai. Abhi byte ki keemat 15 hai."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","1","1","1"],[null,null,null,null,"0","1","1","1"],[null,null,null,null,"1","1","1","1"]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"third","third","third","third"],[null,null,null,null,"second","second","second","second"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"byte","value":"15","tone":"main"}]},{"caption":{"en":"The second number moves 4 places up, where each bit is worth 16 times more: 7 becomes 112.","hi-Latn":"Doosra number 4 jagah upar jaata hai, jahan har bit 16 guna keemti hai: 7 ban jaata hai 112."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","1","1","1"],[null,null,null,null,"0","1","1","1"],["0","1","1","1","1","1","1","1"]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"third","third","third","third"],["third","third","third","third","second","second","second","second"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"low half","value":"15","tone":"second"},{"label":"high half","value":"112","tone":"third"}]},{"caption":{"en":"Both together are one byte: 112 + 15 = 127.","hi-Latn":"Dono milkar ek byte hain: 112 + 15 = 127."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","1","1","1"],[null,null,null,null,"0","1","1","1"],["0","1","1","1","1","1","1","1"]],"tones":[[null,null,null,null,"main","main","main","main"],[null,null,null,null,"main","main","main","main"],["main","main","main","main","main","main","main","main"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"byte","value":"127","tone":"main"}]},{"caption":{"en":"Reading back, the low half of 127 is 15. Its top bit is 1, so it is negative: 15 - 16 = -1.","hi-Latn":"Wapas padhne par 127 ka low half 15 hai. Uska sabse upar ka bit 1 hai, isliye wo negative hai: 15 - 16 = -1."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","1","1","1"],[null,null,null,null,"0","1","1","1"],["0","1","1","1","1","1","1","1"]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"mute","mute","mute","mute"],["mute","mute","mute","mute","second","second","second","second"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}},{"type":"cells","rows":[["1","1","1","1"]],"tones":[["bad","second","second","second"]],"rowNames":["low half"],"colNames":["8","4","2","1"],"title":{"en":"One half, cut out","hi-Latn":"Ek half, kaata hua"}}],"readouts":[{"label":"half","value":"15","tone":"second"},{"label":"number","value":"-1","tone":"good"}]},{"caption":{"en":"Reading back, the high half of 127 is 7. Its top bit is 0, so it is 7 as it stands.","hi-Latn":"Wapas padhne par 127 ka high half 7 hai. Uska sabse upar ka bit 0 hai, isliye wo seedha 7 hai."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","1","1","1"],[null,null,null,null,"0","1","1","1"],["0","1","1","1","1","1","1","1"]],"tones":[[null,null,null,null,"mute","mute","mute","mute"],[null,null,null,null,"third","third","third","third"],["third","third","third","third","mute","mute","mute","mute"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}},{"type":"cells","rows":[["0","1","1","1"]],"tones":[["third","third","third","third"]],"rowNames":["high half"],"colNames":["8","4","2","1"],"title":{"en":"One half, cut out","hi-Latn":"Ek half, kaata hua"}}],"readouts":[{"label":"half","value":"7","tone":"third"},{"label":"number","value":"7","tone":"good"}]}]},{"frames":[{"caption":{"en":"The first number is -8 and the second is 2. A negative one is written as itself plus 16: 8 and 2.","hi-Latn":"Pehla number -8 hai aur doosra 2. Negative ko 16 jod kar likhte hain: 8 aur 2."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","0","0","0"],[null,null,null,null,"0","0","1","0"],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"third","third","third","third"],[null,null,null,null,null,null,null,null]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"first","value":"-8","tone":"second"},{"label":"second","value":"2","tone":"third"}]},{"caption":{"en":"The first number takes the low half of the byte. So far the byte is worth 8.","hi-Latn":"Pehla number byte ka low half leta hai. Abhi byte ki keemat 8 hai."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","0","0","0"],[null,null,null,null,"0","0","1","0"],[null,null,null,null,"1","0","0","0"]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"third","third","third","third"],[null,null,null,null,"second","second","second","second"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"byte","value":"8","tone":"main"}]},{"caption":{"en":"The second number moves 4 places up, where each bit is worth 16 times more: 2 becomes 32.","hi-Latn":"Doosra number 4 jagah upar jaata hai, jahan har bit 16 guna keemti hai: 2 ban jaata hai 32."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","0","0","0"],[null,null,null,null,"0","0","1","0"],["0","0","1","0","1","0","0","0"]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"third","third","third","third"],["third","third","third","third","second","second","second","second"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"low half","value":"8","tone":"second"},{"label":"high half","value":"32","tone":"third"}]},{"caption":{"en":"Both together are one byte: 32 + 8 = 40.","hi-Latn":"Dono milkar ek byte hain: 32 + 8 = 40."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","0","0","0"],[null,null,null,null,"0","0","1","0"],["0","0","1","0","1","0","0","0"]],"tones":[[null,null,null,null,"main","main","main","main"],[null,null,null,null,"main","main","main","main"],["main","main","main","main","main","main","main","main"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"byte","value":"40","tone":"main"}]},{"caption":{"en":"Reading back, the low half of 40 is 8. Its top bit is 1, so it is negative: 8 - 16 = -8.","hi-Latn":"Wapas padhne par 40 ka low half 8 hai. Uska sabse upar ka bit 1 hai, isliye wo negative hai: 8 - 16 = -8."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","0","0","0"],[null,null,null,null,"0","0","1","0"],["0","0","1","0","1","0","0","0"]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"mute","mute","mute","mute"],["mute","mute","mute","mute","second","second","second","second"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}},{"type":"cells","rows":[["1","0","0","0"]],"tones":[["bad","second","second","second"]],"rowNames":["low half"],"colNames":["8","4","2","1"],"title":{"en":"One half, cut out","hi-Latn":"Ek half, kaata hua"}}],"readouts":[{"label":"half","value":"8","tone":"second"},{"label":"number","value":"-8","tone":"good"}]},{"caption":{"en":"Reading back, the high half of 40 is 2. Its top bit is 0, so it is 2 as it stands.","hi-Latn":"Wapas padhne par 40 ka high half 2 hai. Uska sabse upar ka bit 0 hai, isliye wo seedha 2 hai."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","0","0","0"],[null,null,null,null,"0","0","1","0"],["0","0","1","0","1","0","0","0"]],"tones":[[null,null,null,null,"mute","mute","mute","mute"],[null,null,null,null,"third","third","third","third"],["third","third","third","third","mute","mute","mute","mute"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}},{"type":"cells","rows":[["0","0","1","0"]],"tones":[["third","third","third","third"]],"rowNames":["high half"],"colNames":["8","4","2","1"],"title":{"en":"One half, cut out","hi-Latn":"Ek half, kaata hua"}}],"readouts":[{"label":"half","value":"2","tone":"third"},{"label":"number","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"The first number is -6 and the second is -4. A negative one is written as itself plus 16: 10 and 12.","hi-Latn":"Pehla number -6 hai aur doosra -4. Negative ko 16 jod kar likhte hain: 10 aur 12."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","0","1","0"],[null,null,null,null,"1","1","0","0"],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"third","third","third","third"],[null,null,null,null,null,null,null,null]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"first","value":"-6","tone":"second"},{"label":"second","value":"-4","tone":"third"}]},{"caption":{"en":"The first number takes the low half of the byte. So far the byte is worth 10.","hi-Latn":"Pehla number byte ka low half leta hai. Abhi byte ki keemat 10 hai."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","0","1","0"],[null,null,null,null,"1","1","0","0"],[null,null,null,null,"1","0","1","0"]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"third","third","third","third"],[null,null,null,null,"second","second","second","second"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"byte","value":"10","tone":"main"}]},{"caption":{"en":"The second number moves 4 places up, where each bit is worth 16 times more: 12 becomes 192.","hi-Latn":"Doosra number 4 jagah upar jaata hai, jahan har bit 16 guna keemti hai: 12 ban jaata hai 192."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","0","1","0"],[null,null,null,null,"1","1","0","0"],["1","1","0","0","1","0","1","0"]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"third","third","third","third"],["third","third","third","third","second","second","second","second"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"low half","value":"10","tone":"second"},{"label":"high half","value":"192","tone":"third"}]},{"caption":{"en":"Both together are one byte: 192 + 10 = 202.","hi-Latn":"Dono milkar ek byte hain: 192 + 10 = 202."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","0","1","0"],[null,null,null,null,"1","1","0","0"],["1","1","0","0","1","0","1","0"]],"tones":[[null,null,null,null,"main","main","main","main"],[null,null,null,null,"main","main","main","main"],["main","main","main","main","main","main","main","main"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}}],"readouts":[{"label":"byte","value":"202","tone":"main"}]},{"caption":{"en":"Reading back, the low half of 202 is 10. Its top bit is 1, so it is negative: 10 - 16 = -6.","hi-Latn":"Wapas padhne par 202 ka low half 10 hai. Uska sabse upar ka bit 1 hai, isliye wo negative hai: 10 - 16 = -6."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","0","1","0"],[null,null,null,null,"1","1","0","0"],["1","1","0","0","1","0","1","0"]],"tones":[[null,null,null,null,"second","second","second","second"],[null,null,null,null,"mute","mute","mute","mute"],["mute","mute","mute","mute","second","second","second","second"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}},{"type":"cells","rows":[["1","0","1","0"]],"tones":[["bad","second","second","second"]],"rowNames":["low half"],"colNames":["8","4","2","1"],"title":{"en":"One half, cut out","hi-Latn":"Ek half, kaata hua"}}],"readouts":[{"label":"half","value":"10","tone":"second"},{"label":"number","value":"-6","tone":"good"}]},{"caption":{"en":"Reading back, the high half of 202 is 12. Its top bit is 1, so it is negative: 12 - 16 = -4.","hi-Latn":"Wapas padhne par 202 ka high half 12 hai. Uska sabse upar ka bit 1 hai, isliye wo negative hai: 12 - 16 = -4."},"panels":[{"type":"cells","rows":[[null,null,null,null,"1","0","1","0"],[null,null,null,null,"1","1","0","0"],["1","1","0","0","1","0","1","0"]],"tones":[[null,null,null,null,"mute","mute","mute","mute"],[null,null,null,null,"third","third","third","third"],["third","third","third","third","mute","mute","mute","mute"]],"rowNames":["first","second","byte"],"colNames":["128","64","32","16","8","4","2","1"],"title":{"en":"Bits and what each is worth","hi-Latn":"Bits aur har ek ki keemat"}},{"type":"cells","rows":[["1","1","0","0"]],"tones":[["bad","third","third","third"]],"rowNames":["high half"],"colNames":["8","4","2","1"],"title":{"en":"One half, cut out","hi-Latn":"Ek half, kaata hua"}}],"readouts":[{"label":"half","value":"12","tone":"third"},{"label":"number","value":"-4","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How are two signed 4-bit numbers kept in one byte, and how do you get the signs back?",
+    "back": "Keep the last 4 bits of each; put one in the low half and one, times 16, in the high half. To read, cut the halves out and take 16 off each half that is 8 or more."
+  },
+  "related": [
+    "ml-ruler-of-256-marks",
+    "ml-own-scale-for-each-strip",
+    "ml-whole-number-product"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek byte mein do chhote numbers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `scale`; `n` weights; `n` inputs `v`.",
+      "output_format": "Har case ke liye teen lines: packed bytes, 0 se 255 tak ke numbers; unse unpack kiye hue `n` weights; scale kiya hua sum 6 decimals ke saath. Aakhri line mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 60000`\n- `the sum of n over all cases ≤ 60000`\n- `-8 ≤ q ≤ 7`\n- `-128 ≤ v ≤ 127`\n- `0.0001 ≤ scale ≤ 1, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek weight hamesha hota hai.",
+        "floating": "Scale kiya hua sum 0.000001 ki chhoot ke saath dekha jaata hai; bytes aur weights exact hone chahiye."
+      },
+      "hints": [
+        "Kaagaz par -1, -8, 0 aur 7 ko 4 bits mein likho. Sirf aakhri 4 bits rakhne se negative number ka kya hota hai?",
+        "Even jagahon ke weights aur odd jagahon ke weights ko do arrays samjho. 16 se multiply karne par number byte ke high half mein chala jaata hai.",
+        "Byte ko 0 se 15 tak ke do halves mein kaatne ke baad, jo half 8 ya zyada hai usme se 16 ghatao. Multiply aur jodne se pehle bade integer type mein jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har weight ko 4 bits ke text mein likho, do text jod kar byte banao, aur text ko ek ek karke wapas padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Weights ko 4 bits par mask karo, har doosre ko 4 upar shift karke jodo; padhne ke liye halves alag karo aur 8 ya zyada walon se 16 ghatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla byte 13 guna 16 + 5 = 213 hai, kyunki -3 ko 13 store karte hain. Doosra 7 guna 16 + 2 = 114 hai. Sum 50 - 12 - 12 + 21 = 47 hai, aur uska aadha 23.5."
+            },
+            {
+              "explanation": "-7 ko 9 store karte hain, isliye byte 9 guna 16 + 0 = 144 hai. Sum 0 + 63 hai, aur uska 0.1 hissa 6.3 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do chhote numbers ke bits, har ek table ki ek row mein, aur neeche 8 jagah wala khaali byte. Step by step bits low aur high half mein jaate hain, phir byte kaata jaata hai aur dono sign wapas milte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Do signed 4-bit numbers ek byte mein kaise rakhte hain, aur sign wapas kaise milta hai?",
+        "back": "Har ek ke aakhri 4 bits rakho; ek low half mein aur ek 16 guna karke high half mein. Padhne ke liye halves kaato aur jo half 8 ya zyada ho usme se 16 ghatao."
+      }
+    }
+  }
+}

@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-how-many-guesses-pay",
+  "version": 1,
+  "title": "How many guesses before it stops paying",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1780,
+  "tags": {
+    "topics": [
+      "numpy",
+      "speculative-decoding",
+      "probability"
+    ],
+    "patterns": [
+      "cumulative-product",
+      "expected-value"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic idea is the expected speed-up of speculative decoding, here with chances that change by position and traffic of several kinds.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Faster decoding",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `M K c v`. The next line has the `M` numbers of `share`. Then come `M` lines with the `K` chances of each kind.",
+  "output_format": "For every case three lines: the best `k` of each kind; their speed-ups with 6 decimals; the best shared `k` and its speed-up with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ M ≤ 2000`\n- `1 ≤ K ≤ 20000`\n- `the sum of M · K over all cases ≤ 100000`\n- `0 ≤ A[m, j] ≤ 1, at most 4 decimals`\n- `0 ≤ c, v ≤ 2, at most 4 decimals`\n- `1 ≤ share[m] ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of M * K over all cases is at most 100000"
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "share",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "A",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one kind and one position; the best k may be 0.",
+    "ties": "The smallest k whose speed-up is at least the best one minus 1e-9.",
+    "floating": "Speed-ups are compared with a tolerance of 0.000001; each k must be exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-the-speeds.py"
+      },
+      "expect": "WA",
+      "why": "Takes the average of the kinds' speed-ups, but slow kinds fill more of the time than their share of tokens."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-guess-on-its-own.py"
+      },
+      "expect": "WA",
+      "why": "Adds the chances of the positions as if a guess could be kept after an earlier one was refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-free-token.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the kept guesses and leaves out the token that the big model adds in every round."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-guesses-something.py"
+      },
+      "expect": "WA",
+      "why": "Never tries k = 0, so it keeps guessing even when every guess only costs time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 0.2000 0.0500\n1 1\n0.8000 0.5000 0.5000\n0.4000 0.5000 0.5000\n",
+          "expected": "2 1\n1.466667 1.120000\n1 1.260000\n",
+          "explanation": "Kind 1 gets 1, 1.8, 2.2 and 2.4 tokens for k = 0 to 3, in time 1, 1.25, 1.5 and 1.75: k = 2 is best. Kind 2 is best at k = 1. For both with k = 1: 2 / (1/1.44 + 1/1.12) = 1.26."
+        },
+        {
+          "input": "2\n1 2 0.3000 0.2000\n4\n0.5000 0.5000\n1 2 0.2500 0.2500\n7\n1.0000 1.0000\n",
+          "expected": "0\n1.000000\n0 1.000000\n2\n1.500000\n2 1.500000\n",
+          "explanation": "In case 1, one guess gives 1.5 tokens in time 1.5: a speed-up of 1, the same as no guess, so k = 0. In case 2 every guess is kept: 3 tokens in time 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.1000 0.1000\n1\n0.0000\n",
+          "note": "one kind, one position, never kept"
+        },
+        {
+          "input": "1\n1 1 0.1000 0.1000\n1000\n1.0000\n",
+          "note": "one kind, one position, always kept"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 0.0000 0.0000\n1 1000\n1.0000 1.0000 1.0000 1.0000\n0.5000 0.0000 1.0000 1.0000\n",
+          "note": "guesses cost nothing"
+        },
+        {
+          "input": "1\n2 3 2.0000 2.0000\n1 1\n1.0000 1.0000 1.0000\n0.9000 0.9000 0.9000\n",
+          "note": "the dearest guesses"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 0.0000 0.0000\n3\n0.9000 0.8000 0.0000 1.0000 1.0000\n",
+          "note": "free guesses and a zero in the middle: later guesses add nothing, so the smaller k"
+        },
+        {
+          "input": "1\n1 6 0.3000 0.1000\n2\n0.3500 1.0000 1.0000 1.0000 1.0000 1.0000\n",
+          "note": "a weak first guess and then only sure ones: still never worth it"
+        },
+        {
+          "input": "1\n2 5 0.1000 0.0200\n1 999\n0.9900 0.9900 0.9900 0.9900 0.9900\n0.0500 0.0500 0.0500 0.0500 0.0500\n",
+          "note": "one fast and one very slow kind with very different shares"
+        },
+        {
+          "input": "1\n2 4 0.5000 0.5000\n2 3\n1.0000 1.0000 1.0000 1.0000\n0.5000 0.5000 0.5000 0.5000\n",
+          "note": "always kept at a price of one: every k gives exactly the same"
+        },
+        {
+          "input": "1\n3 4 0.1000 0.0500\n5 1 2\n0.2000 0.6000 0.9000 1.0000\n0.9000 0.6000 0.3000 0.1000\n0.6000 0.6000 0.6000 0.6000\n",
+          "note": "chances rise with the position"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          3,
+          5,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          4,
+          6,
+          "dear"
+        ],
+        [
+          14,
+          20,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          1,
+          8,
+          "tie"
+        ],
+        [
+          16,
+          30,
+          5,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5,
+          20000,
+          "deep"
+        ],
+        [
+          22,
+          1,
+          2000,
+          50,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          40,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          40,
+          40,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Guess 3 is worth something only if guesses 1, 2 and 3 are all kept. What is the chance of that?",
+    "The expected number of kept guesses is the sum, over positions, of the chance to get that far. Running products and running sums give it for every `k` at once; do not forget the token the big model adds.",
+    "For the shared `k`, add up times, not speeds: each kind needs its share times `T_k` divided by its expected tokens. Then divide the plain time by that sum."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(M * K^2)",
+      "space": "O(K)",
+      "summary": "For every kind and every k, list where the first refusal can happen, with its chance, and average the tokens."
+    },
+    {
+      "name": "optimal",
+      "time": "O(M * K)",
+      "space": "O(M * K)",
+      "summary": "The chance to reach position i is a running product, and one plus its running sum is the expected tokens for every k; times are then added over the kinds for the shared choice."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A curve of the speed-up for each number of guesses, drawn point by point, above bars that show the chance to get as far as each guess. The slider changes how often a guess is kept.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"a","kind":"slider","label":{"en":"Chance to keep guess 1","hi-Latn":"Pehle andaze ka chance"},"values":["0.1","0.6","0.85"],"start":1}],"marks":[{"type":"line","points":[[0,1],[9,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,1]],"tone":"main","big":true},{"type":"dots","points":[[0,1]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,0.9565]],"tone":"main"},{"type":"dots","points":[[1,0.9565]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,0.9565],[2,0.8523]],"tone":"main"},{"type":"dots","points":[[2,0.8523]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,0.9565],[2,0.8523],[3,0.7645]],"tone":"main"},{"type":"dots","points":[[3,0.7645]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,0.9565],[2,0.8523],[3,0.7645],[4,0.6928]],"tone":"main"},{"type":"dots","points":[[4,0.6928]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,0.9565],[2,0.8523],[3,0.7645],[4,0.6928],[5,0.6334]],"tone":"main"},{"type":"dots","points":[[5,0.6334]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,0.9565],[2,0.8523],[3,0.7645],[4,0.6928],[5,0.6334],[6,0.5834]],"tone":"main"},{"type":"dots","points":[[6,0.5834]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,0.9565],[2,0.8523],[3,0.7645],[4,0.6928],[5,0.6334],[6,0.5834],[7,0.5407]],"tone":"main"},{"type":"dots","points":[[7,0.5407]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,0.9565],[2,0.8523],[3,0.7645],[4,0.6928],[5,0.6334],[6,0.5834],[7,0.5407],[8,0.5039]],"tone":"main"},{"type":"dots","points":[[8,0.5039]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,0.9565],[2,0.8523],[3,0.7645],[4,0.6928],[5,0.6334],[6,0.5834],[7,0.5407],[8,0.5039],[9,0.4717]],"tone":"main"},{"type":"dots","points":[[9,0.4717]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.391]],"tone":"main"},{"type":"dots","points":[[1,1.391]],"tone":"main","big":true},{"type":"dots","points":[[1,1.391]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.391],[2,1.498]],"tone":"main"},{"type":"dots","points":[[2,1.498]],"tone":"main","big":true},{"type":"dots","points":[[2,1.498]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.391],[2,1.498],[3,1.478]],"tone":"main"},{"type":"dots","points":[[3,1.478]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.391],[2,1.498],[3,1.478],[4,1.405]],"tone":"main"},{"type":"dots","points":[[4,1.405]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.391],[2,1.498],[3,1.478],[4,1.405],[5,1.316]],"tone":"main"},{"type":"dots","points":[[5,1.316]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.391],[2,1.498],[3,1.478],[4,1.405],[5,1.316],[6,1.226]],"tone":"main"},{"type":"dots","points":[[6,1.226]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.391],[2,1.498],[3,1.478],[4,1.405],[5,1.316],[6,1.226],[7,1.143]],"tone":"main"},{"type":"dots","points":[[7,1.143]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.391],[2,1.498],[3,1.478],[4,1.405],[5,1.316],[6,1.226],[7,1.143],[8,1.068]],"tone":"main"},{"type":"dots","points":[[8,1.068]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.391],[2,1.498],[3,1.478],[4,1.405],[5,1.316],[6,1.226],[7,1.143],[8,1.068],[9,1.001]],"tone":"main"},{"type":"dots","points":[[9,1.001]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.609]],"tone":"main"},{"type":"dots","points":[[1,1.609]],"tone":"main","big":true},{"type":"dots","points":[[1,1.609]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.609],[2,1.966]],"tone":"main"},{"type":"dots","points":[[2,1.966]],"tone":"main","big":true},{"type":"dots","points":[[2,1.966]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.609],[2,1.966],[3,2.157]],"tone":"main"},{"type":"dots","points":[[3,2.157]],"tone":"main","big":true},{"type":"dots","points":[[3,2.157]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.609],[2,1.966],[3,2.157],[4,2.237]],"tone":"main"},{"type":"dots","points":[[4,2.237]],"tone":"main","big":true},{"type":"dots","points":[[4,2.237]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.609],[2,1.966],[3,2.157],[4,2.237],[5,2.243]],"tone":"main"},{"type":"dots","points":[[5,2.243]],"tone":"main","big":true},{"type":"dots","points":[[5,2.243]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,1],[1,1.609],[2,1.966],[3,2.157],[4,2.237],[5,2.243],[6,2.204]],"tone":"main"},{"type":"dots","points":[[6,2.204]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.609],[2,1.966],[3,2.157],[4,2.237],[5,2.243],[6,2.204],[7,2.135]],"tone":"main"},{"type":"dots","points":[[7,2.135]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.609],[2,1.966],[3,2.157],[4,2.237],[5,2.243],[6,2.204],[7,2.135],[8,2.051]],"tone":"main"},{"type":"dots","points":[[8,2.051]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1,1.609],[2,1.966],[3,2.157],[4,2.237],[5,2.243],[6,2.204],[7,2.135],[8,2.051],[9,1.96]],"tone":"main"},{"type":"dots","points":[[9,1.96]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"No guesses: one token in time 1, speed-up 1.","hi-Latn":"Koi andaza nahi: time 1 mein ek token, speed-up 1."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,1,2],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.1,0.008,0.00048,0.0000192,3.84e-7,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.00","tone":"main"},{"label":"Time","value":"1.00","tone":"bad"},{"label":"Speed-up","value":"1.00","tone":"good"}]},{"caption":{"en":"Guess 1 adds 0.10 tokens and 0.15 time: the speed-up falls to 0.96. Best so far: k = 0 (square).","hi-Latn":"Andaza 1 se 0.10 tokens aur 0.15 time judta hai: speed-up ghatkar 0.96 hua. Ab tak best: k = 0 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,3,4,2],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.1,0.008,0.00048,0.0000192,3.84e-7,0,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.10","tone":"main"},{"label":"Time","value":"1.15","tone":"bad"},{"label":"Speed-up","value":"0.96","tone":"main"}]},{"caption":{"en":"Guess 2 adds 0.01 tokens and 0.15 time: the speed-up falls to 0.85. Best so far: k = 0 (square).","hi-Latn":"Andaza 2 se 0.01 tokens aur 0.15 time judta hai: speed-up ghatkar 0.85 hua. Ab tak best: k = 0 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,5,6,2],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.1,0.008,0.00048,0.0000192,3.84e-7,0,0,0,0],"range":[0,1],"tones":["main","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.11","tone":"main"},{"label":"Time","value":"1.30","tone":"bad"},{"label":"Speed-up","value":"0.85","tone":"main"}]},{"caption":{"en":"Guess 3 adds 0.00 tokens and 0.15 time: the speed-up falls to 0.76. Best so far: k = 0 (square).","hi-Latn":"Andaza 3 se 0.00 tokens aur 0.15 time judta hai: speed-up ghatkar 0.76 hua. Ab tak best: k = 0 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,7,8,2],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.1,0.008,0.00048,0.0000192,3.84e-7,0,0,0,0],"range":[0,1],"tones":["main","main","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.11","tone":"main"},{"label":"Time","value":"1.45","tone":"bad"},{"label":"Speed-up","value":"0.76","tone":"main"}]},{"caption":{"en":"Guess 4 adds 0.00 tokens and 0.15 time: the speed-up falls to 0.69. Best so far: k = 0 (square).","hi-Latn":"Andaza 4 se 0.00 tokens aur 0.15 time judta hai: speed-up ghatkar 0.69 hua. Ab tak best: k = 0 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,9,10,2],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.1,0.008,0.00048,0.0000192,3.84e-7,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.11","tone":"main"},{"label":"Time","value":"1.60","tone":"bad"},{"label":"Speed-up","value":"0.69","tone":"main"}]},{"caption":{"en":"Guess 5 adds 0.00 tokens and 0.15 time: the speed-up falls to 0.63. Best so far: k = 0 (square).","hi-Latn":"Andaza 5 se 0.00 tokens aur 0.15 time judta hai: speed-up ghatkar 0.63 hua. Ab tak best: k = 0 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,11,12,2],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.1,0.008,0.00048,0.0000192,3.84e-7,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","main","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.11","tone":"main"},{"label":"Time","value":"1.75","tone":"bad"},{"label":"Speed-up","value":"0.63","tone":"main"}]},{"caption":{"en":"Guess 6 adds 0.00 tokens and 0.15 time: the speed-up falls to 0.58. Best so far: k = 0 (square).","hi-Latn":"Andaza 6 se 0.00 tokens aur 0.15 time judta hai: speed-up ghatkar 0.58 hua. Ab tak best: k = 0 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,13,14,2],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.1,0.008,0.00048,0.0000192,3.84e-7,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","main","main","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.11","tone":"main"},{"label":"Time","value":"1.90","tone":"bad"},{"label":"Speed-up","value":"0.58","tone":"main"}]},{"caption":{"en":"Guess 7 adds 0.00 tokens and 0.15 time: the speed-up falls to 0.54. Best so far: k = 0 (square).","hi-Latn":"Andaza 7 se 0.00 tokens aur 0.15 time judta hai: speed-up ghatkar 0.54 hua. Ab tak best: k = 0 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,15,16,2],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.1,0.008,0.00048,0.0000192,3.84e-7,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","main","main","main","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.11","tone":"main"},{"label":"Time","value":"2.05","tone":"bad"},{"label":"Speed-up","value":"0.54","tone":"main"}]},{"caption":{"en":"Guess 8 adds 0.00 tokens and 0.15 time: the speed-up falls to 0.50. Best so far: k = 0 (square).","hi-Latn":"Andaza 8 se 0.00 tokens aur 0.15 time judta hai: speed-up ghatkar 0.50 hua. Ab tak best: k = 0 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,17,18,2],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.1,0.008,0.00048,0.0000192,3.84e-7,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","main","main","main","main","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.11","tone":"main"},{"label":"Time","value":"2.20","tone":"bad"},{"label":"Speed-up","value":"0.50","tone":"main"}]},{"caption":{"en":"Guess 9 adds 0.00 tokens and 0.15 time: the speed-up falls to 0.47. Best so far: k = 0 (square).","hi-Latn":"Andaza 9 se 0.00 tokens aur 0.15 time judta hai: speed-up ghatkar 0.47 hua. Ab tak best: k = 0 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,19,20,2],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.1,0.008,0.00048,0.0000192,3.84e-7,0,0,0,0],"range":[0,1],"tones":["main","main","main","main","main","main","main","main","main"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.11","tone":"main"},{"label":"Time","value":"2.35","tone":"bad"},{"label":"Speed-up","value":"0.47","tone":"main"}]}]},{"frames":[{"caption":{"en":"No guesses: one token in time 1, speed-up 1.","hi-Latn":"Koi andaza nahi: time 1 mein ek token, speed-up 1."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,1,2],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.6,0.348,0.1949,0.1052,0.05472,0.02736,0.01313,0.006041,0.002658],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.00","tone":"main"},{"label":"Time","value":"1.00","tone":"bad"},{"label":"Speed-up","value":"1.00","tone":"good"}]},{"caption":{"en":"Guess 1 adds 0.60 tokens and 0.15 time: the speed-up climbs to 1.39. Best so far: k = 1 (square).","hi-Latn":"Andaza 1 se 0.60 tokens aur 0.15 time judta hai: speed-up badhkar 1.39 hua. Ab tak best: k = 1 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,21,22,23],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.6,0.348,0.1949,0.1052,0.05472,0.02736,0.01313,0.006041,0.002658],"range":[0,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.60","tone":"main"},{"label":"Time","value":"1.15","tone":"bad"},{"label":"Speed-up","value":"1.39","tone":"good"}]},{"caption":{"en":"Guess 2 adds 0.35 tokens and 0.15 time: the speed-up climbs to 1.50. Best so far: k = 2 (square).","hi-Latn":"Andaza 2 se 0.35 tokens aur 0.15 time judta hai: speed-up badhkar 1.50 hua. Ab tak best: k = 2 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,24,25,26],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.6,0.348,0.1949,0.1052,0.05472,0.02736,0.01313,0.006041,0.002658],"range":[0,1],"tones":["main","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.95","tone":"main"},{"label":"Time","value":"1.30","tone":"bad"},{"label":"Speed-up","value":"1.50","tone":"good"}]},{"caption":{"en":"Guess 3 adds 0.19 tokens and 0.15 time: the speed-up falls to 1.48. Best so far: k = 2 (square).","hi-Latn":"Andaza 3 se 0.19 tokens aur 0.15 time judta hai: speed-up ghatkar 1.48 hua. Ab tak best: k = 2 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,27,28,26],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.6,0.348,0.1949,0.1052,0.05472,0.02736,0.01313,0.006041,0.002658],"range":[0,1],"tones":["main","main","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"2.14","tone":"main"},{"label":"Time","value":"1.45","tone":"bad"},{"label":"Speed-up","value":"1.48","tone":"main"}]},{"caption":{"en":"Guess 4 adds 0.11 tokens and 0.15 time: the speed-up falls to 1.41. Best so far: k = 2 (square).","hi-Latn":"Andaza 4 se 0.11 tokens aur 0.15 time judta hai: speed-up ghatkar 1.41 hua. Ab tak best: k = 2 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,29,30,26],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.6,0.348,0.1949,0.1052,0.05472,0.02736,0.01313,0.006041,0.002658],"range":[0,1],"tones":["main","main","main","main","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"2.25","tone":"main"},{"label":"Time","value":"1.60","tone":"bad"},{"label":"Speed-up","value":"1.41","tone":"main"}]},{"caption":{"en":"Guess 5 adds 0.05 tokens and 0.15 time: the speed-up falls to 1.32. Best so far: k = 2 (square).","hi-Latn":"Andaza 5 se 0.05 tokens aur 0.15 time judta hai: speed-up ghatkar 1.32 hua. Ab tak best: k = 2 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,31,32,26],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.6,0.348,0.1949,0.1052,0.05472,0.02736,0.01313,0.006041,0.002658],"range":[0,1],"tones":["main","main","main","main","main","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"2.30","tone":"main"},{"label":"Time","value":"1.75","tone":"bad"},{"label":"Speed-up","value":"1.32","tone":"main"}]},{"caption":{"en":"Guess 6 adds 0.03 tokens and 0.15 time: the speed-up falls to 1.23. Best so far: k = 2 (square).","hi-Latn":"Andaza 6 se 0.03 tokens aur 0.15 time judta hai: speed-up ghatkar 1.23 hua. Ab tak best: k = 2 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,33,34,26],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.6,0.348,0.1949,0.1052,0.05472,0.02736,0.01313,0.006041,0.002658],"range":[0,1],"tones":["main","main","main","main","main","main","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"2.33","tone":"main"},{"label":"Time","value":"1.90","tone":"bad"},{"label":"Speed-up","value":"1.23","tone":"main"}]},{"caption":{"en":"Guess 7 adds 0.01 tokens and 0.15 time: the speed-up falls to 1.14. Best so far: k = 2 (square).","hi-Latn":"Andaza 7 se 0.01 tokens aur 0.15 time judta hai: speed-up ghatkar 1.14 hua. Ab tak best: k = 2 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,35,36,26],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.6,0.348,0.1949,0.1052,0.05472,0.02736,0.01313,0.006041,0.002658],"range":[0,1],"tones":["main","main","main","main","main","main","main","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"2.34","tone":"main"},{"label":"Time","value":"2.05","tone":"bad"},{"label":"Speed-up","value":"1.14","tone":"main"}]},{"caption":{"en":"Guess 8 adds 0.01 tokens and 0.15 time: the speed-up falls to 1.07. Best so far: k = 2 (square).","hi-Latn":"Andaza 8 se 0.01 tokens aur 0.15 time judta hai: speed-up ghatkar 1.07 hua. Ab tak best: k = 2 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,37,38,26],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.6,0.348,0.1949,0.1052,0.05472,0.02736,0.01313,0.006041,0.002658],"range":[0,1],"tones":["main","main","main","main","main","main","main","main","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"2.35","tone":"main"},{"label":"Time","value":"2.20","tone":"bad"},{"label":"Speed-up","value":"1.07","tone":"main"}]},{"caption":{"en":"Guess 9 adds 0.00 tokens and 0.15 time: the speed-up falls to 1.00. Best so far: k = 2 (square).","hi-Latn":"Andaza 9 se 0.00 tokens aur 0.15 time judta hai: speed-up ghatkar 1.00 hua. Ab tak best: k = 2 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,39,40,26],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.6,0.348,0.1949,0.1052,0.05472,0.02736,0.01313,0.006041,0.002658],"range":[0,1],"tones":["main","main","main","main","main","main","main","main","main"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"2.35","tone":"main"},{"label":"Time","value":"2.35","tone":"bad"},{"label":"Speed-up","value":"1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"No guesses: one token in time 1, speed-up 1.","hi-Latn":"Koi andaza nahi: time 1 mein ek token, speed-up 1."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,1,2],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.85,0.7055,0.5715,0.4514,0.3476,0.2607,0.1903,0.1351,0.09324],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.00","tone":"main"},{"label":"Time","value":"1.00","tone":"bad"},{"label":"Speed-up","value":"1.00","tone":"good"}]},{"caption":{"en":"Guess 1 adds 0.85 tokens and 0.15 time: the speed-up climbs to 1.61. Best so far: k = 1 (square).","hi-Latn":"Andaza 1 se 0.85 tokens aur 0.15 time judta hai: speed-up badhkar 1.61 hua. Ab tak best: k = 1 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,41,42,43],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.85,0.7055,0.5715,0.4514,0.3476,0.2607,0.1903,0.1351,0.09324],"range":[0,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"1.85","tone":"main"},{"label":"Time","value":"1.15","tone":"bad"},{"label":"Speed-up","value":"1.61","tone":"good"}]},{"caption":{"en":"Guess 2 adds 0.71 tokens and 0.15 time: the speed-up climbs to 1.97. Best so far: k = 2 (square).","hi-Latn":"Andaza 2 se 0.71 tokens aur 0.15 time judta hai: speed-up badhkar 1.97 hua. Ab tak best: k = 2 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,44,45,46],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.85,0.7055,0.5715,0.4514,0.3476,0.2607,0.1903,0.1351,0.09324],"range":[0,1],"tones":["main","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"2.56","tone":"main"},{"label":"Time","value":"1.30","tone":"bad"},{"label":"Speed-up","value":"1.97","tone":"good"}]},{"caption":{"en":"Guess 3 adds 0.57 tokens and 0.15 time: the speed-up climbs to 2.16. Best so far: k = 3 (square).","hi-Latn":"Andaza 3 se 0.57 tokens aur 0.15 time judta hai: speed-up badhkar 2.16 hua. Ab tak best: k = 3 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,47,48,49],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.85,0.7055,0.5715,0.4514,0.3476,0.2607,0.1903,0.1351,0.09324],"range":[0,1],"tones":["main","main","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"3.13","tone":"main"},{"label":"Time","value":"1.45","tone":"bad"},{"label":"Speed-up","value":"2.16","tone":"good"}]},{"caption":{"en":"Guess 4 adds 0.45 tokens and 0.15 time: the speed-up climbs to 2.24. Best so far: k = 4 (square).","hi-Latn":"Andaza 4 se 0.45 tokens aur 0.15 time judta hai: speed-up badhkar 2.24 hua. Ab tak best: k = 4 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,50,51,52],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.85,0.7055,0.5715,0.4514,0.3476,0.2607,0.1903,0.1351,0.09324],"range":[0,1],"tones":["main","main","main","main","mute","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"3.58","tone":"main"},{"label":"Time","value":"1.60","tone":"bad"},{"label":"Speed-up","value":"2.24","tone":"good"}]},{"caption":{"en":"Guess 5 adds 0.35 tokens and 0.15 time: the speed-up climbs to 2.24. Best so far: k = 5 (square).","hi-Latn":"Andaza 5 se 0.35 tokens aur 0.15 time judta hai: speed-up badhkar 2.24 hua. Ab tak best: k = 5 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,53,54,55],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.85,0.7055,0.5715,0.4514,0.3476,0.2607,0.1903,0.1351,0.09324],"range":[0,1],"tones":["main","main","main","main","main","mute","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"3.93","tone":"main"},{"label":"Time","value":"1.75","tone":"bad"},{"label":"Speed-up","value":"2.24","tone":"good"}]},{"caption":{"en":"Guess 6 adds 0.26 tokens and 0.15 time: the speed-up falls to 2.20. Best so far: k = 5 (square).","hi-Latn":"Andaza 6 se 0.26 tokens aur 0.15 time judta hai: speed-up ghatkar 2.20 hua. Ab tak best: k = 5 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,56,57,55],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.85,0.7055,0.5715,0.4514,0.3476,0.2607,0.1903,0.1351,0.09324],"range":[0,1],"tones":["main","main","main","main","main","main","mute","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"4.19","tone":"main"},{"label":"Time","value":"1.90","tone":"bad"},{"label":"Speed-up","value":"2.20","tone":"main"}]},{"caption":{"en":"Guess 7 adds 0.19 tokens and 0.15 time: the speed-up falls to 2.14. Best so far: k = 5 (square).","hi-Latn":"Andaza 7 se 0.19 tokens aur 0.15 time judta hai: speed-up ghatkar 2.14 hua. Ab tak best: k = 5 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,58,59,55],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.85,0.7055,0.5715,0.4514,0.3476,0.2607,0.1903,0.1351,0.09324],"range":[0,1],"tones":["main","main","main","main","main","main","main","mute","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"4.38","tone":"main"},{"label":"Time","value":"2.05","tone":"bad"},{"label":"Speed-up","value":"2.14","tone":"main"}]},{"caption":{"en":"Guess 8 adds 0.14 tokens and 0.15 time: the speed-up falls to 2.05. Best so far: k = 5 (square).","hi-Latn":"Andaza 8 se 0.14 tokens aur 0.15 time judta hai: speed-up ghatkar 2.05 hua. Ab tak best: k = 5 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,60,61,55],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.85,0.7055,0.5715,0.4514,0.3476,0.2607,0.1903,0.1351,0.09324],"range":[0,1],"tones":["main","main","main","main","main","main","main","main","mute"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"4.51","tone":"main"},{"label":"Time","value":"2.20","tone":"bad"},{"label":"Speed-up","value":"2.05","tone":"main"}]},{"caption":{"en":"Guess 9 adds 0.09 tokens and 0.15 time: the speed-up falls to 1.96. Best so far: k = 5 (square).","hi-Latn":"Andaza 9 se 0.09 tokens aur 0.15 time judta hai: speed-up ghatkar 1.96 hua. Ab tak best: k = 5 (square)."},"panels":[{"type":"plot","x":[-0.3,9.3],"y":[0,3.6],"marks":[0,62,63,55],"xLabel":"guesses k","yLabel":"speed-up","title":{"en":"Dashed line: plain decoding","hi-Latn":"Dashed line: plain decoding"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9"],"values":[0.85,0.7055,0.5715,0.4514,0.3476,0.2607,0.1903,0.1351,0.09324],"range":[0,1],"tones":["main","main","main","main","main","main","main","main","main"],"title":{"en":"Chance that guesses 1 to j are kept","hi-Latn":"Andaze 1 se j tak rakhe jaane ka chance"}}],"readouts":[{"label":"Tokens a round","value":"4.61","tone":"main"},{"label":"Time","value":"2.35","tone":"bad"},{"label":"Speed-up","value":"1.96","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How many tokens does one round with k draft guesses give on average?",
+    "back": "One plus the sum over i up to k of a1 · a2 · … · ai: guess i counts only if all before it were kept. Divide by the round's time for the speed-up. Over mixed traffic add times, never average speeds."
+  },
+  "related": [
+    "ml-keep-or-replace-the-guess",
+    "ml-copy-from-earlier-words"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitne andaze tak fayda rehta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `M K c v` wali line se shuru hota hai. Agli line mein `share` ke `M` numbers hain. Phir `M` lines aati hain, har kism ke `K` chances ke saath.",
+      "output_format": "Har case ke liye teen lines: har kism ka best `k`; unke speed-ups 6 decimals ke saath; best shared `k` aur uska speed-up 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ M ≤ 2000`\n- `1 ≤ K ≤ 20000`\n- `the sum of M · K over all cases ≤ 100000`\n- `0 ≤ A[m, j] ≤ 1, at most 4 decimals`\n- `0 ≤ c, v ≤ 2, at most 4 decimals`\n- `1 ≤ share[m] ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek kism aur ek jagah hamesha hoti hai; best k 0 bhi ho sakta hai.",
+        "ties": "Sabse chhota k jiska speed-up best minus 1e-9 ke barabar ya zyada ho.",
+        "floating": "Speed-ups 0.000001 ki chhoot ke saath dekhe jaate hain; har k bilkul sahi hona chahiye."
+      },
+      "hints": [
+        "Andaza 3 tabhi kaam ka hai jab andaze 1, 2 aur 3 teeno rakhe jaayen. Iska chance kya hai?",
+        "Rakhe gaye andazon ki expected ginti hai: har jagah tak pahunchne ke chance ka jod. Running product aur running sum se ye har `k` ke liye ek saath milta hai; bade model ka joda hua token mat bhoolna.",
+        "Shared `k` ke liye time jodo, speed nahi: har kism ko apna share guna `T_k` bhaag apne expected tokens jitna time lagta hai. Phir plain time ko is jod se bhaag do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kism aur har k ke liye dekho ki pehla refusal kahan ho sakta hai, uska chance lo, aur tokens ka average nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jagah i tak pahunchne ka chance running product hai, aur ek plus uska running sum har k ke expected tokens deta hai; shared choice ke liye kismon ke time jode jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kism 1 ko k = 0 se 3 par 1, 1.8, 2.2 aur 2.4 tokens milte hain, time 1, 1.25, 1.5 aur 1.75 mein: k = 2 best hai. Kism 2 ka best k = 1 hai. Dono ke liye k = 1 par: 2 / (1/1.44 + 1/1.12) = 1.26."
+            },
+            {
+              "explanation": "Case 1 mein ek andaza time 1.5 mein 1.5 tokens deta hai: speed-up 1, bina andaze ke barabar, isliye k = 0. Case 2 mein har andaza rakha jaata hai: time 2 mein 3 tokens."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Har andaze ki ginti ke liye speed-up ka curve, ek ek point karke, aur neeche har andaze tak pahunchne ke chance ke bars. Slider badalta hai ki andaza kitni baar rakha jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "k draft andazon wala ek round average mein kitne tokens deta hai?",
+        "back": "Ek plus, i = 1 se k tak a1 · a2 · … · ai ka jod: andaza i tabhi gina jaata hai jab usse pehle ke sab rakhe gaye. Speed-up ke liye round ke time se bhaag do. Mile jule traffic mein time jodo, speed ka average nahi."
+      }
+    }
+  }
+}

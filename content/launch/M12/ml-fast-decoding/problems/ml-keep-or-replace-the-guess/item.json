@@ -1,0 +1,443 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-keep-or-replace-the-guess",
+  "version": 1,
+  "title": "Keep the guess or draw again, and stay honest",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "speculative-decoding",
+      "sampling"
+    ],
+    "patterns": [
+      "rejection-sampling",
+      "inverse-cdf"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own input form, numbers and tests; the classic accept and resample rule of speculative decoding (Leviathan et al. 2023, Chen et al. 2023).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Faster decoding",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `B`, `k`, `V`. Then for each of the `B` requests: `k + 1` lines of `P` with `V` weights, `k` lines of `Q` with `V` weights, a line with the `k` guesses, a line with the `k` numbers `u`, and a line with `r`.",
+  "output_format": "For every request of every case one line: the number of kept guesses, the drawn token, and its chance with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B ≤ 5000, 1 ≤ k ≤ 8, 1 ≤ V ≤ 1000`\n- `the sum of B · (2k + 1) · V over all cases ≤ 200000`\n- `0 ≤ weight ≤ 1000, every row has a sum of at least 1`\n- `0 ≤ u, r ≤ 0.9999, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.9999"
+    },
+    {
+      "name": "r",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.9999"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request and one guess.",
+    "ties": "A guess with u equal to the ratio is not kept; a running sum equal to r is not enough.",
+    "floating": "The chance is compared with a tolerance of 0.000001. No u is closer than 0.000000001 to its ratio and no running sum that close to r, unless they are exactly equal."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-past-a-refusal.py"
+      },
+      "expect": "WA",
+      "why": "Counts all guesses that pass their own test, also those after the first refusal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-raw-weights.py"
+      },
+      "expect": "WA",
+      "why": "Divides the weights without turning each row into chances first, which is wrong when the row sums differ."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leftover-not-normalised.py"
+      },
+      "expect": "WA",
+      "why": "Compares r with the running sum of the raw leftover, which ends below 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-on-an-equal-sum.py"
+      },
+      "expect": "WA",
+      "why": "Uses at least instead of greater than, so r = 0 picks token 0 even when its chance is zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-draws-again-from-p.py"
+      },
+      "expect": "WA",
+      "why": "After a refusal draws from the big model's whole row, so tokens the small model likes come out too often."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 3\n5 3 2\n2 4 4\n1 1 8\n6 2 2\n6 2 2\n0 0\n0.5000 0.4000\n0.1000\n",
+          "expected": "1 1 0.500000\n",
+          "explanation": "Guess 0 has the ratio 0.5 / 0.6 = 0.833 and is kept. The next has 0.2 / 0.6 = 0.333, and 0.4 is not below it. The leftover is 0, 0.2, 0.2, so tokens 1 and 2 have 0.5 each; the running sum passes 0.1 at token 1."
+        },
+        {
+          "input": "1\n2 2 3\n4 4 2\n5 5 0\n1 3 6\n2 4 4\n5 3 2\n1 0\n0.9000 0.9000\n0.3000\n1 1 8\n0 5 5\n1 1 8\n5 1 4\n5 5 0\n0 0\n0.6000 0.1000\n0.3500\n",
+          "expected": "2 1 0.300000\n0 2 1.000000\n",
+          "explanation": "In the first request both ratios are 1, so both guesses stay and the extra token comes from the last row: 0.1, 0.4 passes 0.3. In the second the ratio is 0.2, and only token 2 has more in `P` than in `Q`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n3\n7\n2\n0\n0.9999\n0.9999\n",
+          "note": "one word only: always kept"
+        },
+        {
+          "input": "1\n1 1 2\n0 5\n1 1\n5 5\n0\n0.0000\n0.0000\n",
+          "note": "one guess the big model never says"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 4\n1 1 1 1\n2 2 2 2\n2 0 1 1\n0\n0.5000\n0.0000\n1 1 1 1\n2 2 2 2\n1 1 1 1\n3\n0.9999\n0.5000\n",
+          "note": "u equal to the ratio is a refusal, a running sum equal to r is not enough"
+        },
+        {
+          "input": "1\n1 8 2\n1000 0\n1000 0\n1000 0\n1000 0\n1000 0\n1000 0\n1000 0\n1000 0\n0 1000\n1000 1000\n1000 1000\n1000 1000\n1000 1000\n1000 1000\n1000 1000\n1000 1000\n1000 1000\n0 0 0 0 0 0 0 0\n0.9999 0.9999 0.9999 0.9999 0.9999 0.9999 0.9999 0.9999\n0.9999\n",
+          "note": "the largest weights and eight guesses"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 2\n1 9\n9 1\n9 1\n5 5\n9 1\n9 1\n9 1\n0 0 0\n0.5000 0.5000 0.5000\n0.2000\n",
+          "note": "a refusal first, good guesses after it"
+        },
+        {
+          "input": "1\n2 1 3\n1 1 2\n1 0 0\n100 300 400\n2\n0.9500\n0.6000\n300 500 200\n1 1 1\n3 1 1\n0\n0.4500\n0.3000\n",
+          "note": "the rows have very different sums"
+        },
+        {
+          "input": "1\n1 1 4\n26 24 25 25\n1 1 1 1\n27 25 24 24\n0\n0.9800\n0.9000\n",
+          "note": "small leftover, large r"
+        },
+        {
+          "input": "1\n1 1 5\n1 1 1 4 3\n1 1 1 1 1\n4 3 1 1 1\n0\n0.9000\n0.0000\n",
+          "note": "r = 0 and the first tokens have nothing left"
+        },
+        {
+          "input": "1\n1 2 4\n1 1 1 1\n1 1 1 1\n0 0 3 1\n1 1 1 1\n1 1 1 1\n3 0\n0.9999 0.0000\n0.0000\n",
+          "note": "all kept, the last row starts with zeros"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "plain"
+        ],
+        [
+          12,
+          40,
+          6,
+          "near"
+        ],
+        [
+          13,
+          40,
+          6,
+          "holes"
+        ],
+        [
+          14,
+          40,
+          5,
+          "sums"
+        ],
+        [
+          15,
+          60,
+          3,
+          "near"
+        ],
+        [
+          16,
+          40,
+          12,
+          "sums"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "many"
+        ],
+        [
+          22,
+          1,
+          40,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          780,
+          "deep"
+        ],
+        [
+          32,
+          1,
+          1300,
+          "low"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do one request by hand first: turn weights into chances, test the guesses in order, and note where you stop.",
+    "Where one position is refused, all later ones are lost, even if their own test would pass. You need the place of the first refusal, not the number of passed tests.",
+    "Pretend that `Q` has one more row full of zeros. Then the leftover rule also covers the case where all guesses were kept, and one formula serves every request."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B * k * V)",
+      "space": "O(V)",
+      "summary": "Handle every request alone, with exact fractions for the chances and a loop for the running sum."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B * k * V), all in array operations",
+      "space": "O(B * k * V)",
+      "summary": "Test all guesses at once, find the first refusal of each request, take that row of p minus q (q is zero after the last guess), cut at zero, normalise and read the running sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four words with two bars each, one for the big model and one for the small model that made the guess. The test keeps or refuses the guess. After a refusal only the parts where the big model is higher remain, and the new word is drawn from them. Choose the guess and the random number.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"guess","kind":"choice","label":{"en":"The guess","hi-Latn":"Andaza"},"values":["tea","milk","rice","bus"],"start":0},{"id":"u","kind":"slider","label":{"en":"Random number u","hi-Latn":"Random number u"},"values":["0.1","0.3","0.5","0.7","0.9"],"start":2}],"marks":[{"type":"rects","boxes":[[0.05,0,0.95,0.53]],"tone":"third"},{"type":"rects","boxes":[[0.12,0,0.48,0.2],[1.12,0,1.48,0.15],[2.12,0,2.48,0.4],[3.12,0,3.48,0.25]],"tone":"main"},{"type":"rects","boxes":[[0.52,0,0.88,0.5],[1.52,0,1.88,0.25],[2.52,0,2.88,0.15],[3.52,0,3.88,0.1]],"tone":"second"},{"type":"words","at":[0.5,0.57],"text":{"en":"tea"},"tone":"mute"},{"type":"words","at":[1.5,0.57],"text":{"en":"milk"},"tone":"mute"},{"type":"words","at":[2.5,0.57],"text":{"en":"rice"},"tone":"mute"},{"type":"words","at":[3.5,0.57],"text":{"en":"bus"},"tone":"mute"},{"type":"rects","boxes":[[2.12,0.15,2.48,0.4],[3.12,0.1,3.48,0.25]],"tone":"good"},{"type":"rects","boxes":[[0.12,0,0.48,0.2],[1.12,0,1.48,0.15],[2.12,0,2.48,0.4],[3.12,0,3.48,0.25]],"tone":"mute"},{"type":"rects","boxes":[[0.52,0,0.88,0.5],[1.52,0,1.88,0.25],[2.52,0,2.88,0.15],[3.52,0,3.88,0.1]],"tone":"mute"},{"type":"rects","boxes":[[0,0,0.625,1]],"tone":"second","labels":["rice"]},{"type":"rects","boxes":[[0.625,0,1,1]],"tone":"good","labels":["bus"]},{"type":"segments","pairs":[[0.7,0,0.7,1.3]],"tone":"main"},{"type":"rects","boxes":[[1.05,0,1.95,0.53]],"tone":"third"},{"type":"rects","boxes":[[2.05,0,2.95,0.53]],"tone":"third"},{"type":"rects","boxes":[[3.05,0,3.95,0.53]],"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"The small model guessed 'tea': its own chance for it is 0.50, the big model gives it 0.20.","hi-Latn":"Chhote model ne 'tea' ka andaza lagaya: uska apna chance 0.50 hai, bada model 0.20 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,0],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.20","tone":"main"},{"label":"q","value":"0.50","tone":"second"}]},{"caption":{"en":"p / q = 0.40, so the limit is 0.40. The random number is 0.10: the guess is kept.","hi-Latn":"p / q = 0.40, isliye limit 0.40 hai. Random number 0.10 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,0],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[0.4,0.1],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"0.40","tone":"main"},{"label":"u","value":"0.10","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'tea': its own chance for it is 0.50, the big model gives it 0.20.","hi-Latn":"Chhote model ne 'tea' ka andaza lagaya: uska apna chance 0.50 hai, bada model 0.20 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,0],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.20","tone":"main"},{"label":"q","value":"0.50","tone":"second"}]},{"caption":{"en":"p / q = 0.40, so the limit is 0.40. The random number is 0.30: the guess is kept.","hi-Latn":"p / q = 0.40, isliye limit 0.40 hai. Random number 0.30 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,0],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[0.4,0.3],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"0.40","tone":"main"},{"label":"u","value":"0.30","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'tea': its own chance for it is 0.50, the big model gives it 0.20.","hi-Latn":"Chhote model ne 'tea' ka andaza lagaya: uska apna chance 0.50 hai, bada model 0.20 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,0],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.20","tone":"main"},{"label":"q","value":"0.50","tone":"second"}]},{"caption":{"en":"p / q = 0.40, so the limit is 0.40. The random number is 0.50: the guess is refused.","hi-Latn":"p / q = 0.40, isliye limit 0.40 hai. Random number 0.50 hai: andaza refuse hua."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,0],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[0.4,0.5],"range":[0,1],"tones":["main","bad"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"0.40","tone":"main"},{"label":"u","value":"0.50","tone":"bad"}]},{"caption":{"en":"Only what p has above q is left over: 'rice' 0.25 and 'bus' 0.15, together 0.40.","hi-Latn":"Sirf wahi bachta hai jo p mein q se upar hai: 'rice' 0.25 aur 'bus' 0.15, kul 0.40."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[8,9,3,4,5,6,7],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["tea","milk","rice","bus"],"values":[0,0,0.25,0.15],"range":[0,1],"tones":["mute","mute","good","good"],"title":{"en":"Leftover, raw","hi-Latn":"Bacha hissa, seedha"}}],"readouts":[{"label":"Sum","value":"0.40","tone":"good"}]},{"caption":{"en":"Divided by the sum they fill 0 to 1. r = 0.70 falls into 'bus', which had chance 0.375. It replaces 'tea'.","hi-Latn":"Sum se divide karke wo 0 se 1 tak bharte hain. r = 0.70 'bus' mein girta hai, chance 0.375. Wo 'tea' ki jagah aata hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[8,9,3,4,5,6,7],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"plot","x":[0,1],"y":[0,1.4],"marks":[10,11,12],"xLabel":"running sum","title":{"en":"The line stands at r = 0.70","hi-Latn":"Line r = 0.70 par hai"}}],"readouts":[{"label":"New word","value":"bus","tone":"good"},{"label":"Its chance","value":"0.375","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'tea': its own chance for it is 0.50, the big model gives it 0.20.","hi-Latn":"Chhote model ne 'tea' ka andaza lagaya: uska apna chance 0.50 hai, bada model 0.20 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,0],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.20","tone":"main"},{"label":"q","value":"0.50","tone":"second"}]},{"caption":{"en":"p / q = 0.40, so the limit is 0.40. The random number is 0.70: the guess is refused.","hi-Latn":"p / q = 0.40, isliye limit 0.40 hai. Random number 0.70 hai: andaza refuse hua."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,0],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[0.4,0.7],"range":[0,1],"tones":["main","bad"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"0.40","tone":"main"},{"label":"u","value":"0.70","tone":"bad"}]},{"caption":{"en":"Only what p has above q is left over: 'rice' 0.25 and 'bus' 0.15, together 0.40.","hi-Latn":"Sirf wahi bachta hai jo p mein q se upar hai: 'rice' 0.25 aur 'bus' 0.15, kul 0.40."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[8,9,3,4,5,6,7],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["tea","milk","rice","bus"],"values":[0,0,0.25,0.15],"range":[0,1],"tones":["mute","mute","good","good"],"title":{"en":"Leftover, raw","hi-Latn":"Bacha hissa, seedha"}}],"readouts":[{"label":"Sum","value":"0.40","tone":"good"}]},{"caption":{"en":"Divided by the sum they fill 0 to 1. r = 0.70 falls into 'bus', which had chance 0.375. It replaces 'tea'.","hi-Latn":"Sum se divide karke wo 0 se 1 tak bharte hain. r = 0.70 'bus' mein girta hai, chance 0.375. Wo 'tea' ki jagah aata hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[8,9,3,4,5,6,7],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"plot","x":[0,1],"y":[0,1.4],"marks":[10,11,12],"xLabel":"running sum","title":{"en":"The line stands at r = 0.70","hi-Latn":"Line r = 0.70 par hai"}}],"readouts":[{"label":"New word","value":"bus","tone":"good"},{"label":"Its chance","value":"0.375","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'tea': its own chance for it is 0.50, the big model gives it 0.20.","hi-Latn":"Chhote model ne 'tea' ka andaza lagaya: uska apna chance 0.50 hai, bada model 0.20 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,0],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.20","tone":"main"},{"label":"q","value":"0.50","tone":"second"}]},{"caption":{"en":"p / q = 0.40, so the limit is 0.40. The random number is 0.90: the guess is refused.","hi-Latn":"p / q = 0.40, isliye limit 0.40 hai. Random number 0.90 hai: andaza refuse hua."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,0],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[0.4,0.9],"range":[0,1],"tones":["main","bad"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"0.40","tone":"main"},{"label":"u","value":"0.90","tone":"bad"}]},{"caption":{"en":"Only what p has above q is left over: 'rice' 0.25 and 'bus' 0.15, together 0.40.","hi-Latn":"Sirf wahi bachta hai jo p mein q se upar hai: 'rice' 0.25 aur 'bus' 0.15, kul 0.40."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[8,9,3,4,5,6,7],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["tea","milk","rice","bus"],"values":[0,0,0.25,0.15],"range":[0,1],"tones":["mute","mute","good","good"],"title":{"en":"Leftover, raw","hi-Latn":"Bacha hissa, seedha"}}],"readouts":[{"label":"Sum","value":"0.40","tone":"good"}]},{"caption":{"en":"Divided by the sum they fill 0 to 1. r = 0.70 falls into 'bus', which had chance 0.375. It replaces 'tea'.","hi-Latn":"Sum se divide karke wo 0 se 1 tak bharte hain. r = 0.70 'bus' mein girta hai, chance 0.375. Wo 'tea' ki jagah aata hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[8,9,3,4,5,6,7],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"plot","x":[0,1],"y":[0,1.4],"marks":[10,11,12],"xLabel":"running sum","title":{"en":"The line stands at r = 0.70","hi-Latn":"Line r = 0.70 par hai"}}],"readouts":[{"label":"New word","value":"bus","tone":"good"},{"label":"Its chance","value":"0.375","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'milk': its own chance for it is 0.25, the big model gives it 0.15.","hi-Latn":"Chhote model ne 'milk' ka andaza lagaya: uska apna chance 0.25 hai, bada model 0.15 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,13],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.15","tone":"main"},{"label":"q","value":"0.25","tone":"second"}]},{"caption":{"en":"p / q = 0.60, so the limit is 0.60. The random number is 0.10: the guess is kept.","hi-Latn":"p / q = 0.60, isliye limit 0.60 hai. Random number 0.10 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,13],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[0.6,0.1],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"0.60","tone":"main"},{"label":"u","value":"0.10","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'milk': its own chance for it is 0.25, the big model gives it 0.15.","hi-Latn":"Chhote model ne 'milk' ka andaza lagaya: uska apna chance 0.25 hai, bada model 0.15 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,13],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.15","tone":"main"},{"label":"q","value":"0.25","tone":"second"}]},{"caption":{"en":"p / q = 0.60, so the limit is 0.60. The random number is 0.30: the guess is kept.","hi-Latn":"p / q = 0.60, isliye limit 0.60 hai. Random number 0.30 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,13],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[0.6,0.3],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"0.60","tone":"main"},{"label":"u","value":"0.30","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'milk': its own chance for it is 0.25, the big model gives it 0.15.","hi-Latn":"Chhote model ne 'milk' ka andaza lagaya: uska apna chance 0.25 hai, bada model 0.15 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,13],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.15","tone":"main"},{"label":"q","value":"0.25","tone":"second"}]},{"caption":{"en":"p / q = 0.60, so the limit is 0.60. The random number is 0.50: the guess is kept.","hi-Latn":"p / q = 0.60, isliye limit 0.60 hai. Random number 0.50 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,13],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[0.6,0.5],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"0.60","tone":"main"},{"label":"u","value":"0.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'milk': its own chance for it is 0.25, the big model gives it 0.15.","hi-Latn":"Chhote model ne 'milk' ka andaza lagaya: uska apna chance 0.25 hai, bada model 0.15 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,13],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.15","tone":"main"},{"label":"q","value":"0.25","tone":"second"}]},{"caption":{"en":"p / q = 0.60, so the limit is 0.60. The random number is 0.70: the guess is refused.","hi-Latn":"p / q = 0.60, isliye limit 0.60 hai. Random number 0.70 hai: andaza refuse hua."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,13],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[0.6,0.7],"range":[0,1],"tones":["main","bad"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"0.60","tone":"main"},{"label":"u","value":"0.70","tone":"bad"}]},{"caption":{"en":"Only what p has above q is left over: 'rice' 0.25 and 'bus' 0.15, together 0.40.","hi-Latn":"Sirf wahi bachta hai jo p mein q se upar hai: 'rice' 0.25 aur 'bus' 0.15, kul 0.40."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[8,9,3,4,5,6,7],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["tea","milk","rice","bus"],"values":[0,0,0.25,0.15],"range":[0,1],"tones":["mute","mute","good","good"],"title":{"en":"Leftover, raw","hi-Latn":"Bacha hissa, seedha"}}],"readouts":[{"label":"Sum","value":"0.40","tone":"good"}]},{"caption":{"en":"Divided by the sum they fill 0 to 1. r = 0.70 falls into 'bus', which had chance 0.375. It replaces 'milk'.","hi-Latn":"Sum se divide karke wo 0 se 1 tak bharte hain. r = 0.70 'bus' mein girta hai, chance 0.375. Wo 'milk' ki jagah aata hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[8,9,3,4,5,6,7],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"plot","x":[0,1],"y":[0,1.4],"marks":[10,11,12],"xLabel":"running sum","title":{"en":"The line stands at r = 0.70","hi-Latn":"Line r = 0.70 par hai"}}],"readouts":[{"label":"New word","value":"bus","tone":"good"},{"label":"Its chance","value":"0.375","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'milk': its own chance for it is 0.25, the big model gives it 0.15.","hi-Latn":"Chhote model ne 'milk' ka andaza lagaya: uska apna chance 0.25 hai, bada model 0.15 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,13],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.15","tone":"main"},{"label":"q","value":"0.25","tone":"second"}]},{"caption":{"en":"p / q = 0.60, so the limit is 0.60. The random number is 0.90: the guess is refused.","hi-Latn":"p / q = 0.60, isliye limit 0.60 hai. Random number 0.90 hai: andaza refuse hua."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,13],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[0.6,0.9],"range":[0,1],"tones":["main","bad"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"0.60","tone":"main"},{"label":"u","value":"0.90","tone":"bad"}]},{"caption":{"en":"Only what p has above q is left over: 'rice' 0.25 and 'bus' 0.15, together 0.40.","hi-Latn":"Sirf wahi bachta hai jo p mein q se upar hai: 'rice' 0.25 aur 'bus' 0.15, kul 0.40."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[8,9,3,4,5,6,7],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["tea","milk","rice","bus"],"values":[0,0,0.25,0.15],"range":[0,1],"tones":["mute","mute","good","good"],"title":{"en":"Leftover, raw","hi-Latn":"Bacha hissa, seedha"}}],"readouts":[{"label":"Sum","value":"0.40","tone":"good"}]},{"caption":{"en":"Divided by the sum they fill 0 to 1. r = 0.70 falls into 'bus', which had chance 0.375. It replaces 'milk'.","hi-Latn":"Sum se divide karke wo 0 se 1 tak bharte hain. r = 0.70 'bus' mein girta hai, chance 0.375. Wo 'milk' ki jagah aata hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[8,9,3,4,5,6,7],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"plot","x":[0,1],"y":[0,1.4],"marks":[10,11,12],"xLabel":"running sum","title":{"en":"The line stands at r = 0.70","hi-Latn":"Line r = 0.70 par hai"}}],"readouts":[{"label":"New word","value":"bus","tone":"good"},{"label":"Its chance","value":"0.375","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'rice': its own chance for it is 0.15, the big model gives it 0.40.","hi-Latn":"Chhote model ne 'rice' ka andaza lagaya: uska apna chance 0.15 hai, bada model 0.40 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,14],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.40","tone":"main"},{"label":"q","value":"0.15","tone":"second"}]},{"caption":{"en":"p / q = 2.67, so the limit is 1.00. The random number is 0.10: the guess is kept.","hi-Latn":"p / q = 2.67, isliye limit 1.00 hai. Random number 0.10 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,14],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[1,0.1],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"1.00","tone":"main"},{"label":"u","value":"0.10","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'rice': its own chance for it is 0.15, the big model gives it 0.40.","hi-Latn":"Chhote model ne 'rice' ka andaza lagaya: uska apna chance 0.15 hai, bada model 0.40 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,14],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.40","tone":"main"},{"label":"q","value":"0.15","tone":"second"}]},{"caption":{"en":"p / q = 2.67, so the limit is 1.00. The random number is 0.30: the guess is kept.","hi-Latn":"p / q = 2.67, isliye limit 1.00 hai. Random number 0.30 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,14],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[1,0.3],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"1.00","tone":"main"},{"label":"u","value":"0.30","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'rice': its own chance for it is 0.15, the big model gives it 0.40.","hi-Latn":"Chhote model ne 'rice' ka andaza lagaya: uska apna chance 0.15 hai, bada model 0.40 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,14],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.40","tone":"main"},{"label":"q","value":"0.15","tone":"second"}]},{"caption":{"en":"p / q = 2.67, so the limit is 1.00. The random number is 0.50: the guess is kept.","hi-Latn":"p / q = 2.67, isliye limit 1.00 hai. Random number 0.50 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,14],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[1,0.5],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"1.00","tone":"main"},{"label":"u","value":"0.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'rice': its own chance for it is 0.15, the big model gives it 0.40.","hi-Latn":"Chhote model ne 'rice' ka andaza lagaya: uska apna chance 0.15 hai, bada model 0.40 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,14],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.40","tone":"main"},{"label":"q","value":"0.15","tone":"second"}]},{"caption":{"en":"p / q = 2.67, so the limit is 1.00. The random number is 0.70: the guess is kept.","hi-Latn":"p / q = 2.67, isliye limit 1.00 hai. Random number 0.70 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,14],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[1,0.7],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"1.00","tone":"main"},{"label":"u","value":"0.70","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'rice': its own chance for it is 0.15, the big model gives it 0.40.","hi-Latn":"Chhote model ne 'rice' ka andaza lagaya: uska apna chance 0.15 hai, bada model 0.40 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,14],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.40","tone":"main"},{"label":"q","value":"0.15","tone":"second"}]},{"caption":{"en":"p / q = 2.67, so the limit is 1.00. The random number is 0.90: the guess is kept.","hi-Latn":"p / q = 2.67, isliye limit 1.00 hai. Random number 0.90 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,14],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[1,0.9],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"1.00","tone":"main"},{"label":"u","value":"0.90","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'bus': its own chance for it is 0.10, the big model gives it 0.25.","hi-Latn":"Chhote model ne 'bus' ka andaza lagaya: uska apna chance 0.10 hai, bada model 0.25 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,15],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.25","tone":"main"},{"label":"q","value":"0.10","tone":"second"}]},{"caption":{"en":"p / q = 2.50, so the limit is 1.00. The random number is 0.10: the guess is kept.","hi-Latn":"p / q = 2.50, isliye limit 1.00 hai. Random number 0.10 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,15],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[1,0.1],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"1.00","tone":"main"},{"label":"u","value":"0.10","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'bus': its own chance for it is 0.10, the big model gives it 0.25.","hi-Latn":"Chhote model ne 'bus' ka andaza lagaya: uska apna chance 0.10 hai, bada model 0.25 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,15],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.25","tone":"main"},{"label":"q","value":"0.10","tone":"second"}]},{"caption":{"en":"p / q = 2.50, so the limit is 1.00. The random number is 0.30: the guess is kept.","hi-Latn":"p / q = 2.50, isliye limit 1.00 hai. Random number 0.30 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,15],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[1,0.3],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"1.00","tone":"main"},{"label":"u","value":"0.30","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'bus': its own chance for it is 0.10, the big model gives it 0.25.","hi-Latn":"Chhote model ne 'bus' ka andaza lagaya: uska apna chance 0.10 hai, bada model 0.25 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,15],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.25","tone":"main"},{"label":"q","value":"0.10","tone":"second"}]},{"caption":{"en":"p / q = 2.50, so the limit is 1.00. The random number is 0.50: the guess is kept.","hi-Latn":"p / q = 2.50, isliye limit 1.00 hai. Random number 0.50 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,15],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[1,0.5],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"1.00","tone":"main"},{"label":"u","value":"0.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'bus': its own chance for it is 0.10, the big model gives it 0.25.","hi-Latn":"Chhote model ne 'bus' ka andaza lagaya: uska apna chance 0.10 hai, bada model 0.25 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,15],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.25","tone":"main"},{"label":"q","value":"0.10","tone":"second"}]},{"caption":{"en":"p / q = 2.50, so the limit is 1.00. The random number is 0.70: the guess is kept.","hi-Latn":"p / q = 2.50, isliye limit 1.00 hai. Random number 0.70 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,15],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[1,0.7],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"1.00","tone":"main"},{"label":"u","value":"0.70","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small model guessed 'bus': its own chance for it is 0.10, the big model gives it 0.25.","hi-Latn":"Chhote model ne 'bus' ka andaza lagaya: uska apna chance 0.10 hai, bada model 0.25 deta hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,15],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}}],"readouts":[{"label":"p","value":"0.25","tone":"main"},{"label":"q","value":"0.10","tone":"second"}]},{"caption":{"en":"p / q = 2.50, so the limit is 1.00. The random number is 0.90: the guess is kept.","hi-Latn":"p / q = 2.50, isliye limit 1.00 hai. Random number 0.90 hai: andaza rakha gaya."},"panels":[{"type":"plot","x":[0,4],"y":[0,0.62],"marks":[1,2,3,4,5,6,15],"yLabel":"chance","title":{"en":"Left bar: big p. Right bar: small q","hi-Latn":"Baaya bar: bada p. Daaya: chhota q"}},{"type":"bars","names":["limit","u"],"values":[1,0.9],"range":[0,1],"tones":["main","good"],"title":{"en":"Keep if u is below the limit","hi-Latn":"u limit se neeche ho to rakho"}}],"readouts":[{"label":"Limit","value":"1.00","tone":"main"},{"label":"u","value":"0.90","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the accept rule of speculative decoding, and what happens at the first refusal?",
+    "back": "Keep guess x with chance min(1, p(x)/q(x)). At the first refusal draw from max(p - q, 0) divided by its sum; if all are kept, draw one more token from p. The result has exactly the big model's chances."
+  },
+  "related": [
+    "ml-copy-from-earlier-words",
+    "ml-how-many-guesses-pay",
+    "ml-several-tries-still-honest"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Andaza rakho ya dobara chuno, par imaandaar raho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `B`, `k`, `V` ki line se shuru hota hai. Phir `B` mein se har request ke liye: `P` ki `k + 1` lines, har ek mein `V` weights, `Q` ki `k` lines, har ek mein `V` weights, ek line mein `k` andaze, ek line mein `k` numbers `u`, aur ek line mein `r`.",
+      "output_format": "Har case ki har request ke liye ek line: rakhe gaye andazon ki ginti, nikala gaya token, aur uska chance 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B ≤ 5000, 1 ≤ k ≤ 8, 1 ≤ V ≤ 1000`\n- `the sum of B · (2k + 1) · V over all cases ≤ 200000`\n- `0 ≤ weight ≤ 1000, every row has a sum of at least 1`\n- `0 ≤ u, r ≤ 0.9999, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request aur ek andaza hamesha hota hai.",
+        "ties": "u ratio ke barabar ho to andaza nahi rakha jaata; running sum r ke barabar ho to kaafi nahi.",
+        "floating": "Chance 0.000001 ki chhoot ke saath dekha jaata hai. Koi u apne ratio ke, ya koi running sum r ke, 0.000000001 se zyada paas nahi hai, jab tak bilkul barabar na ho."
+      },
+      "hints": [
+        "Pehle ek request haath se karo: weights ko chances banao, andazon ko kram mein test karo, aur dekho kahan ruke.",
+        "Jahan ek position refuse hui, baad ki sab gayi, chahe unka apna test pass hota. Tumhe pehle refusal ki jagah chahiye, pass hue tests ki ginti nahi.",
+        "Socho ki `Q` mein zeros ki ek aur row hai. Tab bache hisse wala rule us case ko bhi sambhalta hai jahan saare andaze rakhe gaye, aur ek hi formula har request ke liye chalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har request ko alag se karo, chances ke liye exact fractions aur running sum ke liye loop lekar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare andaze ek saath test karo, har request ka pehla refusal dhoondo, wahi p minus q ki row lo (aakhri andaze ke baad q zero hai), zero par kaato, normalise karo aur running sum padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle andaze ka ratio 0.5 / 0.6 = 0.833 hai, wo rakha gaya. Agle ka 0.2 / 0.6 = 0.333 hai, aur 0.4 usse kam nahi. Bacha hissa 0, 0.2, 0.2 hai, yaani tokens 1 aur 2 ka 0.5; running sum token 1 par 0.1 ke paar jaata hai."
+            },
+            {
+              "explanation": "Pehli request mein dono ratios 1 hain, isliye dono andaze rahe aur extra token aakhri row se aata hai: 0.1, 0.4 par 0.3 paar. Doosri mein ratio 0.2 hai, aur sirf token 2 ka `P` mein `Q` se zyada hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar words, har ek ke do bars: ek bade model ka, ek chhote model ka jisne andaza lagaya. Test andaze ko rakhta ya refuse karta hai. Refuse hone par sirf wo hisse bachte hain jahan bada model upar hai, aur naya word unhi se nikalta hai. Andaza aur random number chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "Speculative decoding ka accept rule kya hai, aur pehle refusal par kya hota hai?",
+        "back": "Andaza x ko min(1, p(x)/q(x)) chance se rakho. Pehle refusal par max(p - q, 0) ko uske sum se divide karke usse token nikaalo; sab rakhe gaye to p se ek aur token. Result ke chances bilkul bade model jaise hain."
+      }
+    }
+  }
+}
