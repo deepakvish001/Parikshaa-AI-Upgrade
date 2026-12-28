@@ -58,6 +58,6 @@ for _ in range(t):
     else:
         need(len(way) == 3 and way[0] == "made" and all(1 <= int(v) <= 1000 for v in way[1:]), "made a b")
         made += N * C * H * W
-need(given <= 20000 and made <= 6000000, "the sums of N * C * H * W")
+need(given <= 20000 and made <= 5000000, "the sums of N * C * H * W")
 
 need(AT == len(DATA), "extra lines at the end")

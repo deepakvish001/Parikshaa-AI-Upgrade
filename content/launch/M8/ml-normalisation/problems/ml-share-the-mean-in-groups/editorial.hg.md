@@ -36,7 +36,7 @@ Channels 2, 6, 10, 30 hain, gain 1, shift 0 aur bahut chhota eps. Pehla group 2,
 
 ### Brute force
 
-Har group ke numbers ek list mein jodo aur un par teen baar chalo. 6 million numbers aur `G` ki chaar values par ye 70 million se zyada Python steps hain.
+Har group ke numbers ek list mein jodo aur un par teen baar chalo. 5 million numbers aur `G` ki chaar values par ye lagbhag 60 million Python steps hain.
 
 ### Optimal
 

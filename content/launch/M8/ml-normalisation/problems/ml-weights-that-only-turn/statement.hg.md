@@ -1,6 +1,6 @@
 Ek weight vector $w$ ek levelling layer ko jaata hai, jo uski lambai ko divide karke hata deti hai. Isliye loss $E$ sirf $w$ ki **direction** dekhta hai:
 
-$$E(c\, w) = E(w) \quad \text{for every number } c > 0$$
+$$E(c\, w) = E(w) \quad \text{har number } c > 0 \text{ ke liye}$$
 
 Jab $w$ ki lambai 1 ho, uske gradient ki lambai `size` hoti hai, har direction par aur har samay. Is ek baat aur upar ke rule se tum nikaal sakte ho ki $w$ ki kisi aur lambai par gradient kitna lamba hai, aur wo $w$ ke saamne kaise khada hai.
 

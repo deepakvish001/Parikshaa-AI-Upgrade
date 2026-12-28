@@ -9,7 +9,7 @@ out = [str(t)]
 for _ in range(t):
     made = kind in ("full", "made")
     if kind == "full":
-        N, C, H, W = [(8, 48, 125, 125), (512, 24, 20, 24)][seed % 2]
+        N, C, H, W = [(8, 48, 114, 114), (512, 24, 20, 20)][seed % 2]
     else:
         N, C = rng.randint(1, 3), rng.choice([1, 2, 3, 4, 6, 8][:size])
         H, W = (1, 1) if kind == "dots" else (rng.randint(1, 3), rng.randint(1, 4))

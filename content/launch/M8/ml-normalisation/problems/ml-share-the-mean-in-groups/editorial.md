@@ -36,7 +36,7 @@ The channels are 2, 6, 10, 30 with gain 1, shift 0 and a tiny eps. Group one is 
 
 ### Brute force
 
-Collect the numbers of each group in a list and go over them three times. With 6 million numbers and four values of `G` that is more than 70 million Python steps.
+Collect the numbers of each group in a list and go over them three times. With 5 million numbers and four values of `G` that is about 60 million Python steps.
 
 ### Optimal
 
