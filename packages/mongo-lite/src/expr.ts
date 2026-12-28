@@ -1,7 +1,9 @@
 import { randomInt } from "node:crypto";
-import { createRequire } from "node:module";
 import { MongoError, notHere } from "./errors.js";
 import { type Collated, compareWith } from "./collation.js";
+import {
+  addTo, dateFromParts, dateParts, difference, formatDate, parseByFormat, parseDate, PARTS, toDate, truncate, unitOf, weekStart, zoneOf,
+} from "./dates.js";
 import { deviation, divideDecimal, numberOf, percentiles, roundAt, Sum } from "./numbers.js";
 import { toRegExp } from "./regex.js";
 import { add, multiply } from "./update.js";
@@ -12,12 +14,7 @@ import {
 
 // The aggregation language: `compile` reads an expression once, with the server's own errors, and gives a function of a document.
 // Paths, variables, missing fields, comparison and arithmetic are written here, because the libraries that exist do them a little
-// differently from MongoDB. The dates' operators are mingo's.
-
-const require = createRequire(import.meta.url);
-type Mingo = Record<string, (obj: Val, expr: Val, options: Val) => Val>;
-const mingoCore = require("mingo/core") as { ComputeOptions: { init(o: Doc): Val }; Context: { init(o: Doc): Val } };
-const mingoDates = require("mingo/operators/expression/date") as Mingo;
+// differently from MongoDB: mingo, which we began with, truncated a day in another time zone wrongly and compared lists by sorting them.
 
 export interface Env {
   root: Val;
@@ -34,6 +31,8 @@ export interface Scope {
   names: ReadonlySet<string>;
   collated?: Collated | undefined;
   now: Date;
+  /** Errors of parts that are the same for every document: the server works those out first, and says so. */
+  failures?: MongoError[] | undefined;
 }
 const SYSTEM = new Set(["ROOT", "CURRENT", "REMOVE", "NOW", "CLUSTER_TIME", "DESCEND", "PRUNE", "KEEP", "SEARCH_META", "USER_ROLES"]);
 
@@ -68,12 +67,14 @@ export function at(v: Val, path: string[], i = 0): Val {
   return v;
 }
 
+export const CONSIDER = "Consider using $getField or $setField for a field path with '.' or '$'. :: caused by :: ";
 export function checkFieldPath(path: string): string[] {
+  if (path === "") throw err(40352, "FieldPath cannot be constructed with empty string");
   const parts = path.split(".");
   if (path.endsWith(".")) throw err(40353, "FieldPath must not end with a '.'.");
   for (const p of parts) {
-    if (p === "") throw err(15998, "FieldPath field names may not be empty strings.");
-    if (p.startsWith("$")) throw err(16410, `FieldPath field names may not start with '$'. Consider using $getField or $setField.`);
+    if (p === "") throw err(15998, `${CONSIDER}FieldPath field names may not be empty strings.`);
+    if (p.startsWith("$")) throw err(16410, `${CONSIDER}FieldPath field names may not start with '$', given '${p}'.`);
     if (p.includes("\0")) throw err(16411, "FieldPath field names may not contain '\\0'.");
   }
   return parts;
@@ -103,10 +104,28 @@ export function compile(e: Val, scope: Scope): Fn {
     };
   }
   if (keys.length > 1) {
-    if (!keys[0]!.startsWith("$")) throw err(16410, `FieldPath field names may not start with '$'. Consider using $getField or $setField.`);
+    if (!keys[0]!.startsWith("$")) throw err(16410, `${CONSIDER}FieldPath field names may not start with '$', given '${first}'.`);
     throw err(15983, `an expression specification must contain exactly one field, the name of the expression. Found ${keys.length} fields in ${show(e)}, while parsing object ${show(e)}`);
   }
-  return operator(first, e[first], scope);
+  const f = operator(first, e[first], scope);
+  if (!scope.failures || !fixed(e)) return f;
+  try {
+    const v = f({ root: {}, vars: undefined });
+    return () => v;
+  } catch (x) {
+    if (!(x instanceof MongoError)) throw x;
+    scope.failures.push(x.code === 238 ? x : new MongoError(x.code, `Failed to optimize pipeline :: caused by :: ${x.message}`));
+    return f;
+  }
+}
+
+/** Operators the server does not work out ahead, whatever they are given. */
+const NEVER_AHEAD = new Set(["$rand", "$map", "$filter", "$reduce", "$zip", "$sortArray", "$let", "$firstN", "$lastN", "$maxN", "$minN", "$getField", "$setField", "$unsetField", "$function", "$median", "$percentile"]);
+function fixed(e: Val): boolean {
+  if (typeof e === "string") return !e.startsWith("$");
+  if (Array.isArray(e)) return e.every(fixed);
+  if (!isDoc(e)) return true;
+  return Object.keys(e).every((k) => k === "$literal" || k === "$const" || (!NEVER_AHEAD.has(k) && fixed(e[k])));
 }
 
 function pathOf(e: string, scope: Scope): Fn {
@@ -181,17 +200,16 @@ const numeric = (name: string, v: Val, code = 28765): void => {
 
 op("$add", 0, Infinity, (args) => {
   let date: number | undefined;
-  const sum = new Sum();
+  let sum: Val = 0;
   for (const v of args) {
     if (nil(v)) return null;
     if (v instanceof Date) {
       if (date !== undefined) throw err(16612, "only one date allowed in an $add expression");
       date = v.getTime();
-    } else if (isNumber(v)) sum.add(v);
+    } else if (isNumber(v)) sum = add(sum, v);
     else throw err(14, `$add only supports numeric or date types, not ${typeName(v)}`);
   }
-  if (date === undefined) return sum.total;
-  return new Date(date + Number(roundAt(typeof sum.total === "number" ? sum.total : numberOf(sum.total), 0, false)));
+  return date === undefined ? sum : new Date(date + Number(roundAt(numberOf(sum), 0, false)));
 });
 op("$multiply", 0, Infinity, (args) => {
   let out: Val = 1;
@@ -649,11 +667,10 @@ export function sortKey(doc: Val, path: string[], dir: number, collated?: Collat
   if (!all.length) return null;
   let best = all[0];
   for (let i = 1; i < all.length; i++) if (dir * compareWith(collated, all[i], best) < 0) best = all[i];
-  return best === undefined ? null : best;
+  return best;
 }
 
-const NOTHING = Symbol("empty list");
-void NOTHING;
+/** The values a document is sorted by. An empty list is `undefined`, which comes before null; nothing there is null. */
 function sortValues(v: Val, path: string[], i: number): Val[] {
   for (; i < path.length; i++) {
     v = isDoc(v) ? own(v, path[i]!) : undefined;
@@ -943,7 +960,7 @@ for (const name of ["$regexMatch", "$regexFind", "$regexFindAll"]) {
         const m = re.exec(s);
         return m ? tell(m) : null;
       }
-      return [...s.matchAll(new RegExp(re.source, `${re.flags}g`))].map(tell);
+      return [...s.matchAll(new RegExp(re.source, `${re.flags}g`))].filter((m) => m[0] !== "" || m.index < s.length || s === "").map(tell);
     };
   };
 }
@@ -1022,7 +1039,12 @@ export function convert(v: Val, to: string): Val {
       if (typeof v === "string") return parseDate(v);
       if (isObjectId(v)) return v.getTimestamp();
       if (isTimestamp(v)) return new Date(v.t * 1000);
-      if (isNumber(v) && from !== "int") return new Date(Math.trunc(numberOf(v)));
+      if (isNumber(v) && from !== "int") {
+        const n = numberOf(v);
+        if (!Number.isFinite(n)) throw fail(`Attempt to convert ${Number.isNaN(n) ? "NaN" : "infinity"} value to integer type`);
+        if (Math.abs(n) > 8.64e15) throw notHere("dates this far away");
+        return new Date(Math.trunc(n));
+      }
       throw cannot();
     case "objectId":
       if (typeof v === "string") {
@@ -1057,43 +1079,14 @@ function parseNumber(s: string, to: string): Val {
   return Number(s);
 }
 
-export function parseDate(s: string): Date {
-  const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d)(?::(\d\d)(?:[.,](\d{1,9}))?)?\s*(Z|[+-]\d\d:?\d\d|[+-]\d\d)?)?$/.exec(s);
-  if (!m) throw err(241, `Error parsing date string '${s}'; ${s.length ? 0 : 0}: ${s === "" ? "Empty string" : `Unexpected character '${s[0]}'`}`);
-  const [, y, mo, d, h = "0", mi = "0", sec = "0", ms = "0", zone] = m;
-  const t = Date.UTC(+y!, +mo! - 1, +d!, +h, +mi, +sec, +ms.slice(0, 3).padEnd(3, "0"));
-  if (+mo! < 1 || +mo! > 12 || +d! < 1 || new Date(Date.UTC(+y!, +mo! - 1, +d!)).getUTCDate() !== +d! || +h > 23 || +mi > 59 || +sec > 59) {
-    throw err(241, `an incomplete date/time string has been found, with elements missing: "${s}"`);
-  }
-  let shift = 0;
-  if (zone && zone !== "Z") {
-    const digits = zone.slice(1).replace(":", "").padEnd(4, "0");
-    shift = (zone[0] === "-" ? -1 : 1) * (Number(digits.slice(0, 2)) * 60 + Number(digits.slice(2)));
-  }
-  return new Date(t - shift * 60000);
-}
+// ---- Dates
 
-// ---- Dates: mingo's operators, on arguments already worked out here
-
-const LITERAL = { $literal: (_: Val, v: Val) => v };
-const dateOptions = (): Val => mingoCore.ComputeOptions.init({ context: mingoCore.Context.init({ expression: { ...LITERAL, ...mingoDates } }) });
-const literal = (v: Val): Val => ({ $literal: v });
-function callMingo(name: string, arg: Val): Val {
-  try {
-    return mingoDates[name]!({}, arg, dateOptions());
-  } catch (e) {
-    if (e instanceof MongoError) throw e;
-    throw err(2, `${name}: ${(e as Error).message}`);
-  }
-}
-const asDate = (name: string, v: Val): Date => {
-  if (v instanceof Date) return v;
-  if (isObjectId(v)) return v.getTimestamp();
-  if (isTimestamp(v)) return new Date(v.t * 1000);
-  void name;
-  throw err(16006, `can't convert from BSON type ${typeName(v)} to Date`);
+const dateOf = (v: Val): Date => {
+  const d = toDate(v);
+  if (!d) throw err(16006, `can't convert from BSON type ${typeName(v)} to Date`);
+  return d;
 };
-for (const name of ["$year", "$month", "$dayOfMonth", "$dayOfWeek", "$dayOfYear", "$hour", "$minute", "$second", "$millisecond", "$week", "$isoWeek", "$isoWeekYear", "$isoDayOfWeek"]) {
+for (const [name, part] of Object.entries(PARTS)) {
   SPECIAL[name] = (arg, scope) => {
     let date: Fn;
     let zone: Fn | undefined;
@@ -1111,62 +1104,118 @@ for (const name of ["$year", "$month", "$dayOfMonth", "$dayOfWeek", "$dayOfYear"
       const v = date(env);
       const tz = zone?.(env);
       if (nil(v) || (zone && nil(tz))) return null;
-      return callMingo(name, { date: literal(asDate(name, v)), ...(zone ? { timezone: literal(zoneName(tz)) } : {}) });
+      const t = dateOf(v).getTime();
+      return part(t + zoneOf(tz).offset(t));
     };
   };
 }
-function zoneName(tz: Val): string {
-  if (typeof tz !== "string") throw err(40517, `timezone must evaluate to a string, found ${typeName(tz)}`);
-  if (/^[+-]\d\d(:?\d\d)?$/.test(tz)) return tz;
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: tz });
-  } catch {
-    throw err(40485, `unrecognized time zone identifier: "${tz}"`);
-  }
-  return tz;
+
+interface DateOp {
+  need: string[];
+  may: string[];
+  unknown: (k: string) => MongoError;
+  missing: (k: string) => MongoError;
+  /** Arguments that make the whole null when they are. `onNull` and `onError` are never among them. */
+  run: (v: Record<string, Val>, given: Set<string>) => Val;
 }
-const DATE_PARTS: Record<string, { need: string[]; may: string[]; dates: string[] }> = {
-  $dateToString: { need: ["date"], may: ["format", "timezone", "onNull"], dates: ["date"] },
-  $dateToParts: { need: ["date"], may: ["timezone", "iso8601"], dates: ["date"] },
-  $dateFromParts: { need: [], may: ["year", "month", "day", "hour", "minute", "second", "millisecond", "isoWeekYear", "isoWeek", "isoDayOfWeek", "timezone"], dates: [] },
-  $dateFromString: { need: ["dateString"], may: ["format", "timezone", "onError", "onNull"], dates: [] },
-  $dateAdd: { need: ["startDate", "unit", "amount"], may: ["timezone"], dates: ["startDate"] },
-  $dateSubtract: { need: ["startDate", "unit", "amount"], may: ["timezone"], dates: ["startDate"] },
-  $dateDiff: { need: ["startDate", "endDate", "unit"], may: ["timezone", "startOfWeek"], dates: ["startDate", "endDate"] },
-  $dateTrunc: { need: ["date", "unit"], may: ["binSize", "timezone", "startOfWeek"], dates: ["date"] },
+const badDate = (name: string, k: string, v: Val): MongoError => err(5166307, `${name} requires '${k}' to be a date, but got ${typeName(v)}`);
+const DATES: Record<string, DateOp> = {
+  $dateToString: {
+    need: ["date"], may: ["format", "timezone", "onNull"],
+    unknown: (k) => err(18534, `Unrecognized argument to $dateToString: ${k}`), missing: (k) => err(18628, `Missing '${k}' parameter to $dateToString`),
+    run: (v, given) => {
+      if (v["format"] !== undefined && typeof v["format"] !== "string") throw err(18533, `$dateToString requires that 'format' be a string, found: ${typeName(v["format"])} with value ${show(v["format"])}`);
+      return formatDate(dateOf(v["date"]), v["format"], zoneOf(v["timezone"]), given.has("timezone"));
+    },
+  },
+  $dateToParts: {
+    need: ["date"], may: ["timezone", "iso8601"],
+    unknown: (k) => err(40520, `Unrecognized argument to $dateToParts: ${k}`), missing: (k) => err(40522, `Missing '${k}' parameter to $dateToParts`),
+    run: (v) => {
+      if (v["iso8601"] !== undefined && typeof v["iso8601"] !== "boolean") throw err(40521, `iso8601 must evaluate to a bool, found ${typeName(v["iso8601"])}`);
+      return dateParts(dateOf(v["date"]), zoneOf(v["timezone"]), v["iso8601"] === true);
+    },
+  },
+  $dateFromParts: {
+    need: [], may: ["year", "month", "day", "hour", "minute", "second", "millisecond", "isoWeekYear", "isoWeek", "isoDayOfWeek", "timezone"],
+    unknown: (k) => err(40518, `Unrecognized argument to $dateFromParts: ${k}`), missing: (k) => err(40516, k),
+    run: (v) => dateFromParts(v, zoneOf(v["timezone"])),
+  },
+  $dateFromString: {
+    need: ["dateString"], may: ["format", "timezone", "onError", "onNull"],
+    unknown: (k) => err(40541, `Unrecognized argument to $dateFromString: ${k}`), missing: (k) => err(40542, `Missing '${k}' parameter to $dateFromString`),
+    run: (v, given) => {
+      const s = v["dateString"];
+      if (typeof s !== "string") throw err(241, `$dateFromString requires that 'dateString' be a string, found: ${typeName(s)} with value ${show(s)}`);
+      if (v["format"] !== undefined && typeof v["format"] !== "string") throw err(40684, `$dateFromString requires that 'format' be a string, found: ${typeName(v["format"])} with value ${show(v["format"])}`);
+      const zone = zoneOf(v["timezone"]);
+      return v["format"] === undefined ? parseDate(s, zone, given.has("timezone")) : parseByFormat(s, v["format"], zone, given.has("timezone"));
+    },
+  },
+  $dateDiff: {
+    need: ["startDate", "endDate", "unit"], may: ["timezone", "startOfWeek"],
+    unknown: (k) => err(5166302, `Unrecognized argument to $dateDiff: ${k}`), missing: (k) => err({ startDate: 5166303, endDate: 5166304, unit: 5166305 }[k]!, `Missing '${k}' parameter to $dateDiff`),
+    run: (v) => {
+      const [a, b] = ["startDate", "endDate"].map((k) => {
+        const d = toDate(v[k]);
+        if (!d) throw badDate("$dateDiff", k, v[k]);
+        return d;
+      }) as [Date, Date];
+      const unit = unitOf("$dateDiff", v["unit"]);
+      return difference(a, b, unit, zoneOf(v["timezone"]), unit === "week" ? weekStart("$dateDiff", v["startOfWeek"]) : 0);
+    },
+  },
+  $dateTrunc: {
+    need: ["date", "unit"], may: ["binSize", "timezone", "startOfWeek"],
+    unknown: (k) => err(5439008, `Unrecognized argument to $dateTrunc: ${k}`), missing: (k) => err(k === "date" ? 5439009 : 5439010, `Missing '${k}' parameter to $dateTrunc`),
+    run: (v) => {
+      const d = toDate(v["date"]);
+      if (!d) throw badDate("$dateTrunc", "date", v["date"]);
+      const size = v["binSize"] ?? 1;
+      if (!isNumber(size) || !Number.isInteger(numberOf(size))) throw err(5439017, `$dateTrunc requires 'binSize' to be a 64-bit integer, but got value '${showNumber(size)}' of type ${typeName(size)}`);
+      if (numberOf(size) <= 0) throw err(5439018, `$dateTrunc requires 'binSize' to be greater than 0, but got value ${showNumber(size)}`);
+      const unit = unitOf("$dateTrunc", v["unit"]);
+      return truncate(d, unit, numberOf(size), zoneOf(v["timezone"]), unit === "week" ? weekStart("$dateTrunc", v["startOfWeek"]) : 0);
+    },
+  },
 };
-const UNITS = ["year", "quarter", "week", "month", "day", "hour", "minute", "second", "millisecond"];
-for (const [name, shape] of Object.entries(DATE_PARTS)) {
+for (const name of ["$dateAdd", "$dateSubtract"]) {
+  DATES[name] = {
+    need: ["startDate", "unit", "amount"], may: ["timezone"],
+    unknown: (k) => err(5166401, `Unrecognized argument to ${name}: ${k}. Expected arguments are startDate, unit, amount, and optionally timezone.`),
+    missing: () => err(5166402, `${name} requires startDate, unit, and amount to be present`),
+    run: (v) => {
+      const unit = unitOf(name, v["unit"]);
+      const d = toDate(v["startDate"]);
+      if (!d) throw err(5166403, `${name} requires startDate to be convertible to a date`);
+      const n = v["amount"];
+      if (!isNumber(n) || !Number.isInteger(numberOf(n))) throw err(5166405, `${name} expects integer amount of time units`);
+      return addTo(d, unit, name === "$dateAdd" ? numberOf(n) : -numberOf(n), zoneOf(v["timezone"]));
+    },
+  };
+}
+for (const [name, o] of Object.entries(DATES)) {
   SPECIAL[name] = (arg, scope) => {
-    const f = named(arg, name, scope, shape.need, shape.may, {
-      notObject: [18629, `${name} only supports an object as its argument`],
-      unknown: (k) => err(18534, `Unrecognized argument to ${name}: ${k}`),
-      missing: (k) => err(18628, `Missing '${k}' parameter to ${name}`),
-    });
+    const f = named(arg, name, scope, o.need, o.may, { notObject: [{ $dateFromParts: 40519, $dateFromString: 40540, $dateToParts: 40524, $dateDiff: 5166301, $dateTrunc: 5439007 }[name] ?? (name === "$dateToString" ? 18629 : 5166400), `${name} only supports an object as its argument`], unknown: o.unknown, missing: o.missing });
+    if (name === "$dateFromParts") {
+      const [y, iso] = [f["year"] ?? f["month"] ?? f["day"], f["isoWeekYear"] ?? f["isoWeek"] ?? f["isoDayOfWeek"]];
+      if (!f["year"] && !f["isoWeekYear"]) throw err(40516, "$dateFromParts requires either 'year' or 'isoWeekYear' to be present");
+      if (y && iso) throw err(40489, "$dateFromParts does not allow mixing natural dates with ISO dates");
+    }
+    const given = new Set(Object.keys(f));
     return (env) => {
-      const got: Doc = {};
-      for (const k of Object.keys(f)) if (k !== "onNull" && k !== "onError") got[k] = f[k]!(env);
-      for (const k of shape.need) if (nil(got[k])) return k === "date" || k === "dateString" ? (f["onNull"]?.(env) ?? (f["onNull"] ? undefined : null)) : null;
+      const got: Record<string, Val> = {};
+      for (const k of given) if (k !== "onNull" && k !== "onError") got[k] = f[k]!(env);
+      const main = name === "$dateToString" ? "date" : name === "$dateFromString" ? "dateString" : undefined;
+      if (main && nil(got[main])) return f["onNull"] ? f["onNull"](env) : null;
       for (const k of Object.keys(got)) if (nil(got[k])) return null;
-      if (got["timezone"] !== undefined) got["timezone"] = zoneName(got["timezone"]);
-      for (const k of shape.dates) got[k] = asDate(name, got[k]);
-      if (shape.need.includes("unit") && !UNITS.includes(got["unit"])) {
-        throw typeof got["unit"] === "string" ? err(9, `${name} parameter 'unit' value cannot be recognized as a time unit: ${got["unit"]}`) : err(5439013, `${name} requires 'unit' to be a string, but got ${typeName(got["unit"])}`);
+      if (!f["onError"]) return o.run(got, given);
+      try {
+        return o.run(got, given);
+      } catch (e) {
+        if (e instanceof MongoError && e.code === 241) return f["onError"](env);
+        throw e;
       }
-      if (name === "$dateFromString") {
-        if (typeof got["dateString"] !== "string") {
-          if (f["onError"]) return f["onError"](env);
-          throw err(241, `$dateFromString requires that 'dateString' be a string, found: ${typeName(got["dateString"])} with value ${show(got["dateString"])}`);
-        }
-        try {
-          if (!got["format"] && !got["timezone"]) return parseDate(got["dateString"]);
-          return callMingo(name, Object.fromEntries(Object.entries(got).map(([k, v]) => [k, literal(v)])));
-        } catch (e) {
-          if (f["onError"]) return f["onError"](env);
-          throw e;
-        }
-      }
-      return callMingo(name, Object.fromEntries(Object.entries(got).map(([k, v]) => [k, k === "unit" || k === "startOfWeek" || k === "format" ? v : literal(v)])));
     };
   };
 }

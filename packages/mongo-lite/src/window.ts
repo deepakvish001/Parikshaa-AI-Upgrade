@@ -100,9 +100,11 @@ function output(name: string, spec: Val, by: Doc | undefined, ctx: Context): Com
     const [from, to] = bounds(rows.length, i, key);
     const state = acc.make();
     for (let k = Math.max(0, from); k <= Math.min(rows.length - 1, to); k++) state.add(rows[k]!.env);
-    return state.result();
+    return op === "$addToSet" ? (state.result() as Val[]).sort((x, y) => compareWith(ctx.collated, x, y)) : state.result();
   };
 }
+
+const order = (x: Val): number => (x === "current" ? 0 : numberOf(x));
 
 function window(w: Val, by: Doc | undefined): (n: number, i: number, key: Val[]) => [number, number] {
   if (w === undefined) return (n) => [0, n - 1];
@@ -115,6 +117,7 @@ function window(w: Val, by: Doc | undefined): (n: number, i: number, key: Val[])
   if (!Array.isArray(b) || b.length !== 2) throw bad(9, "Window bounds must be a 2-element array");
   for (const x of b) if (x !== "unbounded" && x !== "current" && !isNumber(x)) throw bad(9, `Window bounds must be 'unbounded', 'current', or a number.`);
   if (!by) throw bad(5339901, documents ? "Document-based bounds require a sortBy" : "Range-based bounds require sortBy a single field");
+  if (!b.includes("unbounded") && order(b[0]) > order(b[1])) throw bad(5339900, `Lower bound must not exceed upper bound: ${show(b)}`);
   if (documents) {
     if (unit !== undefined) throw bad(9, "Window bounds can only specify 'unit' with range-based bounds.");
     for (const x of b) if (isNumber(x) && !Number.isInteger(numberOf(x))) throw bad(9, "Numeric document-based bounds must be an integer");
@@ -143,7 +146,8 @@ function window(w: Val, by: Doc | undefined): (n: number, i: number, key: Val[])
         to = k;
       }
     }
-    return [from, to];
+    // "current" is this very document, not all that sort like it.
+    return [b[0] === "current" ? i : from, b[1] === "current" ? i : to];
   };
 }
 export { Sum };
