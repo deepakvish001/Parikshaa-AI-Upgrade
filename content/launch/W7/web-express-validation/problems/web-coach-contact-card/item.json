@@ -1,0 +1,735 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-coach-contact-card",
+  "version": 1,
+  "title": "A coach's contact card",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "zod"
+    ],
+    "patterns": [
+      "tidy-before-check",
+      "optional-nullable-default"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of tidying a contact's email before it is compared is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Validation with zod",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two things are mixed up here: how a value is written, and whether it is there at all. Take them one after the other.",
+    "The steps of a rule run in the order in which you write them. A check that stands before the trimming sees the spaces. For the boxes that may stay empty, ask of each: may it be missing, may it be null, or does it get a value of its own?",
+    "For the email: begin with a plain text, trim it, make it small, and hand the result on to the email check. Phone is optional, assistant is nullable, language has a default. Compare and save only the data that comes out of the check, never the body."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "tidies-too-late",
+      "why": "Checks the email first and trims it afterwards, so a good email with a space at its end is refused.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/tidies-too-late/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compares-as-sent",
+      "why": "Looks for the email as it was sent, not the tidied one, so the same coach gets two cards.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/compares-as-sent/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-for-a-phone",
+      "why": "Lets the phone be null as well as left out.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/null-for-a-phone/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-name-of-spaces",
+      "why": "Asks for one character before it trims, so a name of three spaces is saved as an empty one.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/a-name-of-spaces/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "full-card",
+      "hidden": false,
+      "title": {
+        "en": "A card with everything",
+        "hg": "Poora bhara hua card"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Rokeya Bibi",
+            "email": "rokeya@malda.example.in",
+            "sport": "athletics",
+            "phone": "9000011122",
+            "assistant": "Dipak Roy",
+            "language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Rokeya Bibi",
+            "email": "rokeya@malda.example.in",
+            "sport": "athletics",
+            "phone": "9000011122",
+            "assistant": "Dipak Roy",
+            "language": "en"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/coaches"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "name": "Rokeya Bibi",
+              "email": "rokeya@malda.example.in",
+              "sport": "athletics",
+              "phone": "9000011122",
+              "assistant": "Dipak Roy",
+              "language": "en"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tidied",
+      "hidden": false,
+      "title": {
+        "en": "Spaces and capital letters are tidied, then checked and saved",
+        "hg": "Space aur capital letters pehle theek, phir check aur save"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": " Rokeya Bibi ",
+            "email": "  Rokeya@Malda.Example.IN ",
+            "sport": "Athletics ",
+            "phone": "9000011122",
+            "assistant": " Dipak Roy",
+            "language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "After trimming and small letters this card is right: the status must be 201.",
+            "hg": "Trim aur small letters ke baad ye card sahi hai: status 201 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Rokeya Bibi",
+            "email": "rokeya@malda.example.in",
+            "sport": "athletics",
+            "phone": "9000011122",
+            "assistant": "Dipak Roy",
+            "language": "en"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/coaches"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "name": "Rokeya Bibi",
+              "email": "rokeya@malda.example.in",
+              "sport": "athletics",
+              "phone": "9000011122",
+              "assistant": "Dipak Roy",
+              "language": "en"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "left-out",
+      "hidden": false,
+      "title": {
+        "en": "No phone, no language, and null for the assistant",
+        "hg": "Phone nahi, language nahi, aur assistant null"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Savita More",
+            "email": "savita.more@satara.example.in",
+            "sport": "kho-kho",
+            "assistant": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Savita More",
+            "email": "savita.more@satara.example.in",
+            "sport": "kho-kho",
+            "assistant": null,
+            "language": "hi"
+          },
+          "say": {
+            "en": "No phone was sent, so `phone` is not in the answer. `assistant` stays null and `language` becomes `hi`.",
+            "hg": "Phone bheja nahi gaya, isliye jawab me `phone` nahi hota. `assistant` null rehta hai aur `language` `hi` ban jaati hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-email",
+      "hidden": false,
+      "title": {
+        "en": "The same email written another way",
+        "hg": "Wahi email, doosre tareeke se likha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Rokeya Bibi",
+            "email": "rokeya@malda.example.in",
+            "sport": "athletics",
+            "phone": "9000011122",
+            "assistant": "Dipak Roy",
+            "language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Savita More",
+            "email": " ROKEYA@malda.example.in",
+            "sport": "kho-kho",
+            "assistant": null,
+            "language": "hi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "Tidied, this email is the one that is saved already: the status must be 409.",
+            "hg": "Theek karne ke baad ye wahi email hai jo pehle se saved hai: status 409 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/coaches"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Rokeya Bibi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "null-and-missing",
+      "hidden": true,
+      "title": {
+        "en": "null for a phone, and no word about the assistant",
+        "hg": "Phone null, aur assistant ka zikr hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Rokeya Bibi",
+            "email": "rokeya@malda.example.in",
+            "sport": "athletics",
+            "phone": null,
+            "assistant": "Dipak Roy",
+            "language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`phone` may be left out, but null is not a phone: the status must be 400.",
+            "hg": "`phone` chhod sakte hain, par null phone nahi hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Biren Hansda",
+            "email": "biren@dumka.example.in",
+            "sport": "kabaddi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`assistant` must be on the card, as a name or as null: the status must be 400.",
+            "hg": "`assistant` card par hona hi chahiye, naam ho ya null: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/coaches"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Biren Hansda",
+            "email": "biren@dumka.example.in",
+            "sport": "kabaddi",
+            "assistant": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "only-spaces",
+      "hidden": true,
+      "title": {
+        "en": "Nothing but spaces",
+        "hg": "Sirf space"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "   ",
+            "email": "rokeya@malda.example.in",
+            "sport": "athletics",
+            "phone": "9000011122",
+            "assistant": "Dipak Roy",
+            "language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "Trimmed, this name is empty: the status must be 400.",
+            "hg": "Trim karne ke baad ye naam khaali hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Rokeya Bibi",
+            "email": "rokeya@malda.example.in",
+            "sport": "athletics",
+            "phone": "9000011122",
+            "assistant": "  ",
+            "language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "Trimmed, this assistant is empty: the status must be 400.",
+            "hg": "Trim karne ke baad ye assistant khaali hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/coaches"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "untidy-first",
+      "hidden": true,
+      "title": {
+        "en": "The untidy card comes first, the tidy one after it",
+        "hg": "Pehle bikhra card, phir saaf wala"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Kezia Marak",
+            "email": "Kezia.Marak@Tura.Example.In  ",
+            "sport": " KABADDI",
+            "assistant": null,
+            "language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Kezia Marak",
+            "email": "kezia.marak@tura.example.in",
+            "sport": "kabaddi",
+            "assistant": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Kezia Marak",
+            "email": "kezia@tura.example.in",
+            "sport": "kabaddi",
+            "assistant": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/coaches"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].email",
+          "is": [
+            "kezia.marak@tura.example.in",
+            "kezia@tura.example.in"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*].language",
+          "is": [
+            "en",
+            "hi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wrong-values",
+      "hidden": true,
+      "title": {
+        "en": "Values that break a rule",
+        "hg": "Niyam todne wali values"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Rokeya Bibi",
+            "email": "rokeya.malda.example.in",
+            "sport": "athletics",
+            "phone": "9000011122",
+            "assistant": "Dipak Roy",
+            "language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Rokeya Bibi",
+            "email": "rokeya@malda.example.in",
+            "sport": "chess",
+            "phone": "9000011122",
+            "assistant": "Dipak Roy",
+            "language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Rokeya Bibi",
+            "email": "rokeya@malda.example.in",
+            "sport": "athletics",
+            "phone": "900001112",
+            "assistant": "Dipak Roy",
+            "language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Rokeya Bibi",
+            "email": "rokeya@malda.example.in",
+            "sport": "athletics",
+            "phone": "9000011122",
+            "assistant": "Dipak Roy",
+            "language": "Bangla"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The request had no body at all: the status must be 400.",
+            "hg": "Request me body thi hi nahi: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/coaches",
+          "json": {
+            "name": "Rokeya Bibi",
+            "email": "rokeya@malda.example.in",
+            "sport": "athletics",
+            "phone": "9000011122",
+            "assistant": "Dipak Roy",
+            "language": "en"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-athlete-entry-form",
+    "web-school-team-slip"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Coach ka contact card",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Yahan do baatein mil gayi hain: value kaise likhi hai, aur value hai bhi ya nahi. Dono ko ek-ek karke suljhao.",
+        "Niyam ke hisse usi kram me chalte hain jis kram me aap unhe likhte ho. Jo check trim se pehle khada hai use space dikhte hain. Aur jo box khaali reh sakta hai, us par poocho: kya ye gayab ho sakta hai, kya null ho sakta hai, ya ise apne aap koi value milti hai?",
+        "Email ke liye: saade text se shuru karo, trim karo, small karo, phir result ko email wale check ko do. Phone optional hai, assistant nullable hai, language ka ek default hai. Milao aur save karo sirf wahi data jo check se nikla, body kabhi nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,978 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-certificate-print-room",
+  "version": 1,
+  "title": "The certificate print room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "accepted-then-done",
+      "method-not-allowed"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, printer, API, checks and editorial; the common idea of 202 with an address to ask at is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "REST and status codes",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "When the answer to `POST /prints` goes out, the paper is not printed. Which status says \"I have taken it\" and not \"it is done\"?",
+    "The printer's record holds all you need, under names of its own. Write one function that turns a record into one of the three forms, and use it in both routes.",
+    "Each address needs one last handler for every other method, behind the ones that work. In Express, `app.route` keeps the handlers of one address together. The 404 for all other addresses comes after all of them."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "printer.js",
+        "content": {
+          "$file": "start/printer.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "says-created",
+      "why": "Answers 201, as if the certificate were made already.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/says-created/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "number-of-the-print",
+      "why": "Builds the link from the number of the print, which is wrong after the first failed print.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/number-of-the-print/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-404",
+      "why": "Ends the app with a 405 for everything, so an address that never existed is told to try another method.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/never-404/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ready-routes-forgotten",
+      "why": "Gives 405 only at the two addresses of its own; the two ready ones still answer 404 to another method.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/ready-routes-forgotten/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "order-taken",
+      "hidden": false,
+      "title": {
+        "en": "An order is taken, not done",
+        "hg": "Order le liya, kaam abhi baaki"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "name": "Shaik Rehana",
+            "event": "Kho-kho, girls"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202,
+          "say": {
+            "en": "The paper is not printed yet, so the status is 202: taken, not done.",
+            "hg": "Kaagaz abhi chhapa nahi hai, isliye status 202 hai: le liya, hua nahi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/prints/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "status": "waiting"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/prints/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "status": "waiting"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/certificates/1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "printed",
+      "hidden": false,
+      "title": {
+        "en": "After its turn the print links the certificate",
+        "hg": "Baari ke baad print me certificate ka link"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "name": "Shaik Rehana",
+            "event": "Kho-kho, girls"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/turn"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/prints/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "status": "printed",
+            "certificate": "/certificates/1"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/certificates/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Shaik Rehana",
+            "event": "Kho-kho, girls"
+          }
+        }
+      ]
+    },
+    {
+      "id": "failed",
+      "hidden": false,
+      "title": {
+        "en": "A failed print says so",
+        "hg": "Fail hua print khud batata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "name": "Venkata Naga Satya Subrahmanya Lakshmi Narasimha Rao",
+            "event": "Discus, boys"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "status": "waiting"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/turn"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/prints/1"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The print is there and we can tell how it is, so the status is 200. The failure stands in the body.",
+            "hg": "Print maujood hai aur uska haal pata hai, isliye status 200 hai. Fail hona body me likha hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "status": "failed",
+            "reason": "The name is too long for the paper"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/certificates/1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "another-method",
+      "hidden": false,
+      "title": {
+        "en": "A method that the address does not know",
+        "hg": "Aisa method jo is address par nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "name": "Shaik Rehana",
+            "event": "Kho-kho, girls"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/prints"
+        },
+        {
+          "expect": "status",
+          "is": 405
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "has": "POST",
+          "say": {
+            "en": "The header Allow must name POST: it works at this address.",
+            "hg": "Header Allow me POST hona chahiye: wo is address par chalta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "GET",
+          "say": {
+            "en": "The header Allow names GET, but GET does not work at this address.",
+            "hg": "Header Allow me GET likha hai, par GET is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "DELETE",
+          "say": {
+            "en": "The header Allow names DELETE, but DELETE does not work at this address.",
+            "hg": "Header Allow me DELETE likha hai, par DELETE is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/prints/1"
+        },
+        {
+          "expect": "status",
+          "is": 405
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "has": "GET",
+          "say": {
+            "en": "The header Allow must name GET: it works at this address.",
+            "hg": "Header Allow me GET hona chahiye: wo is address par chalta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "has": "HEAD",
+          "say": {
+            "en": "The header Allow must name HEAD: it works at this address.",
+            "hg": "Header Allow me HEAD hona chahiye: wo is address par chalta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "POST",
+          "say": {
+            "en": "The header Allow names POST, but POST does not work at this address.",
+            "hg": "Header Allow me POST likha hai, par POST is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "PUT",
+          "say": {
+            "en": "The header Allow names PUT, but PUT does not work at this address.",
+            "hg": "Header Allow me PUT likha hai, par PUT is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "DELETE",
+          "say": {
+            "en": "The header Allow names DELETE, but DELETE does not work at this address.",
+            "hg": "Header Allow me DELETE likha hai, par DELETE is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/prints/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "status": "waiting"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-there",
+      "hidden": false,
+      "title": {
+        "en": "Nothing at this address",
+        "hg": "Is address par kuch nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/prints/9"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/certificates/4"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/posters"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/posters"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "name": "Shaik Rehana",
+            "event": "Kho-kho, girls"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "status": "waiting"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-queue",
+      "hidden": true,
+      "title": {
+        "en": "Three prints, and the middle one fails",
+        "hg": "Teen print, aur beech wala fail"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "name": "Bandla Anjali",
+            "event": "High jump, girls"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/prints/1"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "name": "Venkata Naga Satya Subrahmanya Lakshmi Narasimha Rao",
+            "event": "Discus, boys"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/prints/2"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "name": "Yakub Pasha",
+            "event": "800 m, boys"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/prints/3"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "status": "waiting"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/turn"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/turn"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/prints/2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "status": "failed",
+            "reason": "The name is too long for the paper"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/prints/3"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "status": "waiting"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/turn"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/prints/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "status": "printed",
+            "certificate": "/certificates/2"
+          },
+          "say": {
+            "en": "Print 2 failed, so print 3 made certificate 2. The link must use the certificate's number.",
+            "hg": "Print 2 fail hua, isliye print 3 se certificate 2 bana. Link me certificate ka number lagna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/certificates/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "name": "Yakub Pasha",
+            "event": "800 m, boys"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/prints/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "status": "printed",
+            "certificate": "/certificates/1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-address",
+      "hidden": true,
+      "title": {
+        "en": "Each address names its own methods",
+        "hg": "Har address apne hi methods batata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints",
+          "json": {
+            "name": "Shaik Rehana",
+            "event": "Kho-kho, girls"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printer/turn"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/certificates/1",
+          "json": {
+            "name": "Shaik Rehana",
+            "event": "Kho-kho, girls"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 405
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "has": "GET",
+          "say": {
+            "en": "The header Allow must name GET: it works at this address.",
+            "hg": "Header Allow me GET hona chahiye: wo is address par chalta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "has": "HEAD",
+          "say": {
+            "en": "The header Allow must name HEAD: it works at this address.",
+            "hg": "Header Allow me HEAD hona chahiye: wo is address par chalta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "POST",
+          "say": {
+            "en": "The header Allow names POST, but POST does not work at this address.",
+            "hg": "Header Allow me POST likha hai, par POST is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "PUT",
+          "say": {
+            "en": "The header Allow names PUT, but PUT does not work at this address.",
+            "hg": "Header Allow me PUT likha hai, par PUT is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "DELETE",
+          "say": {
+            "en": "The header Allow names DELETE, but DELETE does not work at this address.",
+            "hg": "Header Allow me DELETE likha hai, par DELETE is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/printer/turn"
+        },
+        {
+          "expect": "status",
+          "is": 405
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "has": "POST",
+          "say": {
+            "en": "The header Allow must name POST: it works at this address.",
+            "hg": "Header Allow me POST hona chahiye: wo is address par chalta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "GET",
+          "say": {
+            "en": "The header Allow names GET, but GET does not work at this address.",
+            "hg": "Header Allow me GET likha hai, par GET is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "PUT",
+          "say": {
+            "en": "The header Allow names PUT, but PUT does not work at this address.",
+            "hg": "Header Allow me PUT likha hai, par PUT is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/prints",
+          "json": {
+            "name": "Shaik Rehana",
+            "event": "Kho-kho, girls"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 405
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "has": "POST",
+          "say": {
+            "en": "The header Allow must name POST: it works at this address.",
+            "hg": "Header Allow me POST hona chahiye: wo is address par chalta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "GET",
+          "say": {
+            "en": "The header Allow names GET, but GET does not work at this address.",
+            "hg": "Header Allow me GET likha hai, par GET is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "PATCH",
+          "say": {
+            "en": "The header Allow names PATCH, but PATCH does not work at this address.",
+            "hg": "Header Allow me PATCH likha hai, par PATCH is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/prints/1",
+          "json": {
+            "name": "Shaik Rehana",
+            "event": "Kho-kho, girls"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 405
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "has": "GET",
+          "say": {
+            "en": "The header Allow must name GET: it works at this address.",
+            "hg": "Header Allow me GET hona chahiye: wo is address par chalta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "has": "HEAD",
+          "say": {
+            "en": "The header Allow must name HEAD: it works at this address.",
+            "hg": "Header Allow me HEAD hona chahiye: wo is address par chalta hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "POST",
+          "say": {
+            "en": "The header Allow names POST, but POST does not work at this address.",
+            "hg": "Header Allow me POST likha hai, par POST is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "PUT",
+          "say": {
+            "en": "The header Allow names PUT, but PUT does not work at this address.",
+            "hg": "Header Allow me PUT likha hai, par PUT is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "allow",
+          "lacks": "DELETE",
+          "say": {
+            "en": "The header Allow names DELETE, but DELETE does not work at this address.",
+            "hg": "Header Allow me DELETE likha hai, par DELETE is address par nahi chalta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "HEAD",
+          "path": "/prints/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/certificates/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Shaik Rehana",
+            "event": "Kho-kho, girls"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-stall-number-plates"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Certificate ka print room",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`POST /prints` ka jawab jaate waqt kaagaz chhapa nahi hota. Kaunsa status \"le liya\" kehta hai, \"ho gaya\" nahi?",
+        "Printer ke record me sab kuch hai, bas naam uske apne hain. Ek function likho jo record ko teen me se ek roop me badal de, aur use dono routes me chalao.",
+        "Har address ko ek aakhri handler chahiye, baaki saare methods ke liye, un sab ke peeche jo chalte hain. Express me `app.route` ek address ke handlers ko saath rakhta hai. Baaki addresses ka 404 in sabke baad aata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

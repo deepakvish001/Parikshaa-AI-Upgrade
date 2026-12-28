@@ -1,0 +1,1065 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-relay-squad-sheet",
+  "version": 1,
+  "title": "The relay squad sheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "validation"
+    ],
+    "patterns": [
+      "arrays-of-objects",
+      "unknown-fields",
+      "error-paths"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a list of errors, each with its path, is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Validation with zod",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The sheet and a runner are two shapes, and they treat a field they do not know in two ways. Write them apart, and look for a kind of object that is strict.",
+    "Every fault in the validator's list has a path: a list of names and numbers. Join it to one text, numbers in square brackets. For unknown fields the names are not in the path, they stand in a list of their own.",
+    "A runner alone cannot tell that its bib comes twice: the rule belongs to the whole list. Go through the list with a set of the bibs seen so far, and give the fault the path of the later runner's bib."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "drops-the-typing-mistake",
+      "why": "Drops the sheet's unknown fields without a word, so the school never hears that `coachName` was not saved.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/drops-the-typing-mistake/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "strict-runners",
+      "why": "Refuses unknown fields inside a runner too, so no sheet from a school's software gets in.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/strict-runners/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "saves-what-came",
+      "why": "Checks the sheet but saves the body as it came, with all the extra fields of the runners.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/saves-what-came/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-neighbour",
+      "why": "Compares each bib only with the one just before it, so the same bib further apart gets in.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-the-neighbour/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-right-squad",
+      "hidden": false,
+      "title": {
+        "en": "A right squad is saved",
+        "hg": "Sahi squad save hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "Hill View School",
+            "runners": [
+              {
+                "name": "Devika",
+                "bib": 41
+              },
+              {
+                "name": "Fathima",
+                "bib": 42
+              },
+              {
+                "name": "Merin",
+                "bib": 43
+              },
+              {
+                "name": "Sneha",
+                "bib": 44
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "school": "Hill View School",
+            "runners": [
+              {
+                "name": "Devika",
+                "bib": 41
+              },
+              {
+                "name": "Fathima",
+                "bib": 42
+              },
+              {
+                "name": "Merin",
+                "bib": 43
+              },
+              {
+                "name": "Sneha",
+                "bib": 44
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/squads"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "school": "Hill View School",
+              "runners": [
+                {
+                  "name": "Devika",
+                  "bib": 41
+                },
+                {
+                  "name": "Fathima",
+                  "bib": 42
+                },
+                {
+                  "name": "Merin",
+                  "bib": 43
+                },
+                {
+                  "name": "Sneha",
+                  "bib": 44
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "every-wrong-place",
+      "hidden": false,
+      "title": {
+        "en": "Every wrong place is told in one answer",
+        "hg": "Ek jawab me har galat jagah"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "",
+            "runners": [
+              {
+                "name": "Devika",
+                "bib": 41
+              },
+              {
+                "name": "",
+                "bib": 42
+              },
+              {
+                "name": "Merin",
+                "bib": "43"
+              },
+              {
+                "name": "Sneha"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "school",
+            "runners[1].name",
+            "runners[2].bib",
+            "runners[3].bib"
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[0].message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "Hill View School"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "runners"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/squads"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A sheet with a fault was saved.",
+            "hg": "Galti wali sheet save ho gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-field-too-many",
+      "hidden": false,
+      "title": {
+        "en": "A field the sheet does not have",
+        "hg": "Field jo sheet me hoti hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "Hill View School",
+            "coachName": "Biju",
+            "runners": [
+              {
+                "name": "Devika",
+                "bib": 41
+              },
+              {
+                "name": "Fathima",
+                "bib": 42
+              },
+              {
+                "name": "Merin",
+                "bib": 43
+              },
+              {
+                "name": "Sneha",
+                "bib": 44
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "coachName"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "The sheet has no field `coachName`: the school must be told, with that name in `at`.",
+            "hg": "Sheet me `coachName` field nahi hai: school ko batao, `at` me yahi naam ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/squads"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A sheet with a fault was saved.",
+            "hg": "Galti wali sheet save ho gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "from-the-software",
+      "hidden": false,
+      "title": {
+        "en": "Extra fields of a runner are left out",
+        "hg": "Runner ki extra fields chhod di jaati hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "Hill View School",
+            "runners": [
+              {
+                "name": "Devika",
+                "bib": 41,
+                "rowNo": 70,
+                "bloodGroup": "B+"
+              },
+              {
+                "name": "Fathima",
+                "bib": 42,
+                "rowNo": 71,
+                "bloodGroup": "B+"
+              },
+              {
+                "name": "Merin",
+                "bib": 43,
+                "rowNo": 72,
+                "bloodGroup": "B+"
+              },
+              {
+                "name": "Sneha",
+                "bib": 44,
+                "rowNo": 73,
+                "bloodGroup": "B+"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The school's software adds fields to each runner. The sheet is still right: expected status 201.",
+            "hg": "School ka software har runner me fields jodta hai. Sheet phir bhi sahi hai: status 201 chahiye tha."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.runners",
+          "is": [
+            {
+              "name": "Devika",
+              "bib": 41
+            },
+            {
+              "name": "Fathima",
+              "bib": 42
+            },
+            {
+              "name": "Merin",
+              "bib": 43
+            },
+            {
+              "name": "Sneha",
+              "bib": 44
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/squads"
+        },
+        {
+          "expect": "json",
+          "at": "$[0].runners",
+          "is": [
+            {
+              "name": "Devika",
+              "bib": 41
+            },
+            {
+              "name": "Fathima",
+              "bib": 42
+            },
+            {
+              "name": "Merin",
+              "bib": 43
+            },
+            {
+              "name": "Sneha",
+              "bib": 44
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-bib-twice",
+      "hidden": false,
+      "title": {
+        "en": "The same bib twice",
+        "hg": "Wahi bib do baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "Hill View School",
+            "runners": [
+              {
+                "name": "Devika",
+                "bib": 41
+              },
+              {
+                "name": "Fathima",
+                "bib": 42
+              },
+              {
+                "name": "Merin",
+                "bib": 42
+              },
+              {
+                "name": "Sneha",
+                "bib": 44
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "runners[2].bib"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/squads"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A sheet with a fault was saved.",
+            "hg": "Galti wali sheet save ho gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bibs-far-apart",
+      "hidden": true,
+      "title": {
+        "en": "Bibs that repeat further down the list",
+        "hg": "Bib jo list me door jaakar dohraate hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "River Bank School",
+            "runners": [
+              {
+                "name": "Tenzin",
+                "bib": 7
+              },
+              {
+                "name": "Lhamo",
+                "bib": 8
+              },
+              {
+                "name": "Karma",
+                "bib": 9
+              },
+              {
+                "name": "Pema",
+                "bib": 7
+              },
+              {
+                "name": "Dawa",
+                "bib": 8
+              },
+              {
+                "name": "Sonam",
+                "bib": 7
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "runners[3].bib",
+            "runners[4].bib",
+            "runners[5].bib"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "River Bank School",
+            "runners": [
+              {
+                "name": "Tenzin",
+                "bib": 7
+              },
+              {
+                "name": "Lhamo",
+                "bib": 8
+              },
+              {
+                "name": "Karma",
+                "bib": 9
+              },
+              {
+                "name": "Pema",
+                "bib": 10
+              },
+              {
+                "name": "Dawa",
+                "bib": 11
+              },
+              {
+                "name": "Sonam",
+                "bib": 12
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.runners",
+          "is": [
+            {
+              "name": "Tenzin",
+              "bib": 7
+            },
+            {
+              "name": "Lhamo",
+              "bib": 8
+            },
+            {
+              "name": "Karma",
+              "bib": 9
+            },
+            {
+              "name": "Pema",
+              "bib": 10
+            },
+            {
+              "name": "Dawa",
+              "bib": 11
+            },
+            {
+              "name": "Sonam",
+              "bib": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "how-many",
+      "hidden": true,
+      "title": {
+        "en": "Three, seven, six runners, and the ends of the bibs",
+        "hg": "Teen, saat, chhah runners, aur bib ke dono sire"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "River Bank School",
+            "runners": [
+              {
+                "name": "Tenzin",
+                "bib": 7
+              },
+              {
+                "name": "Lhamo",
+                "bib": 8
+              },
+              {
+                "name": "Karma",
+                "bib": 9
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "runners"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "River Bank School",
+            "runners": [
+              {
+                "name": "Tenzin",
+                "bib": 7
+              },
+              {
+                "name": "Lhamo",
+                "bib": 8
+              },
+              {
+                "name": "Karma",
+                "bib": 9
+              },
+              {
+                "name": "Pema",
+                "bib": 10
+              },
+              {
+                "name": "Dawa",
+                "bib": 11
+              },
+              {
+                "name": "Sonam",
+                "bib": 12
+              },
+              {
+                "name": "Yangchen",
+                "bib": 13
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "runners"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "River Bank School",
+            "runners": [
+              {
+                "name": "Tenzin",
+                "bib": 0
+              },
+              {
+                "name": "Lhamo",
+                "bib": 1000
+              },
+              {
+                "name": "Karma",
+                "bib": 9.5
+              },
+              {
+                "name": "Pema",
+                "bib": 10
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "runners[0].bib",
+            "runners[1].bib",
+            "runners[2].bib"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "River Bank School",
+            "runners": [
+              {
+                "name": "Tenzin",
+                "bib": 1
+              },
+              {
+                "name": "Lhamo",
+                "bib": 999
+              },
+              {
+                "name": "Karma",
+                "bib": 9
+              },
+              {
+                "name": "Pema",
+                "bib": 10
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "River Bank School",
+            "runners": [
+              {
+                "name": "Tenzin",
+                "bib": 7
+              },
+              {
+                "name": "Lhamo",
+                "bib": 8
+              },
+              {
+                "name": "Karma",
+                "bib": 9
+              },
+              {
+                "name": "Pema",
+                "bib": 10
+              },
+              {
+                "name": "Dawa",
+                "bib": 11
+              },
+              {
+                "name": "Sonam",
+                "bib": 12
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "odd-sheets",
+      "hidden": true,
+      "title": {
+        "en": "Two unknown fields, no body, a runner that is no object",
+        "hg": "Do anjaan fields, body nahi, runner jo object nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "River Bank School",
+            "runers": [
+              {
+                "name": "Tenzin",
+                "bib": 7
+              },
+              {
+                "name": "Lhamo",
+                "bib": 8
+              },
+              {
+                "name": "Karma",
+                "bib": 9
+              },
+              {
+                "name": "Pema",
+                "bib": 10
+              },
+              {
+                "name": "Dawa",
+                "bib": 11
+              },
+              {
+                "name": "Sonam",
+                "bib": 12
+              }
+            ],
+            "manager": "Norbu"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "runners",
+            "runers",
+            "manager"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "River Bank School",
+            "runners": [
+              {
+                "name": "Tenzin",
+                "bib": 7
+              },
+              null,
+              "Karma",
+              {
+                "name": "Pema",
+                "bib": 10
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "runners[1]",
+            "runners[2]"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "body"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": []
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].at",
+          "is": [
+            "body"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/squads"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A sheet with a fault was saved.",
+            "hg": "Galti wali sheet save ho gayi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/squads",
+          "json": {
+            "school": "River Bank School",
+            "runners": [
+              {
+                "name": "Tenzin",
+                "bib": 7
+              },
+              {
+                "name": "Lhamo",
+                "bib": 8
+              },
+              {
+                "name": "Karma",
+                "bib": 9
+              },
+              {
+                "name": "Pema",
+                "bib": 10
+              },
+              {
+                "name": "Dawa",
+                "bib": 11
+              },
+              {
+                "name": "Sonam",
+                "bib": 12
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Relay squad ki sheet",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Sheet aur runner do alag shape hain, aur anjaan field ke saath dono ka bartaav alag hai. Unhe alag-alag likho, aur aisa object dhoondho jo strict ho.",
+        "Validator ki list me har galti ka ek path hota hai: naam aur numbers ki list. Use jodkar ek text banao, numbers square brackets me. Anjaan fields ke naam path me nahi hote, unki apni ek list hoti hai.",
+        "Akela runner nahi bata sakta ki uska bib do baar aaya hai: ye niyam poori list ka hai. Ab tak dekhe bibs ka ek set rakhkar list par chalo, aur galti ko baad wale runner ke bib ka path do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

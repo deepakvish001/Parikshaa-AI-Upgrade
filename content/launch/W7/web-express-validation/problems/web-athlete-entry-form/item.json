@@ -1,0 +1,646 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-athlete-entry-form",
+  "version": 1,
+  "title": "An athlete's entry",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "express",
+      "zod"
+    ],
+    "patterns": [
+      "schema-validation",
+      "safe-parse"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of checking a request body against a schema is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Validation with zod",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "There are two jobs here. The description of an entry is too loose, and a wrong entry throws an error that nobody catches.",
+    "The library can also check without throwing: it hands you a result that says whether the entry was right. Look at that result before you save.",
+    "Say in the description that the name has at least one letter, that the age is whole and between 8 and 18, and that the category is one of three words. Then use the check that gives a result: if it did not succeed, answer 400 and return."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "age-from-text",
+      "why": "Turns the age into a number before it looks, so the text \"12\" is taken as 12.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/age-from-text/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-years",
+      "why": "Holds the age between 8 and 18 but forgets that it must be whole, so 12.5 is saved.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/half-years/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-body-crash",
+      "why": "Checks each field well by hand, but reads them from `req.body` even when there is no body: that is a 500.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-body-crash/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "saves-first",
+      "why": "Puts the entry in the list before it is checked, so a refused entry stays there.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/saves-first/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "good-entry",
+      "hidden": false,
+      "title": {
+        "en": "A good entry is saved",
+        "hg": "Sahi entry save hoti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Meenakshi Pillai",
+            "age": 12,
+            "category": "jump"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Meenakshi Pillai",
+            "age": 12,
+            "category": "jump"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/athletes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "name": "Meenakshi Pillai",
+              "age": 12,
+              "category": "jump"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "age-as-text",
+      "hidden": false,
+      "title": {
+        "en": "\"12\" is a text, not a number",
+        "hg": "\"12\" text hai, number nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Meenakshi Pillai",
+            "age": "12",
+            "category": "jump"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The age came as the text \"12\". That is a wrong entry: the status must be 400.",
+            "hg": "Age text \"12\" ban kar aayi. Ye galat entry hai: status 400 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/athletes"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [],
+          "say": {
+            "en": "A wrong entry was saved. Nothing may be saved after a 400.",
+            "hg": "Galat entry save ho gayi. 400 ke baad kuch save nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-category",
+      "hidden": false,
+      "title": {
+        "en": "A category that the meet does not have",
+        "hg": "Aisi category jo meet me hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Tenzin Dorje",
+            "age": 14,
+            "category": "swim"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Tenzin Dorje",
+            "age": 14,
+            "category": "Run"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "`Run` is not `run`: the word must be exactly as in the table.",
+            "hg": "`Run` aur `run` alag hain: word bilkul table jaisa hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Tenzin Dorje",
+            "age": 14,
+            "category": "run"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "no-name",
+      "hidden": false,
+      "title": {
+        "en": "A name that is missing or empty",
+        "hg": "Naam nahi hai, ya khaali hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "age": 11,
+            "category": "throw"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "",
+            "age": 11,
+            "category": "throw"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "age-limits",
+      "hidden": true,
+      "title": {
+        "en": "Ages at the limits, just past them, and not whole",
+        "hg": "Limit wali age, limit ke bahar ki, aur adhoori age"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Farhan Qureshi",
+            "age": 8,
+            "category": "run"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Lalita Oraon",
+            "age": 18,
+            "category": "throw"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Joseph Kerketta",
+            "age": 7,
+            "category": "run"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Joseph Kerketta",
+            "age": 19,
+            "category": "run"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Joseph Kerketta",
+            "age": 12.5,
+            "category": "run"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/athletes"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Farhan Qureshi",
+            "Lalita Oraon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-body",
+      "hidden": true,
+      "title": {
+        "en": "A request without a body",
+        "hg": "Bina body ki request"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The request had no body at all. That is a wrong entry too: 400, not a crash of the route.",
+            "hg": "Request me body thi hi nahi. Wo bhi galat entry hai: 400 do, route crash na ho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/athletes"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": [],
+          "say": {
+            "en": "A wrong entry was saved. Nothing may be saved after a 400.",
+            "hg": "Galat entry save ho gayi. 400 ke baad kuch save nahi hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Harpreet Gill",
+            "age": 16,
+            "category": "throw"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "wrong-types",
+      "hidden": true,
+      "title": {
+        "en": "Other values that are wrong or missing",
+        "hg": "Doosri values jo galat hain ya hain hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": 45,
+            "age": 13,
+            "category": "run"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Nabanita Das",
+            "age": null,
+            "category": "run"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Nabanita Das",
+            "age": 13
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string",
+          "say": {
+            "en": "The answer must be JSON with a text in `error`.",
+            "hg": "Jawab JSON ho aur `error` me ek text ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Nabanita Das",
+            "age": 13,
+            "category": "run"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/athletes"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "name": "Nabanita Das",
+              "age": 13,
+              "category": "run"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Athlete ki entry",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Yahan do kaam hain. Entry ka description bahut dheela hai, aur galat entry aisa error throw karti hai jise koi pakadta nahi.",
+        "Library bina throw kiye bhi check kar sakti hai: wo ek result deti hai jo batata hai ki entry sahi thi ya nahi. Save karne se pehle us result ko dekho.",
+        "Description me likho ki naam me kam se kam ek letter ho, age poora number ho aur 8 se 18 ke beech ho, aur category teen words me se ek ho. Phir result dene wala check use karo: sahi nahi nikla to 400 do aur return karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

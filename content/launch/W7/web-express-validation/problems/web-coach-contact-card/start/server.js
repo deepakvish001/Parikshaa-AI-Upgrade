@@ -1,0 +1,33 @@
+import express from "express";
+import { z } from "zod";
+
+const app = express();
+app.use(express.json());
+
+const coaches = [];
+
+const Card = z.object({
+  name: z.string().min(1),
+  email: z.email(),
+  sport: z.enum(["athletics", "kabaddi", "kho-kho"]),
+  phone: z.string().regex(/^[0-9]{10}$/),
+  assistant: z.string().min(1),
+  language: z.enum(["hi", "en"]),
+});
+
+app.get("/coaches", (req, res) => {
+  res.json(coaches);
+});
+
+app.post("/coaches", (req, res) => {
+  const sent = Card.safeParse(req.body);
+  if (!sent.success) return res.status(400).json({ error: "The card is not filled in rightly" });
+  const card = sent.data;
+  if (coaches.some((c) => c.email === card.email)) {
+    return res.status(409).json({ error: "This email has a card already" });
+  }
+  coaches.push(card);
+  res.status(201).json(card);
+});
+
+app.listen(process.env.PORT, () => console.log("Cards are welcome"));
