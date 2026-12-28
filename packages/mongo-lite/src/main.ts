@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { EJSON } from "bson";
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
@@ -11,7 +10,7 @@ const USAGE = `mongo-lite: a small in-memory database for the official MongoDB d
   --host 127.0.0.1  the only address it listens on
   --seed file.json  EJSON: {"collection": [documents], …}; "-" reads it from standard input
   --db test         the database the seed goes into
-  --control         answers commands on standard input, one EJSON object a line ({"$db": "test", "count": "orders", …}),
+  --control         answers commands on standard input, one EJSON object a line ({"count": "orders", …}),
                     one line each on standard output; ends when standard input does
 `;
 
@@ -36,9 +35,7 @@ try {
       if (!line.trim()) continue;
       let answer: string;
       try {
-        const { $db = "test", ...command } = JSON.parse(line) as Record<string, unknown>;
-        const { $clusterTime: _c, operationTime: _o, ...out } = await s.command(String($db), command);
-        answer = EJSON.stringify(out);
+        answer = JSON.stringify(await s.command(JSON.parse(line) as Record<string, unknown>));
       } catch (e) {
         answer = JSON.stringify({ ok: 0, errmsg: `not a command: ${(e as Error).message}` });
       }

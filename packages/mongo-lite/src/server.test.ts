@@ -6,6 +6,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { MongoClient, ObjectId } from "mongodb";
 import { afterEach, describe, expect, it } from "vitest";
+import { control } from "./control.js";
 import { type MongoLite, start } from "./server.js";
 
 const open: { close(): Promise<void> }[] = [];
@@ -79,7 +80,7 @@ describe("the command line", () => {
     const ready = await read();
     expect(ready).toMatchObject({ ready: true });
     const c = await MongoClient.connect(ready["url"] as string);
-    await c.db("shop").collection("orders").insertOne({ n: 3 });
+    await c.db().collection("orders").insertOne({ n: 3 });
     await c.close();
     p.stdin.write(`${JSON.stringify({ $db: "shop", count: "orders", query: { n: { $gt: 2 } } })}\n`);
     expect(await read()).toEqual({ n: 1, ok: 1 });
@@ -87,6 +88,20 @@ describe("the command line", () => {
     expect(await read()).toMatchObject({ ok: 0 });
     p.stdin.end();
     expect(await new Promise((done) => p.on("exit", done))).toBe(0);
+  });
+
+  it("gives a judge outside the sandbox the documents, by the pipe", async () => {
+    const run = (...args: string[]) => spawn(process.execPath, [MAIN, "--port", "0", "--control", "--db", "app", ...args], { stdio: "pipe" });
+    const file = join(mkdtempSync(join(tmpdir(), "mongo-lite-")), "seed.json");
+    writeFileSync(file, JSON.stringify({ orders: [{ _id: { $oid: "65a000000000000000000001" }, n: 2 }] }));
+    const child = run("--seed", file);
+    const db = await control(child, "app");
+    expect(await Promise.all([db.find("orders", { _id: { $oid: "65a000000000000000000001" } }), db.find("orders", { n: 3 })])).toEqual([[{ _id: { $oid: "65a000000000000000000001" }, n: 2 }], []]);
+    await expect(db.find("orders", { n: { $what: 1 } })).rejects.toThrow("unknown operator: $what");
+    child.kill();
+    await expect(db.find("orders")).rejects.toThrow("stopped");
+    writeFileSync(file, "{");
+    await expect(control(run("--seed", file))).rejects.toThrow(/^mongo-lite: /);
   });
 
   it("fails with words when the seed is wrong", async () => {

@@ -1,6 +1,7 @@
 import { EJSON } from "bson";
 import { createServer, type Server, type Socket } from "node:net";
 import { Engine } from "./commands.js";
+import { type Database, findBy } from "./control.js";
 import { loadSeed } from "./seed.js";
 import { type Doc, take } from "./values.js";
 import { onMessages, reply } from "./wire.js";
@@ -12,18 +13,15 @@ export interface StartOptions {
   port?: number;
   /** What is in the database at the start: EJSON, or what it reads as. */
   seed?: string | Doc | undefined;
-  /** The database the seed goes into: `test`, as the driver's own when an address names none. */
+  /** The database the seed goes into, which the address names: `client.db()` is it. */
   db?: string;
   /** How often documents past their time (TTL) are taken away. The real server does it every 60 s. */
   ttlSeconds?: number;
 }
 
-export interface MongoLite {
-  readonly url: string;
+export interface MongoLite extends Database {
   readonly port: number;
   readonly engine: Engine;
-  /** Runs a command beside the wire, on plain EJSON values: what a judge asks after a learner's program has run. */
-  command(db: string, command: Doc): Promise<Doc>;
   close(): Promise<void>;
 }
 
@@ -74,11 +72,16 @@ export async function start(options: StartOptions = {}): Promise<MongoLite> {
       throw e;
     }
   }
+  const command = async (c: Readonly<Doc>): Promise<Doc> => {
+    const { $clusterTime: _c, operationTime: _o, ...out } = await engine.run({ $db: options.db ?? "test", ...(take(EJSON.deserialize(c)) as Doc) });
+    return EJSON.serialize(out, { relaxed: true }) as Doc;
+  };
   return {
-    url: `mongodb://${host.includes(":") ? `[${host}]` : host}:${port}`,
+    url: `mongodb://${engine.options.address}/${options.db ?? "test"}`,
     port,
     engine,
-    command: (db, command) => engine.run({ ...(take(EJSON.deserialize(command as Doc)) as Doc), $db: db }),
+    command,
+    find: (collection, filter) => findBy(command, collection, filter),
     close,
   };
 }
