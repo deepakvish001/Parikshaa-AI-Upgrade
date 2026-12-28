@@ -1,6 +1,6 @@
 A drone scans a parking lot twice, in the morning and in the evening. Each scan is a list of 3-D points. The evening scan is turned and shifted a little, nobody knows which point belongs to which, and some evening points are cars that were not there in the morning. Lay the evening scan on the morning scan.
 
-A **motion** is a 3 × 3 rotation matrix $R$ and a shift $t$. It takes a point $p$ of the evening scan, **as it was given**, to $R\,p + t$. Start with $R$ the identity matrix and $t = 0$, and repeat this round:
+A **motion** is a 3 × 3 rotation matrix $R$ and a shift $t$. It takes a point $p$ of the evening scan, **as it was given**, to $R p + t$. Start with $R$ the identity matrix and $t = 0$, and repeat this round:
 
 1. **Pair.** Move every evening point with the present motion. Its partner is the nearest morning point (the smaller index on a tie). Several points may share a partner.
 2. **Trim.** Keep only the `keep` pairs with the smallest distances (on a tie, the smaller evening index).

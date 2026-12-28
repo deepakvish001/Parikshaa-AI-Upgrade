@@ -5,10 +5,7 @@ $$(a, b, c) = H\,(x, y, 1), \quad u = \frac{a}{c}, \quad v = \frac{b}{c}$$
 The matches are clicked by hand, so with more than four of them no $H$ fits all. The answer is fixed by these rules.
 
 1. **Rescale.** Shift the photo points so that their mean is $(0, 0)$, then multiply them by one number so that their **mean distance** from $(0, 0)$ is $\sqrt{2}$. Do the same, separately, for the plate points. Call the results $(x, y)$ and $(u, v)$ in rule 2.
-2. **Fit.** Among all matrices $G$ whose nine numbers have squares that add up to 1, take the one with the smallest sum over all matches, where $(a, b, c) = G\,(x, y, 1)$:
-
-$$\sum (u\,c - a)^2 + (v\,c - b)^2$$
-
+2. **Fit.** Among all matrices $G$ whose nine numbers have squares that add up to 1, take the one with the smallest $\sum \left((u c - a)^2 + (v c - b)^2\right)$ over all matches, where $(a, b, c) = G(x, y, 1)$.
 3. **Undo.** Turn $G$ into the matrix $H$ that works on the points as they were given.
 4. **Fix size and sign.** Divide $H$ by the root of the sum of its nine squares. Then choose its sign so that $c > 0$ at the **first** photo point.
 

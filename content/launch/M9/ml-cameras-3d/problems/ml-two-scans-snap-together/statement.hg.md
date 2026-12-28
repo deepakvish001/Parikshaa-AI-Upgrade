@@ -1,6 +1,6 @@
 Ek drone parking lot ko do baar scan karta hai, subah aur shaam. Har scan 3-D points ki list hai. Shaam ka scan thoda ghooma aur khiska hua hai, kisi ko nahi pata kaunsa point kis ka hai, aur shaam ke kuch points aisi gaadiyan hain jo subah nahi thi. Shaam ke scan ko subah ke scan par bithao.
 
-**Motion** ek 3 × 3 rotation matrix $R$ aur ek shift $t$ hai. Wo shaam ke scan ke point $p$ ko, **jaisa wo diya gaya tha**, $R\,p + t$ par le jaati hai. $R$ identity matrix aur $t = 0$ se shuru karo, aur ye round dohrao:
+**Motion** ek 3 × 3 rotation matrix $R$ aur ek shift $t$ hai. Wo shaam ke scan ke point $p$ ko, **jaisa wo diya gaya tha**, $R p + t$ par le jaati hai. $R$ identity matrix aur $t = 0$ se shuru karo, aur ye round dohrao:
 
 1. **Jodi.** Har shaam ke point ko abhi ki motion se hilao. Uska partner sabse paas wala subah ka point hai (barabari par chhota index). Kai points ka ek hi partner ho sakta hai.
 2. **Chhaant.** Sirf `keep` jodiyan rakho jinki doori sabse kam hai (barabari par chhota shaam ka index).

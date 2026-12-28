@@ -1,6 +1,6 @@
 Two traffic cameras look at one crossing at the same moment. Someone clicks a car in photo 1. How far away the car is, nobody knows, so in photo 2 it can be at many pixels, but all of them lie on **one straight line**. You must find that line, and then the car in photo 2 that fits it best.
 
-A camera is `(K, R, t)`. A place $P$ of the world has the camera coordinates $(X, Y, Z) = R\,P + t$, and its pixel is $(u, v)$ with $(u Z, v Z, Z) = K\,(X, Y, Z)$. The two cameras have their own `K`, `R` and `t`.
+A camera is `(K, R, t)`. A place $P$ of the world has the camera coordinates $(X, Y, Z) = R P + t$, and its pixel is $(u, v)$ with $(u Z, v Z, Z) = K(X, Y, Z)$. The two cameras have their own `K`, `R` and `t`.
 
 Write a clicked pixel of photo 1 as $p = (u_1, v_1, 1)$ and a car of photo 2 as $q = (u_2, v_2, 1)$. There is a 3 × 3 matrix $F$, fixed up to a multiple, with $q^\top F p = 0$ for the two pixels of **every** place in the world. Then $F p$ holds the numbers $(a, b, c)$ of the line $a u + b v + c = 0$ in photo 2, and $F^\top q$ those of the line in photo 1 that belongs to $q$. How badly a pair fits is its **Sampson distance**, which shares the error between both photos:
 

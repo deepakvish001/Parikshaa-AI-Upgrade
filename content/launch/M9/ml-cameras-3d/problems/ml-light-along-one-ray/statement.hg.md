@@ -1,6 +1,6 @@
 Ek drone ka khet ka 3-D model deewaron se nahi bana. Wo rangeen dhund ke naram gole hain, beech mein ghane aur bahar patle. Tumhe us photo ke pixels rangne hain jo ek camera is dhund ki leta.
 
-**Camera** `centre` ($C$) par khada hai, aur rotation matrix `R` ki rows uski right, down aur forward directions hain. `lens` mein `fx, fy, cx, cy` hain. Jis jagah ke camera coordinates $(X, Y, Z) = R\,(P - C)$ hain wo $u = f_x X / Z + c_x$, $v = f_y Y / Z + c_y$ par dikhti hai. Yahan $Z$ **depth** hai: jagah kitna saamne hai, na ki us tak ki ray kitni lambi hai.
+**Camera** `centre` ($C$) par khada hai, aur rotation matrix `R` ki rows uski right, down aur forward directions hain. `lens` mein `fx, fy, cx, cy` hain. Jis jagah ke camera coordinates $(X, Y, Z) = R(P - C)$ hain wo $u = f_x X / Z + c_x$, $v = f_y Y / Z + c_y$ par dikhti hai. Yahan $Z$ **depth** hai: jagah kitna saamne hai, na ki us tak ki ray kitni lambi hai.
 
 **Dhund.** Gole $j$ ka beech $m_j$, radius $r_j$, strength $a_j$ aur ek rang (red, green, blue) hai. Jagah $P$ par wo itni density jodta hai:
 

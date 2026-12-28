@@ -1,12 +1,12 @@
 A drone takes several photos over a field. In each photo someone marks the tops of the poles. One photo gives only a ray towards a pole; two or more photos fix its place. The marks are a little off, so the rays do not quite meet.
 
-Each photo has a 3 × 4 **camera matrix** $P$. It takes a place $(X, Y, Z)$ to the pixel $(a/c,\ b/c)$, where $(a, b, c) = P\,(X, Y, Z, 1)$. A multiple of $P$ gives the same pixels, and the given matrices have **any size and any sign**.
+Each photo has a 3 × 4 **camera matrix** $P$. It takes a place $(X, Y, Z)$ to the pixel $(a/c, b/c)$, where $(a, b, c) = P(X, Y, Z, 1)$. A multiple of $P$ gives the same pixels, and the given matrices have **any size and any sign**.
 
 First bring every $P$ to one form. Divide it by the length of the first three numbers of its last row; then, if the determinant of its left 3 × 3 part is negative, change the sign of all its numbers. Now $c$ is the **depth**: how far the place lies in front of the camera, negative if behind.
 
 The place of a pole is the one $(X, Y, Z)$ with the smallest sum over the photos that show it, where $(u, v)$ is the mark in that photo:
 
-$$\sum (u\,c - a)^2 + (v\,c - b)^2$$
+$$\sum \left((u\,c - a)^2 + (v\,c - b)^2\right)$$
 
 **Write `locate_poles(cams, marks, shown)`.** `cams` has shape `(m, 3, 4)`, `marks` shape `(n, m, 2)`, and `shown` is a boolean array of shape `(n, m)`: is pole `i` marked in photo `j`? Marks that are not shown hold `-1, -1` and mean nothing. Return three arrays:
 

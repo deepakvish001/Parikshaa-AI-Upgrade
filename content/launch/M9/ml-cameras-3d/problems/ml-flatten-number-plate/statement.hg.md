@@ -5,10 +5,7 @@ $$(a, b, c) = H\,(x, y, 1), \quad u = \frac{a}{c}, \quad v = \frac{b}{c}$$
 Matches haath se click kiye gaye hain, isliye chaar se zyada hon to koi $H$ sab par fit nahi hoti. Jawab in rules se tay hota hai.
 
 1. **Rescale.** Photo ke points ko khiskao taaki unka mean $(0, 0)$ ho, phir ek hi number se multiply karo taaki $(0, 0)$ se unki **mean distance** $\sqrt{2}$ ho. Yahi kaam plate ke points ke liye alag se karo. Rule 2 mein inhi results ko $(x, y)$ aur $(u, v)$ kaho.
-2. **Fit.** Jin matrices $G$ ke nau numbers ke squares ka sum 1 hai, unmein se wo lo jiska saare matches par ye sum sabse kam ho, yahan $(a, b, c) = G\,(x, y, 1)$:
-
-$$\sum (u\,c - a)^2 + (v\,c - b)^2$$
-
+2. **Fit.** Jin matrices $G$ ke nau numbers ke squares ka sum 1 hai, unmein se wo lo jiska saare matches par $\sum \left((u c - a)^2 + (v c - b)^2\right)$ sabse kam ho, yahan $(a, b, c) = G(x, y, 1)$.
 3. **Undo.** $G$ ko us matrix $H$ mein badlo jo diye gaye points par waise hi kaam kare.
 4. **Size aur sign tay karo.** $H$ ko uske nau squares ke sum ke root se divide karo. Phir sign aisa chuno ki **pehle** photo point par $c > 0$ ho.
 

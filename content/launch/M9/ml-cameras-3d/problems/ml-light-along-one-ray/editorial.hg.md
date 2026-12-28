@@ -41,7 +41,7 @@ Har ray ko slab dar slab follow karo aur har gole se poochho. Saade loop mein pa
 
 ### Optimal
 
-Depth 1 par pixel ka kadam $d = R^\top ((u - c_x)/f_x, (v - c_y)/f_y, 1)$ hai aur saari jagah $C + z\,d$ hain. Saari jagah ke liye gole ek saath jodo. $\tau = \sigma \ell$ aur $\ell = h\,\|d\|$ ke saath, slab $i$ ke saamne ki light $e$ ki power minus pehle ke $\tau$ ka sum hai.
+Depth 1 par pixel ka kadam $d = R^\top ((u - c_x)/f_x, (v - c_y)/f_y, 1)$ hai aur saari jagah $C + z d$ hain. Saari jagah ke liye gole ek saath jodo. $\tau = \sigma \ell$ aur $\ell = h\,\|d\|$ ke saath, slab $i$ ke saamne ki light $e$ ki power minus pehle ke $\tau$ ka sum hai.
 
 ## Code likho
 

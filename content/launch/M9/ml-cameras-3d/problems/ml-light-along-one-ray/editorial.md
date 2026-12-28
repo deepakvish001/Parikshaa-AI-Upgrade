@@ -41,7 +41,7 @@ Follow every ray slab by slab and ask every ball. Five million exponentials in a
 
 ### Optimal
 
-The pixel's step at depth 1 is $d = R^\top ((u - c_x)/f_x, (v - c_y)/f_y, 1)$ and all places are $C + z\,d$. Add up the balls for all places together. With $\tau = \sigma \ell$ and $\ell = h\,\|d\|$, the light in front of slab $i$ is $e$ to minus the sum of the earlier $\tau$.
+The pixel's step at depth 1 is $d = R^\top ((u - c_x)/f_x, (v - c_y)/f_y, 1)$ and all places are $C + z d$. Add up the balls for all places together. With $\tau = \sigma \ell$ and $\ell = h\,\|d\|$, the light in front of slab $i$ is $e$ to minus the sum of the earlier $\tau$.
 
 ## Writing The Solution
 

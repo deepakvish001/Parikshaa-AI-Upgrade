@@ -35,7 +35,7 @@ The cameras differ by a step to the right, so every line is flat: the click at v
 
 ## Coming Up With The Solution
 
-### Example 1: two cameras face to face
+### Example 1: one camera ahead of the other
 
 Take equal lenses with middle pixel (0, 0) and camera 2 one step ahead. Every line runs through (0, 0). A click at (3, 4) gives the line -4u + 3v = 0, and a car at (6, 9) is |-24 + 27| / 5 = 0.6 off.
 
@@ -47,7 +47,7 @@ Send two places of the ray into photo 2, join them, and measure each pair in a l
 
 ### Optimal
 
-Remove the world: $R = R_2 R_1^\top$ and $T = t_2 - R\,t_1$. A ray, its partner and $T$ lie in one plane, which gives $F$. The products $F p$, $F^\top q$ and $q^\top F p$ are done for all rows together, and the two sums of squares are added as a column and a row.
+Remove the world: $R = R_2 R_1^\top$ and $T = t_2 - R t_1$. A ray, its partner and $T$ lie in one plane, which gives $F$. The products $F p$, $F^\top q$ and $q^\top F p$ are done for all rows together, and the two sums of squares are added as a column and a row.
 
 ## Writing The Solution
 

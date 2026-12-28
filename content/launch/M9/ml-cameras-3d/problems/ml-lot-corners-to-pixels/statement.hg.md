@@ -2,10 +2,10 @@ Khambe par laga camera ek parking lot dekh raha hai. Lot ke har nishaan wale poi
 
 Point chaar numbers $(x, y, z, w)$ se diya hai, ye uska **homogeneous** roop hai:
 
-- agar $w \ne 0$, to wo jagah $(x/w,\ y/w,\ z/w)$ hai. Yahan $w$ negative bhi ho sakta hai;
+- agar $w \ne 0$, to wo jagah $(x/w, y/w, z/w)$ hai. Yahan $w$ negative bhi ho sakta hai;
 - agar $w = 0$, to wo direction $(x, y, z)$ mein infinitely door hai, jaise seedhi sadak ka door wala sira.
 
-Camera `centre` ($C$) par khada hai, aur rotation matrix `R` ki rows uski right, down aur forward directions hain. Jagah $P$ ke camera coordinates $R\,(P - C)$ hain, aur direction $d$ ke $R\,d$. Result ko $(X, Y, Z)$ kaho. Pixel 3 × 3 matrix `K` se milta hai:
+Camera `centre` ($C$) par khada hai, aur rotation matrix `R` ki rows uski right, down aur forward directions hain. Jagah $P$ ke camera coordinates $R(P - C)$ hain, aur direction $d$ ke $R d$. Result ko $(X, Y, Z)$ kaho. Pixel 3 × 3 matrix `K` se milta hai:
 
 $$u = \frac{K_{00} X + K_{01} Y + K_{02} Z}{Z}, \quad v = \frac{K_{11} Y + K_{12} Z}{Z}$$
 

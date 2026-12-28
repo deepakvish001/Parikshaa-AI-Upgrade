@@ -15,10 +15,10 @@ def send(H, x, y):
 
 out = [str(t)]
 for _ in range(t):
-    full = kind in ("full", "hard")
+    full = kind in ("full", "hard", "near")
     nn = n if full else rng.randint(min(8, n), n)
     ss = s if full else rng.randint(1, s)
-    share = {"full": 0.35, "hard": 0.8}.get(kind, rng.choice([0, 0.2, 0.4, 0.6]))
+    share = {"full": 0.35, "hard": 0.8, "near": 0.9}.get(kind, rng.choice([0, 0.2, 0.4, 0.6]))
     limit = rng.choice([0.5, 1.5, 3])
     # photo 1 is 800 wide and 600 high; the drone turned, rose and leaned a little
     a, k = rng.uniform(0, 6.283), rng.uniform(0.7, 1.4)
@@ -44,6 +44,10 @@ for _ in range(t):
             lie = False
         elif lie and kind == "mirror":
             u, v, c = send(H, 800 - x, y)
+        elif lie and kind == "near" and c >= 0.25:
+            # a small lie: hardly any sample is skipped, so every matrix must be tried
+            a = rng.uniform(0, 6.283)
+            u, v = u + 25 * math.cos(a), v + 25 * math.sin(a)
         elif lie or c < 0.25:
             u, v = rng.uniform(0, 800), rng.uniform(0, 600)
         m = rng.choice([0.1, 0.3]) * limit
@@ -53,7 +57,7 @@ for _ in range(t):
         x, y = rng.uniform(100, 700), rng.uniform(100, 500)
         if send(H, x, y)[2] > 0.3:
             asks.append("%.2f %.2f" % (x, y))
-    miss = 0.000001 if kind == "full" else rng.choice([0.3, 0.05, 0.01, 0.0001])
+    miss = 0.000001 if kind in ("full", "near") else rng.choice([0.3, 0.05, 0.01, 0.0001])
     out.append("%d %d 3 %g %g %g" % (nn, ss, limit, rng.choice([500, 5000, 20000]), miss))
     out += rows + [" ".join(map(str, rng.sample(range(nn), 4))) for _ in range(ss)] + asks
 print("\n".join(out))

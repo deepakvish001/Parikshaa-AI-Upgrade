@@ -1,6 +1,6 @@
 A drone's 3-D model of a field is not made of walls. It is made of soft balls of coloured haze, thick in the middle and thin outside. You must paint pixels of a photo that a camera would take of this haze.
 
-**The camera** stands at `centre` ($C$), and the rows of the rotation matrix `R` are its right, down and forward directions. `lens` holds `fx, fy, cx, cy`. A place with the camera coordinates $(X, Y, Z) = R\,(P - C)$ is seen at $u = f_x X / Z + c_x$, $v = f_y Y / Z + c_y$. Here $Z$ is the **depth**: how far ahead the place is, not how long the ray to it is.
+**The camera** stands at `centre` ($C$), and the rows of the rotation matrix `R` are its right, down and forward directions. `lens` holds `fx, fy, cx, cy`. A place with the camera coordinates $(X, Y, Z) = R(P - C)$ is seen at $u = f_x X / Z + c_x$, $v = f_y Y / Z + c_y$. Here $Z$ is the **depth**: how far ahead the place is, not how long the ray to it is.
 
 **The haze.** Ball $j$ has a middle $m_j$, a radius $r_j$, a strength $a_j$ and a colour (red, green, blue). At a place $P$ it adds the density
 

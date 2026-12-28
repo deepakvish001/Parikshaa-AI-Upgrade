@@ -2,10 +2,10 @@ A camera on a pole looks at a parking lot. For every marked point of the lot you
 
 A point is given by four numbers $(x, y, z, w)$, its **homogeneous** form:
 
-- if $w \ne 0$, it is the place $(x/w,\ y/w,\ z/w)$. Here $w$ may be negative;
+- if $w \ne 0$, it is the place $(x/w, y/w, z/w)$. Here $w$ may be negative;
 - if $w = 0$, it is infinitely far away in the direction $(x, y, z)$, like the far end of a straight road.
 
-The camera stands at `centre` ($C$), and the rows of the rotation matrix `R` are its right, down and forward directions. A place $P$ has the camera coordinates $R\,(P - C)$, and a direction $d$ has $R\,d$. Call the result $(X, Y, Z)$. The pixel comes from the 3 × 3 matrix `K`:
+The camera stands at `centre` ($C$), and the rows of the rotation matrix `R` are its right, down and forward directions. A place $P$ has the camera coordinates $R(P - C)$, and a direction $d$ has $R d$. Call the result $(X, Y, Z)$. The pixel comes from the 3 × 3 matrix `K`:
 
 $$u = \frac{K_{00} X + K_{01} Y + K_{02} Z}{Z}, \quad v = \frac{K_{11} Y + K_{12} Z}{Z}$$
 

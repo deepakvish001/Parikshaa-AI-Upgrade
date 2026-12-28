@@ -35,7 +35,7 @@ Cameras mein bas daayein ek kadam ka farq hai, isliye har line sapaat hai: v = 3
 
 ## Hal tak pahuncho
 
-### Example 1: aamne saamne do cameras
+### Example 1: ek camera doosre se aage
 
 Barabar lens lo jinka beech ka pixel (0, 0) hai, aur camera 2 ek kadam aage. Har line (0, 0) se guzarti hai. (3, 4) par click ki line -4u + 3v = 0 hai, aur (6, 9) wali gaadi |-24 + 27| / 5 = 0.6 door hai.
 
@@ -47,7 +47,7 @@ Ray ki do jagah photo 2 mein bhejo, jodo, aur har jodi ko loop mein naapo. Ye 4 
 
 ### Optimal
 
-Duniya ko hatao: $R = R_2 R_1^\top$ aur $T = t_2 - R\,t_1$. Ray, uski saathi ray aur $T$ ek plane mein hain, isi se $F$ milta hai. $F p$, $F^\top q$ aur $q^\top F p$ saari rows ke liye ek saath bante hain, aur squares ke do sums column aur row ki tarah judte hain.
+Duniya ko hatao: $R = R_2 R_1^\top$ aur $T = t_2 - R t_1$. Ray, uski saathi ray aur $T$ ek plane mein hain, isi se $F$ milta hai. $F p$, $F^\top q$ aur $q^\top F p$ saari rows ke liye ek saath bante hain, aur squares ke do sums column aur row ki tarah judte hain.
 
 ## Code likho
 

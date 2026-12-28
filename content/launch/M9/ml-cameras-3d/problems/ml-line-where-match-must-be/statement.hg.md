@@ -1,6 +1,6 @@
 Do traffic cameras ek hi pal mein ek crossing dekh rahe hain. Koi photo 1 mein ek gaadi par click karta hai. Gaadi kitni door hai, ye kisi ko nahi pata, isliye photo 2 mein wo kai pixels par ho sakti hai, par wo saare **ek seedhi line** par hain. Tumhe wo line nikalni hai, aur phir photo 2 ki wo gaadi jo us par sabse achhi baithti hai.
 
-Camera `(K, R, t)` hai. Duniya ki jagah $P$ ke camera coordinates $(X, Y, Z) = R\,P + t$ hain, aur uska pixel $(u, v)$ hai jahan $(u Z, v Z, Z) = K\,(X, Y, Z)$. Dono cameras ke apne `K`, `R` aur `t` hain.
+Camera `(K, R, t)` hai. Duniya ki jagah $P$ ke camera coordinates $(X, Y, Z) = R P + t$ hain, aur uska pixel $(u, v)$ hai jahan $(u Z, v Z, Z) = K(X, Y, Z)$. Dono cameras ke apne `K`, `R` aur `t` hain.
 
 Photo 1 ke click kiye pixel ko $p = (u_1, v_1, 1)$ likho aur photo 2 ki gaadi ko $q = (u_2, v_2, 1)$. Ek 3 × 3 matrix $F$ hai, jo ek multiple tak tay hai, aur duniya ki **har** jagah ke do pixels ke liye $q^\top F p = 0$ hota hai. Tab $F p$ mein photo 2 ki line $a u + b v + c = 0$ ke numbers $(a, b, c)$ hain, aur $F^\top q$ mein photo 1 ki us line ke jo $q$ ki hai. Jodi kitni kharab baithti hai, ye uski **Sampson distance** hai, jo galti ko dono photos mein baant deti hai:
 
