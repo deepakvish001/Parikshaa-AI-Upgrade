@@ -1,0 +1,558 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-reference-books-stay-here",
+  "version": 1,
+  "title": "Reference books stay here",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "http"
+    ],
+    "patterns": [
+      "early-return",
+      "one-answer-per-request"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lending desk, two books, rules, checks and editorial; the common mistake of going on after an answer is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "First routes",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The caller sees the right refusal, and the count is wrong. So something happens after the refusal has been sent. Follow the atlas through lend, line by line.",
+    "Sending an answer does not end the function: the lines below it still run. What ends a function at once?",
+    "Put return in front of both refusals in lend. Build the new route in the same order: first the case none is out, which answers and returns, then the change, then the good answer."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "books.js",
+        "content": {
+          "$file": "start/books.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "return-in-one-place",
+      "why": "Mends only the refusal of the atlas; when no copy of Godan is left, the 409 goes out and the book is lent all the same.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/return-in-one-place/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asks-headers-sent",
+      "why": "Asks whether an answer was sent before it sends the second, so the log is clean, but the refused book is still counted as lent.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/asks-headers-sent/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "takes-before-asking",
+      "why": "Takes the copy off the shelf before it looks whether the book may go, so each refusal costs a copy.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/takes-before-asking/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shelf-of-two",
+      "why": "Decides that no copy is out when the shelf holds 2, which is wrong when the library owns more.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/shelf-of-two/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "godan-goes-out",
+      "hidden": false,
+      "title": {
+        "en": "Both copies of Godan go out",
+        "hg": "Godan ki dono copies bahar jaati hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lent": 0,
+            "godan": 2,
+            "atlas": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lend/godan"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "Godan",
+            "copies": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lend/godan"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "Godan",
+            "copies": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lent": 2,
+            "godan": 0,
+            "atlas": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "atlas-stays",
+      "hidden": false,
+      "title": {
+        "en": "The atlas is refused, and nothing changes",
+        "hg": "Atlas ko mana, aur kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lend/atlas"
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Reference books stay here"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lent": 0,
+            "godan": 2,
+            "atlas": 1
+          },
+          "say": {
+            "en": "POST /lend/atlas was refused, so GET /desk must answer the same as before it. Something was changed all the same.",
+            "hg": "POST /lend/atlas ko mana kiya gaya, isliye GET /desk ka jawab pehle jaisa hi hona chahiye. Phir bhi kuch badal gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-answer",
+      "hidden": false,
+      "title": {
+        "en": "One answer to a refused request",
+        "hg": "Mana ki gayi request ko ek hi jawab"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lend/atlas"
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "log",
+          "lacks": "ERR_HTTP_HEADERS_SENT",
+          "say": {
+            "en": "The log holds ERR_HTTP_HEADERS_SENT: the program tried to send a second answer to a request that already had one.",
+            "hg": "Log me ERR_HTTP_HEADERS_SENT hai: jis request ko jawab mil chuka tha, program ne use doosra jawab bhejne ki koshish ki."
+          }
+        }
+      ]
+    },
+    {
+      "id": "give-back",
+      "hidden": false,
+      "title": {
+        "en": "A copy comes back",
+        "hg": "Ek copy waapas aati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lend/godan"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/give-back/godan"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "Godan",
+            "copies": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lent": 0,
+            "godan": 2,
+            "atlas": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/give-back/godan"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No copy is out"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lent": 0,
+            "godan": 2,
+            "atlas": 1
+          },
+          "say": {
+            "en": "POST /give-back/godan was refused, so GET /desk must answer the same as before it. Something was changed all the same.",
+            "hg": "POST /give-back/godan ko mana kiya gaya, isliye GET /desk ka jawab pehle jaisa hi hona chahiye. Phir bhi kuch badal gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "third-reader",
+      "hidden": true,
+      "title": {
+        "en": "No copy is left for the third reader",
+        "hg": "Teesre reader ke liye copy nahi bachi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lend/godan"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lend/godan"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lend/godan"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No copy left"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lent": 2,
+            "godan": 0,
+            "atlas": 1
+          },
+          "say": {
+            "en": "POST /lend/godan was refused, so GET /desk must answer the same as before it. Something was changed all the same.",
+            "hg": "POST /lend/godan ko mana kiya gaya, isliye GET /desk ka jawab pehle jaisa hi hona chahiye. Phir bhi kuch badal gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/give-back/godan"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "Godan",
+            "copies": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lend/godan"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "Godan",
+            "copies": 0
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "ERR_HTTP_HEADERS_SENT",
+          "say": {
+            "en": "The log holds ERR_HTTP_HEADERS_SENT: the program tried to send a second answer to a request that already had one.",
+            "hg": "Log me ERR_HTTP_HEADERS_SENT hai: jis request ko jawab mil chuka tha, program ne use doosra jawab bhejne ki koshish ki."
+          }
+        }
+      ]
+    },
+    {
+      "id": "more-copies",
+      "hidden": true,
+      "title": {
+        "en": "A library with five copies of Godan",
+        "hg": "Library me Godan ki paanch copies"
+      },
+      "files": {
+        "books.js": "export const godan = { title: \"Godan\", reference: false, copies: 5 };\nexport const atlas = { title: \"Atlas of India\", reference: true, copies: 3 };\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lend/atlas"
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lend/godan"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lend/godan"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lend/godan"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "Godan",
+            "copies": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/give-back/godan"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "Godan",
+            "copies": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lent": 2,
+            "godan": 3,
+            "atlas": 3
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "ERR_HTTP_HEADERS_SENT",
+          "say": {
+            "en": "The log holds ERR_HTTP_HEADERS_SENT: the program tried to send a second answer to a request that already had one.",
+            "hg": "Log me ERR_HTTP_HEADERS_SENT hai: jis request ko jawab mil chuka tha, program ne use doosra jawab bhejne ki koshish ki."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Reference books yahin rehti hain",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Maangne wale ko sahi inkaar dikhta hai, aur ginti galat hai. Yaani inkaar bhejne ke baad kuch hota hai. Atlas ke saath lend me line by line chalo.",
+        "Jawab bhejne se function khatam nahi hota: neeche ki lines phir bhi chalti hain. Function ko turant kya khatam karta hai?",
+        "lend me dono inkaar ke aage return lagao. Naya route bhi isi order me banao: pehle wo case jab koi copy bahar nahi, jo jawab dekar return karta hai, phir badlaav, phir achha jawab."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

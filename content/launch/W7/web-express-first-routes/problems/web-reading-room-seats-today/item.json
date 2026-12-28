@@ -1,0 +1,956 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-reading-room-seats-today",
+  "version": 1,
+  "title": "Seats of the reading room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "http"
+    ],
+    "patterns": [
+      "in-memory-state",
+      "first-come-first-out",
+      "small-api"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own reading room, rules for the seats, checks and editorial; the common idea of giving out numbered places is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "First routes",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Before you write a route, ask what the server must remember. Which seats are taken is not enough: what else does the rule about leaving need?",
+    "Keep one list of the taken seats in the order in which people sat down. Then the free ones can be worked out from it each time.",
+    "Take: go from 1 to SEATS, find the first number that is not in the list, and push it. Leave: shift the first one off the list. Both begin with their 409 and a return."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "SEATS": "4"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "lowest-seat-leaves",
+      "why": "Keeps the taken seats sorted, so the lowest seat leaves and not the reader who has sat the longest.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/lowest-seat-leaves/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-past-the-taken",
+      "why": "Gives the seat after the number of readers, so a seat that is still taken is given out a second time.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-past-the-taken/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sorts-as-text",
+      "why": "Sorts the free seats with sort() alone, which compares them as text, so seat 10 is given before seat 2.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/sorts-as-text/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "always-four-seats",
+      "why": "Writes 4 into the program and does not read SEATS, so another room gets the wrong number of seats.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/always-four-seats/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-come",
+      "hidden": false,
+      "title": {
+        "en": "Two readers come, two seats stay free",
+        "hg": "Do reader aate hain, do seats khaali"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/seats"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "free": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "taken": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/seats"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "free": [
+              3,
+              4
+            ],
+            "taken": [
+              1,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "longest-leaves",
+      "hidden": false,
+      "title": {
+        "en": "The one who has sat the longest leaves",
+        "hg": "Jo sabse der se baitha hai wahi uthta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/leave"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/seats"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "free": [
+              3,
+              4
+            ],
+            "taken": [
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/leave"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 2
+          },
+          "say": {
+            "en": "The reader who has sat the longest is on seat 2, so seat 2 must be the one that leaves.",
+            "hg": "Sabse der se seat 2 wala reader baitha hai, isliye seat 2 hi khaali honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/leave"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/leave"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nobody is sitting"
+          }
+        }
+      ]
+    },
+    {
+      "id": "room-is-full",
+      "hidden": false,
+      "title": {
+        "en": "The fifth reader gets no seat",
+        "hg": "Paanchve reader ko seat nahi milti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No seat is free"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/seats"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "free": [],
+            "taken": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/leave"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "hidden": false,
+      "title": {
+        "en": "Closing empties the room",
+        "hg": "Band hone par room khaali"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/leave"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/seats"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "body",
+          "is": ""
+        },
+        {
+          "do": "request",
+          "path": "/seats"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "free": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "taken": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "elsewhere",
+      "hidden": false,
+      "title": {
+        "en": "Any other request gets a 404 in JSON",
+        "hg": "Baaki har request ko JSON me 404"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/chairs"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such address"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such address"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/seats/leave"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such address"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/seats"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "free": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "taken": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Six at the same moment, three seats",
+        "hg": "Ek hi pal me chhe log, teen seats"
+      },
+      "env": {
+        "SEATS": "3"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/seats/take"
+            },
+            {
+              "method": "POST",
+              "path": "/seats/take"
+            },
+            {
+              "method": "POST",
+              "path": "/seats/take"
+            },
+            {
+              "method": "POST",
+              "path": "/seats/take"
+            },
+            {
+              "method": "POST",
+              "path": "/seats/take"
+            },
+            {
+              "method": "POST",
+              "path": "/seats/take"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 3
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 3
+        },
+        {
+          "do": "request",
+          "path": "/seats"
+        },
+        {
+          "expect": "json",
+          "at": "$.free",
+          "is": []
+        },
+        {
+          "expect": "json",
+          "at": "$.taken",
+          "is": [
+            1,
+            2,
+            3
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "bigger-room",
+      "hidden": true,
+      "title": {
+        "en": "A room with eleven seats",
+        "hg": "Gyarah seats wala room"
+      },
+      "env": {
+        "SEATS": "11"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/leave"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/leave"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/seats"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "free": [
+              1,
+              2,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "taken": [
+              3
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/leave"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 3
+          },
+          "say": {
+            "en": "The reader who has sat the longest is on seat 3, so seat 3 must be the one that leaves.",
+            "hg": "Sabse der se seat 3 wala reader baitha hai, isliye seat 3 hi khaali honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/seats"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "free": [
+              3,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "taken": [
+              1,
+              2,
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-day",
+      "hidden": true,
+      "title": {
+        "en": "After a restart the room is empty",
+        "hg": "Restart ke baad room khaali hai"
+      },
+      "env": {
+        "SEATS": "1"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/seats"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "free": [
+              1
+            ],
+            "taken": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/leave"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/seats/take"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "seat": 1
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Reading room ki seats",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Route likhne se pehle poochho ki server ko kya yaad rakhna hai. Kaunsi seats li hui hain, itna kaafi nahi: uthne wale niyam ko aur kya chahiye?",
+        "Li hui seats ki ek list rakho, us order me jisme log baithe. Khaali seats har baar usi se nikal sakti hain.",
+        "Lena: 1 se SEATS tak chalo, pehla number dhoondho jo list me nahi, aur use push karo. Uthna: list ka pehla number shift se nikaalo. Dono apne 409 aur return se shuru hote hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
