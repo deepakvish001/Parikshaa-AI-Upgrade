@@ -656,6 +656,7 @@ describe("staging-admin.yml: Learn's commands", () => {
     "open-for-review": "learn-review-cli.js --site 'demo' --open",
     "close-for-review": "learn-review-cli.js --site 'demo' --close",
     "streak-backfill": "learn-streak-cli.js backfill --site 'demo'",
+    "potd-fill": "learn-potd-cli.js --site 'demo'",
   };
 
   it("offers them with a dry run ticked, and hands the script its inputs as settings alone", () => {
