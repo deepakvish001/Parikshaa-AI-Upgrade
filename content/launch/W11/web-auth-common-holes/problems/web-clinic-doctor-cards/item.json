@@ -1,0 +1,774 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-doctor-cards",
+  "version": 1,
+  "title": "Cards for the clinic's doctors",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "security",
+      "errors"
+    ],
+    "patterns": [
+      "response-allow-list",
+      "safe-error-answers"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, server, files, checks and editorial; the common rule of naming the fields that go out is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Common holes, and closing them",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at what GET /doctors really sends. Which fields would you not print on a poster in the waiting room?",
+    "Write a function that builds the card from the fields you name, the room's too. Do not start from the record and take things away. Use it at every address that sends a doctor.",
+    "The error handler has two cases. A status from 400 to 499 is about the request, so its words may go out. All else gets a new random ref, which stands in the answer and in the log beside the real error."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "env": {},
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app.js",
+        "content": {
+          "$file": "start/app.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "doctors.json",
+        "content": {
+          "$file": "start/doctors.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app.js",
+      "content": {
+        "$file": "reference/app.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "takes-fields-away",
+      "why": "Takes away the private fields it knows, so a new one in the store goes out.",
+      "files": [
+        {
+          "path": "app.js",
+          "content": {
+            "$file": "wrong/takes-fields-away/app.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-room",
+      "why": "Picks the fields of the doctor, but sends the room whole, with the code of its door.",
+      "files": [
+        {
+          "path": "app.js",
+          "content": {
+            "$file": "wrong/whole-room/app.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "message-goes-out",
+      "why": "The stack is gone, but the message of the fault still goes to the caller.",
+      "files": [
+        {
+          "path": "app.js",
+          "content": {
+            "$file": "wrong/message-goes-out/app.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "log-forgotten",
+      "why": "Gives a ref to the caller and writes nothing into the log.",
+      "files": [
+        {
+          "path": "app.js",
+          "content": {
+            "$file": "wrong/log-forgotten/app.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-errors-alike",
+      "why": "Answers every error with Something went wrong, also those meant for the caller.",
+      "files": [
+        {
+          "path": "app.js",
+          "content": {
+            "$file": "wrong/all-errors-alike/app.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "list",
+      "hidden": false,
+      "title": {
+        "en": "The list shows cards only",
+        "hg": "List me sirf cards"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/doctors"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Dr Meera Nair",
+              "speciality": "Children",
+              "languages": [
+                "Hindi",
+                "Malayalam"
+              ],
+              "room": {
+                "number": "4",
+                "floor": 1
+              }
+            },
+            {
+              "id": 2,
+              "name": "Dr Imran Shaikh",
+              "speciality": "Bones and joints",
+              "languages": [
+                "Hindi",
+                "Marathi",
+                "English"
+              ],
+              "room": {
+                "number": "9",
+                "floor": 2
+              }
+            }
+          ]
+        },
+        {
+          "expect": "header",
+          "name": "x-powered-by",
+          "absent": true,
+          "say": {
+            "en": "The header X-Powered-By tells everybody what the server is built with. Switch it off.",
+            "hg": "Header X-Powered-By sabko bata deta hai ki server kisse bana hai. Use band karo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-and-booking",
+      "hidden": false,
+      "title": {
+        "en": "One doctor, and a booking",
+        "hg": "Ek doctor, aur ek booking"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/doctors/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "name": "Dr Imran Shaikh",
+            "speciality": "Bones and joints",
+            "languages": [
+              "Hindi",
+              "Marathi",
+              "English"
+            ],
+            "room": {
+              "number": "9",
+              "floor": 2
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/doctors/2/bookings",
+          "json": {
+            "slot": "11:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "slot": "11:00",
+            "doctor": {
+              "id": 2,
+              "name": "Dr Imran Shaikh",
+              "speciality": "Bones and joints",
+              "languages": [
+                "Hindi",
+                "Marathi",
+                "English"
+              ],
+              "room": {
+                "number": "9",
+                "floor": 2
+              }
+            }
+          },
+          "say": {
+            "en": "The booking's answer holds a doctor too, and there also only the card may be seen.",
+            "hg": "Booking ke jawab me bhi doctor hai, aur wahan bhi sirf card dikhna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "own-profile",
+      "hidden": false,
+      "title": {
+        "en": "A doctor's own profile",
+        "hg": "Doctor ki apni profile"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer meera-desk-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Dr Meera Nair",
+            "speciality": "Children",
+            "languages": [
+              "Hindi",
+              "Malayalam"
+            ],
+            "room": {
+              "number": "4",
+              "floor": 1
+            },
+            "phone": "+91 90000 00041",
+            "email": "meera@staff.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer nobody-desk-key"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please log in"
+          }
+        }
+      ]
+    },
+    {
+      "id": "errors-with-words",
+      "hidden": false,
+      "title": {
+        "en": "Expected errors keep their words",
+        "hg": "Jaane-pehchaane errors ke words wahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/doctors/77"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such doctor"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/doctors/1/bookings",
+          "json": {
+            "slot": "10:20"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "This slot is taken"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/doctors/1/bookings",
+          "body": "{\"slot\": \"11:0",
+          "headers": {
+            "content-type": "application/json"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The body is broken JSON. That is the caller's mistake, so it is a 400 and not a 500.",
+            "hg": "Body tooti hui JSON hai. Ye bhejne wale ki galti hai, isliye 400, 500 nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.stack",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "fault",
+      "hidden": false,
+      "title": {
+        "en": "A fault of ours: a ref outside, the truth in the log",
+        "hg": "Hamari galti: bahar ek ref, sach log me"
+      },
+      "env": {
+        "DB": "down"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/doctors",
+          "save": {
+            "ref": "$.ref"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong",
+            "ref": "{{ref}}"
+          },
+          "say": {
+            "en": "This fault is ours: the caller gets Something went wrong and a ref, and nothing else.",
+            "hg": "Ye galti hamari hai: poochne wale ko Something went wrong aur ek ref milta hai, aur kuch nahi."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "{{ref}}",
+          "say": {
+            "en": "The ref in the answer is not in the log, so nobody can find what happened.",
+            "hg": "Jawab wala ref log me nahi hai, to koi dhoondh nahi sakta ki kya hua tha."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "doctors.find({}) failed",
+          "say": {
+            "en": "The log should hold the real message of the error.",
+            "hg": "Log me error ka asli message hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-fields",
+      "hidden": true,
+      "title": {
+        "en": "New fields in the store stay inside",
+        "hg": "Store ke naye fields andar hi rehte hain"
+      },
+      "files": {
+        "doctors.json": "[{\"id\": 12, \"name\": \"Dr Lata Kulkarni\", \"speciality\": \"Eyes\", \"languages\": [\"Marathi\"], \"homeAddress\": \"5 Mango Lane\", \"room\": {\"number\": \"1A\", \"floor\": 0, \"doorCode\": \"9031\", \"camera\": \"cam-3.inside\"}, \"phone\": \"+91 90000 00077\", \"email\": \"lata@staff.example\", \"salary\": 152000, \"bankAccount\": \"example account of Lata\", \"deskKey\": \"lata-desk-key\", \"notes\": \"\"}, {\"id\": 15, \"name\": \"Dr Joseph D'Souza\", \"speciality\": \"Skin\", \"languages\": [\"English\", \"Konkani\"], \"homeAddress\": \"8 River Road\", \"room\": {\"number\": \"12\", \"floor\": 3, \"doorCode\": \"4456\", \"camera\": \"cam-7.inside\"}, \"phone\": \"+91 90000 00078\", \"email\": \"joseph@staff.example\", \"salary\": 149000, \"bankAccount\": \"example account of Joseph\", \"deskKey\": \"joseph-desk-key\", \"notes\": \"On leave in May.\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/doctors"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 12,
+              "name": "Dr Lata Kulkarni",
+              "speciality": "Eyes",
+              "languages": [
+                "Marathi"
+              ],
+              "room": {
+                "number": "1A",
+                "floor": 0
+              }
+            },
+            {
+              "id": 15,
+              "name": "Dr Joseph D'Souza",
+              "speciality": "Skin",
+              "languages": [
+                "English",
+                "Konkani"
+              ],
+              "room": {
+                "number": "12",
+                "floor": 3
+              }
+            }
+          ],
+          "say": {
+            "en": "The answer holds other fields than the statement lists. The store has got new fields: they must stay inside until somebody names them.",
+            "hg": "Jawab me statement ki list se alag fields hain. Store me naye fields aaye hain: jab tak koi unka naam na le, wo andar hi rahne chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/doctors/15"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 15,
+            "name": "Dr Joseph D'Souza",
+            "speciality": "Skin",
+            "languages": [
+              "English",
+              "Konkani"
+            ],
+            "room": {
+              "number": "12",
+              "floor": 3
+            }
+          },
+          "say": {
+            "en": "The answer holds other fields than the statement lists. The store has got new fields: they must stay inside until somebody names them.",
+            "hg": "Jawab me statement ki list se alag fields hain. Store me naye fields aaye hain: jab tak koi unka naam na le, wo andar hi rahne chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/doctors/12/bookings",
+          "json": {
+            "slot": "16:40"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "slot": "16:40",
+            "doctor": {
+              "id": 12,
+              "name": "Dr Lata Kulkarni",
+              "speciality": "Eyes",
+              "languages": [
+                "Marathi"
+              ],
+              "room": {
+                "number": "1A",
+                "floor": 0
+              }
+            }
+          },
+          "say": {
+            "en": "The answer holds other fields than the statement lists. The store has got new fields: they must stay inside until somebody names them.",
+            "hg": "Jawab me statement ki list se alag fields hain. Store me naye fields aaye hain: jab tak koi unka naam na le, wo andar hi rahne chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer joseph-desk-key"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 15,
+            "name": "Dr Joseph D'Souza",
+            "speciality": "Skin",
+            "languages": [
+              "English",
+              "Konkani"
+            ],
+            "room": {
+              "number": "12",
+              "floor": 3
+            },
+            "phone": "+91 90000 00078",
+            "email": "joseph@staff.example"
+          },
+          "say": {
+            "en": "The answer holds other fields than the statement lists. The store has got new fields: they must stay inside until somebody names them.",
+            "hg": "Jawab me statement ki list se alag fields hain. Store me naye fields aaye hain: jab tak koi unka naam na le, wo andar hi rahne chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fault-elsewhere",
+      "hidden": true,
+      "title": {
+        "en": "The same care at every address",
+        "hg": "Har address par wahi dhyaan"
+      },
+      "env": {
+        "DB": "down"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer meera-desk-key"
+          },
+          "save": {
+            "first": "$.ref"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "body",
+          "lacks": "10.0.0.7"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/doctors/2/bookings",
+          "json": {
+            "slot": "11:00"
+          },
+          "save": {
+            "ref": "$.ref"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong",
+            "ref": "{{ref}}"
+          },
+          "say": {
+            "en": "This fault is ours: the caller gets Something went wrong and a ref, and nothing else.",
+            "hg": "Ye galti hamari hai: poochne wale ko Something went wrong aur ek ref milta hai, aur kuch nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "not": "{{first}}",
+          "say": {
+            "en": "Two faults have the same ref. Each needs a new one.",
+            "hg": "Do galtiyon ka ref ek hi hai. Har ek ko naya chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "{{first}}"
+        },
+        {
+          "expect": "log",
+          "has": "{{ref}}"
+        },
+        {
+          "expect": "log",
+          "has": "doctors.findOne({ deskKey }) failed"
+        },
+        {
+          "expect": "log",
+          "has": "doctors.findOne({ id: 2 }) failed"
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "no-advert",
+      "hidden": true,
+      "title": {
+        "en": "No answer says what the server is built with",
+        "hg": "Koi jawab nahi batata ki server kisse bana hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/doctors/77"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "x-powered-by",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "path": "/no-such-page"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "x-powered-by",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/doctors/1/bookings",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Which slot?"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-powered-by",
+          "absent": true
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-feedback-wall"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Clinic ke doctors ke cards",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dekho ki GET /doctors asal me kya bhejta hai. Kaunse fields aap waiting room ke poster par nahi chhapoge?",
+        "Ek function likho jo card ko un fields se banaye jinka naam aap lete hain, room ke fields bhi. Record se shuru karke cheezein mat hatao. Har us address par ise use karo jo doctor bhejta hai.",
+        "Error handler me do case hain. 400 se 499 tak ka status request ke baare me hai, to uske words bahar ja sakte hain. Baaki sab ko ek naya random ref milta hai, jo jawab me bhi ho aur log me asli error ke saath bhi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
