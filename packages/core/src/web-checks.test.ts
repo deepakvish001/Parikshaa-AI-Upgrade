@@ -46,6 +46,7 @@ const host = (...answers: WebProbeAnswer[]): WebHost & { slept: number } => {
     act: () => Promise.resolve(null),
     resize: () => Promise.resolve(),
     errors: () => [],
+    left: () => null,
     async sleep(ms) {
       this.slept += ms;
     },
@@ -82,6 +83,15 @@ describe("a check as data", () => {
   it("stops at the first step that fails, in the author's words when there are some", async () => {
     const out = await runWebCheck(check({ expect: "count", on: { css: "p" } }, { expect: "text", on: { css: "p" }, is: "bye", say: { en: "Say bye.", hg: "Bye likho." } }, { expect: "fits" }), host(found([seen()])), {}, 0);
     expect(out).toEqual({ ok: false, step: 1, message: { en: "Say bye.", hg: "Bye likho." } });
+  });
+
+  it("holds that the page stays: a moment is given for it to leave, and what it did is not taken back by waiting", async () => {
+    const page = host(found([seen()]));
+    expect(await runWebCheck(check({ expect: "stays" }), page, {})).toEqual({ ok: true });
+    expect(page.slept).toBe(200);
+    const gone = { ...host(found([seen()])), left: () => ({ how: "form" as const, to: "" }) };
+    expect((await runWebCheck(check({ expect: "stays" }), gone, {})).message?.en).toContain("preventDefault()");
+    expect(webCheckProblems(check({ expect: "stays" }))).toEqual([]);
   });
 
   it("reads texts, styles, rows, columns, grids and gaps", async () => {

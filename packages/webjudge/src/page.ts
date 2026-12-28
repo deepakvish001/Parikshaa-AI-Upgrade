@@ -1,4 +1,4 @@
-import { WEB_CONTENT_TYPE, webFileKind, webProbeSource, type WebAction, type WebFiles, type WebHost, type WebProbeAnswer, type WebProbeOp } from "@parikshaa/core";
+import { WEB_CONTENT_TYPE, webFileKind, webProbeSource, type WebAction, type WebFiles, type WebHost, type WebLeaving, type WebProbeAnswer, type WebProbeOp } from "@parikshaa/core";
 import type { Project } from "./build.js";
 import { CdpTimeout, PageHung, type Cdp } from "./cdp.js";
 
@@ -23,7 +23,8 @@ const CSP = [
   "frame-src 'none'",
   "worker-src 'none'",
   "object-src 'none'",
-  "form-action 'none'",
+  // No form-action: a form's sending is let come as far as the browser's own request, which is refused below and is what
+  // `stays` reports. Nothing leaves either way: every request is answered here or refused.
   "base-uri 'none'",
 ].join("; ");
 const WORLD = "parikshaa-probe";
@@ -88,9 +89,34 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
   let loaded: () => void = () => undefined;
   const load = new Promise<void>((resolve) => (loaded = resolve));
   let world: number | null = null;
+  let left: WebLeaving | null = null;
+  // The page's own address, and why it last asked for another: the browser says so, before the request.
+  let main = "";
+  let opened = false;
+  let why = "";
+  const leaves = (how: WebLeaving["how"], url: string) => (left ??= { how, to: url.startsWith(`${ORIGIN}/`) ? url.slice(ORIGIN.length + 1, ORIGIN.length + 81) || entry : url.slice(0, 80) });
   const offs = [
-    cdp.on("Fetch.requestPaused", mine(({ requestId, request }) => {
+    cdp.on("Page.frameRequestedNavigation", mine(({ frameId, reason, url, disposition }) => {
+      if (frameId !== main) return;
+      why = String(reason);
+      const [here, there] = [`${ORIGIN}/${entry}`, String(url)];
+      // A link to a place on this page goes nowhere.
+      if (why === "anchorClick" && there.includes("#") && there.split("#")[0] === here) return;
+      leaves(disposition !== undefined && disposition !== "currentTab" ? "window" : why.startsWith("formSubmission") ? "form" : why === "anchorClick" ? "link" : "script", there);
+    })),
+    cdp.on("Fetch.requestPaused", mine(({ requestId, request, resourceType, frameId }) => {
       const url = String((request as { url: string }).url);
+      if (resourceType === "Document" && frameId === main) {
+        if (!opened) opened = true;
+        else {
+          leaves(why.startsWith("formSubmission") ? "form" : "script", url);
+          // A form that is sent changes nothing here: aborted, the page stays as it stood.
+          if (why.startsWith("formSubmission")) {
+            cdp.tell("Fetch.failRequest", { requestId, errorReason: "Aborted" }, session);
+            return;
+          }
+        }
+      }
       let path = "";
       try {
         const at = new URL(url);
@@ -138,7 +164,10 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
     // A page it opens is a target of this context: shut before it can do anything.
     cdp.on("Target.targetCreated", ({ targetInfo }) => {
       const t = targetInfo as { targetId: string; type: string; browserContextId?: string };
-      if (t.type === "page" && t.browserContextId === browserContextId && t.targetId !== targetId) cdp.tell("Target.closeTarget", { targetId: t.targetId });
+      if (t.type === "page" && t.browserContextId === browserContextId && t.targetId !== targetId) {
+        leaves("window", "");
+        cdp.tell("Target.closeTarget", { targetId: t.targetId });
+      }
     }),
   ];
   const close = async () => {
@@ -161,6 +190,7 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
       send("Emulation.setFocusEmulationEnabled", { enabled: true }),
       resize(size.width),
     ]);
+    main = ((await send("Page.getFrameTree"))["frameTree"] as { frame: { id: string } }).frame.id;
     await send("Page.navigate", { url: `${ORIGIN}/${entry}` });
     await cdp.patient("load", load);
   } catch (error) {
@@ -246,5 +276,5 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
     return null;
   };
 
-  return { probe, act, resize, errors: () => errors, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), close };
+  return { probe, act, resize, errors: () => errors, left: () => left, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), close };
 }

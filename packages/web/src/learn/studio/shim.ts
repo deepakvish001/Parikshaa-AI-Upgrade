@@ -9,7 +9,9 @@ export type FromFrame =
   | { readonly kind: "crash"; readonly text: string; readonly file: string; readonly line: number }
   | { readonly kind: "answer"; readonly n: number; readonly answer: WebProbeAnswer }
   /** A link to another page of the project. */
-  | { readonly kind: "open"; readonly path: string };
+  | { readonly kind: "open"; readonly path: string }
+  /** The page would have gone somewhere: for the check `stays`. */
+  | { readonly kind: "left"; readonly how: "form" | "link" | "script" | "window"; readonly to: string };
 
 /** What Studio asks of the preview. */
 export type ToFrame = { readonly kind: "ping"; readonly n: number } | { readonly kind: "ask"; readonly n: number; readonly op: WebProbeOp };
@@ -163,6 +165,7 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
   window.addEventListener("change", (event) => !event.isTrusted && event.target instanceof Element && event.target.matches("input, select, textarea") && mark(event.target), true);
   window.addEventListener("reset", (event) => event.target instanceof HTMLFormElement && later(() => event.defaultPrevented || [...(event.target as HTMLFormElement).elements].forEach((field) => field.removeAttribute(setup.used)), 0), true);
   const heard = new WeakMap<HTMLFormElement, number>();
+  const sent = (form: HTMLFormElement, by: HTMLElement | null) => tell({ kind: "left", how: "form", to: by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "" });
   const submit = (form: HTMLFormElement, by: HTMLElement | null, asked: number): void => {
     if ((heard.get(form) ?? -1) >= asked) return;
     // A browser calls every field used once its form is asked to go, checked or not.
@@ -173,13 +176,14 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
     if (!form.dispatchEvent(event)) return;
     const method = (by?.getAttribute("formmethod") ?? form.getAttribute("method") ?? "get").toLowerCase();
     if (method === "dialog") form.closest("dialog")?.close((by as HTMLButtonElement | null)?.value);
-    else log("info", `The form would be sent now (${method.toUpperCase()} ${by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
+    else sent(form, by), log("info", `The form would be sent now (${method.toUpperCase()} ${by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
   };
   window.addEventListener("submit", (event) => event.isTrusted && event.target instanceof HTMLFormElement && heard.set(event.target, now()), true);
   HTMLFormElement.prototype.requestSubmit = function (by) {
     submit(this, by ?? null, now());
   };
   HTMLFormElement.prototype.submit = function () {
+    sent(this, null);
     log("info", `The form would be sent now (${(this.getAttribute("method") ?? "get").toUpperCase()} ${this.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
   };
   window.addEventListener(
@@ -203,6 +207,7 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
       Object.defineProperty(event, "preventDefault", { value: () => (own = true), configurable: true });
       later(() => {
         if (own) return;
+        tell({ kind: "left", how: link.target === "_blank" ? "window" : "link", to: href });
         const path = href.replace(/^\.?\//, "").replace(/[?#].*$/, "");
         if (setup.paths.includes(path) && path.endsWith(".html")) tell({ kind: "open", path });
         else log("info", `The link would open ${href}. The preview stays on this page.`);

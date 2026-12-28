@@ -100,6 +100,7 @@ by its label) · `{"text": "Total"}` (the innermost element holding it). Add `"t
 | `{"expect": "fits"}` | Nothing scrolls sideways |
 | `{"expect": "a11y", "rule": "labels"}` | `labels alt names headings lang title landmark ids` |
 | `{"expect": "noErrors"}` | No error from the page's scripts |
+| `{"expect": "stays"}` | Since the page opened it has sent no form, followed no link to another page and opened no window: `preventDefault` was called. A `#place` on the page is not leaving. Put it after the click or Enter that submits |
 | `{"expect": "source", "file": "style.css", "lacks": "float"}` | A file's own text without comments; only for a rule the page cannot show |
 
 Any step may have `"say": {"en": "…", "hg": "…"}`: what the learner reads when it fails, instead of the made sentence. Write one where the

@@ -45,6 +45,8 @@ export type WebExpectation =
   | { readonly expect: "a11y"; readonly rule: WebA11yRule }
   /** No error reached the console from the page's own scripts. */
   | { readonly expect: "noErrors" }
+  /** Since it opened, the page has not sent a form, followed a link to another page, or opened one: `preventDefault` was called. */
+  | { readonly expect: "stays" }
   /** A file's own text (comments taken out): for what a page cannot show, such as "no inline style". */
   | { readonly expect: "source"; readonly file: string; readonly has?: string; readonly lacks?: string };
 
@@ -66,6 +68,7 @@ export const WEB_SCREEN = { width: 1024, height: 768 } as const;
 export const WEB_CHECK_LIMITS = { steps: 40, checks: 30, bytes: 20_000, waitMs: 2_000, minWidth: 240, maxWidth: 1920 } as const;
 /** How long an expectation is given to come true: a click's answer may take a frame or a short timer. */
 export const WEB_SETTLE_MS = 1_000;
+const STAYS_MS = 200;
 
 /** Which steps only the judge does: a script cannot make `:hover` true. The Studio's Run says so and leaves the check. */
 export const onlyOnJudge = (check: WebCheck): boolean => check.steps.some((s) => "do" in s && s.do === "hover");
@@ -103,6 +106,7 @@ const EXPECTATIONS: Readonly<Record<WebExpectation["expect"], readonly string[]>
   fits: [],
   a11y: ["rule"],
   noErrors: [],
+  stays: [],
   source: ["file", "has", "lacks"],
 };
 const PLACES = ["inside", "above", "below", "leftOf", "rightOf", "centeredX", "centeredY", "alignedLeft", "alignedRight", "alignedTop", "alignedBottom"];
@@ -203,6 +207,12 @@ export function readWebCheck(text: string): WebCheck | null {
 
 // --- running one -----------------------------------------------------------------------------------------------------
 
+export interface WebLeaving {
+  readonly how: "form" | "link" | "script" | "window";
+  /** The address it asked for, short. */
+  readonly to: string;
+}
+
 /** A page to check, already opened on the learner's files at the check's size. */
 export interface WebHost {
   probe(op: WebProbeOp): Promise<WebProbeAnswer>;
@@ -211,6 +221,8 @@ export interface WebHost {
   resize(width: number): Promise<void>;
   /** The page's uncaught errors so far. */
   errors(): readonly string[];
+  /** Where the page tried to go first since it opened, or null: seen from outside the page, which cannot take it back. */
+  left(): WebLeaving | null;
   sleep(ms: number): Promise<void>;
 }
 
@@ -335,6 +347,18 @@ async function expectation(step: WebExpectation, host: WebHost, files: WebFiles)
     const error = host.errors()[0];
     return error === undefined ? null : bad(`The page's script stopped with an error: ${cut(error)}`, `Page ki script error se ruk gayi: ${cut(error)}`);
   }
+  if (step.expect === "stays") {
+    // The browser starts to leave a moment after the click's own listeners have run.
+    await host.sleep(STAYS_MS);
+    const left = host.left();
+    if (left === null) return null;
+    return {
+      form: bad("The form was sent, and the page would load again. Stop it in the submit listener with preventDefault().", "Form bhej diya gaya, aur page dobara load ho jaata. Submit listener me preventDefault() se roko."),
+      link: bad(`The page followed a link to ${left.to}.`, `Page link se ${left.to} par chala gaya.`),
+      script: bad(`The page's script went to ${left.to}.`, `Page ki script ${left.to} par chali gayi.`),
+      window: bad("The page opened another window or tab.", "Page ne doosri window ya tab kholi."),
+    }[left.how];
+  }
   if (step.expect === "source") {
     const text = files[step.file];
     if (text === undefined) return bad(`There is no file ${step.file}.`, `${step.file} naam ki file nahi hai.`);
@@ -455,7 +479,7 @@ export async function runWebCheck(check: WebCheck, host: WebHost, files: WebFile
       }
     } else {
       wrong = await expectation(step, host, files);
-      for (let waited = 0; wrong !== null && step.expect !== "source" && waited < settleMs; waited += 50) {
+      for (let waited = 0; wrong !== null && step.expect !== "source" && step.expect !== "stays" && waited < settleMs; waited += 50) {
         await host.sleep(50);
         wrong = await expectation(step, host, files);
       }

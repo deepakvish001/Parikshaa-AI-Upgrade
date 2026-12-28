@@ -1,5 +1,5 @@
 import type { Built } from "@parikshaa/studio-kit";
-import type { WebAction, WebFiles, WebHost, WebProbeAnswer, WebProbeOp } from "@parikshaa/core/web";
+import type { WebAction, WebFiles, WebHost, WebLeaving, WebProbeAnswer, WebProbeOp } from "@parikshaa/core/web";
 import { buildPage } from "./build.ts";
 import type { FromFrame, ToFrame } from "./shim.ts";
 
@@ -47,6 +47,11 @@ export function readMessage(data: unknown, id: string): FromFrame | null {
       const path = text(data["path"], 80);
       return path === null ? null : { kind: "open", path };
     }
+    case "left": {
+      const to = text(data["to"], 80);
+      const how = data["how"];
+      return to !== null && (how === "form" || how === "link" || how === "script" || how === "window") ? { kind: "left", how, to } : null;
+    }
     case "answer": {
       const answer = data["answer"];
       return Number.isInteger(n) && isRecord(answer) && ["found", "page", "a11y", "point", "done", "error"].includes(String(answer["kind"])) ? { kind: "answer", n: n as number, answer: answer as unknown as WebProbeAnswer } : null;
@@ -72,6 +77,7 @@ export interface PreviewFrame {
   readonly loaded: Promise<void>;
   ask(op: WebProbeOp): Promise<WebProbeAnswer>;
   errors(): readonly string[];
+  left(): WebLeaving | null;
   close(): void;
 }
 
@@ -110,6 +116,7 @@ export function openFrame(options: {
   frame.src = previewAddress();
 
   const errors: string[] = [];
+  let left: WebLeaving | null = null;
   const asked = new Map<number, { readonly done: (a: WebProbeAnswer) => void; readonly fail: (e: Error) => void }>();
   let n = 0;
   let closed = false;
@@ -135,6 +142,7 @@ export function openFrame(options: {
     const message = options.lines === undefined ? told : ownLines(told, options.lines);
     heard = Date.now();
     if (message.kind === "loaded") settle.done();
+    else if (message.kind === "left") left ??= { how: message.how, to: message.to };
     else if (message.kind === "crash") errors.push(message.text);
     else if (message.kind === "answer") {
       asked.get(message.n)?.done(message.answer);
@@ -178,6 +186,7 @@ export function openFrame(options: {
             send({ kind: "ask", n, op });
           }),
     errors: () => errors,
+    left: () => left,
     close,
   };
 }
@@ -205,6 +214,7 @@ export function frameHost(frame: PreviewFrame, box: { width(px: number): void })
       await new Promise((r) => setTimeout(r, 50));
     },
     errors: () => frame.errors(),
+    left: () => frame.left(),
     sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   };
 }
