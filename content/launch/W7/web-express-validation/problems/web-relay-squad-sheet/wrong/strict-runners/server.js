@@ -6,9 +6,11 @@ app.use(express.json());
 
 const squads = [];
 
+const isBib = (n) => Number.isInteger(n) && n >= 1 && n <= 999;
+
 const Runner = z.strictObject({
   name: z.string().min(1, "A runner needs a name"),
-  bib: z.int("A bib is a whole number").min(1, "Bibs begin at 1").max(999, "Bibs end at 999"),
+  bib: z.number("A bib is a number").refine(isBib, "A bib is a whole number from 1 to 999"),
 });
 
 const Squad = z.strictObject({

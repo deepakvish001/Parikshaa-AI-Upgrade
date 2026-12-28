@@ -1,0 +1,945 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-one-result-three-sports",
+  "version": 1,
+  "title": "One desk for three sports",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "validation"
+    ],
+    "patterns": [
+      "shape-by-kind",
+      "unknown-fields"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a body whose shape follows from one field is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Validation with zod",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "There is not one shape with many optional fields here. There are three shapes, each with all its fields needed, and `kind` says which one to use.",
+    "Look at `kind` first, then hold the body to that one shape only. The validator has a kind of union that is told the name of the deciding field, and then gives only the faults of the chosen shape.",
+    "Make each of the three shapes strict, and turn each unknown name into a fault of its own. For the summary, go kind by kind and try the odd cases by hand: three fouls, and the same number of goals."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "tries-every-shape",
+      "why": "Uses a plain union: when no shape fits, there is one fault for the whole body, and it names no field.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/tries-every-shape/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drops-the-other-sport",
+      "why": "Drops the fields of another kind without a word, so a jump sent with a `timeMs` is taken as right.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/drops-the-other-sport/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-foul-is-zero",
+      "why": "Gives the fouls to `Math.max` too, where `null` counts as 0: three fouls become a best jump of 0 cm.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/a-foul-is-zero/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-draw-goes-away",
+      "why": "Forgets the draw, so the away side wins it.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/a-draw-goes-away/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-race",
+      "hidden": false,
+      "title": {
+        "en": "A race and its seconds",
+        "hg": "Race aur uske seconds"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "race",
+            "athlete": "Lalthanpuii",
+            "timeMs": 12480
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "kind": "race",
+            "athlete": "Lalthanpuii",
+            "timeMs": 12480,
+            "summary": {
+              "seconds": 12.48
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "kind": "race",
+              "athlete": "Lalthanpuii",
+              "timeMs": 12480,
+              "summary": {
+                "seconds": 12.48
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-jump-and-a-match",
+      "hidden": false,
+      "title": {
+        "en": "A jump and a match",
+        "hg": "Ek jump aur ek match"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "jump",
+            "athlete": "Harpreet",
+            "attempts": [
+              598,
+              null,
+              612
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "kind": "jump",
+            "athlete": "Harpreet",
+            "attempts": [
+              598,
+              null,
+              612
+            ],
+            "summary": {
+              "bestCm": 612
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "match",
+            "home": "Kottayam",
+            "away": "Idukki",
+            "homeGoals": 3,
+            "awayGoals": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "kind": "match",
+            "home": "Kottayam",
+            "away": "Idukki",
+            "homeGoals": 3,
+            "awayGoals": 1,
+            "summary": {
+              "winner": "Kottayam"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-fields",
+      "hidden": false,
+      "title": {
+        "en": "The wrong fields of this kind, and only these",
+        "hg": "Is kind ki galat fields, aur sirf wahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "race",
+            "athlete": "",
+            "timeMs": "12480"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "athlete",
+            "timeMs"
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[0].message",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "jump"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "athlete",
+            "attempts"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "match",
+            "home": "Kottayam",
+            "away": "Idukki",
+            "homeGoals": -1,
+            "awayGoals": 1.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "homeGoals",
+            "awayGoals"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/results"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A result with a fault was saved.",
+            "hg": "Galti wala result save ho gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "which-kind",
+      "hidden": false,
+      "title": {
+        "en": "An unknown kind, or none",
+        "hg": "Anjaana kind, ya kind hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "swim",
+            "athlete": "Lalthanpuii",
+            "timeMs": 65210
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "kind"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Nobody knows the kind `swim`, so only `kind` can be named.",
+            "hg": "`swim` naam ka kind hai hi nahi, isliye sirf `kind` bata sakte hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "athlete": "Lalthanpuii",
+            "timeMs": "fast"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "kind"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/results"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A result with a fault was saved.",
+            "hg": "Galti wala result save ho gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-field-of-another-kind",
+      "hidden": false,
+      "title": {
+        "en": "A jump with a time",
+        "hg": "Jump ke saath time"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "jump",
+            "athlete": "Harpreet",
+            "attempts": [
+              598,
+              null,
+              612
+            ],
+            "timeMs": 12480
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "timeMs"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "A jump has no `timeMs`: the answer must name it.",
+            "hg": "Jump me `timeMs` hota hi nahi: jawab me uska naam hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A result with a fault was saved.",
+            "hg": "Galti wala result save ho gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fouls-and-draws",
+      "hidden": true,
+      "title": {
+        "en": "Only fouls, a draw, no goals at all, an away win",
+        "hg": "Sirf foul, barabari, ek bhi goal nahi, away ki jeet"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "jump",
+            "athlete": "Ishaan",
+            "attempts": [
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.summary",
+          "is": {
+            "bestCm": null
+          },
+          "say": {
+            "en": "All the attempts were fouls, so there is no best: expected null.",
+            "hg": "Saari koshishein foul thi, to best hai hi nahi: null chahiye tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "jump",
+            "athlete": "Ishaan",
+            "attempts": [
+              102,
+              98,
+              null
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.summary",
+          "is": {
+            "bestCm": 102
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "match",
+            "home": "Bhilai",
+            "away": "Durg",
+            "homeGoals": 2,
+            "awayGoals": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.summary",
+          "is": {
+            "winner": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "match",
+            "home": "Bhilai",
+            "away": "Durg",
+            "homeGoals": 0,
+            "awayGoals": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.summary",
+          "is": {
+            "winner": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "match",
+            "home": "Bhilai",
+            "away": "Durg",
+            "homeGoals": 0,
+            "awayGoals": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.summary",
+          "is": {
+            "winner": "Durg"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-attempts",
+      "hidden": true,
+      "title": {
+        "en": "None, four, a zero and a text among the attempts",
+        "hg": "Attempts: ek bhi nahi, chaar, zero, aur text"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "jump",
+            "athlete": "Ishaan",
+            "attempts": []
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "attempts"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "jump",
+            "athlete": "Ishaan",
+            "attempts": [
+              440,
+              455,
+              449,
+              460
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "attempts"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "jump",
+            "athlete": "Ishaan",
+            "attempts": [
+              440,
+              0
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "attempts"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "jump",
+            "athlete": "Ishaan",
+            "attempts": [
+              "foul",
+              455,
+              0
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "attempts"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Two attempts are wrong, but it is one field: expected `attempts` once.",
+            "hg": "Do attempts galat hain, par field ek hi hai: `attempts` ek baar chahiye tha."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/results"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A result with a fault was saved.",
+            "hg": "Galti wala result save ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "jump",
+            "athlete": "Ishaan",
+            "attempts": [
+              455
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.summary",
+          "is": {
+            "bestCm": 455
+          }
+        }
+      ]
+    },
+    {
+      "id": "mixed-up-bodies",
+      "hidden": true,
+      "title": {
+        "en": "Two foreign fields, a null time, no body",
+        "hg": "Do paraayi fields, null time, body nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "race",
+            "athlete": "Zoya",
+            "timeMs": 61005,
+            "homeGoals": 1,
+            "attempts": [
+              400
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "homeGoals",
+            "attempts"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "match",
+            "home": "Bhilai",
+            "away": "Durg",
+            "homeGoals": 1,
+            "awayGoals": null,
+            "athlete": "Zoya"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "awayGoals",
+            "athlete"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "race",
+            "athlete": "Zoya",
+            "timeMs": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "timeMs"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "Race",
+            "athlete": "Zoya",
+            "timeMs": 61005
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "kind"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.errors[*].field",
+          "is": [
+            "kind"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/results"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "A result with a fault was saved.",
+            "hg": "Galti wala result save ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/results",
+          "json": {
+            "kind": "race",
+            "athlete": "Zoya",
+            "timeMs": 61005
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.summary",
+          "is": {
+            "seconds": 61.005
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-relay-squad-sheet",
+    "web-ground-booking-hours"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen khel, ek results desk",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Yahan bahut saari optional fields wala ek shape nahi hai. Teen shape hain, har ek ki saari fields zaroori hain, aur `kind` batata hai ki kaunsa shape lagega.",
+        "Pehle `kind` dekho, phir body ko sirf usi ek shape se milao. Validator me aisa union bhi hai jise faisla karne wali field ka naam batate hain, aur phir wo sirf chune hue shape ki galtiyan deta hai.",
+        "Teeno shape ko strict banao, aur har anjaan naam ki ek alag galti banao. Summary ke liye ek-ek kind lo aur ajeeb case haath se dekho: teeno foul, aur dono taraf barabar goals."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
