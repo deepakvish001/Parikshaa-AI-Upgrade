@@ -46,6 +46,6 @@ await saveMark(_id, found._id, marks);
 
 When a list is empty and should not be, print the filter next to one document that it should have found, with `console.log`, not on the page. The log writes `new ObjectId('…')` round one of them and only quotes round the other. On the page, both look alike.
 
-And keep one border: the text becomes an ObjectId where the request comes in, and from there on only the ObjectId travels. A rule in the database that `student` must be an `objectId` would have refused the first wrong mark on Monday, with an error that names the field.
+And keep one border: the text becomes an ObjectId where the request comes in, and from there on only the ObjectId travels. A rule in the database that `student` must be an `objectId` would have refused the first wrong mark on Monday, with an error whose `errInfo` names the field.
 
 [[code-tabs]]

@@ -39,7 +39,7 @@ await client.withSession((session) => session.withTransaction(async () => {
 }));
 ```
 
-Teen baatein zaroori hain. Har call ko `session` milta hai, warna wo bahar khadi hai. Mana hone par hum **throw** karte hain, kyunki pehli write ko wahi ulta karta hai. Aur abhi ki batch andar padhi jaati hai: do log Sana ko ek saath move karein to doosra phir se shuru hota hai aur use wahan paata hai jahan pehle ne rakha. `students` wali line pakka karti hai ki dono hamesha takraayein, chahe wo pehle kisi batch me na ho.
+Teen baatein zaroori hain. Har call ko `session` milta hai, warna wo bahar khadi hai. Mana hone par hum **throw** karte hain, kyunki wo pehli write ko ulta kar deta hai; sirf `return` use rakh leta. Aur abhi ki batch andar padhi jaati hai: do log Sana ko ek saath move karein to doosra phir se shuru hota hai aur use wahan paata hai jahan pehle ne rakha. `students` wali line pakka karti hai ki dono hamesha takraayein, chahe wo pehle kisi batch me na ho.
 
 Notice ek hi write hai, use transaction nahi, sirf ek condition chahiye:
 
