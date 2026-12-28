@@ -6,7 +6,7 @@ People changed the tree by hand over the years, so the same column may be asked 
 
 For one person `x`, look only at the questions that this person was really asked. For every column `j` find the narrowest range that these questions prove together:
 
-$$low_j < x_j \le high_j$$
+$$\text{low}_j < x_j \le \text{high}_j$$
 
 When no question gives a lower end, `low[j]` is `-1000000`. When no question gives an upper end, `high[j]` is `1000000`.
 
