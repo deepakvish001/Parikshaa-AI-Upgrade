@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stale-average-robot-route",
+  "version": 1,
+  "title": "The robot that will not leave the old road",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "bandits",
+      "epsilon-greedy",
+      "changing-worlds"
+    ],
+    "patterns": [
+      "epsilon-greedy",
+      "constant-step-size"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own colony robot story, numbers and tests; the classic idea is a constant step size for a bandit whose world changes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Bandits",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c`, the number of cases. Each case starts with `n`, `k`, `eps` and `alpha`. Then come `n` lines of `k` points, one line with the `n` values of `coins`, and one line with the `n` values of `spare`.",
+  "output_format": "For every case two lines: the `n` roads taken, counted from 0, then the sum of the points.",
+  "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ n ≤ 20000, and the sum of n ≤ 20000`\n- `1 ≤ k ≤ 8`\n- `0 ≤ points ≤ 100, whole numbers`\n- `0 ≤ eps ≤ 1, 0.01 ≤ alpha ≤ 1`\n- `0 ≤ coins < 1, 0 ≤ spare < k`",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "coins",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "spare",
+      "type": "int",
+      "min": 0,
+      "max": 7
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one trip and one road.",
+    "ties": "Estimates within 1e-9 of the largest are equal; the lowest road number is taken.",
+    "floating": "The points are whole numbers, so the sum is exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-alpha-from-the-first-trip.py"
+      },
+      "expect": "WA",
+      "why": "Uses alpha for the first trips too, so an estimate climbs slowly from 0 and a good new road looks poor."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-count-for-all-roads.py"
+      },
+      "expect": "WA",
+      "why": "Counts all trips together, so the first trip on a road tried late does not count fully."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-on-an-equal-coin.py"
+      },
+      "expect": "WA",
+      "why": "Tries the spare road when the coin equals eps, though the plan says only below it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n9 2 0.2 0.5\n7 6\n6 6\n9 6\n8 5\n1 4\n2 4\n1 4\n3 5\n1 4\n0.35 0.15 0.85 0.65 0.15 0.85 0.55 0.65 0.35\n0 1 0 1 1 0 0 1 0\n",
+          "expected": "0 1 0 0 1 0 0 1 1\n46\n",
+          "explanation": "Trips 2 and 5 have coins below 0.2 and try road 1. Before the digging road 0 stands at 8. Its trips of 2 and 1 points pull it to 5, a tie won by road 0, and then to 3. Road 1 stands at 5, so the last two trips go there."
+        },
+        {
+          "input": "2\n4 2 0 1\n3 9\n0 9\n0 9\n0 9\n0.5 0.5 0.5 0.5\n1 1 1 1\n3 3 1 0.3\n4 5 6\n1 2 3\n7 8 9\n0.1 0.9 0.4\n2 0 1\n",
+          "expected": "0 0 0 0\n3\n2 0 1\n15\n",
+          "explanation": "In case 1 `eps` is 0, so nothing new is ever tried: both estimates are 0 after trip 2 and the tie goes to road 0. In case 2 `eps` is 1, so every trip takes the spare road: 6 + 1 + 8 = 15."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.5 0.5\n7\n0.9\n0\n",
+          "note": "one trip, one road"
+        },
+        {
+          "input": "1\n1 3 0.5 0.5\n7 8 9\n0.2\n2\n",
+          "note": "one trip that tries the spare road"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2 0.5 1\n9 5\n9 5\n9 5\n4 5\n9 5\n9 5\n0.1 0.1 0.9 0.9 0.9 0.9\n0 1 0 0 0 0\n",
+          "note": "alpha 1 keeps only the newest trip"
+        },
+        {
+          "input": "1\n6 2 0.5 0.01\n9 5\n9 5\n0 5\n0 5\n0 5\n9 5\n0.1 0.1 0.9 0.9 0.9 0.9\n0 1 0 0 0 0\n",
+          "note": "smallest alpha behaves like a plain average for a short log"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 0.3 0.2\n5 9\n5 9\n5 9\n5 9\n5 9\n0.3 0.3 0.3 0.29 0.3\n1 1 1 1 1\n",
+          "note": "coins equal to eps do not try"
+        },
+        {
+          "input": "1\n7 2 0.1 0.1\n5 7\n5 7\n5 7\n5 7\n5 7\n5 7\n5 7\n0.5 0.5 0.5 0.5 0.05 0.5 0.5\n0 0 0 0 1 0 0\n",
+          "note": "a road tried late must count fully on its first trip"
+        },
+        {
+          "input": "1\n4 3 0.2 0.5\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n0.5 0.1 0.5 0.5\n0 2 0 0\n",
+          "note": "all points are 0: every tie goes to road 0"
+        },
+        {
+          "input": "1\n14 2 0.1 0.4\n9 6\n9 6\n9 6\n9 6\n9 6\n9 6\n9 6\n9 6\n1 6\n1 6\n1 6\n1 6\n1 6\n1 6\n0.5 0.05 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5\n0 1 0 0 0 0 0 0 0 0 0 0 0 0\n",
+          "note": "the favourite road goes bad after a long good time"
+        },
+        {
+          "input": "1\n5 2 0.5 0.6\n8 6\n8 6\n3 6\n9 6\n9 6\n0.1 0.1 0.9 0.9 0.9\n0 1 0 0 0\n",
+          "note": "alpha 0.6: the second trip already uses alpha"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          12,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          14,
+          3,
+          "real"
+        ],
+        [
+          13,
+          30,
+          12,
+          4,
+          "edge"
+        ],
+        [
+          14,
+          30,
+          12,
+          4,
+          "flat"
+        ],
+        [
+          15,
+          20,
+          40,
+          5,
+          "real"
+        ],
+        [
+          16,
+          30,
+          10,
+          4,
+          "greedy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          8,
+          "full"
+        ],
+        [
+          22,
+          5,
+          4000,
+          8,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          400,
+          4,
+          "real"
+        ],
+        [
+          32,
+          40,
+          400,
+          3,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow one road by hand for five trips: four trips of 8 points and then one of 2. What does the plan say the estimate is, and what does the program say?",
+    "Print the share `s` for trips 1, 2, 3 and so on of one road. The plan wants it to stop falling at some point. Does it?",
+    "The share should never fall below `alpha`. Look at which of the two numbers, `1/N` or `alpha`, the program keeps."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Keep the list of all points earned on each road and work the estimate out again from the whole list before every choice."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n k)",
+      "space": "O(n + k)",
+      "summary": "Keep one estimate and one count for each road, and let the share of the newest trip be the larger of 1/N and alpha."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small map with two roads from the store to the flats, and a plot of the points two robots have earned. After some trips digging begins on Gate road. One robot moves to Park road soon, the other stays much longer. The control sets when the digging begins.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Digging from trip","hi-Latn":"Khudai kis trip se"},"values":["5","8"],"start":1}],"marks":[{"type":"segments","pairs":[[4.5,0,4.5,90]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0],[1,8]],"tone":"good"},{"type":"line","points":[[0,0],[1,8]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,8]],"tone":"good","big":true},{"type":"dots","points":[[1,8]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,13]],"tone":"good","big":true},{"type":"dots","points":[[2,13]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,21]],"tone":"good","big":true},{"type":"dots","points":[[3,21]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,29]],"tone":"good","big":true},{"type":"dots","points":[[4,29]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,31]],"tone":"good","big":true},{"type":"dots","points":[[5,31]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33]],"tone":"bad","dashed":true},{"type":"dots","points":[[6,33]],"tone":"good","big":true},{"type":"dots","points":[[6,33]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33],[7,38]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33],[7,35]],"tone":"bad","dashed":true},{"type":"dots","points":[[7,38]],"tone":"good","big":true},{"type":"dots","points":[[7,35]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33],[7,38],[8,43]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33],[7,35],[8,37]],"tone":"bad","dashed":true},{"type":"dots","points":[[8,43]],"tone":"good","big":true},{"type":"dots","points":[[8,37]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33],[7,38],[8,43],[9,48]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33],[7,35],[8,37],[9,42]],"tone":"bad","dashed":true},{"type":"dots","points":[[9,48]],"tone":"good","big":true},{"type":"dots","points":[[9,42]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33],[7,38],[8,43],[9,48],[10,53]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33],[7,35],[8,37],[9,42],[10,47]],"tone":"bad","dashed":true},{"type":"dots","points":[[10,53]],"tone":"good","big":true},{"type":"dots","points":[[10,47]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33],[7,38],[8,43],[9,48],[10,53],[11,58]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33],[7,35],[8,37],[9,42],[10,47],[11,52]],"tone":"bad","dashed":true},{"type":"dots","points":[[11,58]],"tone":"good","big":true},{"type":"dots","points":[[11,52]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33],[7,38],[8,43],[9,48],[10,53],[11,58],[12,63]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33],[7,35],[8,37],[9,42],[10,47],[11,52],[12,57]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,63]],"tone":"good","big":true},{"type":"dots","points":[[12,57]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33],[7,38],[8,43],[9,48],[10,53],[11,58],[12,63],[13,68]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,31],[6,33],[7,35],[8,37],[9,42],[10,47],[11,52],[12,57],[13,62]],"tone":"bad","dashed":true},{"type":"dots","points":[[13,68]],"tone":"good","big":true},{"type":"dots","points":[[13,62]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[7.5,0,7.5,90]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,37]],"tone":"good","big":true},{"type":"dots","points":[[5,37]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45]],"tone":"bad","dashed":true},{"type":"dots","points":[[6,45]],"tone":"good","big":true},{"type":"dots","points":[[6,45]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45],[7,53]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45],[7,53]],"tone":"bad","dashed":true},{"type":"dots","points":[[7,53]],"tone":"good","big":true},{"type":"dots","points":[[7,53]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45],[7,53],[8,55]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45],[7,53],[8,55]],"tone":"bad","dashed":true},{"type":"dots","points":[[8,55]],"tone":"good","big":true},{"type":"dots","points":[[8,55]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45],[7,53],[8,55],[9,57]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45],[7,53],[8,55],[9,57]],"tone":"bad","dashed":true},{"type":"dots","points":[[9,57]],"tone":"good","big":true},{"type":"dots","points":[[9,57]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45],[7,53],[8,55],[9,57],[10,62]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45],[7,53],[8,55],[9,57],[10,59]],"tone":"bad","dashed":true},{"type":"dots","points":[[10,62]],"tone":"good","big":true},{"type":"dots","points":[[10,59]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45],[7,53],[8,55],[9,57],[10,62],[11,67]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45],[7,53],[8,55],[9,57],[10,59],[11,61]],"tone":"bad","dashed":true},{"type":"dots","points":[[11,67]],"tone":"good","big":true},{"type":"dots","points":[[11,61]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45],[7,53],[8,55],[9,57],[10,62],[11,67],[12,72]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45],[7,53],[8,55],[9,57],[10,59],[11,61],[12,63]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,72]],"tone":"good","big":true},{"type":"dots","points":[[12,63]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45],[7,53],[8,55],[9,57],[10,62],[11,67],[12,72],[13,77]],"tone":"good"},{"type":"line","points":[[0,0],[1,8],[2,13],[3,21],[4,29],[5,37],[6,45],[7,53],[8,55],[9,57],[10,59],[11,61],[12,63],[13,65]],"tone":"bad","dashed":true},{"type":"dots","points":[[13,77]],"tone":"good","big":true},{"type":"dots","points":[[13,65]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Trip 1: both take Gate road and earn 8.","hi-Latn":"Trip 1: dono Gate road lete hain aur 8 kamate hain."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"mute"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"A+B","tone":"main"},{"from":"gate","to":"flats","text":"8 pts","tone":"main"},{"from":"store","to":"park"},{"from":"park","to":"flats","text":"5 pts","tone":"mute"}],"title":{"en":"Trip 1: who drives where","hi-Latn":"Trip 1: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[0,1,2,3,4],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"8","tone":"good"},{"label":"Robot B","value":"8","tone":"bad"}]},{"caption":{"en":"Trip 2: both robots try Park road once. It earns 5, Gate road earns 8.","hi-Latn":"Trip 2: dono robots ek baar Park road aazmate hain. Wahan 5 milte hain, Gate road par 8."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"mute"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate"},{"from":"gate","to":"flats","text":"8 pts","tone":"mute"},{"from":"store","to":"park","text":"A+B","tone":"main"},{"from":"park","to":"flats","text":"5 pts","tone":"main"}],"title":{"en":"Trip 2: who drives where","hi-Latn":"Trip 2: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[0,5,6,7,8],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"13","tone":"good"},{"label":"Robot B","value":"13","tone":"bad"}]},{"caption":{"en":"Trip 3: both take Gate road and earn 8.","hi-Latn":"Trip 3: dono Gate road lete hain aur 8 kamate hain."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"mute"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"A+B","tone":"main"},{"from":"gate","to":"flats","text":"8 pts","tone":"main"},{"from":"store","to":"park"},{"from":"park","to":"flats","text":"5 pts","tone":"mute"}],"title":{"en":"Trip 3: who drives where","hi-Latn":"Trip 3: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[0,9,10,11,12],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"21","tone":"good"},{"label":"Robot B","value":"21","tone":"bad"}]},{"caption":{"en":"Trip 4: both take Gate road and earn 8.","hi-Latn":"Trip 4: dono Gate road lete hain aur 8 kamate hain."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"mute"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"A+B","tone":"main"},{"from":"gate","to":"flats","text":"8 pts","tone":"main"},{"from":"store","to":"park"},{"from":"park","to":"flats","text":"5 pts","tone":"mute"}],"title":{"en":"Trip 4: who drives where","hi-Latn":"Trip 4: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[0,13,14,15,16],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"29","tone":"good"},{"label":"Robot B","value":"29","tone":"bad"}]},{"caption":{"en":"Trip 5: Digging starts on Gate road. A takes Gate for 2 points, B takes Gate for 2.","hi-Latn":"Trip 5: Gate road par khudai shuru. A Gate se jaakar 2 points leta hai, B Gate se 2."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"A+B","tone":"main"},{"from":"gate","to":"flats","text":"2 pts","tone":"main"},{"from":"store","to":"park"},{"from":"park","to":"flats","text":"5 pts","tone":"mute"}],"title":{"en":"Trip 5: who drives where","hi-Latn":"Trip 5: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[0,17,18,19,20],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"31","tone":"good"},{"label":"Robot B","value":"31","tone":"bad"}]},{"caption":{"en":"Trip 6: A takes Gate for 2 points, B takes Gate for 2.","hi-Latn":"Trip 6: A Gate se jaakar 2 points leta hai, B Gate se 2."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"A+B","tone":"main"},{"from":"gate","to":"flats","text":"2 pts","tone":"main"},{"from":"store","to":"park"},{"from":"park","to":"flats","text":"5 pts","tone":"mute"}],"title":{"en":"Trip 6: who drives where","hi-Latn":"Trip 6: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[0,21,22,23,24],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"33","tone":"good"},{"label":"Robot B","value":"33","tone":"bad"}]},{"caption":{"en":"Trip 7: A takes Park for 5 points, B takes Gate for 2.","hi-Latn":"Trip 7: A Park se jaakar 5 points leta hai, B Gate se 2."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"B","tone":"bad"},{"from":"gate","to":"flats","text":"2 pts","tone":"bad"},{"from":"store","to":"park","text":"A","tone":"good"},{"from":"park","to":"flats","text":"5 pts","tone":"good"}],"title":{"en":"Trip 7: who drives where","hi-Latn":"Trip 7: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[0,25,26,27,28],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"38","tone":"good"},{"label":"Robot B","value":"35","tone":"bad"}]},{"caption":{"en":"Trip 8: A takes Park for 5 points, B takes Gate for 2.","hi-Latn":"Trip 8: A Park se jaakar 5 points leta hai, B Gate se 2."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"B","tone":"bad"},{"from":"gate","to":"flats","text":"2 pts","tone":"bad"},{"from":"store","to":"park","text":"A","tone":"good"},{"from":"park","to":"flats","text":"5 pts","tone":"good"}],"title":{"en":"Trip 8: who drives where","hi-Latn":"Trip 8: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[0,29,30,31,32],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"43","tone":"good"},{"label":"Robot B","value":"37","tone":"bad"}]},{"caption":{"en":"Trip 9: A takes Park for 5 points, B takes Park for 5.","hi-Latn":"Trip 9: A Park se jaakar 5 points leta hai, B Park se 5."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate"},{"from":"gate","to":"flats","text":"2 pts","tone":"mute"},{"from":"store","to":"park","text":"A+B","tone":"main"},{"from":"park","to":"flats","text":"5 pts","tone":"main"}],"title":{"en":"Trip 9: who drives where","hi-Latn":"Trip 9: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[0,33,34,35,36],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"48","tone":"good"},{"label":"Robot B","value":"42","tone":"bad"}]},{"caption":{"en":"Trip 10: A takes Park for 5 points, B takes Park for 5.","hi-Latn":"Trip 10: A Park se jaakar 5 points leta hai, B Park se 5."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate"},{"from":"gate","to":"flats","text":"2 pts","tone":"mute"},{"from":"store","to":"park","text":"A+B","tone":"main"},{"from":"park","to":"flats","text":"5 pts","tone":"main"}],"title":{"en":"Trip 10: who drives where","hi-Latn":"Trip 10: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[0,37,38,39,40],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"53","tone":"good"},{"label":"Robot B","value":"47","tone":"bad"}]},{"caption":{"en":"Trip 11: A takes Park for 5 points, B takes Park for 5.","hi-Latn":"Trip 11: A Park se jaakar 5 points leta hai, B Park se 5."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate"},{"from":"gate","to":"flats","text":"2 pts","tone":"mute"},{"from":"store","to":"park","text":"A+B","tone":"main"},{"from":"park","to":"flats","text":"5 pts","tone":"main"}],"title":{"en":"Trip 11: who drives where","hi-Latn":"Trip 11: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[0,41,42,43,44],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"58","tone":"good"},{"label":"Robot B","value":"52","tone":"bad"}]},{"caption":{"en":"Trip 12: A takes Park for 5 points, B takes Park for 5.","hi-Latn":"Trip 12: A Park se jaakar 5 points leta hai, B Park se 5."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate"},{"from":"gate","to":"flats","text":"2 pts","tone":"mute"},{"from":"store","to":"park","text":"A+B","tone":"main"},{"from":"park","to":"flats","text":"5 pts","tone":"main"}],"title":{"en":"Trip 12: who drives where","hi-Latn":"Trip 12: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[0,45,46,47,48],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"63","tone":"good"},{"label":"Robot B","value":"57","tone":"bad"}]},{"caption":{"en":"Trip 13: A takes Park for 5 points, B takes Park for 5.","hi-Latn":"Trip 13: A Park se jaakar 5 points leta hai, B Park se 5."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate"},{"from":"gate","to":"flats","text":"2 pts","tone":"mute"},{"from":"store","to":"park","text":"A+B","tone":"main"},{"from":"park","to":"flats","text":"5 pts","tone":"main"}],"title":{"en":"Trip 13: who drives where","hi-Latn":"Trip 13: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[0,49,50,51,52],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"68","tone":"good"},{"label":"Robot B","value":"62","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Trip 1: both take Gate road and earn 8.","hi-Latn":"Trip 1: dono Gate road lete hain aur 8 kamate hain."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"mute"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"A+B","tone":"main"},{"from":"gate","to":"flats","text":"8 pts","tone":"main"},{"from":"store","to":"park"},{"from":"park","to":"flats","text":"5 pts","tone":"mute"}],"title":{"en":"Trip 1: who drives where","hi-Latn":"Trip 1: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[53,1,2,3,4],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"8","tone":"good"},{"label":"Robot B","value":"8","tone":"bad"}]},{"caption":{"en":"Trip 2: both robots try Park road once. It earns 5, Gate road earns 8.","hi-Latn":"Trip 2: dono robots ek baar Park road aazmate hain. Wahan 5 milte hain, Gate road par 8."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"mute"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate"},{"from":"gate","to":"flats","text":"8 pts","tone":"mute"},{"from":"store","to":"park","text":"A+B","tone":"main"},{"from":"park","to":"flats","text":"5 pts","tone":"main"}],"title":{"en":"Trip 2: who drives where","hi-Latn":"Trip 2: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[53,5,6,7,8],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"13","tone":"good"},{"label":"Robot B","value":"13","tone":"bad"}]},{"caption":{"en":"Trip 3: both take Gate road and earn 8.","hi-Latn":"Trip 3: dono Gate road lete hain aur 8 kamate hain."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"mute"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"A+B","tone":"main"},{"from":"gate","to":"flats","text":"8 pts","tone":"main"},{"from":"store","to":"park"},{"from":"park","to":"flats","text":"5 pts","tone":"mute"}],"title":{"en":"Trip 3: who drives where","hi-Latn":"Trip 3: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[53,9,10,11,12],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"21","tone":"good"},{"label":"Robot B","value":"21","tone":"bad"}]},{"caption":{"en":"Trip 4: both take Gate road and earn 8.","hi-Latn":"Trip 4: dono Gate road lete hain aur 8 kamate hain."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"mute"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"A+B","tone":"main"},{"from":"gate","to":"flats","text":"8 pts","tone":"main"},{"from":"store","to":"park"},{"from":"park","to":"flats","text":"5 pts","tone":"mute"}],"title":{"en":"Trip 4: who drives where","hi-Latn":"Trip 4: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[53,13,14,15,16],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"29","tone":"good"},{"label":"Robot B","value":"29","tone":"bad"}]},{"caption":{"en":"Trip 5: both take Gate road and earn 8.","hi-Latn":"Trip 5: dono Gate road lete hain aur 8 kamate hain."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"mute"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"A+B","tone":"main"},{"from":"gate","to":"flats","text":"8 pts","tone":"main"},{"from":"store","to":"park"},{"from":"park","to":"flats","text":"5 pts","tone":"mute"}],"title":{"en":"Trip 5: who drives where","hi-Latn":"Trip 5: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[53,54,55,56,57],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"37","tone":"good"},{"label":"Robot B","value":"37","tone":"bad"}]},{"caption":{"en":"Trip 6: both take Gate road and earn 8.","hi-Latn":"Trip 6: dono Gate road lete hain aur 8 kamate hain."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"mute"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"A+B","tone":"main"},{"from":"gate","to":"flats","text":"8 pts","tone":"main"},{"from":"store","to":"park"},{"from":"park","to":"flats","text":"5 pts","tone":"mute"}],"title":{"en":"Trip 6: who drives where","hi-Latn":"Trip 6: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[53,58,59,60,61],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"45","tone":"good"},{"label":"Robot B","value":"45","tone":"bad"}]},{"caption":{"en":"Trip 7: both take Gate road and earn 8.","hi-Latn":"Trip 7: dono Gate road lete hain aur 8 kamate hain."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"mute"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"A+B","tone":"main"},{"from":"gate","to":"flats","text":"8 pts","tone":"main"},{"from":"store","to":"park"},{"from":"park","to":"flats","text":"5 pts","tone":"mute"}],"title":{"en":"Trip 7: who drives where","hi-Latn":"Trip 7: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[53,62,63,64,65],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"53","tone":"good"},{"label":"Robot B","value":"53","tone":"bad"}]},{"caption":{"en":"Trip 8: Digging starts on Gate road. A takes Gate for 2 points, B takes Gate for 2.","hi-Latn":"Trip 8: Gate road par khudai shuru. A Gate se jaakar 2 points leta hai, B Gate se 2."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"A+B","tone":"main"},{"from":"gate","to":"flats","text":"2 pts","tone":"main"},{"from":"store","to":"park"},{"from":"park","to":"flats","text":"5 pts","tone":"mute"}],"title":{"en":"Trip 8: who drives where","hi-Latn":"Trip 8: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[53,66,67,68,69],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"55","tone":"good"},{"label":"Robot B","value":"55","tone":"bad"}]},{"caption":{"en":"Trip 9: A takes Gate for 2 points, B takes Gate for 2.","hi-Latn":"Trip 9: A Gate se jaakar 2 points leta hai, B Gate se 2."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"A+B","tone":"main"},{"from":"gate","to":"flats","text":"2 pts","tone":"main"},{"from":"store","to":"park"},{"from":"park","to":"flats","text":"5 pts","tone":"mute"}],"title":{"en":"Trip 9: who drives where","hi-Latn":"Trip 9: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[53,70,71,72,73],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"57","tone":"good"},{"label":"Robot B","value":"57","tone":"bad"}]},{"caption":{"en":"Trip 10: A takes Park for 5 points, B takes Gate for 2.","hi-Latn":"Trip 10: A Park se jaakar 5 points leta hai, B Gate se 2."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"B","tone":"bad"},{"from":"gate","to":"flats","text":"2 pts","tone":"bad"},{"from":"store","to":"park","text":"A","tone":"good"},{"from":"park","to":"flats","text":"5 pts","tone":"good"}],"title":{"en":"Trip 10: who drives where","hi-Latn":"Trip 10: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[53,74,75,76,77],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"62","tone":"good"},{"label":"Robot B","value":"59","tone":"bad"}]},{"caption":{"en":"Trip 11: A takes Park for 5 points, B takes Gate for 2.","hi-Latn":"Trip 11: A Park se jaakar 5 points leta hai, B Gate se 2."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"B","tone":"bad"},{"from":"gate","to":"flats","text":"2 pts","tone":"bad"},{"from":"store","to":"park","text":"A","tone":"good"},{"from":"park","to":"flats","text":"5 pts","tone":"good"}],"title":{"en":"Trip 11: who drives where","hi-Latn":"Trip 11: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[53,78,79,80,81],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"67","tone":"good"},{"label":"Robot B","value":"61","tone":"bad"}]},{"caption":{"en":"Trip 12: A takes Park for 5 points, B takes Gate for 2.","hi-Latn":"Trip 12: A Park se jaakar 5 points leta hai, B Gate se 2."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"B","tone":"bad"},{"from":"gate","to":"flats","text":"2 pts","tone":"bad"},{"from":"store","to":"park","text":"A","tone":"good"},{"from":"park","to":"flats","text":"5 pts","tone":"good"}],"title":{"en":"Trip 12: who drives where","hi-Latn":"Trip 12: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[53,82,83,84,85],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"72","tone":"good"},{"label":"Robot B","value":"63","tone":"bad"}]},{"caption":{"en":"Trip 13: A takes Park for 5 points, B takes Gate for 2.","hi-Latn":"Trip 13: A Park se jaakar 5 points leta hai, B Gate se 2."},"panels":[{"type":"net","nodes":[{"id":"store","x":0.08,"y":0.5,"text":"Store","tone":"mute"},{"id":"gate","x":0.5,"y":0.88,"text":"Gate","tone":"bad"},{"id":"park","x":0.5,"y":0.12,"text":"Park","tone":"mute"},{"id":"flats","x":0.92,"y":0.5,"text":"Flats","tone":"mute"}],"edges":[{"from":"store","to":"gate","text":"B","tone":"bad"},{"from":"gate","to":"flats","text":"2 pts","tone":"bad"},{"from":"store","to":"park","text":"A","tone":"good"},{"from":"park","to":"flats","text":"5 pts","tone":"good"}],"title":{"en":"Trip 13: who drives where","hi-Latn":"Trip 13: kaun kahan jaata hai"}},{"type":"plot","x":[0,14],"y":[0,90],"marks":[53,86,87,88,89],"xLabel":"trip","yLabel":"points so far","title":{"en":"A: line, B: dashed line","hi-Latn":"A: seedhi line, B: dashed line"}}],"readouts":[{"label":"Robot A","value":"77","tone":"good"},{"label":"Robot B","value":"65","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a bandit with plain averages react so slowly when the world changes?",
+    "back": "The newest result counts only 1/N, so after many good trips a bad one hardly moves the estimate. A constant share `alpha` forgets old results at a fixed speed."
+  },
+  "related": [
+    "ml-regret-of-snack-choices",
+    "ml-softmax-stall-picker"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Robot jo purani sadak nahi chhodta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` hai, cases ki ginti. Har case `n`, `k`, `eps` aur `alpha` se shuru hota hai. Phir `k` points wali `n` lines, ek line mein `coins` ki `n` values, aur ek line mein `spare` ki `n` values.",
+      "output_format": "Har case ke liye do lines: li gayi `n` roads, ginti 0 se, phir points ka sum.",
+      "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ n ≤ 20000, and the sum of n ≤ 20000`\n- `1 ≤ k ≤ 8`\n- `0 ≤ points ≤ 100, whole numbers`\n- `0 ≤ eps ≤ 1, 0.01 ≤ alpha ≤ 1`\n- `0 ≤ coins < 1, 0 ≤ spare < k`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek trip aur ek road hamesha hoti hai.",
+        "ties": "Sabse bade se 1e-9 ke andar wale estimates barabar hain; sabse chhota road number liya jaata hai.",
+        "floating": "Points poore numbers hain, isliye sum exact hai."
+      },
+      "hints": [
+        "Ek road ko paanch trips tak haath se chalao: chaar trips 8 points ki aur phir ek 2 ki. Plan ke hisaab se estimate kya hai, aur program kya kehta hai?",
+        "Ek road ki trip 1, 2, 3 aur aage ke liye hissa `s` print karo. Plan chahta hai ki wo kahin girna band kare. Kya aisa hota hai?",
+        "Hissa kabhi `alpha` se neeche nahi jaana chahiye. Dekho ki `1/N` aur `alpha` mein se program kaunsa number rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har road par mile saare points ki list rakho aur har choice se pehle poori list se estimate dobara nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har road ke liye ek estimate aur ek ginti rakho, aur sabse nayi trip ka hissa 1/N aur alpha mein se bada wala rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Trip 2 aur 5 ke coins 0.2 se kam hain, wo road 1 aazmati hain. Khudai se pehle road 0 ka estimate 8 hai. Uski 2 aur 1 points wali trips use 5 par laati hain, jahan tie road 0 jeetti hai, aur phir 3 par. Road 1 ka estimate 5 hai, isliye aakhri do trips wahan jaati hain."
+            },
+            {
+              "explanation": "Case 1 mein `eps` 0 hai, isliye kuch naya kabhi nahi aazmaya jaata: trip 2 ke baad dono estimates 0 hain aur tie road 0 ko jaata hai. Case 2 mein `eps` 1 hai, isliye har trip spare road leti hai: 6 + 1 + 8 = 15."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Store se flats tak do roads ka chhota map, aur ek plot jisme do robots ke kamaye points hain. Kuch trips ke baad Gate road par khudai shuru hoti hai. Ek robot jaldi Park road par aa jaata hai, doosra kaafi der tak wahin rehta hai. Control batata hai ki khudai kab shuru hogi."
+        }
+      ],
+      "revision_card": {
+        "front": "Duniya badalne par plain average wala bandit itni der se kyun samajhta hai?",
+        "back": "Sabse naya result sirf 1/N ginta hai, isliye bahut saari achhi trips ke baad ek kharab trip estimate ko mushkil se hilati hai. Constant hissa `alpha` purane results ko ek tay speed se bhulata hai."
+      }
+    }
+  }
+}

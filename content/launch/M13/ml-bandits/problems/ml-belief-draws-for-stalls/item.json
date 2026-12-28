@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-belief-draws-for-stalls",
+  "version": 1,
+  "title": "Let each stall's belief throw a number",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "bandits",
+      "bayesian"
+    ],
+    "patterns": [
+      "posterior-sampling",
+      "order-statistics"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of choosing by a random draw from each arm's belief, with Beta draws made from sorted uniform numbers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Bandits",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `cases`, the number of cases. Each case has: a line with `k` and `T`; a line with the `k` starting values of `a`; a line with the `k` starting values of `b`; `T` lines with `k` results each; and one line with all the numbers of `u`.",
+  "output_format": "For every case two lines: the `T` stalls played, counted from 1, and then the `k` final average beliefs with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ cases ≤ 60`\n- `1 ≤ k ≤ 100`\n- `1 ≤ T ≤ 440`\n- `1 ≤ starting a, b ≤ 50`\n- `0 < u < 1, at most 4 decimals`\n- `the numbers of u over all cases ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "cases",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 440
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "win",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 100000 over all cases"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one stall and one round.",
+    "ties": "The stall with the smallest number among equal draws.",
+    "floating": "The beliefs are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plays-the-best-average.py"
+      },
+      "expect": "WA",
+      "why": "Skips the draws and always plays the stall with the largest average belief, so an unlucky start is never checked again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-numbers-for-every-stall.py"
+      },
+      "expect": "WA",
+      "why": "Every stall of a round starts at the same place of the list, so the draws are not independent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-stall-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest number among the stalls with equal draws, not the smallest."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 4\n1 1\n1 1\n1 1\n0 1\n0 1\n1 0\n0.65 0.35 0.98 0.07 0.84 0.77 0.63 0.78 0.15 0.41 0.39 0.25 0.45 0.64\n",
+          "expected": "1 1 1 2\n0.400000 0.333333\n",
+          "explanation": "Round 1: draws 0.65 and 0.35, stall 1 wins a prize and is now (2, 1). Round 2: it takes 0.98 and 0.07, the 2nd smallest is 0.98, against 0.84. It loses twice and is at (2, 3). In round 4 it takes 0.41, 0.39, 0.25, 0.45: draw 0.39, against 0.64 at stall 2. That play loses too, so the beliefs end at 2/5 and 1/3."
+        },
+        {
+          "input": "1\n3 3\n2 1 2\n1 3 2\n0 0 1\n0 1 0\n0 1 0\n0.09 0.69 0.82 0.65 0.90 0.33 0.55 0.30 0.86 0.68 0.71 0.11 0.95 0.20 0.29 0.72 0.40 0.93 0.75 0.34 0.70 0.19 0.42 0.02 0.66 0.94 0.83\n",
+          "expected": "1 1 3\n0.400000 0.250000 0.400000\n",
+          "explanation": "Stall 1 starts at (2, 1) and takes 0.09 and 0.69: the 2nd smallest is 0.69. Stall 2 at (1, 3) takes 0.82, 0.65, 0.90: draw 0.65. Stall 3 at (2, 2) takes 0.33, 0.55, 0.30: draw 0.33. Stall 1 is played and loses. In round 3 the draws are 0.70, 0.02 and 0.83, so stall 3 is played; it loses, and its belief ends at 2/5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n1\n1\n0.5\n",
+          "note": "one stall, one round"
+        },
+        {
+          "input": "1\n1 3\n1\n1\n0\n0\n0\n0.1 0.2 0.3 0.4 0.5 0.6\n",
+          "note": "one stall that always loses"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n50\n50\n0\n0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08 0.09 0.10 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.20 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.30 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.40 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.50 0.51 0.52 0.53 0.54 0.55 0.56 0.57 0.58 0.59 0.60 0.61 0.62 0.63 0.64 0.65 0.66 0.67 0.68 0.69 0.70 0.71 0.72 0.73 0.74 0.75 0.76 0.77 0.78 0.79 0.80 0.81 0.82 0.83 0.84 0.85 0.86 0.87 0.88 0.89 0.90 0.91 0.92 0.93 0.94 0.95 0.96 0.97 0.98 0.99\n",
+          "note": "largest starting beliefs"
+        },
+        {
+          "input": "1\n2 2\n1 1\n1 1\n1 0\n0 1\n0.0001 0.9999 0.9999 0.0001 0.0001\n",
+          "note": "numbers at both ends of the range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n1 1 1\n1 1 1\n1 0 0\n0 1 1\n1 1 1\n0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5\n",
+          "note": "all numbers equal: every round is a tie"
+        },
+        {
+          "input": "1\n3 2\n1 1 1\n1 1 1\n0 1 1\n0 1 1\n0.9 0.2 0.1 0.95 0.9 0.3 0.4\n",
+          "note": "the results she did not see are all wins"
+        },
+        {
+          "input": "1\n2 2\n5 1\n1 5\n0 1\n1 0\n0.1 0.2 0.3 0.4 0.5 0.7 0.8 0.9 0.6 0.95 0.9 0.8 0.7 0.6 0.5 0.1 0.2 0.3 0.4 0.15 0.05\n",
+          "note": "the stall with the poor average gets the larger draw"
+        },
+        {
+          "input": "1\n2 1\n1 4\n4 1\n1 0\n0.6 0.7 0.8 0.9 0.1 0.2 0.3 0.55\n",
+          "note": "lopsided beliefs: smallest and largest of the piece"
+        },
+        {
+          "input": "1\n2 2\n3 2\n2 3\n1 1\n1 1\n0.4 0.4 0.4 0.1 0.9 0.4 0.4 0.7 0.7 0.2 0.3 0.3 0.6 0.6 0.6 0.8 0.5\n",
+          "note": "repeated numbers inside one piece"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          10,
+          "tie"
+        ],
+        [
+          13,
+          20,
+          5,
+          12,
+          "win"
+        ],
+        [
+          14,
+          20,
+          5,
+          12,
+          "lose"
+        ],
+        [
+          15,
+          20,
+          4,
+          6,
+          "prior"
+        ],
+        [
+          16,
+          10,
+          4,
+          5,
+          "sure"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5,
+          430,
+          "full"
+        ],
+        [
+          22,
+          1,
+          100,
+          350,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          6,
+          60,
+          "mix"
+        ],
+        [
+          32,
+          30,
+          8,
+          40,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep one place in `u` that only moves forward. How far does it move for one stall?",
+    "Each stall takes a piece of `u` of its own length `a + b - 1`. Sort that piece, or only put its `a`-th smallest number in its place.",
+    "The `a`-th smallest sits at place `a - 1` when you count from 0. Work on copies of `a` and `b`, and after all `k` draws are made, change one number of one stall."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N^2) for N numbers in one draw",
+      "space": "O(N)",
+      "summary": "For each stall, take the smallest number out of its piece again and again until the a-th one comes out."
+    },
+    {
+      "name": "optimal",
+      "time": "O(kT + N) for N numbers in u",
+      "space": "O(N)",
+      "summary": "Walk through u once; for each stall put the a-th smallest number of its piece in place with a partial sort, then change one belief."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three belief curves over the chance of winning. In every round each curve throws one dot, the dot furthest right is played, and that stall's curve gets narrower. Curves of poor stalls stay wide because they are rarely played.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"evening","kind":"choice","label":{"en":"Evening","hi-Latn":"Shaam"},"values":["Monday","Friday"],"start":0}],"marks":[{"type":"line","points":[[0.004,1.992],[0.05124,1.898],[0.09848,1.803],[0.1457,1.709],[0.193,1.614],[0.2402,1.52],[0.2874,1.425],[0.3347,1.331],[0.3819,1.236],[0.4291,1.142],[0.4764,1.047],[0.5236,0.9528],[0.5709,0.8583],[0.6181,0.7638],[0.6653,0.6693],[0.7126,0.5749],[0.7598,0.4804],[0.807,0.3859],[0.8543,0.2914],[0.9015,0.197],[0.9488,0.1025],[0.996,0.008]],"tone":"main"},{"type":"line","points":[[0.004,0.0239],[0.05124,0.2917],[0.09848,0.5327],[0.1457,0.7469],[0.193,0.9343],[0.2402,1.095],[0.2874,1.229],[0.3347,1.336],[0.3819,1.416],[0.4291,1.47],[0.4764,1.497],[0.5236,1.497],[0.5709,1.47],[0.6181,1.416],[0.6653,1.336],[0.7126,1.229],[0.7598,1.095],[0.807,0.9343],[0.8543,0.7469],[0.9015,0.5327],[0.9488,0.2917],[0.996,0.0239]],"tone":"second"},{"type":"line","points":[[0.004,1],[0.05124,1],[0.09848,1],[0.1457,1],[0.193,1],[0.2402,1],[0.2874,1],[0.3347,1],[0.3819,1],[0.4291,1],[0.4764,1],[0.5236,1],[0.5709,1],[0.6181,1],[0.6653,1],[0.7126,1],[0.7598,1],[0.807,1],[0.8543,1],[0.9015,1],[0.9488,1],[0.996,1]],"tone":"third"},{"type":"segments","pairs":[[0,1,1,1]],"tone":"mute","dashed":true},{"type":"words","at":[-0.17,1],"text":{"en":"Stall 1"},"tone":"main"},{"type":"dots","points":[[0.2801,1]],"tone":"main","big":true},{"type":"segments","pairs":[[0,2,1,2]],"tone":"mute","dashed":true},{"type":"words","at":[-0.17,2],"text":{"en":"Stall 2"},"tone":"second"},{"type":"dots","points":[[0.4092,2]],"tone":"second","big":true},{"type":"segments","pairs":[[0,3,1,3]],"tone":"mute","dashed":true},{"type":"words","at":[-0.17,3],"text":{"en":"Stall 3"},"tone":"third"},{"type":"dots","points":[[0.07164,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.3742,1.64,0.4442,2.36]],"tone":"good"},{"type":"line","points":[[0.004,0.0001912],[0.05124,0.02989],[0.09848,0.1049],[0.1457,0.2177],[0.193,0.3606],[0.2402,0.526],[0.2874,0.7064],[0.3347,0.8942],[0.3819,1.082],[0.4291,1.262],[0.4764,1.426],[0.5236,1.567],[0.5709,1.678],[0.6181,1.751],[0.6653,1.778],[0.7126,1.751],[0.7598,1.664],[0.807,1.508],[0.8543,1.276],[0.9015,0.9604],[0.9488,0.5535],[0.996,0.04762]],"tone":"second"},{"type":"dots","points":[[0.6941,1]],"tone":"main","big":true},{"type":"dots","points":[[0.4487,2]],"tone":"second","big":true},{"type":"dots","points":[[0.07334,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.6591,0.64,0.7291,1.36]],"tone":"good"},{"type":"line","points":[[0.004,0.0239],[0.05124,0.2917],[0.09848,0.5327],[0.1457,0.7469],[0.193,0.9343],[0.2402,1.095],[0.2874,1.229],[0.3347,1.336],[0.3819,1.416],[0.4291,1.47],[0.4764,1.497],[0.5236,1.497],[0.5709,1.47],[0.6181,1.416],[0.6653,1.336],[0.7126,1.229],[0.7598,1.095],[0.807,0.9343],[0.8543,0.7469],[0.9015,0.5327],[0.9488,0.2917],[0.996,0.0239]],"tone":"main"},{"type":"dots","points":[[0.8075,1]],"tone":"main","big":true},{"type":"dots","points":[[0.4679,2]],"tone":"second","big":true},{"type":"dots","points":[[0.551,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.7725,0.64,0.8425,1.36]],"tone":"good"},{"type":"line","points":[[0.004,0.0001912],[0.05124,0.02989],[0.09848,0.1049],[0.1457,0.2177],[0.193,0.3606],[0.2402,0.526],[0.2874,0.7064],[0.3347,0.8942],[0.3819,1.082],[0.4291,1.262],[0.4764,1.426],[0.5236,1.567],[0.5709,1.678],[0.6181,1.751],[0.6653,1.778],[0.7126,1.751],[0.7598,1.664],[0.807,1.508],[0.8543,1.276],[0.9015,0.9604],[0.9488,0.5535],[0.996,0.04762]],"tone":"main"},{"type":"dots","points":[[0.613,1]],"tone":"main","big":true},{"type":"dots","points":[[0.3786,2]],"tone":"second","big":true},{"type":"dots","points":[[0.2592,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.578,0.64,0.648,1.36]],"tone":"good"},{"type":"line","points":[[0.004,0.0004762],[0.05124,0.0709],[0.09848,0.2364],[0.1457,0.4649],[0.193,0.7275],[0.2402,0.9992],[0.2874,1.258],[0.3347,1.487],[0.3819,1.672],[0.4291,1.8],[0.4764,1.867],[0.5236,1.867],[0.5709,1.8],[0.6181,1.672],[0.6653,1.487],[0.7126,1.258],[0.7598,0.9992],[0.807,0.7275],[0.8543,0.4649],[0.9015,0.2364],[0.9488,0.0709],[0.996,0.0004762]],"tone":"main"},{"type":"dots","points":[[0.7039,1]],"tone":"main","big":true},{"type":"dots","points":[[0.536,2]],"tone":"second","big":true},{"type":"dots","points":[[0.1079,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.6689,0.64,0.7389,1.36]],"tone":"good"},{"type":"line","points":[[0.004,0.0009485],[0.05124,0.1345],[0.09848,0.4263],[0.1457,0.7943],[0.193,1.174],[0.2402,1.518],[0.2874,1.793],[0.3347,1.979],[0.3819,2.066],[0.4291,2.056],[0.4764,1.955],[0.5236,1.778],[0.5709,1.545],[0.6181,1.277],[0.6653,0.9956],[0.7126,0.7234],[0.7598,0.48],[0.807,0.2807],[0.8543,0.1355],[0.9015,0.04657],[0.9488,0.007265],[0.996,0.000003809]],"tone":"main"},{"type":"dots","points":[[0.4464,1]],"tone":"main","big":true},{"type":"dots","points":[[0.3039,2]],"tone":"second","big":true},{"type":"dots","points":[[0.5752,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.5402,2.64,0.6102,3.36]],"tone":"good"},{"type":"line","points":[[0.004,0.008],[0.05124,0.1025],[0.09848,0.197],[0.1457,0.2914],[0.193,0.3859],[0.2402,0.4804],[0.2874,0.5749],[0.3347,0.6693],[0.3819,0.7638],[0.4291,0.8583],[0.4764,0.9528],[0.5236,1.047],[0.5709,1.142],[0.6181,1.236],[0.6653,1.331],[0.7126,1.425],[0.7598,1.52],[0.807,1.614],[0.8543,1.709],[0.9015,1.803],[0.9488,1.898],[0.996,1.992]],"tone":"third"},{"type":"dots","points":[[0.3594,1]],"tone":"main","big":true},{"type":"dots","points":[[0.6104,2]],"tone":"second","big":true},{"type":"dots","points":[[0.4653,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.5754,1.64,0.6454,2.36]],"tone":"good"},{"type":"line","points":[[0.004,0.000001275],[0.05124,0.002553],[0.09848,0.01722],[0.1457,0.05286],[0.193,0.116],[0.2402,0.2106],[0.2874,0.3384],[0.3347,0.4988],[0.3819,0.6886],[0.4291,0.9023],[0.4764,1.132],[0.5236,1.368],[0.5709,1.597],[0.6181,1.804],[0.6653,1.971],[0.7126,2.08],[0.7598,2.107],[0.807,2.029],[0.8543,1.817],[0.9015,1.443],[0.9488,0.8752],[0.996,0.07904]],"tone":"second"},{"type":"dots","points":[[0.3745,1]],"tone":"main","big":true},{"type":"dots","points":[[0.5326,2]],"tone":"second","big":true},{"type":"dots","points":[[0.8034,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.7684,2.64,0.8384,3.36]],"tone":"good"},{"type":"line","points":[[0.004,0.0239],[0.05124,0.2917],[0.09848,0.5327],[0.1457,0.7469],[0.193,0.9343],[0.2402,1.095],[0.2874,1.229],[0.3347,1.336],[0.3819,1.416],[0.4291,1.47],[0.4764,1.497],[0.5236,1.497],[0.5709,1.47],[0.6181,1.416],[0.6653,1.336],[0.7126,1.229],[0.7598,1.095],[0.807,0.9343],[0.8543,0.7469],[0.9015,0.5327],[0.9488,0.2917],[0.996,0.0239]],"tone":"third"},{"type":"dots","points":[[0.4817,1]],"tone":"main","big":true},{"type":"dots","points":[[0.8131,2]],"tone":"second","big":true},{"type":"dots","points":[[0.8254,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.7904,2.64,0.8604,3.36]],"tone":"good"},{"type":"line","points":[[0.004,0.04762],[0.05124,0.5535],[0.09848,0.9604],[0.1457,1.276],[0.193,1.508],[0.2402,1.664],[0.2874,1.751],[0.3347,1.778],[0.3819,1.751],[0.4291,1.678],[0.4764,1.567],[0.5236,1.426],[0.5709,1.262],[0.6181,1.082],[0.6653,0.8942],[0.7126,0.7064],[0.7598,0.526],[0.807,0.3606],[0.8543,0.2177],[0.9015,0.1049],[0.9488,0.02989],[0.996,0.0001912]],"tone":"third"},{"type":"dots","points":[[0.5215,1]],"tone":"main","big":true},{"type":"dots","points":[[0.24,2]],"tone":"second","big":true},{"type":"dots","points":[[0.2897,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.4865,0.64,0.5565,1.36]],"tone":"good"},{"type":"line","points":[[0.004,0.001653],[0.05124,0.2234],[0.09848,0.6726],[0.1457,1.187],[0.193,1.658],[0.2402,2.019],[0.2874,2.236],[0.3347,2.304],[0.3819,2.235],[0.4291,2.054],[0.4764,1.791],[0.5236,1.483],[0.5709,1.161],[0.6181,0.8533],[0.6653,0.5831],[0.7126,0.3639],[0.7598,0.2018],[0.807,0.0948],[0.8543,0.03455],[0.9015,0.008025],[0.9488,0.0006514],[0.996,2.667e-8]],"tone":"main"},{"type":"dots","points":[[0.3825,1]],"tone":"main","big":true},{"type":"dots","points":[[0.8451,2]],"tone":"second","big":true},{"type":"dots","points":[[0.1835,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.8101,1.64,0.8801,2.36]],"tone":"good"},{"type":"line","points":[[0.004,7.649e-9],[0.05124,0.0001962],[0.09848,0.002543],[0.1457,0.01155],[0.193,0.03356],[0.2402,0.07587],[0.2874,0.1459],[0.3347,0.2504],[0.3819,0.3945],[0.4291,0.5808],[0.4764,0.809],[0.5236,1.074],[0.5709,1.367],[0.6181,1.672],[0.6653,1.967],[0.7126,2.223],[0.7598,2.402],[0.807,2.456],[0.8543,2.328],[0.9015,1.951],[0.9488,1.245],[0.996,0.1181]],"tone":"second"},{"type":"dots","points":[[0.4537,1]],"tone":"main","big":true},{"type":"dots","points":[[0.951,2]],"tone":"second","big":true},{"type":"dots","points":[[0.7064,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.916,1.64,0.986,2.36]],"tone":"good"},{"type":"line","points":[[0.004,4.284e-11],[0.05124,0.00001407],[0.09848,0.0003507],[0.1457,0.002357],[0.193,0.009066],[0.2402,0.02551],[0.2874,0.05871],[0.3347,0.1173],[0.3819,0.2109],[0.4291,0.349],[0.4764,0.5396],[0.5236,0.7876],[0.5709,1.093],[0.6181,1.447],[0.6653,1.833],[0.7126,2.218],[0.7598,2.555],[0.807,2.775],[0.8543,2.785],[0.9015,2.463],[0.9488,1.654],[0.996,0.1647]],"tone":"second"},{"type":"dots","points":[[0.1473,1]],"tone":"main","big":true},{"type":"dots","points":[[0.9032,2]],"tone":"second","big":true},{"type":"dots","points":[[0.3071,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.8682,1.64,0.9382,2.36]],"tone":"good"},{"type":"line","points":[[0.004,2.285e-13],[0.05124,9.614e-7],[0.09848,0.00004604],[0.1457,0.0004579],[0.193,0.002332],[0.2402,0.00817],[0.2874,0.0225],[0.3347,0.05235],[0.3819,0.1074],[0.4291,0.1997],[0.4764,0.3427],[0.5236,0.5498],[0.5709,0.8317],[0.6181,1.193],[0.6653,1.626],[0.7126,2.107],[0.7598,2.588],[0.807,2.986],[0.8543,3.172],[0.9015,2.961],[0.9488,2.093],[0.996,0.2187]],"tone":"second"},{"type":"dots","points":[[0.2269,1]],"tone":"main","big":true},{"type":"dots","points":[[0.9462,2]],"tone":"second","big":true},{"type":"dots","points":[[0.4598,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.9112,1.64,0.9812,2.36]],"tone":"good"},{"type":"dots","points":[[0.309,1]],"tone":"main","big":true},{"type":"dots","points":[[0.2431,2]],"tone":"second","big":true},{"type":"dots","points":[[0.1406,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.274,0.64,0.344,1.36]],"tone":"good"},{"type":"dots","points":[[0.5266,1]],"tone":"main","big":true},{"type":"dots","points":[[0.5343,2]],"tone":"second","big":true},{"type":"dots","points":[[0.4219,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.4993,1.64,0.5693,2.36]],"tone":"good"},{"type":"dots","points":[[0.8846,1]],"tone":"main","big":true},{"type":"dots","points":[[0.4501,2]],"tone":"second","big":true},{"type":"dots","points":[[0.683,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.8496,0.64,0.9196,1.36]],"tone":"good"},{"type":"dots","points":[[0.4631,1]],"tone":"main","big":true},{"type":"dots","points":[[0.3662,2]],"tone":"second","big":true},{"type":"dots","points":[[0.2724,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.4281,0.64,0.4981,1.36]],"tone":"good"},{"type":"dots","points":[[0.7492,1]],"tone":"main","big":true},{"type":"dots","points":[[0.5246,2]],"tone":"second","big":true},{"type":"dots","points":[[0.874,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.839,2.64,0.909,3.36]],"tone":"good"},{"type":"dots","points":[[0.749,1]],"tone":"main","big":true},{"type":"dots","points":[[0.9201,2]],"tone":"second","big":true},{"type":"dots","points":[[0.9895,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.9545,2.64,1,3.36]],"tone":"good"},{"type":"dots","points":[[0.2014,1]],"tone":"main","big":true},{"type":"dots","points":[[0.5554,2]],"tone":"second","big":true},{"type":"dots","points":[[0.7657,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.7307,2.64,0.8007,3.36]],"tone":"good"},{"type":"dots","points":[[0.3372,1]],"tone":"main","big":true},{"type":"dots","points":[[0.3555,2]],"tone":"second","big":true},{"type":"dots","points":[[0.7342,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.6992,2.64,0.7692,3.36]],"tone":"good"},{"type":"line","points":[[0.004,0.0004762],[0.05124,0.0709],[0.09848,0.2364],[0.1457,0.4649],[0.193,0.7275],[0.2402,0.9992],[0.2874,1.258],[0.3347,1.487],[0.3819,1.672],[0.4291,1.8],[0.4764,1.867],[0.5236,1.867],[0.5709,1.8],[0.6181,1.672],[0.6653,1.487],[0.7126,1.258],[0.7598,0.9992],[0.807,0.7275],[0.8543,0.4649],[0.9015,0.2364],[0.9488,0.0709],[0.996,0.0004762]],"tone":"third"},{"type":"dots","points":[[0.3675,1]],"tone":"main","big":true},{"type":"dots","points":[[0.5575,2]],"tone":"second","big":true},{"type":"dots","points":[[0.305,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.5225,1.64,0.5925,2.36]],"tone":"good"},{"type":"dots","points":[[0.4719,1]],"tone":"main","big":true},{"type":"dots","points":[[0.3199,2]],"tone":"second","big":true},{"type":"dots","points":[[0.4901,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.4551,2.64,0.5251,3.36]],"tone":"good"},{"type":"line","points":[[0.004,0.0009485],[0.05124,0.1345],[0.09848,0.4263],[0.1457,0.7943],[0.193,1.174],[0.2402,1.518],[0.2874,1.793],[0.3347,1.979],[0.3819,2.066],[0.4291,2.056],[0.4764,1.955],[0.5236,1.778],[0.5709,1.545],[0.6181,1.277],[0.6653,0.9956],[0.7126,0.7234],[0.7598,0.48],[0.807,0.2807],[0.8543,0.1355],[0.9015,0.04657],[0.9488,0.007265],[0.996,0.000003809]],"tone":"third"},{"type":"dots","points":[[0.3873,1]],"tone":"main","big":true},{"type":"dots","points":[[0.7,2]],"tone":"second","big":true},{"type":"dots","points":[[0.6735,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.665,1.64,0.735,2.36]],"tone":"good"},{"type":"dots","points":[[0.21,1]],"tone":"main","big":true},{"type":"dots","points":[[0.6731,2]],"tone":"second","big":true},{"type":"dots","points":[[0.4181,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.6381,1.64,0.7081,2.36]],"tone":"good"},{"type":"dots","points":[[0.3981,1]],"tone":"main","big":true},{"type":"dots","points":[[0.8711,2]],"tone":"second","big":true},{"type":"dots","points":[[0.2317,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.8361,1.64,0.9061,2.36]],"tone":"good"},{"type":"dots","points":[[0.5783,1]],"tone":"main","big":true},{"type":"dots","points":[[0.9651,2]],"tone":"second","big":true},{"type":"dots","points":[[0.2831,3]],"tone":"third","big":true},{"type":"rects","boxes":[[0.9301,1.64,1,2.36]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Round 1: the draws are 0.28, 0.41 and 0.07. Stall 2 is played and gives a prize.","hi-Latn":"Round 1: draws 0.28, 0.41 aur 0.07 hain. Stall 2 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[0,1,2],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,5,6,7,8,9,10,11,12],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"0","tone":"main"},{"label":"Plays at 2","value":"1","tone":"second"},{"label":"Plays at 3","value":"0","tone":"third"}]},{"caption":{"en":"Round 2: the draws are 0.69, 0.45 and 0.07. Stall 1 is played and gives a prize.","hi-Latn":"Round 2: draws 0.69, 0.45 aur 0.07 hain. Stall 1 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[0,13,2],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,14,6,7,15,9,10,16,17],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"1","tone":"main"},{"label":"Plays at 2","value":"1","tone":"second"},{"label":"Plays at 3","value":"0","tone":"third"}]},{"caption":{"en":"Round 3: the draws are 0.81, 0.47 and 0.55. Stall 1 is played and gives a prize.","hi-Latn":"Round 3: draws 0.81, 0.47 aur 0.55 hain. Stall 1 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[18,13,2],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,19,6,7,20,9,10,21,22],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"2","tone":"main"},{"label":"Plays at 2","value":"1","tone":"second"},{"label":"Plays at 3","value":"0","tone":"third"}]},{"caption":{"en":"Round 4: the draws are 0.61, 0.38 and 0.26. Stall 1 is played and gives nothing.","hi-Latn":"Round 4: draws 0.61, 0.38 aur 0.26 hain. Stall 1 par khela aur kuch nahi mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[23,13,2],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,24,6,7,25,9,10,26,27],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"3","tone":"main"},{"label":"Plays at 2","value":"1","tone":"second"},{"label":"Plays at 3","value":"0","tone":"third"}]},{"caption":{"en":"Round 5: the draws are 0.70, 0.54 and 0.11. Stall 1 is played and gives nothing.","hi-Latn":"Round 5: draws 0.70, 0.54 aur 0.11 hain. Stall 1 par khela aur kuch nahi mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[28,13,2],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,29,6,7,30,9,10,31,32],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"4","tone":"main"},{"label":"Plays at 2","value":"1","tone":"second"},{"label":"Plays at 3","value":"0","tone":"third"}]},{"caption":{"en":"Round 6: the draws are 0.45, 0.30 and 0.58. Stall 3 is played and gives a prize.","hi-Latn":"Round 6: draws 0.45, 0.30 aur 0.58 hain. Stall 3 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[33,13,2],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,34,6,7,35,9,10,36,37],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"4","tone":"main"},{"label":"Plays at 2","value":"1","tone":"second"},{"label":"Plays at 3","value":"1","tone":"third"}]},{"caption":{"en":"Round 7: the draws are 0.36, 0.61 and 0.47. Stall 2 is played and gives a prize.","hi-Latn":"Round 7: draws 0.36, 0.61 aur 0.47 hain. Stall 2 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[33,13,38],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,39,6,7,40,9,10,41,42],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"4","tone":"main"},{"label":"Plays at 2","value":"2","tone":"second"},{"label":"Plays at 3","value":"1","tone":"third"}]},{"caption":{"en":"Round 8: the draws are 0.37, 0.53 and 0.80. Stall 3 is played and gives nothing.","hi-Latn":"Round 8: draws 0.37, 0.53 aur 0.80 hain. Stall 3 par khela aur kuch nahi mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[33,43,38],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,44,6,7,45,9,10,46,47],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"4","tone":"main"},{"label":"Plays at 2","value":"2","tone":"second"},{"label":"Plays at 3","value":"2","tone":"third"}]},{"caption":{"en":"Round 9: the draws are 0.48, 0.81 and 0.83. Stall 3 is played and gives nothing.","hi-Latn":"Round 9: draws 0.48, 0.81 aur 0.83 hain. Stall 3 par khela aur kuch nahi mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[33,43,48],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,49,6,7,50,9,10,51,52],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"4","tone":"main"},{"label":"Plays at 2","value":"2","tone":"second"},{"label":"Plays at 3","value":"3","tone":"third"}]},{"caption":{"en":"Round 10: the draws are 0.52, 0.24 and 0.29. Stall 1 is played and gives nothing.","hi-Latn":"Round 10: draws 0.52, 0.24 aur 0.29 hain. Stall 1 par khela aur kuch nahi mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[33,43,53],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,54,6,7,55,9,10,56,57],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"5","tone":"main"},{"label":"Plays at 2","value":"2","tone":"second"},{"label":"Plays at 3","value":"3","tone":"third"}]},{"caption":{"en":"Round 11: the draws are 0.38, 0.85 and 0.18. Stall 2 is played and gives a prize.","hi-Latn":"Round 11: draws 0.38, 0.85 aur 0.18 hain. Stall 2 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[58,43,53],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,59,6,7,60,9,10,61,62],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"5","tone":"main"},{"label":"Plays at 2","value":"3","tone":"second"},{"label":"Plays at 3","value":"3","tone":"third"}]},{"caption":{"en":"Round 12: the draws are 0.45, 0.95 and 0.71. Stall 2 is played and gives a prize.","hi-Latn":"Round 12: draws 0.45, 0.95 aur 0.71 hain. Stall 2 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[58,63,53],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,64,6,7,65,9,10,66,67],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"5","tone":"main"},{"label":"Plays at 2","value":"4","tone":"second"},{"label":"Plays at 3","value":"3","tone":"third"}]},{"caption":{"en":"Round 13: the draws are 0.15, 0.90 and 0.31. Stall 2 is played and gives a prize.","hi-Latn":"Round 13: draws 0.15, 0.90 aur 0.31 hain. Stall 2 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[58,68,53],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,69,6,7,70,9,10,71,72],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"5","tone":"main"},{"label":"Plays at 2","value":"5","tone":"second"},{"label":"Plays at 3","value":"3","tone":"third"}]},{"caption":{"en":"Round 14: the draws are 0.23, 0.95 and 0.46. Stall 2 is played and gives nothing.","hi-Latn":"Round 14: draws 0.23, 0.95 aur 0.46 hain. Stall 2 par khela aur kuch nahi mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[58,73,53],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,74,6,7,75,9,10,76,77],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"5","tone":"main"},{"label":"Plays at 2","value":"6","tone":"second"},{"label":"Plays at 3","value":"3","tone":"third"}]}]},{"frames":[{"caption":{"en":"Round 1: the draws are 0.31, 0.24 and 0.14. Stall 1 is played and gives a prize.","hi-Latn":"Round 1: draws 0.31, 0.24 aur 0.14 hain. Stall 1 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[0,1,2],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,78,6,7,79,9,10,80,81],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"1","tone":"main"},{"label":"Plays at 2","value":"0","tone":"second"},{"label":"Plays at 3","value":"0","tone":"third"}]},{"caption":{"en":"Round 2: the draws are 0.53, 0.53 and 0.42. Stall 2 is played and gives a prize.","hi-Latn":"Round 2: draws 0.53, 0.53 aur 0.42 hain. Stall 2 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[18,1,2],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,82,6,7,83,9,10,84,85],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"1","tone":"main"},{"label":"Plays at 2","value":"1","tone":"second"},{"label":"Plays at 3","value":"0","tone":"third"}]},{"caption":{"en":"Round 3: the draws are 0.88, 0.45 and 0.68. Stall 1 is played and gives a prize.","hi-Latn":"Round 3: draws 0.88, 0.45 aur 0.68 hain. Stall 1 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[18,13,2],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,86,6,7,87,9,10,88,89],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"2","tone":"main"},{"label":"Plays at 2","value":"1","tone":"second"},{"label":"Plays at 3","value":"0","tone":"third"}]},{"caption":{"en":"Round 4: the draws are 0.46, 0.37 and 0.27. Stall 1 is played and gives nothing.","hi-Latn":"Round 4: draws 0.46, 0.37 aur 0.27 hain. Stall 1 par khela aur kuch nahi mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[23,13,2],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,90,6,7,91,9,10,92,93],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"3","tone":"main"},{"label":"Plays at 2","value":"1","tone":"second"},{"label":"Plays at 3","value":"0","tone":"third"}]},{"caption":{"en":"Round 5: the draws are 0.75, 0.52 and 0.87. Stall 3 is played and gives a prize.","hi-Latn":"Round 5: draws 0.75, 0.52 aur 0.87 hain. Stall 3 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[28,13,2],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,94,6,7,95,9,10,96,97],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"3","tone":"main"},{"label":"Plays at 2","value":"1","tone":"second"},{"label":"Plays at 3","value":"1","tone":"third"}]},{"caption":{"en":"Round 6: the draws are 0.75, 0.92 and 0.99. Stall 3 is played and gives nothing.","hi-Latn":"Round 6: draws 0.75, 0.92 aur 0.99 hain. Stall 3 par khela aur kuch nahi mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[28,13,38],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,98,6,7,99,9,10,100,101],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"3","tone":"main"},{"label":"Plays at 2","value":"1","tone":"second"},{"label":"Plays at 3","value":"2","tone":"third"}]},{"caption":{"en":"Round 7: the draws are 0.20, 0.56 and 0.77. Stall 3 is played and gives nothing.","hi-Latn":"Round 7: draws 0.20, 0.56 aur 0.77 hain. Stall 3 par khela aur kuch nahi mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[28,13,48],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,102,6,7,103,9,10,104,105],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"3","tone":"main"},{"label":"Plays at 2","value":"1","tone":"second"},{"label":"Plays at 3","value":"3","tone":"third"}]},{"caption":{"en":"Round 8: the draws are 0.34, 0.36 and 0.73. Stall 3 is played and gives a prize.","hi-Latn":"Round 8: draws 0.34, 0.36 aur 0.73 hain. Stall 3 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[28,13,53],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,106,6,7,107,9,10,108,109],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"3","tone":"main"},{"label":"Plays at 2","value":"1","tone":"second"},{"label":"Plays at 3","value":"4","tone":"third"}]},{"caption":{"en":"Round 9: the draws are 0.37, 0.56 and 0.31. Stall 2 is played and gives a prize.","hi-Latn":"Round 9: draws 0.37, 0.56 aur 0.31 hain. Stall 2 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[28,13,110],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,111,6,7,112,9,10,113,114],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"3","tone":"main"},{"label":"Plays at 2","value":"2","tone":"second"},{"label":"Plays at 3","value":"4","tone":"third"}]},{"caption":{"en":"Round 10: the draws are 0.47, 0.32 and 0.49. Stall 3 is played and gives nothing.","hi-Latn":"Round 10: draws 0.47, 0.32 aur 0.49 hain. Stall 3 par khela aur kuch nahi mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[28,43,110],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,115,6,7,116,9,10,117,118],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"3","tone":"main"},{"label":"Plays at 2","value":"2","tone":"second"},{"label":"Plays at 3","value":"5","tone":"third"}]},{"caption":{"en":"Round 11: the draws are 0.39, 0.70 and 0.67. Stall 2 is played and gives a prize.","hi-Latn":"Round 11: draws 0.39, 0.70 aur 0.67 hain. Stall 2 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[28,43,119],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,120,6,7,121,9,10,122,123],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"3","tone":"main"},{"label":"Plays at 2","value":"3","tone":"second"},{"label":"Plays at 3","value":"5","tone":"third"}]},{"caption":{"en":"Round 12: the draws are 0.21, 0.67 and 0.42. Stall 2 is played and gives a prize.","hi-Latn":"Round 12: draws 0.21, 0.67 aur 0.42 hain. Stall 2 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[28,63,119],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,124,6,7,125,9,10,126,127],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"3","tone":"main"},{"label":"Plays at 2","value":"4","tone":"second"},{"label":"Plays at 3","value":"5","tone":"third"}]},{"caption":{"en":"Round 13: the draws are 0.40, 0.87 and 0.23. Stall 2 is played and gives a prize.","hi-Latn":"Round 13: draws 0.40, 0.87 aur 0.23 hain. Stall 2 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[28,68,119],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,128,6,7,129,9,10,130,131],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"3","tone":"main"},{"label":"Plays at 2","value":"5","tone":"second"},{"label":"Plays at 3","value":"5","tone":"third"}]},{"caption":{"en":"Round 14: the draws are 0.58, 0.97 and 0.28. Stall 2 is played and gives a prize.","hi-Latn":"Round 14: draws 0.58, 0.97 aur 0.28 hain. Stall 2 par khela aur inaam mila."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.5],"marks":[28,73,119],"xLabel":"chance of a prize","yLabel":"belief","title":{"en":"What she believes before this round","hi-Latn":"Is round se pehle uski belief"}},{"type":"plot","x":[-0.34,1],"y":[0.4,3.6],"marks":[3,4,132,6,7,133,9,10,134,135],"xLabel":"draw","title":{"en":"Draws: the boxed one is played","hi-Latn":"Draws: box wala khela jaata hai"}}],"readouts":[{"label":"Plays at 1","value":"3","tone":"main"},{"label":"Plays at 2","value":"6","tone":"second"},{"label":"Plays at 3","value":"5","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you explore without a bonus or a fixed share of random picks?",
+    "back": "Keep a belief for each option, draw one number from each belief and play the largest. Uncertain options throw widely and sometimes win; surely bad ones almost never do."
+  },
+  "related": [
+    "ml-optimistic-laddoo-counter",
+    "ml-softmax-stall-picker",
+    "ml-halving-taste-rounds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har stall ka bharosa ek number nikaale",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `cases` hai, cases ki ginti. Har case mein hain: `k` aur `T` ki ek line; `a` ki `k` shuruaati values ki ek line; `b` ki `k` shuruaati values ki ek line; `T` lines jinme `k` results hain; aur ek line mein `u` ke saare numbers.",
+      "output_format": "Har case ke liye do lines: `T` stalls jahan wo kheli, 1 se gin kar, aur phir `k` aakhri average beliefs 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ cases ≤ 60`\n- `1 ≤ k ≤ 100`\n- `1 ≤ T ≤ 440`\n- `1 ≤ starting a, b ≤ 50`\n- `0 < u < 1, at most 4 decimals`\n- `the numbers of u over all cases ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek stall aur ek round hamesha hota hai.",
+        "ties": "Barabar draws mein sabse chhote number wala stall.",
+        "floating": "Beliefs 0.000001 ki chhoot ke saath dekhi jaati hain."
+      },
+      "hints": [
+        "`u` mein ek jagah yaad rakho jo sirf aage badhti hai. Ek stall ke liye wo kitna aage jaati hai?",
+        "Har stall `u` ka apna tukda leta hai jiski length `a + b - 1` hai. Us tukde ko sort karo, ya sirf uske `a`-th sabse chhote number ko uski jagah par laao.",
+        "0 se ginne par `a`-th sabse chhota jagah `a - 1` par hota hai. `a` aur `b` ki copies par kaam karo, aur saare `k` draws banne ke baad ek stall ka ek number badlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stall ke tukde se sabse chhota number baar baar nikaalo jab tak a-th number na nikle."
+        },
+        {
+          "name": "optimal",
+          "summary": "u ko ek baar mein paar karo; har stall ke tukde ka a-th sabse chhota number partial sort se uski jagah laao, phir ek belief badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Round 1: draws 0.65 aur 0.35, stall 1 inaam deta hai aur ab (2, 1) hai. Round 2: wo 0.98 aur 0.07 leta hai, 2nd sabse chhota 0.98 hai, saamne 0.84. Wo do baar haarta hai aur (2, 3) par hai. Round 4 mein wo 0.41, 0.39, 0.25, 0.45 leta hai: draw 0.39, stall 2 par 0.64. Wo khel bhi haarta hai, isliye beliefs 2/5 aur 1/3 par khatam hoti hain."
+            },
+            {
+              "explanation": "Stall 1 (2, 1) se shuru hota hai aur 0.09 aur 0.69 leta hai: 2nd sabse chhota 0.69 hai. Stall 2 (1, 3) par 0.82, 0.65, 0.90 leta hai: draw 0.65. Stall 3 (2, 2) par 0.33, 0.55, 0.30 leta hai: draw 0.33. Stall 1 khela jaata hai aur haarta hai. Round 3 mein draws 0.70, 0.02 aur 0.83 hain, isliye stall 3 khela jaata hai; wo haarta hai aur uski belief 2/5 par khatam hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Jeetne ki chance par teen belief curves. Har round mein har curve ek dot phenkti hai, sabse daayein wala dot khela jaata hai, aur us stall ki curve patli hoti jaati hai. Kamzor stalls ki curve chaudi rehti hai kyunki wahan kam khela jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Bonus ya tay hisse ke random picks ke bina explore kaise karein?",
+        "back": "Har option ki belief rakho, har belief se ek number draw karo aur sabse bada khelo. Jinke baare mein pakka nahi, unke draw door tak jaate hain aur kabhi jeet jaate hain; pakke kharab wale lagbhag kabhi nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-regret-of-snack-choices",
+  "version": 1,
+  "title": "What the snack choices really cost",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "bandits",
+      "regret"
+    ],
+    "patterns": [
+      "cumulative-sum",
+      "running-average"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school fair story, numbers and tests; the classic idea is the regret of a bandit player.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Bandits",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `k` and `n`; the `k` values of `means`; the `n` values of `picks`; the `n` values of `rewards`.",
+  "output_format": "For every case two lines: the `n` totals, then the `n` values per plate, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 1000`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-100 ≤ means, rewards ≤ 100, at most 2 decimals`\n- `0 ≤ picks < k`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "means",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "picks",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "rewards",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one snack and one plate.",
+    "ties": "Two snacks may share the best average; picking either has regret 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-plate-seen.py"
+      },
+      "expect": "WA",
+      "why": "Compares with the best plate in the log, which is one lucky plate and not the best average."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-luck.py"
+      },
+      "expect": "WA",
+      "why": "Takes away the points the plate gave, so a cold plate of the best snack looks like a bad choice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-of-the-tried.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the best only among snacks that were picked, so never trying the best snack costs nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-starts-at-zero.py"
+      },
+      "expect": "WA",
+      "why": "Starts the search for the best average at 0, which is wrong when every average is negative."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4\n6.00 9.00 4.00\n2 0 1 1\n4.00 6.00 9.00 9.00\n",
+          "expected": "5.000000 8.000000 8.000000 8.000000\n5.000000 4.000000 2.666667 2.000000\n",
+          "explanation": "The best average is 9. The picks have averages 4, 6, 9, 9, so the gaps are 5, 3, 0, 0. The total stays at 8 while the regret per plate falls from 5 to 2."
+        },
+        {
+          "input": "2\n2 3\n3.50 1.25\n1 0 1\n1.25 3.50 1.25\n1 2\n7.00\n0 0\n7.00 7.00\n",
+          "expected": "2.250000 2.250000 4.500000\n2.250000 1.125000 1.500000\n0.000000 0.000000\n0.000000 0.000000\n",
+          "explanation": "In case 1 the second snack costs 2.25 each time it is picked, on plates 1 and 3. In case 2 there is only one snack, so no choice can be wrong."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n4.00\n0\n9.00\n",
+          "note": "one snack, one plate"
+        },
+        {
+          "input": "1\n2 1\n10.00 30.00\n0\n35.00\n",
+          "note": "one plate of the worse snack"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4\n-100.00 100.00\n0 1 0 0\n-100.00 90.00 -95.00 -100.00\n",
+          "note": "averages at both ends"
+        },
+        {
+          "input": "1\n12 1\n1.00 2.00 3.00 4.00 5.00 6.00 7.00 8.00 9.00 10.00 11.00 12.00\n3\n-2.00\n",
+          "note": "many snacks, one plate"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 5\n5.00 40.00 7.50\n0 2 0 2 2\n6.00 8.00 4.00 7.00 7.00\n",
+          "note": "the best snack is never tried"
+        },
+        {
+          "input": "1\n3 4\n-8.00 -3.00 -20.00\n0 1 2 1\n-7.00 -1.00 -25.00 -4.00\n",
+          "note": "every average is negative"
+        },
+        {
+          "input": "1\n2 4\n50.00 20.00\n0 0 0 0\n12.00 9.00 31.00 0.00\n",
+          "note": "only the best snack, with bad luck on every plate"
+        },
+        {
+          "input": "1\n3 4\n15.00 15.00 4.00\n0 1 2 0\n18.00 11.00 25.00 15.00\n",
+          "note": "two snacks share the best average"
+        },
+        {
+          "input": "1\n2 3\n10.00 12.00\n0 0 1\n60.00 2.00 12.00\n",
+          "note": "a lucky plate of a poor snack beats the best average"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          8,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          6,
+          10,
+          "miss"
+        ],
+        [
+          14,
+          30,
+          5,
+          8,
+          "neg"
+        ],
+        [
+          15,
+          20,
+          6,
+          20,
+          "learn"
+        ],
+        [
+          16,
+          40,
+          4,
+          6,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          100,
+          2000,
+          "fullneg"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          300,
+          400,
+          "miss"
+        ],
+        [
+          32,
+          60,
+          1000,
+          300,
+          "learn"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Meenu picks the best snack and the plate happens to be cold. Did she choose badly?",
+    "Regret looks only at true averages. Which one number is the same for every plate of the log?",
+    "Look up the average of each picked snack, take it away from the largest average of all snacks, then keep a running sum. Plate number `t` divides by `t`, counted from 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k + n^2)",
+      "space": "O(n)",
+      "summary": "For every plate, look for the best average again and add up the regret of all picks from the first one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k + n)",
+      "space": "O(n)",
+      "summary": "Find the largest average once, look up the average of every pick in one step, and let a running sum carry the total from plate to plate."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve plates in a row. A box on each plate shows the gap between the best snack's average and the average of the snack picked; below, the gaps pile up into the total regret. Three ways of choosing can be compared.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"How she picks","hi-Latn":"Kaise chunti hai"},"values":["tries all first","loyal to one","goes round"],"start":0}],"marks":[{"type":"segments","pairs":[[0.4,8,12.6,8]],"tone":"good","dashed":true},{"type":"rects","boxes":[[0.6,5,1.4,8]],"tone":"bad"},{"type":"dots","points":[[1,5]],"tone":"main"},{"type":"line","points":[[0,0],[1,3]],"tone":"main"},{"type":"dots","points":[[1,3]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,5,1.4,8]],"tone":"second"},{"type":"dots","points":[[1,5],[2,8]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3]],"tone":"main"},{"type":"dots","points":[[2,3]],"tone":"good","big":true},{"type":"rects","boxes":[[2.6,3,3.4,8]],"tone":"bad"},{"type":"dots","points":[[1,5],[2,8],[3,3]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8]],"tone":"main"},{"type":"dots","points":[[3,8]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,5,1.4,8],[2.6,3,3.4,8]],"tone":"second"},{"type":"rects","boxes":[[3.6,6.5,4.4,8]],"tone":"bad"},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5]],"tone":"main"},{"type":"dots","points":[[4,9.5]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,5,1.4,8],[2.6,3,3.4,8],[3.6,6.5,4.4,8]],"tone":"second"},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,8]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,9.5]],"tone":"main"},{"type":"dots","points":[[5,9.5]],"tone":"good","big":true},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,8],[6,8]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,9.5],[6,9.5]],"tone":"main"},{"type":"dots","points":[[6,9.5]],"tone":"good","big":true},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,8],[6,8],[7,8]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,9.5],[6,9.5],[7,9.5]],"tone":"main"},{"type":"dots","points":[[7,9.5]],"tone":"good","big":true},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,8],[6,8],[7,8],[8,8]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,9.5],[6,9.5],[7,9.5],[8,9.5]],"tone":"main"},{"type":"dots","points":[[8,9.5]],"tone":"good","big":true},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,8],[6,8],[7,8],[8,8],[9,8]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,9.5],[6,9.5],[7,9.5],[8,9.5],[9,9.5]],"tone":"main"},{"type":"dots","points":[[9,9.5]],"tone":"good","big":true},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,8],[6,8],[7,8],[8,8],[9,8],[10,8]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,9.5],[6,9.5],[7,9.5],[8,9.5],[9,9.5],[10,9.5]],"tone":"main"},{"type":"dots","points":[[10,9.5]],"tone":"good","big":true},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,8],[6,8],[7,8],[8,8],[9,8],[10,8],[11,8]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,9.5],[6,9.5],[7,9.5],[8,9.5],[9,9.5],[10,9.5],[11,9.5]],"tone":"main"},{"type":"dots","points":[[11,9.5]],"tone":"good","big":true},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,8],[6,8],[7,8],[8,8],[9,8],[10,8],[11,8],[12,8]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,9.5],[6,9.5],[7,9.5],[8,9.5],[9,9.5],[10,9.5],[11,9.5],[12,9.5]],"tone":"main"},{"type":"dots","points":[[12,9.5]],"tone":"good","big":true},{"type":"rects","boxes":[[0.6,6.5,1.4,8]],"tone":"bad"},{"type":"dots","points":[[1,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,1.5]],"tone":"main"},{"type":"dots","points":[[1,1.5]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,6.5,1.4,8]],"tone":"second"},{"type":"rects","boxes":[[1.6,6.5,2.4,8]],"tone":"bad"},{"type":"dots","points":[[1,6.5],[2,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,1.5],[2,3]],"tone":"main"},{"type":"dots","points":[[2,3]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,6.5,1.4,8],[1.6,6.5,2.4,8]],"tone":"second"},{"type":"rects","boxes":[[2.6,6.5,3.4,8]],"tone":"bad"},{"type":"dots","points":[[1,6.5],[2,6.5],[3,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,1.5],[2,3],[3,4.5]],"tone":"main"},{"type":"dots","points":[[3,4.5]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,6.5,1.4,8],[1.6,6.5,2.4,8],[2.6,6.5,3.4,8]],"tone":"second"},{"type":"dots","points":[[1,6.5],[2,6.5],[3,6.5],[4,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,1.5],[2,3],[3,4.5],[4,6]],"tone":"main"},{"type":"dots","points":[[4,6]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,6.5,1.4,8],[1.6,6.5,2.4,8],[2.6,6.5,3.4,8],[3.6,6.5,4.4,8]],"tone":"second"},{"type":"rects","boxes":[[4.6,6.5,5.4,8]],"tone":"bad"},{"type":"dots","points":[[1,6.5],[2,6.5],[3,6.5],[4,6.5],[5,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,1.5],[2,3],[3,4.5],[4,6],[5,7.5]],"tone":"main"},{"type":"dots","points":[[5,7.5]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,6.5,1.4,8],[1.6,6.5,2.4,8],[2.6,6.5,3.4,8],[3.6,6.5,4.4,8],[4.6,6.5,5.4,8]],"tone":"second"},{"type":"rects","boxes":[[5.6,6.5,6.4,8]],"tone":"bad"},{"type":"dots","points":[[1,6.5],[2,6.5],[3,6.5],[4,6.5],[5,6.5],[6,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,1.5],[2,3],[3,4.5],[4,6],[5,7.5],[6,9]],"tone":"main"},{"type":"dots","points":[[6,9]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,6.5,1.4,8],[1.6,6.5,2.4,8],[2.6,6.5,3.4,8],[3.6,6.5,4.4,8],[4.6,6.5,5.4,8],[5.6,6.5,6.4,8]],"tone":"second"},{"type":"rects","boxes":[[6.6,6.5,7.4,8]],"tone":"bad"},{"type":"dots","points":[[1,6.5],[2,6.5],[3,6.5],[4,6.5],[5,6.5],[6,6.5],[7,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,1.5],[2,3],[3,4.5],[4,6],[5,7.5],[6,9],[7,10.5]],"tone":"main"},{"type":"dots","points":[[7,10.5]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,6.5,1.4,8],[1.6,6.5,2.4,8],[2.6,6.5,3.4,8],[3.6,6.5,4.4,8],[4.6,6.5,5.4,8],[5.6,6.5,6.4,8],[6.6,6.5,7.4,8]],"tone":"second"},{"type":"rects","boxes":[[7.6,6.5,8.4,8]],"tone":"bad"},{"type":"dots","points":[[1,6.5],[2,6.5],[3,6.5],[4,6.5],[5,6.5],[6,6.5],[7,6.5],[8,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,1.5],[2,3],[3,4.5],[4,6],[5,7.5],[6,9],[7,10.5],[8,12]],"tone":"main"},{"type":"dots","points":[[8,12]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,6.5,1.4,8],[1.6,6.5,2.4,8],[2.6,6.5,3.4,8],[3.6,6.5,4.4,8],[4.6,6.5,5.4,8],[5.6,6.5,6.4,8],[6.6,6.5,7.4,8],[7.6,6.5,8.4,8]],"tone":"second"},{"type":"rects","boxes":[[8.6,6.5,9.4,8]],"tone":"bad"},{"type":"dots","points":[[1,6.5],[2,6.5],[3,6.5],[4,6.5],[5,6.5],[6,6.5],[7,6.5],[8,6.5],[9,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,1.5],[2,3],[3,4.5],[4,6],[5,7.5],[6,9],[7,10.5],[8,12],[9,13.5]],"tone":"main"},{"type":"dots","points":[[9,13.5]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,6.5,1.4,8],[1.6,6.5,2.4,8],[2.6,6.5,3.4,8],[3.6,6.5,4.4,8],[4.6,6.5,5.4,8],[5.6,6.5,6.4,8],[6.6,6.5,7.4,8],[7.6,6.5,8.4,8],[8.6,6.5,9.4,8]],"tone":"second"},{"type":"rects","boxes":[[9.6,6.5,10.4,8]],"tone":"bad"},{"type":"dots","points":[[1,6.5],[2,6.5],[3,6.5],[4,6.5],[5,6.5],[6,6.5],[7,6.5],[8,6.5],[9,6.5],[10,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,1.5],[2,3],[3,4.5],[4,6],[5,7.5],[6,9],[7,10.5],[8,12],[9,13.5],[10,15]],"tone":"main"},{"type":"dots","points":[[10,15]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,6.5,1.4,8],[1.6,6.5,2.4,8],[2.6,6.5,3.4,8],[3.6,6.5,4.4,8],[4.6,6.5,5.4,8],[5.6,6.5,6.4,8],[6.6,6.5,7.4,8],[7.6,6.5,8.4,8],[8.6,6.5,9.4,8],[9.6,6.5,10.4,8]],"tone":"second"},{"type":"rects","boxes":[[10.6,6.5,11.4,8]],"tone":"bad"},{"type":"dots","points":[[1,6.5],[2,6.5],[3,6.5],[4,6.5],[5,6.5],[6,6.5],[7,6.5],[8,6.5],[9,6.5],[10,6.5],[11,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,1.5],[2,3],[3,4.5],[4,6],[5,7.5],[6,9],[7,10.5],[8,12],[9,13.5],[10,15],[11,16.5]],"tone":"main"},{"type":"dots","points":[[11,16.5]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,6.5,1.4,8],[1.6,6.5,2.4,8],[2.6,6.5,3.4,8],[3.6,6.5,4.4,8],[4.6,6.5,5.4,8],[5.6,6.5,6.4,8],[6.6,6.5,7.4,8],[7.6,6.5,8.4,8],[8.6,6.5,9.4,8],[9.6,6.5,10.4,8],[10.6,6.5,11.4,8]],"tone":"second"},{"type":"rects","boxes":[[11.6,6.5,12.4,8]],"tone":"bad"},{"type":"dots","points":[[1,6.5],[2,6.5],[3,6.5],[4,6.5],[5,6.5],[6,6.5],[7,6.5],[8,6.5],[9,6.5],[10,6.5],[11,6.5],[12,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,1.5],[2,3],[3,4.5],[4,6],[5,7.5],[6,9],[7,10.5],[8,12],[9,13.5],[10,15],[11,16.5],[12,18]],"tone":"main"},{"type":"dots","points":[[12,18]],"tone":"bad","big":true},{"type":"rects","boxes":[[4.6,5,5.4,8]],"tone":"bad"},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,5]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,12.5]],"tone":"main"},{"type":"dots","points":[[5,12.5]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,5,1.4,8],[2.6,3,3.4,8],[3.6,6.5,4.4,8],[4.6,5,5.4,8]],"tone":"second"},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,5],[6,8]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,12.5],[6,12.5]],"tone":"main"},{"type":"dots","points":[[6,12.5]],"tone":"good","big":true},{"type":"rects","boxes":[[6.6,3,7.4,8]],"tone":"bad"},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,5],[6,8],[7,3]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,12.5],[6,12.5],[7,17.5]],"tone":"main"},{"type":"dots","points":[[7,17.5]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,5,1.4,8],[2.6,3,3.4,8],[3.6,6.5,4.4,8],[4.6,5,5.4,8],[6.6,3,7.4,8]],"tone":"second"},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,5],[6,8],[7,3],[8,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,12.5],[6,12.5],[7,17.5],[8,19]],"tone":"main"},{"type":"dots","points":[[8,19]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,5,1.4,8],[2.6,3,3.4,8],[3.6,6.5,4.4,8],[4.6,5,5.4,8],[6.6,3,7.4,8],[7.6,6.5,8.4,8]],"tone":"second"},{"type":"rects","boxes":[[8.6,5,9.4,8]],"tone":"bad"},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,5],[6,8],[7,3],[8,6.5],[9,5]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,12.5],[6,12.5],[7,17.5],[8,19],[9,22]],"tone":"main"},{"type":"dots","points":[[9,22]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,5,1.4,8],[2.6,3,3.4,8],[3.6,6.5,4.4,8],[4.6,5,5.4,8],[6.6,3,7.4,8],[7.6,6.5,8.4,8],[8.6,5,9.4,8]],"tone":"second"},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,5],[6,8],[7,3],[8,6.5],[9,5],[10,8]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,12.5],[6,12.5],[7,17.5],[8,19],[9,22],[10,22]],"tone":"main"},{"type":"dots","points":[[10,22]],"tone":"good","big":true},{"type":"rects","boxes":[[10.6,3,11.4,8]],"tone":"bad"},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,5],[6,8],[7,3],[8,6.5],[9,5],[10,8],[11,3]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,12.5],[6,12.5],[7,17.5],[8,19],[9,22],[10,22],[11,27]],"tone":"main"},{"type":"dots","points":[[11,27]],"tone":"bad","big":true},{"type":"rects","boxes":[[0.6,5,1.4,8],[2.6,3,3.4,8],[3.6,6.5,4.4,8],[4.6,5,5.4,8],[6.6,3,7.4,8],[7.6,6.5,8.4,8],[8.6,5,9.4,8],[10.6,3,11.4,8]],"tone":"second"},{"type":"dots","points":[[1,5],[2,8],[3,3],[4,6.5],[5,5],[6,8],[7,3],[8,6.5],[9,5],[10,8],[11,3],[12,6.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,3],[2,3],[3,8],[4,9.5],[5,12.5],[6,12.5],[7,17.5],[8,19],[9,22],[10,22],[11,27],[12,28.5]],"tone":"main"},{"type":"dots","points":[[12,28.5]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Plate 1 is Bhel, average 5. The best is 8, so 3 is added to the regret.","hi-Latn":"Plate 1 hai Bhel, average 5. Sabse achha 8 hai, isliye regret mein 3 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,1,2],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[3,4],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"3.0","tone":"bad"},{"label":"Per plate","value":"3.00","tone":"main"}]},{"caption":{"en":"Plate 2 is Jalebi, the best snack. Nothing is added, whatever this plate tasted like.","hi-Latn":"Plate 2 hai Jalebi, sabse achha snack. Kuch nahi judta, plate ka swaad jaisa bhi nikla ho."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,5,6],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[7,8],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"3.0","tone":"bad"},{"label":"Per plate","value":"1.50","tone":"main"}]},{"caption":{"en":"Plate 3 is Chips, average 3. The best is 8, so 5 is added to the regret.","hi-Latn":"Plate 3 hai Chips, average 3. Sabse achha 8 hai, isliye regret mein 5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,5,9,10],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[11,12],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"8.0","tone":"bad"},{"label":"Per plate","value":"2.67","tone":"main"}]},{"caption":{"en":"Plate 4 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 4 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,13,14,15],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[16,17],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"9.5","tone":"bad"},{"label":"Per plate","value":"2.38","tone":"main"}]},{"caption":{"en":"Plate 5 is Jalebi, the best snack. Nothing is added, whatever this plate tasted like.","hi-Latn":"Plate 5 hai Jalebi, sabse achha snack. Kuch nahi judta, plate ka swaad jaisa bhi nikla ho."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,18,19],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[20,21],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"9.5","tone":"bad"},{"label":"Per plate","value":"1.90","tone":"main"}]},{"caption":{"en":"Plate 6 is Jalebi, the best snack. Nothing is added, whatever this plate tasted like.","hi-Latn":"Plate 6 hai Jalebi, sabse achha snack. Kuch nahi judta, plate ka swaad jaisa bhi nikla ho."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,18,22],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[23,24],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"9.5","tone":"bad"},{"label":"Per plate","value":"1.58","tone":"main"}]},{"caption":{"en":"Plate 7 is Jalebi, the best snack. Nothing is added, whatever this plate tasted like.","hi-Latn":"Plate 7 hai Jalebi, sabse achha snack. Kuch nahi judta, plate ka swaad jaisa bhi nikla ho."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,18,25],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[26,27],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"9.5","tone":"bad"},{"label":"Per plate","value":"1.36","tone":"main"}]},{"caption":{"en":"Plate 8 is Jalebi, the best snack. Nothing is added, whatever this plate tasted like.","hi-Latn":"Plate 8 hai Jalebi, sabse achha snack. Kuch nahi judta, plate ka swaad jaisa bhi nikla ho."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,18,28],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[29,30],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"9.5","tone":"bad"},{"label":"Per plate","value":"1.19","tone":"main"}]},{"caption":{"en":"Plate 9 is Jalebi, the best snack. Nothing is added, whatever this plate tasted like.","hi-Latn":"Plate 9 hai Jalebi, sabse achha snack. Kuch nahi judta, plate ka swaad jaisa bhi nikla ho."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,18,31],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[32,33],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"9.5","tone":"bad"},{"label":"Per plate","value":"1.06","tone":"main"}]},{"caption":{"en":"Plate 10 is Jalebi, the best snack. Nothing is added, whatever this plate tasted like.","hi-Latn":"Plate 10 hai Jalebi, sabse achha snack. Kuch nahi judta, plate ka swaad jaisa bhi nikla ho."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,18,34],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[35,36],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"9.5","tone":"bad"},{"label":"Per plate","value":"0.95","tone":"main"}]},{"caption":{"en":"Plate 11 is Jalebi, the best snack. Nothing is added, whatever this plate tasted like.","hi-Latn":"Plate 11 hai Jalebi, sabse achha snack. Kuch nahi judta, plate ka swaad jaisa bhi nikla ho."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,18,37],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[38,39],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"9.5","tone":"bad"},{"label":"Per plate","value":"0.86","tone":"main"}]},{"caption":{"en":"Plate 12 is Jalebi, the best snack. Nothing is added, whatever this plate tasted like.","hi-Latn":"Plate 12 hai Jalebi, sabse achha snack. Kuch nahi judta, plate ka swaad jaisa bhi nikla ho."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,18,40],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[41,42],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"9.5","tone":"bad"},{"label":"Per plate","value":"0.79","tone":"main"}]}]},{"frames":[{"caption":{"en":"Plate 1 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 1 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,43,44],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[45,46],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"1.5","tone":"bad"},{"label":"Per plate","value":"1.50","tone":"main"}]},{"caption":{"en":"Plate 2 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 2 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,47,48,49],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[50,51],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"3.0","tone":"bad"},{"label":"Per plate","value":"1.50","tone":"main"}]},{"caption":{"en":"Plate 3 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 3 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,52,53,54],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[55,56],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"4.5","tone":"bad"},{"label":"Per plate","value":"1.50","tone":"main"}]},{"caption":{"en":"Plate 4 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 4 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,57,14,58],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[59,60],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"6.0","tone":"bad"},{"label":"Per plate","value":"1.50","tone":"main"}]},{"caption":{"en":"Plate 5 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 5 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,61,62,63],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[64,65],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"7.5","tone":"bad"},{"label":"Per plate","value":"1.50","tone":"main"}]},{"caption":{"en":"Plate 6 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 6 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,66,67,68],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[69,70],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"9.0","tone":"bad"},{"label":"Per plate","value":"1.50","tone":"main"}]},{"caption":{"en":"Plate 7 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 7 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,71,72,73],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[74,75],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"10.5","tone":"bad"},{"label":"Per plate","value":"1.50","tone":"main"}]},{"caption":{"en":"Plate 8 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 8 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,76,77,78],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[79,80],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"12.0","tone":"bad"},{"label":"Per plate","value":"1.50","tone":"main"}]},{"caption":{"en":"Plate 9 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 9 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,81,82,83],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[84,85],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"13.5","tone":"bad"},{"label":"Per plate","value":"1.50","tone":"main"}]},{"caption":{"en":"Plate 10 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 10 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,86,87,88],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[89,90],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"15.0","tone":"bad"},{"label":"Per plate","value":"1.50","tone":"main"}]},{"caption":{"en":"Plate 11 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 11 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,91,92,93],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[94,95],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"16.5","tone":"bad"},{"label":"Per plate","value":"1.50","tone":"main"}]},{"caption":{"en":"Plate 12 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 12 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,96,97,98],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[99,100],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"18.0","tone":"bad"},{"label":"Per plate","value":"1.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"Plate 1 is Bhel, average 5. The best is 8, so 3 is added to the regret.","hi-Latn":"Plate 1 hai Bhel, average 5. Sabse achha 8 hai, isliye regret mein 3 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,1,2],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[3,4],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"3.0","tone":"bad"},{"label":"Per plate","value":"3.00","tone":"main"}]},{"caption":{"en":"Plate 2 is Jalebi, the best snack. Nothing is added, whatever this plate tasted like.","hi-Latn":"Plate 2 hai Jalebi, sabse achha snack. Kuch nahi judta, plate ka swaad jaisa bhi nikla ho."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,5,6],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[7,8],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"3.0","tone":"bad"},{"label":"Per plate","value":"1.50","tone":"main"}]},{"caption":{"en":"Plate 3 is Chips, average 3. The best is 8, so 5 is added to the regret.","hi-Latn":"Plate 3 hai Chips, average 3. Sabse achha 8 hai, isliye regret mein 5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,5,9,10],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[11,12],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"8.0","tone":"bad"},{"label":"Per plate","value":"2.67","tone":"main"}]},{"caption":{"en":"Plate 4 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 4 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,13,14,15],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[16,17],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"9.5","tone":"bad"},{"label":"Per plate","value":"2.38","tone":"main"}]},{"caption":{"en":"Plate 5 is Bhel, average 5. The best is 8, so 3 is added to the regret.","hi-Latn":"Plate 5 hai Bhel, average 5. Sabse achha 8 hai, isliye regret mein 3 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,18,101,102],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[103,104],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"12.5","tone":"bad"},{"label":"Per plate","value":"2.50","tone":"main"}]},{"caption":{"en":"Plate 6 is Jalebi, the best snack. Nothing is added, whatever this plate tasted like.","hi-Latn":"Plate 6 hai Jalebi, sabse achha snack. Kuch nahi judta, plate ka swaad jaisa bhi nikla ho."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,105,106],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[107,108],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"12.5","tone":"bad"},{"label":"Per plate","value":"2.08","tone":"main"}]},{"caption":{"en":"Plate 7 is Chips, average 3. The best is 8, so 5 is added to the regret.","hi-Latn":"Plate 7 hai Chips, average 3. Sabse achha 8 hai, isliye regret mein 5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,105,109,110],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[111,112],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"17.5","tone":"bad"},{"label":"Per plate","value":"2.50","tone":"main"}]},{"caption":{"en":"Plate 8 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 8 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,113,77,114],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[115,116],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"19.0","tone":"bad"},{"label":"Per plate","value":"2.38","tone":"main"}]},{"caption":{"en":"Plate 9 is Bhel, average 5. The best is 8, so 3 is added to the regret.","hi-Latn":"Plate 9 hai Bhel, average 5. Sabse achha 8 hai, isliye regret mein 3 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,117,118,119],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[120,121],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"22.0","tone":"bad"},{"label":"Per plate","value":"2.44","tone":"main"}]},{"caption":{"en":"Plate 10 is Jalebi, the best snack. Nothing is added, whatever this plate tasted like.","hi-Latn":"Plate 10 hai Jalebi, sabse achha snack. Kuch nahi judta, plate ka swaad jaisa bhi nikla ho."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,122,123],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[124,125],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"22.0","tone":"bad"},{"label":"Per plate","value":"2.20","tone":"main"}]},{"caption":{"en":"Plate 11 is Chips, average 3. The best is 8, so 5 is added to the regret.","hi-Latn":"Plate 11 hai Chips, average 3. Sabse achha 8 hai, isliye regret mein 5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,122,126,127],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[128,129],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"27.0","tone":"bad"},{"label":"Per plate","value":"2.45","tone":"main"}]},{"caption":{"en":"Plate 12 is Momo, average 6.5. The best is 8, so 1.5 is added to the regret.","hi-Latn":"Plate 12 hai Momo, average 6.5. Sabse achha 8 hai, isliye regret mein 1.5 judta hai."},"panels":[{"type":"plot","x":[0,13],"y":[0,10],"marks":[0,130,97,131],"xLabel":"plate","yLabel":"average","title":{"en":"Dashed: the best average, 8","hi-Latn":"Dashed: sabse bada average, 8"}},{"type":"plot","x":[0,13],"y":[0,30],"marks":[132,133],"xLabel":"plate","yLabel":"total regret"}],"readouts":[{"label":"Total regret","value":"28.5","tone":"bad"},{"label":"Per plate","value":"2.38","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the regret of a bandit player measure, and against what?",
+    "back": "The best true average minus the average of the arm chosen, added over all steps. It grades choices, not luck, and the best arm counts even if it was never tried."
+  },
+  "related": [
+    "ml-stale-average-robot-route",
+    "ml-halving-taste-rounds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Snack ki pasand asal mein kitni mehngi padi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `k` aur `n`; `means` ki `k` values; `picks` ki `n` values; `rewards` ki `n` values.",
+      "output_format": "Har case ke liye do lines: `n` kul regret, phir `n` per plate values, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 1000`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-100 ≤ means, rewards ≤ 100, at most 2 decimals`\n- `0 ≤ picks < k`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek snack aur ek plate hamesha hoti hai.",
+        "ties": "Do snacks ka average sabse bada ho sakta hai; dono mein se kisi ko bhi chunne ka regret 0 hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Meenu sabse achha snack chunti hai aur plate thandi nikal aati hai. Kya uska faisla galat tha?",
+        "Regret sirf asli averages ko dekhta hai. Log ki har plate ke liye kaunsa ek number same rehta hai?",
+        "Har chune hue snack ka average nikalo, use saare snacks ke sabse bade average mein se ghatao, phir running sum rakho. Plate number `t` par `t` se divide karo, ginti 1 se."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har plate ke liye sabse bada average phir se dhoondo aur pehle pick se saare regret dobara jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse bada average ek baar nikalo, har pick ka average ek saath uthao, aur running sum se kul regret ek plate se agli plate tak le jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sabse bada average 9 hai. Picks ke averages 4, 6, 9, 9 hain, to farq 5, 3, 0, 0 hue. Kul regret 8 par ruk jaata hai aur per plate regret 5 se 2 tak girta hai."
+            },
+            {
+              "explanation": "Case 1 mein doosra snack har baar chunne par 2.25 ka regret deta hai, plate 1 aur 3 par. Case 2 mein ek hi snack hai, isliye koi faisla galat ho hi nahi sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek ke baad ek baarah plates. Har plate par ek box sabse achhe snack ke average aur chune hue snack ke average ka farq dikhata hai; neeche ye farq judkar kul regret bante hain. Chunne ke teen tareeke compare kar sakte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Bandit khiladi ka regret kya naapta hai, aur kiske muqable?",
+        "back": "Sabse bada asli average minus chune hue arm ka average, saare steps par joda hua. Ye faislon ko naapta hai, kismat ko nahi, aur best arm tab bhi gina jaata hai jab use kabhi chuna na ho."
+      }
+    }
+  }
+}

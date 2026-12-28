@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-optimistic-laddoo-counter",
+  "version": 1,
+  "title": "The laddoo counter that might be better",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "bandits",
+      "exploration"
+    ],
+    "patterns": [
+      "upper-confidence-bound",
+      "simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of adding an uncertainty bonus to each arm's average.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Bandits",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `cases`, the number of cases. Each case starts with a line with `k`, `T` and `c`. Then come `k` lines with `T` marks each.",
+  "output_format": "For every case two lines: the `T` counters visited, counted from 1, and then the regret, a whole number.",
+  "constraints": "- `1 ≤ cases ≤ 60`\n- `1 ≤ k ≤ 100`\n- `1 ≤ T ≤ 20000`\n- `the sum of T over all cases ≤ 20000`\n- `the sum of k · T over all cases ≤ 200000`\n- `0 ≤ c ≤ 20, at most 2 decimals`\n- `0 ≤ marks ≤ 10, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "cases",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "mark",
+      "type": "int",
+      "min": 0,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one counter and one round.",
+    "ties": "Scores within 1e-9 of the largest are equal; the counter with the smallest number is taken.",
+    "floating": "Compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-all-rounds.py"
+      },
+      "expect": "WA",
+      "why": "Uses the log of the total number of rounds in every round, so the early bonuses are too large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-counter-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest number among the counters with equal scores, not the smallest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-regret-never-negative.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the regret at 0, though moving between counters can beat staying at any one of them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 7 2.00\n4 4 2 3 2 3 2\n2 1 8 3 4 0 6\n",
+          "expected": "1 2 1 1 1 2 1\n6\n",
+          "explanation": "In round 6 counter 1 has 13 marks in 4 visits: 3.25 + 2·sqrt(ln 6 / 4) = 4.589. Counter 2 has 2 marks in 1 visit: 2 + 2·sqrt(ln 6) = 4.677, so he goes there. He gets 18 marks in all; staying at counter 2 would give 24, so the regret is 6."
+        },
+        {
+          "input": "2\n3 2 1.00\n5 8\n7 1\n0 9\n2 5 0.00\n3 6 6 2 2\n4 5 1 2 0\n",
+          "expected": "1 2\n1\n1 2 2 2 2\n4\n",
+          "explanation": "In case 1 there are only 2 rounds, so counter 3 is never tried: 5 + 7 = 12, against 5 + 8 = 13 at counter 1. In case 2 there is no curiosity: counter 2's average never falls to 3 before a choice, so he stays with it, gets 3 + 12 = 15, and misses counter 1's 19."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2.00\n7\n",
+          "note": "one counter, one round"
+        },
+        {
+          "input": "1\n1 6 5.50\n0 10 3 3 8 1\n",
+          "note": "one counter for many rounds: nothing to choose, regret 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 9 20.00\n10 10 10 10 10 10 10 10 10\n0 0 0 0 0 0 0 0 0\n10 0 10 0 10 0 10 0 10\n",
+          "note": "largest curiosity, best and worst marks"
+        },
+        {
+          "input": "2\n4 4 1.00\n1 2 3 4\n2 2 2 2\n9 0 0 0\n4 4 4 4\n4 5 1.00\n1 2 3 4 5\n2 2 2 2 2\n9 0 0 0 0\n4 4 4 4 4\n",
+          "note": "as many rounds as counters, and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 10 2.00\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n5 5 5 5 5 5 5 5 5 5\n3 8 0.00\n0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0\n",
+          "note": "all marks equal: every choice is a tie"
+        },
+        {
+          "input": "1\n2 6 0.00\n9 9 1 1 1 1\n2 8 8 0 0 0\n",
+          "note": "moving beats every single counter: a negative regret"
+        },
+        {
+          "input": "1\n3 8 0.00\n6 0 3 3 3 3 3 3\n4 2 3 3 3 3 3 3\n3 3 3 3 3 3 3 3\n",
+          "note": "equal averages from different visit counts, no curiosity"
+        },
+        {
+          "input": "1\n2 12 3.00\n5 5 5 5 5 5 5 5 5 5 5 5\n0 10 10 10 10 10 10 10 10 10 10 10\n",
+          "note": "the best counter starts with a bad laddoo"
+        },
+        {
+          "input": "1\n6 3 4.00\n1 1 1\n2 2 2\n3 3 3\n4 4 4\n5 5 5\n10 10 10\n",
+          "note": "more counters than rounds"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          20,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          5,
+          12,
+          "flat"
+        ],
+        [
+          14,
+          30,
+          4,
+          15,
+          "drop"
+        ],
+        [
+          15,
+          30,
+          8,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          15,
+          3,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          100,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          5,
+          20000,
+          "late"
+        ],
+        [
+          32,
+          40,
+          10,
+          400,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What two facts about each counter are enough to work out its score in any round? You do not need the whole history.",
+    "Keep one array of sums and one of visit counts. All the scores of a round come from one line of array arithmetic, and only one place in each array changes after the visit.",
+    "The visit count of a counter before the visit is also the place in its row where the next laddoo waits. For the tie, find the largest score first, then the first place that is at least that minus `1e-9`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T^2 + kT)",
+      "space": "O(T)",
+      "summary": "Keep the list of all visits and, before each round, walk through it again to find every counter's average and count."
+    },
+    {
+      "name": "optimal",
+      "time": "O(kT)",
+      "space": "O(k + T)",
+      "summary": "Keep the sum and the count of every counter in two arrays, get all scores of a round in one step, and change one place in each array after the visit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three laddoo counters stand side by side. Each has a dot at its average and a bar of hope above it. As rounds pass, a visited counter's bar shrinks, the others grow slowly, and the counter with the highest tip is visited next.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"c","kind":"choice","label":{"en":"Curiosity c","hi-Latn":"Jigyasa c"},"values":["0","2","4"],"start":1}],"marks":[{"type":"dots","points":[[1,7]],"tone":"second","big":true},{"type":"words","at":[1,8.2],"text":{"en":"first visit","hi-Latn":"pehli visit"},"tone":"good"},{"type":"dots","points":[[1,7],[2,4]],"tone":"second","big":true},{"type":"words","at":[2,5.2],"text":{"en":"first visit","hi-Latn":"pehli visit"},"tone":"good"},{"type":"dots","points":[[1,7],[2,4],[3,4]],"tone":"second","big":true},{"type":"words","at":[3,5.2],"text":{"en":"first visit","hi-Latn":"pehli visit"},"tone":"good"},{"type":"words","at":[1,7.8],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"dots","points":[[1,6],[2,4],[3,4]],"tone":"second","big":true},{"type":"words","at":[1,6.8],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"dots","points":[[1,5.75],[2,4],[3,4]],"tone":"second","big":true},{"type":"words","at":[1,6.55],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"dots","points":[[1,5.8],[2,4],[3,4]],"tone":"second","big":true},{"type":"words","at":[1,6.6],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"dots","points":[[1,5.667],[2,4],[3,4]],"tone":"second","big":true},{"type":"words","at":[1,6.467],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"dots","points":[[1,5.714],[2,4],[3,4]],"tone":"second","big":true},{"type":"words","at":[1,6.514],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"dots","points":[[1,5.7],[2,4],[3,4]],"tone":"second","big":true},{"type":"words","at":[1,6.5],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[1.88,4,2.12,6.355],[2.88,4,3.12,6.355]],"tone":"third"},{"type":"rects","boxes":[[0.88,7,1.12,9.355]],"tone":"good"},{"type":"words","at":[1,10.15],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[1.88,4,2.12,6.537],[2.88,4,3.12,6.537]],"tone":"third"},{"type":"rects","boxes":[[0.88,6,1.12,7.794]],"tone":"good"},{"type":"words","at":[1,8.594],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[1.88,4,2.12,6.677],[2.88,4,3.12,6.677]],"tone":"third"},{"type":"rects","boxes":[[0.88,6,1.12,7.546]],"tone":"good"},{"type":"words","at":[1,8.346],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[1.88,4,2.12,6.79],[2.88,4,3.12,6.79]],"tone":"third"},{"type":"rects","boxes":[[0.88,5.75,1.12,7.145]],"tone":"good"},{"type":"words","at":[1,7.945],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[1.88,4,2.12,6.884],[2.88,4,3.12,6.884]],"tone":"third"},{"type":"rects","boxes":[[0.88,5.8,1.12,7.09]],"tone":"good"},{"type":"words","at":[1,7.89],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[0.88,5.667,1.12,6.877],[2.88,4,3.12,6.965]],"tone":"third"},{"type":"rects","boxes":[[1.88,4,2.12,6.965]],"tone":"good"},{"type":"words","at":[2,7.765],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[0.88,5.667,1.12,6.906],[2.88,4,3.12,7.035]],"tone":"third"},{"type":"rects","boxes":[[1.88,6,2.12,8.146]],"tone":"good"},{"type":"dots","points":[[1,5.667],[2,6],[3,4]],"tone":"second","big":true},{"type":"words","at":[2,8.946],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[0.88,5.667,1.12,6.931],[2.88,4,3.12,7.097]],"tone":"third"},{"type":"rects","boxes":[[1.88,7,2.12,8.788]],"tone":"good"},{"type":"dots","points":[[1,5.667],[2,7],[3,4]],"tone":"second","big":true},{"type":"words","at":[2,9.588],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[0.88,5.667,1.12,6.954],[2.88,4,3.12,7.153]],"tone":"third"},{"type":"rects","boxes":[[1.88,7,2.12,8.576]],"tone":"good"},{"type":"words","at":[2,9.376],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[0.88,5.667,1.12,6.974],[2.88,4,3.12,7.203]],"tone":"third"},{"type":"rects","boxes":[[1.88,7.2,2.12,8.632]],"tone":"good"},{"type":"dots","points":[[1,5.667],[2,7.2],[3,4]],"tone":"second","big":true},{"type":"words","at":[2,9.432],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[1.88,4,2.12,8.71],[2.88,4,3.12,8.71]],"tone":"third"},{"type":"rects","boxes":[[0.88,7,1.12,11.71]],"tone":"good"},{"type":"words","at":[1,12.51],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[1.88,4,2.12,9.075],[2.88,4,3.12,9.075]],"tone":"third"},{"type":"rects","boxes":[[0.88,6,1.12,9.588]],"tone":"good"},{"type":"words","at":[1,10.39],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[0.88,6,1.12,9.091],[2.88,4,3.12,9.354]],"tone":"third"},{"type":"rects","boxes":[[1.88,4,2.12,9.354]],"tone":"good"},{"type":"words","at":[2,10.15],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[0.88,6,1.12,9.222],[2.88,4,3.12,9.58]],"tone":"third"},{"type":"rects","boxes":[[1.88,6,2.12,9.946]],"tone":"good"},{"type":"dots","points":[[1,6],[2,6],[3,4]],"tone":"second","big":true},{"type":"words","at":[2,10.75],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[0.88,6,1.12,9.33],[2.88,4,3.12,9.768]],"tone":"third"},{"type":"rects","boxes":[[1.88,7,2.12,10.33]],"tone":"good"},{"type":"dots","points":[[1,6],[2,7],[3,4]],"tone":"second","big":true},{"type":"words","at":[2,11.13],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[0.88,6,1.12,9.423],[2.88,4,3.12,9.929]],"tone":"third"},{"type":"rects","boxes":[[1.88,7,2.12,9.965]],"tone":"good"},{"type":"words","at":[2,10.76],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[0.88,6,1.12,9.504],[1.88,7.2,2.12,9.914]],"tone":"third"},{"type":"rects","boxes":[[2.88,4,3.12,10.07]],"tone":"good"},{"type":"dots","points":[[1,6],[2,7.2],[3,4]],"tone":"second","big":true},{"type":"words","at":[3,10.87],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[0.88,6,1.12,9.576],[2.88,3,3.12,7.38]],"tone":"third"},{"type":"rects","boxes":[[1.88,7.2,2.12,9.97]],"tone":"good"},{"type":"dots","points":[[1,6],[2,7.2],[3,3]],"tone":"second","big":true},{"type":"words","at":[2,10.77],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[0.88,6,1.12,9.64],[2.88,3,3.12,7.459]],"tone":"third"},{"type":"rects","boxes":[[1.88,7.333,2.12,9.908]],"tone":"good"},{"type":"dots","points":[[1,6],[2,7.333],[3,3]],"tone":"second","big":true},{"type":"words","at":[2,10.71],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"},{"type":"rects","boxes":[[0.88,6,1.12,9.699],[2.88,3,3.12,7.53]],"tone":"third"},{"type":"rects","boxes":[[1.88,7.571,2.12,9.993]],"tone":"good"},{"type":"dots","points":[[1,6],[2,7.571],[3,3]],"tone":"second","big":true},{"type":"words","at":[2,10.79],"text":{"en":"go here","hi-Latn":"yahan jao"},"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Round 1: counter 1 has never been tried, so it gets its first visit: 7 marks.","hi-Latn":"Round 1: counter 1 kabhi try nahi hua, isliye uski pehli visit: 7 marks."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[0,1],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[1,0,0],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Marks so far","value":"7","tone":"main"},{"label":"Best counter's visits","value":"0","tone":"good"}]},{"caption":{"en":"Round 2: counter 2 has never been tried, so it gets its first visit: 4 marks.","hi-Latn":"Round 2: counter 2 kabhi try nahi hua, isliye uski pehli visit: 4 marks."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[2,3],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[1,1,0],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Marks so far","value":"11","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 3: counter 3 has never been tried, so it gets its first visit: 4 marks.","hi-Latn":"Round 3: counter 3 kabhi try nahi hua, isliye uski pehli visit: 4 marks."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[4,5],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[1,1,1],"range":[0,13],"tones":["mute","mute","good"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Marks so far","value":"15","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 4: counter 1 has the highest tip, 7.00. The laddoo there gets 5 marks.","hi-Latn":"Round 4: counter 1 ki nok sabse oonchi hai, 7.00. Wahan ke laddoo ko 5 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[4,6],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[2,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"4"},{"label":"Marks so far","value":"20","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 5: counter 1 has the highest tip, 6.00. The laddoo there gets 6 marks.","hi-Latn":"Round 5: counter 1 ki nok sabse oonchi hai, 6.00. Wahan ke laddoo ko 6 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[7,8],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[3,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"5"},{"label":"Marks so far","value":"26","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 6: counter 1 has the highest tip, 6.00. The laddoo there gets 5 marks.","hi-Latn":"Round 6: counter 1 ki nok sabse oonchi hai, 6.00. Wahan ke laddoo ko 5 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[7,8],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[4,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"6"},{"label":"Marks so far","value":"31","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 7: counter 1 has the highest tip, 5.75. The laddoo there gets 6 marks.","hi-Latn":"Round 7: counter 1 ki nok sabse oonchi hai, 5.75. Wahan ke laddoo ko 6 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[9,10],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[5,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"7"},{"label":"Marks so far","value":"37","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 8: counter 1 has the highest tip, 5.80. The laddoo there gets 5 marks.","hi-Latn":"Round 8: counter 1 ki nok sabse oonchi hai, 5.80. Wahan ke laddoo ko 5 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[11,12],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[6,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"8"},{"label":"Marks so far","value":"42","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 9: counter 1 has the highest tip, 5.67. The laddoo there gets 6 marks.","hi-Latn":"Round 9: counter 1 ki nok sabse oonchi hai, 5.67. Wahan ke laddoo ko 6 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[13,14],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[7,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"9"},{"label":"Marks so far","value":"48","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 10: counter 1 has the highest tip, 5.71. The laddoo there gets 6 marks.","hi-Latn":"Round 10: counter 1 ki nok sabse oonchi hai, 5.71. Wahan ke laddoo ko 6 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[15,16],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[8,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"10"},{"label":"Marks so far","value":"54","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 11: counter 1 has the highest tip, 5.75. The laddoo there gets 5 marks.","hi-Latn":"Round 11: counter 1 ki nok sabse oonchi hai, 5.75. Wahan ke laddoo ko 5 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[9,10],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[9,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"11"},{"label":"Marks so far","value":"59","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 12: counter 1 has the highest tip, 5.67. The laddoo there gets 6 marks.","hi-Latn":"Round 12: counter 1 ki nok sabse oonchi hai, 5.67. Wahan ke laddoo ko 6 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[13,14],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[10,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"12"},{"label":"Marks so far","value":"65","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 13: counter 1 has the highest tip, 5.70. The laddoo there gets 5 marks.","hi-Latn":"Round 13: counter 1 ki nok sabse oonchi hai, 5.70. Wahan ke laddoo ko 5 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[17,18],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[11,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"13"},{"label":"Marks so far","value":"70","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1: counter 1 has never been tried, so it gets its first visit: 7 marks.","hi-Latn":"Round 1: counter 1 kabhi try nahi hua, isliye uski pehli visit: 7 marks."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[0,1],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[1,0,0],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Marks so far","value":"7","tone":"main"},{"label":"Best counter's visits","value":"0","tone":"good"}]},{"caption":{"en":"Round 2: counter 2 has never been tried, so it gets its first visit: 4 marks.","hi-Latn":"Round 2: counter 2 kabhi try nahi hua, isliye uski pehli visit: 4 marks."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[2,3],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[1,1,0],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Marks so far","value":"11","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 3: counter 3 has never been tried, so it gets its first visit: 4 marks.","hi-Latn":"Round 3: counter 3 kabhi try nahi hua, isliye uski pehli visit: 4 marks."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[4,5],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[1,1,1],"range":[0,13],"tones":["mute","mute","good"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Marks so far","value":"15","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 4: counter 1 has the highest tip, 9.35. The laddoo there gets 5 marks.","hi-Latn":"Round 4: counter 1 ki nok sabse oonchi hai, 9.35. Wahan ke laddoo ko 5 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[19,20,4,21],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[2,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"4"},{"label":"Marks so far","value":"20","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 5: counter 1 has the highest tip, 7.79. The laddoo there gets 6 marks.","hi-Latn":"Round 5: counter 1 ki nok sabse oonchi hai, 7.79. Wahan ke laddoo ko 6 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[22,23,7,24],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[3,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"5"},{"label":"Marks so far","value":"26","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 6: counter 1 has the highest tip, 7.55. The laddoo there gets 5 marks.","hi-Latn":"Round 6: counter 1 ki nok sabse oonchi hai, 7.55. Wahan ke laddoo ko 5 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[25,26,7,27],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[4,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"6"},{"label":"Marks so far","value":"31","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 7: counter 1 has the highest tip, 7.14. The laddoo there gets 6 marks.","hi-Latn":"Round 7: counter 1 ki nok sabse oonchi hai, 7.14. Wahan ke laddoo ko 6 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[28,29,9,30],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[5,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"7"},{"label":"Marks so far","value":"37","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 8: counter 1 has the highest tip, 7.09. The laddoo there gets 5 marks.","hi-Latn":"Round 8: counter 1 ki nok sabse oonchi hai, 7.09. Wahan ke laddoo ko 5 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[31,32,11,33],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[6,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"8"},{"label":"Marks so far","value":"42","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 9: counter 2 has the highest tip, 6.96. The laddoo there gets 8 marks.","hi-Latn":"Round 9: counter 2 ki nok sabse oonchi hai, 6.96. Wahan ke laddoo ko 8 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[34,35,13,36],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[6,2,1],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"9"},{"label":"Marks so far","value":"50","tone":"main"},{"label":"Best counter's visits","value":"2","tone":"good"}]},{"caption":{"en":"Round 10: counter 2 has the highest tip, 8.15. The laddoo there gets 9 marks.","hi-Latn":"Round 10: counter 2 ki nok sabse oonchi hai, 8.15. Wahan ke laddoo ko 9 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[37,38,39,40],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[6,3,1],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"10"},{"label":"Marks so far","value":"59","tone":"main"},{"label":"Best counter's visits","value":"3","tone":"good"}]},{"caption":{"en":"Round 11: counter 2 has the highest tip, 8.79. The laddoo there gets 7 marks.","hi-Latn":"Round 11: counter 2 ki nok sabse oonchi hai, 8.79. Wahan ke laddoo ko 7 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[41,42,43,44],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[6,4,1],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"11"},{"label":"Marks so far","value":"66","tone":"main"},{"label":"Best counter's visits","value":"4","tone":"good"}]},{"caption":{"en":"Round 12: counter 2 has the highest tip, 8.58. The laddoo there gets 8 marks.","hi-Latn":"Round 12: counter 2 ki nok sabse oonchi hai, 8.58. Wahan ke laddoo ko 8 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[45,46,43,47],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[6,5,1],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"12"},{"label":"Marks so far","value":"74","tone":"main"},{"label":"Best counter's visits","value":"5","tone":"good"}]},{"caption":{"en":"Round 13: counter 2 has the highest tip, 8.63. The laddoo there gets 8 marks.","hi-Latn":"Round 13: counter 2 ki nok sabse oonchi hai, 8.63. Wahan ke laddoo ko 8 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[48,49,50,51],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[6,6,1],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"13"},{"label":"Marks so far","value":"82","tone":"main"},{"label":"Best counter's visits","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1: counter 1 has never been tried, so it gets its first visit: 7 marks.","hi-Latn":"Round 1: counter 1 kabhi try nahi hua, isliye uski pehli visit: 7 marks."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[0,1],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[1,0,0],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Marks so far","value":"7","tone":"main"},{"label":"Best counter's visits","value":"0","tone":"good"}]},{"caption":{"en":"Round 2: counter 2 has never been tried, so it gets its first visit: 4 marks.","hi-Latn":"Round 2: counter 2 kabhi try nahi hua, isliye uski pehli visit: 4 marks."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[2,3],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[1,1,0],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Marks so far","value":"11","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 3: counter 3 has never been tried, so it gets its first visit: 4 marks.","hi-Latn":"Round 3: counter 3 kabhi try nahi hua, isliye uski pehli visit: 4 marks."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[4,5],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[1,1,1],"range":[0,13],"tones":["mute","mute","good"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Marks so far","value":"15","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 4: counter 1 has the highest tip, 11.71. The laddoo there gets 5 marks.","hi-Latn":"Round 4: counter 1 ki nok sabse oonchi hai, 11.71. Wahan ke laddoo ko 5 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[52,53,4,54],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[2,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"4"},{"label":"Marks so far","value":"20","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 5: counter 1 has the highest tip, 9.59. The laddoo there gets 6 marks.","hi-Latn":"Round 5: counter 1 ki nok sabse oonchi hai, 9.59. Wahan ke laddoo ko 6 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[55,56,7,57],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[3,1,1],"range":[0,13],"tones":["good","mute","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"5"},{"label":"Marks so far","value":"26","tone":"main"},{"label":"Best counter's visits","value":"1","tone":"good"}]},{"caption":{"en":"Round 6: counter 2 has the highest tip, 9.35. The laddoo there gets 8 marks.","hi-Latn":"Round 6: counter 2 ki nok sabse oonchi hai, 9.35. Wahan ke laddoo ko 8 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[58,59,7,60],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[3,2,1],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"6"},{"label":"Marks so far","value":"34","tone":"main"},{"label":"Best counter's visits","value":"2","tone":"good"}]},{"caption":{"en":"Round 7: counter 2 has the highest tip, 9.95. The laddoo there gets 9 marks.","hi-Latn":"Round 7: counter 2 ki nok sabse oonchi hai, 9.95. Wahan ke laddoo ko 9 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[61,62,63,64],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[3,3,1],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"7"},{"label":"Marks so far","value":"43","tone":"main"},{"label":"Best counter's visits","value":"3","tone":"good"}]},{"caption":{"en":"Round 8: counter 2 has the highest tip, 10.33. The laddoo there gets 7 marks.","hi-Latn":"Round 8: counter 2 ki nok sabse oonchi hai, 10.33. Wahan ke laddoo ko 7 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[65,66,67,68],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[3,4,1],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"8"},{"label":"Marks so far","value":"50","tone":"main"},{"label":"Best counter's visits","value":"4","tone":"good"}]},{"caption":{"en":"Round 9: counter 2 has the highest tip, 9.96. The laddoo there gets 8 marks.","hi-Latn":"Round 9: counter 2 ki nok sabse oonchi hai, 9.96. Wahan ke laddoo ko 8 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[69,70,67,71],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[3,5,1],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"9"},{"label":"Marks so far","value":"58","tone":"main"},{"label":"Best counter's visits","value":"5","tone":"good"}]},{"caption":{"en":"Round 10: counter 3 has the highest tip, 10.07. The laddoo there gets 2 marks.","hi-Latn":"Round 10: counter 3 ki nok sabse oonchi hai, 10.07. Wahan ke laddoo ko 2 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[72,73,74,75],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[3,5,2],"range":[0,13],"tones":["mute","mute","good"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"10"},{"label":"Marks so far","value":"60","tone":"main"},{"label":"Best counter's visits","value":"5","tone":"good"}]},{"caption":{"en":"Round 11: counter 2 has the highest tip, 9.97. The laddoo there gets 8 marks.","hi-Latn":"Round 11: counter 2 ki nok sabse oonchi hai, 9.97. Wahan ke laddoo ko 8 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[76,77,78,79],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[3,6,2],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"11"},{"label":"Marks so far","value":"68","tone":"main"},{"label":"Best counter's visits","value":"6","tone":"good"}]},{"caption":{"en":"Round 12: counter 2 has the highest tip, 9.91. The laddoo there gets 9 marks.","hi-Latn":"Round 12: counter 2 ki nok sabse oonchi hai, 9.91. Wahan ke laddoo ko 9 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[80,81,82,83],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[3,7,2],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"12"},{"label":"Marks so far","value":"77","tone":"main"},{"label":"Best counter's visits","value":"7","tone":"good"}]},{"caption":{"en":"Round 13: counter 2 has the highest tip, 9.99. The laddoo there gets 7 marks.","hi-Latn":"Round 13: counter 2 ki nok sabse oonchi hai, 9.99. Wahan ke laddoo ko 7 marks mile."},"panels":[{"type":"plot","x":[0.4,3.6],"y":[0,14],"marks":[84,85,86,87],"xLabel":"counter","yLabel":"marks","title":{"en":"Average (dot) and hope (bar)","hi-Latn":"Average (dot) aur ummeed (patti)"}},{"type":"bars","names":["Counter 1","Counter 2","Counter 3"],"values":[3,8,2],"range":[0,13],"tones":["mute","good","mute"],"title":{"en":"Visits so far","hi-Latn":"Ab tak ki visits"}}],"readouts":[{"label":"Round","value":"13"},{"label":"Marks so far","value":"84","tone":"main"},{"label":"Best counter's visits","value":"8","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can one score make you both use the best option and keep checking the others?",
+    "back": "Average plus a bonus c·sqrt(ln t / n). The bonus is large for an option tried few times and shrinks with each try, while ln t slowly brings neglected options back."
+  },
+  "related": [
+    "ml-regret-of-snack-choices",
+    "ml-halving-taste-rounds",
+    "ml-belief-draws-for-stalls"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo laddoo counter jo shayad behtar ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `cases` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `k`, `T` aur `c` hain. Phir `k` lines aati hain, har ek mein `T` marks.",
+      "output_format": "Har case ke liye do lines: `T` counters jahan wo gaya, 1 se gin kar, aur phir regret, ek poora number.",
+      "constraints": "- `1 ≤ cases ≤ 60`\n- `1 ≤ k ≤ 100`\n- `1 ≤ T ≤ 20000`\n- `the sum of T over all cases ≤ 20000`\n- `the sum of k · T over all cases ≤ 200000`\n- `0 ≤ c ≤ 20, at most 2 decimals`\n- `0 ≤ marks ≤ 10, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek counter aur ek round hamesha hota hai.",
+        "ties": "Sabse bade score se 1e-9 tak ke scores barabar hain; sabse chhote number wala counter liya jaata hai.",
+        "floating": "0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Har counter ke baare mein kaunsi do baatein kisi bhi round ka score nikaalne ke liye kaafi hain? Poori history nahi chahiye.",
+        "Ek array sums ka rakho aur ek visits ki ginti ka. Ek round ke saare scores array arithmetic ki ek line se nikalte hain, aur visit ke baad har array mein sirf ek jagah badalti hai.",
+        "Visit se pehle counter ki visits ki ginti hi uski row mein agle laddoo ki jagah bhi hai. Tie ke liye pehle sabse bada score nikaalo, phir pehli jagah jo us minus `1e-9` se kam na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari visits ki list rakho aur har round se pehle use dobara poora padh kar har counter ka average aur ginti nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har counter ka sum aur ginti do arrays mein rakho, ek round ke saare scores ek step mein nikaalo, aur visit ke baad har array mein ek jagah badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Round 6 mein counter 1 ke 4 visits mein 13 marks hain: 3.25 + 2·sqrt(ln 6 / 4) = 4.589. Counter 2 ke 1 visit mein 2 marks hain: 2 + 2·sqrt(ln 6) = 4.677, isliye wo wahan jaata hai. Use kul 18 marks milte hain; counter 2 par tike rehne se 24 milte, isliye regret 6 hai."
+            },
+            {
+              "explanation": "Case 1 mein sirf 2 rounds hain, isliye counter 3 kabhi try nahi hota: 5 + 7 = 12, jabki counter 1 par 5 + 8 = 13. Case 2 mein jigyasa zero hai: counter 2 ka average kisi choice se pehle 3 tak nahi girta, isliye wo wahin rehta hai, 3 + 12 = 15 paata hai aur counter 1 ke 19 chhoot jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen laddoo counters saath khade hain. Har ek ke average par ek dot hai aur uske upar ummeed ki patti. Rounds ke saath jis counter par jaate hain uski patti chhoti hoti hai, baaki ki dheere badhti hai, aur sabse oonchi nok wale counter par agli visit hoti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek hi score se sabse achhe option ka use aur baaki ki jaanch dono kaise ho?",
+        "back": "Average plus bonus c·sqrt(ln t / n). Kam try hue option ka bonus bada hota hai aur har try par ghatta hai, jabki ln t bhoole hue options ko dheere dheere wapas laata hai."
+      }
+    }
+  }
+}

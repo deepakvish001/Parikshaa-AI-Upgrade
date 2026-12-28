@@ -1,0 +1,423 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-halving-taste-rounds",
+  "version": 1,
+  "title": "One pulao from many tasting rounds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "bandits",
+      "best-arm",
+      "explore-then-commit"
+    ],
+    "patterns": [
+      "successive-halving",
+      "explore-then-commit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel mess story, numbers and tests; the classic idea is successive halving to find the best arm, followed by a commit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Bandits",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `k`, `c`, `budget` and `horizon`, where `c` is the number of columns of `table`. Then come `k` lines of `c` marks, and one line with the `k` values of `means`. The table always has enough columns.",
+  "output_format": "For every case two lines: the winner (counted from 0) and the regret with 6 decimals; then the `k` plate counts. A difference up to `0.000001` is accepted in the regret.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 256`\n- `1 ≤ c, and the sum of k · c ≤ 100000`\n- `k · L ≤ budget ≤ horizon ≤ 1000000, budget ≥ 1`\n- `0 ≤ marks ≤ 100, whole numbers`\n- `0 ≤ means ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 256
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "horizon",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "marks",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "means",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one recipe; with one recipe all plates are of recipe 0 and the regret is 0.",
+    "ties": "On equal averages the lower recipe number stays.",
+    "floating": "The regret is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-earlier-rounds.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the marks of the newest round, so good marks from earlier rounds are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-smaller-half.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the half down, so with an odd number one recipe too many leaves."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-later-number-wins-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Sorts rising and keeps the end, so on equal averages the higher recipe number stays."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3 8 20\n6 5 4\n8 3 6\n7 9 8\n4 10 10\n5.50 6.00 7.50 8.00\n",
+          "expected": "2 16.000000\n1 3 15 1\n",
+          "explanation": "Two rounds. First 8 / (4 · 2) = 1 plate each: marks 6, 8, 7, 4, so recipes 1 and 2 stay. Then 8 / (2 · 2) = 2 more: totals 17 and 24, recipe 2 wins and gets the last 12 plates. The regret is 2.5 + 3 · 2 + 15 · 0.5 = 16."
+        },
+        {
+          "input": "1\n2 2 5 5\n3 9\n7 4\n6.25 5.00\n",
+          "expected": "0 2.500000\n3 2\n",
+          "explanation": "One round with 5 / 2 rounded down to 2 plates each. The totals are 12 and 11, so recipe 0 wins and takes the plate left over. Two plates of recipe 1 lose 1.25 each."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 9\n5\n4.50\n",
+          "note": "one recipe, no tasting"
+        },
+        {
+          "input": "1\n2 1 2 2\n3\n8\n3.00 8.00\n",
+          "note": "two recipes, one plate each"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 1000000\n100\n0\n0.00 100.00\n",
+          "note": "the largest horizon with the wrong winner"
+        },
+        {
+          "input": "1\n8 7 24 24\n5 1 1 1 1 1 1\n6 2 2 2 2 2 2\n7 3 3 9 9 9 9\n8 4 4 0 0 0 0\n4 9 9 9 9 9 9\n3 9 9 9 9 9 9\n2 9 9 9 9 9 9\n1 9 9 9 9 9 9\n2.00 3.00 7.00 3.50 8.00 8.10 8.20 8.30\n",
+          "note": "budget exactly k times the rounds"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 8 30\n5 5 5\n5 5 5\n5 5 5\n5 5 5\n4.00 5.00 6.00 7.00\n",
+          "note": "every mark is the same: recipe 0 wins each tie"
+        },
+        {
+          "input": "1\n3 3 6 40\n9 0 0\n8 7 7\n1 9 9\n3.00 7.30 6.00\n",
+          "note": "three recipes: two stay after the first round"
+        },
+        {
+          "input": "1\n4 3 8 25\n9 2 3\n4 9 9\n5 4 4\n3 9 9\n5.00 7.00 4.50 6.90\n",
+          "note": "earlier marks decide the last round"
+        },
+        {
+          "input": "1\n5 7 20 33\n4 6 5 7 6 1 1\n7 7 6 8 7 1 1\n6 5 9 9 9 1 1\n7 6 6 5 5 1 1\n2 9 9 9 9 1 1\n5.10 6.60 7.70 5.90 8.00\n",
+          "note": "five recipes and plates left over by rounding down"
+        },
+        {
+          "input": "1\n4 3 8 16\n6 9 9\n9 5 5\n6 8 9\n2 9 9\n7.00 6.00 7.50 8.00\n",
+          "note": "a tie at the cut: the lower number stays"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          9,
+          "odd"
+        ],
+        [
+          14,
+          20,
+          9,
+          "close"
+        ],
+        [
+          15,
+          20,
+          12,
+          "tie"
+        ],
+        [
+          16,
+          30,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          256,
+          "full"
+        ],
+        [
+          22,
+          2,
+          200,
+          "fullclose"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          25,
+          "odd"
+        ],
+        [
+          32,
+          40,
+          25,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Find the number of rounds first, before any tasting. Why does the size of a round depend on it?",
+    "All recipes still in the race have had the same number of plates. So do you need averages to compare them, or is something simpler enough?",
+    "Keep a running total of marks for each recipe and the number of columns already used. A stable sort by falling total keeps lower numbers first on a tie. Plates that the rounding down left over go to the winner."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k^2 + k c L)",
+      "space": "O(k)",
+      "summary": "In each round add up all marks of every recipe again, and throw out the worst recipe one at a time until half are left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k c + k log k)",
+      "space": "O(k)",
+      "summary": "Keep running totals, add only the new columns for the recipes left, and halve with a stable sort; the plates left over go to the winner."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of eight recipes with their average mark after each round. Rows go out round by round until one is left, and bars show how many tasting plates each recipe has had. The control changes the tasting budget.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"budget","kind":"choice","label":{"en":"Tasting plates","hi-Latn":"Tasting plates"},"values":["24","48","96"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Eight recipes, 24 tasting plates, three rounds. The mess cannot see the column of true averages.","hi-Latn":"Aath recipes, 24 tasting plates, teen rounds. Asli averages wala column mess ko nahi dikhta."},"panels":[{"type":"cells","rows":[[5.2,null,null,null],[6.1,null,null,null],[4,null,null,null],[7.4,null,null,null],[6.8,null,null,null],[3.5,null,null,null],[5.9,null,null,null],[4.7,null,null,null]],"tones":[["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[0,0,0,0,0,0,0,0],"range":[0,7.68],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"8","tone":"main"},{"label":"Plates used","value":"0 of 24","tone":"second"}]},{"caption":{"en":"Round 1: each of the 8 recipes left gets 1 new plates, 1 so far.","hi-Latn":"Round 1: bachi 8 recipes mein har ek ko 1 nayi plates, ab tak 1."},"panels":[{"type":"cells","rows":[[5.2,"1.00",null,null],[6.1,"7.00",null,null],[4,"3.00",null,null],[7.4,"8.00",null,null],[6.8,"5.00",null,null],[3.5,"2.00",null,null],[5.9,"10.00",null,null],[4.7,"1.00",null,null]],"tones":[["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[1,1,1,1,1,1,1,1],"range":[0,7.68],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"8","tone":"main"},{"label":"Plates used","value":"8 of 24","tone":"second"}]},{"caption":{"en":"Round 1 ends. Out: R0, R2, R5, R7. Still in: R1, R3, R4, R6.","hi-Latn":"Round 1 khatam. Bahar: R0, R2, R5, R7. Abhi andar: R1, R3, R4, R6."},"panels":[{"type":"cells","rows":[[5.2,"1.00",null,null],[6.1,"7.00",null,null],[4,"3.00",null,null],[7.4,"8.00",null,null],[6.8,"5.00",null,null],[3.5,"2.00",null,null],[5.9,"10.00",null,null],[4.7,"1.00",null,null]],"tones":[["mute","bad",null,null],["mute","good",null,null],["mute","bad",null,null],["mute","good",null,null],["mute","good",null,null],["mute","bad",null,null],["mute","good",null,null],["mute","bad",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[1,1,1,1,1,1,1,1],"range":[0,7.68],"tones":["mute","main","mute","main","main","mute","main","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"4","tone":"main"},{"label":"Plates used","value":"8 of 24","tone":"second"}]},{"caption":{"en":"Round 2: each of the 4 recipes left gets 2 new plates, 3 so far.","hi-Latn":"Round 2: bachi 4 recipes mein har ek ko 2 nayi plates, ab tak 3."},"panels":[{"type":"cells","rows":[[5.2,"1.00",null,null],[6.1,"7.00","5.00",null],[4,"3.00",null,null],[7.4,"8.00","7.67",null],[6.8,"5.00","6.67",null],[3.5,"2.00",null,null],[5.9,"10.00","7.00",null],[4.7,"1.00",null,null]],"tones":[["mute","bad",null,null],["mute","good","main",null],["mute","bad",null,null],["mute","good","main",null],["mute","good","main",null],["mute","bad",null,null],["mute","good","main",null],["mute","bad",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[1,3,1,3,3,1,3,1],"range":[0,7.68],"tones":["mute","main","mute","main","main","mute","main","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"4","tone":"main"},{"label":"Plates used","value":"16 of 24","tone":"second"}]},{"caption":{"en":"Round 2 ends. Out: R1, R4. Still in: R3, R6.","hi-Latn":"Round 2 khatam. Bahar: R1, R4. Abhi andar: R3, R6."},"panels":[{"type":"cells","rows":[[5.2,"1.00",null,null],[6.1,"7.00","5.00",null],[4,"3.00",null,null],[7.4,"8.00","7.67",null],[6.8,"5.00","6.67",null],[3.5,"2.00",null,null],[5.9,"10.00","7.00",null],[4.7,"1.00",null,null]],"tones":[["mute","bad",null,null],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good",null],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good",null],["mute","bad",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[1,3,1,3,3,1,3,1],"range":[0,7.68],"tones":["mute","mute","mute","main","mute","mute","main","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"2","tone":"main"},{"label":"Plates used","value":"16 of 24","tone":"second"}]},{"caption":{"en":"Round 3: each of the 2 recipes left gets 4 new plates, 7 so far.","hi-Latn":"Round 3: bachi 2 recipes mein har ek ko 4 nayi plates, ab tak 7."},"panels":[{"type":"cells","rows":[[5.2,"1.00",null,null],[6.1,"7.00","5.00",null],[4,"3.00",null,null],[7.4,"8.00","7.67","7.14"],[6.8,"5.00","6.67",null],[3.5,"2.00",null,null],[5.9,"10.00","7.00","7.57"],[4.7,"1.00",null,null]],"tones":[["mute","bad",null,null],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","main"],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","main"],["mute","bad",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[1,3,1,7,3,1,7,1],"range":[0,7.68],"tones":["mute","mute","mute","main","mute","mute","main","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"2","tone":"main"},{"label":"Plates used","value":"24 of 24","tone":"second"}]},{"caption":{"en":"Round 3 ends. Out: R3. Still in: R6.","hi-Latn":"Round 3 khatam. Bahar: R3. Abhi andar: R6."},"panels":[{"type":"cells","rows":[[5.2,"1.00",null,null],[6.1,"7.00","5.00",null],[4,"3.00",null,null],[7.4,"8.00","7.67","7.14"],[6.8,"5.00","6.67",null],[3.5,"2.00",null,null],[5.9,"10.00","7.00","7.57"],[4.7,"1.00",null,null]],"tones":[["mute","bad",null,null],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","bad"],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","good"],["mute","bad",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[1,3,1,7,3,1,7,1],"range":[0,7.68],"tones":["mute","mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"1","tone":"main"},{"label":"Plates used","value":"24 of 24","tone":"second"}]},{"caption":{"en":"R6 wins, but R3 is truly better. Every plate served now loses 1.5 marks on average.","hi-Latn":"R6 jeeti, par R3 sach mein behtar hai. Ab har plate par average mein 1.5 mark ka nuksaan hai."},"panels":[{"type":"cells","rows":[[5.2,"1.00",null,null],[6.1,"7.00","5.00",null],[4,"3.00",null,null],[7.4,"8.00","7.67","7.14"],[6.8,"5.00","6.67",null],[3.5,"2.00",null,null],[5.9,"10.00","7.00","7.57"],[4.7,"1.00",null,null]],"tones":[["mute","bad",null,null],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","bad"],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","good"],["mute","bad",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[1,3,1,7,3,1,7,1],"range":[0,7.68],"tones":["mute","mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"1","tone":"main"},{"label":"Plates used","value":"24 of 24","tone":"second"}]}]},{"frames":[{"caption":{"en":"Eight recipes, 48 tasting plates, three rounds. The mess cannot see the column of true averages.","hi-Latn":"Aath recipes, 48 tasting plates, teen rounds. Asli averages wala column mess ko nahi dikhta."},"panels":[{"type":"cells","rows":[[5.2,null,null,null],[6.1,null,null,null],[4,null,null,null],[7.4,null,null,null],[6.8,null,null,null],[3.5,null,null,null],[5.9,null,null,null],[4.7,null,null,null]],"tones":[["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[0,0,0,0,0,0,0,0],"range":[0,15.36],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"8","tone":"main"},{"label":"Plates used","value":"0 of 48","tone":"second"}]},{"caption":{"en":"Round 1: each of the 8 recipes left gets 2 new plates, 2 so far.","hi-Latn":"Round 1: bachi 8 recipes mein har ek ko 2 nayi plates, ab tak 2."},"panels":[{"type":"cells","rows":[[5.2,"0.50",null,null],[6.1,"5.50",null,null],[4,"3.50",null,null],[7.4,"6.50",null,null],[6.8,"6.50",null,null],[3.5,"3.00",null,null],[5.9,"6.50",null,null],[4.7,"4.00",null,null]],"tones":[["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[2,2,2,2,2,2,2,2],"range":[0,15.36],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"8","tone":"main"},{"label":"Plates used","value":"16 of 48","tone":"second"}]},{"caption":{"en":"Round 1 ends. Out: R0, R2, R5, R7. Still in: R1, R3, R4, R6.","hi-Latn":"Round 1 khatam. Bahar: R0, R2, R5, R7. Abhi andar: R1, R3, R4, R6."},"panels":[{"type":"cells","rows":[[5.2,"0.50",null,null],[6.1,"5.50",null,null],[4,"3.50",null,null],[7.4,"6.50",null,null],[6.8,"6.50",null,null],[3.5,"3.00",null,null],[5.9,"6.50",null,null],[4.7,"4.00",null,null]],"tones":[["mute","bad",null,null],["mute","good",null,null],["mute","bad",null,null],["mute","good",null,null],["mute","good",null,null],["mute","bad",null,null],["mute","good",null,null],["mute","bad",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[2,2,2,2,2,2,2,2],"range":[0,15.36],"tones":["mute","main","mute","main","main","mute","main","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"4","tone":"main"},{"label":"Plates used","value":"16 of 48","tone":"second"}]},{"caption":{"en":"Round 2: each of the 4 recipes left gets 4 new plates, 6 so far.","hi-Latn":"Round 2: bachi 4 recipes mein har ek ko 4 nayi plates, ab tak 6."},"panels":[{"type":"cells","rows":[[5.2,"0.50",null,null],[6.1,"5.50","5.17",null],[4,"3.50",null,null],[7.4,"6.50","6.83",null],[6.8,"6.50","6.83",null],[3.5,"3.00",null,null],[5.9,"6.50","7.50",null],[4.7,"4.00",null,null]],"tones":[["mute","bad",null,null],["mute","good","main",null],["mute","bad",null,null],["mute","good","main",null],["mute","good","main",null],["mute","bad",null,null],["mute","good","main",null],["mute","bad",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[2,6,2,6,6,2,6,2],"range":[0,15.36],"tones":["mute","main","mute","main","main","mute","main","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"4","tone":"main"},{"label":"Plates used","value":"32 of 48","tone":"second"}]},{"caption":{"en":"Round 2 ends. Out: R1, R4. Still in: R3, R6.","hi-Latn":"Round 2 khatam. Bahar: R1, R4. Abhi andar: R3, R6."},"panels":[{"type":"cells","rows":[[5.2,"0.50",null,null],[6.1,"5.50","5.17",null],[4,"3.50",null,null],[7.4,"6.50","6.83",null],[6.8,"6.50","6.83",null],[3.5,"3.00",null,null],[5.9,"6.50","7.50",null],[4.7,"4.00",null,null]],"tones":[["mute","bad",null,null],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good",null],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good",null],["mute","bad",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[2,6,2,6,6,2,6,2],"range":[0,15.36],"tones":["mute","mute","mute","main","mute","mute","main","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"2","tone":"main"},{"label":"Plates used","value":"32 of 48","tone":"second"}]},{"caption":{"en":"Round 3: each of the 2 recipes left gets 8 new plates, 14 so far.","hi-Latn":"Round 3: bachi 2 recipes mein har ek ko 8 nayi plates, ab tak 14."},"panels":[{"type":"cells","rows":[[5.2,"0.50",null,null],[6.1,"5.50","5.17",null],[4,"3.50",null,null],[7.4,"6.50","6.83","6.86"],[6.8,"6.50","6.83",null],[3.5,"3.00",null,null],[5.9,"6.50","7.50","6.93"],[4.7,"4.00",null,null]],"tones":[["mute","bad",null,null],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","main"],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","main"],["mute","bad",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[2,6,2,14,6,2,14,2],"range":[0,15.36],"tones":["mute","mute","mute","main","mute","mute","main","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"2","tone":"main"},{"label":"Plates used","value":"48 of 48","tone":"second"}]},{"caption":{"en":"Round 3 ends. Out: R3. Still in: R6.","hi-Latn":"Round 3 khatam. Bahar: R3. Abhi andar: R6."},"panels":[{"type":"cells","rows":[[5.2,"0.50",null,null],[6.1,"5.50","5.17",null],[4,"3.50",null,null],[7.4,"6.50","6.83","6.86"],[6.8,"6.50","6.83",null],[3.5,"3.00",null,null],[5.9,"6.50","7.50","6.93"],[4.7,"4.00",null,null]],"tones":[["mute","bad",null,null],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","bad"],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","good"],["mute","bad",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[2,6,2,14,6,2,14,2],"range":[0,15.36],"tones":["mute","mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"1","tone":"main"},{"label":"Plates used","value":"48 of 48","tone":"second"}]},{"caption":{"en":"R6 wins, but R3 is truly better. Every plate served now loses 1.5 marks on average.","hi-Latn":"R6 jeeti, par R3 sach mein behtar hai. Ab har plate par average mein 1.5 mark ka nuksaan hai."},"panels":[{"type":"cells","rows":[[5.2,"0.50",null,null],[6.1,"5.50","5.17",null],[4,"3.50",null,null],[7.4,"6.50","6.83","6.86"],[6.8,"6.50","6.83",null],[3.5,"3.00",null,null],[5.9,"6.50","7.50","6.93"],[4.7,"4.00",null,null]],"tones":[["mute","bad",null,null],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","bad"],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","good"],["mute","bad",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[2,6,2,14,6,2,14,2],"range":[0,15.36],"tones":["mute","mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"1","tone":"main"},{"label":"Plates used","value":"48 of 48","tone":"second"}]}]},{"frames":[{"caption":{"en":"Eight recipes, 96 tasting plates, three rounds. The mess cannot see the column of true averages.","hi-Latn":"Aath recipes, 96 tasting plates, teen rounds. Asli averages wala column mess ko nahi dikhta."},"panels":[{"type":"cells","rows":[[5.2,null,null,null],[6.1,null,null,null],[4,null,null,null],[7.4,null,null,null],[6.8,null,null,null],[3.5,null,null,null],[5.9,null,null,null],[4.7,null,null,null]],"tones":[["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[0,0,0,0,0,0,0,0],"range":[0,30.72],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"8","tone":"main"},{"label":"Plates used","value":"0 of 96","tone":"second"}]},{"caption":{"en":"Round 1: each of the 8 recipes left gets 4 new plates, 4 so far.","hi-Latn":"Round 1: bachi 8 recipes mein har ek ko 4 nayi plates, ab tak 4."},"panels":[{"type":"cells","rows":[[5.2,"4.50",null,null],[6.1,"5.50",null,null],[4,"4.50",null,null],[7.4,"7.75",null,null],[6.8,"6.75",null,null],[3.5,"4.00",null,null],[5.9,"6.25",null,null],[4.7,"5.75",null,null]],"tones":[["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null],["mute","main",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[4,4,4,4,4,4,4,4],"range":[0,30.72],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"8","tone":"main"},{"label":"Plates used","value":"32 of 96","tone":"second"}]},{"caption":{"en":"Round 1 ends. Out: R0, R1, R2, R5. Still in: R3, R4, R6, R7.","hi-Latn":"Round 1 khatam. Bahar: R0, R1, R2, R5. Abhi andar: R3, R4, R6, R7."},"panels":[{"type":"cells","rows":[[5.2,"4.50",null,null],[6.1,"5.50",null,null],[4,"4.50",null,null],[7.4,"7.75",null,null],[6.8,"6.75",null,null],[3.5,"4.00",null,null],[5.9,"6.25",null,null],[4.7,"5.75",null,null]],"tones":[["mute","bad",null,null],["mute","bad",null,null],["mute","bad",null,null],["mute","good",null,null],["mute","good",null,null],["mute","bad",null,null],["mute","good",null,null],["mute","good",null,null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[4,4,4,4,4,4,4,4],"range":[0,30.72],"tones":["mute","mute","mute","main","main","mute","main","main"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"4","tone":"main"},{"label":"Plates used","value":"32 of 96","tone":"second"}]},{"caption":{"en":"Round 2: each of the 4 recipes left gets 8 new plates, 12 so far.","hi-Latn":"Round 2: bachi 4 recipes mein har ek ko 8 nayi plates, ab tak 12."},"panels":[{"type":"cells","rows":[[5.2,"4.50",null,null],[6.1,"5.50",null,null],[4,"4.50",null,null],[7.4,"7.75","6.92",null],[6.8,"6.75","6.25",null],[3.5,"4.00",null,null],[5.9,"6.25","6.83",null],[4.7,"5.75","5.17",null]],"tones":[["mute","bad",null,null],["mute","bad",null,null],["mute","bad",null,null],["mute","good","main",null],["mute","good","main",null],["mute","bad",null,null],["mute","good","main",null],["mute","good","main",null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[4,4,4,12,12,4,12,12],"range":[0,30.72],"tones":["mute","mute","mute","main","main","mute","main","main"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"4","tone":"main"},{"label":"Plates used","value":"64 of 96","tone":"second"}]},{"caption":{"en":"Round 2 ends. Out: R4, R7. Still in: R3, R6.","hi-Latn":"Round 2 khatam. Bahar: R4, R7. Abhi andar: R3, R6."},"panels":[{"type":"cells","rows":[[5.2,"4.50",null,null],[6.1,"5.50",null,null],[4,"4.50",null,null],[7.4,"7.75","6.92",null],[6.8,"6.75","6.25",null],[3.5,"4.00",null,null],[5.9,"6.25","6.83",null],[4.7,"5.75","5.17",null]],"tones":[["mute","bad",null,null],["mute","bad",null,null],["mute","bad",null,null],["mute","good","good",null],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good",null],["mute","good","bad",null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[4,4,4,12,12,4,12,12],"range":[0,30.72],"tones":["mute","mute","mute","main","mute","mute","main","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"2","tone":"main"},{"label":"Plates used","value":"64 of 96","tone":"second"}]},{"caption":{"en":"Round 3: each of the 2 recipes left gets 16 new plates, 28 so far.","hi-Latn":"Round 3: bachi 2 recipes mein har ek ko 16 nayi plates, ab tak 28."},"panels":[{"type":"cells","rows":[[5.2,"4.50",null,null],[6.1,"5.50",null,null],[4,"4.50",null,null],[7.4,"7.75","6.92","6.79"],[6.8,"6.75","6.25",null],[3.5,"4.00",null,null],[5.9,"6.25","6.83","6.14"],[4.7,"5.75","5.17",null]],"tones":[["mute","bad",null,null],["mute","bad",null,null],["mute","bad",null,null],["mute","good","good","main"],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","main"],["mute","good","bad",null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[4,4,4,28,12,4,28,12],"range":[0,30.72],"tones":["mute","mute","mute","main","mute","mute","main","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"2","tone":"main"},{"label":"Plates used","value":"96 of 96","tone":"second"}]},{"caption":{"en":"Round 3 ends. Out: R6. Still in: R3.","hi-Latn":"Round 3 khatam. Bahar: R6. Abhi andar: R3."},"panels":[{"type":"cells","rows":[[5.2,"4.50",null,null],[6.1,"5.50",null,null],[4,"4.50",null,null],[7.4,"7.75","6.92","6.79"],[6.8,"6.75","6.25",null],[3.5,"4.00",null,null],[5.9,"6.25","6.83","6.14"],[4.7,"5.75","5.17",null]],"tones":[["mute","bad",null,null],["mute","bad",null,null],["mute","bad",null,null],["mute","good","good","good"],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","bad"],["mute","good","bad",null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[4,4,4,28,12,4,28,12],"range":[0,30.72],"tones":["mute","mute","mute","main","mute","mute","mute","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"1","tone":"main"},{"label":"Plates used","value":"96 of 96","tone":"second"}]},{"caption":{"en":"R3 wins, and it truly is the best recipe. All other plates are cooked with it.","hi-Latn":"R3 jeeti, aur wo sach mein sabse achhi recipe hai. Baaki saari plates isi ki banengi."},"panels":[{"type":"cells","rows":[[5.2,"4.50",null,null],[6.1,"5.50",null,null],[4,"4.50",null,null],[7.4,"7.75","6.92","6.79"],[6.8,"6.75","6.25",null],[3.5,"4.00",null,null],[5.9,"6.25","6.83","6.14"],[4.7,"5.75","5.17",null]],"tones":[["mute","bad",null,null],["mute","bad",null,null],["mute","bad",null,null],["mute","good","good","good"],["mute","good","bad",null],["mute","bad",null,null],["mute","good","good","bad"],["mute","good","bad",null]],"rowNames":["R0","R1","R2","R3","R4","R5","R6","R7"],"colNames":["true","round 1","round 2","round 3"],"title":{"en":"Average mark so far","hi-Latn":"Ab tak ka average mark"}},{"type":"bars","names":["R0","R1","R2","R3","R4","R5","R6","R7"],"values":[4,4,4,28,12,4,28,12],"range":[0,30.72],"tones":["mute","mute","mute","main","mute","mute","mute","mute"],"title":{"en":"Tasting plates so far","hi-Latn":"Ab tak ki tasting plates"}}],"readouts":[{"label":"Still in","value":"1","tone":"main"},{"label":"Plates used","value":"96 of 96","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does successive halving spend a fixed tasting budget?",
+    "back": "Each round gets an equal part of the budget, shared by the arms still in. The worse half leaves after each round, so the close rivals get the most samples. Then commit to the winner."
+  },
+  "related": [
+    "ml-regret-of-snack-choices",
+    "ml-optimistic-laddoo-counter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai tasting rounds se ek pulao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `k`, `c`, `budget` aur `horizon` se shuru hota hai, jahan `c` `table` ke columns ki ginti hai. Phir `c` marks wali `k` lines, aur ek line mein `means` ki `k` values. Table mein columns hamesha kaafi hote hain.",
+      "output_format": "Har case ke liye do lines: winner (ginti 0 se) aur 6 decimals ke saath regret; phir `k` recipes ki plate ginti. Regret mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 256`\n- `1 ≤ c, and the sum of k · c ≤ 100000`\n- `k · L ≤ budget ≤ horizon ≤ 1000000, budget ≥ 1`\n- `0 ≤ marks ≤ 100, whole numbers`\n- `0 ≤ means ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek recipe hamesha hoti hai; ek hi ho to saari plates recipe 0 ki hain aur regret 0 hai.",
+        "ties": "Average barabar ho to chhote number wali recipe rukti hai.",
+        "floating": "Regret 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Tasting se pehle rounds ki ginti nikalo. Ek round ka size us par kyun depend karta hai?",
+        "Jo recipes daud mein hain, un sabko barabar plates mili hain. To compare karne ke liye average chahiye, ya kuch aasaan kaafi hai?",
+        "Har recipe ke marks ka running total rakho aur kitne columns use ho chuke wo bhi. Ghatte total ka stable sort tie par chhote number ko pehle rakhta hai. Neeche round karne se bachi plates winner ko jaati hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har round mein har recipe ke saare marks phir se jodo, aur sabse kharab recipe ek ek karke nikalo jab tak aadhi na bach jaayein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Running totals rakho, bachi recipes ke liye sirf naye columns jodo, aur stable sort se aadhi recipes rakho; bachi plates winner ko do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do rounds. Pehle 8 / (4 · 2) = 1 plate har ek ko: marks 6, 8, 7, 4, isliye recipe 1 aur 2 rukti hain. Phir 8 / (2 · 2) = 2 aur: totals 17 aur 24, recipe 2 jeetti hai aur aakhri 12 plates leti hai. Regret 2.5 + 3 · 2 + 15 · 0.5 = 16 hai."
+            },
+            {
+              "explanation": "Ek round, 5 / 2 neeche round hokar 2 plates har ek ko. Totals 12 aur 11 hain, isliye recipe 0 jeetti hai aur bachi hui plate leti hai. Recipe 1 ki do plates par 1.25 ka nuksaan hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath recipes ki table, har round ke baad unke average mark ke saath. Round dar round rows bahar hoti hain jab tak ek na bache, aur bars dikhate hain ki har recipe ko kitni tasting plates mili. Control tasting budget badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Successive halving tay tasting budget ko kaise kharch karta hai?",
+        "back": "Har round ko budget ka barabar hissa milta hai, jo bache hue arms mein bantta hai. Har round ke baad kamzor aadhe bahar hote hain, isliye takkar wale arms ko sabse zyada samples milte hain. Phir winner par tik jao."
+      }
+    }
+  }
+}
