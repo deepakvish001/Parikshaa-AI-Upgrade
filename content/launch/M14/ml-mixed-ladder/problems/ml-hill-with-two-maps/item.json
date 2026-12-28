@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hill-with-two-maps",
+  "version": 1,
+  "title": "One hill, two maps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1820,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "geometry"
+    ],
+    "patterns": [
+      "svd",
+      "orthogonal-procrustes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of fitting a scaled rotation and shift between two point sets (weighted, no mirror).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 17
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`. Then come `n` lines with seven numbers: the three of `a`, the three of `b` and the trust `w` of one stone.",
+  "output_format": "For every case five lines with 6 decimals: `s` and the misfit; the three rows of `R`; the three numbers of `t`. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 12000`\n- `the sum of n over all cases ≤ 12000`\n- `-100 ≤ every value of a and b ≤ 100, at most 3 decimals`\n- `1 ≤ w ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 12000,
+      "note": "the sum over all cases is at most 12000"
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one stone.",
+    "ties": "The best answer is the only one, except when one map has all stones at one place; then s is 0 and R is the matrix with ones on the diagonal.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lets-a-mirror-in.py"
+      },
+      "expect": "WA",
+      "why": "Never looks at the determinant, so a mirrored map is matched with a mirror and not with a turn."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-other-way.py"
+      },
+      "expect": "WA",
+      "why": "Returns the turn from the second map to the first one, the transpose of what is asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scale-from-the-sizes.py"
+      },
+      "expect": "WA",
+      "why": "Takes the ratio of the two sizes as the scale; with measuring mistakes the best scale is smaller than that."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-middle.py"
+      },
+      "expect": "WA",
+      "why": "Measures from the plain average of the stones and not from the trusted one, so doubtful stones pull the shift."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-full-stretch-in-scale.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the turn after a mirror but still adds the smallest stretch to the scale with a plus sign."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\n0 0 0 1 1 1 1\n2 0 0 1 5 1 1\n0 2 0 -3 1 1 3\n0 0 2 1 1 5 5\n",
+          "expected": "2.000000 0.000000\n0.000000 -1.000000 0.000000\n1.000000 0.000000 0.000000\n0.000000 0.000000 1.000000\n1.000000 1.000000 1.000000\n",
+          "explanation": "A step of 2 along the first direction becomes 4 along the second, 2 along the second becomes -4 along the first, and the third stays. So the scale is 2 with a quarter turn, the shift is (1, 1, 1), and everything fits."
+        },
+        {
+          "input": "2\n6\n3 0 0 -3 0 0 1\n-3 0 0 3 0 0 1\n0 2 0 0 2 0 1\n0 -2 0 0 -2 0 1\n0 0 1 0 0 1 1\n0 0 -1 0 0 -1 1\n1\n1 2 3 4 5 6 9\n",
+          "expected": "0.857143 1.112697\n-1.000000 0.000000 0.000000\n0.000000 1.000000 0.000000\n0.000000 0.000000 -1.000000\n0.000000 0.000000 0.000000\n0.000000 0.000000\n1.000000 0.000000 0.000000\n0.000000 1.000000 0.000000\n0.000000 0.000000 1.000000\n4.000000 5.000000 6.000000\n",
+          "explanation": "In case 1 the second map is a mirror image: only the first direction is flipped. A turn must flip a second one, and the third costs least. The scale is (18 + 8 - 2) / 28. With one stone the scale is 0 and the shift is its place."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0 0 0 0 0 0 1\n",
+          "note": "one stone at zero"
+        },
+        {
+          "input": "1\n3\n0 0 0 5 -6 7 1\n1 0 0 6 -6 7 1\n0 2 0 5 -4 7 1\n",
+          "note": "three stones, only a shift"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n100 100 100 -100 100 -100 100\n-100 -100 100 100 -100 -100 100\n100 -100 -100 100 90 100 1\n-100 60 -100 -100 -100 100 1\n",
+          "note": "places at both ends of the range, largest trust"
+        },
+        {
+          "input": "1\n4\n0.001 0 0 100 0 0 1\n-0.001 0 0 -100 0 0 1\n0 0.001 0 0 100 0 1\n0 0 0.001 0 0 100 1\n",
+          "note": "a very small first map onto a large one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n0.1 0.7 -0.3 1 2 3 1\n0.1 0.7 -0.3 5 2 -3 2\n0.1 0.7 -0.3 1 8 9 1\n",
+          "note": "all stones at one place on the first map"
+        },
+        {
+          "input": "1\n4\n1 2 3 0.1 0.2 0.3 1\n4 0 1 0.1 0.2 0.3 1\n-2 5 1 0.1 0.2 0.3 5\n0 1 9 0.1 0.2 0.3 7\n",
+          "note": "all stones at one place on the second map"
+        },
+        {
+          "input": "1\n4\n0 0 0 0 0 0 1\n4 0 0 -4 0 0 1\n0 2 0 0 2 0 1\n4 3 0 -4 3 0 1\n",
+          "note": "a flat hill whose map was drawn from below: a turn can do that"
+        },
+        {
+          "input": "1\n5\n0 0 0 1 1 1 100\n3 0 0 4 1 1 100\n0 2 0 1 3 1 100\n0 0 1 1 1 2 100\n5 5 5 -60 80 -90 1\n",
+          "note": "one trusted group and one doubtful stone far away"
+        },
+        {
+          "input": "1\n4\n1 0 0 -1 0 0 2\n0 2 0 0 -2 0 2\n0 0 3 0 0 3 2\n1 1 1 -1 -1 1 2\n",
+          "note": "half a turn around one direction"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          8,
+          "mirror"
+        ],
+        [
+          13,
+          25,
+          8,
+          "level"
+        ],
+        [
+          14,
+          25,
+          5,
+          "same"
+        ],
+        [
+          15,
+          25,
+          8,
+          "trust"
+        ],
+        [
+          16,
+          25,
+          3,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12000,
+          "full"
+        ],
+        [
+          22,
+          12,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          "mirror"
+        ],
+        [
+          32,
+          60,
+          60,
+          "trust"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix `s` and `R` for a moment. Which shift is best then, and what happens to it when both maps are measured from their own trusted middle point?",
+    "After that only one sum depends on the turn: $\\sum_i w_i\\, b_i^\\top R\\, a_i$. It can be written with one $3 \\times 3$ table that collects all stones.",
+    "Split that table into turn, stretch, turn. Undoing both turns gives the best $R$; if its determinant is $-1$, give up the direction with the **smallest** stretch, and count that stretch with a minus sign in `s` too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Write the turn with four numbers of total length 1; the sum to be made large becomes a 4 by 4 symmetric table, whose best direction is found by many small plane turns in plain Python."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Measure both maps from their trusted middle, collect one 3 by 3 table, split it into turn, stretch, turn, and undo the turns with the sign of the smallest stretch fixed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two flat sketches of one field, laid middle on middle. Each step turns the first by 20 degrees more, with its best size for that turn, and a second plot marks the misfit. Switch to a mirrored field: no turn brings the misfit near 0.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"kind","kind":"choice","label":{"en":"Second map is","hi-Latn":"Doosra map hai"},"values":["plain","mirrored"],"start":0}],"marks":[{"type":"line","points":[[4.17,-1.9],[-0.28,4.34],[-3.36,3],[-1.35,-0.4],[-2.8,-2.77],[3.62,-2.27],[4.17,-1.9]],"tone":"second"},{"type":"dots","points":[[4.17,-1.9],[-0.28,4.34],[-3.36,3],[-1.35,-0.4],[-2.8,-2.77],[3.62,-2.27]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,0,4.17,-1.9],[0,0,-0.28,4.34],[0,0,-3.36,3],[0,0,-1.35,-0.4],[0,0,-2.8,-2.77],[0,0,3.62,-2.27]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[4.17,-1.9]],"tone":"second","shape":"square","big":true,"labels":["1"]},{"type":"line","points":[[10,3.999],[30,3.999],[50,3.931],[70,3.444],[90,2.544],[110,1.343],[130,0.2008],[150,1.418],[170,2.606],[190,3.485],[210,3.945],[230,3.999],[250,3.999],[270,3.999],[290,3.999],[310,3.999],[330,3.999],[350,3.999]],"tone":"mute","dashed":true},{"type":"dots","points":[[10,3.999]],"tone":"main","big":true},{"type":"dots","points":[[30,3.999]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.19,-0.79,4.17,-1.9],[0.76,0.15,-0.28,4.34],[0.45,0.73,-3.36,3],[-0.11,0.25,-1.35,-0.4],[-0.64,0.38,-2.8,-2.77],[-0.28,-0.71,3.62,-2.27]],"tone":"bad","dashed":true},{"type":"line","points":[[-0.19,-0.79],[0.76,0.15],[0.45,0.73],[-0.11,0.25],[-0.64,0.38],[-0.28,-0.71],[-0.19,-0.79]],"tone":"main"},{"type":"dots","points":[[-0.19,-0.79]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[50,3.931]],"tone":"main","big":true},{"type":"segments","pairs":[[0.26,-2.25,4.17,-1.9],[1.84,1.12,-0.28,4.34],[0.49,2.33,-3.36,3],[-0.52,0.55,-1.35,-0.4],[-2.02,0.37,-2.8,-2.77],[-0.06,-2.13,3.62,-2.27]],"tone":"bad","dashed":true},{"type":"line","points":[[0.26,-2.25],[1.84,1.12],[0.49,2.33],[-0.52,0.55],[-2.02,0.37],[-0.06,-2.13],[0.26,-2.25]],"tone":"main"},{"type":"dots","points":[[0.26,-2.25]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[70,3.445]],"tone":"main","big":true},{"type":"segments","pairs":[[1.54,-3.07,4.17,-1.9],[2.05,2.56,-0.28,4.34],[-0.51,3.58,-3.36,3],[-1.02,0.51,-1.35,-0.4],[-3.07,-0.51,-2.8,-2.77],[1.02,-3.07,3.62,-2.27]],"tone":"bad","dashed":true},{"type":"line","points":[[1.54,-3.07],[2.05,2.56],[-0.51,3.58],[-1.02,0.51],[-3.07,-0.51],[1.02,-3.07],[1.54,-3.07]],"tone":"main"},{"type":"dots","points":[[1.54,-3.07]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[90,2.544]],"tone":"main","big":true},{"type":"segments","pairs":[[3.04,-2.88,4.17,-1.9],[1.28,3.79,-0.28,4.34],[-2.08,3.9,-3.36,3],[-1.39,0.16,-1.35,-0.4],[-3.31,-1.87,-2.8,-2.77],[2.46,-3.1,3.62,-2.27]],"tone":"bad","dashed":true},{"type":"line","points":[[3.04,-2.88],[1.28,3.79],[-2.08,3.9],[-1.39,0.16],[-3.31,-1.87],[2.46,-3.1],[3.04,-2.88]],"tone":"main"},{"type":"dots","points":[[3.04,-2.88]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[110,1.343]],"tone":"main","big":true},{"type":"segments","pairs":[[4.08,-1.77,4.17,-1.9],[-0.1,4.24,-0.28,4.34],[-3.49,3.13,-3.36,3],[-1.44,-0.34,-1.35,-0.4],[-2.62,-3.06,-2.8,-2.77],[3.57,-2.19,3.62,-2.27]],"tone":"bad","dashed":true},{"type":"line","points":[[4.08,-1.77],[-0.1,4.24],[-3.49,3.13],[-1.44,-0.34],[-2.62,-3.06],[3.57,-2.19],[4.08,-1.77]],"tone":"main"},{"type":"dots","points":[[4.08,-1.77]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[130,0.1997]],"tone":"main","big":true},{"type":"segments","pairs":[[4.15,-0.25,4.17,-1.9],[-1.45,3.7,-0.28,4.34],[-4.07,1.63,-3.36,3],[-1.16,-0.76,-1.35,-0.4],[-1.32,-3.53,-2.8,-2.77],[3.84,-0.79,3.62,-2.27]],"tone":"bad","dashed":true},{"type":"line","points":[[4.15,-0.25],[-1.45,3.7],[-4.07,1.63],[-1.16,-0.76],[-1.32,-3.53],[3.84,-0.79],[4.15,-0.25]],"tone":"main"},{"type":"dots","points":[[4.15,-0.25]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[150,1.417]],"tone":"main","big":true},{"type":"segments","pairs":[[3.24,0.96,4.17,-1.9],[-2.13,2.42,-0.28,4.34],[-3.56,0.12,-3.36,3],[-0.67,-0.9,-1.35,-0.4],[-0.03,-3.06,-2.8,-2.77],[3.15,0.47,3.62,-2.27]],"tone":"bad","dashed":true},{"type":"line","points":[[3.24,0.96],[-2.13,2.42],[-3.56,0.12],[-0.67,-0.9],[-0.03,-3.06],[3.15,0.47],[3.24,0.96]],"tone":"main"},{"type":"dots","points":[[3.24,0.96]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[170,2.605]],"tone":"main","big":true},{"type":"segments","pairs":[[1.75,1.3,4.17,-1.9],[-1.83,1,-0.28,4.34],[-2.19,-0.72,-3.36,3],[-0.21,-0.7,-1.35,-0.4],[0.66,-1.87,-2.8,-2.77],[1.81,0.98,3.62,-2.27]],"tone":"bad","dashed":true},{"type":"line","points":[[1.75,1.3],[-1.83,1],[-2.19,-0.72],[-0.21,-0.7],[0.66,-1.87],[1.81,0.98],[1.75,1.3]],"tone":"main"},{"type":"dots","points":[[1.75,1.3]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[190,3.484]],"tone":"main","big":true},{"type":"segments","pairs":[[0.4,0.61,4.17,-1.9],[-0.69,0.1,-0.28,4.34],[-0.6,-0.47,-3.36,3],[0.01,-0.24,-1.35,-0.4],[0.42,-0.51,-2.8,-2.77],[0.46,0.51,3.62,-2.27]],"tone":"bad","dashed":true},{"type":"line","points":[[0.4,0.61],[-0.69,0.1],[-0.6,-0.47],[0.01,-0.24],[0.42,-0.51],[0.46,0.51],[0.4,0.61]],"tone":"main"},{"type":"dots","points":[[0.4,0.61]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[210,3.945]],"tone":"main","big":true},{"type":"dots","points":[[230,3.999]],"tone":"main","big":true},{"type":"dots","points":[[250,3.999]],"tone":"main","big":true},{"type":"dots","points":[[270,3.999]],"tone":"main","big":true},{"type":"dots","points":[[290,3.999]],"tone":"main","big":true},{"type":"dots","points":[[310,3.999]],"tone":"main","big":true},{"type":"dots","points":[[330,3.999]],"tone":"main","big":true},{"type":"dots","points":[[350,3.999]],"tone":"main","big":true},{"type":"line","points":[[-0.85,4.07],[3.9,-0.64],[2.49,-3.97],[-0.51,-1.4],[-3.64,-1.78],[-1.39,3.71],[-0.85,4.07]],"tone":"second"},{"type":"dots","points":[[-0.85,4.07],[3.9,-0.64],[2.49,-3.97],[-0.51,-1.4],[-3.64,-1.78],[-1.39,3.71]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[-0.26,-0.19,-0.85,4.07],[0.27,-0.15,3.9,-0.64],[0.33,0.11,2.49,-3.97],[0.03,0.1,-0.51,-1.4],[-0.1,0.28,-3.64,-1.78],[-0.27,-0.15,-1.39,3.71]],"tone":"bad","dashed":true},{"type":"line","points":[[-0.26,-0.19],[0.27,-0.15],[0.33,0.11],[0.03,0.1],[-0.1,0.28],[-0.27,-0.15],[-0.26,-0.19]],"tone":"main"},{"type":"dots","points":[[-0.26,-0.19]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[-0.85,4.07]],"tone":"second","shape":"square","big":true,"labels":["1"]},{"type":"line","points":[[10,3.844],[30,3.855],[50,3.855],[70,3.855],[90,3.855],[110,3.855],[130,3.855],[150,3.855],[170,3.855],[190,3.855],[210,3.851],[230,3.8],[250,3.715],[270,3.633],[290,3.595],[310,3.62],[330,3.695],[350,3.784]],"tone":"mute","dashed":true},{"type":"dots","points":[[10,3.845]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,-0.85,4.07],[0,0,3.9,-0.64],[0,0,2.49,-3.97],[0,0,-0.51,-1.4],[0,0,-3.64,-1.78],[0,0,-1.39,3.71]],"tone":"bad","dashed":true},{"type":"dots","points":[[30,3.856]],"tone":"main","big":true},{"type":"dots","points":[[50,3.856]],"tone":"main","big":true},{"type":"dots","points":[[70,3.856]],"tone":"main","big":true},{"type":"dots","points":[[90,3.856]],"tone":"main","big":true},{"type":"dots","points":[[110,3.856]],"tone":"main","big":true},{"type":"dots","points":[[130,3.856]],"tone":"main","big":true},{"type":"dots","points":[[150,3.856]],"tone":"main","big":true},{"type":"dots","points":[[170,3.856]],"tone":"main","big":true},{"type":"dots","points":[[190,3.856]],"tone":"main","big":true},{"type":"segments","pairs":[[0.12,0.18,-0.85,4.07],[-0.2,0.03,3.9,-0.64],[-0.18,-0.14,2.49,-3.97],[0,-0.07,-0.51,-1.4],[0.12,-0.15,-3.64,-1.78],[0.13,0.15,-1.39,3.71]],"tone":"bad","dashed":true},{"type":"line","points":[[0.12,0.18],[-0.2,0.03],[-0.18,-0.14],[0,-0.07],[0.12,-0.15],[0.13,0.15],[0.12,0.18]],"tone":"main"},{"type":"dots","points":[[0.12,0.18]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[210,3.851]],"tone":"main","big":true},{"type":"segments","pairs":[[0.17,0.7,-0.85,4.07],[-0.68,-0.14,3.9,-0.64],[-0.4,-0.65,2.49,-3.97],[0.1,-0.22,-0.51,-1.4],[0.57,-0.33,-3.64,-1.78],[0.25,0.64,-1.39,3.71]],"tone":"bad","dashed":true},{"type":"line","points":[[0.17,0.7],[-0.68,-0.14],[-0.4,-0.65],[0.1,-0.22],[0.57,-0.33],[0.25,0.64],[0.17,0.7]],"tone":"main"},{"type":"dots","points":[[0.17,0.7]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[230,3.8]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.13,1.14,-0.85,4.07],[-0.94,-0.57,3.9,-0.64],[-0.25,-1.19,2.49,-3.97],[0.26,-0.28,-0.51,-1.4],[1.02,-0.19,-3.64,-1.78],[0.03,1.08,-1.39,3.71]],"tone":"bad","dashed":true},{"type":"line","points":[[-0.13,1.14],[-0.94,-0.57],[-0.25,-1.19],[0.26,-0.28],[1.02,-0.19],[0.03,1.08],[-0.13,1.14]],"tone":"main"},{"type":"dots","points":[[-0.13,1.14]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[250,3.715]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.64,1.28,-0.85,4.07],[-0.86,-1.07,3.9,-0.64],[0.21,-1.5,2.49,-3.97],[0.43,-0.21,-0.51,-1.4],[1.28,0.21,-3.64,-1.78],[-0.43,1.28,-1.39,3.71]],"tone":"bad","dashed":true},{"type":"line","points":[[-0.64,1.28],[-0.86,-1.07],[0.21,-1.5],[0.43,-0.21],[1.28,0.21],[-0.43,1.28],[-0.64,1.28]],"tone":"main"},{"type":"dots","points":[[-0.64,1.28]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[270,3.634]],"tone":"main","big":true},{"type":"segments","pairs":[[-1.12,1.06,-0.85,4.07],[-0.47,-1.4,3.9,-0.64],[0.77,-1.44,2.49,-3.97],[0.51,-0.06,-0.51,-1.4],[1.22,0.69,-3.64,-1.78],[-0.91,1.14,-1.39,3.71]],"tone":"bad","dashed":true},{"type":"line","points":[[-1.12,1.06],[-0.47,-1.4],[0.77,-1.44],[0.51,-0.06],[1.22,0.69],[-0.91,1.14],[-1.12,1.06]],"tone":"main"},{"type":"dots","points":[[-1.12,1.06]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[290,3.596]],"tone":"main","big":true},{"type":"segments","pairs":[[-1.35,0.59,-0.85,4.07],[0.03,-1.41,3.9,-0.64],[1.16,-1.04,2.49,-3.97],[0.48,0.11,-0.51,-1.4],[0.87,1.02,-3.64,-1.78],[-1.18,0.73,-1.39,3.71]],"tone":"bad","dashed":true},{"type":"line","points":[[-1.35,0.59],[0.03,-1.41],[1.16,-1.04],[0.48,0.11],[0.87,1.02],[-1.18,0.73],[-1.35,0.59]],"tone":"main"},{"type":"dots","points":[[-1.35,0.59]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[310,3.621]],"tone":"main","big":true},{"type":"segments","pairs":[[-1.22,0.07,-0.85,4.07],[0.43,-1.09,3.9,-0.64],[1.2,-0.48,2.49,-3.97],[0.34,0.22,-0.51,-1.4],[0.39,1.04,-3.64,-1.78],[-1.13,0.23,-1.39,3.71]],"tone":"bad","dashed":true},{"type":"line","points":[[-1.22,0.07],[0.43,-1.09],[1.2,-0.48],[0.34,0.22],[0.39,1.04],[-1.13,0.23],[-1.22,0.07]],"tone":"main"},{"type":"dots","points":[[-1.22,0.07]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[330,3.696]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.79,-0.24,-0.85,4.07],[0.52,-0.59,3.9,-0.64],[0.87,-0.03,2.49,-3.97],[0.16,0.22,-0.51,-1.4],[0.01,0.75,-3.64,-1.78],[-0.77,-0.11,-1.39,3.71]],"tone":"bad","dashed":true},{"type":"line","points":[[-0.79,-0.24],[0.52,-0.59],[0.87,-0.03],[0.16,0.22],[0.01,0.75],[-0.77,-0.11],[-0.79,-0.24]],"tone":"main"},{"type":"dots","points":[[-0.79,-0.24]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[350,3.784]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Turned by 10 degrees with scale 0.00, the corners miss their partners by 4.00.","hi-Latn":"10 degree ghumakar scale 0.00 par kone apne saathi se 4.00 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,2,3,4,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,7],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"4.00","tone":"bad"}]},{"caption":{"en":"Turned by 30 degrees with scale 0.00, the corners miss their partners by 4.00.","hi-Latn":"30 degree ghumakar scale 0.00 par kone apne saathi se 4.00 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,2,3,4,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,8],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"4.00","tone":"bad"}]},{"caption":{"en":"Turned by 50 degrees with scale 0.24, the corners miss their partners by 3.93.","hi-Latn":"50 degree ghumakar scale 0.24 par kone apne saathi se 3.93 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,9,10,11,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,12],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.24","tone":"main"},{"label":"Misfit","value":"3.93","tone":"bad"}]},{"caption":{"en":"Turned by 70 degrees with scale 0.67, the corners miss their partners by 3.44.","hi-Latn":"70 degree ghumakar scale 0.67 par kone apne saathi se 3.44 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,13,14,15,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,16],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.67","tone":"main"},{"label":"Misfit","value":"3.44","tone":"bad"}]},{"caption":{"en":"Turned by 90 degrees with scale 1.02, the corners miss their partners by 2.54.","hi-Latn":"90 degree ghumakar scale 1.02 par kone apne saathi se 2.54 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,17,18,19,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,20],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"1.02","tone":"main"},{"label":"Misfit","value":"2.54","tone":"bad"}]},{"caption":{"en":"Turned by 110 degrees with scale 1.25, the corners miss their partners by 1.34.","hi-Latn":"110 degree ghumakar scale 1.25 par kone apne saathi se 1.34 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,21,22,23,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,24],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"1.25","tone":"main"},{"label":"Misfit","value":"1.34","tone":"bad"}]},{"caption":{"en":"Turned by 130 degrees with scale 1.33, the corners miss their partners by 0.20.","hi-Latn":"130 degree ghumakar scale 1.33 par kone apne saathi se 0.20 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,25,26,27,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,28],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"1.33","tone":"main"},{"label":"Misfit","value":"0.20","tone":"bad"}]},{"caption":{"en":"Turned by 150 degrees with scale 1.24, the corners miss their partners by 1.42.","hi-Latn":"150 degree ghumakar scale 1.24 par kone apne saathi se 1.42 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,29,30,31,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,32],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"1.24","tone":"main"},{"label":"Misfit","value":"1.42","tone":"bad"}]},{"caption":{"en":"Turned by 170 degrees with scale 1.01, the corners miss their partners by 2.61.","hi-Latn":"170 degree ghumakar scale 1.01 par kone apne saathi se 2.61 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,33,34,35,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,36],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"1.01","tone":"main"},{"label":"Misfit","value":"2.61","tone":"bad"}]},{"caption":{"en":"Turned by 190 degrees with scale 0.65, the corners miss their partners by 3.48.","hi-Latn":"190 degree ghumakar scale 0.65 par kone apne saathi se 3.48 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,37,38,39,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,40],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.65","tone":"main"},{"label":"Misfit","value":"3.48","tone":"bad"}]},{"caption":{"en":"Turned by 210 degrees with scale 0.22, the corners miss their partners by 3.95.","hi-Latn":"210 degree ghumakar scale 0.22 par kone apne saathi se 3.95 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,41,42,43,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,44],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.22","tone":"main"},{"label":"Misfit","value":"3.95","tone":"bad"}]},{"caption":{"en":"Turned by 230 degrees with scale 0.00, the corners miss their partners by 4.00.","hi-Latn":"230 degree ghumakar scale 0.00 par kone apne saathi se 4.00 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,2,3,4,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,45],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"4.00","tone":"bad"}]},{"caption":{"en":"Turned by 250 degrees with scale 0.00, the corners miss their partners by 4.00.","hi-Latn":"250 degree ghumakar scale 0.00 par kone apne saathi se 4.00 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,2,3,4,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,46],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"4.00","tone":"bad"}]},{"caption":{"en":"Turned by 270 degrees with scale 0.00, the corners miss their partners by 4.00.","hi-Latn":"270 degree ghumakar scale 0.00 par kone apne saathi se 4.00 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,2,3,4,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,47],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"4.00","tone":"bad"}]},{"caption":{"en":"Turned by 290 degrees with scale 0.00, the corners miss their partners by 4.00.","hi-Latn":"290 degree ghumakar scale 0.00 par kone apne saathi se 4.00 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,2,3,4,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,48],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"4.00","tone":"bad"}]},{"caption":{"en":"Turned by 310 degrees with scale 0.00, the corners miss their partners by 4.00.","hi-Latn":"310 degree ghumakar scale 0.00 par kone apne saathi se 4.00 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,2,3,4,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,49],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"4.00","tone":"bad"}]},{"caption":{"en":"Turned by 330 degrees with scale 0.00, the corners miss their partners by 4.00.","hi-Latn":"330 degree ghumakar scale 0.00 par kone apne saathi se 4.00 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,2,3,4,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,50],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"4.00","tone":"bad"}]},{"caption":{"en":"Turned by 350 degrees with scale 0.00, the corners miss their partners by 4.00.","hi-Latn":"350 degree ghumakar scale 0.00 par kone apne saathi se 4.00 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[0,1,2,3,4,5],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,51],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"4.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Turned by 10 degrees with scale 0.10, the corners miss their partners by 3.84.","hi-Latn":"10 degree ghumakar scale 0.10 par kone apne saathi se 3.84 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,54,55,56,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,59],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.10","tone":"main"},{"label":"Misfit","value":"3.84","tone":"bad"}]},{"caption":{"en":"Turned by 30 degrees with scale 0.00, the corners miss their partners by 3.86.","hi-Latn":"30 degree ghumakar scale 0.00 par kone apne saathi se 3.86 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,60,3,4,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,61],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"3.86","tone":"bad"}]},{"caption":{"en":"Turned by 50 degrees with scale 0.00, the corners miss their partners by 3.86.","hi-Latn":"50 degree ghumakar scale 0.00 par kone apne saathi se 3.86 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,60,3,4,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,62],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"3.86","tone":"bad"}]},{"caption":{"en":"Turned by 70 degrees with scale 0.00, the corners miss their partners by 3.86.","hi-Latn":"70 degree ghumakar scale 0.00 par kone apne saathi se 3.86 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,60,3,4,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,63],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"3.86","tone":"bad"}]},{"caption":{"en":"Turned by 90 degrees with scale 0.00, the corners miss their partners by 3.86.","hi-Latn":"90 degree ghumakar scale 0.00 par kone apne saathi se 3.86 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,60,3,4,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,64],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"3.86","tone":"bad"}]},{"caption":{"en":"Turned by 110 degrees with scale 0.00, the corners miss their partners by 3.86.","hi-Latn":"110 degree ghumakar scale 0.00 par kone apne saathi se 3.86 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,60,3,4,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,65],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"3.86","tone":"bad"}]},{"caption":{"en":"Turned by 130 degrees with scale 0.00, the corners miss their partners by 3.86.","hi-Latn":"130 degree ghumakar scale 0.00 par kone apne saathi se 3.86 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,60,3,4,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,66],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"3.86","tone":"bad"}]},{"caption":{"en":"Turned by 150 degrees with scale 0.00, the corners miss their partners by 3.86.","hi-Latn":"150 degree ghumakar scale 0.00 par kone apne saathi se 3.86 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,60,3,4,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,67],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"3.86","tone":"bad"}]},{"caption":{"en":"Turned by 170 degrees with scale 0.00, the corners miss their partners by 3.86.","hi-Latn":"170 degree ghumakar scale 0.00 par kone apne saathi se 3.86 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,60,3,4,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,68],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"3.86","tone":"bad"}]},{"caption":{"en":"Turned by 190 degrees with scale 0.00, the corners miss their partners by 3.86.","hi-Latn":"190 degree ghumakar scale 0.00 par kone apne saathi se 3.86 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,60,3,4,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,69],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.00","tone":"main"},{"label":"Misfit","value":"3.86","tone":"bad"}]},{"caption":{"en":"Turned by 210 degrees with scale 0.06, the corners miss their partners by 3.85.","hi-Latn":"210 degree ghumakar scale 0.06 par kone apne saathi se 3.85 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,70,71,72,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,73],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.06","tone":"main"},{"label":"Misfit","value":"3.85","tone":"bad"}]},{"caption":{"en":"Turned by 230 degrees with scale 0.22, the corners miss their partners by 3.80.","hi-Latn":"230 degree ghumakar scale 0.22 par kone apne saathi se 3.80 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,74,75,76,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,77],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.22","tone":"main"},{"label":"Misfit","value":"3.80","tone":"bad"}]},{"caption":{"en":"Turned by 250 degrees with scale 0.34, the corners miss their partners by 3.71.","hi-Latn":"250 degree ghumakar scale 0.34 par kone apne saathi se 3.71 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,78,79,80,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,81],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.34","tone":"main"},{"label":"Misfit","value":"3.71","tone":"bad"}]},{"caption":{"en":"Turned by 270 degrees with scale 0.43, the corners miss their partners by 3.63.","hi-Latn":"270 degree ghumakar scale 0.43 par kone apne saathi se 3.63 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,82,83,84,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,85],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.43","tone":"main"},{"label":"Misfit","value":"3.63","tone":"bad"}]},{"caption":{"en":"Turned by 290 degrees with scale 0.46, the corners miss their partners by 3.60.","hi-Latn":"290 degree ghumakar scale 0.46 par kone apne saathi se 3.60 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,86,87,88,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,89],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.46","tone":"main"},{"label":"Misfit","value":"3.60","tone":"bad"}]},{"caption":{"en":"Turned by 310 degrees with scale 0.44, the corners miss their partners by 3.62.","hi-Latn":"310 degree ghumakar scale 0.44 par kone apne saathi se 3.62 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,90,91,92,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,93],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.44","tone":"main"},{"label":"Misfit","value":"3.62","tone":"bad"}]},{"caption":{"en":"Turned by 330 degrees with scale 0.36, the corners miss their partners by 3.70.","hi-Latn":"330 degree ghumakar scale 0.36 par kone apne saathi se 3.70 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,94,95,96,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,97],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.36","tone":"main"},{"label":"Misfit","value":"3.70","tone":"bad"}]},{"caption":{"en":"Turned by 350 degrees with scale 0.25, the corners miss their partners by 3.78.","hi-Latn":"350 degree ghumakar scale 0.25 par kone apne saathi se 3.78 door hain."},"panels":[{"type":"plot","x":[-6,6],"y":[-6,6],"marks":[52,53,98,99,100,57],"equal":true,"title":{"en":"Map 2 (squares) and the turned map 1","hi-Latn":"Map 2 (squares) aur ghuma hua map 1"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[58,101],"xLabel":"turn in degrees","yLabel":"misfit","title":{"en":"Misfit of each turn","hi-Latn":"Har turn ka misfit"}}],"readouts":[{"label":"Scale","value":"0.25","tone":"main"},{"label":"Misfit","value":"3.78","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the best turn and scale between two sets of matched points, without a mirror?",
+    "back": "Centre both, build the 3 by 3 table of products, take its SVD. The turn is U · D · Vᵀ, where D flips the smallest singular value if the determinant is negative. The scale is the signed sum of singular values over the spread of the first set."
+  },
+  "related": [
+    "ml-dish-knobs-old-push",
+    "ml-leaf-app-other-district"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek pahaadi, do maps",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n` hai. Phir `n` lines, har ek mein saat numbers: ek patthar ke `a` ke teen, `b` ke teen aur uska bharosa `w`.",
+      "output_format": "Har case ke liye paanch lines, 6 decimals ke saath: `s` aur misfit; `R` ki teen rows; `t` ke teen numbers. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 12000`\n- `the sum of n over all cases ≤ 12000`\n- `-100 ≤ every value of a and b ≤ 100, at most 3 decimals`\n- `1 ≤ w ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek patthar hamesha hota hai.",
+        "ties": "Sabse achha jawab ek hi hai, sirf tab nahi jab ek map par saare patthar ek jagah hon; tab s 0 hai aur R wo matrix hai jiske diagonal par ones hain.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Thodi der ke liye `s` aur `R` ko fix maano. Tab kaunsa shift sabse achha hai, aur agar dono maps apne apne bharose wale beech ke point se naape jaayein to uska kya hota hai?",
+        "Uske baad turn par sirf ek sum tika hai: $\\sum_i w_i\\, b_i^\\top R\\, a_i$. Ise ek $3 \\times 3$ table se likha ja sakta hai jo saare patthar jod leti hai.",
+        "Us table ko turn, stretch, turn mein todo. Dono turns ko ulta karne se sabse achha $R$ milta hai; agar uska determinant $-1$ ho, to **sabse chhoti** stretch wali direction chhodo, aur `s` mein bhi us stretch ko minus ke saath gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Turn ko chaar numbers se likho jinki kul length 1 hai; jis sum ko bada karna hai wo 4 by 4 symmetric table ban jaata hai, jiski sabse achhi direction saade Python mein kai chhote plane turns se milti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono maps ko unke bharose wale beech se naapo, ek 3 by 3 table banao, use turn, stretch, turn mein todo, aur sabse chhoti stretch ka sign theek karke turns ulta karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli direction ka 2 ka kadam doosri direction ka 4 banta hai, doosri ka 2 pehli ka -4, aur teesri wahi rehti hai. Isliye scale 2 hai, chauthaai chakkar hai, shift (1, 1, 1) hai, aur sab theek baithta hai."
+            },
+            {
+              "explanation": "Case 1 mein doosra map mirror image hai: sirf pehli direction palti hai. Turn ko ek aur palatni padti hai, aur teesri sabse sasti hai. Scale (18 + 8 - 2) / 28 hai. Ek patthar ho to scale 0 hai aur shift uski jagah hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek khet ke do sapaat sketch, beech par beech rakhe hue. Har step pehle ko 20 degree aur ghumata hai, us turn ke sabse achhe size ke saath, aur doosra plot misfit dikhata hai. Mirror wala khet chuno: koi turn misfit ko 0 ke paas nahi laata."
+        }
+      ],
+      "revision_card": {
+        "front": "Do matched point sets ke beech sabse achha turn aur scale, bina mirror ke, kaise milta hai?",
+        "back": "Dono ko centre karo, products ki 3 by 3 table banao, uska SVD lo. Turn U · D · Vᵀ hai, jahan determinant negative ho to D sabse chhoti singular value ka sign palatta hai. Scale signed singular values ka sum hai, pehle set ke spread se divide."
+      }
+    }
+  }
+}

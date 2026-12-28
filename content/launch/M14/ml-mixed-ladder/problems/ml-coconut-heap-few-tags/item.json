@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-coconut-heap-few-tags",
+  "version": 1,
+  "title": "A few tags in the coconut heap",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1840,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "probability"
+    ],
+    "patterns": [
+      "semi-supervised-em",
+      "log-space"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of expectation maximisation for two bells when some labels are known.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 18
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `rounds` and `floor`; then the `n` weights; then the `n` tags.",
+  "output_format": "For every case one line with 6 decimals: the share, the mean and variance of kind 0, the mean and variance of kind 1, and the score. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `0 ≤ rounds ≤ 100`\n- `0.01 ≤ floor ≤ 10, at most 2 decimals`\n- `0 ≤ weight ≤ 1000, at most 2 decimals`\n- `at least one coconut wears tag 0 and at least one wears tag 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "rounds",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "floor",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "tag",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Each kind always has at least one tagged coconut. With 0 rounds the start is the answer.",
+    "floating": "All six numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-tags.py"
+      },
+      "expect": "WA",
+      "why": "Treats tagged coconuts like untagged ones in the rounds, so a sure tag turns into a guess."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-exp-far-away.py"
+      },
+      "expect": "WA",
+      "why": "Works with the bell values themselves; far from both bells they are both 0 and the chance is 0 divided by 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hard-choice.py"
+      },
+      "expect": "WA",
+      "why": "Gives each untagged coconut fully to its likelier kind, so doubtful ones count as sure and the bells get too narrow."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-score-ignores-tags.py"
+      },
+      "expect": "WA",
+      "why": "Adds both kinds in the score for tagged coconuts too, although their kind is known."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-from-tags-only.py"
+      },
+      "expect": "WA",
+      "why": "Never moves the share from its start, although the untagged coconuts say how common each kind is."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 1 0.50\n1.00 3.00 5.00 7.00 9.00\n0 0 -1 1 1\n",
+          "expected": "0.500000 2.600000 2.240000 7.400000 2.240000 -11.883471\n",
+          "explanation": "The start has means 2 and 8, variances 1 and 1, share 0.5. The coconut of 5 is in the middle, so it counts half in each kind. Kind 0 then has mean (1 + 3 + 2.5) / 2.5 = 2.6 and variance (2.56 + 0.16 + 2.88) / 2.5 = 2.24."
+        },
+        {
+          "input": "2\n3 0 1.00\n0.00 10.00 1000.00\n0 1 -1\n3 1 1.00\n0.00 10.00 1000.00\n0 1 -1\n",
+          "expected": "0.500000 0.000000 1.000000 10.000000 1.000000 -490054.836257\n0.666667 0.000000 1.000000 505.000000 245025.000000 -18.075474\n",
+          "explanation": "With 0 rounds the start stays; the weight 1000 is 990 away from the bell at 10, and half of 990 squared is 490050. In one round the far coconut goes to kind 1, with mean (10 + 1000) / 2 = 505."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0 0.01\n5.00 9.00\n1 0\n",
+          "note": "two tagged coconuts, nothing to learn"
+        },
+        {
+          "input": "1\n2 1 2.00\n5.00 9.00\n0 1\n",
+          "note": "two tagged coconuts, one round changes nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 100 0.01\n0.00 0.00 1000.00 1000.00 400.00 700.00\n0 -1 1 -1 -1 -1\n",
+          "note": "the longest run, smallest floor, weights at both ends"
+        },
+        {
+          "input": "1\n4 100 10.00\n1.00 2.00 3.00 4.00\n0 -1 -1 1\n",
+          "note": "the largest floor"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 7 0.10\n3.00 4.00 8.00 9.00 9.50\n0 0 1 1 1\n",
+          "note": "everything tagged: rounds change only what the floor allows"
+        },
+        {
+          "input": "1\n4 5 0.50\n6.00 6.00 6.00 8.00\n0 1 -1 -1\n",
+          "note": "both kinds have the same single weight"
+        },
+        {
+          "input": "1\n6 10 0.50\n90.00 80.00 85.00 20.00 25.00 30.00\n0 -1 -1 1 -1 -1\n",
+          "note": "kind 1 is lighter than kind 0"
+        },
+        {
+          "input": "1\n5 3 0.01\n100.00 100.10 200.00 200.10 960.00\n0 -1 1 -1 -1\n",
+          "note": "a far coconut where both bells give 0"
+        },
+        {
+          "input": "1\n9 20 1.00\n10.00 11.00 12.00 13.00 40.00 41.00 42.00 43.00 44.00\n0 0 0 0 1 -1 -1 -1 -1\n",
+          "note": "many tags of one kind, the untagged ones are mostly the other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          12,
+          "close"
+        ],
+        [
+          13,
+          30,
+          8,
+          "narrow"
+        ],
+        [
+          14,
+          30,
+          6,
+          "same"
+        ],
+        [
+          15,
+          30,
+          8,
+          "zero"
+        ],
+        [
+          16,
+          12,
+          20,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          4000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "narrow"
+        ],
+        [
+          32,
+          60,
+          300,
+          "close"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Give every coconut one number: how much it belongs to kind 1. What is that number for a tagged one, and which counts, means and variances follow from the list?",
+    "For an untagged coconut compare $q f_1(x)$ with $(1 - q) f_0(x)$. Far from both bells each is 0 on a computer, but their logs are ordinary numbers.",
+    "The chance depends only on the difference of the two logs. For the score add the two logs by pulling out the larger one before `exp`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rounds · n)",
+      "space": "O(n)",
+      "summary": "Do both halves of each round with plain loops, coconut by coconut, working with the difference of the two logs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds · n)",
+      "space": "O(n)",
+      "summary": "Keep one column of belonging per kind as an array, fixed for tagged coconuts, and do both halves of a round with array operations in logs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Fourteen coconuts on a weight line with the two bells of the present fit. Below, one bar for each says how much it belongs to kind 1. Step through eight rounds and choose how many wear a tag, to see the bells move.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"tags","kind":"choice","label":{"en":"Coconuts with a tag","hi-Latn":"Tag wale nariyal"},"values":["2","6"],"start":0}],"marks":[{"type":"line","points":[[15,0.00002231],[17,0.000257],[19,0.001899],[21,0.008998],[23,0.02734],[25,0.05324],[27,0.06649],[29,0.05324],[31,0.02734],[33,0.008998],[35,0.001899],[37,0.000257],[39,0.00002231],[41,0.000001241],[43,4.427e-8],[45,1.013e-9],[47,1.485e-11],[49,1.397e-13],[51,8.42e-16],[53,3.255e-18],[55,8.069e-21],[57,1.282e-23],[59,1.307e-26],[61,8.539e-30],[63,3.577e-33],[65,9.609e-37]],"tone":"second"},{"type":"line","points":[[15,1.282e-23],[17,8.069e-21],[19,3.255e-18],[21,8.42e-16],[23,1.397e-13],[25,1.485e-11],[27,1.013e-9],[29,4.427e-8],[31,0.000001241],[33,0.00002231],[35,0.000257],[37,0.001899],[39,0.008998],[41,0.02734],[43,0.05324],[45,0.06649],[47,0.05324],[49,0.02734],[51,0.008998],[53,0.001899],[55,0.000257],[57,0.00002231],[59,0.000001241],[61,4.427e-8],[63,1.013e-9],[65,1.485e-11]],"tone":"main"},{"type":"dots","points":[[21,0],[24,0],[26,0],[30,0],[33,0],[37,0],[41,0],[48,0],[50,0],[53,0],[56,0],[60,0]],"tone":"mute"},{"type":"dots","points":[[27,0]],"tone":"second","shape":"square","big":true,"labels":["0"]},{"type":"dots","points":[[45,0]],"tone":"main","big":true,"labels":["1"]},{"type":"line","points":[[15,0.0005748],[17,0.002135],[19,0.006249],[21,0.01442],[23,0.02623],[25,0.03761],[27,0.04251],[29,0.03787],[31,0.0266],[33,0.01472],[35,0.006425],[37,0.00221],[39,0.0005992],[41,0.0001281],[43,0.00002157],[45,0.000002865],[47,2.999e-7],[49,2.475e-8],[51,1.61e-9],[53,8.254e-11],[55,3.336e-12],[57,1.063e-13],[59,2.669e-15],[61,5.283e-17],[63,8.243e-19],[65,1.014e-20]],"tone":"second"},{"type":"line","points":[[15,3.308e-7],[17,0.000001229],[19,0.000004218],[21,0.00001337],[23,0.0000391],[25,0.0001056],[27,0.0002635],[29,0.0006067],[31,0.00129],[33,0.002534],[35,0.004593],[37,0.00769],[39,0.01189],[41,0.01697],[43,0.02236],[45,0.02721],[47,0.03057],[49,0.03172],[51,0.03038],[53,0.02687],[55,0.02195],[57,0.01655],[59,0.01153],[61,0.007411],[63,0.0044],[65,0.002412]],"tone":"main"},{"type":"line","points":[[15,0.0007193],[17,0.002452],[19,0.006695],[21,0.01465],[23,0.02568],[25,0.03606],[27,0.04058],[29,0.03658],[31,0.02643],[33,0.01529],[35,0.007091],[37,0.002634],[39,0.000784],[41,0.000187],[43,0.00003572],[45,0.000005468],[47,6.706e-7],[49,6.589e-8],[51,5.187e-9],[53,3.272e-10],[55,1.654e-11],[57,6.695e-13],[59,2.172e-14],[61,5.645e-16],[63,1.175e-17],[65,1.961e-19]],"tone":"second"},{"type":"line","points":[[15,8.439e-7],[17,0.000002829],[19,0.000008805],[21,0.00002545],[23,0.00006834],[25,0.0001704],[27,0.0003946],[29,0.0008486],[31,0.001695],[33,0.003144],[35,0.005417],[37,0.008667],[39,0.01288],[41,0.01777],[43,0.02278],[45,0.02712],[47,0.02998],[49,0.03078],[51,0.02935],[53,0.02599],[55,0.02137],[57,0.01632],[59,0.01158],[61,0.007629],[63,0.004668],[65,0.002653]],"tone":"main"},{"type":"line","points":[[15,0.0007421],[17,0.002499],[19,0.006758],[21,0.01467],[23,0.02558],[25,0.03579],[27,0.04022],[29,0.03628],[31,0.02628],[33,0.01528],[35,0.007134],[37,0.002674],[39,0.0008049],[41,0.0001945],[43,0.00003773],[45,0.000005877],[47,7.349e-7],[49,7.379e-8],[51,5.948e-9],[53,3.85e-10],[55,2e-11],[57,8.346e-13],[59,2.795e-14],[61,7.518e-16],[63,1.623e-17],[65,2.814e-19]],"tone":"second"},{"type":"line","points":[[15,0.000001087],[17,0.000003543],[19,0.00001074],[21,0.0000303],[23,0.00007951],[25,0.000194],[27,0.0004404],[29,0.00093],[31,0.001826],[33,0.003337],[35,0.00567],[37,0.008961],[39,0.01317],[41,0.01802],[43,0.02291],[45,0.02711],[47,0.02984],[49,0.03054],[51,0.02908],[53,0.02575],[55,0.02122],[57,0.01626],[59,0.01159],[61,0.007681],[63,0.004737],[65,0.002717]],"tone":"main"},{"type":"line","points":[[15,0.0007395],[17,0.002495],[19,0.006757],[21,0.01468],[23,0.02559],[25,0.03579],[27,0.04017],[29,0.03617],[31,0.02613],[33,0.01515],[35,0.007046],[37,0.002629],[39,0.0007874],[41,0.0001892],[43,0.00003647],[45,0.000005641],[47,7.001e-7],[49,6.972e-8],[51,5.571e-9],[53,3.571e-10],[55,1.837e-11],[57,7.582e-13],[59,2.511e-14],[61,6.672e-16],[63,1.422e-17],[65,2.433e-19]],"tone":"second"},{"type":"line","points":[[15,0.000001208],[17,0.000003895],[19,0.00001169],[21,0.00003263],[23,0.00008481],[25,0.0002051],[27,0.0004618],[29,0.0009677],[31,0.001887],[33,0.003426],[35,0.005788],[37,0.009101],[39,0.01332],[41,0.01814],[43,0.023],[45,0.02714],[47,0.02981],[49,0.03047],[51,0.02899],[53,0.02567],[55,0.02115],[57,0.01622],[59,0.01158],[61,0.007696],[63,0.00476],[65,0.00274]],"tone":"main"},{"type":"line","points":[[15,0.0007315],[17,0.002481],[19,0.006742],[21,0.01468],[23,0.02563],[25,0.03585],[27,0.04019],[29,0.0361],[31,0.02599],[33,0.01499],[35,0.006933],[37,0.002569],[39,0.0007628],[41,0.0001815],[43,0.00003462],[45,0.000005291],[47,6.48e-7],[49,6.361e-8],[51,5.003e-9],[53,3.154e-10],[55,1.593e-11],[57,6.451e-13],[59,2.093e-14],[61,5.442e-16],[63,1.134e-17],[65,1.893e-19]],"tone":"second"},{"type":"line","points":[[15,0.000001291],[17,0.000004134],[19,0.00001232],[21,0.00003419],[23,0.00008835],[25,0.0002125],[27,0.0004761],[29,0.0009929],[31,0.001928],[33,0.003486],[35,0.005868],[37,0.009197],[39,0.01342],[41,0.01824],[43,0.02307],[45,0.02718],[47,0.0298],[49,0.03043],[51,0.02894],[53,0.02562],[55,0.02111],[57,0.0162],[59,0.01158],[61,0.007702],[63,0.004771],[65,0.002751]],"tone":"main"},{"type":"line","points":[[15,0.0007228],[17,0.002464],[19,0.006724],[21,0.01469],[23,0.02567],[25,0.03592],[27,0.04022],[29,0.03605],[31,0.02586],[33,0.01485],[35,0.006823],[37,0.002509],[39,0.0007387],[41,0.0001741],[43,0.00003282],[45,0.000004954],[47,5.985e-7],[49,5.787e-8],[51,4.479e-9],[53,2.774e-10],[55,1.375e-11],[57,5.457e-13],[59,1.733e-14],[61,4.405e-16],[63,8.962e-18],[65,1.459e-19]],"tone":"second"},{"type":"line","points":[[15,0.000001361],[17,0.000004334],[19,0.00001285],[21,0.00003549],[23,0.00009128],[25,0.0002187],[27,0.0004878],[29,0.001014],[31,0.001961],[33,0.003535],[35,0.005934],[37,0.009277],[39,0.01351],[41,0.01832],[43,0.02313],[45,0.02721],[47,0.02981],[49,0.03041],[51,0.0289],[53,0.02558],[55,0.02108],[57,0.01618],[59,0.01157],[61,0.007705],[63,0.004778],[65,0.00276]],"tone":"main"},{"type":"line","points":[[15,0.0007146],[17,0.002449],[19,0.006707],[21,0.01469],[23,0.02571],[25,0.03598],[27,0.04026],[29,0.036],[31,0.02574],[33,0.01471],[35,0.006721],[37,0.002455],[39,0.0007168],[41,0.0001673],[43,0.00003122],[45,0.000004656],[47,5.552e-7],[49,5.293e-8],[51,4.033e-9],[53,2.457e-10],[55,1.197e-11],[57,4.658e-13],[59,1.45e-14],[61,3.607e-16],[63,7.173e-18],[65,1.14e-19]],"tone":"second"},{"type":"line","points":[[15,0.000001425],[17,0.000004516],[19,0.00001333],[21,0.00003666],[23,0.00009391],[25,0.0002241],[27,0.0004983],[29,0.001032],[31,0.001991],[33,0.003579],[35,0.005993],[37,0.009348],[39,0.01358],[41,0.01839],[43,0.02319],[45,0.02724],[47,0.02982],[49,0.0304],[51,0.02887],[53,0.02555],[55,0.02106],[57,0.01617],[59,0.01157],[61,0.007707],[63,0.004784],[65,0.002767]],"tone":"main"},{"type":"line","points":[[15,0.0007071],[17,0.002434],[19,0.006692],[21,0.01469],[23,0.02575],[25,0.03605],[27,0.04029],[29,0.03596],[31,0.02563],[33,0.01459],[35,0.006629],[37,0.002405],[39,0.0006971],[41,0.0001613],[43,0.0000298],[45,0.000004397],[47,5.181e-7],[49,4.874e-8],[51,3.662e-9],[53,2.197e-10],[55,1.052e-11],[57,4.025e-13],[59,1.23e-14],[61,2.999e-16],[63,5.841e-18],[65,9.084e-20]],"tone":"second"},{"type":"line","points":[[15,0.000001485],[17,0.000004685],[19,0.00001377],[21,0.00003774],[23,0.00009633],[25,0.0002291],[27,0.0005078],[29,0.001049],[31,0.002018],[33,0.003619],[35,0.006046],[37,0.009412],[39,0.01365],[41,0.01845],[43,0.02324],[45,0.02727],[47,0.02982],[49,0.03038],[51,0.02885],[53,0.02552],[55,0.02103],[57,0.01615],[59,0.01156],[61,0.007709],[63,0.00479],[65,0.002773]],"tone":"main"},{"type":"line","points":[[15,0.002027],[17,0.00507],[19,0.01073],[21,0.01923],[23,0.02917],[25,0.03746],[27,0.04072],[29,0.03746],[31,0.02917],[33,0.01923],[35,0.01073],[37,0.00507],[39,0.002027],[41,0.0006861],[43,0.0001966],[45,0.00004767],[47,0.000009787],[49,0.000001701],[51,2.502e-7],[53,3.115e-8],[55,3.283e-9],[57,2.929e-10],[59,2.212e-11],[61,1.414e-12],[63,7.653e-14],[65,3.505e-15]],"tone":"second"},{"type":"line","points":[[15,1.742e-15],[17,5.198e-14],[19,1.272e-12],[21,2.555e-11],[23,4.212e-10],[25,5.695e-9],[27,6.32e-8],[29,5.754e-7],[31,0.000004299],[33,0.00002635],[35,0.0001325],[37,0.000547],[39,0.001852],[41,0.005147],[43,0.01174],[45,0.02195],[47,0.0337],[49,0.04245],[51,0.04387],[53,0.03721],[55,0.02589],[57,0.01478],[59,0.006925],[61,0.002662],[63,0.0008397],[65,0.0002173]],"tone":"main"},{"type":"dots","points":[[24,0],[26,0],[30,0],[37,0],[41,0],[48,0],[53,0],[60,0]],"tone":"mute"},{"type":"dots","points":[[21,0],[27,0],[33,0]],"tone":"second","shape":"square","big":true,"labels":["0","0","0"]},{"type":"dots","points":[[45,0],[50,0],[56,0]],"tone":"main","big":true,"labels":["1","1","1"]},{"type":"line","points":[[15,0.001431],[17,0.003553],[19,0.007619],[21,0.0141],[23,0.02254],[25,0.0311],[27,0.03703],[29,0.03808],[31,0.0338],[33,0.0259],[35,0.01713],[37,0.009785],[39,0.004824],[41,0.002053],[43,0.0007544],[45,0.0002393],[47,0.00006554],[49,0.00001549],[51,0.000003162],[53,5.571e-7],[55,8.474e-8],[57,1.113e-8],[59,1.261e-9],[61,1.234e-10],[63,1.043e-11],[65,7.606e-13]],"tone":"second"},{"type":"line","points":[[15,1.701e-9],[17,1.072e-8],[19,6.071e-8],[21,3.089e-7],[23,0.000001412],[25,0.000005801],[27,0.00002141],[29,0.000071],[31,0.0002116],[33,0.0005664],[35,0.001362],[37,0.002944],[39,0.005717],[41,0.009975],[43,0.01564],[45,0.02203],[47,0.02787],[49,0.03169],[51,0.03238],[53,0.02972],[55,0.02451],[57,0.01817],[59,0.01209],[61,0.007235],[63,0.003889],[65,0.001878]],"tone":"main"},{"type":"line","points":[[15,0.001485],[17,0.003651],[19,0.007755],[21,0.01423],[23,0.02257],[25,0.03093],[27,0.03661],[29,0.03745],[31,0.03311],[33,0.02528],[35,0.01668],[37,0.009512],[39,0.004686],[41,0.001995],[43,0.0007336],[45,0.0002331],[47,0.00006401],[49,0.00001518],[51,0.000003113],[53,5.513e-7],[55,8.437e-8],[57,1.116e-8],[59,1.275e-9],[61,1.258e-10],[63,1.073e-11],[65,7.91e-13]],"tone":"second"},{"type":"line","points":[[15,5.651e-9],[17,3.143e-8],[19,1.582e-7],[21,7.198e-7],[23,0.000002963],[25,0.00001104],[27,0.00003717],[29,0.0001132],[31,0.0003121],[33,0.0007779],[35,0.001754],[37,0.003577],[39,0.0066],[41,0.01101],[43,0.01662],[45,0.02269],[47,0.02802],[49,0.0313],[51,0.03163],[53,0.0289],[55,0.02389],[57,0.01787],[59,0.01208],[61,0.007393],[63,0.004091],[65,0.002048]],"tone":"main"},{"type":"line","points":[[15,0.001439],[17,0.003591],[19,0.007716],[21,0.01427],[23,0.02274],[25,0.03119],[27,0.03684],[29,0.03746],[31,0.03281],[33,0.02474],[35,0.01606],[37,0.008978],[39,0.004322],[41,0.001791],[43,0.0006393],[45,0.0001965],[47,0.00005199],[49,0.00001185],[51,0.000002324],[53,3.926e-7],[55,5.711e-8],[57,7.153e-9],[59,7.715e-10],[61,7.164e-11],[63,5.729e-12],[65,3.944e-13]],"tone":"second"},{"type":"line","points":[[15,9.092e-9],[17,4.821e-8],[19,2.318e-7],[21,0.00000101],[23,0.000003995],[25,0.00001432],[27,0.00004655],[29,0.0001372],[31,0.0003668],[33,0.0008891],[35,0.001954],[37,0.003895],[39,0.007039],[41,0.01154],[43,0.01715],[45,0.02311],[47,0.02824],[49,0.03129],[51,0.03144],[53,0.02865],[55,0.02367],[57,0.01773],[59,0.01205],[61,0.007423],[63,0.004147],[65,0.002101]],"tone":"main"},{"type":"line","points":[[15,0.001391],[17,0.003524],[19,0.007664],[21,0.0143],[23,0.0229],[25,0.03146],[27,0.03709],[29,0.03753],[31,0.03257],[33,0.02426],[35,0.01551],[37,0.008505],[39,0.004002],[41,0.001616],[43,0.0005599],[45,0.0001665],[47,0.00004247],[49,0.000009297],[51,0.000001746],[53,2.815e-7],[55,3.893e-8],[57,4.62e-9],[59,4.704e-10],[61,4.111e-11],[63,3.082e-12],[65,1.983e-13]],"tone":"second"},{"type":"line","points":[[15,1.255e-8],[17,6.445e-8],[19,3.005e-7],[21,0.000001273],[23,0.000004897],[25,0.00001711],[27,0.00005431],[29,0.0001566],[31,0.00041],[33,0.0009751],[35,0.002107],[37,0.004134],[39,0.007367],[41,0.01193],[43,0.01754],[45,0.02342],[47,0.02841],[49,0.03131],[51,0.03134],[53,0.02849],[55,0.02352],[57,0.01764],[59,0.01202],[61,0.007436],[63,0.004179],[65,0.002133]],"tone":"main"},{"type":"line","points":[[15,0.001349],[17,0.003466],[19,0.007617],[21,0.01432],[23,0.02304],[25,0.0317],[27,0.03732],[29,0.03758],[31,0.03237],[33,0.02386],[35,0.01504],[37,0.008114],[39,0.003744],[41,0.001478],[43,0.000499],[45,0.0001442],[47,0.00003562],[49,0.000007532],[51,0.000001362],[53,2.108e-7],[55,2.789e-8],[57,3.159e-9],[59,3.06e-10],[61,2.535e-11],[63,1.797e-12],[65,1.09e-13]],"tone":"second"},{"type":"line","points":[[15,1.615e-8],[17,8.087e-8],[19,3.682e-7],[21,0.000001525],[23,0.000005743],[25,0.00001967],[27,0.00006128],[29,0.0001736],[31,0.0004473],[33,0.001048],[35,0.002234],[37,0.004331],[39,0.007635],[41,0.01224],[43,0.01785],[45,0.02368],[47,0.02856],[49,0.03133],[51,0.03126],[53,0.02836],[55,0.02341],[57,0.01757],[59,0.01199],[61,0.007445],[63,0.004204],[65,0.002159]],"tone":"main"},{"type":"line","points":[[15,0.001314],[17,0.003417],[19,0.007577],[21,0.01434],[23,0.02315],[25,0.0319],[27,0.0375],[29,0.03762],[31,0.0322],[33,0.02352],[35,0.01466],[37,0.007794],[39,0.003537],[41,0.001369],[43,0.0004523],[45,0.0001275],[47,0.00003067],[49,0.000006295],[51,0.000001102],[53,1.647e-7],[55,2.1e-8],[57,2.285e-9],[59,2.121e-10],[61,1.68e-11],[63,1.136e-12],[65,6.55e-14]],"tone":"second"},{"type":"line","points":[[15,1.979e-8],[17,9.708e-8],[19,4.336e-7],[21,0.000001763],[23,0.000006528],[25,0.000022],[27,0.00006752],[29,0.0001886],[31,0.0004798],[33,0.001111],[35,0.002343],[37,0.004496],[39,0.007858],[41,0.0125],[43,0.01811],[45,0.02388],[47,0.02867],[49,0.03134],[51,0.03119],[53,0.02826],[55,0.02331],[57,0.01751],[59,0.01197],[61,0.007452],[63,0.004223],[65,0.002179]],"tone":"main"},{"type":"line","points":[[15,0.001286],[17,0.003375],[19,0.007543],[21,0.01435],[23,0.02325],[25,0.03207],[27,0.03766],[29,0.03765],[31,0.03205],[33,0.02323],[35,0.01434],[37,0.007533],[39,0.00337],[41,0.001284],[43,0.0004162],[45,0.0001149],[47,0.00002702],[49,0.000005408],[51,9.216e-7],[53,1.337e-7],[55,1.652e-8],[57,1.738e-9],[59,1.556e-10],[61,1.187e-11],[63,7.703e-13],[65,4.258e-14]],"tone":"second"},{"type":"line","points":[[15,2.333e-8],[17,1.126e-7],[19,4.95e-7],[21,0.000001984],[23,0.000007242],[25,0.00002409],[27,0.00007304],[29,0.0002018],[31,0.0005078],[33,0.001165],[35,0.002434],[37,0.004635],[39,0.008042],[41,0.01271],[43,0.01832],[45,0.02405],[47,0.02876],[49,0.03135],[51,0.03114],[53,0.02818],[55,0.02323],[57,0.01746],[59,0.01195],[61,0.007457],[63,0.004239],[65,0.002196]],"tone":"main"},{"type":"line","points":[[15,0.001263],[17,0.003341],[19,0.007515],[21,0.01436],[23,0.02333],[25,0.03221],[27,0.03779],[29,0.03767],[31,0.03192],[33,0.02299],[35,0.01407],[37,0.007319],[39,0.003235],[41,0.001215],[43,0.000388],[45,0.0001053],[47,0.00002428],[49,0.000004758],[51,7.925e-7],[53,1.122e-7],[55,1.349e-8],[57,1.38e-9],[59,1.199e-10],[61,8.851e-12],[63,5.554e-13],[65,2.962e-14]],"tone":"second"},{"type":"line","points":[[15,2.667e-8],[17,1.27e-7],[19,5.514e-7],[21,0.000002183],[23,0.000007881],[25,0.00002594],[27,0.00007786],[29,0.0002131],[31,0.0005318],[33,0.00121],[35,0.002511],[37,0.00475],[39,0.008195],[41,0.01289],[43,0.01849],[45,0.02418],[47,0.02884],[49,0.03136],[51,0.03109],[53,0.02811],[55,0.02317],[57,0.01742],[59,0.01194],[61,0.007461],[63,0.004252],[65,0.002209]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"The start, from 2 tags only: means 27.0 and 45.0, share of kind 1 is 0.50. The coconut of 41 is kind 1 with chance 1.00.","hi-Latn":"Shuruaat, sirf 2 tags se: means 27.0 aur 45.0, kind 1 ka share 0.50. 41 wala nariyal chance 1.00 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[0,1,2,3,4],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[9.358e-14,3.775e-11,2.061e-9,0,0.000006144,0.002473,0.8808,1,1,1,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","main","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"27.0","tone":"second"},{"label":"Mean 1","value":"45.0","tone":"main"},{"label":"Share","value":"0.50","tone":"third"}]},{"caption":{"en":"After round 1: means 27.0 and 48.9, share of kind 1 is 0.56. The coconut of 41 is kind 1 with chance 0.99.","hi-Latn":"Round 1 ke baad: means 27.0 aur 48.9, kind 1 ka share 0.56. 41 wala nariyal chance 0.99 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[5,6,2,3,4],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0.0009259,0.002002,0.004074,0,0.02661,0.1468,0.7768,0.9925,1,1,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"27.0","tone":"second"},{"label":"Mean 1","value":"48.9","tone":"main"},{"label":"Share","value":"0.56","tone":"third"}]},{"caption":{"en":"After round 2: means 27.1 and 48.7, share of kind 1 is 0.57. The coconut of 41 is kind 1 with chance 0.99.","hi-Latn":"Round 2 ke baad: means 27.1 aur 48.7, kind 1 ka share 0.57. 41 wala nariyal chance 0.99 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[7,8,2,3,4],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0.001735,0.003469,0.00661,0,0.03649,0.1705,0.7669,0.9896,1,1,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"27.1","tone":"second"},{"label":"Mean 1","value":"48.7","tone":"main"},{"label":"Share","value":"0.57","tone":"third"}]},{"caption":{"en":"After round 3: means 27.1 and 48.6, share of kind 1 is 0.57. The coconut of 41 is kind 1 with chance 0.99.","hi-Latn":"Round 3 ke baad: means 27.1 aur 48.6, kind 1 ka share 0.57. 41 wala nariyal chance 0.99 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[9,10,2,3,4],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0.002061,0.004014,0.007508,0,0.03979,0.1792,0.7702,0.9893,1,1,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"27.1","tone":"second"},{"label":"Mean 1","value":"48.6","tone":"main"},{"label":"Share","value":"0.57","tone":"third"}]},{"caption":{"en":"After round 4: means 27.0 and 48.6, share of kind 1 is 0.57. The coconut of 41 is kind 1 with chance 0.99.","hi-Latn":"Round 4 ke baad: means 27.0 aur 48.6, kind 1 ka share 0.57. 41 wala nariyal chance 0.99 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[11,12,2,3,4],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0.002218,0.00426,0.007906,0,0.04137,0.1845,0.7758,0.9897,1,1,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"27.0","tone":"second"},{"label":"Mean 1","value":"48.6","tone":"main"},{"label":"Share","value":"0.57","tone":"third"}]},{"caption":{"en":"After round 5: means 27.0 and 48.6, share of kind 1 is 0.57. The coconut of 41 is kind 1 with chance 0.99.","hi-Latn":"Round 5 ke baad: means 27.0 aur 48.6, kind 1 ka share 0.57. 41 wala nariyal chance 0.99 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[13,14,2,3,4],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0.002323,0.004417,0.008158,0,0.04245,0.1886,0.7817,0.9901,1,1,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"27.0","tone":"second"},{"label":"Mean 1","value":"48.6","tone":"main"},{"label":"Share","value":"0.57","tone":"third"}]},{"caption":{"en":"After round 6: means 27.0 and 48.6, share of kind 1 is 0.57. The coconut of 41 is kind 1 with chance 0.99.","hi-Latn":"Round 6 ke baad: means 27.0 aur 48.6, kind 1 ka share 0.57. 41 wala nariyal chance 0.99 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[15,16,2,3,4],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0.002411,0.004544,0.008361,0,0.04335,0.1923,0.7871,0.9906,1,1,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"27.0","tone":"second"},{"label":"Mean 1","value":"48.6","tone":"main"},{"label":"Share","value":"0.57","tone":"third"}]},{"caption":{"en":"After round 7: means 27.0 and 48.5, share of kind 1 is 0.57. The coconut of 41 is kind 1 with chance 0.99.","hi-Latn":"Round 7 ke baad: means 27.0 aur 48.5, kind 1 ka share 0.57. 41 wala nariyal chance 0.99 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[17,18,2,3,4],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0.00249,0.004657,0.00854,0,0.04416,0.1957,0.792,0.991,1,1,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"27.0","tone":"second"},{"label":"Mean 1","value":"48.5","tone":"main"},{"label":"Share","value":"0.57","tone":"third"}]},{"caption":{"en":"After round 8: means 27.0 and 48.5, share of kind 1 is 0.57. The coconut of 41 is kind 1 with chance 0.99.","hi-Latn":"Round 8 ke baad: means 27.0 aur 48.5, kind 1 ka share 0.57. 41 wala nariyal chance 0.99 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[19,20,2,3,4],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0.002562,0.004761,0.008704,0,0.0449,0.1988,0.7964,0.9913,1,1,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"27.0","tone":"second"},{"label":"Mean 1","value":"48.5","tone":"main"},{"label":"Share","value":"0.57","tone":"third"}]}]},{"frames":[{"caption":{"en":"The start, from 6 tags only: means 27.0 and 50.3, share of kind 1 is 0.50. The coconut of 41 is kind 1 with chance 0.88.","hi-Latn":"Shuruaat, sirf 6 tags se: means 27.0 aur 50.3, kind 1 ka share 0.50. 41 wala nariyal chance 0.88 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[21,22,23,24,25],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0,4.703e-8,4.877e-7,0,0.00004775,0,0.09738,0.8824,1,0.9999,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","second","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"27.0","tone":"second"},{"label":"Mean 1","value":"50.3","tone":"main"},{"label":"Share","value":"0.50","tone":"third"}]},{"caption":{"en":"After round 1: means 28.4 and 50.4, share of kind 1 is 0.50. The coconut of 41 is kind 1 with chance 0.83.","hi-Latn":"Round 1 ke baad: means 28.4 aur 50.4, kind 1 ka share 0.50. 41 wala nariyal chance 0.83 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[26,27,23,24,25],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0,0.0001076,0.0003267,0,0.003388,0,0.2313,0.8293,1,0.9989,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"28.4","tone":"second"},{"label":"Mean 1","value":"50.4","tone":"main"},{"label":"Share","value":"0.50","tone":"third"}]},{"caption":{"en":"After round 2: means 28.3 and 50.2, share of kind 1 is 0.50. The coconut of 41 is kind 1 with chance 0.85.","hi-Latn":"Round 2 ke baad: means 28.3 aur 50.2, kind 1 ka share 0.50. 41 wala nariyal chance 0.85 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[28,29,23,24,25],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0,0.0002152,0.0005981,0,0.00528,0,0.2733,0.8467,1,0.9989,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"28.3","tone":"second"},{"label":"Mean 1","value":"50.2","tone":"main"},{"label":"Share","value":"0.50","tone":"third"}]},{"caption":{"en":"After round 3: means 28.2 and 50.1, share of kind 1 is 0.51. The coconut of 41 is kind 1 with chance 0.87.","hi-Latn":"Round 3 ke baad: means 28.2 aur 50.1, kind 1 ka share 0.51. 41 wala nariyal chance 0.87 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[30,31,23,24,25],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0,0.0002821,0.0007562,0,0.006318,0,0.3026,0.8656,1,0.9992,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"28.2","tone":"second"},{"label":"Mean 1","value":"50.1","tone":"main"},{"label":"Share","value":"0.51","tone":"third"}]},{"caption":{"en":"After round 4: means 28.2 and 50.0, share of kind 1 is 0.51. The coconut of 41 is kind 1 with chance 0.88.","hi-Latn":"Round 4 ke baad: means 28.2 aur 50.0, kind 1 ka share 0.51. 41 wala nariyal chance 0.88 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[32,33,23,24,25],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0,0.0003385,0.0008852,0,0.007144,0,0.3271,0.8807,1,0.9993,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"28.2","tone":"second"},{"label":"Mean 1","value":"50.0","tone":"main"},{"label":"Share","value":"0.51","tone":"third"}]},{"caption":{"en":"After round 5: means 28.1 and 50.0, share of kind 1 is 0.52. The coconut of 41 is kind 1 with chance 0.89.","hi-Latn":"Round 5 ke baad: means 28.1 aur 50.0, kind 1 ka share 0.52. 41 wala nariyal chance 0.89 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[34,35,23,24,25],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0,0.0003901,0.001001,0,0.007866,0,0.348,0.8923,1,0.9994,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"28.1","tone":"second"},{"label":"Mean 1","value":"50.0","tone":"main"},{"label":"Share","value":"0.52","tone":"third"}]},{"caption":{"en":"After round 6: means 28.0 and 49.9, share of kind 1 is 0.52. The coconut of 41 is kind 1 with chance 0.90.","hi-Latn":"Round 6 ke baad: means 28.0 aur 49.9, kind 1 ka share 0.52. 41 wala nariyal chance 0.90 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[36,37,23,24,25],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0,0.0004372,0.001104,0,0.008501,0,0.3658,0.9013,1,0.9995,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"28.0","tone":"second"},{"label":"Mean 1","value":"49.9","tone":"main"},{"label":"Share","value":"0.52","tone":"third"}]},{"caption":{"en":"After round 7: means 28.0 and 49.9, share of kind 1 is 0.52. The coconut of 41 is kind 1 with chance 0.91.","hi-Latn":"Round 7 ke baad: means 28.0 aur 49.9, kind 1 ka share 0.52. 41 wala nariyal chance 0.91 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[38,39,23,24,25],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0,0.0004795,0.001196,0,0.009054,0,0.3809,0.9083,1,0.9996,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"28.0","tone":"second"},{"label":"Mean 1","value":"49.9","tone":"main"},{"label":"Share","value":"0.52","tone":"third"}]},{"caption":{"en":"After round 8: means 28.0 and 49.8, share of kind 1 is 0.52. The coconut of 41 is kind 1 with chance 0.91.","hi-Latn":"Round 8 ke baad: means 28.0 aur 49.8, kind 1 ka share 0.52. 41 wala nariyal chance 0.91 se kind 1 hai."},"panels":[{"type":"plot","x":[15,65],"y":[-0.008,0.075],"marks":[40,41,23,24,25],"xLabel":"weight","title":{"en":"Bells: kind 0 left, kind 1 right","hi-Latn":"Bells: kind 0 baayein, kind 1 daayein"}},{"type":"bars","names":["21","24","26","27","30","33","37","41","45","48","50","53","56","60"],"values":[0,0.0005168,0.001275,0,0.00953,0,0.3936,0.9138,1,0.9996,1,1,1,1],"range":[0,1],"tones":["second","second","second","second","second","second","mute","main","main","main","main","main","main","main"],"title":{"en":"How much kind 1, by weight","hi-Latn":"Kitna kind 1 hai, weight ke saath"}}],"readouts":[{"label":"Mean 0","value":"28.0","tone":"second"},{"label":"Mean 1","value":"49.8","tone":"main"},{"label":"Share","value":"0.52","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do labelled rows enter when you fit a two-bell mixture on mostly unlabelled data?",
+    "back": "Their belonging is fixed at 0 or 1 in every round, while unlabelled rows get a soft chance. Both count in the refit. Compare in logs, or far rows give 0 divided by 0."
+  },
+  "related": [
+    "ml-leaf-app-other-district",
+    "ml-hill-with-two-maps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nariyal ke dher mein thode se tags",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `rounds` aur `floor`; phir `n` weights; phir `n` tags.",
+      "output_format": "Har case ke liye ek line, 6 decimals ke saath: share, kind 0 ka mean aur variance, kind 1 ka mean aur variance, aur score. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `0 ≤ rounds ≤ 100`\n- `0.01 ≤ floor ≤ 10, at most 2 decimals`\n- `0 ≤ weight ≤ 1000, at most 2 decimals`\n- `at least one coconut wears tag 0 and at least one wears tag 1`",
+      "statement_rules": {
+        "output_when_empty": "Har kind ka kam se kam ek tag wala nariyal hamesha hota hai. 0 rounds ho to shuruaat hi jawab hai.",
+        "floating": "Chhe ke chhe numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Har nariyal ko ek number do: wo kind 1 ka kitna hai. Tag wale ke liye wo number kya hai, aur us list se kaunsi ginti, mean aur variance nikalte hain?",
+        "Bina tag wale nariyal ke liye $q f_1(x)$ ko $(1 - q) f_0(x)$ se compare karo. Dono bells se door computer par dono 0 hain, par unke logs aam numbers hain.",
+        "Chance sirf dono logs ke farq par tika hai. Score ke liye do logs jodte waqt `exp` se pehle bada wala bahar nikaal lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har round ke dono hisse saade loops se karo, ek ek nariyal, aur dono logs ke farq se kaam lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har kind ke liye belonging ka ek column array mein rakho, tag walon ke liye fixed, aur round ke dono hisse logs mein array operations se karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuruaat mein means 2 aur 8, variances 1 aur 1, share 0.5 hai. 5 wala nariyal beech mein hai, isliye har kind mein aadha gina jaata hai. Kind 0 ka mean tab (1 + 3 + 2.5) / 2.5 = 2.6 aur variance (2.56 + 0.16 + 2.88) / 2.5 = 2.24 hai."
+            },
+            {
+              "explanation": "0 rounds mein shuruaat hi rehti hai; weight 1000 us bell se 990 door hai jo 10 par hai, aur 990 ke square ka aadha 490050 hai. Ek round mein door wala nariyal kind 1 mein jaata hai, mean (10 + 1000) / 2 = 505."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Weight ki line par chaudah nariyal aur abhi ke fit ki do bells. Neeche har ek ke liye ek bar batata hai ki wo kitna kind 1 ka hai. Aath rounds chalao aur chuno ki kitnon par tag hai, aur bells ko khisakte dekho."
+        }
+      ],
+      "revision_card": {
+        "front": "Zyada tar bina label wale data par do bells fit karte waqt label wali rows kaise aati hain?",
+        "back": "Unki belonging har round mein 0 ya 1 par fixed rehti hai, bina label wali rows ko soft chance milta hai. Refit mein dono gine jaate hain. Compare logs mein karo, warna door ki rows 0 divide 0 deti hain."
+      }
+    }
+  }
+}

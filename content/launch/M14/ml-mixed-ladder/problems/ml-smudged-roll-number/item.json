@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-smudged-roll-number",
+  "version": 1,
+  "title": "The smudged roll number",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1880,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sequence-models",
+      "probability"
+    ],
+    "patterns": [
+      "constrained-decoding",
+      "dynamic-programming",
+      "log-space"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of decoding the likeliest sequence under a checksum with a table over remainders.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 20
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `m` and `r`, then a line with the `n` weights, then `n` lines with the ten chances of one place, for digit 0 first.",
+  "output_format": "For every case one line: the number as `n` digits, the log and the sureness with 6 decimals, or `none` alone. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `1 ≤ m ≤ 1000`\n- `0 ≤ r < m`\n- `the sum of n · m over all cases ≤ 200000`\n- `0 ≤ weight[i] ≤ 1000, whole numbers`\n- `0 ≤ chance ≤ 1, at most 3 decimals; the ten chances of a place add up to 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 999,
+      "note": "below m"
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "chance",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one place.",
+    "no_answer": "If no number is possible, print `none`.",
+    "ties": "Logs closer than 0.000000001 are equal; the smaller number wins.",
+    "floating": "The log and the sureness are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-number-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Tries the digits from 9 down, so among equally likely numbers it returns the largest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-multiplies-plain-chances.py"
+      },
+      "expect": "WA",
+      "why": "Adds up plain products for the sureness; in a long number they fall to 0 and the sureness is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sure-among-all-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Returns the plain chance of the number and does not divide by the chance of all possible numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-the-last-place.py"
+      },
+      "expect": "WA",
+      "why": "Takes the likeliest digit at every place and only bends the last one to obey the rule, though changing another place may cost less."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 0\n1 1\n0 0.6 0.4 0 0 0 0 0 0 0\n0 0.7 0.2 0 0 0.1 0 0 0 0\n",
+          "expected": "21 -1.272966 0.608696\n",
+          "explanation": "The digit sum must be divisible by 3. That leaves 12 with chance 0.12, 15 with 0.06 and 21 with 0.28. The best is 21; the likeliest digits alone, 11, break the rule. The log of 0.28 is -1.272966 and 0.28 / 0.46 = 0.608696."
+        },
+        {
+          "input": "2\n1 2 1\n4\n0 0.5 0 0.5 0 0 0 0 0 0\n2 10 3\n1 1\n0.5 0.5 0 0 0 0 0 0 0 0\n0 0 0.5 0.5 0 0 0 0 0 0\n",
+          "expected": "none\n03 -1.386294 0.500000\n",
+          "explanation": "In case 1 the weight 4 makes every sum even, so remainder 1 is never reached. In case 2 both 03 and 12 have sum 3 and chance 0.25; the smaller number is 03, with half of the chance."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\n7\n0 0 0 0 0 0 0 0 1 0\n",
+          "note": "one place, one certain digit, a rule that always holds"
+        },
+        {
+          "input": "1\n1 5 3\n1\n0 0 0 0.1 0.9 0 0 0 0 0\n",
+          "note": "one place where the rule refuses the likelier digit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1000 0\n1000 999\n0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1\n0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1\n",
+          "note": "the largest m and weight"
+        },
+        {
+          "input": "1\n3 1 0\n5 0 9\n0.2 0.3 0 0.5 0 0 0 0 0 0\n0 0 0 0 0 0 0 0.4 0.6 0\n0.9 0 0 0 0 0 0 0 0 0.1\n",
+          "note": "m is 1: every number obeys the rule"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 4 0\n0 0\n0.3 0.7 0 0 0 0 0 0 0 0\n0 0 0.8 0.2 0 0 0 0 0 0\n2 4 1\n0 0\n0.3 0.7 0 0 0 0 0 0 0 0\n0 0 0.8 0.2 0 0 0 0 0 0\n",
+          "note": "all weights are 0, the rule asks for 0 and then for 1"
+        },
+        {
+          "input": "1\n3 9 6\n1 1 1\n0 0.7 0.2 0.1 0 0 0 0 0 0\n0 0.2 0.1 0.7 0 0 0 0 0 0\n0 0.1 0.7 0.2 0 0 0 0 0 0\n",
+          "note": "the same product in another order counts as a tie"
+        },
+        {
+          "input": "1\n3 11 0\n1 2 3\n0 0 0 0 0.51 0.49 0 0 0 0\n0 0 0 0 0 0 0 1 0 0\n0.001 0 0 0 0.999 0 0 0 0 0\n",
+          "note": "the first place must change, not the last"
+        },
+        {
+          "input": "1\n4 7 0\n3 1 3 1\n0.9 0 0 0 0 0 0 0.1 0 0\n0.8 0.2 0 0 0 0 0 0 0 0\n0 0.5 0.5 0 0 0 0 0 0 0\n0 0 0 0 0.6 0.4 0 0 0 0\n",
+          "note": "leading zeros stay"
+        },
+        {
+          "input": "1\n3 6 5\n6 12 1\n0 0 0.4 0 0.6 0 0 0 0 0\n0.5 0.5 0 0 0 0 0 0 0 0\n0.2 0 0 0 0 0.3 0 0 0 0.5\n",
+          "note": "weights that are multiples of m do not count"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          5,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          5,
+          20,
+          "holes"
+        ],
+        [
+          14,
+          25,
+          3,
+          40,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          4,
+          9,
+          "zero"
+        ],
+        [
+          16,
+          15,
+          4,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          40,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          200,
+          1000,
+          "rare"
+        ],
+        [
+          32,
+          40,
+          60,
+          80,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose the first half of the number is chosen. What is the only thing about it that matters for how the second half may go on?",
+    "Work from the last place back. For every remainder from 0 to `m - 1` keep the best log chance with which the places from here to the end can reach it.",
+    "With that table walk from the front and take the smallest digit that still reaches the best value. A second table of the same shape, with sums in place of the best, gives the sureness; it must hold logs too, as 200 small chances multiply to 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(10^n)",
+      "space": "O(10^n)",
+      "summary": "Write out every number whose digits all have a chance above 0, keep those that obey the rule, and compare them one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(10 · n · m)",
+      "space": "O(n · m)",
+      "summary": "From the last place back, keep for every remainder the best log chance and the log of the summed chance; then walk from the front with the smallest digit that keeps the best value."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four smudged places as rows and the digits 0 to 5 as columns, darker for likelier. Below, a table with the best chance to reach each remainder. Choose the remainder the office asks for; the steps fill the table from the last place and then pick the digits.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"want","kind":"choice","label":{"en":"Remainder asked for","hi-Latn":"Maanga gaya remainder"},"values":["0","2","5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The places from 4 on can give 3 of the 6 remainders; the best chance is 0.700.","hi-Latn":"Jagah 4 se ant tak ki jagahein 6 mein se 3 remainders de sakti hain; sabse achha chance 0.700 hai."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,"main",null,"main","main"]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Asked remainder","value":"0","tone":"second"}]},{"caption":{"en":"The places from 3 on can give 3 of the 6 remainders; the best chance is 0.385.","hi-Latn":"Jagah 3 se ant tak ki jagahein 6 mein se 3 remainders de sakti hain; sabse achha chance 0.385 hai."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["main",null,null,"main",null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Asked remainder","value":"0","tone":"second"}]},{"caption":{"en":"The places from 2 on can give 4 of the 6 remainders; the best chance is 0.193.","hi-Latn":"Jagah 2 se ant tak ki jagahein 6 mein se 4 remainders de sakti hain; sabse achha chance 0.193 hai."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,null,null,null],[null,"main","main",null,"main",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[[null,null,null,null,null,null],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Asked remainder","value":"0","tone":"second"}]},{"caption":{"en":"The places from 1 on can give 6 of the 6 remainders; the best chance is 0.115.","hi-Latn":"Jagah 1 se ant tak ki jagahein 6 mein se 6 remainders de sakti hain; sabse achha chance 0.115 hai."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,"main",null,"main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Asked remainder","value":"0","tone":"second"}]},{"caption":{"en":"Place 1 takes 5, though 3 is likelier alone. The rest must leave remainder 1, before it was 0.","hi-Latn":"Jagah 1 par 5, jabki akela 3 zyada likely hai. Baaki ko remainder 1 dena hai, pehle 0 tha."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,"main",null,"good"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[["good",null,null,null,null,null],[null,"good",null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Digits so far","value":"5","tone":"good"},{"label":"Chance","value":"0.011","tone":"main"}]},{"caption":{"en":"Place 2 takes 1, the likeliest digit here. The rest must leave remainder 4, before it was 1.","hi-Latn":"Jagah 2 par 1, yahan ka sabse likely digit. Baaki ko remainder 4 dena hai, pehle 1 tha."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,null,null,"good"],[null,"good","main",null,"main",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[["good",null,null,null,null,null],[null,"good",null,null,null,null],[null,null,null,null,"good",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Digits so far","value":"51","tone":"good"},{"label":"Chance","value":"0.011","tone":"main"}]},{"caption":{"en":"Place 3 takes 0, the likeliest digit here. The rest must leave remainder 4, before it was 4.","hi-Latn":"Jagah 3 par 0, yahan ka sabse likely digit. Baaki ko remainder 4 dena hai, pehle 4 tha."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,null,null,"good"],[null,"good",null,null,null,null],["good",null,null,"main",null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[["good",null,null,null,null,null],[null,"good",null,null,null,null],[null,null,null,null,"good",null],[null,null,null,null,"good",null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Digits so far","value":"510","tone":"good"},{"label":"Chance","value":"0.011","tone":"main"}]},{"caption":{"en":"Place 4 takes 4, though 5 is likelier alone. The rest must leave remainder 0, before it was 4.","hi-Latn":"Jagah 4 par 4, jabki akela 5 zyada likely hai. Baaki ko remainder 0 dena hai, pehle 4 tha."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,null,null,"good"],[null,"good",null,null,null,null],["good",null,null,null,null,null],[null,null,"main",null,"good","main"]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[["good",null,null,null,null,null],[null,"good",null,null,null,null],[null,null,null,null,"good",null],[null,null,null,null,"good",null],["good",null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Digits so far","value":"5104","tone":"good"},{"label":"Chance","value":"0.011","tone":"main"}]}]},{"frames":[{"caption":{"en":"The places from 4 on can give 3 of the 6 remainders; the best chance is 0.700.","hi-Latn":"Jagah 4 se ant tak ki jagahein 6 mein se 3 remainders de sakti hain; sabse achha chance 0.700 hai."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,"main",null,"main","main"]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Asked remainder","value":"2","tone":"second"}]},{"caption":{"en":"The places from 3 on can give 3 of the 6 remainders; the best chance is 0.385.","hi-Latn":"Jagah 3 se ant tak ki jagahein 6 mein se 3 remainders de sakti hain; sabse achha chance 0.385 hai."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["main",null,null,"main",null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Asked remainder","value":"2","tone":"second"}]},{"caption":{"en":"The places from 2 on can give 4 of the 6 remainders; the best chance is 0.193.","hi-Latn":"Jagah 2 se ant tak ki jagahein 6 mein se 4 remainders de sakti hain; sabse achha chance 0.193 hai."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,null,null,null],[null,"main","main",null,"main",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[[null,null,null,null,null,null],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Asked remainder","value":"2","tone":"second"}]},{"caption":{"en":"The places from 1 on can give 6 of the 6 remainders; the best chance is 0.115.","hi-Latn":"Jagah 1 se ant tak ki jagahein 6 mein se 6 remainders de sakti hain; sabse achha chance 0.115 hai."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,"main",null,"main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Asked remainder","value":"2","tone":"second"}]},{"caption":{"en":"Place 1 takes 3, the likeliest digit here. The rest must leave remainder 5, before it was 2.","hi-Latn":"Jagah 1 par 3, yahan ka sabse likely digit. Baaki ko remainder 5 dena hai, pehle 2 tha."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,"good",null,"main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,"good",null,null,null],[null,null,null,null,null,"good"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Digits so far","value":"3","tone":"good"},{"label":"Chance","value":"0.069","tone":"main"}]},{"caption":{"en":"Place 2 takes 4, though 1 is likelier alone. The rest must leave remainder 5, before it was 5.","hi-Latn":"Jagah 2 par 4, jabki akela 1 zyada likely hai. Baaki ko remainder 5 dena hai, pehle 5 tha."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,"good",null,null],[null,"main","main",null,"good",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,"good",null,null,null],[null,null,null,null,null,"good"],[null,null,null,null,null,"good"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Digits so far","value":"34","tone":"good"},{"label":"Chance","value":"0.069","tone":"main"}]},{"caption":{"en":"Place 3 takes 0, the likeliest digit here. The rest must leave remainder 5, before it was 5.","hi-Latn":"Jagah 3 par 0, yahan ka sabse likely digit. Baaki ko remainder 5 dena hai, pehle 5 tha."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,"good",null,null],[null,null,null,null,"good",null],["good",null,null,"main",null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,"good",null,null,null],[null,null,null,null,null,"good"],[null,null,null,null,null,"good"],[null,null,null,null,null,"good"],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Digits so far","value":"340","tone":"good"},{"label":"Chance","value":"0.069","tone":"main"}]},{"caption":{"en":"Place 4 takes 5, the likeliest digit here. The rest must leave remainder 0, before it was 5.","hi-Latn":"Jagah 4 par 5, yahan ka sabse likely digit. Baaki ko remainder 0 dena hai, pehle 5 tha."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,"good",null,null],[null,null,null,null,"good",null],["good",null,null,null,null,null],[null,null,"main",null,"main","good"]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,"good",null,null,null],[null,null,null,null,null,"good"],[null,null,null,null,null,"good"],[null,null,null,null,null,"good"],["good",null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Digits so far","value":"3405","tone":"good"},{"label":"Chance","value":"0.069","tone":"main"}]}]},{"frames":[{"caption":{"en":"The places from 4 on can give 3 of the 6 remainders; the best chance is 0.700.","hi-Latn":"Jagah 4 se ant tak ki jagahein 6 mein se 3 remainders de sakti hain; sabse achha chance 0.700 hai."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,"main",null,"main","main"]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Asked remainder","value":"5","tone":"second"}]},{"caption":{"en":"The places from 3 on can give 3 of the 6 remainders; the best chance is 0.385.","hi-Latn":"Jagah 3 se ant tak ki jagahein 6 mein se 3 remainders de sakti hain; sabse achha chance 0.385 hai."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["main",null,null,"main",null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Asked remainder","value":"5","tone":"second"}]},{"caption":{"en":"The places from 2 on can give 4 of the 6 remainders; the best chance is 0.193.","hi-Latn":"Jagah 2 se ant tak ki jagahein 6 mein se 4 remainders de sakti hain; sabse achha chance 0.193 hai."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,null,null,null],[null,"main","main",null,"main",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[[null,null,null,null,null,null],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Asked remainder","value":"5","tone":"second"}]},{"caption":{"en":"The places from 1 on can give 6 of the 6 remainders; the best chance is 0.115.","hi-Latn":"Jagah 1 se ant tak ki jagahein 6 mein se 6 remainders de sakti hain; sabse achha chance 0.115 hai."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,"main",null,"main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Asked remainder","value":"5","tone":"second"}]},{"caption":{"en":"Place 1 takes 3, the likeliest digit here. The rest must leave remainder 2, before it was 5.","hi-Latn":"Jagah 1 par 3, yahan ka sabse likely digit. Baaki ko remainder 2 dena hai, pehle 5 tha."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,"good",null,"main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,null,null,null,"good"],[null,null,"good",null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Digits so far","value":"3","tone":"good"},{"label":"Chance","value":"0.115","tone":"main"}]},{"caption":{"en":"Place 2 takes 1, the likeliest digit here. The rest must leave remainder 5, before it was 2.","hi-Latn":"Jagah 2 par 1, yahan ka sabse likely digit. Baaki ko remainder 5 dena hai, pehle 2 tha."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,"good",null,null],[null,"good","main",null,"main",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,null,null,null,"good"],[null,null,"good",null,null,null],[null,null,null,null,null,"good"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Digits so far","value":"31","tone":"good"},{"label":"Chance","value":"0.115","tone":"main"}]},{"caption":{"en":"Place 3 takes 0, the likeliest digit here. The rest must leave remainder 5, before it was 5.","hi-Latn":"Jagah 3 par 0, yahan ka sabse likely digit. Baaki ko remainder 5 dena hai, pehle 5 tha."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,"good",null,null],[null,"good",null,null,null,null],["good",null,null,"main",null,null],[null,null,null,null,null,null]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,null,null,null,"good"],[null,null,"good",null,null,null],[null,null,null,null,null,"good"],[null,null,null,null,null,"good"],[null,null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Digits so far","value":"310","tone":"good"},{"label":"Chance","value":"0.115","tone":"main"}]},{"caption":{"en":"Place 4 takes 5, the likeliest digit here. The rest must leave remainder 0, before it was 5.","hi-Latn":"Jagah 4 par 5, yahan ka sabse likely digit. Baaki ko remainder 0 dena hai, pehle 5 tha."},"panels":[{"type":"cells","rows":[[null,null,null,"0.60",null,"0.40"],[null,"0.50","0.20",null,"0.30",null],["0.55",null,null,"0.45",null,null],[null,null,"0.20",null,"0.10","0.70"]],"tones":[[null,null,null,"good",null,null],[null,"good",null,null,null,null],["good",null,null,null,null,null],[null,null,"main",null,"main","good"]],"rowNames":["place 1 x1","place 2 x3","place 3 x2","place 4 x1"],"colNames":["0","1","2","3","4","5"],"title":{"en":"Chance of each digit","hi-Latn":"Har digit ka chance"}},{"type":"cells","rows":[["0.011","0.077","0.069","0.007","0.046","0.115"],["0","0.028","0.193","0","0.017","0.115"],["0","0","0.110","0","0.055","0.385"],["0","0","0.200","0","0.100","0.700"],["1.000","0","0","0","0","0"]],"tones":[[null,null,null,null,null,"good"],[null,null,"good",null,null,null],[null,null,null,null,null,"good"],[null,null,null,null,null,"good"],["good",null,null,null,null,null]],"rowNames":["from 1","from 2","from 3","from 4","end"],"colNames":["rem 0","rem 1","rem 2","rem 3","rem 4","rem 5"],"title":{"en":"Best chance to reach a remainder","hi-Latn":"Har remainder ka sabse achha chance"}}],"readouts":[{"label":"Digits so far","value":"3105","tone":"good"},{"label":"Chance","value":"0.115","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the likeliest sequence that must also satisfy a sum rule modulo m?",
+    "back": "Keep, for every place and every remainder, the best log chance of the rest. Walk forward with the smallest digit that keeps the best. The same table with log-sums gives the total chance of all valid sequences."
+  },
+  "related": [
+    "ml-leaf-app-other-district",
+    "ml-coconut-heap-few-tags"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dhundhla roll number",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `m` aur `r` hain, phir ek line mein `n` weights, phir `n` lines mein ek jagah ke das chances, digit 0 pehle.",
+      "output_format": "Har case ke liye ek line: number `n` digits mein, log aur sureness 6 decimals ke saath, ya sirf `none`. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `1 ≤ m ≤ 1000`\n- `0 ≤ r < m`\n- `the sum of n · m over all cases ≤ 200000`\n- `0 ≤ weight[i] ≤ 1000, whole numbers`\n- `0 ≤ chance ≤ 1, at most 3 decimals; the ten chances of a place add up to 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek jagah hamesha hoti hai.",
+        "no_answer": "Koi number possible na ho to `none` print karo.",
+        "ties": "0.000000001 se kam farq wale logs barabar hain; chhota number jeetta hai.",
+        "floating": "Log aur sureness 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Maano number ka pehla aadha chun liya. Uske baare mein wo ek hi baat kya hai jispar tika hai ki doosra aadha kaise chale?",
+        "Aakhri jagah se peeche ki taraf chalo. 0 se `m - 1` tak har remainder ke liye wo sabse achha log chance rakho jisse yahan se ant tak ki jagahein us tak pahunch sakein.",
+        "Us table ke saath aage se chalo aur wo sabse chhota digit lo jo abhi bhi sabse achhi value tak pahunchta hai. Usi shape ki doosri table, jisme best ki jagah sum hai, sureness deti hai; usme bhi logs chahiye, kyunki 200 chhote chances ka product 0 ho jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har wo number likho jiske saare digits ka chance 0 se upar hai, rule maanne wale rakho, aur unhe ek ek karke compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri jagah se peeche, har remainder ke liye sabse achha log chance aur jode hue chance ka log rakho; phir aage se chalo, sabse chhote digit ke saath jo best value banaye rakhe."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Digits ka sum 3 se divide hona chahiye. Bachte hain 12 chance 0.12 se, 15 chance 0.06 se aur 21 chance 0.28 se. Sabse achha 21 hai; akele sabse likely digits, 11, rule todte hain. 0.28 ka log -1.272966 hai aur 0.28 / 0.46 = 0.608696."
+            },
+            {
+              "explanation": "Case 1 mein weight 4 har sum ko even karta hai, isliye remainder 1 kabhi nahi milta. Case 2 mein 03 aur 12 dono ka sum 3 aur chance 0.25 hai; chhota number 03 hai, aadhe chance ke saath."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar dhundhli jagahein rows hain aur digits 0 se 5 columns, zyada likely gehra. Neeche ek table hai jisme har remainder tak pahunchne ka sabse achha chance hai. Office ka maanga remainder chuno; steps table ko aakhri jagah se bharte hain aur phir digits chunte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse likely sequence kaise mile jab use modulo m wala sum rule bhi maanna ho?",
+        "back": "Har jagah aur har remainder ke liye baaki hisse ka sabse achha log chance rakho. Aage se sabse chhote digit ke saath chalo jo best banaye rakhe. Wahi table log-sums ke saath saare valid sequences ka kul chance deti hai."
+      }
+    }
+  }
+}

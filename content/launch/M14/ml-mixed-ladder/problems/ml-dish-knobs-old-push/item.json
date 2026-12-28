@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-dish-knobs-old-push",
+  "version": 1,
+  "title": "Two knobs for the rooftop dish",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimization",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "heavy-ball",
+      "spectral-radius"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the best heavy-ball step and momentum for a quadratic with known curvature range.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 16
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `d`, `flat`, `steep` and `shrink`; then the `d` values of `stiff`; then the `d` values of `start`.",
+  "output_format": "For every case one line: the best `a` and the best `b` with 9 decimals, the promise and the real count. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 40000`\n- `the sum of d over all cases ≤ 40000`\n- `0.1 ≤ flat ≤ steep ≤ 100, at most 3 decimals`\n- `flat ≤ stiff[i] ≤ steep, at most 3 decimals`\n- `2 ≤ shrink ≤ 1000000000, a whole number`\n- `-100 ≤ start[i] ≤ 100, at most 2 decimals, at least one is not 0`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "flat",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "steep",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least flat"
+    },
+    {
+      "name": "stiff",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "from flat to steep"
+    },
+    {
+      "name": "shrink",
+      "type": "int",
+      "min": 2,
+      "max": 1000000000
+    },
+    {
+      "name": "start",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one direction with a miss that is not 0.",
+    "ties": "There is exactly one best pair of knobs.",
+    "floating": "The knobs are compared with a tolerance of 0.000001; both counts are whole numbers."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-repeats-a-move.py"
+      },
+      "expect": "WA",
+      "why": "Sets b to 0 and takes the best a for that, which is a much slower dish when the stiffnesses are far apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-factor-as-b.py"
+      },
+      "expect": "WA",
+      "why": "Uses the shrink factor itself as b and forgets that the factor is the square root of b."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-promises-with-b.py"
+      },
+      "expect": "WA",
+      "why": "Counts the promise as if the miss shrank by b in each step, so it promises half of the steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-the-start.py"
+      },
+      "expect": "WA",
+      "why": "Treats the start as a move that came from 0, so the first step already repeats a push that never happened."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1.000 9.000 8\n1.000 9.000\n1.00 1.00\n",
+          "expected": "0.250000000 0.250000000 3 6\n",
+          "explanation": "The best knobs are 0.25 and 0.25 with r = 0.5, and 0.5 to the power 3 is 1/8, so the promise is 3. The run gives (0.0625, 0.15625) after 6 steps, size 0.168, the first size not above 1.414 / 8 = 0.177."
+        },
+        {
+          "input": "2\n1 4.000 4.000 100\n4.000\n-7.50\n1 1.000 4.000 9\n1.000\n3.00\n",
+          "expected": "0.250000000 0.000000000 1 1\n0.444444444 0.111111111 2 3\n",
+          "explanation": "With one stiffness only, a = 1/4 removes the miss in a single step. In case 2 r = 1/3, and (1/3) squared is 1/9: promise 2. The misses are 3, 1.6667, 0.7778 and 0.3333, and 3 / 9 is reached at step 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.500 0.500 2\n0.500\n1.00\n",
+          "note": "one direction, both ends the same"
+        },
+        {
+          "input": "1\n1 1.000 2.000 2\n2.000\n-1.00\n",
+          "note": "one direction at the steep end"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0.100 100.000 1000000000\n0.100 100.000 50.000\n100.00 -100.00 0.01\n",
+          "note": "the widest range and the largest shrink"
+        },
+        {
+          "input": "1\n2 100.000 100.000 1000000000\n100.000 100.000\n100.00 -100.00\n",
+          "note": "all stiffnesses equal at the largest value, largest shrink"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1.000 4.000 81\n1.000 4.000\n2.00 -5.00\n",
+          "note": "the promise lands exactly on a power: r is one third, shrink 81"
+        },
+        {
+          "input": "1\n2 0.250 16.000 1000\n0.250 16.000\n0.00 3.00\n",
+          "note": "a miss of 0 in the flat direction"
+        },
+        {
+          "input": "1\n3 0.500 60.000 5000\n20.000 21.000 22.000\n5.00 5.00 -5.00\n",
+          "note": "the real stiffnesses are only in the middle of the range"
+        },
+        {
+          "input": "1\n2 3.000 3.001 100000\n3.000 3.001\n1.00 1.00\n",
+          "note": "a range just above one value"
+        },
+        {
+          "input": "1\n5 0.100 10.000 10\n0.100 0.100 10.000 10.000 5.000\n0.00 0.00 0.00 0.00 0.01\n",
+          "note": "many equal directions, only one of them off"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          "near"
+        ],
+        [
+          13,
+          20,
+          5,
+          "ends"
+        ],
+        [
+          14,
+          20,
+          3,
+          "one"
+        ],
+        [
+          15,
+          20,
+          6,
+          "inside"
+        ],
+        [
+          16,
+          12,
+          5,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          2000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          600,
+          "ends"
+        ],
+        [
+          32,
+          60,
+          600,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one direction and try a miss of the form $e^{(k)} = z^k$. Which quadratic must $z$ solve, and what is the product of its two solutions?",
+    "The product of the solutions is $b$, so the slower one is never below $\\sqrt{b}$, and it equals $\\sqrt{b}$ while the solutions are equal or not real. How large must $b$ be for this to hold at one stiffness?",
+    "With the best knobs both ends, `flat` and `steep`, just reach that point. This gives $1 - \\sqrt{b} = \\sqrt{a \\cdot \\text{flat}}$ and $1 + \\sqrt{b} = \\sqrt{a \\cdot \\text{steep}}$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(100^2 + k d)",
+      "space": "O(d)",
+      "summary": "Search both knobs by narrowing the range again and again, with the factor taken from the quadratic at the two ends, then run the steps with plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k d)",
+      "space": "O(d)",
+      "summary": "The square roots of the two end stiffnesses give both knobs directly; the promise is a power of the root of b, and the real count comes from running all directions together as arrays."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Left, the dish's miss in two directions walks towards the centre over oval rings. Right, the size of the miss on a power-of-ten scale. Pick how much of the last move is repeated and step through 16 steps to compare the walks.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"carry","kind":"choice","label":{"en":"Knob b (a = 0.1)","hi-Latn":"Knob b (a = 0.1)"},"values":["0","0.47","0.85"],"start":0}],"marks":[{"type":"line","points":[[1,0],[0.9659,0.0647],[0.866,0.125],[0.7071,0.1768],[0.5,0.2165],[0.2588,0.2415],[6.123e-17,0.25],[-0.2588,0.2415],[-0.5,0.2165],[-0.7071,0.1768],[-0.866,0.125],[-0.9659,0.0647],[-1,3.062e-17],[-0.9659,-0.0647],[-0.866,-0.125],[-0.7071,-0.1768],[-0.5,-0.2165],[-0.2588,-0.2415],[-1.837e-16,-0.25],[0.2588,-0.2415],[0.5,-0.2165],[0.7071,-0.1768],[0.866,-0.125],[0.9659,-0.0647],[1,-6.123e-17]],"tone":"mute"},{"type":"line","points":[[2,0],[1.932,0.1294],[1.732,0.25],[1.414,0.3536],[1,0.433],[0.5176,0.483],[1.225e-16,0.5],[-0.5176,0.483],[-1,0.433],[-1.414,0.3536],[-1.732,0.25],[-1.932,0.1294],[-2,6.123e-17],[-1.932,-0.1294],[-1.732,-0.25],[-1.414,-0.3536],[-1,-0.433],[-0.5176,-0.483],[-3.674e-16,-0.5],[0.5176,-0.483],[1,-0.433],[1.414,-0.3536],[1.732,-0.25],[1.932,-0.1294],[2,-1.225e-16]],"tone":"mute"},{"type":"line","points":[[3,0],[2.898,0.1941],[2.598,0.375],[2.121,0.5303],[1.5,0.6495],[0.7765,0.7244],[1.837e-16,0.75],[-0.7765,0.7244],[-1.5,0.6495],[-2.121,0.5303],[-2.598,0.375],[-2.898,0.1941],[-3,9.185e-17],[-2.898,-0.1941],[-2.598,-0.375],[-2.121,-0.5303],[-1.5,-0.6495],[-0.7765,-0.7244],[-5.511e-16,-0.75],[0.7765,-0.7244],[1.5,-0.6495],[2.121,-0.5303],[2.598,-0.375],[2.898,-0.1941],[3,-1.837e-16]],"tone":"mute"},{"type":"dots","points":[[0,0]],"tone":"good","shape":"cross","big":true},{"type":"dots","points":[[3,0.75]],"tone":"main"},{"type":"dots","points":[[3,0.75]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3883],[3,0.341],[4,0.2946],[5,0.2486],[6,0.2027],[7,0.1569],[8,0.1111],[9,0.06531],[10,0.01955],[11,-0.02621],[12,-0.07197],[13,-0.1177],[14,-0.1635],[15,-0.2092],[16,-0.255]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,0.4903]],"tone":"main"},{"type":"dots","points":[[0,0.4903]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.43,0.27]],"tone":"main"},{"type":"dots","points":[[2.43,0.27]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3883]],"tone":"main"},{"type":"dots","points":[[2,0.3883]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.43,0.27],[2.187,-0.162],[1.968,0.0972]],"tone":"main"},{"type":"dots","points":[[1.968,0.0972]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3883],[3,0.341],[4,0.2946]],"tone":"main"},{"type":"dots","points":[[4,0.2946]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.43,0.27],[2.187,-0.162],[1.968,0.0972],[1.771,-0.05832],[1.594,0.03499]],"tone":"main"},{"type":"dots","points":[[1.594,0.03499]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3883],[3,0.341],[4,0.2946],[5,0.2486],[6,0.2027]],"tone":"main"},{"type":"dots","points":[[6,0.2027]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.43,0.27],[2.187,-0.162],[1.968,0.0972],[1.771,-0.05832],[1.594,0.03499],[1.435,-0.021],[1.291,0.0126]],"tone":"main"},{"type":"dots","points":[[1.291,0.0126]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3883],[3,0.341],[4,0.2946],[5,0.2486],[6,0.2027],[7,0.1569],[8,0.1111]],"tone":"main"},{"type":"dots","points":[[8,0.1111]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.43,0.27],[2.187,-0.162],[1.968,0.0972],[1.771,-0.05832],[1.594,0.03499],[1.435,-0.021],[1.291,0.0126],[1.162,-0.007558],[1.046,0.004535]],"tone":"main"},{"type":"dots","points":[[1.046,0.004535]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3883],[3,0.341],[4,0.2946],[5,0.2486],[6,0.2027],[7,0.1569],[8,0.1111],[9,0.06531],[10,0.01955]],"tone":"main"},{"type":"dots","points":[[10,0.01955]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.43,0.27],[2.187,-0.162],[1.968,0.0972],[1.771,-0.05832],[1.594,0.03499],[1.435,-0.021],[1.291,0.0126],[1.162,-0.007558],[1.046,0.004535],[0.9414,-0.002721],[0.8473,0.001633]],"tone":"main"},{"type":"dots","points":[[0.8473,0.001633]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3883],[3,0.341],[4,0.2946],[5,0.2486],[6,0.2027],[7,0.1569],[8,0.1111],[9,0.06531],[10,0.01955],[11,-0.02621],[12,-0.07197]],"tone":"main"},{"type":"dots","points":[[12,-0.07197]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.43,0.27],[2.187,-0.162],[1.968,0.0972],[1.771,-0.05832],[1.594,0.03499],[1.435,-0.021],[1.291,0.0126],[1.162,-0.007558],[1.046,0.004535],[0.9414,-0.002721],[0.8473,0.001633],[0.7626,-0.0009796],[0.6863,0.0005877]],"tone":"main"},{"type":"dots","points":[[0.6863,0.0005877]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3883],[3,0.341],[4,0.2946],[5,0.2486],[6,0.2027],[7,0.1569],[8,0.1111],[9,0.06531],[10,0.01955],[11,-0.02621],[12,-0.07197],[13,-0.1177],[14,-0.1635]],"tone":"main"},{"type":"dots","points":[[14,-0.1635]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.43,0.27],[2.187,-0.162],[1.968,0.0972],[1.771,-0.05832],[1.594,0.03499],[1.435,-0.021],[1.291,0.0126],[1.162,-0.007558],[1.046,0.004535],[0.9414,-0.002721],[0.8473,0.001633],[0.7626,-0.0009796],[0.6863,0.0005877],[0.6177,-0.0003526],[0.5559,0.0002116]],"tone":"main"},{"type":"dots","points":[[0.5559,0.0002116]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3883],[3,0.341],[4,0.2946],[5,0.2486],[6,0.2027],[7,0.1569],[8,0.1111],[9,0.06531],[10,0.01955],[11,-0.02621],[12,-0.07197],[13,-0.1177],[14,-0.1635],[15,-0.2092],[16,-0.255]],"tone":"main"},{"type":"dots","points":[[16,-0.255]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3632],[3,0.275],[4,0.1719],[5,0.06451],[6,-0.05388],[7,-0.1734],[8,-0.3013],[9,-0.4293],[10,-0.5636],[11,-0.6979],[12,-0.837],[13,-0.9762],[14,-1.119],[15,-1.262],[16,-1.408]],"tone":"mute","dashed":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.289,-0.294]],"tone":"main"},{"type":"dots","points":[[2.289,-0.294]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3632]],"tone":"main"},{"type":"dots","points":[[2,0.3632]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.289,-0.294],[1.867,0.2497],[1.482,0.1057]],"tone":"main"},{"type":"dots","points":[[1.482,0.1057]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3632],[3,0.275],[4,0.1719]],"tone":"main"},{"type":"dots","points":[[4,0.1719]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.289,-0.294],[1.867,0.2497],[1.482,0.1057],[1.153,-0.1311],[0.8827,-0.03264]],"tone":"main"},{"type":"dots","points":[[0.8827,-0.03264]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3632],[3,0.275],[4,0.1719],[5,0.06451],[6,-0.05388]],"tone":"main"},{"type":"dots","points":[[6,-0.05388]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.289,-0.294],[1.867,0.2497],[1.482,0.1057],[1.153,-0.1311],[0.8827,-0.03264],[0.6676,0.06587],[0.4997,0.006779]],"tone":"main"},{"type":"dots","points":[[0.4997,0.006779]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3632],[3,0.275],[4,0.1719],[5,0.06451],[6,-0.05388],[7,-0.1734],[8,-0.3013]],"tone":"main"},{"type":"dots","points":[[8,-0.3013]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.289,-0.294],[1.867,0.2497],[1.482,0.1057],[1.153,-0.1311],[0.8827,-0.03264],[0.6676,0.06587],[0.4997,0.006779],[0.3708,-0.03184],[0.2732,0.0009527]],"tone":"main"},{"type":"dots","points":[[0.2732,0.0009527]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3632],[3,0.275],[4,0.1719],[5,0.06451],[6,-0.05388],[7,-0.1734],[8,-0.3013],[9,-0.4293],[10,-0.5636]],"tone":"main"},{"type":"dots","points":[[10,-0.5636]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.289,-0.294],[1.867,0.2497],[1.482,0.1057],[1.153,-0.1311],[0.8827,-0.03264],[0.6676,0.06587],[0.4997,0.006779],[0.3708,-0.03184],[0.2732,0.0009527],[0.1999,0.01484],[0.1455,-0.002377]],"tone":"main"},{"type":"dots","points":[[0.1455,-0.002377]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3632],[3,0.275],[4,0.1719],[5,0.06451],[6,-0.05388],[7,-0.1734],[8,-0.3013],[9,-0.4293],[10,-0.5636],[11,-0.6979],[12,-0.837]],"tone":"main"},{"type":"dots","points":[[12,-0.837]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.289,-0.294],[1.867,0.2497],[1.482,0.1057],[1.153,-0.1311],[0.8827,-0.03264],[0.6676,0.06587],[0.4997,0.006779],[0.3708,-0.03184],[0.2732,0.0009527],[0.1999,0.01484],[0.1455,-0.002377],[0.1054,-0.006666],[0.07602,0.001984]],"tone":"main"},{"type":"dots","points":[[0.07602,0.001984]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3632],[3,0.275],[4,0.1719],[5,0.06451],[6,-0.05388],[7,-0.1734],[8,-0.3013],[9,-0.4293],[10,-0.5636],[11,-0.6979],[12,-0.837],[13,-0.9762],[14,-1.119]],"tone":"main"},{"type":"dots","points":[[14,-1.119]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.289,-0.294],[1.867,0.2497],[1.482,0.1057],[1.153,-0.1311],[0.8827,-0.03264],[0.6676,0.06587],[0.4997,0.006779],[0.3708,-0.03184],[0.2732,0.0009527],[0.1999,0.01484],[0.1455,-0.002377],[0.1054,-0.006666],[0.07602,0.001984],[0.0546,0.002875],[0.03907,-0.001306]],"tone":"main"},{"type":"dots","points":[[0.03907,-0.001306]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3632],[3,0.275],[4,0.1719],[5,0.06451],[6,-0.05388],[7,-0.1734],[8,-0.3013],[9,-0.4293],[10,-0.5636],[11,-0.6979],[12,-0.837],[13,-0.9762],[14,-1.119],[15,-1.262],[16,-1.408]],"tone":"main"},{"type":"dots","points":[[16,-1.408]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3619],[3,0.1829],[4,0.02157],[5,-0.9646],[6,-0.1199],[7,-0.01946],[8,0.1206],[9,0.1418],[10,0.1384],[11,0.08351],[12,-0.02325],[13,-0.1641],[14,-0.5054],[15,-0.5569],[16,-0.5743]],"tone":"mute","dashed":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.175,-0.75]],"tone":"main"},{"type":"dots","points":[[2.175,-0.75]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3619]],"tone":"main"},{"type":"dots","points":[[2,0.3619]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.175,-0.75],[1.511,0.195],[0.7959,0.6863]],"tone":"main"},{"type":"dots","points":[[0.7959,0.6863]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3619],[3,0.1829],[4,0.02157]],"tone":"main"},{"type":"dots","points":[[4,0.02157]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.175,-0.75],[1.511,0.195],[0.7959,0.6863],[0.1083,0.005812],[-0.487,-0.5819]],"tone":"main"},{"type":"dots","points":[[-0.487,-0.5819]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3619],[3,0.1829],[4,0.02157],[5,-0.9646],[6,-0.1199]],"tone":"main"},{"type":"dots","points":[[6,-0.1199]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.175,-0.75],[1.511,0.195],[0.7959,0.6863],[0.1083,0.005812],[-0.487,-0.5819],[-0.9443,-0.1504],[-1.239,0.457]],"tone":"main"},{"type":"dots","points":[[-1.239,0.457]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3619],[3,0.1829],[4,0.02157],[5,-0.9646],[6,-0.1199],[7,-0.01946],[8,0.1206]],"tone":"main"},{"type":"dots","points":[[8,0.1206]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.175,-0.75],[1.511,0.195],[0.7959,0.6863],[0.1083,0.005812],[-0.487,-0.5819],[-0.9443,-0.1504],[-1.239,0.457],[-1.365,0.2421],[-1.336,-0.3279]],"tone":"main"},{"type":"dots","points":[[-1.336,-0.3279]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3619],[3,0.1829],[4,0.02157],[5,-0.9646],[6,-0.1199],[7,-0.01946],[8,0.1206],[9,0.1418],[10,0.1384]],"tone":"main"},{"type":"dots","points":[[10,0.1384]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.175,-0.75],[1.511,0.195],[0.7959,0.6863],[0.1083,0.005812],[-0.487,-0.5819],[-0.9443,-0.1504],[-1.239,0.457],[-1.365,0.2421],[-1.336,-0.3279],[-1.177,-0.2878],[-0.925,0.2068]],"tone":"main"},{"type":"dots","points":[[-0.925,0.2068]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3619],[3,0.1829],[4,0.02157],[5,-0.9646],[6,-0.1199],[7,-0.01946],[8,0.1206],[9,0.1418],[10,0.1384],[11,0.08351],[12,-0.02325]],"tone":"main"},{"type":"dots","points":[[12,-0.02325]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.175,-0.75],[1.511,0.195],[0.7959,0.6863],[0.1083,0.005812],[-0.487,-0.5819],[-0.9443,-0.1504],[-1.239,0.457],[-1.365,0.2421],[-1.336,-0.3279],[-1.177,-0.2878],[-0.925,0.2068],[-0.6181,0.2963],[-0.2953,-0.1017]],"tone":"main"},{"type":"dots","points":[[-0.2953,-0.1017]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3619],[3,0.1829],[4,0.02157],[5,-0.9646],[6,-0.1199],[7,-0.01946],[8,0.1206],[9,0.1418],[10,0.1384],[11,0.08351],[12,-0.02325],[13,-0.1641],[14,-0.5054]],"tone":"main"},{"type":"dots","points":[[14,-0.5054]],"tone":"main","big":true},{"type":"line","points":[[3,0.75],[2.7,-0.45],[2.175,-0.75],[1.511,0.195],[0.7959,0.6863],[0.1083,0.005812],[-0.487,-0.5819],[-0.9443,-0.1504],[-1.239,0.457],[-1.365,0.2421],[-1.336,-0.3279],[-1.177,-0.2878],[-0.925,0.2068],[-0.6181,0.2963],[-0.2953,-0.1017],[0.008545,-0.2773],[0.266,0.01712]],"tone":"main"},{"type":"dots","points":[[0.266,0.01712]],"tone":"main","big":true},{"type":"line","points":[[0,0.4903],[1,0.4373],[2,0.3619],[3,0.1829],[4,0.02157],[5,-0.9646],[6,-0.1199],[7,-0.01946],[8,0.1206],[9,0.1418],[10,0.1384],[11,0.08351],[12,-0.02325],[13,-0.1641],[14,-0.5054],[15,-0.5569],[16,-0.5743]],"tone":"main"},{"type":"dots","points":[[16,-0.5743]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 0, last move repeated 0 times: the misses are 3.000 and 0.750, size 3.1.","hi-Latn":"Step 0, pichhla move 0 guna dohraya: miss 3.000 aur 0.750 hain, size 3.1."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,4,5],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[6,7,8],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"3.1","tone":"main"},{"label":"Shrunk by","value":"1 times","tone":"good"}]},{"caption":{"en":"Step 2, last move repeated 0 times: the misses are 2.430 and 0.270, size 2.4.","hi-Latn":"Step 2, pichhla move 0 guna dohraya: miss 2.430 aur 0.270 hain, size 2.4."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,9,10],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[6,11,12],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"2.4","tone":"main"},{"label":"Shrunk by","value":"1.265 times","tone":"good"}]},{"caption":{"en":"Step 4, last move repeated 0 times: the misses are 1.968 and 0.097, size 2.","hi-Latn":"Step 4, pichhla move 0 guna dohraya: miss 1.968 aur 0.097 hain, size 2."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,13,14],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[6,15,16],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"2","tone":"main"},{"label":"Shrunk by","value":"1.569 times","tone":"good"}]},{"caption":{"en":"Step 6, last move repeated 0 times: the misses are 1.594 and 0.035, size 1.6.","hi-Latn":"Step 6, pichhla move 0 guna dohraya: miss 1.594 aur 0.035 hain, size 1.6."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,17,18],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[6,19,20],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"1.6","tone":"main"},{"label":"Shrunk by","value":"1.939 times","tone":"good"}]},{"caption":{"en":"Step 8, last move repeated 0 times: the misses are 1.291 and 0.013, size 1.3.","hi-Latn":"Step 8, pichhla move 0 guna dohraya: miss 1.291 aur 0.013 hain, size 1.3."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,21,22],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[6,23,24],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"1.3","tone":"main"},{"label":"Shrunk by","value":"2.394 times","tone":"good"}]},{"caption":{"en":"Step 10, last move repeated 0 times: the misses are 1.046 and 0.005, size 1.","hi-Latn":"Step 10, pichhla move 0 guna dohraya: miss 1.046 aur 0.005 hain, size 1."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,25,26],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[6,27,28],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"1","tone":"main"},{"label":"Shrunk by","value":"2.956 times","tone":"good"}]},{"caption":{"en":"Step 12, last move repeated 0 times: the misses are 0.847 and 0.002, size 0.85.","hi-Latn":"Step 12, pichhla move 0 guna dohraya: miss 0.847 aur 0.002 hain, size 0.85."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,29,30],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[6,31,32],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"0.85","tone":"main"},{"label":"Shrunk by","value":"3.65 times","tone":"good"}]},{"caption":{"en":"Step 14, last move repeated 0 times: the misses are 0.686 and 0.001, size 0.69.","hi-Latn":"Step 14, pichhla move 0 guna dohraya: miss 0.686 aur 0.001 hain, size 0.69."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,33,34],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[6,35,36],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"0.69","tone":"main"},{"label":"Shrunk by","value":"4.506 times","tone":"good"}]},{"caption":{"en":"Step 16, last move repeated 0 times: the misses are 0.556 and 0.000, size 0.56.","hi-Latn":"Step 16, pichhla move 0 guna dohraya: miss 0.556 aur 0.000 hain, size 0.56."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,37,38],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[6,39,40],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"0.56","tone":"main"},{"label":"Shrunk by","value":"5.563 times","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 0, last move repeated 0.47 times: the misses are 3.000 and 0.750, size 3.1.","hi-Latn":"Step 0, pichhla move 0.47 guna dohraya: miss 3.000 aur 0.750 hain, size 3.1."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,4,5],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[41,7,8],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"3.1","tone":"main"},{"label":"Shrunk by","value":"1 times","tone":"good"}]},{"caption":{"en":"Step 2, last move repeated 0.47 times: the misses are 2.289 and -0.294, size 2.3.","hi-Latn":"Step 2, pichhla move 0.47 guna dohraya: miss 2.289 aur -0.294 hain, size 2.3."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,42,43],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[41,44,45],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"2.3","tone":"main"},{"label":"Shrunk by","value":"1.34 times","tone":"good"}]},{"caption":{"en":"Step 4, last move repeated 0.47 times: the misses are 1.482 and 0.106, size 1.5.","hi-Latn":"Step 4, pichhla move 0.47 guna dohraya: miss 1.482 aur 0.106 hain, size 1.5."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,46,47],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[41,48,49],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"1.5","tone":"main"},{"label":"Shrunk by","value":"2.081 times","tone":"good"}]},{"caption":{"en":"Step 6, last move repeated 0.47 times: the misses are 0.883 and -0.033, size 0.88.","hi-Latn":"Step 6, pichhla move 0.47 guna dohraya: miss 0.883 aur -0.033 hain, size 0.88."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,50,51],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[41,52,53],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"0.88","tone":"main"},{"label":"Shrunk by","value":"3.501 times","tone":"good"}]},{"caption":{"en":"Step 8, last move repeated 0.47 times: the misses are 0.500 and 0.007, size 0.5.","hi-Latn":"Step 8, pichhla move 0.47 guna dohraya: miss 0.500 aur 0.007 hain, size 0.5."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,54,55],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[41,56,57],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"0.5","tone":"main"},{"label":"Shrunk by","value":"6.188 times","tone":"good"}]},{"caption":{"en":"Step 10, last move repeated 0.47 times: the misses are 0.273 and 0.001, size 0.27.","hi-Latn":"Step 10, pichhla move 0.47 guna dohraya: miss 0.273 aur 0.001 hain, size 0.27."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,58,59],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[41,60,61],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"0.27","tone":"main"},{"label":"Shrunk by","value":"11.32 times","tone":"good"}]},{"caption":{"en":"Step 12, last move repeated 0.47 times: the misses are 0.146 and -0.002, size 0.15.","hi-Latn":"Step 12, pichhla move 0.47 guna dohraya: miss 0.146 aur -0.002 hain, size 0.15."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,62,63],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[41,64,65],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"0.15","tone":"main"},{"label":"Shrunk by","value":"21.24 times","tone":"good"}]},{"caption":{"en":"Step 14, last move repeated 0.47 times: the misses are 0.076 and 0.002, size 0.076.","hi-Latn":"Step 14, pichhla move 0.47 guna dohraya: miss 0.076 aur 0.002 hain, size 0.076."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,66,67],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[41,68,69],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"0.076","tone":"main"},{"label":"Shrunk by","value":"40.67 times","tone":"good"}]},{"caption":{"en":"Step 16, last move repeated 0.47 times: the misses are 0.039 and -0.001, size 0.039.","hi-Latn":"Step 16, pichhla move 0.47 guna dohraya: miss 0.039 aur -0.001 hain, size 0.039."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,70,71],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[41,72,73],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"0.039","tone":"main"},{"label":"Shrunk by","value":"79.1 times","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 0, last move repeated 0.85 times: the misses are 3.000 and 0.750, size 3.1.","hi-Latn":"Step 0, pichhla move 0.85 guna dohraya: miss 3.000 aur 0.750 hain, size 3.1."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,4,5],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[74,7,8],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"3.1","tone":"main"},{"label":"Shrunk by","value":"1 times","tone":"good"}]},{"caption":{"en":"Step 2, last move repeated 0.85 times: the misses are 2.175 and -0.750, size 2.3.","hi-Latn":"Step 2, pichhla move 0.85 guna dohraya: miss 2.175 aur -0.750 hain, size 2.3."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,75,76],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[74,77,78],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"2.3","tone":"main"},{"label":"Shrunk by","value":"1.344 times","tone":"good"}]},{"caption":{"en":"Step 4, last move repeated 0.85 times: the misses are 0.796 and 0.686, size 1.1.","hi-Latn":"Step 4, pichhla move 0.85 guna dohraya: miss 0.796 aur 0.686 hain, size 1.1."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,79,80],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[74,81,82],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"1.1","tone":"main"},{"label":"Shrunk by","value":"2.942 times","tone":"good"}]},{"caption":{"en":"Step 6, last move repeated 0.85 times: the misses are -0.487 and -0.582, size 0.76.","hi-Latn":"Step 6, pichhla move 0.85 guna dohraya: miss -0.487 aur -0.582 hain, size 0.76."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,83,84],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[74,85,86],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"0.76","tone":"main"},{"label":"Shrunk by","value":"4.076 times","tone":"good"}]},{"caption":{"en":"Step 8, last move repeated 0.85 times: the misses are -1.239 and 0.457, size 1.3.","hi-Latn":"Step 8, pichhla move 0.85 guna dohraya: miss -1.239 aur 0.457 hain, size 1.3."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,87,88],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[74,89,90],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"1.3","tone":"main"},{"label":"Shrunk by","value":"2.342 times","tone":"good"}]},{"caption":{"en":"Step 10, last move repeated 0.85 times: the misses are -1.336 and -0.328, size 1.4.","hi-Latn":"Step 10, pichhla move 0.85 guna dohraya: miss -1.336 aur -0.328 hain, size 1.4."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,91,92],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[74,93,94],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"1.4","tone":"main"},{"label":"Shrunk by","value":"2.248 times","tone":"good"}]},{"caption":{"en":"Step 12, last move repeated 0.85 times: the misses are -0.925 and 0.207, size 0.95.","hi-Latn":"Step 12, pichhla move 0.85 guna dohraya: miss -0.925 aur 0.207 hain, size 0.95."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,95,96],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[74,97,98],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"0.95","tone":"main"},{"label":"Shrunk by","value":"3.262 times","tone":"good"}]},{"caption":{"en":"Step 14, last move repeated 0.85 times: the misses are -0.295 and -0.102, size 0.31.","hi-Latn":"Step 14, pichhla move 0.85 guna dohraya: miss -0.295 aur -0.102 hain, size 0.31."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,99,100],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[74,101,102],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"0.31","tone":"main"},{"label":"Shrunk by","value":"9.901 times","tone":"good"}]},{"caption":{"en":"Step 16, last move repeated 0.85 times: the misses are 0.266 and 0.017, size 0.27.","hi-Latn":"Step 16, pichhla move 0.85 guna dohraya: miss 0.266 aur 0.017 hain, size 0.27."},"panels":[{"type":"plot","x":[-3.4,3.4],"y":[-1.2,1.2],"marks":[0,1,2,3,103,104],"xLabel":"direction with stiffness 1","yLabel":"stiffness 16","title":{"en":"The miss","hi-Latn":"Miss"}},{"type":"plot","x":[0,16],"y":[-3,1],"marks":[74,105,106],"xLabel":"step","yLabel":"log10 of size","title":{"en":"Size of the miss","hi-Latn":"Miss ka size"}}],"readouts":[{"label":"Size","value":"0.27","tone":"main"},{"label":"Shrunk by","value":"11.6 times","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which step and carry shrink a quadratic's error fastest when the curvature lies between m and L?",
+    "back": "Step 4 / (√L + √m)², carry ((√L - √m) / (√L + √m))². The error shrinks by the square root of the carry in each step in the long run."
+  },
+  "related": [
+    "ml-hill-with-two-maps",
+    "ml-coconut-heap-few-tags"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhat wale dish ke do knobs",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `d`, `flat`, `steep` aur `shrink`; phir `stiff` ki `d` values; phir `start` ki `d` values.",
+      "output_format": "Har case ke liye ek line: sabse achha `a` aur sabse achha `b` 9 decimals ke saath, promise aur real count. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 40000`\n- `the sum of d over all cases ≤ 40000`\n- `0.1 ≤ flat ≤ steep ≤ 100, at most 3 decimals`\n- `flat ≤ stiff[i] ≤ steep, at most 3 decimals`\n- `2 ≤ shrink ≤ 1000000000, a whole number`\n- `-100 ≤ start[i] ≤ 100, at most 2 decimals, at least one is not 0`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek direction hamesha hoti hai jiska miss 0 nahi hai.",
+        "ties": "Knobs ki sabse achhi jodi ek hi hai.",
+        "floating": "Knobs 0.000001 ki chhoot ke saath dekhe jaate hain; dono counts poore numbers hain."
+      },
+      "hints": [
+        "Ek direction lo aur $e^{(k)} = z^k$ jaisa miss try karo. $z$ ko kaunsi quadratic solve karni hogi, aur uske do solutions ka product kya hai?",
+        "Solutions ka product $b$ hai, isliye dheema wala kabhi $\\sqrt{b}$ se neeche nahi jaata, aur jab tak solutions barabar hain ya real nahi hain tab tak wo $\\sqrt{b}$ hi hai. Ek stiffness par iske liye $b$ kitna bada chahiye?",
+        "Sabse achhe knobs par dono kinaare, `flat` aur `steep`, theek us point par pahunchte hain. Isse $1 - \\sqrt{b} = \\sqrt{a \\cdot \\text{flat}}$ aur $1 + \\sqrt{b} = \\sqrt{a \\cdot \\text{steep}}$ milta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono knobs ko range baar baar chhoti karke dhoondho, factor dono kinaaron ki quadratic se lo, phir steps saade loops se chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono kinaare ki stiffness ke square roots se dono knobs seedhe milte hain; promise b ke root ki power hai, aur real count saari directions ko arrays ki tarah ek saath chalane se aata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sabse achhe knobs 0.25 aur 0.25 hain, r = 0.5, aur 0.5 ki power 3 matlab 1/8, isliye promise 3 hai. Chalane par 6 steps baad (0.0625, 0.15625) milta hai, size 0.168, pehla size jo 1.414 / 8 = 0.177 se upar nahi hai."
+            },
+            {
+              "explanation": "Ek hi stiffness ho to a = 1/4 ek step mein miss hata deta hai. Case 2 mein r = 1/3, aur (1/3) ka square 1/9 hai: promise 2. Misses 3, 1.6667, 0.7778 aur 0.3333 hain, aur 3 / 9 step 3 par milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein, do directions mein dish ka miss oval rings ke upar centre ki taraf chalta hai. Daayein, miss ka size das ki power wale scale par. Chuno ki pichhle move ka kitna hissa dohraya jaaye aur 16 steps chalakar raaste compare karo."
+        }
+      ],
+      "revision_card": {
+        "front": "Curvature m aur L ke beech ho to kaunsa step aur carry quadratic ka error sabse tez ghatate hain?",
+        "back": "Step 4 / (√L + √m)², carry ((√L - √m) / (√L + √m))². Lambe samay mein error har step carry ke square root se ghatta hai."
+      }
+    }
+  }
+}
