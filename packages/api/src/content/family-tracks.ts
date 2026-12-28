@@ -922,6 +922,328 @@ export const FAMILY_TRACKS: Readonly<Record<OwnFamily, readonly FamilyTrack[]>> 
           "title_hg": "Interview ke rounds"
         }
       ]
+    },
+    {
+      "folder": "W6",
+      "slug": "web-w6",
+      "prefix": "web-",
+      "title": "Node.js",
+      "title_hg": "Node.js",
+      "chapters": [
+        {
+          "title": "Programs without a page",
+          "title_hg": "Bina page ke programs"
+        },
+        {
+          "title": "Modules, npm and package.json",
+          "title_hg": "Modules, npm aur package.json"
+        },
+        {
+          "title": "Promises and await",
+          "title_hg": "Promises aur await"
+        },
+        {
+          "title": "Paths and files",
+          "title_hg": "Paths aur files"
+        },
+        {
+          "title": "Errors in a program",
+          "title_hg": "Program me errors"
+        },
+        {
+          "title": "Events, timers and the loop's order",
+          "title_hg": "Events, timers aur loop ka order"
+        },
+        {
+          "title": "Buffers and streams",
+          "title_hg": "Buffers aur streams"
+        },
+        {
+          "title": "Command line programs",
+          "title_hg": "Command line programs"
+        },
+        {
+          "title": "A web server by hand",
+          "title_hg": "Haath se web server"
+        },
+        {
+          "title": "Workers and child processes",
+          "title_hg": "Workers aur child processes"
+        }
+      ]
+    },
+    {
+      "folder": "W7",
+      "slug": "web-w7",
+      "prefix": "web-",
+      "title": "Express",
+      "title_hg": "Express",
+      "chapters": [
+        {
+          "title": "First routes",
+          "title_hg": "Pehle routes"
+        },
+        {
+          "title": "Params and query",
+          "title_hg": "Params aur query"
+        },
+        {
+          "title": "Bodies: make, change, delete",
+          "title_hg": "Body: banana, badalna, mitana"
+        },
+        {
+          "title": "Middleware and its order",
+          "title_hg": "Middleware aur uska order"
+        },
+        {
+          "title": "Validation with zod",
+          "title_hg": "Zod se validation"
+        },
+        {
+          "title": "REST and status codes",
+          "title_hg": "REST aur status codes"
+        },
+        {
+          "title": "Errors, async ones too",
+          "title_hg": "Errors, async wale bhi"
+        },
+        {
+          "title": "Lists: filter, sort, pages",
+          "title_hg": "Lists: filter, sort, pages"
+        },
+        {
+          "title": "Routers and layers",
+          "title_hg": "Routers aur layers"
+        },
+        {
+          "title": "Files up and down",
+          "title_hg": "Files upar aur neeche"
+        },
+        {
+          "title": "Headers and cookies",
+          "title_hg": "Headers aur cookies"
+        },
+        {
+          "title": "Caching headers",
+          "title_hg": "Caching ke headers"
+        },
+        {
+          "title": "Talking to other services",
+          "title_hg": "Doosri services se baat"
+        },
+        {
+          "title": "Versions and change",
+          "title_hg": "Versions aur badlav"
+        },
+        {
+          "title": "Interview rounds",
+          "title_hg": "Interview ke rounds"
+        }
+      ]
+    },
+    {
+      "folder": "W8",
+      "slug": "web-w8",
+      "prefix": "web-",
+      "title": "MongoDB",
+      "title_hg": "MongoDB",
+      "chapters": [
+        {
+          "title": "First documents",
+          "title_hg": "Pehle documents"
+        },
+        {
+          "title": "Finding documents",
+          "title_hg": "Documents dhundhna"
+        },
+        {
+          "title": "Changing and deleting",
+          "title_hg": "Badalna aur mitana"
+        },
+        {
+          "title": "Arrays and nested data",
+          "title_hg": "Arrays aur andar ka data"
+        },
+        {
+          "title": "MongoDB behind an API",
+          "title_hg": "API ke peeche MongoDB"
+        },
+        {
+          "title": "Unique, and other rules",
+          "title_hg": "Unique aur baaki rules"
+        },
+        {
+          "title": "Reports, stage by stage",
+          "title_hg": "Reports, stage by stage"
+        },
+        {
+          "title": "Joins and longer reports",
+          "title_hg": "Joins aur lambi reports"
+        },
+        {
+          "title": "Modelling: embed or refer",
+          "title_hg": "Modelling: andar rakhein ya alag"
+        },
+        {
+          "title": "Indexes and explain",
+          "title_hg": "Indexes aur explain"
+        },
+        {
+          "title": "Two at once, and transactions",
+          "title_hg": "Do ek saath, aur transactions"
+        },
+        {
+          "title": "Slow queries made fast",
+          "title_hg": "Slow queries ko tez karna"
+        }
+      ]
+    },
+    {
+      "folder": "W9",
+      "slug": "web-w9",
+      "prefix": "web-",
+      "title": "Next.js",
+      "title_hg": "Next.js",
+      "chapters": [
+        {
+          "title": "Pages, layouts and links",
+          "title_hg": "Pages, layouts aur links"
+        },
+        {
+          "title": "Server and client components",
+          "title_hg": "Server aur client components"
+        },
+        {
+          "title": "Addresses that carry data",
+          "title_hg": "Data wale addresses"
+        },
+        {
+          "title": "Data on the server",
+          "title_hg": "Server par data"
+        },
+        {
+          "title": "Loading, streaming and errors",
+          "title_hg": "Loading, streaming aur errors"
+        },
+        {
+          "title": "Route handlers",
+          "title_hg": "Route handlers"
+        },
+        {
+          "title": "Forms and server actions",
+          "title_hg": "Forms aur server actions"
+        },
+        {
+          "title": "Caching and revalidation",
+          "title_hg": "Caching aur revalidation"
+        },
+        {
+          "title": "Titles, sharing and search",
+          "title_hg": "Titles, sharing aur search"
+        },
+        {
+          "title": "Images, scripts and heavy parts",
+          "title_hg": "Images, scripts aur bhaari hisse"
+        },
+        {
+          "title": "The proxy and sign-in",
+          "title_hg": "Proxy aur sign-in"
+        },
+        {
+          "title": "Interview rounds",
+          "title_hg": "Interview ke rounds"
+        }
+      ]
+    },
+    {
+      "folder": "W11",
+      "slug": "web-w11",
+      "prefix": "web-",
+      "title": "Login, testing and deploy",
+      "title_hg": "Login, testing aur deploy",
+      "chapters": [
+        {
+          "title": "Passwords",
+          "title_hg": "Passwords"
+        },
+        {
+          "title": "Sessions and cookies",
+          "title_hg": "Sessions aur cookies"
+        },
+        {
+          "title": "Tokens: JWT",
+          "title_hg": "Tokens: JWT"
+        },
+        {
+          "title": "Roles, and whose it is",
+          "title_hg": "Roles, aur kiska hai"
+        },
+        {
+          "title": "Reset links and codes",
+          "title_hg": "Reset links aur codes"
+        },
+        {
+          "title": "Rate limits",
+          "title_hg": "Rate limits"
+        },
+        {
+          "title": "CORS and CSRF",
+          "title_hg": "CORS aur CSRF"
+        },
+        {
+          "title": "Common holes, and closing them",
+          "title_hg": "Aam chhed, aur unhe band karna"
+        },
+        {
+          "title": "First tests",
+          "title_hg": "Pehle tests"
+        },
+        {
+          "title": "Tests of an API",
+          "title_hg": "API ke tests"
+        },
+        {
+          "title": "A server ready for real people",
+          "title_hg": "Asli logon ke liye taiyar server"
+        },
+        {
+          "title": "Dockerfile and CI",
+          "title_hg": "Dockerfile aur CI"
+        }
+      ]
+    },
+    {
+      "folder": "W12",
+      "slug": "web-w12",
+      "prefix": "web-",
+      "title": "Full-stack bugs",
+      "title_hg": "Full-stack bugs",
+      "chapters": [
+        {
+          "title": "Following a request",
+          "title_hg": "Request ke peeche chalna"
+        },
+        {
+          "title": "Right page, wrong data",
+          "title_hg": "Page sahi, data galat"
+        },
+        {
+          "title": "Lost, doubled and old",
+          "title_hg": "Khoya, dugna aur purana"
+        },
+        {
+          "title": "Who may see it",
+          "title_hg": "Kaun dekh sakta hai"
+        },
+        {
+          "title": "Slow, stuck and falling over",
+          "title_hg": "Slow, atka aur gir jata hai"
+        },
+        {
+          "title": "Interview rounds",
+          "title_hg": "Interview ke rounds"
+        }
+      ]
     }
   ]
 };
