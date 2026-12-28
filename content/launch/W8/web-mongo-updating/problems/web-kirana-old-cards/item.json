@@ -1,0 +1,698 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-old-cards",
+  "version": 1,
+  "title": "Old cards, counted in dozens",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "node"
+    ],
+    "patterns": [
+      "update-many",
+      "rename-and-unset",
+      "safe-to-run-twice"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, cards, rules, checks and editorial; the common task of moving old documents to a new form is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Changing and deleting",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "First decide how the database can tell an old card from a new one. The filter for that is the heart of this program.",
+    "There are ready orders for each part: multiply a number, give a field another name, remove a field, write the time of now. One update can hold several of them, but not two for the same field.",
+    "Use two updates with the same filter. Think about which must come first: after the new name is given, the filter finds nothing any more."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "tidy.js",
+    "start": "node tidy.js",
+    "packages": [
+      "mongodb"
+    ],
+    "seed": {
+      "products": [
+        {
+          "name": "Agarbatti",
+          "price": 15,
+          "qty": 3,
+          "note": "ask Verma ji"
+        },
+        {
+          "name": "Match box",
+          "price": 2,
+          "stock": 40
+        },
+        {
+          "name": "Candle",
+          "price": 10,
+          "qty": 5
+        },
+        {
+          "name": "Camphor 50 g",
+          "price": 60,
+          "qty": 2.5,
+          "note": "keep dry"
+        },
+        {
+          "name": "Cotton wicks",
+          "price": 20,
+          "stock": 7
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "tidy.js",
+        "content": {
+          "$file": "start/tidy.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "tidy.js",
+      "content": {
+        "$file": "reference/tidy.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "date-on-every-card",
+      "why": "Writes tidiedAt in an update of its own with an empty filter, so the new cards get it too.",
+      "files": [
+        {
+          "path": "tidy.js",
+          "content": {
+            "$file": "wrong/date-on-every-card/tidy.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "multiplies-again",
+      "why": "Renames first and then multiplies every card that has tidiedAt, so the next run multiplies the finished cards again.",
+      "files": [
+        {
+          "path": "tidy.js",
+          "content": {
+            "$file": "wrong/multiplies-again/tidy.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "date-as-text",
+      "why": "Writes tidiedAt as an ISO text and not as a date.",
+      "files": [
+        {
+          "path": "tidy.js",
+          "content": {
+            "$file": "wrong/date-as-text/tidy.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sold-out-forgotten",
+      "why": "Looks for qty more than 0, so an old card with 0 dozens stays old.",
+      "files": [
+        {
+          "path": "tidy.js",
+          "content": {
+            "$file": "wrong/sold-out-forgotten/tidy.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "three-old-cards",
+      "hidden": false,
+      "title": {
+        "en": "The three old cards get their stock in single pieces",
+        "hg": "Teeno purane cards me stock ab pieces me hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "Tidied 3"
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "has": {
+            "name": "Agarbatti",
+            "price": 15,
+            "stock": 36
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "has": {
+            "name": "Candle",
+            "price": 10,
+            "stock": 60
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "has": {
+            "name": "Camphor 50 g",
+            "price": 60,
+            "stock": 30
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "qty": {
+              "$exists": true
+            }
+          },
+          "count": 0,
+          "say": {
+            "en": "No card should have the field qty any more.",
+            "hg": "Ab kisi card me qty field nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "note": {
+              "$exists": true
+            }
+          },
+          "count": 0,
+          "say": {
+            "en": "The field note should be gone from the old cards. A note with null in it is still a field.",
+            "hg": "Purane cards se note field hat jaana chahiye. Jis note me null hai wo bhi field hi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "date-of-now",
+      "hidden": false,
+      "title": {
+        "en": "tidiedAt is a date, and it is now",
+        "hg": "tidiedAt ek date hai, aur abhi ki hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "tidiedAt": {
+              "$type": "date",
+              "$gte": {
+                "$date": "2026-12-01T00:00:00Z"
+              }
+            }
+          },
+          "count": 3,
+          "say": {
+            "en": "Each of the 3 old cards should have tidiedAt, as a date (not a text) with the time of this run.",
+            "hg": "Teeno, yaani 3 purane cards me tidiedAt hona chahiye, date ki tarah (text nahi), is run ke time ke saath."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "name": "Agarbatti",
+            "$expr": {
+              "$eq": [
+                {
+                  "$size": {
+                    "$objectToArray": "$$ROOT"
+                  }
+                },
+                5
+              ]
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "The card should have name, price, stock, tidiedAt and _id, and no other field.",
+            "hg": "Card me name, price, stock, tidiedAt aur _id hona chahiye, aur koi field nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-cards",
+      "hidden": false,
+      "title": {
+        "en": "New cards are not touched",
+        "hg": "Naye cards ko koi nahi chhuta"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "name": "Match box",
+            "price": 2,
+            "stock": 40,
+            "$expr": {
+              "$eq": [
+                {
+                  "$size": {
+                    "$objectToArray": "$$ROOT"
+                  }
+                },
+                4
+              ]
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "A new card changed. Cards without qty should stay exactly as they are.",
+            "hg": "Ek naya card badal gaya. Jin cards me qty nahi hai wo bilkul waise hi rehne chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "name": "Cotton wicks",
+            "price": 20,
+            "stock": 7,
+            "$expr": {
+              "$eq": [
+                {
+                  "$size": {
+                    "$objectToArray": "$$ROOT"
+                  }
+                },
+                4
+              ]
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "A new card changed. Cards without qty should stay exactly as they are.",
+            "hg": "Ek naya card badal gaya. Jin cards me qty nahi hai wo bilkul waise hi rehne chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-run",
+      "hidden": false,
+      "title": {
+        "en": "A second run finds nothing to do",
+        "hg": "Doosri baar chalane par karne ko kuch nahi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "Tidied 3"
+        },
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "Tidied 0"
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "has": {
+            "name": "Agarbatti",
+            "stock": 36
+          },
+          "say": {
+            "en": "The stock should still be 36 after the second run. It was counted in pieces already.",
+            "hg": "Doosre run ke baad bhi stock 36 hi hona chahiye. Wo pehle hi pieces me gina ja chuka tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "none-left",
+      "hidden": true,
+      "title": {
+        "en": "An old card with 0 dozens is still an old card",
+        "hg": "0 darjan wala purana card bhi purana card hai"
+      },
+      "seed": {
+        "products": [
+          {
+            "name": "Rakhi",
+            "price": 25,
+            "stock": 4
+          },
+          {
+            "name": "Kite paper",
+            "price": 5,
+            "qty": 0,
+            "note": "only in January"
+          },
+          {
+            "name": "Gulal",
+            "price": 30,
+            "qty": 1
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "Tidied 2"
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "name": "Kite paper",
+            "price": 5,
+            "stock": 0,
+            "tidiedAt": {
+              "$type": "date",
+              "$gte": {
+                "$date": "2026-12-01T00:00:00Z"
+              }
+            },
+            "$expr": {
+              "$eq": [
+                {
+                  "$size": {
+                    "$objectToArray": "$$ROOT"
+                  }
+                },
+                5
+              ]
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "A card with qty 0 should become a card with stock 0 and tidiedAt, without qty and without note.",
+            "hg": "qty 0 wala card stock 0 aur tidiedAt wala card banna chahiye, bina qty aur bina note ke."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "name": "Gulal",
+            "price": 30,
+            "stock": 12,
+            "tidiedAt": {
+              "$type": "date",
+              "$gte": {
+                "$date": "2026-12-01T00:00:00Z"
+              }
+            },
+            "$expr": {
+              "$eq": [
+                {
+                  "$size": {
+                    "$objectToArray": "$$ROOT"
+                  }
+                },
+                5
+              ]
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "The card with qty 1 should now have stock 12 and tidiedAt, and no qty.",
+            "hg": "qty 1 wale card me ab stock 12 aur tidiedAt hona chahiye, qty nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-week",
+      "hidden": true,
+      "title": {
+        "en": "Cards done last week, a note on a new card, a card with no count",
+        "hg": "Pichhle hafte ke cards, naye card par note, aur bina ginti ka card"
+      },
+      "seed": {
+        "products": [
+          {
+            "name": "Soap dish",
+            "price": 45,
+            "stock": 24,
+            "tidiedAt": {
+              "$date": "2026-11-02T04:30:00Z"
+            }
+          },
+          {
+            "name": "Broom",
+            "price": 90,
+            "qty": 4,
+            "shelf": {
+              "row": 3
+            }
+          },
+          {
+            "name": "Mop",
+            "price": 160,
+            "stock": 6,
+            "note": "heavy"
+          },
+          {
+            "name": "Bucket",
+            "price": 210
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "output",
+          "is": "Tidied 1"
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "name": "Broom",
+            "price": 90,
+            "stock": 48,
+            "shelf": {
+              "row": 3
+            },
+            "tidiedAt": {
+              "$type": "date",
+              "$gte": {
+                "$date": "2026-12-01T00:00:00Z"
+              }
+            },
+            "$expr": {
+              "$eq": [
+                {
+                  "$size": {
+                    "$objectToArray": "$$ROOT"
+                  }
+                },
+                6
+              ]
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "The card with qty 4 should now have stock 48 and tidiedAt as a date, no qty, and its other fields as before.",
+            "hg": "qty 4 wale card me ab stock 48 aur date wala tidiedAt hona chahiye, qty nahi, aur baaki fields pehle jaise."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "name": "Soap dish",
+            "price": 45,
+            "stock": 24,
+            "tidiedAt": {
+              "$date": "2026-11-02T04:30:00Z"
+            },
+            "$expr": {
+              "$eq": [
+                {
+                  "$size": {
+                    "$objectToArray": "$$ROOT"
+                  }
+                },
+                5
+              ]
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "A new card changed. Cards without qty should stay exactly as they are.",
+            "hg": "Ek naya card badal gaya. Jin cards me qty nahi hai wo bilkul waise hi rehne chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "name": "Mop",
+            "price": 160,
+            "stock": 6,
+            "note": "heavy",
+            "$expr": {
+              "$eq": [
+                {
+                  "$size": {
+                    "$objectToArray": "$$ROOT"
+                  }
+                },
+                5
+              ]
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "A new card changed. Cards without qty should stay exactly as they are.",
+            "hg": "Ek naya card badal gaya. Jin cards me qty nahi hai wo bilkul waise hi rehne chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "find": {
+            "name": "Bucket",
+            "price": 210,
+            "$expr": {
+              "$eq": [
+                {
+                  "$size": {
+                    "$objectToArray": "$$ROOT"
+                  }
+                },
+                3
+              ]
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "A new card changed. Cards without qty should stay exactly as they are.",
+            "hg": "Ek naya card badal gaya. Jin cards me qty nahi hai wo bilkul waise hi rehne chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-shop",
+      "hidden": true,
+      "title": {
+        "en": "No cards at all",
+        "hg": "Ek bhi card nahi"
+      },
+      "seed": {
+        "products": []
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": []
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "Tidied 0"
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "count": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why can `$mul` and `$rename` of the same field not stand in one update, and which goes first?",
+    "back": "Two orders for one field are a conflict error. Multiply first, while the filter `{ qty: { $exists: true } }` still finds the cards; rename last."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane cards, darjan me gine hue",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle ye tay karo ki database purane aur naye card me fark kaise karega. Uska filter hi is program ki jaan hai.",
+        "Har hisse ke liye ready order hai: number ko multiply karna, field ka naam badalna, field hatana, abhi ka time likhna. Ek update me kai orders aa sakte hain, par ek hi field ke liye do nahi.",
+        "Ek hi filter ke saath do updates chalao. Socho ki pehle kaunsa aayega: naya naam milne ke baad filter ko kuch nahi milta."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Ek hi field ka `$mul` aur `$rename` ek update me kyun nahi aa sakte, aur pehle kaunsa chalega?",
+        "back": "Ek field ke liye do orders conflict error dete hain. Pehle multiply karo, jab tak filter `{ qty: { $exists: true } }` ko cards milte hain; naam aakhir me badlo."
+      }
+    }
+  }
+}
