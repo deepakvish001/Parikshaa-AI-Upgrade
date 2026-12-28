@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-is-that-win-only-luck",
+  "version": 1,
+  "title": "Is that win only luck?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "numpy",
+      "confidence-interval",
+      "win-rate"
+    ],
+    "patterns": [
+      "closed-form",
+      "quadratic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is Wilson's score interval for a share (1927), solved a second time for the sample size.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Evaluating LLM systems",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `k`, `z` and `width`; then the `k` values of `wins`; then the `k` values of `ties`; then the `k` values of `losses`.",
+  "output_format": "For every rival one line, case after case: `low` and `high` with 6 decimals, then `verdict` and `extra` as whole numbers. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 40000`\n- `the sum of k over all cases ≤ 40000`\n- `0 ≤ wins, ties, losses ≤ 100000`\n- `0.5 ≤ z ≤ 4, at most 2 decimals`\n- `0.01 ≤ width ≤ 0.9, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "wins",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "ties",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "losses",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "z",
+      "type": "float",
+      "min": 0,
+      "max": 4,
+      "note": "at least 0.5"
+    },
+    {
+      "name": "width",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.01 to 0.9"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one rival. A rival with no duels has the range 0 to 1 and the verdict 0.",
+    "ties": "The tests keep away from close calls: after at least one duel, no end of a range is equal to 0.5, and no whole number of duels gives exactly the asked width.",
+    "floating": "The ends are compared with a tolerance of 0.000001; verdict and extra must be exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-error-from-the-seen-share.py"
+      },
+      "expect": "WA",
+      "why": "Puts the seen share into the typical error, so three wins in three duels give a range of no width at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-throws-ties-away.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the duels with a winner, so many ties no longer pull the share towards one half."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plans-for-an-even-match.py"
+      },
+      "expect": "WA",
+      "why": "Plans the extra duels as if the share were one half, which asks for far too many when one side is clearly stronger."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1.96 0.300\n14 3 0\n2 0 0\n4 0 0\n",
+          "expected": "0.531295 0.888140 1 10\n0.438494 1.000000 0 6\n0.000000 1.000000 0 39\n",
+          "explanation": "Rival 1 has share 0.75 after 20 duels, and all that fits is above one half. Three wins in three duels are not enough: 0.44 still fits. With no duels everything fits."
+        },
+        {
+          "input": "2\n1 1.00 0.100\n4\n0\n12\n2 1.64 0.500\n5 30\n40 1\n5 30\n",
+          "expected": "0.158660 0.370752 -1 59\n0.387033 0.612967 0 0\n0.397251 0.602749 0 0\n",
+          "explanation": "In case 1 the whole range is below one half, so the verdict is -1. In case 2 both shares are one half, and both ranges are narrow enough already."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1.96 0.500\n1\n0\n0\n",
+          "note": "one win"
+        },
+        {
+          "input": "1\n1 1.00 0.350\n0\n0\n0\n",
+          "note": "no duels at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4.00 0.011\n100000 100000 0\n100000 0 0\n100000 1 1\n",
+          "note": "the largest counts and z, nearly the smallest width"
+        },
+        {
+          "input": "1\n4 0.50 0.900\n0 1 0 2\n0 0 1 0\n0 0 0 9\n",
+          "note": "the smallest z and the largest width"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1.96 0.150\n1 10 0 0\n0 0 0 0\n0 0 1 10\n",
+          "note": "only wins, and only losses: the seen share has no error of its own"
+        },
+        {
+          "input": "1\n3 1.64 0.210\n0 0 0\n1 7 90\n0 0 0\n",
+          "note": "only ties"
+        },
+        {
+          "input": "1\n4 1.28 0.120\n9 9 2 2\n0 60 0 60\n2 2 9 9\n",
+          "note": "the same wins and losses, with and without many ties"
+        },
+        {
+          "input": "1\n3 1.96 0.400\n400 30 1000\n0 5 11\n100 40 7\n",
+          "note": "already narrow enough: no more duels"
+        },
+        {
+          "input": "1\n4 2.58 0.020\n50500 50400 49000 700\n0 1000 3 99999\n49500 49600 51000 100\n",
+          "note": "big counts where the lead is small"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "few"
+        ],
+        [
+          13,
+          40,
+          6,
+          "sweep"
+        ],
+        [
+          14,
+          40,
+          6,
+          "tied"
+        ],
+        [
+          15,
+          30,
+          5,
+          "none"
+        ],
+        [
+          16,
+          40,
+          8,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          8,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          600,
+          "sweep"
+        ],
+        [
+          32,
+          60,
+          600,
+          "tied"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "At the two ends of the range the \"at most\" becomes \"equal\". Square both sides: what kind of equation in $q$ is that?",
+    "The two roots have a centre and a half-length. Multiply through by $n$ so that nothing breaks when $n$ is 0.",
+    "Write `high - low` as a formula in $n$ alone, set it equal to `width` and square again. With $n$ as the unknown it is one more quadratic, and only one root is positive."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * extra)",
+      "space": "O(k)",
+      "summary": "Find each end by halving a stretch of shares again and again, then add one duel at a time until the range is narrow enough."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "Both ends are the roots of one quadratic in the share, and the number of duels for a given width is the positive root of a second quadratic; both are worked out for all rivals at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Upright bars show the range of shares that fit after 4, 8, 16 and more duels. Play doubles the duels: the bar shrinks around the seen share, and at some point it leaves the dashed line of an even match.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"p","kind":"choice","label":{"en":"Share seen","hi-Latn":"Dekha hua share"},"values":["0.55","0.65","0.85"],"start":1}],"marks":[{"type":"rects","boxes":[[-0.2,0.214,0.2,0.8455]],"tone":"main"},{"type":"segments","pairs":[[-0.6,0.5,6.6,0.5]],"tone":"bad","dashed":true},{"type":"line","points":[[-0.6,0.55],[6.6,0.55]],"tone":"second"},{"type":"dots","points":[[0,0.6315]],"tone":"main"},{"type":"dots","points":[[0,0.6315]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.6,0.2,6.6,0.2]],"tone":"third","dashed":true},{"type":"rects","boxes":[[-0.12,0.214,0.12,0.8455]],"tone":"mute"},{"type":"rects","boxes":[[0.8,0.288,1.2,0.787]],"tone":"main"},{"type":"line","points":[[0,0.6315],[1,0.499]],"tone":"main"},{"type":"dots","points":[[1,0.499]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.12,0.214,0.12,0.8455],[0.88,0.288,1.12,0.787]],"tone":"mute"},{"type":"rects","boxes":[[1.8,0.354,2.2,0.7315]],"tone":"main"},{"type":"line","points":[[0,0.6315],[1,0.499],[2,0.3775]],"tone":"main"},{"type":"dots","points":[[2,0.3775]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.12,0.214,0.12,0.8455],[0.88,0.288,1.12,0.787],[1.88,0.354,2.12,0.7315]],"tone":"mute"},{"type":"rects","boxes":[[2.8,0.408,3.2,0.6845]],"tone":"main"},{"type":"line","points":[[0,0.6315],[1,0.499],[2,0.3775],[3,0.2765]],"tone":"main"},{"type":"dots","points":[[3,0.2765]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.12,0.214,0.12,0.8455],[0.88,0.288,1.12,0.787],[1.88,0.354,2.12,0.7315],[2.88,0.408,3.12,0.6845]],"tone":"mute"},{"type":"rects","boxes":[[3.8,0.4485,4.2,0.6475]],"tone":"main"},{"type":"line","points":[[0,0.6315],[1,0.499],[2,0.3775],[3,0.2765],[4,0.199]],"tone":"main"},{"type":"dots","points":[[4,0.199]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.12,0.214,0.12,0.8455],[0.88,0.288,1.12,0.787],[1.88,0.354,2.12,0.7315],[2.88,0.408,3.12,0.6845],[3.88,0.4485,4.12,0.6475]],"tone":"mute"},{"type":"rects","boxes":[[4.8,0.478,5.2,0.62]],"tone":"main"},{"type":"line","points":[[0,0.6315],[1,0.499],[2,0.3775],[3,0.2765],[4,0.199],[5,0.142]],"tone":"main"},{"type":"dots","points":[[5,0.142]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.12,0.214,0.12,0.8455],[0.88,0.288,1.12,0.787],[1.88,0.354,2.12,0.7315],[2.88,0.408,3.12,0.6845],[3.88,0.4485,4.12,0.6475],[4.88,0.478,5.12,0.62]],"tone":"mute"},{"type":"rects","boxes":[[5.8,0.499,6.2,0.6]],"tone":"main"},{"type":"line","points":[[0,0.6315],[1,0.499],[2,0.3775],[3,0.2765],[4,0.199],[5,0.142],[6,0.101]],"tone":"main"},{"type":"dots","points":[[6,0.101]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.2,0.2815,0.2,0.898]],"tone":"main"},{"type":"line","points":[[-0.6,0.65],[6.6,0.65]],"tone":"second"},{"type":"dots","points":[[0,0.6165]],"tone":"main"},{"type":"dots","points":[[0,0.6165]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.12,0.2815,0.12,0.898]],"tone":"mute"},{"type":"rects","boxes":[[0.8,0.3705,1.2,0.854]],"tone":"main"},{"type":"line","points":[[0,0.6165],[1,0.4835]],"tone":"main"},{"type":"dots","points":[[1,0.4835]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.12,0.2815,0.12,0.898],[0.88,0.3705,1.12,0.854]],"tone":"mute"},{"type":"rects","boxes":[[1.8,0.4465,2.2,0.8105]],"tone":"main"},{"type":"line","points":[[0,0.6165],[1,0.4835],[2,0.364]],"tone":"main"},{"type":"dots","points":[[2,0.364]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.12,0.2815,0.12,0.898],[0.88,0.3705,1.12,0.854],[1.88,0.4465,2.12,0.8105]],"tone":"mute"},{"type":"rects","boxes":[[2.8,0.5055,3.2,0.7715]],"tone":"good"},{"type":"line","points":[[0,0.6165],[1,0.4835],[2,0.364],[3,0.266]],"tone":"main"},{"type":"dots","points":[[3,0.266]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.12,0.2815,0.12,0.898],[0.88,0.3705,1.12,0.854],[1.88,0.4465,2.12,0.8105],[2.88,0.5055,3.12,0.7715]],"tone":"mute"},{"type":"rects","boxes":[[3.8,0.548,4.2,0.7395]],"tone":"good"},{"type":"line","points":[[0,0.6165],[1,0.4835],[2,0.364],[3,0.266],[4,0.1915]],"tone":"main"},{"type":"dots","points":[[4,0.1915]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.12,0.2815,0.12,0.898],[0.88,0.3705,1.12,0.854],[1.88,0.4465,2.12,0.8105],[2.88,0.5055,3.12,0.7715],[3.88,0.548,4.12,0.7395]],"tone":"mute"},{"type":"rects","boxes":[[4.8,0.5785,5.2,0.715]],"tone":"good"},{"type":"line","points":[[0,0.6165],[1,0.4835],[2,0.364],[3,0.266],[4,0.1915],[5,0.1365]],"tone":"main"},{"type":"dots","points":[[5,0.1365]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.12,0.2815,0.12,0.898],[0.88,0.3705,1.12,0.854],[1.88,0.4465,2.12,0.8105],[2.88,0.5055,3.12,0.7715],[3.88,0.548,4.12,0.7395],[4.88,0.5785,5.12,0.715]],"tone":"mute"},{"type":"rects","boxes":[[5.8,0.6,6.2,0.697]],"tone":"good"},{"type":"line","points":[[0,0.6165],[1,0.4835],[2,0.364],[3,0.266],[4,0.1915],[5,0.1365],[6,0.097]],"tone":"main"},{"type":"dots","points":[[6,0.097]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.2,0.443,0.2,0.9755]],"tone":"main"},{"type":"line","points":[[-0.6,0.85],[6.6,0.85]],"tone":"second"},{"type":"dots","points":[[0,0.5325]],"tone":"main"},{"type":"dots","points":[[0,0.5325]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.12,0.443,0.12,0.9755]],"tone":"mute"},{"type":"rects","boxes":[[0.8,0.5625,1.2,0.9615]],"tone":"good"},{"type":"line","points":[[0,0.5325],[1,0.399]],"tone":"main"},{"type":"dots","points":[[1,0.399]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.12,0.443,0.12,0.9755],[0.88,0.5625,1.12,0.9615]],"tone":"mute"},{"type":"rects","boxes":[[1.8,0.6555,2.2,0.944]],"tone":"good"},{"type":"line","points":[[0,0.5325],[1,0.399],[2,0.2885]],"tone":"main"},{"type":"dots","points":[[2,0.2885]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.12,0.443,0.12,0.9755],[0.88,0.5625,1.12,0.9615],[1.88,0.6555,2.12,0.944]],"tone":"mute"},{"type":"rects","boxes":[[2.8,0.72,3.2,0.9255]],"tone":"good"},{"type":"line","points":[[0,0.5325],[1,0.399],[2,0.2885],[3,0.2055]],"tone":"main"},{"type":"dots","points":[[3,0.2055]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.12,0.443,0.12,0.9755],[0.88,0.5625,1.12,0.9615],[1.88,0.6555,2.12,0.944],[2.88,0.72,3.12,0.9255]],"tone":"mute"},{"type":"rects","boxes":[[3.8,0.763,4.2,0.9085]],"tone":"good"},{"type":"line","points":[[0,0.5325],[1,0.399],[2,0.2885],[3,0.2055],[4,0.1455]],"tone":"main"},{"type":"dots","points":[[4,0.1455]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.12,0.443,0.12,0.9755],[0.88,0.5625,1.12,0.9615],[1.88,0.6555,2.12,0.944],[2.88,0.72,3.12,0.9255],[3.88,0.763,4.12,0.9085]],"tone":"mute"},{"type":"rects","boxes":[[4.8,0.7915,5.2,0.8945]],"tone":"good"},{"type":"line","points":[[0,0.5325],[1,0.399],[2,0.2885],[3,0.2055],[4,0.1455],[5,0.103]],"tone":"main"},{"type":"dots","points":[[5,0.103]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.12,0.443,0.12,0.9755],[0.88,0.5625,1.12,0.9615],[1.88,0.6555,2.12,0.944],[2.88,0.72,3.12,0.9255],[3.88,0.763,4.12,0.9085],[4.88,0.7915,5.12,0.8945]],"tone":"mute"},{"type":"rects","boxes":[[5.8,0.81,6.2,0.8825]],"tone":"good"},{"type":"line","points":[[0,0.5325],[1,0.399],[2,0.2885],[3,0.2055],[4,0.1455],[5,0.103],[6,0.0725]],"tone":"main"},{"type":"dots","points":[[6,0.0725]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"4 duels, share 0.55: from 0.21 to 0.85 fits. One half still fits: it may be luck.","hi-Latn":"4 duels, share 0.55: 0.21 se 0.85 tak fit hai. Aadha abhi bhi fit hai: luck ho sakta hai."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[0,1,2],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[3,4,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"4","tone":"main"},{"label":"Range","value":"0.21 to 0.85","tone":"main"},{"label":"Width","value":"0.63","tone":"third"}]},{"caption":{"en":"8 duels, share 0.55: from 0.29 to 0.79 fits. One half still fits: it may be luck.","hi-Latn":"8 duels, share 0.55: 0.29 se 0.79 tak fit hai. Aadha abhi bhi fit hai: luck ho sakta hai."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[6,7,1,2],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[8,9,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"8","tone":"main"},{"label":"Range","value":"0.29 to 0.79","tone":"main"},{"label":"Width","value":"0.50","tone":"third"}]},{"caption":{"en":"16 duels, share 0.55: from 0.35 to 0.73 fits. One half still fits: it may be luck.","hi-Latn":"16 duels, share 0.55: 0.35 se 0.73 tak fit hai. Aadha abhi bhi fit hai: luck ho sakta hai."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[10,11,1,2],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[12,13,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"16","tone":"main"},{"label":"Range","value":"0.35 to 0.73","tone":"main"},{"label":"Width","value":"0.38","tone":"third"}]},{"caption":{"en":"32 duels, share 0.55: from 0.41 to 0.68 fits. One half still fits: it may be luck.","hi-Latn":"32 duels, share 0.55: 0.41 se 0.68 tak fit hai. Aadha abhi bhi fit hai: luck ho sakta hai."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[14,15,1,2],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[16,17,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"32","tone":"main"},{"label":"Range","value":"0.41 to 0.68","tone":"main"},{"label":"Width","value":"0.28","tone":"third"}]},{"caption":{"en":"64 duels, share 0.55: from 0.45 to 0.65 fits. One half still fits: it may be luck.","hi-Latn":"64 duels, share 0.55: 0.45 se 0.65 tak fit hai. Aadha abhi bhi fit hai: luck ho sakta hai."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[18,19,1,2],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[20,21,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"64","tone":"main"},{"label":"Range","value":"0.45 to 0.65","tone":"main"},{"label":"Width","value":"0.20","tone":"good"}]},{"caption":{"en":"128 duels, share 0.55: from 0.48 to 0.62 fits. One half still fits: it may be luck.","hi-Latn":"128 duels, share 0.55: 0.48 se 0.62 tak fit hai. Aadha abhi bhi fit hai: luck ho sakta hai."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[22,23,1,2],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[24,25,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"128","tone":"main"},{"label":"Range","value":"0.48 to 0.62","tone":"main"},{"label":"Width","value":"0.14","tone":"good"}]},{"caption":{"en":"256 duels, share 0.55: from 0.50 to 0.60 fits. One half still fits: it may be luck.","hi-Latn":"256 duels, share 0.55: 0.50 se 0.60 tak fit hai. Aadha abhi bhi fit hai: luck ho sakta hai."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[26,27,1,2],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[28,29,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"256","tone":"main"},{"label":"Range","value":"0.50 to 0.60","tone":"main"},{"label":"Width","value":"0.10","tone":"good"}]}]},{"frames":[{"caption":{"en":"4 duels, share 0.65: from 0.28 to 0.90 fits. One half still fits: it may be luck.","hi-Latn":"4 duels, share 0.65: 0.28 se 0.90 tak fit hai. Aadha abhi bhi fit hai: luck ho sakta hai."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[30,1,31],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[32,33,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"4","tone":"main"},{"label":"Range","value":"0.28 to 0.90","tone":"main"},{"label":"Width","value":"0.62","tone":"third"}]},{"caption":{"en":"8 duels, share 0.65: from 0.37 to 0.85 fits. One half still fits: it may be luck.","hi-Latn":"8 duels, share 0.65: 0.37 se 0.85 tak fit hai. Aadha abhi bhi fit hai: luck ho sakta hai."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[34,35,1,31],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[36,37,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"8","tone":"main"},{"label":"Range","value":"0.37 to 0.85","tone":"main"},{"label":"Width","value":"0.48","tone":"third"}]},{"caption":{"en":"16 duels, share 0.65: from 0.45 to 0.81 fits. One half still fits: it may be luck.","hi-Latn":"16 duels, share 0.65: 0.45 se 0.81 tak fit hai. Aadha abhi bhi fit hai: luck ho sakta hai."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[38,39,1,31],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[40,41,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"16","tone":"main"},{"label":"Range","value":"0.45 to 0.81","tone":"main"},{"label":"Width","value":"0.36","tone":"third"}]},{"caption":{"en":"32 duels, share 0.65: from 0.51 to 0.77 fits. All of it is above one half: not luck.","hi-Latn":"32 duels, share 0.65: 0.51 se 0.77 tak fit hai. Poori range aadhe se upar hai: luck nahi."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[42,43,1,31],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[44,45,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"32","tone":"main"},{"label":"Range","value":"0.51 to 0.77","tone":"good"},{"label":"Width","value":"0.27","tone":"third"}]},{"caption":{"en":"64 duels, share 0.65: from 0.55 to 0.74 fits. All of it is above one half: not luck.","hi-Latn":"64 duels, share 0.65: 0.55 se 0.74 tak fit hai. Poori range aadhe se upar hai: luck nahi."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[46,47,1,31],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[48,49,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"64","tone":"main"},{"label":"Range","value":"0.55 to 0.74","tone":"good"},{"label":"Width","value":"0.19","tone":"good"}]},{"caption":{"en":"128 duels, share 0.65: from 0.58 to 0.71 fits. All of it is above one half: not luck.","hi-Latn":"128 duels, share 0.65: 0.58 se 0.71 tak fit hai. Poori range aadhe se upar hai: luck nahi."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[50,51,1,31],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[52,53,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"128","tone":"main"},{"label":"Range","value":"0.58 to 0.71","tone":"good"},{"label":"Width","value":"0.14","tone":"good"}]},{"caption":{"en":"256 duels, share 0.65: from 0.60 to 0.70 fits. All of it is above one half: not luck.","hi-Latn":"256 duels, share 0.65: 0.60 se 0.70 tak fit hai. Poori range aadhe se upar hai: luck nahi."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[54,55,1,31],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[56,57,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"256","tone":"main"},{"label":"Range","value":"0.60 to 0.70","tone":"good"},{"label":"Width","value":"0.10","tone":"good"}]}]},{"frames":[{"caption":{"en":"4 duels, share 0.85: from 0.44 to 0.98 fits. One half still fits: it may be luck.","hi-Latn":"4 duels, share 0.85: 0.44 se 0.98 tak fit hai. Aadha abhi bhi fit hai: luck ho sakta hai."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[58,1,59],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[60,61,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"4","tone":"main"},{"label":"Range","value":"0.44 to 0.98","tone":"main"},{"label":"Width","value":"0.53","tone":"third"}]},{"caption":{"en":"8 duels, share 0.85: from 0.56 to 0.96 fits. All of it is above one half: not luck.","hi-Latn":"8 duels, share 0.85: 0.56 se 0.96 tak fit hai. Poori range aadhe se upar hai: luck nahi."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[62,63,1,59],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[64,65,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"8","tone":"main"},{"label":"Range","value":"0.56 to 0.96","tone":"good"},{"label":"Width","value":"0.40","tone":"third"}]},{"caption":{"en":"16 duels, share 0.85: from 0.66 to 0.94 fits. All of it is above one half: not luck.","hi-Latn":"16 duels, share 0.85: 0.66 se 0.94 tak fit hai. Poori range aadhe se upar hai: luck nahi."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[66,67,1,59],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[68,69,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"16","tone":"main"},{"label":"Range","value":"0.66 to 0.94","tone":"good"},{"label":"Width","value":"0.29","tone":"third"}]},{"caption":{"en":"32 duels, share 0.85: from 0.72 to 0.93 fits. All of it is above one half: not luck.","hi-Latn":"32 duels, share 0.85: 0.72 se 0.93 tak fit hai. Poori range aadhe se upar hai: luck nahi."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[70,71,1,59],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[72,73,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"32","tone":"main"},{"label":"Range","value":"0.72 to 0.93","tone":"good"},{"label":"Width","value":"0.21","tone":"third"}]},{"caption":{"en":"64 duels, share 0.85: from 0.76 to 0.91 fits. All of it is above one half: not luck.","hi-Latn":"64 duels, share 0.85: 0.76 se 0.91 tak fit hai. Poori range aadhe se upar hai: luck nahi."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[74,75,1,59],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[76,77,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"64","tone":"main"},{"label":"Range","value":"0.76 to 0.91","tone":"good"},{"label":"Width","value":"0.15","tone":"good"}]},{"caption":{"en":"128 duels, share 0.85: from 0.79 to 0.89 fits. All of it is above one half: not luck.","hi-Latn":"128 duels, share 0.85: 0.79 se 0.89 tak fit hai. Poori range aadhe se upar hai: luck nahi."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[78,79,1,59],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[80,81,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"128","tone":"main"},{"label":"Range","value":"0.79 to 0.89","tone":"good"},{"label":"Width","value":"0.10","tone":"good"}]},{"caption":{"en":"256 duels, share 0.85: from 0.81 to 0.88 fits. All of it is above one half: not luck.","hi-Latn":"256 duels, share 0.85: 0.81 se 0.88 tak fit hai. Poori range aadhe se upar hai: luck nahi."},"panels":[{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[82,83,1,59],"xLabel":"times doubled","yLabel":"share that fits","title":{"en":"Solid: share seen. Dashed: even match","hi-Latn":"Seedhi: dekha share. Dashed: barabari"}},{"type":"plot","x":[-0.6,6.6],"y":[0,1],"marks":[84,85,5],"xLabel":"times doubled","yLabel":"width","title":{"en":"Width of the range. Dashed: 0.2 asked","hi-Latn":"Range ki width. Dashed: 0.2 maangi"}}],"readouts":[{"label":"Duels","value":"256","tone":"main"},{"label":"Range","value":"0.81 to 0.88","tone":"good"},{"label":"Width","value":"0.07","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why should the range of a win rate use the error at the unknown true share, not at the seen one?",
+    "back": "Three wins in three duels have a seen share of 1, whose error is 0: the range would be one point. With the true share inside the root, the range stays honest for few duels. Its ends are the roots of a quadratic."
+  },
+  "related": [
+    "ml-judge-likes-the-first-seat",
+    "ml-ladder-after-every-duel",
+    "ml-may-this-version-go-out"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya ye jeet bas luck hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `k`, `z` aur `width`; phir `wins` ki `k` values; phir `ties` ki `k` values; phir `losses` ki `k` values.",
+      "output_format": "Har rival ke liye ek line, case ke baad case: `low` aur `high` 6 decimals ke saath, phir `verdict` aur `extra` whole numbers mein. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 40000`\n- `the sum of k over all cases ≤ 40000`\n- `0 ≤ wins, ties, losses ≤ 100000`\n- `0.5 ≤ z ≤ 4, at most 2 decimals`\n- `0.01 ≤ width ≤ 0.9, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek rival hamesha hota hai. Jis rival ke saath koi duel nahi, uski range 0 se 1 hai aur verdict 0.",
+        "ties": "Tests bahut kareeb wale faisle nahi dete: kam se kam ek duel ke baad range ka koi sira 0.5 ke barabar nahi hota, aur duels ki koi whole number theek maangi hui width nahi deti.",
+        "floating": "Range ke sire 0.000001 ki chhoot ke saath dekhe jaate hain; verdict aur extra bilkul sahi hone chahiye."
+      },
+      "hints": [
+        "Range ke dono siron par \"zyada se zyada\" ki jagah \"barabar\" aa jaata hai. Dono taraf square karo: $q$ mein ye kaunsi equation hai?",
+        "Do roots ka ek centre hota hai aur ek aadhi lambai. $n$ se multiply kar do, taaki $n$ 0 hone par kuch na toote.",
+        "`high - low` ko sirf $n$ ke formula mein likho, use `width` ke barabar rakho aur phir square karo. $n$ ko unknown maano to ye ek aur quadratic hai, aur uska ek hi root positive hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sire ko shares ke tukde ko baar baar aadha karke dhoondo, phir ek ek duel jodo jab tak range kaafi patli na ho jaaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono sire share ki ek quadratic ke roots hain, aur di hui width ke liye duels ki ginti doosri quadratic ka positive root hai; dono saare rivals ke liye ek saath nikalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rival 1 ke saath 20 duels ke baad share 0.75 hai, aur jo bhi fit hai wo aadhe se upar hai. Teen duels mein teen wins kaafi nahi: 0.44 bhi fit hai. Bina duel ke sab kuch fit hai."
+            },
+            {
+              "explanation": "Case 1 mein poori range aadhe se neeche hai, isliye verdict -1 hai. Case 2 mein dono shares aadhe hain, aur dono ranges pehle se kaafi patli hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Khadi bars dikhati hain ki 4, 8, 16 aur zyada duels ke baad kaunse shares fit hote hain. Play duels ko dugna karta hai: bar dekhe hue share ke aas paas sikudti hai, aur kabhi na kabhi barabari wali dashed line ko chhod deti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Win rate ki range mein error anjaan asli share par kyun lagana chahiye, dekhe hue share par kyun nahi?",
+        "back": "Teen duels mein teen wins ka dekha share 1 hai, jiska error 0 hai: range ek point ban jaati. Root ke andar asli share ho to kam duels par bhi range sachchi rehti hai. Uske sire ek quadratic ke roots hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,455 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-small-model-first-then-big",
+  "version": 1,
+  "title": "Ask the small model first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1980,
+  "tags": {
+    "topics": [
+      "numpy",
+      "cost",
+      "cascade",
+      "thresholds"
+    ],
+    "patterns": [
+      "dynamic-programming",
+      "sort-and-sweep"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a cascade of a cheap and a costly model, with one line for each kind of question.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "ML system design in numbers",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has seven lines: `G` (slices), `n` and `target`; the `G` values of `small`; the `G` values of `big`; then `n` values each of `slice_of`, `conf`, `small_ok` and `big_ok`.",
+  "output_format": "For every case one line: the cost, the number of right answers, and the `G` lines with 3 decimals. If no choice keeps the promise, print `-1`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ G ≤ 8`\n- `1 ≤ n ≤ 3000, the sum of n over all cases ≤ 6000`\n- `1 ≤ small[g], big[g] ≤ 1000, whole paise`\n- `0 ≤ conf ≤ 1, exactly 3 decimals`\n- `0 ≤ target ≤ 100, a whole percent`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "G",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum over all cases is at most 6000"
+    },
+    {
+      "name": "target",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "small",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "big",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "conf",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A slice without questions has the line 2.0.",
+    "ties": "Lowest cost, then most right answers, then the smaller line at the first slice where two lists differ.",
+    "no_answer": "Print -1 when no choice of lines reaches the target.",
+    "floating": "Costs and counts are whole numbers. Lines are input values or 2.0."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-slice-keeps-the-promise.py"
+      },
+      "expect": "WA",
+      "why": "Asks each slice to reach the target alone, so an easy slice cannot make up for a hard one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pays-for-the-skipped-model.py"
+      },
+      "expect": "WA",
+      "why": "Charges the small model even when the slice goes straight to the big one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sure-enough-means-more-than.py"
+      },
+      "expect": "WA",
+      "why": "Sends a question to the big model when its confidence is equal to the line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-count-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "On equal cost takes the fewest right answers that keep the promise, not the most."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-bargain-first.py"
+      },
+      "expect": "WA",
+      "why": "Starts from the cheapest line of each slice and keeps buying the step with the most right answers per paisa, which can overshoot and pay too much."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 6 80\n1 2\n5 4\n0 0 0 1 1 1\n0.900 0.300 0.600 0.500 0.800 0.500\n1 0 1 0 1 0\n1 1 1 1 1 1\n",
+          "expected": "15 5 0.300 2.000\n",
+          "explanation": "Five of six must be right. Slice 0 stays with the small model: cost 3, two right. Slice 1 goes straight to the big one: 3 times 4 = 12, three right. Asking both models there with the line 0.8 would cost 14 for the same three."
+        },
+        {
+          "input": "2\n1 2 100\n1\n9\n0 0\n0.500 0.900\n0 0\n1 0\n2 2 50\n3 1\n2 7\n1 1\n0.400 0.400\n1 0\n0 1\n",
+          "expected": "-1\n2 1 2.000 0.400\n",
+          "explanation": "In case 1 the second question is wrong with both models, so 100 percent cannot be reached. In case 2 slice 0 has no questions. Both questions of slice 1 have the same confidence; the small model keeps them for 2 and gets one right, which is 50 percent."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 100\n3\n5\n0\n0.000\n1\n1\n",
+          "note": "one question, the small model is right"
+        },
+        {
+          "input": "1\n1 1 100\n3\n5\n0\n1.000\n0\n1\n",
+          "note": "one question, only the big model is right"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 1 0\n1000 1000 1000 1000 1000 1000 1000 1000\n1000 1000 1000 1000 1000 1000 1000 1000\n7\n0.500\n0\n0\n",
+          "note": "eight slices, one question, largest costs"
+        },
+        {
+          "input": "1\n2 3 0\n1 1\n1 1\n0 1 0\n0.000 1.000 0.500\n0 0 0\n0 0 0\n",
+          "note": "nothing is ever right and nothing is promised"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 60\n5\n2\n0 0 0\n0.100 0.500 0.900\n1 1 1\n1 0 1\n",
+          "note": "the big model is the cheaper one: straight to it"
+        },
+        {
+          "input": "1\n2 8 75\n1 1\n50 2\n0 0 0 0 1 1 1 1\n0.900 0.800 0.200 0.100 0.900 0.500 0.300 0.100\n1 1 0 0 1 0 0 0\n1 1 1 1 1 1 1 1\n",
+          "note": "one hard slice, carried by an easy one"
+        },
+        {
+          "input": "1\n2 5 80\n1 1\n4 5\n0 0 0 1 1\n0.100 0.200 0.900 0.100 0.900\n0 0 1 0 1\n1 1 1 1 1\n",
+          "note": "the best bargain overshoots"
+        },
+        {
+          "input": "1\n2 4 50\n2 2\n2 2\n0 0 1 1\n0.300 0.700 0.300 0.700\n1 0 0 1\n1 1 1 1\n",
+          "note": "same cost: more right answers win, then the smaller line"
+        },
+        {
+          "input": "1\n1 6 60\n1\n7\n0 0 0 0 0 0\n0.400 0.400 0.400 0.800 0.800 0.800\n0 0 1 1 1 0\n1 1 1 0 1 1\n",
+          "note": "groups of equal confidence cannot be split"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          3,
+          9,
+          "tie"
+        ],
+        [
+          14,
+          40,
+          2,
+          12,
+          "dear"
+        ],
+        [
+          15,
+          40,
+          3,
+          12,
+          "wide"
+        ],
+        [
+          16,
+          40,
+          3,
+          10,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          8,
+          3000,
+          "full"
+        ],
+        [
+          22,
+          2,
+          4,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          5,
+          100,
+          "dear"
+        ],
+        [
+          32,
+          60,
+          8,
+          100,
+          "coarse"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one slice alone. Each possible line gives just two numbers, its cost and its right answers. Running sums over the sorted `conf` give them all.",
+    "Taking the best bargain slice by slice can overshoot the target and pay too much. The number of right answers so far is all you need to remember between slices.",
+    "Keep, for every count of right answers, the lowest cost over the last few slices. Adding one slice means trying each of its lines as a shift of that whole array."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(lines^G · n)",
+      "space": "O(n)",
+      "summary": "Try every combination of lines and play all the questions through each one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 + n log n)",
+      "space": "O(G · n)",
+      "summary": "Running sums give the cost and right answers of every line of a slice. A table over the count of right answers joins the slices; each line is one shift of the table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Every possible set of lines for three slices is a grey dot by its cost and its share of right answers. A slider raises the promised share, the dashed line climbs, and the cheapest dot above it lights up. A table shows which questions the small model keeps.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"target","kind":"slider","label":{"en":"Promised percent right","hi-Latn":"Vaada, percent sahi"},"values":["50","60","65","70","75","80","85","90","93"],"start":3}],"marks":[{"type":"dots","points":[[20,53.33],[25,60],[26,60],[29,60],[30,66.67],[31,66.67],[32,60],[34,66.67],[35,66.67],[35,73.33],[35,80],[36,73.33],[37,66.67],[38,53.33],[38,66.67],[39,73.33],[40,73.33],[41,66.67],[41,80],[41,86.67],[42,73.33],[43,60],[43,73.33],[44,53.33],[44,73.33],[44,80],[44,86.67],[45,53.33],[45,80],[46,73.33],[46,80],[47,60],[47,66.67],[47,80],[47,86.67],[48,66.67],[48,80],[49,60],[49,80],[50,60],[50,73.33],[50,86.67],[50,93.33],[51,80],[52,66.67],[52,73.33],[52,80],[53,60],[53,73.33],[53,80],[53,86.67],[53,93.33],[54,60],[54,66.67],[54,86.67],[55,66.67],[55,80],[55,86.67],[56,60],[56,66.67],[56,86.67],[56,93.33],[57,73.33],[57,80],[58,66.67],[58,73.33],[58,80],[58,86.67],[59,66.67],[59,73.33],[59,80],[59,93.33],[59,100],[60,60],[60,73.33],[60,80],[60,86.67],[61,66.67],[61,73.33],[61,86.67],[62,66.67],[62,80],[62,86.67],[62,93.33],[63,66.67],[63,73.33],[63,86.67],[64,73.33],[64,80],[64,93.33],[65,66.67],[65,73.33],[65,93.33],[65,100],[66,66.67],[66,73.33],[66,80],[67,73.33],[67,80],[67,86.67],[68,66.67],[68,73.33],[68,80],[68,86.67],[68,93.33],[68,100],[69,80],[69,86.67],[70,73.33],[70,93.33],[71,66.67],[71,73.33],[71,80],[71,86.67],[71,93.33],[72,66.67],[72,80],[73,73.33],[73,80],[73,93.33],[74,60],[74,80],[74,93.33],[74,100],[75,80],[75,86.67],[76,73.33],[76,80],[76,86.67],[77,73.33],[77,86.67],[77,93.33],[78,60],[78,80],[78,86.67],[78,93.33],[79,66.67],[79,93.33],[80,60],[80,80],[80,86.67],[80,93.33],[81,60],[81,80],[81,86.67],[81,93.33],[82,80],[82,86.67],[83,66.67],[83,86.67]],"tone":"mute"},{"type":"dots","points":[[83,93.33],[84,60],[84,73.33],[85,60],[85,66.67],[85,86.67],[86,66.67],[86,86.67],[86,93.33],[87,86.67],[87,93.33],[88,73.33],[88,86.67],[89,66.67],[89,80],[89,86.67],[90,66.67],[90,73.33],[91,73.33],[91,86.67],[92,86.67],[93,80],[93,86.67],[94,73.33],[94,80],[95,73.33],[95,80],[95,86.67],[96,80],[96,86.67],[98,80],[99,80],[99,86.67],[100,80],[100,86.67],[101,80],[104,80],[105,80]],"tone":"mute"},{"type":"segments","pairs":[[10,50,110,50]],"tone":"bad","dashed":true},{"type":"dots","points":[[20,53.33]],"tone":"good","big":true},{"type":"segments","pairs":[[10,60,110,60]],"tone":"bad","dashed":true},{"type":"dots","points":[[25,60]],"tone":"good","big":true},{"type":"segments","pairs":[[10,65,110,65]],"tone":"bad","dashed":true},{"type":"dots","points":[[30,66.67]],"tone":"good","big":true},{"type":"segments","pairs":[[10,70,110,70]],"tone":"bad","dashed":true},{"type":"dots","points":[[35,80]],"tone":"good","big":true},{"type":"segments","pairs":[[10,75,110,75]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[10,80,110,80]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[10,85,110,85]],"tone":"bad","dashed":true},{"type":"dots","points":[[41,86.67]],"tone":"good","big":true},{"type":"segments","pairs":[[10,90,110,90]],"tone":"bad","dashed":true},{"type":"dots","points":[[50,93.33]],"tone":"good","big":true},{"type":"segments","pairs":[[10,93,110,93]],"tone":"bad","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Promise 50 percent: the cheapest choice costs 20 and gets 8 of 15 right. To the big model: fares 0, bags 0, refunds 0.","hi-Latn":"Vaada 50 percent: sabse sasta chunaav 20 ka hai aur 15 mein se 8 sahi. Bade model ko: fares 0, bags 0, refunds 0."},"panels":[{"type":"plot","x":[10,110],"y":[30,104],"marks":[0,1,2,3],"xLabel":"cost","yLabel":"percent right","title":{"en":"Each dot is one choice of three lines","hi-Latn":"Har dot teen lines ka ek chunaav hai"}},{"type":"cells","rows":[["0.2","0.4","0.6","0.8","0.9"],["0.1","0.3","0.5","0.7","0.9"],["0.2","0.3","0.6","0.7","0.8"]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"],["good","good","good","good","good"]],"rowNames":["fares","bags","refunds"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"How sure: green small, orange big model","hi-Latn":"Kitna pakka: hara chhota, orange bada"}}],"readouts":[{"label":"Cost","value":"20","tone":"main"},{"label":"Right","value":"53%","tone":"good"},{"label":"To big","value":"0 of 15","tone":"second"}]}]},{"frames":[{"caption":{"en":"Promise 60 percent: the cheapest choice costs 25 and gets 9 of 15 right. To the big model: fares 0, bags 0, refunds 1.","hi-Latn":"Vaada 60 percent: sabse sasta chunaav 25 ka hai aur 15 mein se 9 sahi. Bade model ko: fares 0, bags 0, refunds 1."},"panels":[{"type":"plot","x":[10,110],"y":[30,104],"marks":[0,1,4,5],"xLabel":"cost","yLabel":"percent right","title":{"en":"Each dot is one choice of three lines","hi-Latn":"Har dot teen lines ka ek chunaav hai"}},{"type":"cells","rows":[["0.2","0.4","0.6","0.8","0.9"],["0.1","0.3","0.5","0.7","0.9"],["0.2","0.3","0.6","0.7","0.8"]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"],["second","good","good","good","good"]],"rowNames":["fares","bags","refunds"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"How sure: green small, orange big model","hi-Latn":"Kitna pakka: hara chhota, orange bada"}}],"readouts":[{"label":"Cost","value":"25","tone":"main"},{"label":"Right","value":"60%","tone":"good"},{"label":"To big","value":"1 of 15","tone":"second"}]}]},{"frames":[{"caption":{"en":"Promise 65 percent: the cheapest choice costs 30 and gets 10 of 15 right. To the big model: fares 0, bags 0, refunds 2.","hi-Latn":"Vaada 65 percent: sabse sasta chunaav 30 ka hai aur 15 mein se 10 sahi. Bade model ko: fares 0, bags 0, refunds 2."},"panels":[{"type":"plot","x":[10,110],"y":[30,104],"marks":[0,1,6,7],"xLabel":"cost","yLabel":"percent right","title":{"en":"Each dot is one choice of three lines","hi-Latn":"Har dot teen lines ka ek chunaav hai"}},{"type":"cells","rows":[["0.2","0.4","0.6","0.8","0.9"],["0.1","0.3","0.5","0.7","0.9"],["0.2","0.3","0.6","0.7","0.8"]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"],["second","second","good","good","good"]],"rowNames":["fares","bags","refunds"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"How sure: green small, orange big model","hi-Latn":"Kitna pakka: hara chhota, orange bada"}}],"readouts":[{"label":"Cost","value":"30","tone":"main"},{"label":"Right","value":"67%","tone":"good"},{"label":"To big","value":"2 of 15","tone":"second"}]}]},{"frames":[{"caption":{"en":"Promise 70 percent: the cheapest choice costs 35 and gets 12 of 15 right. To the big model: fares 0, bags 0, refunds 5.","hi-Latn":"Vaada 70 percent: sabse sasta chunaav 35 ka hai aur 15 mein se 12 sahi. Bade model ko: fares 0, bags 0, refunds 5."},"panels":[{"type":"plot","x":[10,110],"y":[30,104],"marks":[0,1,8,9],"xLabel":"cost","yLabel":"percent right","title":{"en":"Each dot is one choice of three lines","hi-Latn":"Har dot teen lines ka ek chunaav hai"}},{"type":"cells","rows":[["0.2","0.4","0.6","0.8","0.9"],["0.1","0.3","0.5","0.7","0.9"],["0.2","0.3","0.6","0.7","0.8"]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"],["second","second","second","second","second"]],"rowNames":["fares","bags","refunds"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"How sure: green small, orange big model","hi-Latn":"Kitna pakka: hara chhota, orange bada"}}],"readouts":[{"label":"Cost","value":"35","tone":"main"},{"label":"Right","value":"80%","tone":"good"},{"label":"To big","value":"5 of 15","tone":"second"}]}]},{"frames":[{"caption":{"en":"Promise 75 percent: the cheapest choice costs 35 and gets 12 of 15 right. To the big model: fares 0, bags 0, refunds 5.","hi-Latn":"Vaada 75 percent: sabse sasta chunaav 35 ka hai aur 15 mein se 12 sahi. Bade model ko: fares 0, bags 0, refunds 5."},"panels":[{"type":"plot","x":[10,110],"y":[30,104],"marks":[0,1,10,9],"xLabel":"cost","yLabel":"percent right","title":{"en":"Each dot is one choice of three lines","hi-Latn":"Har dot teen lines ka ek chunaav hai"}},{"type":"cells","rows":[["0.2","0.4","0.6","0.8","0.9"],["0.1","0.3","0.5","0.7","0.9"],["0.2","0.3","0.6","0.7","0.8"]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"],["second","second","second","second","second"]],"rowNames":["fares","bags","refunds"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"How sure: green small, orange big model","hi-Latn":"Kitna pakka: hara chhota, orange bada"}}],"readouts":[{"label":"Cost","value":"35","tone":"main"},{"label":"Right","value":"80%","tone":"good"},{"label":"To big","value":"5 of 15","tone":"second"}]}]},{"frames":[{"caption":{"en":"Promise 80 percent: the cheapest choice costs 35 and gets 12 of 15 right. To the big model: fares 0, bags 0, refunds 5.","hi-Latn":"Vaada 80 percent: sabse sasta chunaav 35 ka hai aur 15 mein se 12 sahi. Bade model ko: fares 0, bags 0, refunds 5."},"panels":[{"type":"plot","x":[10,110],"y":[30,104],"marks":[0,1,11,9],"xLabel":"cost","yLabel":"percent right","title":{"en":"Each dot is one choice of three lines","hi-Latn":"Har dot teen lines ka ek chunaav hai"}},{"type":"cells","rows":[["0.2","0.4","0.6","0.8","0.9"],["0.1","0.3","0.5","0.7","0.9"],["0.2","0.3","0.6","0.7","0.8"]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"],["second","second","second","second","second"]],"rowNames":["fares","bags","refunds"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"How sure: green small, orange big model","hi-Latn":"Kitna pakka: hara chhota, orange bada"}}],"readouts":[{"label":"Cost","value":"35","tone":"main"},{"label":"Right","value":"80%","tone":"good"},{"label":"To big","value":"5 of 15","tone":"second"}]}]},{"frames":[{"caption":{"en":"Promise 85 percent: the cheapest choice costs 41 and gets 13 of 15 right. To the big model: fares 1, bags 0, refunds 5.","hi-Latn":"Vaada 85 percent: sabse sasta chunaav 41 ka hai aur 15 mein se 13 sahi. Bade model ko: fares 1, bags 0, refunds 5."},"panels":[{"type":"plot","x":[10,110],"y":[30,104],"marks":[0,1,12,13],"xLabel":"cost","yLabel":"percent right","title":{"en":"Each dot is one choice of three lines","hi-Latn":"Har dot teen lines ka ek chunaav hai"}},{"type":"cells","rows":[["0.2","0.4","0.6","0.8","0.9"],["0.1","0.3","0.5","0.7","0.9"],["0.2","0.3","0.6","0.7","0.8"]],"tones":[["second","good","good","good","good"],["good","good","good","good","good"],["second","second","second","second","second"]],"rowNames":["fares","bags","refunds"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"How sure: green small, orange big model","hi-Latn":"Kitna pakka: hara chhota, orange bada"}}],"readouts":[{"label":"Cost","value":"41","tone":"main"},{"label":"Right","value":"87%","tone":"good"},{"label":"To big","value":"6 of 15","tone":"second"}]}]},{"frames":[{"caption":{"en":"Promise 90 percent: the cheapest choice costs 50 and gets 14 of 15 right. To the big model: fares 1, bags 1, refunds 5.","hi-Latn":"Vaada 90 percent: sabse sasta chunaav 50 ka hai aur 15 mein se 14 sahi. Bade model ko: fares 1, bags 1, refunds 5."},"panels":[{"type":"plot","x":[10,110],"y":[30,104],"marks":[0,1,14,15],"xLabel":"cost","yLabel":"percent right","title":{"en":"Each dot is one choice of three lines","hi-Latn":"Har dot teen lines ka ek chunaav hai"}},{"type":"cells","rows":[["0.2","0.4","0.6","0.8","0.9"],["0.1","0.3","0.5","0.7","0.9"],["0.2","0.3","0.6","0.7","0.8"]],"tones":[["second","good","good","good","good"],["second","good","good","good","good"],["second","second","second","second","second"]],"rowNames":["fares","bags","refunds"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"How sure: green small, orange big model","hi-Latn":"Kitna pakka: hara chhota, orange bada"}}],"readouts":[{"label":"Cost","value":"50","tone":"main"},{"label":"Right","value":"93%","tone":"good"},{"label":"To big","value":"7 of 15","tone":"second"}]}]},{"frames":[{"caption":{"en":"Promise 93 percent: the cheapest choice costs 50 and gets 14 of 15 right. To the big model: fares 1, bags 1, refunds 5.","hi-Latn":"Vaada 93 percent: sabse sasta chunaav 50 ka hai aur 15 mein se 14 sahi. Bade model ko: fares 1, bags 1, refunds 5."},"panels":[{"type":"plot","x":[10,110],"y":[30,104],"marks":[0,1,16,15],"xLabel":"cost","yLabel":"percent right","title":{"en":"Each dot is one choice of three lines","hi-Latn":"Har dot teen lines ka ek chunaav hai"}},{"type":"cells","rows":[["0.2","0.4","0.6","0.8","0.9"],["0.1","0.3","0.5","0.7","0.9"],["0.2","0.3","0.6","0.7","0.8"]],"tones":[["second","good","good","good","good"],["second","good","good","good","good"],["second","second","second","second","second"]],"rowNames":["fares","bags","refunds"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"How sure: green small, orange big model","hi-Latn":"Kitna pakka: hara chhota, orange bada"}}],"readouts":[{"label":"Cost","value":"50","tone":"main"},{"label":"Right","value":"93%","tone":"good"},{"label":"To big","value":"7 of 15","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you set one confidence line per slice so that a small-then-big setup is cheapest for a joint quality promise?",
+    "back": "Each line gives a pair (cost, right). Join slices with a table over the number of right answers that keeps the lowest cost."
+  },
+  "related": [
+    "ml-rupees-for-one-request",
+    "ml-three-sieves-for-a-place",
+    "ml-day-to-train-again"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehle chhote model se poochho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein saat lines hain: `G` (slices), `n` aur `target`; `small` ki `G` values; `big` ki `G` values; phir `slice_of`, `conf`, `small_ok` aur `big_ok` ki `n` values, ek ek line mein.",
+      "output_format": "Har case ke liye ek line: kharch, sahi jawabon ki ginti, aur `G` lines 3 decimals ke saath. Koi chunaav vaada na nibhaye to `-1` print karo.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ G ≤ 8`\n- `1 ≤ n ≤ 3000, the sum of n over all cases ≤ 6000`\n- `1 ≤ small[g], big[g] ≤ 1000, whole paise`\n- `0 ≤ conf ≤ 1, exactly 3 decimals`\n- `0 ≤ target ≤ 100, a whole percent`",
+      "statement_rules": {
+        "output_when_empty": "Bina sawaal wale slice ki line 2.0 hai.",
+        "ties": "Sabse kam kharch, phir sabse zyada sahi jawab, phir jis pehle slice par lists alag hon wahan chhoti line.",
+        "no_answer": "Koi lines target tak na pahunchein to -1 print karo.",
+        "floating": "Kharch aur ginti poore numbers hain. Lines input ki values hain ya 2.0."
+      },
+      "hints": [
+        "Ek slice ko akela dekho. Har line se bas do numbers milte hain, kharch aur sahi jawab. Sorted `conf` par running sums se sab mil jaate hain.",
+        "Slice by slice sabse achha sauda lene se target se zyada aage nikal kar zyada paisa lag sakta hai. Slices ke beech sirf ab tak ke sahi jawabon ki ginti yaad rakhni hai.",
+        "Sahi jawabon ki har ginti ke liye aakhri kuch slices ka sabse kam kharch rakho. Ek slice jodna matlab uski har line ko us poore array ki ek shift ki tarah aazmana."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lines ka har combination aazmao aur har ek mein saare sawaal chala kar dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Running sums slice ki har line ka kharch aur sahi jawab dete hain. Sahi jawabon ki ginti par bani table slices ko jodti hai; har line table ki ek shift hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chhah mein se paanch sahi chahiye. Slice 0 chhote model ke paas rehta hai: kharch 3, do sahi. Slice 1 seedha bade ko jaata hai: 3 guna 4 = 12, teen sahi. Wahan line 0.8 ke saath dono se poochne par usi teen ke 14 lagte."
+            },
+            {
+              "explanation": "Case 1 mein doosra sawaal dono models se galat hai, isliye 100 percent nahi ho sakta. Case 2 mein slice 0 mein koi sawaal nahi. Slice 1 ke dono sawaalon ka confidence barabar hai; chhota model unhe 2 mein rakhta hai aur ek sahi karta hai, yaani 50 percent."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen slices ki lines ka har mumkin set ek grey dot hai, kharch aur sahi jawabon ke hisse ke hisaab se. Slider vaada badhata hai, dashed line upar jaati hai, aur uske upar ka sabse sasta dot chamakta hai. Table dikhata hai ki chhota model kaunse sawaal rakhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Har slice ki confidence line kaise rakhein ki pehle chhota phir bada model saajhe quality vaade par sabse sasta ho?",
+        "back": "Har line ek jodi (kharch, sahi) deti hai. Sahi jawabon ki ginti par table banao jo sabse kam kharch rakhe, aur slices jodo."
+      }
+    }
+  }
+}

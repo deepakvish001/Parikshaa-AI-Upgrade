@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-old-trips-new-helper",
+  "version": 1,
+  "title": "Old trips judge the new helper",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1960,
+  "tags": {
+    "topics": [
+      "numpy",
+      "agents",
+      "evaluation"
+    ],
+    "patterns": [
+      "importance-weighting",
+      "log-space"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the idea of per-decision weighted importance sampling and the effective sample size, known from off-policy evaluation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Agents",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c`, the number of cases. Each case starts with a line `E`, `S`, `A`, `gamma`, `clip`, where `S` and `A` are the numbers of situations and tools. Then come `S` lines with the `A` chances of `policy`; one line with the `E` values of `lens`; and four lines with all values of `state`, `action`, `logged` and `reward`.",
+  "output_format": "For every case one line: the old score, $V$ and the smallest $N_t$, with 6 decimals. A difference up to `0.000001`, or that part of the number when it is larger than 1, is accepted.",
+  "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ E ≤ 2000`\n- `1 ≤ lens[i] ≤ 300`\n- Over all cases there are at most `60000` steps\n- `1 ≤ S, A ≤ 20`\n- `0.01 ≤ gamma ≤ 1` and `1 ≤ clip ≤ 1000`\n- `0 ≤ policy[s, a] ≤ 1`, each row adds up to 1\n- `0.01 ≤ logged ≤ 1`\n- `-100 ≤ reward ≤ 100`, whole numbers",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "E",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "clip",
+      "type": "float",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "lens",
+      "type": "int",
+      "min": 1,
+      "max": 300,
+      "note": "at most 60000 steps over all cases"
+    },
+    {
+      "name": "policy",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "logged",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "reward",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has a trip and every trip has a step.",
+    "no_answer": "A step whose weights are all 0 adds 0 to the score, and its number of trips is 0.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-products.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the ratios as they are, so long trips run out of the range of a float and the weights become 0 or nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ended-trips-leave.py"
+      },
+      "expect": "WA",
+      "why": "Drops a trip from the sums as soon as it has ended, so the late steps count too much."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-trip-weight.py"
+      },
+      "expect": "WA",
+      "why": "Uses the weight of the whole trip at every step, so choices made later change the points of earlier steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-trips.py"
+      },
+      "expect": "WA",
+      "why": "Divides each step by the number of trips and not by the sum of the weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-goes-on.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the running product itself and multiplies on from the cut value."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2 0.5 3\n0.800 0.200\n0.500 0.500\n2 1\n0 1 0\n0 1 1\n0.4000 0.2500 0.4000\n2 6 1\n",
+          "expected": "3.000000 4.371429 1.324324\n",
+          "explanation": "Trip 1 has the ratios 2 and 2, trip 2 only 0.5. Step 0: (2 · 2 + 0.5 · 1) / 2.5 = 1.8. Step 1: 4 is cut to 3, trip 2 keeps 0.5, so 0.5 · 18 / 3.5 = 2.571429. There 3.5² / 9.25 = 1.324324 trips count. The old score is (2 + 3 + 1) / 2 = 3."
+        },
+        {
+          "input": "1\n1 1 2 1 10\n1.000 0.000\n2\n0 0\n0 1\n0.5000 0.5000\n4 5\n",
+          "expected": "9.000000 4.000000 0.000000\n",
+          "explanation": "At step 0 the only trip has weight 2, and 2 · 4 / 2 = 4. The new helper never chooses tool 1, so at step 1 the weight is 0: the step adds nothing and no trip counts."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n1.000\n1\n0\n0\n0.5000\n7\n",
+          "note": "one trip, one step, one tool"
+        },
+        {
+          "input": "1\n1 1 2 0.9 5\n0.000 1.000\n1\n0\n0\n1.0000\n-8\n",
+          "note": "one trip whose only choice the new helper never makes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 2 1 1000\n1.000 0.000\n2 2 1\n0 0 0 0 0\n0 0 0 1 0\n0.0100 0.0100 0.0100 0.5000 1.0000\n100 -100 -100 100 50\n",
+          "note": "smallest logged chance, clip at 1000 and points at both ends"
+        },
+        {
+          "input": "1\n3 2 2 0.5 1\n0.900 0.100\n0.300 0.700\n3 1 2\n0 1 0 1 0 1\n0 1 1 0 0 0\n0.3000 0.5000 0.4000 0.6000 0.9000 0.2000\n5 3 -2 8 1 9\n",
+          "note": "clip 1: every product above 1 is cut"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 1 2\n0.900 0.100\n3 3\n0 0 0 0 0 0\n0 0 1 0 1 0\n0.1000 0.3000 0.9000 0.9000 0.2000 0.9000\n1 2 30 4 5 6\n",
+          "note": "a product goes over the cut and comes back below it"
+        },
+        {
+          "input": "1\n4 1 2 1 50\n0.800 0.200\n1 5 1 2\n0 0 0 0 0 0 0 0 0\n0 0 1 1 0 0 0 0 1\n0.1000 0.8000 0.4000 0.5000 0.9000 0.8000 0.2000 0.4000 0.6000\n3 10 20 30 40 50 -7 2 8\n",
+          "note": "short trips with large weights beside one long trip"
+        },
+        {
+          "input": "1\n3 1 2 0.5 7\n0.500 0.500\n2 1 3\n0 0 0 0 0 0\n0 1 0 1 1 0\n0.5000 0.5000 0.5000 0.5000 0.5000 0.5000\n4 8 -6 1 2 16\n",
+          "note": "both helpers are the same: every weight is 1"
+        },
+        {
+          "input": "1\n2 2 2 1 9\n0.000 1.000\n0.600 0.400\n3 3\n0 1 1 1 0 0\n0 0 1 0 1 0\n0.5000 0.5000 0.5000 0.5000 0.7000 0.5000\n50 60 70 1 2 3\n",
+          "note": "one trip is out from the first step, the other later"
+        },
+        {
+          "input": "1\n2 1 3 0.99 3\n0.200 0.300 0.500\n4 2\n0 0 0 0 0 0\n0 1 2 2 1 0\n0.3000 0.3000 0.3000 0.3000 0.6000 0.1000\n10 10 10 10 10 10\n",
+          "note": "rewards that are all equal: only the discount and ended trips matter"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          4,
+          4,
+          "small"
+        ],
+        [
+          12,
+          50,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          6,
+          6,
+          "zero"
+        ],
+        [
+          14,
+          40,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          5,
+          12,
+          "zero"
+        ],
+        [
+          16,
+          30,
+          10,
+          6,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          390,
+          300,
+          "full"
+        ],
+        [
+          22,
+          1,
+          2000,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          200,
+          300,
+          "long"
+        ],
+        [
+          32,
+          1,
+          200,
+          300,
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Put the flat steps into a table with a row for each trip and a column for each step. What has to stand in the empty places so that an ended trip keeps its last weight?",
+    "A product of 300 fractions may be far too small or too large for a float, and it may come back later. Which function turns the product into a sum?",
+    "Both formulas stay the same when all weights of one step are divided by the same number. Choose that number so that the largest weight becomes 1, before you leave the world of sums."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(E T) operations on long fractions",
+      "space": "O(E)",
+      "summary": "Keep every product as an exact fraction and follow the formulas step by step, trip by trip."
+    },
+    {
+      "name": "optimal",
+      "time": "O(E T)",
+      "space": "O(E T)",
+      "summary": "Pad the logarithms of the step ratios with 0, take running sums along each trip, cut at log clip, take away the largest of each step, and only then use exp for the sums."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of six old trips and seven steps fills column by column with the weight of each trip. Below, a line shows how many trips really count at each step, falling as a few weights grow. The control changes the cut.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"clip","kind":"choice","label":{"en":"Cut at","hi-Latn":"Kahan kaatein"},"values":["none","4","2"],"start":0}],"marks":[{"type":"segments","pairs":[[0,6,6.3,6]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,5.461]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.58]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.58]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.58],[2,3.304]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.58],[2,3.304]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.252]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.252]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.252],[4,2.431]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.252],[4,2.431]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.252],[4,2.431],[5,2.116]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.252],[4,2.431],[5,2.116]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.252],[4,2.431],[5,2.116],[6,1.798]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.252],[4,2.431],[5,2.116],[6,1.798]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.267]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.267]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.267],[4,3.154]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.267],[4,3.154]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.267],[4,3.154],[5,3.053]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.267],[4,3.154],[5,3.053]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.267],[4,3.154],[5,3.053],[6,3.015]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.58],[2,3.304],[3,3.267],[4,3.154],[5,3.053],[6,3.015]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.765]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.765]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.765],[2,4.386]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.765],[2,4.386]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.765],[2,4.386],[3,4.392]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.765],[2,4.386],[3,4.392]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.765],[2,4.386],[3,4.392],[4,4.026]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.765],[2,4.386],[3,4.392],[4,4.026]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.765],[2,4.386],[3,4.392],[4,4.026],[5,3.879]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.765],[2,4.386],[3,4.392],[4,4.026],[5,3.879]],"tone":"second","big":true},{"type":"line","points":[[0,5.461],[1,4.765],[2,4.386],[3,4.392],[4,4.026],[5,3.879],[6,3.79]],"tone":"second"},{"type":"dots","points":[[0,5.461],[1,4.765],[2,4.386],[3,4.392],[4,4.026],[5,3.879],[6,3.79]],"tone":"second","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 0: trip 1 holds 25% of all weight; 6 trips count like 5.46. Cut weights: 0.","hi-Latn":"Step 0: trip 1 ke paas 25% weight hai; 6 trips 5.46 jaisi gini jaati hain. Kate weights: 0."},"panels":[{"type":"cells","rows":[["1.60",null,null,null,null,null,null],["0.80",null,null,null,null,null,null],["1.20",null,null,null,null,null,null],["0.60",null,null,null,null,null,null],["1.30",null,null,null,null,null,null],["0.90",null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,1],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"1.60","tone":"main"},{"label":"Trips that count","value":"5.46","tone":"second"}]},{"caption":{"en":"Step 1: trip 1 holds 34% of all weight; 6 trips count like 4.58. Cut weights: 0.","hi-Latn":"Step 1: trip 1 ke paas 34% weight hai; 6 trips 4.58 jaisi gini jaati hain. Kate weights: 0."},"panels":[{"type":"cells","rows":[["1.60","2.24",null,null,null,null,null],["0.80","0.56",null,null,null,null,null],["1.20","0.60",null,null,null,null,null],["0.60","0.90",null,null,null,null,null],["1.30","1.56",null,null,null,null,null],["0.90","0.72",null,null,null,null,null]],"tones":[[null,"main",null,null,null,null,null],[null,"main",null,null,null,null,null],[null,"main",null,null,null,null,null],[null,"main",null,null,null,null,null],[null,"main",null,null,null,null,null],[null,"main",null,null,null,null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,2,3],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"2.24","tone":"main"},{"label":"Trips that count","value":"4.58","tone":"second"}]},{"caption":{"en":"Step 2: trip 1 holds 49% of all weight; 6 trips count like 3.30. Cut weights: 0.","hi-Latn":"Step 2: trip 1 ke paas 49% weight hai; 6 trips 3.30 jaisi gini jaati hain. Kate weights: 0."},"panels":[{"type":"cells","rows":[["1.60","2.24","3.36",null,null,null,null],["0.80","0.56","0.62",null,null,null,null],["1.20","0.60","0.54",null,null,null,null],["0.60","0.90","0.63",null,null,null,null],["1.30","1.56","1.25",null,null,null,null],["0.90","0.72","0.43",null,null,null,null]],"tones":[[null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,4,5],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"3.36","tone":"main"},{"label":"Trips that count","value":"3.30","tone":"second"}]},{"caption":{"en":"Step 3: trip 1 holds 49% of all weight; 6 trips count like 3.25. Cut weights: 0.","hi-Latn":"Step 3: trip 1 ke paas 49% weight hai; 6 trips 3.25 jaisi gini jaati hain. Kate weights: 0."},"panels":[{"type":"cells","rows":[["1.60","2.24","3.36","4.03",null,null,null],["0.80","0.56","0.62","0.55",null,null,null],["1.20","0.60","0.54","0.70",null,null,null],["0.60","0.90","0.63","0.63",null,null,null],["1.30","1.56","1.25","1.87",null,null,null],["0.90","0.72","0.43","0.52",null,null,null]],"tones":[[null,null,null,"main",null,null,null],[null,null,null,"main",null,null,null],[null,null,null,"main",null,null,null],[null,null,null,"mute",null,null,null],[null,null,null,"main",null,null,null],[null,null,null,"main",null,null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,6,7],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"4.03","tone":"main"},{"label":"Trips that count","value":"3.25","tone":"second"}]},{"caption":{"en":"Step 4: trip 1 holds 59% of all weight; 6 trips count like 2.43. Cut weights: 0.","hi-Latn":"Step 4: trip 1 ke paas 59% weight hai; 6 trips 2.43 jaisi gini jaati hain. Kate weights: 0."},"panels":[{"type":"cells","rows":[["1.60","2.24","3.36","4.03","6.85",null,null],["0.80","0.56","0.62","0.55","0.33",null,null],["1.20","0.60","0.54","0.70","0.77",null,null],["0.60","0.90","0.63","0.63","0.63",null,null],["1.30","1.56","1.25","1.87","2.62",null,null],["0.90","0.72","0.43","0.52","0.36",null,null]],"tones":[[null,null,null,null,"main",null,null],[null,null,null,null,"main",null,null],[null,null,null,null,"main",null,null],[null,null,null,"mute","mute",null,null],[null,null,null,null,"main",null,null],[null,null,null,null,"main",null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,8,9],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"6.85","tone":"main"},{"label":"Trips that count","value":"2.43","tone":"second"}]},{"caption":{"en":"Step 5: trip 1 holds 65% of all weight; 6 trips count like 2.12. Cut weights: 0.","hi-Latn":"Step 5: trip 1 ke paas 65% weight hai; 6 trips 2.12 jaisi gini jaati hain. Kate weights: 0."},"panels":[{"type":"cells","rows":[["1.60","2.24","3.36","4.03","6.85","8.91",null],["0.80","0.56","0.62","0.55","0.33","0.33",null],["1.20","0.60","0.54","0.70","0.77","0.62",null],["0.60","0.90","0.63","0.63","0.63","0.63",null],["1.30","1.56","1.25","1.87","2.62","2.88",null],["0.90","0.72","0.43","0.52","0.36","0.33",null]],"tones":[[null,null,null,null,null,"main",null],[null,null,null,null,null,"mute",null],[null,null,null,null,null,"main",null],[null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"main",null],[null,null,null,null,null,"main",null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,10,11],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"8.91","tone":"main"},{"label":"Trips that count","value":"2.12","tone":"second"}]},{"caption":{"en":"Step 6: trip 1 holds 72% of all weight; 6 trips count like 1.80. Cut weights: 0.","hi-Latn":"Step 6: trip 1 ke paas 72% weight hai; 6 trips 1.80 jaisi gini jaati hain. Kate weights: 0."},"panels":[{"type":"cells","rows":[["1.60","2.24","3.36","4.03","6.85","8.91","12.48"],["0.80","0.56","0.62","0.55","0.33","0.33","0.33"],["1.20","0.60","0.54","0.70","0.77","0.62","0.74"],["0.60","0.90","0.63","0.63","0.63","0.63","0.63"],["1.30","1.56","1.25","1.87","2.62","2.88","2.88"],["0.90","0.72","0.43","0.52","0.36","0.33","0.16"]],"tones":[[null,null,null,null,null,null,"main"],[null,null,null,null,null,"mute","mute"],[null,null,null,null,null,null,"main"],[null,null,null,"mute","mute","mute","mute"],[null,null,null,null,null,null,"mute"],[null,null,null,null,null,null,"main"]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,12,13],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"12.48","tone":"main"},{"label":"Trips that count","value":"1.80","tone":"second"}]}]},{"frames":[{"caption":{"en":"Step 0: trip 1 holds 25% of all weight; 6 trips count like 5.46. Cut weights: 0.","hi-Latn":"Step 0: trip 1 ke paas 25% weight hai; 6 trips 5.46 jaisi gini jaati hain. Kate weights: 0."},"panels":[{"type":"cells","rows":[["1.60",null,null,null,null,null,null],["0.80",null,null,null,null,null,null],["1.20",null,null,null,null,null,null],["0.60",null,null,null,null,null,null],["1.30",null,null,null,null,null,null],["0.90",null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,1],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"1.60","tone":"main"},{"label":"Trips that count","value":"5.46","tone":"second"}]},{"caption":{"en":"Step 1: trip 1 holds 34% of all weight; 6 trips count like 4.58. Cut weights: 0.","hi-Latn":"Step 1: trip 1 ke paas 34% weight hai; 6 trips 4.58 jaisi gini jaati hain. Kate weights: 0."},"panels":[{"type":"cells","rows":[["1.60","2.24",null,null,null,null,null],["0.80","0.56",null,null,null,null,null],["1.20","0.60",null,null,null,null,null],["0.60","0.90",null,null,null,null,null],["1.30","1.56",null,null,null,null,null],["0.90","0.72",null,null,null,null,null]],"tones":[[null,"main",null,null,null,null,null],[null,"main",null,null,null,null,null],[null,"main",null,null,null,null,null],[null,"main",null,null,null,null,null],[null,"main",null,null,null,null,null],[null,"main",null,null,null,null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,2,3],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"2.24","tone":"main"},{"label":"Trips that count","value":"4.58","tone":"second"}]},{"caption":{"en":"Step 2: trip 1 holds 49% of all weight; 6 trips count like 3.30. Cut weights: 0.","hi-Latn":"Step 2: trip 1 ke paas 49% weight hai; 6 trips 3.30 jaisi gini jaati hain. Kate weights: 0."},"panels":[{"type":"cells","rows":[["1.60","2.24","3.36",null,null,null,null],["0.80","0.56","0.62",null,null,null,null],["1.20","0.60","0.54",null,null,null,null],["0.60","0.90","0.63",null,null,null,null],["1.30","1.56","1.25",null,null,null,null],["0.90","0.72","0.43",null,null,null,null]],"tones":[[null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,4,5],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"3.36","tone":"main"},{"label":"Trips that count","value":"3.30","tone":"second"}]},{"caption":{"en":"Step 3: trip 1 holds 48% of all weight; 6 trips count like 3.27. Cut weights: 1.","hi-Latn":"Step 3: trip 1 ke paas 48% weight hai; 6 trips 3.27 jaisi gini jaati hain. Kate weights: 1."},"panels":[{"type":"cells","rows":[["1.60","2.24","3.36","4.00",null,null,null],["0.80","0.56","0.62","0.55",null,null,null],["1.20","0.60","0.54","0.70",null,null,null],["0.60","0.90","0.63","0.63",null,null,null],["1.30","1.56","1.25","1.87",null,null,null],["0.90","0.72","0.43","0.52",null,null,null]],"tones":[[null,null,null,"bad",null,null,null],[null,null,null,"main",null,null,null],[null,null,null,"main",null,null,null],[null,null,null,"mute",null,null,null],[null,null,null,"main",null,null,null],[null,null,null,"main",null,null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,14,15],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"4.00","tone":"main"},{"label":"Trips that count","value":"3.27","tone":"second"}]},{"caption":{"en":"Step 4: trip 1 holds 46% of all weight; 6 trips count like 3.15. Cut weights: 1.","hi-Latn":"Step 4: trip 1 ke paas 46% weight hai; 6 trips 3.15 jaisi gini jaati hain. Kate weights: 1."},"panels":[{"type":"cells","rows":[["1.60","2.24","3.36","4.00","4.00",null,null],["0.80","0.56","0.62","0.55","0.33",null,null],["1.20","0.60","0.54","0.70","0.77",null,null],["0.60","0.90","0.63","0.63","0.63",null,null],["1.30","1.56","1.25","1.87","2.62",null,null],["0.90","0.72","0.43","0.52","0.36",null,null]],"tones":[[null,null,null,"bad","bad",null,null],[null,null,null,null,"main",null,null],[null,null,null,null,"main",null,null],[null,null,null,"mute","mute",null,null],[null,null,null,null,"main",null,null],[null,null,null,null,"main",null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,16,17],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"4.00","tone":"main"},{"label":"Trips that count","value":"3.15","tone":"second"}]},{"caption":{"en":"Step 5: trip 1 holds 46% of all weight; 6 trips count like 3.05. Cut weights: 1.","hi-Latn":"Step 5: trip 1 ke paas 46% weight hai; 6 trips 3.05 jaisi gini jaati hain. Kate weights: 1."},"panels":[{"type":"cells","rows":[["1.60","2.24","3.36","4.00","4.00","4.00",null],["0.80","0.56","0.62","0.55","0.33","0.33",null],["1.20","0.60","0.54","0.70","0.77","0.62",null],["0.60","0.90","0.63","0.63","0.63","0.63",null],["1.30","1.56","1.25","1.87","2.62","2.88",null],["0.90","0.72","0.43","0.52","0.36","0.33",null]],"tones":[[null,null,null,"bad","bad","bad",null],[null,null,null,null,null,"mute",null],[null,null,null,null,null,"main",null],[null,null,null,"mute","mute","mute",null],[null,null,null,null,null,"main",null],[null,null,null,null,null,"main",null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,18,19],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"4.00","tone":"main"},{"label":"Trips that count","value":"3.05","tone":"second"}]},{"caption":{"en":"Step 6: trip 1 holds 46% of all weight; 6 trips count like 3.01. Cut weights: 1.","hi-Latn":"Step 6: trip 1 ke paas 46% weight hai; 6 trips 3.01 jaisi gini jaati hain. Kate weights: 1."},"panels":[{"type":"cells","rows":[["1.60","2.24","3.36","4.00","4.00","4.00","4.00"],["0.80","0.56","0.62","0.55","0.33","0.33","0.33"],["1.20","0.60","0.54","0.70","0.77","0.62","0.74"],["0.60","0.90","0.63","0.63","0.63","0.63","0.63"],["1.30","1.56","1.25","1.87","2.62","2.88","2.88"],["0.90","0.72","0.43","0.52","0.36","0.33","0.16"]],"tones":[[null,null,null,"bad","bad","bad","bad"],[null,null,null,null,null,"mute","mute"],[null,null,null,null,null,null,"main"],[null,null,null,"mute","mute","mute","mute"],[null,null,null,null,null,null,"mute"],[null,null,null,null,null,null,"main"]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,20,21],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"4.00","tone":"main"},{"label":"Trips that count","value":"3.01","tone":"second"}]}]},{"frames":[{"caption":{"en":"Step 0: trip 1 holds 25% of all weight; 6 trips count like 5.46. Cut weights: 0.","hi-Latn":"Step 0: trip 1 ke paas 25% weight hai; 6 trips 5.46 jaisi gini jaati hain. Kate weights: 0."},"panels":[{"type":"cells","rows":[["1.60",null,null,null,null,null,null],["0.80",null,null,null,null,null,null],["1.20",null,null,null,null,null,null],["0.60",null,null,null,null,null,null],["1.30",null,null,null,null,null,null],["0.90",null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],["main",null,null,null,null,null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,1],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"1.60","tone":"main"},{"label":"Trips that count","value":"5.46","tone":"second"}]},{"caption":{"en":"Step 1: trip 1 holds 32% of all weight; 6 trips count like 4.76. Cut weights: 1.","hi-Latn":"Step 1: trip 1 ke paas 32% weight hai; 6 trips 4.76 jaisi gini jaati hain. Kate weights: 1."},"panels":[{"type":"cells","rows":[["1.60","2.00",null,null,null,null,null],["0.80","0.56",null,null,null,null,null],["1.20","0.60",null,null,null,null,null],["0.60","0.90",null,null,null,null,null],["1.30","1.56",null,null,null,null,null],["0.90","0.72",null,null,null,null,null]],"tones":[[null,"bad",null,null,null,null,null],[null,"main",null,null,null,null,null],[null,"main",null,null,null,null,null],[null,"main",null,null,null,null,null],[null,"main",null,null,null,null,null],[null,"main",null,null,null,null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,22,23],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"2.00","tone":"main"},{"label":"Trips that count","value":"4.76","tone":"second"}]},{"caption":{"en":"Step 2: trip 1 holds 37% of all weight; 6 trips count like 4.39. Cut weights: 1.","hi-Latn":"Step 2: trip 1 ke paas 37% weight hai; 6 trips 4.39 jaisi gini jaati hain. Kate weights: 1."},"panels":[{"type":"cells","rows":[["1.60","2.00","2.00",null,null,null,null],["0.80","0.56","0.62",null,null,null,null],["1.20","0.60","0.54",null,null,null,null],["0.60","0.90","0.63",null,null,null,null],["1.30","1.56","1.25",null,null,null,null],["0.90","0.72","0.43",null,null,null,null]],"tones":[[null,"bad","bad",null,null,null,null],[null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,24,25],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"2.00","tone":"main"},{"label":"Trips that count","value":"4.39","tone":"second"}]},{"caption":{"en":"Step 3: trip 1 holds 32% of all weight; 6 trips count like 4.39. Cut weights: 1.","hi-Latn":"Step 3: trip 1 ke paas 32% weight hai; 6 trips 4.39 jaisi gini jaati hain. Kate weights: 1."},"panels":[{"type":"cells","rows":[["1.60","2.00","2.00","2.00",null,null,null],["0.80","0.56","0.62","0.55",null,null,null],["1.20","0.60","0.54","0.70",null,null,null],["0.60","0.90","0.63","0.63",null,null,null],["1.30","1.56","1.25","1.87",null,null,null],["0.90","0.72","0.43","0.52",null,null,null]],"tones":[[null,"bad","bad","bad",null,null,null],[null,null,null,"main",null,null,null],[null,null,null,"main",null,null,null],[null,null,null,"mute",null,null,null],[null,null,null,"main",null,null,null],[null,null,null,"main",null,null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,26,27],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"2.00","tone":"main"},{"label":"Trips that count","value":"4.39","tone":"second"}]},{"caption":{"en":"Step 4: trip 1 holds 33% of all weight; 6 trips count like 4.03. Cut weights: 2.","hi-Latn":"Step 4: trip 1 ke paas 33% weight hai; 6 trips 4.03 jaisi gini jaati hain. Kate weights: 2."},"panels":[{"type":"cells","rows":[["1.60","2.00","2.00","2.00","2.00",null,null],["0.80","0.56","0.62","0.55","0.33",null,null],["1.20","0.60","0.54","0.70","0.77",null,null],["0.60","0.90","0.63","0.63","0.63",null,null],["1.30","1.56","1.25","1.87","2.00",null,null],["0.90","0.72","0.43","0.52","0.36",null,null]],"tones":[[null,"bad","bad","bad","bad",null,null],[null,null,null,null,"main",null,null],[null,null,null,null,"main",null,null],[null,null,null,"mute","mute",null,null],[null,null,null,null,"bad",null,null],[null,null,null,null,"main",null,null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,28,29],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"2.00","tone":"main"},{"label":"Trips that count","value":"4.03","tone":"second"}]},{"caption":{"en":"Step 5: trip 1 holds 34% of all weight; 6 trips count like 3.88. Cut weights: 2.","hi-Latn":"Step 5: trip 1 ke paas 34% weight hai; 6 trips 3.88 jaisi gini jaati hain. Kate weights: 2."},"panels":[{"type":"cells","rows":[["1.60","2.00","2.00","2.00","2.00","2.00",null],["0.80","0.56","0.62","0.55","0.33","0.33",null],["1.20","0.60","0.54","0.70","0.77","0.62",null],["0.60","0.90","0.63","0.63","0.63","0.63",null],["1.30","1.56","1.25","1.87","2.00","2.00",null],["0.90","0.72","0.43","0.52","0.36","0.33",null]],"tones":[[null,"bad","bad","bad","bad","bad",null],[null,null,null,null,null,"mute",null],[null,null,null,null,null,"main",null],[null,null,null,"mute","mute","mute",null],[null,null,null,null,"bad","bad",null],[null,null,null,null,null,"main",null]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,30,31],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"2.00","tone":"main"},{"label":"Trips that count","value":"3.88","tone":"second"}]},{"caption":{"en":"Step 6: trip 1 holds 34% of all weight; 6 trips count like 3.79. Cut weights: 2.","hi-Latn":"Step 6: trip 1 ke paas 34% weight hai; 6 trips 3.79 jaisi gini jaati hain. Kate weights: 2."},"panels":[{"type":"cells","rows":[["1.60","2.00","2.00","2.00","2.00","2.00","2.00"],["0.80","0.56","0.62","0.55","0.33","0.33","0.33"],["1.20","0.60","0.54","0.70","0.77","0.62","0.74"],["0.60","0.90","0.63","0.63","0.63","0.63","0.63"],["1.30","1.56","1.25","1.87","2.00","2.00","2.00"],["0.90","0.72","0.43","0.52","0.36","0.33","0.16"]],"tones":[[null,"bad","bad","bad","bad","bad","bad"],[null,null,null,null,null,"mute","mute"],[null,null,null,null,null,null,"main"],[null,null,null,"mute","mute","mute","mute"],[null,null,null,null,"bad","bad","mute"],[null,null,null,null,null,null,"main"]],"rowNames":["trip 1","trip 2","trip 3","trip 4","trip 5","trip 6"],"colNames":["t=0","t=1","t=2","t=3","t=4","t=5","t=6"],"title":{"en":"Weights. Grey: trip ended. Red: cut","hi-Latn":"Weights. Grey: trip khatam. Laal: kata"}},{"type":"plot","x":[0,6.3],"y":[0,6.5],"marks":[0,32,33],"xLabel":"step","yLabel":"trips that count"}],"readouts":[{"label":"Largest weight","value":"2.00","tone":"main"},{"label":"Trips that count","value":"3.79","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you score a new policy from old logs without running it?",
+    "back": "Weight each step by the product of new over old chances so far, divide by the sum of the weights, and watch how many logs still count: the squared sum over the sum of squares."
+  },
+  "related": [
+    "ml-desk-bill-by-step",
+    "ml-desk-loop-knows-when-to-stop",
+    "ml-guards-in-the-cheapest-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purani trips naye helper ko parkhen",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` hai, cases ki ginti. Har case ek line `E`, `S`, `A`, `gamma`, `clip` se shuru hota hai, jahan `S` aur `A` situations aur tools ki ginti hain. Phir `S` lines `policy` ke `A` chances ki; ek line `lens` ki `E` values ki; aur chaar lines `state`, `action`, `logged` aur `reward` ki saari values ki.",
+      "output_format": "Har case ke liye ek line: purana score, $V$ aur sabse chhota $N_t$, 6 decimals ke saath. `0.000001` tak ka farq chalega, ya number 1 se bada ho to uska itna hissa.",
+      "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ E ≤ 2000`\n- `1 ≤ lens[i] ≤ 300`\n- Sab cases mein kul zyada se zyada `60000` steps\n- `1 ≤ S, A ≤ 20`\n- `0.01 ≤ gamma ≤ 1` aur `1 ≤ clip ≤ 1000`\n- `0 ≤ policy[s, a] ≤ 1`, har row ka jod 1 hai\n- `0.01 ≤ logged ≤ 1`\n- `-100 ≤ reward ≤ 100`, poore number",
+      "statement_rules": {
+        "output_when_empty": "Har case mein ek trip aur har trip mein ek step hota hai.",
+        "no_answer": "Jis step ke saare weights 0 hon wo score mein 0 jodta hai, aur uski trips ki ginti 0 hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Flat steps ko table mein rakho, har trip ki ek row aur har step ka ek column. Khaali jagahon mein kya ho taaki khatam trip apna aakhri weight rakhe?",
+        "300 fractions ka product float ke liye bahut chhota ya bahut bada ho sakta hai, aur baad mein wapas bhi aa sakta hai. Kaunsa function product ko sum bana deta hai?",
+        "Ek step ke saare weights ko ek hi number se baanto to dono formula wahi rehte hain. Wo number aisa chuno ki sabse bada weight 1 ho jaaye, sums ki duniya chhodne se pehle."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har product ko exact fraction rakho aur formula par step dar step, trip dar trip chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Step ratios ke log ko 0 se pad karo, har trip par running sum lo, log clip par kaato, har step ka sabse bada ghatao, aur tabhi exp lekar sums nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Trip 1 ke ratios 2 aur 2 hain, trip 2 ka sirf 0.5. Step 0: (2 · 2 + 0.5 · 1) / 2.5 = 1.8. Step 1: 4 kat kar 3 hota hai, trip 2 apna 0.5 rakhti hai, isliye 0.5 · 18 / 3.5 = 2.571429. Wahan 3.5² / 9.25 = 1.324324 trips gini jaati hain. Purana score (2 + 3 + 1) / 2 = 3 hai."
+            },
+            {
+              "explanation": "Step 0 par akeli trip ka weight 2 hai, aur 2 · 4 / 2 = 4. Naya helper tool 1 kabhi nahi chunta, isliye step 1 par weight 0 hai: step kuch nahi jodta aur koi trip nahi gini jaati."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe purani trips aur saat steps ka table column dar column har trip ke weight se bharta hai. Neeche ek line dikhati hai ki har step par sach mein kitni trips gini jaati hain, kuch weights badhne par ginti girti hai. Control cut ko badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Naye policy ko chalaye bina purane logs se kaise score karte hain?",
+        "back": "Har step ko ab tak ke naye by purane chances ke product se weight do, weights ke sum se baanto, aur dekho kitne logs abhi bhi gine jaate hain: sum ka square by squares ka sum."
+      }
+    }
+  }
+}

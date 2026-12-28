@@ -1,0 +1,451 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-feed-believes-its-own-echo",
+  "version": 1,
+  "title": "The feed that believes its own echo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "feedback-loop",
+      "ranking",
+      "position-bias"
+    ],
+    "patterns": [
+      "inverse-weighting",
+      "group-by"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of undoing the effect of a card's place, measured by swapping neighbours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "ML system design in numbers",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has six lines: `P`, `m`, `n` and `cap`; the `P - 1` values of `up`; the `P - 1` values of `down`; then `n` values each of `card`, `place` and `click`.",
+  "output_format": "For every case four lines: the `P` looks with 6 decimals; the plain feed; the fair feed; the two worths, plain first, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ P ≤ 20, P ≤ m ≤ 500`\n- `1 ≤ n ≤ 60000, the sum of n over all cases ≤ 60000`\n- `0 ≤ up, down ≤ 100000`\n- `1 ≤ cap ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "P",
+      "type": "int",
+      "min": 2,
+      "max": 20
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 2,
+      "max": 500
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum over all cases is at most 60000"
+    },
+    {
+      "name": "cap",
+      "type": "float",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The log has at least one row, so at least one card was shown.",
+    "ties": "Equal rounded scores go by the smaller card number.",
+    "floating": "Numbers are compared with a tolerance of 0.000001. A look can be above 1 and is not cut."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-neighbour-is-not-the-top.py"
+      },
+      "expect": "WA",
+      "why": "Uses the ratio to the place just above as if it were the look compared with place 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeated-card-counts-once.py"
+      },
+      "expect": "WA",
+      "why": "Adds with a fancy index, which keeps only one of the rows of a card that appears many times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-shown-means-bad.py"
+      },
+      "expect": "WA",
+      "why": "Gives a card that was never shown the score 0, so the feed can never learn about it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-feed-judges-itself.py"
+      },
+      "expect": "WA",
+      "why": "Measures the plain feed with its own plain scores, so the echo confirms itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-cap-on-the-weight.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the cap, so one lucky click at the bottom sends a card to the top."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4 8 3\n9 7\n4 1\n0 0 0 1 1 2 2 2\n1 1 1 2 2 3 3 3\n1 1 0 1 0 0 1 0\n",
+          "expected": "1.000000 0.500000 0.125000\n0 1 3\n1 2 3\n1.277778 1.611111\n",
+          "explanation": "The looks are 1, 5/10 = 0.5 and 0.5 times 2/8 = 0.125. Fair scores: card 0 gets 2/3, card 1 one click worth 2 in 2 views = 1, card 2 one click worth 8 but capped at 3 in 3 views = 1. Card 3 was never shown: the average, 0.889."
+        },
+        {
+          "input": "1\n2 2 2 10\n0\n0\n1 1\n1 2\n1 1\n",
+          "expected": "1.000000 1.000000\n0 1\n0 1\n2.000000 2.000000\n",
+          "explanation": "No clicks in the swap test, so 1 / 1 leaves both looks at 1. Card 1 was clicked both times and card 0 was never shown, so it gets the average, also 1. The tie goes to card 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 1\n3\n1\n0\n1\n1\n",
+          "note": "one row, clicked at the top"
+        },
+        {
+          "input": "1\n2 3 1 5\n1\n0\n2\n2\n0\n",
+          "note": "one row, not clicked"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 4 100\n100000\n0\n0 0 1 1\n1 1 2 2\n1 0 1 0\n",
+          "note": "the largest fall between two places, the cap holds"
+        },
+        {
+          "input": "1\n3 3 6 1\n10 5\n5 2\n2 2 1 1 0 0\n1 2 3 1 2 3\n1 0 0 1 1 1\n",
+          "note": "cap 1 makes both scores the same"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 8 4\n19\n9\n1 1 1 1 1 1 0 0\n2 2 2 2 2 2 1 1\n1 1 1 0 0 0 1 0\n",
+          "note": "one card shown many times in one place"
+        },
+        {
+          "input": "1\n3 3 6 10\n4 9\n9 4\n0 0 1 1 2 2\n1 1 2 2 3 3\n1 0 1 0 1 0\n",
+          "note": "a lower place that is looked at more than the top"
+        },
+        {
+          "input": "1\n3 5 5 10\n8 4\n4 2\n4 3 2 1 0\n1 2 3 1 2\n0 0 0 0 0\n",
+          "note": "nobody clicked anything: order by number"
+        },
+        {
+          "input": "1\n2 6 6 10\n99\n24\n1 1 3 3 5 5\n1 1 2 2 2 1\n1 1 1 0 0 0\n",
+          "note": "half of the cards were never shown"
+        },
+        {
+          "input": "1\n4 4 12 3\n99 49 24\n49 24 4\n0 0 0 1 1 1 2 2 2 3 3 3\n1 1 1 2 2 2 3 3 3 4 4 4\n1 1 0 1 1 0 1 0 0 1 0 0\n",
+          "note": "one lucky click at the bottom, held by the cap"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          6,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          10,
+          60,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          5,
+          8,
+          40,
+          "steep"
+        ],
+        [
+          14,
+          40,
+          5,
+          8,
+          30,
+          "flat"
+        ],
+        [
+          15,
+          40,
+          8,
+          20,
+          100,
+          "steep"
+        ],
+        [
+          16,
+          40,
+          3,
+          4,
+          12,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20,
+          500,
+          60000,
+          "full"
+        ],
+        [
+          22,
+          2,
+          20,
+          300,
+          30000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          10,
+          60,
+          1000,
+          "steep"
+        ],
+        [
+          32,
+          60,
+          10,
+          60,
+          1000,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The swap test tells you place 2 against 1 and place 3 against 2. How do you get place 3 against place 1?",
+    "Give each row of the log its weight first, from its place. Then both scores are sums per card, once of `click` and once of `click` times weight.",
+    "`np.bincount(card, weights=..., minlength=m)` adds up rows of the same card; writing `s[card] += w` counts a repeated card only once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · n)",
+      "space": "O(m)",
+      "summary": "For every card read the whole log again, adding its clicks and its weighted clicks one at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m log m)",
+      "space": "O(n + m)",
+      "summary": "Chain the swap ratios into one look per place, turn each click into its weight, add up per card in one step, and sort both score lists."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of four places over ten rounds, with the card that sat in each place. With plain scores the best card stays stuck at the bottom; with fair scores it rises to the top. Bars compare how good each card is with what the feed believes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"score","kind":"choice","label":{"en":"Tomorrow's order uses","hi-Latn":"Kal ka kram"},"values":["plain","fair"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Round 1: the best card D is at place 4 and gets 4 clicks in 60 views. Next round it is at place 4.","hi-Latn":"Round 1: sabse achha card D jagah 4 par hai aur 60 views mein 4 clicks paata hai. Agle round mein wo jagah 4 par hai."},"panels":[{"type":"cells","rows":[["A",null,null,null,null,null,null,null,null,null],["B",null,null,null,null,null,null,null,null,null],["C",null,null,null,null,null,null,null,null,null],["D",null,null,null,null,null,null,null,null,null]],"tones":[["mute",null,null,null,null,null,null,null,null,null],["mute",null,null,null,null,null,null,null,null,null],["mute",null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.4,0.36,0.2,0.44,0.2333,0.6,0.06667],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.07","tone":"main"}]},{"caption":{"en":"Round 2: the best card D is at place 4 and gets 5 clicks in 60 views. Next round it is at place 4.","hi-Latn":"Round 2: sabse achha card D jagah 4 par hai aur 60 views mein 5 clicks paata hai. Agle round mein wo jagah 4 par hai."},"panels":[{"type":"cells","rows":[["A","A",null,null,null,null,null,null,null,null],["B","C",null,null,null,null,null,null,null,null],["C","B",null,null,null,null,null,null,null,null],["D","D",null,null,null,null,null,null,null,null]],"tones":[["mute","mute",null,null,null,null,null,null,null,null],["mute","mute",null,null,null,null,null,null,null,null],["mute","mute",null,null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null,null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3583,0.36,0.175,0.44,0.225,0.6,0.075],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.07","tone":"main"}]},{"caption":{"en":"Round 3: the best card D is at place 4 and gets 7 clicks in 60 views. Next round it is at place 4.","hi-Latn":"Round 3: sabse achha card D jagah 4 par hai aur 60 views mein 7 clicks paata hai. Agle round mein wo jagah 4 par hai."},"panels":[{"type":"cells","rows":[["A","A","A",null,null,null,null,null,null,null],["B","C","C",null,null,null,null,null,null,null],["C","B","B",null,null,null,null,null,null,null],["D","D","D",null,null,null,null,null,null,null]],"tones":[["mute","mute","mute",null,null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null,null,null],["good","good","good",null,null,null,null,null,null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3611,0.36,0.1722,0.44,0.2333,0.6,0.08889],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.09","tone":"main"}]},{"caption":{"en":"Round 4: the best card D is at place 4 and gets 6 clicks in 60 views. Next round it is at place 4.","hi-Latn":"Round 4: sabse achha card D jagah 4 par hai aur 60 views mein 6 clicks paata hai. Agle round mein wo jagah 4 par hai."},"panels":[{"type":"cells","rows":[["A","A","A","A",null,null,null,null,null,null],["B","C","C","C",null,null,null,null,null,null],["C","B","B","B",null,null,null,null,null,null],["D","D","D","D",null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute",null,null,null,null,null,null],["mute","mute","mute","mute",null,null,null,null,null,null],["mute","mute","mute","mute",null,null,null,null,null,null],["good","good","good","good",null,null,null,null,null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3417,0.36,0.1833,0.44,0.2458,0.6,0.09167],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.09","tone":"main"}]},{"caption":{"en":"Round 5: the best card D is at place 4 and gets 8 clicks in 60 views. Next round it is at place 4.","hi-Latn":"Round 5: sabse achha card D jagah 4 par hai aur 60 views mein 8 clicks paata hai. Agle round mein wo jagah 4 par hai."},"panels":[{"type":"cells","rows":[["A","A","A","A","A",null,null,null,null,null],["B","C","C","C","C",null,null,null,null,null],["C","B","B","B","B",null,null,null,null,null],["D","D","D","D","D",null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute",null,null,null,null,null],["mute","mute","mute","mute","mute",null,null,null,null,null],["mute","mute","mute","mute","mute",null,null,null,null,null],["good","good","good","good","good",null,null,null,null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3567,0.36,0.1633,0.44,0.26,0.6,0.1],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.10","tone":"main"}]},{"caption":{"en":"Round 6: the best card D is at place 4 and gets 4 clicks in 60 views. Next round it is at place 4.","hi-Latn":"Round 6: sabse achha card D jagah 4 par hai aur 60 views mein 4 clicks paata hai. Agle round mein wo jagah 4 par hai."},"panels":[{"type":"cells","rows":[["A","A","A","A","A","A",null,null,null,null],["B","C","C","C","C","C",null,null,null,null],["C","B","B","B","B","B",null,null,null,null],["D","D","D","D","D","D",null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute",null,null,null,null],["mute","mute","mute","mute","mute","mute",null,null,null,null],["mute","mute","mute","mute","mute","mute",null,null,null,null],["good","good","good","good","good","good",null,null,null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3528,0.36,0.1583,0.44,0.2722,0.6,0.09444],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.09","tone":"main"}]},{"caption":{"en":"Round 7: the best card D is at place 4 and gets 12 clicks in 60 views. Next round it is at place 4.","hi-Latn":"Round 7: sabse achha card D jagah 4 par hai aur 60 views mein 12 clicks paata hai. Agle round mein wo jagah 4 par hai."},"panels":[{"type":"cells","rows":[["A","A","A","A","A","A","A",null,null,null],["B","C","C","C","C","C","C",null,null,null],["C","B","B","B","B","B","B",null,null,null],["D","D","D","D","D","D","D",null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute",null,null,null],["mute","mute","mute","mute","mute","mute","mute",null,null,null],["mute","mute","mute","mute","mute","mute","mute",null,null,null],["good","good","good","good","good","good","good",null,null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3452,0.36,0.1524,0.44,0.2667,0.6,0.1095],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.11","tone":"main"}]},{"caption":{"en":"Round 8: the best card D is at place 4 and gets 8 clicks in 60 views. Next round it is at place 4.","hi-Latn":"Round 8: sabse achha card D jagah 4 par hai aur 60 views mein 8 clicks paata hai. Agle round mein wo jagah 4 par hai."},"panels":[{"type":"cells","rows":[["A","A","A","A","A","A","A","A",null,null],["B","C","C","C","C","C","C","C",null,null],["C","B","B","B","B","B","B","B",null,null],["D","D","D","D","D","D","D","D",null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute",null,null],["mute","mute","mute","mute","mute","mute","mute","mute",null,null],["mute","mute","mute","mute","mute","mute","mute","mute",null,null],["good","good","good","good","good","good","good","good",null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3375,0.36,0.1479,0.44,0.2583,0.6,0.1125],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.11","tone":"main"}]},{"caption":{"en":"Round 9: the best card D is at place 4 and gets 11 clicks in 60 views. Next round it is at place 4.","hi-Latn":"Round 9: sabse achha card D jagah 4 par hai aur 60 views mein 11 clicks paata hai. Agle round mein wo jagah 4 par hai."},"panels":[{"type":"cells","rows":[["A","A","A","A","A","A","A","A","A",null],["B","C","C","C","C","C","C","C","C",null],["C","B","B","B","B","B","B","B","B",null],["D","D","D","D","D","D","D","D","D",null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null],["good","good","good","good","good","good","good","good","good",null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3444,0.36,0.1407,0.44,0.2574,0.6,0.1204],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.12","tone":"main"}]},{"caption":{"en":"Round 10: the best card D is at place 4 and gets 5 clicks in 60 views. Next round it is at place 4.","hi-Latn":"Round 10: sabse achha card D jagah 4 par hai aur 60 views mein 5 clicks paata hai. Agle round mein wo jagah 4 par hai."},"panels":[{"type":"cells","rows":[["A","A","A","A","A","A","A","A","A","A"],["B","C","C","C","C","C","C","C","C","C"],["C","B","B","B","B","B","B","B","B","B"],["D","D","D","D","D","D","D","D","D","D"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["good","good","good","good","good","good","good","good","good","good"]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.34,0.36,0.1383,0.44,0.2583,0.6,0.1167],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.12","tone":"main"}]}]},{"frames":[{"caption":{"en":"Round 1: the best card D is at place 4 and gets 4 clicks in 60 views. Next round it is at place 4.","hi-Latn":"Round 1: sabse achha card D jagah 4 par hai aur 60 views mein 4 clicks paata hai. Agle round mein wo jagah 4 par hai."},"panels":[{"type":"cells","rows":[["A",null,null,null,null,null,null,null,null,null],["B",null,null,null,null,null,null,null,null,null],["C",null,null,null,null,null,null,null,null,null],["D",null,null,null,null,null,null,null,null,null]],"tones":[["mute",null,null,null,null,null,null,null,null,null],["mute",null,null,null,null,null,null,null,null,null],["mute",null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.4,0.36,0.3636,0.44,0.7292,0.6,0.3333],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.33","tone":"main"}]},{"caption":{"en":"Round 2: the best card D is at place 4 and gets 5 clicks in 60 views. Next round it is at place 3.","hi-Latn":"Round 2: sabse achha card D jagah 4 par hai aur 60 views mein 5 clicks paata hai. Agle round mein wo jagah 3 par hai."},"panels":[{"type":"cells","rows":[["A","C",null,null,null,null,null,null,null,null],["B","A",null,null,null,null,null,null,null,null],["C","B",null,null,null,null,null,null,null,null],["D","D",null,null,null,null,null,null,null,null]],"tones":[["mute","mute",null,null,null,null,null,null,null,null],["mute","mute",null,null,null,null,null,null,null,null],["mute","mute",null,null,null,null,null,null,null,null],["good","good",null,null,null,null,null,null,null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3364,0.36,0.4162,0.44,0.5896,0.6,0.375],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.38","tone":"main"}]},{"caption":{"en":"Round 3: the best card D is at place 3 and gets 16 clicks in 60 views. Next round it is at place 2.","hi-Latn":"Round 3: sabse achha card D jagah 3 par hai aur 60 views mein 16 clicks paata hai. Agle round mein wo jagah 2 par hai."},"panels":[{"type":"cells","rows":[["A","C","C",null,null,null,null,null,null,null],["B","A","B",null,null,null,null,null,null,null],["C","B","D",null,null,null,null,null,null,null],["D","D","A",null,null,null,null,null,null,null]],"tones":[["mute","mute","mute",null,null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null,null,null],["mute","mute","good",null,null,null,null,null,null,null],["good","good","mute",null,null,null,null,null,null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3076,0.36,0.3987,0.44,0.5653,0.6,0.5278],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.53","tone":"main"}]},{"caption":{"en":"Round 4: the best card D is at place 2 and gets 23 clicks in 60 views. Next round it is at place 1.","hi-Latn":"Round 4: sabse achha card D jagah 2 par hai aur 60 views mein 23 clicks paata hai. Agle round mein wo jagah 1 par hai."},"panels":[{"type":"cells","rows":[["A","C","C","C",null,null,null,null,null,null],["B","A","B","D",null,null,null,null,null,null],["C","B","D","B",null,null,null,null,null,null],["D","D","A","A",null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute",null,null,null,null,null,null],["mute","mute","mute","good",null,null,null,null,null,null],["mute","mute","good","mute",null,null,null,null,null,null],["good","good","mute","mute",null,null,null,null,null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.2932,0.36,0.4683,0.44,0.5323,0.6,0.5701],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.57","tone":"main"}]},{"caption":{"en":"Round 5: the best card D is at place 1 and gets 29 clicks in 60 views. Next round it is at place 1.","hi-Latn":"Round 5: sabse achha card D jagah 1 par hai aur 60 views mein 29 clicks paata hai. Agle round mein wo jagah 1 par hai."},"panels":[{"type":"cells","rows":[["A","C","C","C","D",null,null,null,null,null],["B","A","B","D","C",null,null,null,null,null],["C","B","D","B","B",null,null,null,null,null],["D","D","A","A","A",null,null,null,null,null]],"tones":[["mute","mute","mute","mute","good",null,null,null,null,null],["mute","mute","mute","good","mute",null,null,null,null,null],["mute","mute","good","mute","mute",null,null,null,null,null],["good","good","mute","mute","mute",null,null,null,null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3012,0.36,0.4267,0.44,0.541,0.6,0.5527],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.55","tone":"main"}]},{"caption":{"en":"Round 6: the best card D is at place 1 and gets 34 clicks in 60 views. Next round it is at place 1.","hi-Latn":"Round 6: sabse achha card D jagah 1 par hai aur 60 views mein 34 clicks paata hai. Agle round mein wo jagah 1 par hai."},"panels":[{"type":"cells","rows":[["A","C","C","C","D","D",null,null,null,null],["B","A","B","D","C","C",null,null,null,null],["C","B","D","B","B","B",null,null,null,null],["D","D","A","A","A","A",null,null,null,null]],"tones":[["mute","mute","mute","mute","good","good",null,null,null,null],["mute","mute","mute","good","mute","mute",null,null,null,null],["mute","mute","good","mute","mute","mute",null,null,null,null],["good","good","mute","mute","mute","mute",null,null,null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.2788,0.36,0.425,0.44,0.5518,0.6,0.5551],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.56","tone":"main"}]},{"caption":{"en":"Round 7: the best card D is at place 1 and gets 36 clicks in 60 views. Next round it is at place 1.","hi-Latn":"Round 7: sabse achha card D jagah 1 par hai aur 60 views mein 36 clicks paata hai. Agle round mein wo jagah 1 par hai."},"panels":[{"type":"cells","rows":[["A","C","C","C","D","D","D",null,null,null],["B","A","B","D","C","C","C",null,null,null],["C","B","D","B","B","B","B",null,null,null],["D","D","A","A","A","A","A",null,null,null]],"tones":[["mute","mute","mute","mute","good","good","good",null,null,null],["mute","mute","mute","good","mute","mute","mute",null,null,null],["mute","mute","good","mute","mute","mute","mute",null,null,null],["good","good","mute","mute","mute","mute","mute",null,null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3223,0.36,0.4164,0.44,0.5336,0.6,0.5615],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.56","tone":"main"}]},{"caption":{"en":"Round 8: the best card D is at place 1 and gets 37 clicks in 60 views. Next round it is at place 1.","hi-Latn":"Round 8: sabse achha card D jagah 1 par hai aur 60 views mein 37 clicks paata hai. Agle round mein wo jagah 1 par hai."},"panels":[{"type":"cells","rows":[["A","C","C","C","D","D","D","D",null,null],["B","A","B","D","C","C","C","C",null,null],["C","B","D","B","B","B","B","B",null,null],["D","D","A","A","A","A","A","A",null,null]],"tones":[["mute","mute","mute","mute","good","good","good","good",null,null],["mute","mute","mute","good","mute","mute","mute","mute",null,null],["mute","mute","good","mute","mute","mute","mute","mute",null,null],["good","good","mute","mute","mute","mute","mute","mute",null,null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3237,0.36,0.4099,0.44,0.5124,0.6,0.5684],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.57","tone":"main"}]},{"caption":{"en":"Round 9: the best card D is at place 1 and gets 30 clicks in 60 views. Next round it is at place 1.","hi-Latn":"Round 9: sabse achha card D jagah 1 par hai aur 60 views mein 30 clicks paata hai. Agle round mein wo jagah 1 par hai."},"panels":[{"type":"cells","rows":[["A","C","C","C","D","D","D","D","D",null],["B","A","B","D","C","C","C","C","C",null],["C","B","D","B","B","B","B","B","B",null],["D","D","A","A","A","A","A","A","A",null]],"tones":[["mute","mute","mute","mute","good","good","good","good","good",null],["mute","mute","mute","good","mute","mute","mute","mute","mute",null],["mute","mute","good","mute","mute","mute","mute","mute","mute",null],["good","good","mute","mute","mute","mute","mute","mute","mute",null]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3433,0.36,0.3933,0.44,0.5059,0.6,0.5608],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.56","tone":"main"}]},{"caption":{"en":"Round 10: the best card D is at place 1 and gets 36 clicks in 60 views. Next round it is at place 1.","hi-Latn":"Round 10: sabse achha card D jagah 1 par hai aur 60 views mein 36 clicks paata hai. Agle round mein wo jagah 1 par hai."},"panels":[{"type":"cells","rows":[["A","C","C","C","D","D","D","D","D","D"],["B","A","B","D","C","C","C","C","C","C"],["C","B","D","B","B","B","B","B","B","B"],["D","D","A","A","A","A","A","A","A","A"]],"tones":[["mute","mute","mute","mute","good","good","good","good","good","good"],["mute","mute","mute","good","mute","mute","mute","mute","mute","mute"],["mute","mute","good","mute","mute","mute","mute","mute","mute","mute"],["good","good","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["place 1","place 2","place 3","place 4"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Who sat where, round by round","hi-Latn":"Har round mein kaun kahan tha"}},{"type":"bars","names":["A true","A seen","B true","B seen","C true","C seen","D true","D seen"],"values":[0.3,0.3256,0.36,0.3904,0.44,0.5038,0.6,0.5647],"range":[0,0.8],"tones":["mute","main","mute","main","mute","main","good","main"],"title":{"en":"True liking and what the feed believes","hi-Latn":"Asli pasand aur feed ka yakeen"}}],"readouts":[{"label":"D true","value":"0.60","tone":"good"},{"label":"D believed","value":"0.56","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A feed learns from its own clicks. How do you stop it from only confirming its order?",
+    "back": "Measure how much each place is looked at by swapping neighbours, divide each click by that look (with a cap), and give unseen cards an average chance."
+  },
+  "related": [
+    "ml-three-sieves-for-a-place",
+    "ml-riders-are-not-the-same-now",
+    "ml-quiet-twin-of-the-eta"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Apni hi goonj par yakeen karti feed",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chhah lines hain: `P`, `m`, `n` aur `cap`; `up` ki `P - 1` values; `down` ki `P - 1` values; phir `card`, `place` aur `click` ki `n` values, ek ek line mein.",
+      "output_format": "Har case ke liye chaar lines: `P` looks 6 decimals ke saath; plain feed; fair feed; dono worth, plain pehle, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ P ≤ 20, P ≤ m ≤ 500`\n- `1 ≤ n ≤ 60000, the sum of n over all cases ≤ 60000`\n- `0 ≤ up, down ≤ 100000`\n- `1 ≤ cap ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Log mein kam se kam ek row hai, isliye kam se kam ek card dikha hai.",
+        "ties": "Barabar rounded scores par chhota card number pehle.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain. Look 1 se upar ho sakta hai aur use kaata nahi jaata."
+      },
+      "hints": [
+        "Swap test jagah 2 ko 1 se aur jagah 3 ko 2 se milata hai. Jagah 3 ko jagah 1 se kaise miloge?",
+        "Pehle log ki har row ko uski jagah se weight do. Phir dono scores har card ke sum hain, ek baar `click` ka aur ek baar `click` guna weight ka.",
+        "`np.bincount(card, weights=..., minlength=m)` ek hi card ki rows jodta hai; `s[card] += w` likhne se baar baar aaya card sirf ek baar ginta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har card ke liye poora log phir se padho, uske clicks aur weight wale clicks ek ek karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Swap ratios ko jodkar har jagah ka look banao, har click ko uska weight do, ek step mein har card ka sum lo, aur dono score lists sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Looks 1, 5/10 = 0.5 aur 0.5 guna 2/8 = 0.125 hain. Fair scores: card 0 ko 2/3, card 1 ko 2 views mein 2 ka ek click = 1, card 2 ko 3 views mein 8 ka ek click jo cap se 3 hua = 1. Card 3 kabhi nahi dikha: average, 0.889."
+            },
+            {
+              "explanation": "Swap test mein koi click nahi, isliye 1 / 1 se dono looks 1 rehte hain. Card 1 dono baar click hua aur card 0 kabhi nahi dikha, isliye use average milta hai, wo bhi 1. Barabari card 0 ko jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar jagahon aur das rounds ka table, har jagah par kaunsa card tha. Plain scores se sabse achha card neeche hi atka rehta hai; fair scores se wo upar aa jaata hai. Bars dikhate hain ki har card asal mein kitna achha hai aur feed kya maanti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Feed apne hi clicks se seekhti hai. Use sirf apna kram pakka karne se kaise rokein?",
+        "back": "Padosiyon ko swap karke naapo ki har jagah kitni dekhi jaati hai, har click ko us look se bhaag do (cap ke saath), aur na dikhe cards ko average mauka do."
+      }
+    }
+  }
+}

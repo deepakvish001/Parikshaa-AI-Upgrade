@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rides-to-requests-a-second",
+  "version": 1,
+  "title": "From riders to requests a second",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1140,
+  "tags": {
+    "topics": [
+      "numpy",
+      "system-design",
+      "capacity"
+    ],
+    "patterns": [
+      "unit-conversion",
+      "sum-then-max"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cab app, numbers and tests; the everyday sizing sum that comes before any system design.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "ML system design in numbers",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `k`, `users`, `copies`, `days`, where `k` is the number of services. Then comes one line a service: `calls`, `size`, `keep` and the 24 values of its row of `shape`, from hour 0 to hour 23.",
+  "output_format": "For every case one line with the three numbers, 6 decimals each: average, busiest hour, gigabytes. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 50`\n- `0 ≤ users ≤ 1000000000`\n- `1 ≤ copies ≤ 5`\n- `1 ≤ days ≤ 3650`\n- `0 ≤ calls ≤ 500, at most 2 decimals`\n- `0 ≤ size ≤ 1000000`\n- `0 ≤ keep ≤ 3650`\n- `0 ≤ shape ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "users",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "copies",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 1,
+      "max": 3650
+    },
+    {
+      "name": "calls",
+      "type": "float",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 0,
+      "max": 3650
+    },
+    {
+      "name": "shape",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no users all three numbers are 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-every-services-peak.py"
+      },
+      "expect": "WA",
+      "why": "Adds the busiest hour of each service, although the services may be busy at different hours."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-days-it-has-not-lived.py"
+      },
+      "expect": "WA",
+      "why": "Fills the disk with all the days a service may keep, even when the app is younger than that."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-quiet-row-means-no-requests.py"
+      },
+      "expect": "WA",
+      "why": "Treats a row of zeros as a service without requests instead of one that is used evenly."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 864000 3 10\n10.00 500 30 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n5.00 1000 7 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0\n",
+          "expected": "150.000000 1000.000000 220.320000\n",
+          "explanation": "Service 1 is even: 100 a second all day. Service 2 has 4,320,000 requests, three quarters of them in hour 18: 900 a second. The disk holds 10 days of the first and 7 of the second, three times."
+        },
+        {
+          "input": "1\n2 36000 1 1\n1.00 100 1 0 0 0 0 0 0 0 0 0 5 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n2.00 0 5 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 8 0 0 0\n",
+          "expected": "1.250000 20.000000 0.003600\n",
+          "explanation": "One service needs 10 a second in hour 9, the other 20 in hour 20. They never meet, so the busiest hour is 20 and not 30."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1.00 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+          "note": "one service, one user, even"
+        },
+        {
+          "input": "1\n1 0 1 1\n5.00 100 10 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "nobody uses the app"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1000000000 5 3650\n500.00 1000000 3650 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000\n500.00 1000000 3649 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1000\n",
+          "note": "the largest users, sizes and ages: more bytes than a 64-bit whole number holds"
+        },
+        {
+          "input": "1\n2 500000 2 40\n0.00 900 30 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n2.50 900 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7\n",
+          "note": "no calls at all beside a service that keeps nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 100000 2 5\n4.00 2000 30 1 2 3 4 5 6 7 8 9 8 7 6 5 4 3 2 1 1 1 1 1 1 1 1\n1 100000 2 50\n4.00 2000 30 1 2 3 4 5 6 7 8 9 8 7 6 5 4 3 2 1 1 1 1 1 1 1 1\n1 100000 2 30\n4.00 2000 30 1 2 3 4 5 6 7 8 9 8 7 6 5 4 3 2 1 1 1 1 1 1 1 1\n",
+          "note": "the app is younger than what it may keep, then older, then the same"
+        },
+        {
+          "input": "1\n2 720000 1 3\n6.00 300 2 0 0 0 0 0 0 0 0 0 5 0 4 0 0 0 0 0 0 0 0 0 0 0 0\n6.00 300 2 0 0 0 0 0 0 0 0 0 0 0 4 0 5 0 0 0 0 0 0 0 0 0 0\n",
+          "note": "two services whose busy hours are far apart; the app is busiest in between"
+        },
+        {
+          "input": "1\n2 360000 1 4\n3.00 700 9 0 0 0 1000 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 500 0 0\n30.00 700 9 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1\n",
+          "note": "a row of large weights must not outweigh a row of small ones"
+        },
+        {
+          "input": "1\n3 432000 4 12\n2.00 100 12 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n8.50 250 11 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n0.50 9000 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+          "note": "several even services only"
+        },
+        {
+          "input": "2\n1 90000 3 2\n1.25 640 1 9 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1\n1 90000 3 2\n1.25 640 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9\n",
+          "note": "the busiest hour is the first and the last of the day"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          3,
+          "apart"
+        ],
+        [
+          13,
+          30,
+          4,
+          "quiet"
+        ],
+        [
+          14,
+          30,
+          4,
+          "young"
+        ],
+        [
+          15,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          6,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40,
+          50,
+          "full"
+        ],
+        [
+          22,
+          60,
+          50,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          50,
+          "apart"
+        ],
+        [
+          32,
+          60,
+          30,
+          "young"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many seconds are in a day, and how many in an hour? The average needs one of them, the busiest hour the other.",
+    "Two services may be busy at different hours. First find the load of the whole app hour by hour, and only then look for the largest.",
+    "Divide each row of `shape` by its own sum, multiply it by the requests a day of that service, add the rows, then take the largest column over 3600. For the disk, a service holds the smaller of `days` and `keep[i]` days."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(24 k)",
+      "space": "O(1)",
+      "summary": "Go through the 24 hours one by one and add every service's requests for that hour; then add up the stored bytes service by service."
+    },
+    {
+      "name": "optimal",
+      "time": "O(24 k)",
+      "space": "O(24 k)",
+      "summary": "Turn every row into shares of the day, scale by the requests a day, add over the services and only then take the largest hour; the disk is one weighted sum with the smaller of the two ages."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The load of two services over the 24 hours of a day and, above them, their sum. The day is drawn hour by hour while the highest sum so far is marked. A control moves the hour at which the second service is busiest.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"peak","kind":"choice","label":{"en":"Service 2 busy hour","hi-Latn":"Service 2 ka busy ghanta"},"values":["9","14","19"],"start":2}],"marks":[{"type":"line","points":[[0,9],[1,9.005],[2,9.043],[3,9.292],[4,10.49],[5,14.63],[6,24.85],[7,42.2],[8,60.75],[9,69],[10,60.75],[11,42.2],[12,24.85],[13,14.63],[14,10.49],[15,9.292],[16,9.043],[17,9.005],[18,9],[19,9],[20,9],[21,9],[22,9],[23,9]],"tone":"second","dashed":true},{"type":"line","points":[[0,6.75],[1,6.753],[2,6.782],[3,6.969],[4,7.865],[5,10.97],[6,18.64],[7,31.65],[8,45.56],[9,51.75],[10,45.56],[11,31.65],[12,18.64],[13,10.97],[14,7.865],[15,6.969],[16,6.782],[17,6.753],[18,6.75],[19,6.75],[20,6.75],[21,6.75],[22,6.75],[23,6.75]],"tone":"third","dashed":true},{"type":"segments","pairs":[[0,35.91,23,35.91]],"tone":"mute"},{"type":"line","points":[[0,15.75],[1,15.76]],"tone":"main"},{"type":"dots","points":[[1,15.76]],"tone":"bad","big":true},{"type":"words","at":[1.7,40.91],"text":{"en":"average","hi-Latn":"average"},"tone":"mute"},{"type":"line","points":[[0,15.75],[1,15.76],[2,15.82],[3,16.26]],"tone":"main"},{"type":"dots","points":[[3,16.26]],"tone":"bad","big":true},{"type":"line","points":[[0,15.75],[1,15.76],[2,15.82],[3,16.26],[4,18.35],[5,25.6]],"tone":"main"},{"type":"dots","points":[[5,25.6]],"tone":"bad","big":true},{"type":"line","points":[[0,15.75],[1,15.76],[2,15.82],[3,16.26],[4,18.35],[5,25.6],[6,43.48],[7,73.85]],"tone":"main"},{"type":"dots","points":[[7,73.85]],"tone":"bad","big":true},{"type":"line","points":[[0,15.75],[1,15.76],[2,15.82],[3,16.26],[4,18.35],[5,25.6],[6,43.48],[7,73.85],[8,106.3],[9,120.8]],"tone":"main"},{"type":"dots","points":[[9,120.8]],"tone":"bad","big":true},{"type":"line","points":[[0,15.75],[1,15.76],[2,15.82],[3,16.26],[4,18.35],[5,25.6],[6,43.48],[7,73.85],[8,106.3],[9,120.8],[10,106.3],[11,73.85]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.76],[2,15.82],[3,16.26],[4,18.35],[5,25.6],[6,43.48],[7,73.85],[8,106.3],[9,120.8],[10,106.3],[11,73.85],[12,43.48],[13,25.6]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.76],[2,15.82],[3,16.26],[4,18.35],[5,25.6],[6,43.48],[7,73.85],[8,106.3],[9,120.8],[10,106.3],[11,73.85],[12,43.48],[13,25.6],[14,18.35],[15,16.26]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.76],[2,15.82],[3,16.26],[4,18.35],[5,25.6],[6,43.48],[7,73.85],[8,106.3],[9,120.8],[10,106.3],[11,73.85],[12,43.48],[13,25.6],[14,18.35],[15,16.26],[16,15.82],[17,15.76]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.76],[2,15.82],[3,16.26],[4,18.35],[5,25.6],[6,43.48],[7,73.85],[8,106.3],[9,120.8],[10,106.3],[11,73.85],[12,43.48],[13,25.6],[14,18.35],[15,16.26],[16,15.82],[17,15.76],[18,15.75],[19,15.75]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.76],[2,15.82],[3,16.26],[4,18.35],[5,25.6],[6,43.48],[7,73.85],[8,106.3],[9,120.8],[10,106.3],[11,73.85],[12,43.48],[13,25.6],[14,18.35],[15,16.26],[16,15.82],[17,15.76],[18,15.75],[19,15.75],[20,15.75],[21,15.75]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.76],[2,15.82],[3,16.26],[4,18.35],[5,25.6],[6,43.48],[7,73.85],[8,106.3],[9,120.8],[10,106.3],[11,73.85],[12,43.48],[13,25.6],[14,18.35],[15,16.26],[16,15.82],[17,15.76],[18,15.75],[19,15.75],[20,15.75],[21,15.75],[22,15.75],[23,15.75]],"tone":"main"},{"type":"line","points":[[0,6.75],[1,6.75],[2,6.75],[3,6.75],[4,6.75],[5,6.75],[6,6.753],[7,6.782],[8,6.969],[9,7.865],[10,10.97],[11,18.64],[12,31.65],[13,45.56],[14,51.75],[15,45.56],[16,31.65],[17,18.64],[18,10.97],[19,7.865],[20,6.969],[21,6.782],[22,6.753],[23,6.75]],"tone":"third","dashed":true},{"type":"line","points":[[0,15.75],[1,15.75]],"tone":"main"},{"type":"dots","points":[[1,15.75]],"tone":"bad","big":true},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04]],"tone":"main"},{"type":"dots","points":[[3,16.04]],"tone":"bad","big":true},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38]],"tone":"main"},{"type":"dots","points":[[5,21.38]],"tone":"bad","big":true},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.98]],"tone":"main"},{"type":"dots","points":[[7,48.98]],"tone":"bad","big":true},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.98],[8,67.72],[9,76.86]],"tone":"main"},{"type":"dots","points":[[9,76.86]],"tone":"bad","big":true},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.98],[8,67.72],[9,76.86],[10,71.72],[11,60.84]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.98],[8,67.72],[9,76.86],[10,71.72],[11,60.84],[12,56.5],[13,60.19]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.98],[8,67.72],[9,76.86],[10,71.72],[11,60.84],[12,56.5],[13,60.19],[14,62.24],[15,54.85]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.98],[8,67.72],[9,76.86],[10,71.72],[11,60.84],[12,56.5],[13,60.19],[14,62.24],[15,54.85],[16,40.69],[17,27.64]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.98],[8,67.72],[9,76.86],[10,71.72],[11,60.84],[12,56.5],[13,60.19],[14,62.24],[15,54.85],[16,40.69],[17,27.64],[18,19.97],[19,16.86]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.98],[8,67.72],[9,76.86],[10,71.72],[11,60.84],[12,56.5],[13,60.19],[14,62.24],[15,54.85],[16,40.69],[17,27.64],[18,19.97],[19,16.86],[20,15.97],[21,15.78]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.98],[8,67.72],[9,76.86],[10,71.72],[11,60.84],[12,56.5],[13,60.19],[14,62.24],[15,54.85],[16,40.69],[17,27.64],[18,19.97],[19,16.86],[20,15.97],[21,15.78],[22,15.75],[23,15.75]],"tone":"main"},{"type":"line","points":[[0,6.75],[1,6.75],[2,6.75],[3,6.75],[4,6.75],[5,6.75],[6,6.75],[7,6.75],[8,6.75],[9,6.75],[10,6.75],[11,6.753],[12,6.782],[13,6.969],[14,7.865],[15,10.97],[16,18.64],[17,31.65],[18,45.56],[19,51.75],[20,45.56],[21,31.65],[22,18.64],[23,10.97]],"tone":"third","dashed":true},{"type":"segments","pairs":[[0,35.85,23,35.85]],"tone":"mute"},{"type":"words","at":[1.7,40.85],"text":{"en":"average","hi-Latn":"average"},"tone":"mute"},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.95]],"tone":"main"},{"type":"dots","points":[[7,48.95]],"tone":"bad","big":true},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.95],[8,67.5],[9,75.75]],"tone":"main"},{"type":"dots","points":[[9,75.75]],"tone":"bad","big":true},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.95],[8,67.5],[9,75.75],[10,67.5],[11,48.96]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.95],[8,67.5],[9,75.75],[10,67.5],[11,48.96],[12,31.63],[13,21.6]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.95],[8,67.5],[9,75.75],[10,67.5],[11,48.96],[12,31.63],[13,21.6],[14,18.35],[15,20.26]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.95],[8,67.5],[9,75.75],[10,67.5],[11,48.96],[12,31.63],[13,21.6],[14,18.35],[15,20.26],[16,27.68],[17,40.66]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.95],[8,67.5],[9,75.75],[10,67.5],[11,48.96],[12,31.63],[13,21.6],[14,18.35],[15,20.26],[16,27.68],[17,40.66],[18,54.56],[19,60.75]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.95],[8,67.5],[9,75.75],[10,67.5],[11,48.96],[12,31.63],[13,21.6],[14,18.35],[15,20.26],[16,27.68],[17,40.66],[18,54.56],[19,60.75],[20,54.56],[21,40.65]],"tone":"main"},{"type":"line","points":[[0,15.75],[1,15.75],[2,15.79],[3,16.04],[4,17.24],[5,21.38],[6,31.6],[7,48.95],[8,67.5],[9,75.75],[10,67.5],[11,48.96],[12,31.63],[13,21.6],[14,18.35],[15,20.26],[16,27.68],[17,40.66],[18,54.56],[19,60.75],[20,54.56],[21,40.65],[22,27.64],[23,19.97]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"By hour 1 the highest load of the app is 16 a second, at hour 1. The dashed lines are the two services.","hi-Latn":"Ghanta 1 tak app ka sabse uncha load 16 per second hai, ghanta 1 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,1,2,3,4,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"16","tone":"main"},{"label":"Highest so far","value":"16","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 3 the highest load of the app is 16 a second, at hour 3. The dashed lines are the two services.","hi-Latn":"Ghanta 3 tak app ka sabse uncha load 16 per second hai, ghanta 3 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,1,2,6,7,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"16","tone":"main"},{"label":"Highest so far","value":"16","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 5 the highest load of the app is 26 a second, at hour 5. The dashed lines are the two services.","hi-Latn":"Ghanta 5 tak app ka sabse uncha load 26 per second hai, ghanta 5 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,1,2,8,9,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"26","tone":"main"},{"label":"Highest so far","value":"26","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 7 the highest load of the app is 74 a second, at hour 7. The dashed lines are the two services.","hi-Latn":"Ghanta 7 tak app ka sabse uncha load 74 per second hai, ghanta 7 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,1,2,10,11,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"74","tone":"main"},{"label":"Highest so far","value":"74","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 9 the highest load of the app is 121 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 9 tak app ka sabse uncha load 121 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,1,2,12,13,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"121","tone":"main"},{"label":"Highest so far","value":"121","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 11 the highest load of the app is 121 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 11 tak app ka sabse uncha load 121 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,1,2,14,13,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"74","tone":"main"},{"label":"Highest so far","value":"121","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 13 the highest load of the app is 121 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 13 tak app ka sabse uncha load 121 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,1,2,15,13,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"26","tone":"main"},{"label":"Highest so far","value":"121","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 15 the highest load of the app is 121 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 15 tak app ka sabse uncha load 121 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,1,2,16,13,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"16","tone":"main"},{"label":"Highest so far","value":"121","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 17 the highest load of the app is 121 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 17 tak app ka sabse uncha load 121 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,1,2,17,13,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"16","tone":"main"},{"label":"Highest so far","value":"121","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 19 the highest load of the app is 121 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 19 tak app ka sabse uncha load 121 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,1,2,18,13,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"16","tone":"main"},{"label":"Highest so far","value":"121","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 21 the highest load of the app is 121 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 21 tak app ka sabse uncha load 121 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,1,2,19,13,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"16","tone":"main"},{"label":"Highest so far","value":"121","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 23 the highest load of the app is 121 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 23 tak app ka sabse uncha load 121 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,1,2,20,13,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"16","tone":"main"},{"label":"Highest so far","value":"121","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]}]},{"frames":[{"caption":{"en":"By hour 1 the highest load of the app is 16 a second, at hour 1. The dashed lines are the two services.","hi-Latn":"Ghanta 1 tak app ka sabse uncha load 16 per second hai, ghanta 1 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,21,2,22,23,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"16","tone":"main"},{"label":"Highest so far","value":"16","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 3 the highest load of the app is 16 a second, at hour 3. The dashed lines are the two services.","hi-Latn":"Ghanta 3 tak app ka sabse uncha load 16 per second hai, ghanta 3 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,21,2,24,25,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"16","tone":"main"},{"label":"Highest so far","value":"16","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 5 the highest load of the app is 21 a second, at hour 5. The dashed lines are the two services.","hi-Latn":"Ghanta 5 tak app ka sabse uncha load 21 per second hai, ghanta 5 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,21,2,26,27,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"21","tone":"main"},{"label":"Highest so far","value":"21","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 7 the highest load of the app is 49 a second, at hour 7. The dashed lines are the two services.","hi-Latn":"Ghanta 7 tak app ka sabse uncha load 49 per second hai, ghanta 7 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,21,2,28,29,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"49","tone":"main"},{"label":"Highest so far","value":"49","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 9 the highest load of the app is 77 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 9 tak app ka sabse uncha load 77 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,21,2,30,31,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"77","tone":"main"},{"label":"Highest so far","value":"77","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 11 the highest load of the app is 77 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 11 tak app ka sabse uncha load 77 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,21,2,32,31,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"61","tone":"main"},{"label":"Highest so far","value":"77","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 13 the highest load of the app is 77 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 13 tak app ka sabse uncha load 77 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,21,2,33,31,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"60","tone":"main"},{"label":"Highest so far","value":"77","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 15 the highest load of the app is 77 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 15 tak app ka sabse uncha load 77 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,21,2,34,31,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"55","tone":"main"},{"label":"Highest so far","value":"77","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 17 the highest load of the app is 77 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 17 tak app ka sabse uncha load 77 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,21,2,35,31,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"28","tone":"main"},{"label":"Highest so far","value":"77","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 19 the highest load of the app is 77 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 19 tak app ka sabse uncha load 77 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,21,2,36,31,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"17","tone":"main"},{"label":"Highest so far","value":"77","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 21 the highest load of the app is 77 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 21 tak app ka sabse uncha load 77 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,21,2,37,31,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"16","tone":"main"},{"label":"Highest so far","value":"77","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 23 the highest load of the app is 77 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 23 tak app ka sabse uncha load 77 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,21,2,38,31,5],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"16","tone":"main"},{"label":"Highest so far","value":"77","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]}]},{"frames":[{"caption":{"en":"By hour 1 the highest load of the app is 16 a second, at hour 1. The dashed lines are the two services.","hi-Latn":"Ghanta 1 tak app ka sabse uncha load 16 per second hai, ghanta 1 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,39,40,22,23,41],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"16","tone":"main"},{"label":"Highest so far","value":"16","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 3 the highest load of the app is 16 a second, at hour 3. The dashed lines are the two services.","hi-Latn":"Ghanta 3 tak app ka sabse uncha load 16 per second hai, ghanta 3 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,39,40,24,25,41],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"16","tone":"main"},{"label":"Highest so far","value":"16","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 5 the highest load of the app is 21 a second, at hour 5. The dashed lines are the two services.","hi-Latn":"Ghanta 5 tak app ka sabse uncha load 21 per second hai, ghanta 5 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,39,40,26,27,41],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"21","tone":"main"},{"label":"Highest so far","value":"21","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 7 the highest load of the app is 49 a second, at hour 7. The dashed lines are the two services.","hi-Latn":"Ghanta 7 tak app ka sabse uncha load 49 per second hai, ghanta 7 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,39,40,42,43,41],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"49","tone":"main"},{"label":"Highest so far","value":"49","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 9 the highest load of the app is 76 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 9 tak app ka sabse uncha load 76 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,39,40,44,45,41],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"76","tone":"main"},{"label":"Highest so far","value":"76","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 11 the highest load of the app is 76 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 11 tak app ka sabse uncha load 76 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,39,40,46,45,41],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"49","tone":"main"},{"label":"Highest so far","value":"76","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 13 the highest load of the app is 76 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 13 tak app ka sabse uncha load 76 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,39,40,47,45,41],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"22","tone":"main"},{"label":"Highest so far","value":"76","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 15 the highest load of the app is 76 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 15 tak app ka sabse uncha load 76 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,39,40,48,45,41],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"20","tone":"main"},{"label":"Highest so far","value":"76","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 17 the highest load of the app is 76 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 17 tak app ka sabse uncha load 76 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,39,40,49,45,41],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"41","tone":"main"},{"label":"Highest so far","value":"76","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 19 the highest load of the app is 76 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 19 tak app ka sabse uncha load 76 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,39,40,50,45,41],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"61","tone":"main"},{"label":"Highest so far","value":"76","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 21 the highest load of the app is 76 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 21 tak app ka sabse uncha load 76 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,39,40,51,45,41],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"41","tone":"main"},{"label":"Highest so far","value":"76","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]},{"caption":{"en":"By hour 23 the highest load of the app is 76 a second, at hour 9. The dashed lines are the two services.","hi-Latn":"Ghanta 23 tak app ka sabse uncha load 76 per second hai, ghanta 9 par. Dashed lines do services hain."},"panels":[{"type":"plot","x":[0,23],"y":[0,130],"marks":[0,39,40,52,45,41],"xLabel":"hour of the day","yLabel":"requests a second"}],"readouts":[{"label":"Now","value":"20","tone":"main"},{"label":"Highest so far","value":"76","tone":"bad"},{"label":"Day's average","value":"36","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "From daily users to the load a system must stand: which two steps go wrong most?",
+    "back": "Average load is requests a day over 86,400, but machines must stand the busiest hour: add the services hour by hour first, then take the largest. On disk a service holds the smaller of its age and its keep time, times the copies."
+  },
+  "related": [
+    "ml-rupees-for-one-request",
+    "ml-three-sieves-for-a-place"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Riders se requests per second tak",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `k`, `users`, `copies`, `days`, jahan `k` services ki ginti hai. Phir har service ki ek line: `calls`, `size`, `keep` aur uski `shape` row ki 24 values, ghanta 0 se ghanta 23 tak.",
+      "output_format": "Har case ke liye ek line mein teeno numbers, 6 decimals ke saath: average, sabse busy ghanta, gigabytes. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 50`\n- `0 ≤ users ≤ 1000000000`\n- `1 ≤ copies ≤ 5`\n- `1 ≤ days ≤ 3650`\n- `0 ≤ calls ≤ 500, at most 2 decimals`\n- `0 ≤ size ≤ 1000000`\n- `0 ≤ keep ≤ 3650`\n- `0 ≤ shape ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Users na hon to teeno numbers 0 hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Ek din mein kitne seconds hain, aur ek ghante mein kitne? Average ko ek chahiye, busy ghante ko doosra.",
+        "Do services alag ghanton mein busy ho sakti hain. Pehle poori app ka load har ghante ka nikalo, uske baad hi sabse bada dhoondo.",
+        "`shape` ki har row ko uske apne jod se divide karo, us service ki ek din ki requests se multiply karo, rows ko jodo, phir sabse bade column ko 3600 se divide karo. Disk ke liye service `days` aur `keep[i]` mein se chhote jitne din rakhti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "24 ghanton ko ek ek karke dekho aur us ghante ke liye har service ki requests jodo; phir har service ke store hue bytes jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ko din ke hisson mein badlo, ek din ki requests se multiply karo, services par jodo aur uske baad hi sabse bada ghanta lo; disk ek weighted jod hai jisme dono umron mein se chhoti lagti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Service 1 barabar chalti hai: din bhar 100 per second. Service 2 ki 4,320,000 requests hain, unka teen chauthai ghanta 18 mein: 900 per second. Disk par pehli ke 10 din aur doosri ke 7 din hain, teen baar."
+            },
+            {
+              "explanation": "Ek service ko ghanta 9 mein 10 per second chahiye, doosri ko ghanta 20 mein 20. Dono kabhi saath nahi aatin, isliye sabse busy ghanta 20 hai, 30 nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Din ke 24 ghanton mein do services ka load aur unke upar dono ka jod. Din ghanta dar ghanta banta hai aur ab tak ka sabse uncha jod nishaan se dikhta hai. Control doosri service ka sabse busy ghanta badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Roz ke users se system ke load tak: kaunse do kadam sabse zyada galat hote hain?",
+        "back": "Average load ek din ki requests ka 86,400 se bhaag hai, par machines ko sabse busy ghanta sehna hai: pehle services ko ghanta dar ghanta jodo, phir sabse bada lo. Disk par service apni umar aur keep mein se chhote jitne din rakhti hai, copies guna."
+      }
+    }
+  }
+}

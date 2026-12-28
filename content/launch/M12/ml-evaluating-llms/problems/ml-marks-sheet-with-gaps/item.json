@@ -1,0 +1,448 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-marks-sheet-with-gaps",
+  "version": 1,
+  "title": "The marks sheet with gaps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "evaluation",
+      "agreement"
+    ],
+    "patterns": [
+      "masking",
+      "contingency-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cab-helper story, scoring rules, numbers and tests; the classic ideas of a weighted rubric and of Cohen's agreement beyond chance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Evaluating LLM systems",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n`, `c`, `top` and `need`; a line with the `c` weights; a line with the `c` values of `must`; then `n` lines with the `c` marks of the first marker; then `n` lines with those of the second.",
+  "output_format": "For every case two lines: the `n` scores, then the `c` agreements, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, 1 ≤ c ≤ 12`\n- `the sum of n · c over all cases ≤ 100000`\n- `1 ≤ top ≤ 10, 0 ≤ need ≤ top`\n- `1 ≤ weight ≤ 100, whole numbers`\n- `every mark is a whole number from -1 to top`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of n * c is at most 100000"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "must",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "mark",
+      "type": "int",
+      "min": -1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A reply with only blank lines has the score 0. A line without a reply marked by both has the agreement 0.",
+    "no_answer": "If chance alone already gives full agreement (q = 1), the agreement is 1.",
+    "floating": "Scores and agreements are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blank-lines-count-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the weights of all lines, so a line nobody marked pulls the score down like a mark of 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blank-must-line-passes.py"
+      },
+      "expect": "WA",
+      "why": "Checks a must-pass line only where a mark is there, so a blank one lets the reply through."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-luck-from-all-marks.py"
+      },
+      "expect": "WA",
+      "why": "Counts how often each marker used a mark on all replies, also on those the other marker left empty."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-luck-is-the-same-for-every-mark.py"
+      },
+      "expect": "WA",
+      "why": "Takes the luck as 1 / (top + 1), as if both markers used all marks equally often."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 4 2\n3 1\n1 0\n4 2\n1 4\n3 -1\n3 -1\n2 4\n3 1\n",
+          "expected": "0.781250 0.000000 0.625000\n0.142857 1.000000\n",
+          "explanation": "Reply 0 has the joint marks 3.5 and 2: (3·3.5 + 1·2) / (4·4) = 0.78125. Reply 1 has 1.5 on the must-pass line, below 2, so 0. On line 0 one of three pairs is equal, p = 1/3 and q = 2/9. On line 1 only one reply has both marks, 4 and 4, so q = 1."
+        },
+        {
+          "input": "1\n2 2 2 1\n2 5\n0 0\n-1 -1\n0 2\n-1 -1\n-1 1\n",
+          "expected": "0.000000 0.535714\n0.000000 0.000000\n",
+          "explanation": "Nobody marked reply 0. Reply 1 has 0 and 1.5: (2·0 + 5·1.5) / (2·7) = 0.535714. No reply has both marks on line 0. On line 1 the only pair is 2 and 1, so p = 0 and q = 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0\n1\n0\n1\n1\n",
+          "note": "one reply, one line, full marks"
+        },
+        {
+          "input": "1\n1 1 5 0\n7\n0\n-1\n2\n",
+          "note": "one empty box"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 10 10\n100 100 100\n0 1 0\n10 10 10\n10 9 10\n0 10 -1\n10 10 10\n10 10 10\n0 10 10\n",
+          "note": "largest marks and weights, the need is the top mark"
+        },
+        {
+          "input": "1\n1 12 3 1\n1 2 3 4 5 6 7 8 9 10 11 12\n1 0 0 0 0 0 0 0 0 0 0 1\n3 2 1 0 -1 3 2 1 0 -1 3 1\n2 2 -1 1 -1 3 3 1 1 0 3 1\n",
+          "note": "twelve lines, one reply"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 4 0\n1 1\n1 0\n-1 4\n0 4\n-1 4\n0 4\n",
+          "note": "a must-pass line nobody marked"
+        },
+        {
+          "input": "1\n2 1 4 2\n3\n1\n1\n1\n3\n2\n",
+          "note": "the joint mark is exactly the need"
+        },
+        {
+          "input": "1\n4 1 1 0\n1\n0\n0\n1\n0\n1\n1\n0\n1\n0\n",
+          "note": "full disagreement: the agreement is below 0"
+        },
+        {
+          "input": "1\n4 1 2 0\n1\n0\n2\n2\n2\n2\n2\n2\n2\n0\n",
+          "note": "equal most of the time, but only as often as luck"
+        },
+        {
+          "input": "1\n6 1 2 0\n1\n0\n0\n1\n0\n0\n0\n0\n0\n1\n1\n-1\n-1\n-1\n",
+          "note": "marks on replies the other left empty must not count for luck"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          3,
+          "holes"
+        ],
+        [
+          13,
+          40,
+          7,
+          5,
+          "whole"
+        ],
+        [
+          14,
+          40,
+          10,
+          3,
+          "flat"
+        ],
+        [
+          15,
+          40,
+          3,
+          8,
+          "holes"
+        ],
+        [
+          16,
+          40,
+          20,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          5,
+          "full"
+        ],
+        [
+          22,
+          1,
+          8000,
+          12,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          400,
+          6,
+          "holes"
+        ],
+        [
+          32,
+          40,
+          400,
+          6,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Make a table that says which boxes hold a mark. From it you get the number of marks per line and reply, 0, 1 or 2, and with that the joint marks.",
+    "The weights below the fraction belong to one reply only: add them over the lines that are not blank there. Treat the must-pass rule last, as an overwrite.",
+    "For the agreement, count per line how often each marker gave each mark, but only on replies where both marked. Multiplying p and q by m · m keeps everything in whole numbers, so q = 1 can be tested safely."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n c + c top)",
+      "space": "O(n c)",
+      "summary": "Work reply by reply for the scores and line by line for the agreements, with exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n c top)",
+      "space": "O(n c top)",
+      "summary": "One mask of filled boxes gives joint marks, live weights and shared replies; the marks are counted by comparing with all levels at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with the first marker's marks as rows and the second's as columns fills up reply by reply; equal marks fall on the diagonal. Bars beside it compare the share of equal marks with the share luck alone would give.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pair","kind":"choice","label":{"en":"The two markers","hi-Latn":"Dono markers"},"values":["careful","always 2"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Reply 1 gets 0 and 0: equal. Equal so far 1.00, by luck 1.00.","hi-Latn":"Reply 1 ko 0 aur 0 mile: barabar. Ab tak barabar 1.00, kismat se 1.00."},"panels":[{"type":"cells","rows":[["1","0","0"],["0","0","0"],["0","0","0"]],"tones":[["main",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[1,1],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"1"},{"label":"Equal","value":"1.00","tone":"good"},{"label":"By luck","value":"1.00","tone":"mute"},{"label":"Beyond luck","value":"1.00","tone":"main"}]},{"caption":{"en":"Reply 2 gets 2 and 2: equal. Equal so far 1.00, by luck 0.50.","hi-Latn":"Reply 2 ko 2 aur 2 mile: barabar. Ab tak barabar 1.00, kismat se 0.50."},"panels":[{"type":"cells","rows":[["1","0","0"],["0","0","0"],["0","0","1"]],"tones":[["good",null,null],[null,"good",null],[null,null,"main"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[1,0.5],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"2"},{"label":"Equal","value":"1.00","tone":"good"},{"label":"By luck","value":"0.50","tone":"mute"},{"label":"Beyond luck","value":"1.00","tone":"main"}]},{"caption":{"en":"Reply 3 gets 1 and 1: equal. Equal so far 1.00, by luck 0.33.","hi-Latn":"Reply 3 ko 1 aur 1 mile: barabar. Ab tak barabar 1.00, kismat se 0.33."},"panels":[{"type":"cells","rows":[["1","0","0"],["0","1","0"],["0","0","1"]],"tones":[["good",null,null],[null,"main",null],[null,null,"good"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[1,0.3333],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"3"},{"label":"Equal","value":"1.00","tone":"good"},{"label":"By luck","value":"0.33","tone":"mute"},{"label":"Beyond luck","value":"1.00","tone":"main"}]},{"caption":{"en":"Reply 4 gets 2 and 1: not equal. Equal so far 0.75, by luck 0.31.","hi-Latn":"Reply 4 ko 2 aur 1 mile: alag. Ab tak barabar 0.75, kismat se 0.31."},"panels":[{"type":"cells","rows":[["1","0","0"],["0","1","0"],["0","1","1"]],"tones":[["good",null,null],[null,"good",null],[null,"bad","good"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.75,0.3125],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"4"},{"label":"Equal","value":"0.75","tone":"good"},{"label":"By luck","value":"0.31","tone":"mute"},{"label":"Beyond luck","value":"0.64","tone":"main"}]},{"caption":{"en":"Reply 5 gets 0 and 0: equal. Equal so far 0.80, by luck 0.32.","hi-Latn":"Reply 5 ko 0 aur 0 mile: barabar. Ab tak barabar 0.80, kismat se 0.32."},"panels":[{"type":"cells","rows":[["2","0","0"],["0","1","0"],["0","1","1"]],"tones":[["main",null,null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.8,0.32],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"5"},{"label":"Equal","value":"0.80","tone":"good"},{"label":"By luck","value":"0.32","tone":"mute"},{"label":"Beyond luck","value":"0.71","tone":"main"}]},{"caption":{"en":"Reply 6 gets 1 and 1: equal. Equal so far 0.83, by luck 0.33.","hi-Latn":"Reply 6 ko 1 aur 1 mile: barabar. Ab tak barabar 0.83, kismat se 0.33."},"panels":[{"type":"cells","rows":[["2","0","0"],["0","2","0"],["0","1","1"]],"tones":[["good",null,null],[null,"main",null],[null,null,"good"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.8333,0.3333],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"6"},{"label":"Equal","value":"0.83","tone":"good"},{"label":"By luck","value":"0.33","tone":"mute"},{"label":"Beyond luck","value":"0.75","tone":"main"}]},{"caption":{"en":"Reply 7 gets 2 and 2: equal. Equal so far 0.86, by luck 0.33.","hi-Latn":"Reply 7 ko 2 aur 2 mile: barabar. Ab tak barabar 0.86, kismat se 0.33."},"panels":[{"type":"cells","rows":[["2","0","0"],["0","2","0"],["0","1","2"]],"tones":[["good",null,null],[null,"good",null],[null,null,"main"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.8571,0.3265],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"7"},{"label":"Equal","value":"0.86","tone":"good"},{"label":"By luck","value":"0.33","tone":"mute"},{"label":"Beyond luck","value":"0.79","tone":"main"}]},{"caption":{"en":"Reply 8 gets 0 and 1: not equal. Equal so far 0.75, by luck 0.31.","hi-Latn":"Reply 8 ko 0 aur 1 mile: alag. Ab tak barabar 0.75, kismat se 0.31."},"panels":[{"type":"cells","rows":[["2","1","0"],["0","2","0"],["0","1","2"]],"tones":[["good","bad",null],[null,"good",null],[null,null,"good"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.75,0.3125],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"8"},{"label":"Equal","value":"0.75","tone":"good"},{"label":"By luck","value":"0.31","tone":"mute"},{"label":"Beyond luck","value":"0.64","tone":"main"}]},{"caption":{"en":"Reply 9 gets 2 and 2: equal. Equal so far 0.78, by luck 0.32.","hi-Latn":"Reply 9 ko 2 aur 2 mile: barabar. Ab tak barabar 0.78, kismat se 0.32."},"panels":[{"type":"cells","rows":[["2","1","0"],["0","2","0"],["0","1","3"]],"tones":[["good",null,null],[null,"good",null],[null,null,"main"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.7778,0.321],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"9"},{"label":"Equal","value":"0.78","tone":"good"},{"label":"By luck","value":"0.32","tone":"mute"},{"label":"Beyond luck","value":"0.67","tone":"main"}]},{"caption":{"en":"Reply 10 gets 1 and 1: equal. Equal so far 0.80, by luck 0.33. Beyond luck: 0.70.","hi-Latn":"Reply 10 ko 1 aur 1 mile: barabar. Ab tak barabar 0.80, kismat se 0.33. Kismat se aage: 0.70."},"panels":[{"type":"cells","rows":[["2","1","0"],["0","3","0"],["0","1","3"]],"tones":[["good",null,null],[null,"main",null],[null,null,"good"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.8,0.33],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"10"},{"label":"Equal","value":"0.80","tone":"good"},{"label":"By luck","value":"0.33","tone":"mute"},{"label":"Beyond luck","value":"0.70","tone":"main"}]}]},{"frames":[{"caption":{"en":"Reply 1 gets 2 and 2: equal. Equal so far 1.00, by luck 1.00.","hi-Latn":"Reply 1 ko 2 aur 2 mile: barabar. Ab tak barabar 1.00, kismat se 1.00."},"panels":[{"type":"cells","rows":[["0","0","0"],["0","0","0"],["0","0","1"]],"tones":[["good",null,null],[null,"good",null],[null,null,"main"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[1,1],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"1"},{"label":"Equal","value":"1.00","tone":"good"},{"label":"By luck","value":"1.00","tone":"mute"},{"label":"Beyond luck","value":"1.00","tone":"main"}]},{"caption":{"en":"Reply 2 gets 2 and 2: equal. Equal so far 1.00, by luck 1.00.","hi-Latn":"Reply 2 ko 2 aur 2 mile: barabar. Ab tak barabar 1.00, kismat se 1.00."},"panels":[{"type":"cells","rows":[["0","0","0"],["0","0","0"],["0","0","2"]],"tones":[["good",null,null],[null,"good",null],[null,null,"main"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[1,1],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"2"},{"label":"Equal","value":"1.00","tone":"good"},{"label":"By luck","value":"1.00","tone":"mute"},{"label":"Beyond luck","value":"1.00","tone":"main"}]},{"caption":{"en":"Reply 3 gets 0 and 2: not equal. Equal so far 0.67, by luck 0.67.","hi-Latn":"Reply 3 ko 0 aur 2 mile: alag. Ab tak barabar 0.67, kismat se 0.67."},"panels":[{"type":"cells","rows":[["0","0","1"],["0","0","0"],["0","0","2"]],"tones":[["good",null,"bad"],[null,"good",null],[null,null,"good"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.6667,0.6667],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"3"},{"label":"Equal","value":"0.67","tone":"good"},{"label":"By luck","value":"0.67","tone":"mute"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Reply 4 gets 2 and 2: equal. Equal so far 0.75, by luck 0.75.","hi-Latn":"Reply 4 ko 2 aur 2 mile: barabar. Ab tak barabar 0.75, kismat se 0.75."},"panels":[{"type":"cells","rows":[["0","0","1"],["0","0","0"],["0","0","3"]],"tones":[["good",null,null],[null,"good",null],[null,null,"main"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.75,0.75],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"4"},{"label":"Equal","value":"0.75","tone":"good"},{"label":"By luck","value":"0.75","tone":"mute"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Reply 5 gets 2 and 2: equal. Equal so far 0.80, by luck 0.80.","hi-Latn":"Reply 5 ko 2 aur 2 mile: barabar. Ab tak barabar 0.80, kismat se 0.80."},"panels":[{"type":"cells","rows":[["0","0","1"],["0","0","0"],["0","0","4"]],"tones":[["good",null,null],[null,"good",null],[null,null,"main"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.8,0.8],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"5"},{"label":"Equal","value":"0.80","tone":"good"},{"label":"By luck","value":"0.80","tone":"mute"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Reply 6 gets 2 and 2: equal. Equal so far 0.83, by luck 0.83.","hi-Latn":"Reply 6 ko 2 aur 2 mile: barabar. Ab tak barabar 0.83, kismat se 0.83."},"panels":[{"type":"cells","rows":[["0","0","1"],["0","0","0"],["0","0","5"]],"tones":[["good",null,null],[null,"good",null],[null,null,"main"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.8333,0.8333],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"6"},{"label":"Equal","value":"0.83","tone":"good"},{"label":"By luck","value":"0.83","tone":"mute"},{"label":"Beyond luck","value":"0.00","tone":"main"}]},{"caption":{"en":"Reply 7 gets 2 and 0: not equal. Equal so far 0.71, by luck 0.76.","hi-Latn":"Reply 7 ko 2 aur 0 mile: alag. Ab tak barabar 0.71, kismat se 0.76."},"panels":[{"type":"cells","rows":[["0","0","1"],["0","0","0"],["1","0","5"]],"tones":[["good",null,null],[null,"good",null],["bad",null,"good"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.7143,0.7551],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"7"},{"label":"Equal","value":"0.71","tone":"good"},{"label":"By luck","value":"0.76","tone":"mute"},{"label":"Beyond luck","value":"-0.17","tone":"main"}]},{"caption":{"en":"Reply 8 gets 2 and 2: equal. Equal so far 0.75, by luck 0.78.","hi-Latn":"Reply 8 ko 2 aur 2 mile: barabar. Ab tak barabar 0.75, kismat se 0.78."},"panels":[{"type":"cells","rows":[["0","0","1"],["0","0","0"],["1","0","6"]],"tones":[["good",null,null],[null,"good",null],[null,null,"main"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.75,0.7812],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"8"},{"label":"Equal","value":"0.75","tone":"good"},{"label":"By luck","value":"0.78","tone":"mute"},{"label":"Beyond luck","value":"-0.14","tone":"main"}]},{"caption":{"en":"Reply 9 gets 2 and 2: equal. Equal so far 0.78, by luck 0.80.","hi-Latn":"Reply 9 ko 2 aur 2 mile: barabar. Ab tak barabar 0.78, kismat se 0.80."},"panels":[{"type":"cells","rows":[["0","0","1"],["0","0","0"],["1","0","7"]],"tones":[["good",null,null],[null,"good",null],[null,null,"main"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.7778,0.8025],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"9"},{"label":"Equal","value":"0.78","tone":"good"},{"label":"By luck","value":"0.80","tone":"mute"},{"label":"Beyond luck","value":"-0.12","tone":"main"}]},{"caption":{"en":"Reply 10 gets 2 and 2: equal. Equal so far 0.80, by luck 0.82. Beyond luck: -0.11.","hi-Latn":"Reply 10 ko 2 aur 2 mile: barabar. Ab tak barabar 0.80, kismat se 0.82. Kismat se aage: -0.11."},"panels":[{"type":"cells","rows":[["0","0","1"],["0","0","0"],["1","0","8"]],"tones":[["good",null,null],[null,"good",null],[null,null,"main"]],"rowNames":["1st: 0","1st: 1","1st: 2"],"colNames":["2nd: 0","2nd: 1","2nd: 2"],"title":{"en":"Replies by pair of marks","hi-Latn":"Marks ki jodi se replies"}},{"type":"bars","names":["equal","by luck"],"values":[0.8,0.82],"range":[0,1],"tones":["good","mute"],"title":{"en":"Share of the replies","hi-Latn":"Replies ka hissa"}}],"readouts":[{"label":"Replies","value":"10"},{"label":"Equal","value":"0.80","tone":"good"},{"label":"By luck","value":"0.82","tone":"mute"},{"label":"Beyond luck","value":"-0.11","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Two markers give the same mark on 80 percent of the replies. Is that good?",
+    "back": "It depends on luck. If both nearly always give the top mark, luck alone gives 80 percent. Cohen's kappa is (p - q) / (1 - q), where q adds up, over the marks, the product of how often each marker used it."
+  },
+  "related": [
+    "ml-same-answer-other-words",
+    "ml-judge-likes-the-first-seat"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khaali khaanon wali marks sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `n`, `c`, `top` aur `need`; ek line mein `c` weights; ek line mein `must` ki `c` values; phir `n` lines mein pehle marker ke `c` marks; phir `n` lines mein doosre marker ke.",
+      "output_format": "Har case ke liye do lines: `n` scores, phir `c` agreements, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, 1 ≤ c ≤ 12`\n- `the sum of n · c over all cases ≤ 100000`\n- `1 ≤ top ≤ 10, 0 ≤ need ≤ top`\n- `1 ≤ weight ≤ 100, whole numbers`\n- `every mark is a whole number from -1 to top`",
+      "statement_rules": {
+        "output_when_empty": "Jis reply ki saari lines blank hain uska score 0 hai. Jis line par dono ne ek bhi reply ko mark nahi diya uska agreement 0 hai.",
+        "no_answer": "Agar kismat se hi poora agreement mil jaata hai (q = 1), to agreement 1 hai.",
+        "floating": "Scores aur agreements 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek table banao jo bataye ki kin khaanon mein mark hai. Usse har line aur reply ke marks ki ginti milti hai, 0, 1 ya 2, aur usse joint marks.",
+        "Fraction ke neeche wale weights ek hi reply ke hain: unhe un lines par jodo jo wahan blank nahi hain. Must-pass ka rule sabse ant mein lagao, purani value ke upar.",
+        "Agreement ke liye har line par gino ki kis marker ne kaunsa mark kitni baar diya, par sirf un replies par jahan dono ne mark diya. p aur q ko m · m se multiply karo to sab poore numbers rehte hain, aur q = 1 ki jaanch surakshit hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Scores ke liye reply dar reply aur agreements ke liye line dar line chalo, exact fractions ke saath."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bhare khaanon ke ek mask se joint marks, chaalu weights aur dono ke mark wale replies milte hain; marks ko saare levels se ek saath mila kar gina jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Reply 0 ke joint marks 3.5 aur 2 hain: (3·3.5 + 1·2) / (4·4) = 0.78125. Reply 1 ke must-pass line par 1.5 hai, 2 se kam, isliye 0. Line 0 par teen mein se ek jodi barabar hai, p = 1/3 aur q = 2/9. Line 1 par sirf ek reply mein dono marks hain, 4 aur 4, isliye q = 1."
+            },
+            {
+              "explanation": "Reply 0 ko kisi ne mark nahi diya. Reply 1 ke 0 aur 1.5 hain: (2·0 + 5·1.5) / (2·7) = 0.535714. Line 0 par kisi reply ke dono marks nahi hain. Line 1 par akeli jodi 2 aur 1 hai, isliye p = 0 aur q = 0."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek table mein pehle marker ke marks rows hain aur doosre ke columns; wo reply dar reply bharti hai aur barabar marks diagonal par girte hain. Paas ke bars barabar marks ka hissa aur sirf kismat wala hissa dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Do markers 80 percent replies par ek jaisa mark dete hain. Kya ye achha hai?",
+        "back": "Ye kismat par nirbhar hai. Agar dono lagbhag hamesha top mark dete hain, to kismat se hi 80 percent mil jaata hai. Cohen's kappa = (p - q) / (1 - q), jahan q har mark ke liye dono markers ke hisse ka product jodta hai."
+      }
+    }
+  }
+}

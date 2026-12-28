@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-count-known-at-that-minute",
+  "version": 1,
+  "title": "What the app knew at that minute",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1540,
+  "tags": {
+    "topics": [
+      "numpy",
+      "feature-store",
+      "training-data"
+    ],
+    "patterns": [
+      "sort-and-search",
+      "running-maximum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cab drivers, rules and tests; the general as-of join of a feature store, with a publish delay and a time to live.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "ML system design in numbers",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `m`, `alive`, `fallback`. Then come `n` lines `driver`, `measured`, `delay`, `value` and `m` lines `ask_driver`, `ask_time`.",
+  "output_format": "For every case two lines: the `m` values with 2 decimals, then the `m` ages as whole numbers.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 15000`\n- `the sum of n and the sum of m over all cases ≤ 15000 each`\n- `1 ≤ driver, ask_driver ≤ 100000`\n- `0 ≤ measured, ask_time ≤ 1000000000`\n- `0 ≤ delay, alive ≤ 1000000000`\n- `-10000 ≤ value, fallback ≤ 10000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 15000,
+      "note": "the sum over all cases is at most 15000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 15000,
+      "note": "the sum over all cases is at most 15000"
+    },
+    {
+      "name": "driver",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "measured",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "delay",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "alive",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "fallback",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A ride without a usable, trusted record gets the fallback and the age -1.",
+    "ties": "Latest measured, then latest usable, then last in the input.",
+    "floating": "Values are copied from the input; a tolerance of 0.000001 is used."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-delay.py"
+      },
+      "expect": "WA",
+      "why": "Uses a record from the minute it was measured, so the training row knows things the live model did not have yet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-last-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Takes the record that became usable last, though a late one may be an older measurement."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-age-from-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Measures the age from the minute the record arrived, so a very old measurement with a long delay looks fresh."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-not-usable-in-the-same-minute.py"
+      },
+      "expect": "WA",
+      "why": "Lets a ride use only records that became usable before its minute, not in it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 5 30 0.00\n7 10 5 3.00\n7 20 25 8.00\n7 30 2 6.00\n7 14\n7 15\n7 45\n7 60\n7 61\n",
+          "expected": "0.00 3.00 6.00 6.00 0.00\n-1 5 15 30 -1\n",
+          "explanation": "At 14 nothing has arrived. At 45 the record from minute 20 arrives, but the one from minute 30 is newer. At 61 that one is 31 minutes old, too old to trust."
+        },
+        {
+          "input": "1\n4 3 100 -1.00\n2 50 0 1.50\n1 50 10 2.50\n1 50 4 3.50\n1 40 9 4.50\n1 55\n1 60\n3 60\n",
+          "expected": "3.50 2.50 -1.00\n5 10 -1\n",
+          "explanation": "At 60 two records of driver 1 share the minute 50, and the one that arrived later, at 60, wins. Driver 3 has no record."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 5.00\n1 0 0 2.25\n1 0\n",
+          "note": "used in the very minute it was measured"
+        },
+        {
+          "input": "1\n1 1 10 5.00\n1 0 1 2.25\n1 0\n",
+          "note": "one minute too early"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 1000000000 -10000.00\n100000 1000000000 1000000000 10000.00\n100000 0 1000000000 -9999.99\n99999 1000000000 0 7.00\n100000 1000000000\n100000 999999999\n99999 1000000000\n",
+          "note": "the largest numbers; one record arrives after every ride"
+        },
+        {
+          "input": "1\n1 2 9 0.50\n4 100 3 1.00\n4 109\n4 110\n",
+          "note": "the age is exactly the limit, then one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 50 -7.00\n5 10 0 1.00\n9 10 0 2.00\n4 20\n5 20\n7 20\n9 20\n10 20\n",
+          "note": "the rides ask for drivers below, between and above the known ones"
+        },
+        {
+          "input": "1\n3 1 50 0.00\n1 10 5 1.00\n1 10 5 2.00\n1 10 5 3.00\n1 15\n",
+          "note": "the same measured and usable minute: the last in the input"
+        },
+        {
+          "input": "1\n2 2 20 0.00\n1 100 50 4.00\n1 90 5 3.00\n1 150\n1 105\n",
+          "note": "a long delay: fresh on arrival but measured long ago"
+        },
+        {
+          "input": "1\n4 5 1000 0.00\n1 40 1 4.00\n1 30 20 3.00\n1 20 40 2.00\n1 10 60 1.00\n1 40\n1 41\n1 50\n1 60\n1 70\n",
+          "note": "arrivals in the opposite order of the measurements"
+        },
+        {
+          "input": "1\n3 2 5 0.25\n1 10 0 1.00\n1 9 1 2.00\n1 8 8 3.00\n1 16\n1 15\n",
+          "note": "the newest record is too old, and older ones are no help"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          "one"
+        ],
+        [
+          13,
+          30,
+          12,
+          "late"
+        ],
+        [
+          14,
+          30,
+          8,
+          "now"
+        ],
+        [
+          15,
+          40,
+          10,
+          "forever"
+        ],
+        [
+          16,
+          40,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          15000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          15000,
+          "fullone"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          250,
+          "late"
+        ],
+        [
+          32,
+          60,
+          250,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every record has two times. Which of them says that a ride may use it, and which says that it is the better one?",
+    "Look at one driver and put the records in the order in which they became usable. A ride may use some first part of this list. What do you need to know about each first part?",
+    "Give every record a rank by measured, usable and place in the input. A running maximum of the rank, driver by driver in usable order, holds the best record so far; a binary search finds the place of each ride. Check the age only at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(1)",
+      "summary": "For every ride go through all records and keep the best usable one of its driver."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log(n))",
+      "space": "O(n + m)",
+      "summary": "Order the records by driver and usable minute, carry the best rank so far, and let a binary search on the same pair show each ride the last record it may use."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five records of one driver on a clock, one a row. A dashed line is the way from measuring to arriving, a full line the minutes in which the record can be used. The ride's minute moves right, and the record it may use is marked.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"keep","kind":"choice","label":{"en":"Trusted for minutes","hi-Latn":"Kitne minute bharosa"},"values":["7","16"],"start":1}],"marks":[{"type":"segments","pairs":[[3,0.3,3,5.7]],"tone":"main"},{"type":"segments","pairs":[[2,5,5,5],[8,4,20,4],[12,3,14,3],[17,2,26,2],[21,1,23,1]],"tone":"second","dashed":true},{"type":"segments","pairs":[[5,5,9,5],[14,3,19,3],[23,1,28,1]],"tone":"mute"},{"type":"dots","points":[[2,5],[8,4],[12,3],[17,2],[21,1]],"tone":"second"},{"type":"dots","points":[[5,5],[20,4],[14,3],[26,2],[23,1]],"tone":"mute","shape":"square"},{"type":"words","at":[0.8,5],"text":{"en":"6","hi-Latn":"6"},"tone":"mute"},{"type":"words","at":[6.8,4],"text":{"en":"9","hi-Latn":"9"},"tone":"mute"},{"type":"words","at":[10.8,3],"text":{"en":"4","hi-Latn":"4"},"tone":"mute"},{"type":"words","at":[15.8,2],"text":{"en":"7","hi-Latn":"7"},"tone":"mute"},{"type":"words","at":[19.8,1],"text":{"en":"8","hi-Latn":"8"},"tone":"mute"},{"type":"segments","pairs":[[5,0.3,5,5.7]],"tone":"main"},{"type":"segments","pairs":[[14,3,19,3],[23,1,28,1]],"tone":"mute"},{"type":"dots","points":[[20,4],[14,3],[26,2],[23,1]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[5,5,9,5]],"tone":"good"},{"type":"dots","points":[[5,5]],"tone":"good","shape":"square","big":true},{"type":"words","at":[0.8,5],"text":{"en":"6","hi-Latn":"6"},"tone":"good"},{"type":"segments","pairs":[[7,0.3,7,5.7]],"tone":"main"},{"type":"segments","pairs":[[9,0.3,9,5.7]],"tone":"main"},{"type":"segments","pairs":[[11,0.3,11,5.7]],"tone":"main"},{"type":"segments","pairs":[[13,0.3,13,5.7]],"tone":"main"},{"type":"segments","pairs":[[15,0.3,15,5.7]],"tone":"main"},{"type":"segments","pairs":[[5,5,9,5],[23,1,28,1]],"tone":"mute"},{"type":"dots","points":[[5,5],[20,4],[26,2],[23,1]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[14,3,19,3]],"tone":"good"},{"type":"dots","points":[[14,3]],"tone":"good","shape":"square","big":true},{"type":"words","at":[10.8,3],"text":{"en":"4","hi-Latn":"4"},"tone":"good"},{"type":"segments","pairs":[[17,0.3,17,5.7]],"tone":"main"},{"type":"segments","pairs":[[19,0.3,19,5.7]],"tone":"main"},{"type":"segments","pairs":[[21,0.3,21,5.7]],"tone":"main"},{"type":"segments","pairs":[[23,0.3,23,5.7]],"tone":"main"},{"type":"segments","pairs":[[5,5,9,5],[14,3,19,3]],"tone":"mute"},{"type":"dots","points":[[5,5],[20,4],[14,3],[26,2]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[23,1,28,1]],"tone":"good"},{"type":"dots","points":[[23,1]],"tone":"good","shape":"square","big":true},{"type":"words","at":[19.8,1],"text":{"en":"8","hi-Latn":"8"},"tone":"good"},{"type":"segments","pairs":[[25,0.3,25,5.7]],"tone":"main"},{"type":"segments","pairs":[[27,0.3,27,5.7]],"tone":"main"},{"type":"segments","pairs":[[29,0.3,29,5.7]],"tone":"main"},{"type":"segments","pairs":[[31,0.3,31,5.7]],"tone":"main"},{"type":"segments","pairs":[[33,0.3,33,5.7]],"tone":"main"},{"type":"segments","pairs":[[35,0.3,35,5.7]],"tone":"main"},{"type":"segments","pairs":[[37,0.3,37,5.7]],"tone":"main"},{"type":"segments","pairs":[[39,0.3,39,5.7]],"tone":"main"},{"type":"segments","pairs":[[5,5,18,5],[20,4,24,4],[14,3,28,3],[26,2,33,2],[23,1,37,1]],"tone":"mute"},{"type":"segments","pairs":[[20,4,24,4],[14,3,28,3],[26,2,33,2],[23,1,37,1]],"tone":"mute"},{"type":"segments","pairs":[[5,5,18,5]],"tone":"good"},{"type":"segments","pairs":[[5,5,18,5],[20,4,24,4],[26,2,33,2],[23,1,37,1]],"tone":"mute"},{"type":"segments","pairs":[[14,3,28,3]],"tone":"good"},{"type":"segments","pairs":[[5,5,18,5],[20,4,24,4],[14,3,28,3],[26,2,33,2]],"tone":"mute"},{"type":"segments","pairs":[[23,1,37,1]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Minute 3: no record has arrived yet, so the fallback is used.","hi-Latn":"Minute 3: abhi koi record nahi pahuncha, isliye fallback lagta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[0,1,2,3,4,5,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 3","tone":"main"},{"label":"Arrived","value":"0","tone":"second"},{"label":"Value used","value":"fallback","tone":"bad"}]},{"caption":{"en":"Minute 5: 1 arrived. The latest measured is from minute 2, value 6, age 3.","hi-Latn":"Minute 5: 1 pahunche. Sabse baad ka naap minute 2 ka hai, value 6, umar 3."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[10,1,11,3,12,13,14,15,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 5","tone":"main"},{"label":"Arrived","value":"1","tone":"second"},{"label":"Value used","value":"6","tone":"good"}]},{"caption":{"en":"Minute 7: 1 arrived. The latest measured is from minute 2, value 6, age 5.","hi-Latn":"Minute 7: 1 pahunche. Sabse baad ka naap minute 2 ka hai, value 6, umar 5."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[16,1,11,3,12,13,14,15,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 7","tone":"main"},{"label":"Arrived","value":"1","tone":"second"},{"label":"Value used","value":"6","tone":"good"}]},{"caption":{"en":"Minute 9: 1 arrived. The latest measured is from minute 2, value 6, age 7.","hi-Latn":"Minute 9: 1 pahunche. Sabse baad ka naap minute 2 ka hai, value 6, umar 7."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[17,1,11,3,12,13,14,15,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 9","tone":"main"},{"label":"Arrived","value":"1","tone":"second"},{"label":"Value used","value":"6","tone":"good"}]},{"caption":{"en":"Minute 11: the latest measured is 9 minutes old, more than 7, so the fallback is used.","hi-Latn":"Minute 11: sabse baad ka naap 9 minute purana hai, 7 se zyada, isliye fallback lagta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[18,1,2,3,4,5,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 11","tone":"main"},{"label":"Arrived","value":"1","tone":"second"},{"label":"Value used","value":"fallback","tone":"bad"}]},{"caption":{"en":"Minute 13: the latest measured is 11 minutes old, more than 7, so the fallback is used.","hi-Latn":"Minute 13: sabse baad ka naap 11 minute purana hai, 7 se zyada, isliye fallback lagta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[19,1,2,3,4,5,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 13","tone":"main"},{"label":"Arrived","value":"1","tone":"second"},{"label":"Value used","value":"fallback","tone":"bad"}]},{"caption":{"en":"Minute 15: 2 arrived. The latest measured is from minute 12, value 4, age 3.","hi-Latn":"Minute 15: 2 pahunche. Sabse baad ka naap minute 12 ka hai, value 4, umar 3."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[20,1,21,3,22,23,24,5,6,25,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 15","tone":"main"},{"label":"Arrived","value":"2","tone":"second"},{"label":"Value used","value":"4","tone":"good"}]},{"caption":{"en":"Minute 17: 2 arrived. The latest measured is from minute 12, value 4, age 5.","hi-Latn":"Minute 17: 2 pahunche. Sabse baad ka naap minute 12 ka hai, value 4, umar 5."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[26,1,21,3,22,23,24,5,6,25,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 17","tone":"main"},{"label":"Arrived","value":"2","tone":"second"},{"label":"Value used","value":"4","tone":"good"}]},{"caption":{"en":"Minute 19: 2 arrived. The latest measured is from minute 12, value 4, age 7.","hi-Latn":"Minute 19: 2 pahunche. Sabse baad ka naap minute 12 ka hai, value 4, umar 7."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[27,1,21,3,22,23,24,5,6,25,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 19","tone":"main"},{"label":"Arrived","value":"2","tone":"second"},{"label":"Value used","value":"4","tone":"good"}]},{"caption":{"en":"Minute 21: the latest measured is 9 minutes old, more than 7, so the fallback is used.","hi-Latn":"Minute 21: sabse baad ka naap 9 minute purana hai, 7 se zyada, isliye fallback lagta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[28,1,2,3,4,5,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 21","tone":"main"},{"label":"Arrived","value":"3","tone":"second"},{"label":"Value used","value":"fallback","tone":"bad"}]},{"caption":{"en":"Minute 23: 4 arrived. The latest measured is from minute 21, value 8, age 2.","hi-Latn":"Minute 23: 4 pahunche. Sabse baad ka naap minute 21 ka hai, value 8, umar 2."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[29,1,30,3,31,32,33,5,6,7,8,34],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 23","tone":"main"},{"label":"Arrived","value":"4","tone":"second"},{"label":"Value used","value":"8","tone":"good"}]},{"caption":{"en":"Minute 25: 4 arrived. The latest measured is from minute 21, value 8, age 4.","hi-Latn":"Minute 25: 4 pahunche. Sabse baad ka naap minute 21 ka hai, value 8, umar 4."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[35,1,30,3,31,32,33,5,6,7,8,34],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 25","tone":"main"},{"label":"Arrived","value":"4","tone":"second"},{"label":"Value used","value":"8","tone":"good"}]},{"caption":{"en":"Minute 27: 5 arrived. The latest measured is from minute 21, value 8, age 6.","hi-Latn":"Minute 27: 5 pahunche. Sabse baad ka naap minute 21 ka hai, value 8, umar 6."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[36,1,30,3,31,32,33,5,6,7,8,34],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 27","tone":"main"},{"label":"Arrived","value":"5","tone":"second"},{"label":"Value used","value":"8","tone":"good"}]},{"caption":{"en":"Minute 29: the latest measured is 8 minutes old, more than 7, so the fallback is used.","hi-Latn":"Minute 29: sabse baad ka naap 8 minute purana hai, 7 se zyada, isliye fallback lagta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[37,1,2,3,4,5,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 29","tone":"main"},{"label":"Arrived","value":"5","tone":"second"},{"label":"Value used","value":"fallback","tone":"bad"}]},{"caption":{"en":"Minute 31: the latest measured is 10 minutes old, more than 7, so the fallback is used.","hi-Latn":"Minute 31: sabse baad ka naap 10 minute purana hai, 7 se zyada, isliye fallback lagta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[38,1,2,3,4,5,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 31","tone":"main"},{"label":"Arrived","value":"5","tone":"second"},{"label":"Value used","value":"fallback","tone":"bad"}]},{"caption":{"en":"Minute 33: the latest measured is 12 minutes old, more than 7, so the fallback is used.","hi-Latn":"Minute 33: sabse baad ka naap 12 minute purana hai, 7 se zyada, isliye fallback lagta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[39,1,2,3,4,5,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 33","tone":"main"},{"label":"Arrived","value":"5","tone":"second"},{"label":"Value used","value":"fallback","tone":"bad"}]},{"caption":{"en":"Minute 35: the latest measured is 14 minutes old, more than 7, so the fallback is used.","hi-Latn":"Minute 35: sabse baad ka naap 14 minute purana hai, 7 se zyada, isliye fallback lagta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[40,1,2,3,4,5,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 35","tone":"main"},{"label":"Arrived","value":"5","tone":"second"},{"label":"Value used","value":"fallback","tone":"bad"}]},{"caption":{"en":"Minute 37: the latest measured is 16 minutes old, more than 7, so the fallback is used.","hi-Latn":"Minute 37: sabse baad ka naap 16 minute purana hai, 7 se zyada, isliye fallback lagta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[41,1,2,3,4,5,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 37","tone":"main"},{"label":"Arrived","value":"5","tone":"second"},{"label":"Value used","value":"fallback","tone":"bad"}]},{"caption":{"en":"Minute 39: the latest measured is 18 minutes old, more than 7, so the fallback is used.","hi-Latn":"Minute 39: sabse baad ka naap 18 minute purana hai, 7 se zyada, isliye fallback lagta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[42,1,2,3,4,5,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 39","tone":"main"},{"label":"Arrived","value":"5","tone":"second"},{"label":"Value used","value":"fallback","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Minute 3: no record has arrived yet, so the fallback is used.","hi-Latn":"Minute 3: abhi koi record nahi pahuncha, isliye fallback lagta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[0,1,43,3,4,5,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 3","tone":"main"},{"label":"Arrived","value":"0","tone":"second"},{"label":"Value used","value":"fallback","tone":"bad"}]},{"caption":{"en":"Minute 5: 1 arrived. The latest measured is from minute 2, value 6, age 3.","hi-Latn":"Minute 5: 1 pahunche. Sabse baad ka naap minute 2 ka hai, value 6, umar 3."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[10,1,44,3,12,45,14,15,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 5","tone":"main"},{"label":"Arrived","value":"1","tone":"second"},{"label":"Value used","value":"6","tone":"good"}]},{"caption":{"en":"Minute 7: 1 arrived. The latest measured is from minute 2, value 6, age 5.","hi-Latn":"Minute 7: 1 pahunche. Sabse baad ka naap minute 2 ka hai, value 6, umar 5."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[16,1,44,3,12,45,14,15,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 7","tone":"main"},{"label":"Arrived","value":"1","tone":"second"},{"label":"Value used","value":"6","tone":"good"}]},{"caption":{"en":"Minute 9: 1 arrived. The latest measured is from minute 2, value 6, age 7.","hi-Latn":"Minute 9: 1 pahunche. Sabse baad ka naap minute 2 ka hai, value 6, umar 7."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[17,1,44,3,12,45,14,15,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 9","tone":"main"},{"label":"Arrived","value":"1","tone":"second"},{"label":"Value used","value":"6","tone":"good"}]},{"caption":{"en":"Minute 11: 1 arrived. The latest measured is from minute 2, value 6, age 9.","hi-Latn":"Minute 11: 1 pahunche. Sabse baad ka naap minute 2 ka hai, value 6, umar 9."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[18,1,44,3,12,45,14,15,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 11","tone":"main"},{"label":"Arrived","value":"1","tone":"second"},{"label":"Value used","value":"6","tone":"good"}]},{"caption":{"en":"Minute 13: 1 arrived. The latest measured is from minute 2, value 6, age 11.","hi-Latn":"Minute 13: 1 pahunche. Sabse baad ka naap minute 2 ka hai, value 6, umar 11."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[19,1,44,3,12,45,14,15,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 13","tone":"main"},{"label":"Arrived","value":"1","tone":"second"},{"label":"Value used","value":"6","tone":"good"}]},{"caption":{"en":"Minute 15: 2 arrived. The latest measured is from minute 12, value 4, age 3.","hi-Latn":"Minute 15: 2 pahunche. Sabse baad ka naap minute 12 ka hai, value 4, umar 3."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[20,1,46,3,22,47,24,5,6,25,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 15","tone":"main"},{"label":"Arrived","value":"2","tone":"second"},{"label":"Value used","value":"4","tone":"good"}]},{"caption":{"en":"Minute 17: 2 arrived. The latest measured is from minute 12, value 4, age 5.","hi-Latn":"Minute 17: 2 pahunche. Sabse baad ka naap minute 12 ka hai, value 4, umar 5."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[26,1,46,3,22,47,24,5,6,25,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 17","tone":"main"},{"label":"Arrived","value":"2","tone":"second"},{"label":"Value used","value":"4","tone":"good"}]},{"caption":{"en":"Minute 19: 2 arrived. The latest measured is from minute 12, value 4, age 7.","hi-Latn":"Minute 19: 2 pahunche. Sabse baad ka naap minute 12 ka hai, value 4, umar 7."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[27,1,46,3,22,47,24,5,6,25,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 19","tone":"main"},{"label":"Arrived","value":"2","tone":"second"},{"label":"Value used","value":"4","tone":"good"}]},{"caption":{"en":"Minute 21: 3 arrived. The latest measured is from minute 12, value 4, age 9.","hi-Latn":"Minute 21: 3 pahunche. Sabse baad ka naap minute 12 ka hai, value 4, umar 9."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[28,1,46,3,22,47,24,5,6,25,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 21","tone":"main"},{"label":"Arrived","value":"3","tone":"second"},{"label":"Value used","value":"4","tone":"good"}]},{"caption":{"en":"Minute 23: 4 arrived. The latest measured is from minute 21, value 8, age 2.","hi-Latn":"Minute 23: 4 pahunche. Sabse baad ka naap minute 21 ka hai, value 8, umar 2."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[29,1,48,3,31,49,33,5,6,7,8,34],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 23","tone":"main"},{"label":"Arrived","value":"4","tone":"second"},{"label":"Value used","value":"8","tone":"good"}]},{"caption":{"en":"Minute 25: 4 arrived. The latest measured is from minute 21, value 8, age 4.","hi-Latn":"Minute 25: 4 pahunche. Sabse baad ka naap minute 21 ka hai, value 8, umar 4."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[35,1,48,3,31,49,33,5,6,7,8,34],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 25","tone":"main"},{"label":"Arrived","value":"4","tone":"second"},{"label":"Value used","value":"8","tone":"good"}]},{"caption":{"en":"Minute 27: 5 arrived. The latest measured is from minute 21, value 8, age 6.","hi-Latn":"Minute 27: 5 pahunche. Sabse baad ka naap minute 21 ka hai, value 8, umar 6."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[36,1,48,3,31,49,33,5,6,7,8,34],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 27","tone":"main"},{"label":"Arrived","value":"5","tone":"second"},{"label":"Value used","value":"8","tone":"good"}]},{"caption":{"en":"Minute 29: 5 arrived. The latest measured is from minute 21, value 8, age 8.","hi-Latn":"Minute 29: 5 pahunche. Sabse baad ka naap minute 21 ka hai, value 8, umar 8."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[37,1,48,3,31,49,33,5,6,7,8,34],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 29","tone":"main"},{"label":"Arrived","value":"5","tone":"second"},{"label":"Value used","value":"8","tone":"good"}]},{"caption":{"en":"Minute 31: 5 arrived. The latest measured is from minute 21, value 8, age 10.","hi-Latn":"Minute 31: 5 pahunche. Sabse baad ka naap minute 21 ka hai, value 8, umar 10."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[38,1,48,3,31,49,33,5,6,7,8,34],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 31","tone":"main"},{"label":"Arrived","value":"5","tone":"second"},{"label":"Value used","value":"8","tone":"good"}]},{"caption":{"en":"Minute 33: 5 arrived. The latest measured is from minute 21, value 8, age 12.","hi-Latn":"Minute 33: 5 pahunche. Sabse baad ka naap minute 21 ka hai, value 8, umar 12."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[39,1,48,3,31,49,33,5,6,7,8,34],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 33","tone":"main"},{"label":"Arrived","value":"5","tone":"second"},{"label":"Value used","value":"8","tone":"good"}]},{"caption":{"en":"Minute 35: 5 arrived. The latest measured is from minute 21, value 8, age 14.","hi-Latn":"Minute 35: 5 pahunche. Sabse baad ka naap minute 21 ka hai, value 8, umar 14."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[40,1,48,3,31,49,33,5,6,7,8,34],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 35","tone":"main"},{"label":"Arrived","value":"5","tone":"second"},{"label":"Value used","value":"8","tone":"good"}]},{"caption":{"en":"Minute 37: 5 arrived. The latest measured is from minute 21, value 8, age 16.","hi-Latn":"Minute 37: 5 pahunche. Sabse baad ka naap minute 21 ka hai, value 8, umar 16."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[41,1,48,3,31,49,33,5,6,7,8,34],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 37","tone":"main"},{"label":"Arrived","value":"5","tone":"second"},{"label":"Value used","value":"8","tone":"good"}]},{"caption":{"en":"Minute 39: the latest measured is 18 minutes old, more than 16, so the fallback is used.","hi-Latn":"Minute 39: sabse baad ka naap 18 minute purana hai, 16 se zyada, isliye fallback lagta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0.3,5.7],"marks":[42,1,43,3,4,5,6,7,8,9],"xLabel":"minute","title":{"en":"circle: measured, square: arrived","hi-Latn":"gol: naapa, square: pahuncha"}}],"readouts":[{"label":"Ride at","value":"minute 39","tone":"main"},{"label":"Arrived","value":"5","tone":"second"},{"label":"Value used","value":"fallback","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you fill training rows without looking into the future when records arrive late?",
+    "back": "Filter by the usable time, choose by the measured time. In usable order a running maximum of the measured rank gives the best record for each first part; a binary search finds the part. Check the age last."
+  },
+  "related": [
+    "ml-riders-are-not-the-same-now",
+    "ml-fraud-news-comes-late"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Us minute app ko kya pata tha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `n`, `m`, `alive`, `fallback`. Phir `n` lines `driver`, `measured`, `delay`, `value` aur `m` lines `ask_driver`, `ask_time`.",
+      "output_format": "Har case ke liye do lines: `m` values 2 decimals ke saath, phir `m` umar poore numbers mein.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 15000`\n- `the sum of n and the sum of m over all cases ≤ 15000 each`\n- `1 ≤ driver, ask_driver ≤ 100000`\n- `0 ≤ measured, ask_time ≤ 1000000000`\n- `0 ≤ delay, alive ≤ 1000000000`\n- `-10000 ≤ value, fallback ≤ 10000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Jis ride ka koi usable aur bharose wala record nahi, use fallback aur umar -1 milti hai.",
+        "ties": "Sabse baad mein naapa, phir sabse baad mein usable, phir input mein aakhri.",
+        "floating": "Values input se copy hoti hain; 0.000001 ki chhoot hai."
+      },
+      "hints": [
+        "Har record ke do time hain. Kaunsa batata hai ki ride use le sakti hai, aur kaunsa batata hai ki wo behtar hai?",
+        "Ek driver ko dekho aur uske records ko us kram mein rakho jisme wo usable hue. Ride is list ka koi pehla hissa hi use kar sakti hai. Har pehle hisse ke baare mein kya pata hona chahiye?",
+        "Har record ko measured, usable aur input ki jagah se ek rank do. Usable kram mein, har driver ke andar, rank ka running maximum ab tak ka sabse achha record rakhta hai; binary search har ride ki jagah dhoondta hai. Umar sirf ant mein check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ride ke liye saare records dekho aur uske driver ka sabse achha usable record rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Records ko driver aur usable minute se sort karo, ab tak ki sabse achhi rank saath le chalo, aur usi jodi par binary search se har ride ko aakhri record dikhao jo wo use kar sakti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "14 par kuch nahi pahuncha. 45 par minute 20 wala record aata hai, par minute 30 wala usse naya hai. 61 par wo 31 minute purana hai, bharose se bahar."
+            },
+            {
+              "explanation": "60 par driver 1 ke do records ka minute 50 hai, aur jo baad mein, 60 par, pahuncha wo jeetta hai. Driver 3 ka koi record nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek driver ke paanch records ek ghadi par, har row mein ek. Dashed line naapne se pahunchne tak ka raasta hai, poori line wo minutes jinme record use ho sakta hai. Ride ka minute daayein chalta hai aur jo record wo use kar sakti hai us par nishaan lagta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Records der se aate hon to bina future dekhe training rows kaise bharte hain?",
+        "back": "Usable time se chhaano, measured time se chuno. Usable kram mein measured rank ka running maximum har pehle hisse ka sabse achha record deta hai; binary search hissa dhoondta hai. Umar ant mein check karo."
+      }
+    }
+  }
+}

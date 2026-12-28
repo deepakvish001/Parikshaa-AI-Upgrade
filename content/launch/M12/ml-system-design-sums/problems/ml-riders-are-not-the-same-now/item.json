@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-riders-are-not-the-same-now",
+  "version": 1,
+  "title": "Riders are not the same now",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "numpy",
+      "monitoring",
+      "drift"
+    ],
+    "patterns": [
+      "quantile-bins",
+      "smoothing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cab data, bin rule and tests; the classic population stability index used to watch model inputs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "ML system design in numbers",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `m`, `f`, `b`. Then come the `n` rows of `old` and the `m` rows of `new`, each with `f` values. A missing value is written `nan`.",
+  "output_format": "For every case two lines: the `f` shifts with 6 decimals, then the number of the feature that moved most. A difference up to `0.000001` is accepted in the shifts.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 20000`\n- `1 ≤ f ≤ 30`\n- `2 ≤ b ≤ 20`\n- `the sum of (n + m) · f over all cases ≤ 100000`\n- `-10000 ≤ value ≤ 10000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 2,
+      "max": 20
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -10000,
+      "max": 10000,
+      "note": "or nan"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Both tables have at least one row; a column may be missing everywhere, then it has only 2 bins.",
+    "ties": "The smallest feature number among shifts within 0.000000001 of the largest.",
+    "floating": "The shifts are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bins-from-the-new-table.py"
+      },
+      "expect": "WA",
+      "why": "Takes the edges from the new rides, so the ruler moves together with the thing it should measure."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-missing-rows.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the missing rows out of both tables, so a sensor that stopped sending is never noticed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-value-on-an-edge-goes-left.py"
+      },
+      "expect": "WA",
+      "why": "Puts a value equal to an edge in the lower bin, which matters for whole numbers such as the count of riders."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-equal-edges.py"
+      },
+      "expect": "WA",
+      "why": "Keeps an edge several times, which makes bins that nothing can enter and changes every share."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 4 2 2\n1 7\n2 7\n3 7\n4 7\n3 7\n4 7\n5 nan\n5 7\n",
+          "expected": "0.798991 0.245441\n0\n",
+          "explanation": "Feature 0 has the edge 3, so the old counts are 2, 2, 0 and the new ones 0, 4, 0. In feature 1 the values are the same, but one is missing now, and that moves it too."
+        },
+        {
+          "input": "1\n4 2 1 4\n1\n1\n1\n9\n1\n9\n",
+          "expected": "0.176520\n0\n",
+          "explanation": "The places 1, 2 and 3 hold 1, 1 and 9, so there are two edges and four bins. Old counts 0, 3, 1, 0; new counts 0, 1, 1, 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2\n5\n5\n",
+          "note": "one ride in each table, the same value"
+        },
+        {
+          "input": "1\n1 1 1 2\n5\n4.999\n",
+          "note": "one ride in each table, the new one lower"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 20\n-10000 10000\n10000 -10000\n10000 10000\n10000 0\n-10000 10000\n",
+          "note": "values at both ends of the range, many more bins than rides"
+        },
+        {
+          "input": "1\n5 2 1 5\n0.001\n0.002\n0.003\n0.004\n0.005\n-10000\n10000\n",
+          "note": "far outside everything seen before"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 3 3\nnan nan 1\nnan nan 2\nnan nan 3\nnan 4 nan\nnan 5 nan\n",
+          "note": "a column missing everywhere, one that appears only now, one that is gone now"
+        },
+        {
+          "input": "1\n4 4 3 2\n1 10 100\n1 20 200\n1 30 300\n1 40 400\n1 30 300\n1 30 300\n1 40 400\n1 40 400\n",
+          "note": "two features moved by the same amount: the smaller number"
+        },
+        {
+          "input": "1\n3 3 2 3\n1.5 nan\n2.5 7\n3.5 8\n1.5 nan\n2.5 7\n3.5 8\n",
+          "note": "identical tables: every shift is 0"
+        },
+        {
+          "input": "1\n6 5 1 10\n0\n0\n0\n0\n1\n1\n1\n1\n1\n1\n0\n",
+          "note": "yes-or-no feature with many bins asked for"
+        },
+        {
+          "input": "1\n3 3 2 4\n6 6\n6 6\n6 6\n8 2\n8 2\n8 2\n",
+          "note": "a constant column that goes up is not seen, one that goes down is"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          12,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          10,
+          3,
+          "few"
+        ],
+        [
+          13,
+          30,
+          10,
+          4,
+          "holes"
+        ],
+        [
+          14,
+          30,
+          16,
+          3,
+          "coarse"
+        ],
+        [
+          15,
+          40,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          30,
+          2,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2500,
+          20,
+          "full"
+        ],
+        [
+          22,
+          1,
+          12000,
+          4,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          80,
+          5,
+          "few"
+        ],
+        [
+          32,
+          60,
+          80,
+          5,
+          "holes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do one feature on paper: write the sorted old values, mark the edges, and count both tables in the same bins.",
+    "A new value may lie far outside all old ones. It still falls in the first or the last bin, because a bin is only a count of edges.",
+    "After removing equal edges, `np.searchsorted` with the right side gives the bin of every value at once and `np.bincount` with a fixed length counts them, empty bins too. Put the missing rows in the last bin."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((n + m) · f · b)",
+      "space": "O(n + b)",
+      "summary": "For each feature build the edges, then compare every value with every edge to find its bin and count."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) · f · log(n))",
+      "space": "O(n + m)",
+      "summary": "Sort each old column once, read the edges at whole places, find all bins by binary search and count both tables in one pass each."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Trip lengths of old and new rides as bars over five bins that were cut on the old rides. While the new rides grow longer, their bars move to the right and the second panel shows how much every bin adds to the shift.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"km","kind":"slider","label":{"en":"New rides longer by km","hi-Latn":"Nayi rides km lambi"},"values":["0","0.3","0.6","1","1.5","2","2.5","3","4","5","6","8"],"start":4}],"marks":[{"type":"rects","boxes":[[0.12,0,0.46,0.2],[1.12,0,1.46,0.2],[2.12,0,2.46,0.2],[3.12,0,3.46,0.2],[4.12,0,4.46,0.2]],"tone":"second"},{"type":"rects","boxes":[[0.54,0,0.88,0.2393],[1.54,0,1.88,0.2328],[2.54,0,2.88,0.1672],[3.54,0,3.88,0.2],[4.54,0,4.88,0.1607]],"tone":"main"},{"type":"words","at":[0.6,0.9],"text":{"en":"left: old rides","hi-Latn":"left: purani"},"tone":"second"},{"type":"words","at":[0.6,0.78],"text":{"en":"right: new rides","hi-Latn":"right: nayi"},"tone":"main"},{"type":"rects","boxes":[[0.54,0,0.88,0.2131],[1.54,0,1.88,0.2066],[2.54,0,2.88,0.1869],[3.54,0,3.88,0.2131],[4.54,0,4.88,0.1803]],"tone":"main"},{"type":"rects","boxes":[[0.54,0,0.88,0.1475],[1.54,0,1.88,0.2262],[2.54,0,2.88,0.2066],[3.54,0,3.88,0.2262],[4.54,0,4.88,0.1934]],"tone":"main"},{"type":"rects","boxes":[[0.54,0,0.88,0.1082],[1.54,0,1.88,0.1869],[2.54,0,2.88,0.2459],[3.54,0,3.88,0.2262],[4.54,0,4.88,0.2328]],"tone":"main"},{"type":"rects","boxes":[[0.54,0,0.88,0.05574],[1.54,0,1.88,0.1738],[2.54,0,2.88,0.2459],[3.54,0,3.88,0.2787],[4.54,0,4.88,0.2459]],"tone":"main"},{"type":"rects","boxes":[[0.54,0,0.88,0.04262],[1.54,0,1.88,0.1082],[2.54,0,2.88,0.2525],[3.54,0,3.88,0.3377],[4.54,0,4.88,0.259]],"tone":"main"},{"type":"rects","boxes":[[0.54,0,0.88,0.02295],[1.54,0,1.88,0.07541],[2.54,0,2.88,0.2],[3.54,0,3.88,0.3902],[4.54,0,4.88,0.3115]],"tone":"main"},{"type":"rects","boxes":[[0.54,0,0.88,0.003279],[1.54,0,1.88,0.05574],[2.54,0,2.88,0.1869],[3.54,0,3.88,0.3902],[4.54,0,4.88,0.3639]],"tone":"main"},{"type":"rects","boxes":[[0.54,0,0.88,0.003279],[1.54,0,1.88,0.02295],[2.54,0,2.88,0.07541],[3.54,0,3.88,0.4361],[4.54,0,4.88,0.4623]],"tone":"main"},{"type":"rects","boxes":[[0.54,0,0.88,0.003279],[1.54,0,1.88,0.003279],[2.54,0,2.88,0.04262],[3.54,0,3.88,0.3574],[4.54,0,4.88,0.5934]],"tone":"main"},{"type":"rects","boxes":[[0.54,0,0.88,0.003279],[1.54,0,1.88,0.003279],[2.54,0,2.88,0.003279],[3.54,0,3.88,0.2197],[4.54,0,4.88,0.7705]],"tone":"main"},{"type":"rects","boxes":[[0.54,0,0.88,0.003279],[1.54,0,1.88,0.003279],[2.54,0,2.88,0.003279],[3.54,0,3.88,0.04262],[4.54,0,4.88,0.9475]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"New rides are 0.0 km longer. Bin 9.7 up adds the most, 0.009, and the shift is 0.027.","hi-Latn":"Nayi rides 0.0 km lambi hain. Bin 9.7 up sabse zyada jodta hai, 0.009, aur shift 0.027 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,1],"marks":[0,1,2,3],"xLabel":"bins from short to long rides","yLabel":"share of rides"},{"type":"bars","names":["0-3.7","3.7-5.2","5.2-6.7","6.7-9.7","9.7 up"],"values":[0.007,0.005,0.006,0,0.009],"range":[0,1.2],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"What each bin (km) adds","hi-Latn":"Har bin (km) kitna jodta hai"}}],"readouts":[{"label":"Shift","value":"0.027","tone":"good"},{"label":"First bin, new","value":"24%","tone":"main"},{"label":"Last bin, new","value":"16%","tone":"main"}]}]},{"frames":[{"caption":{"en":"New rides are 0.3 km longer. Bin 9.7 up adds the most, 0.002, and the shift is 0.005.","hi-Latn":"Nayi rides 0.3 km lambi hain. Bin 9.7 up sabse zyada jodta hai, 0.002, aur shift 0.005 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,1],"marks":[0,4,2,3],"xLabel":"bins from short to long rides","yLabel":"share of rides"},{"type":"bars","names":["0-3.7","3.7-5.2","5.2-6.7","6.7-9.7","9.7 up"],"values":[0.001,0,0.001,0.001,0.002],"range":[0,1.2],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"What each bin (km) adds","hi-Latn":"Har bin (km) kitna jodta hai"}}],"readouts":[{"label":"Shift","value":"0.005","tone":"good"},{"label":"First bin, new","value":"21%","tone":"main"},{"label":"Last bin, new","value":"18%","tone":"main"}]}]},{"frames":[{"caption":{"en":"New rides are 0.6 km longer. Bin 0-3.7 adds the most, 0.016, and the shift is 0.023.","hi-Latn":"Nayi rides 0.6 km lambi hain. Bin 0-3.7 sabse zyada jodta hai, 0.016, aur shift 0.023 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,1],"marks":[0,5,2,3],"xLabel":"bins from short to long rides","yLabel":"share of rides"},{"type":"bars","names":["0-3.7","3.7-5.2","5.2-6.7","6.7-9.7","9.7 up"],"values":[0.016,0.003,0,0.003,0],"range":[0,1.2],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"What each bin (km) adds","hi-Latn":"Har bin (km) kitna jodta hai"}}],"readouts":[{"label":"Shift","value":"0.023","tone":"good"},{"label":"First bin, new","value":"15%","tone":"main"},{"label":"Last bin, new","value":"19%","tone":"main"}]}]},{"frames":[{"caption":{"en":"New rides are 1.0 km longer. Bin 0-3.7 adds the most, 0.056, and the shift is 0.075.","hi-Latn":"Nayi rides 1.0 km lambi hain. Bin 0-3.7 sabse zyada jodta hai, 0.056, aur shift 0.075 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,1],"marks":[0,6,2,3],"xLabel":"bins from short to long rides","yLabel":"share of rides"},{"type":"bars","names":["0-3.7","3.7-5.2","5.2-6.7","6.7-9.7","9.7 up"],"values":[0.056,0.001,0.009,0.003,0.005],"range":[0,1.2],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"What each bin (km) adds","hi-Latn":"Har bin (km) kitna jodta hai"}}],"readouts":[{"label":"Shift","value":"0.075","tone":"good"},{"label":"First bin, new","value":"11%","tone":"main"},{"label":"Last bin, new","value":"23%","tone":"main"}]}]},{"frames":[{"caption":{"en":"New rides are 1.5 km longer. Bin 0-3.7 adds the most, 0.184, and the shift is 0.233.","hi-Latn":"Nayi rides 1.5 km lambi hain. Bin 0-3.7 sabse zyada jodta hai, 0.184, aur shift 0.233 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,1],"marks":[0,7,2,3],"xLabel":"bins from short to long rides","yLabel":"share of rides"},{"type":"bars","names":["0-3.7","3.7-5.2","5.2-6.7","6.7-9.7","9.7 up"],"values":[0.184,0.004,0.009,0.026,0.009],"range":[0,1.2],"tones":["bad","mute","mute","mute","mute"],"title":{"en":"What each bin (km) adds","hi-Latn":"Har bin (km) kitna jodta hai"}}],"readouts":[{"label":"Shift","value":"0.233","tone":"bad"},{"label":"First bin, new","value":"6%","tone":"main"},{"label":"Last bin, new","value":"25%","tone":"main"}]}]},{"frames":[{"caption":{"en":"New rides are 2.0 km longer. Bin 0-3.7 adds the most, 0.243, and the shift is 0.399.","hi-Latn":"Nayi rides 2.0 km lambi hain. Bin 0-3.7 sabse zyada jodta hai, 0.243, aur shift 0.399 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,1],"marks":[0,8,2,3],"xLabel":"bins from short to long rides","yLabel":"share of rides"},{"type":"bars","names":["0-3.7","3.7-5.2","5.2-6.7","6.7-9.7","9.7 up"],"values":[0.243,0.056,0.012,0.072,0.015],"range":[0,1.2],"tones":["bad","mute","mute","mute","mute"],"title":{"en":"What each bin (km) adds","hi-Latn":"Har bin (km) kitna jodta hai"}}],"readouts":[{"label":"Shift","value":"0.399","tone":"bad"},{"label":"First bin, new","value":"4%","tone":"main"},{"label":"Last bin, new","value":"26%","tone":"main"}]}]},{"frames":[{"caption":{"en":"New rides are 2.5 km longer. Bin 0-3.7 adds the most, 0.383, and the shift is 0.681.","hi-Latn":"Nayi rides 2.5 km lambi hain. Bin 0-3.7 sabse zyada jodta hai, 0.383, aur shift 0.681 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,1],"marks":[0,9,2,3],"xLabel":"bins from short to long rides","yLabel":"share of rides"},{"type":"bars","names":["0-3.7","3.7-5.2","5.2-6.7","6.7-9.7","9.7 up"],"values":[0.383,0.122,0,0.127,0.049],"range":[0,1.2],"tones":["bad","mute","mute","mute","mute"],"title":{"en":"What each bin (km) adds","hi-Latn":"Har bin (km) kitna jodta hai"}}],"readouts":[{"label":"Shift","value":"0.681","tone":"bad"},{"label":"First bin, new","value":"2%","tone":"main"},{"label":"Last bin, new","value":"31%","tone":"main"}]}]},{"frames":[{"caption":{"en":"New rides are 3.0 km longer. Bin 0-3.7 adds the most, 0.809, and the shift is 1.219.","hi-Latn":"Nayi rides 3.0 km lambi hain. Bin 0-3.7 sabse zyada jodta hai, 0.809, aur shift 1.219 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,1],"marks":[0,10,2,3],"xLabel":"bins from short to long rides","yLabel":"share of rides"},{"type":"bars","names":["0-3.7","3.7-5.2","5.2-6.7","6.7-9.7","9.7 up"],"values":[0.809,0.184,0.001,0.127,0.098],"range":[0,1.2],"tones":["bad","mute","mute","mute","mute"],"title":{"en":"What each bin (km) adds","hi-Latn":"Har bin (km) kitna jodta hai"}}],"readouts":[{"label":"Shift","value":"1.219","tone":"bad"},{"label":"First bin, new","value":"0%","tone":"main"},{"label":"Last bin, new","value":"36%","tone":"main"}]}]},{"frames":[{"caption":{"en":"New rides are 4.0 km longer. Bin 0-3.7 adds the most, 0.809, and the shift is 1.717.","hi-Latn":"Nayi rides 4.0 km lambi hain. Bin 0-3.7 sabse zyada jodta hai, 0.809, aur shift 1.717 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,1],"marks":[0,11,2,3],"xLabel":"bins from short to long rides","yLabel":"share of rides"},{"type":"bars","names":["0-3.7","3.7-5.2","5.2-6.7","6.7-9.7","9.7 up"],"values":[0.809,0.383,0.122,0.184,0.22],"range":[0,1.2],"tones":["bad","mute","mute","mute","mute"],"title":{"en":"What each bin (km) adds","hi-Latn":"Har bin (km) kitna jodta hai"}}],"readouts":[{"label":"Shift","value":"1.717","tone":"bad"},{"label":"First bin, new","value":"0%","tone":"main"},{"label":"Last bin, new","value":"46%","tone":"main"}]}]},{"frames":[{"caption":{"en":"New rides are 5.0 km longer. Bin 0-3.7 adds the most, 0.809, and the shift is 2.380.","hi-Latn":"Nayi rides 5.0 km lambi hain. Bin 0-3.7 sabse zyada jodta hai, 0.809, aur shift 2.380 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,1],"marks":[0,12,2,3],"xLabel":"bins from short to long rides","yLabel":"share of rides"},{"type":"bars","names":["0-3.7","3.7-5.2","5.2-6.7","6.7-9.7","9.7 up"],"values":[0.809,0.809,0.243,0.091,0.428],"range":[0,1.2],"tones":["bad","bad","mute","mute","mute"],"title":{"en":"What each bin (km) adds","hi-Latn":"Har bin (km) kitna jodta hai"}}],"readouts":[{"label":"Shift","value":"2.380","tone":"bad"},{"label":"First bin, new","value":"0%","tone":"main"},{"label":"Last bin, new","value":"59%","tone":"main"}]}]},{"frames":[{"caption":{"en":"New rides are 6.0 km longer. Bin 0-3.7 adds the most, 0.809, and the shift is 3.197.","hi-Latn":"Nayi rides 6.0 km lambi hain. Bin 0-3.7 sabse zyada jodta hai, 0.809, aur shift 3.197 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,1],"marks":[0,13,2,3],"xLabel":"bins from short to long rides","yLabel":"share of rides"},{"type":"bars","names":["0-3.7","3.7-5.2","5.2-6.7","6.7-9.7","9.7 up"],"values":[0.809,0.809,0.809,0.002,0.769],"range":[0,1.2],"tones":["bad","bad","bad","mute","mute"],"title":{"en":"What each bin (km) adds","hi-Latn":"Har bin (km) kitna jodta hai"}}],"readouts":[{"label":"Shift","value":"3.197","tone":"bad"},{"label":"First bin, new","value":"0%","tone":"main"},{"label":"Last bin, new","value":"77%","tone":"main"}]}]},{"frames":[{"caption":{"en":"New rides are 8.0 km longer. Bin 9.7 up adds the most, 1.163, and the shift is 3.832.","hi-Latn":"Nayi rides 8.0 km lambi hain. Bin 9.7 up sabse zyada jodta hai, 1.163, aur shift 3.832 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,1],"marks":[0,14,2,3],"xLabel":"bins from short to long rides","yLabel":"share of rides"},{"type":"bars","names":["0-3.7","3.7-5.2","5.2-6.7","6.7-9.7","9.7 up"],"values":[0.809,0.809,0.809,0.243,1.163],"range":[0,1.2],"tones":["mute","mute","mute","mute","bad"],"title":{"en":"What each bin (km) adds","hi-Latn":"Har bin (km) kitna jodta hai"}}],"readouts":[{"label":"Shift","value":"3.832","tone":"bad"},{"label":"First bin, new","value":"0%","tone":"main"},{"label":"Last bin, new","value":"95%","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you compare a feature's old and new values with one number?",
+    "back": "Cut bins at the old sample's quantiles, count both tables in those bins (missing values get a bin), add a little to every count, and sum (q - p) log(q / p)."
+  },
+  "related": [
+    "ml-quiet-twin-of-the-eta",
+    "ml-day-to-train-again"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Riders ab waise nahi rahe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `n`, `m`, `f`, `b`. Phir `old` ki `n` rows aur `new` ki `m` rows, har ek mein `f` values. Missing value `nan` likhi hoti hai.",
+      "output_format": "Har case ke liye do lines: `f` shifts 6 decimals ke saath, phir sabse zyada khiske feature ka number. Shifts mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 20000`\n- `1 ≤ f ≤ 30`\n- `2 ≤ b ≤ 20`\n- `the sum of (n + m) · f over all cases ≤ 100000`\n- `-10000 ≤ value ≤ 10000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Dono tables mein kam se kam ek row hai; koi column poora missing ho sakta hai, tab uske sirf 2 bins hain.",
+        "ties": "Sabse bade shift se 0.000000001 ke andar wale features mein sabse chhota number.",
+        "floating": "Shifts 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek feature kaagaz par karo: purani values sort karke likho, edges par nishaan lagao, aur dono tables ko unhi bins mein gino.",
+        "Nayi value saari purani values se bahut bahar ho sakti hai. Phir bhi wo pehle ya aakhri bin mein jaati hai, kyunki bin sirf edges ki ginti hai.",
+        "Barabar edges hatane ke baad `np.searchsorted` right side ke saath har value ka bin ek saath deta hai, aur tay lambai wala `np.bincount` khaali bins bhi ginta hai. Missing rows ko aakhri bin mein daalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har feature ke liye edges banao, phir har value ko har edge se compare karke uska bin dhoondo aur gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har purane column ko ek baar sort karo, poori jagahon par edges padho, binary search se saare bins dhoondo aur dono tables ko ek ek pass mein gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Feature 0 ki edge 3 hai, isliye purani ginti 2, 2, 0 aur nayi 0, 4, 0 hai. Feature 1 ki values wahi hain, par ab ek missing hai, aur isse wo bhi khiska."
+            },
+            {
+              "explanation": "Jagah 1, 2 aur 3 par 1, 1 aur 9 hain, isliye do edges aur chaar bins hain. Purani ginti 0, 3, 1, 0; nayi ginti 0, 1, 1, 0."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Purani aur nayi rides ki lambai paanch bins par bars mein, bins purani rides par kaate gaye hain. Nayi rides lambi hoti hain to unke bars daayein jaate hain, aur doosra panel dikhata hai ki har bin shift mein kitna jodta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi feature ki purani aur nayi values ko ek number se kaise compare karte hain?",
+        "back": "Purane sample ke quantiles par bins kaato, dono tables ko unhi bins mein gino (missing ka apna bin), har ginti mein thoda jodo, aur (q - p) log(q / p) ka jod lo."
+      }
+    }
+  }
+}

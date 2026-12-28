@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-fraud-news-comes-late",
+  "version": 1,
+  "title": "Fraud news comes late",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1630,
+  "tags": {
+    "topics": [
+      "numpy",
+      "delayed-labels",
+      "likelihood",
+      "fraud"
+    ],
+    "patterns": [
+      "maximum-likelihood",
+      "cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of correcting recent counts for reports that have not arrived yet.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "ML system design in numbers",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `c` (length of the curve) and `m` (number of recent days); then the `c` values of `curve`; then `m` values each of `rides`, `age` and `seen`.",
+  "output_format": "For every case one line: rate, spread and waiting with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ c ≤ 400, 1 ≤ m ≤ 20000, the sum of m over all cases ≤ 40000`\n- `0 ≤ curve[d] ≤ 100000, and the sum of curve is at least 1`\n- `0 ≤ rides[i] ≤ 1000000, 0 ≤ age[i] ≤ 1000`\n- `0 ≤ seen[i] ≤ rides[i], and seen[i] = 0 when no report could have come yet`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "rides",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "age",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "seen",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Three zeros when no report could have come yet. With no report seen at all the rate is 0 too.",
+    "floating": "Numbers are compared with a tolerance of 0.000001. The rate is not cut at any upper limit."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-the-count.py"
+      },
+      "expect": "WA",
+      "why": "Divides the frauds seen by all the rides, as if every report had already come."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-daily-rates.py"
+      },
+      "expect": "WA",
+      "why": "Corrects every day alone and takes the plain mean, so a fresh day with almost no information counts as much as an old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-same-day.py"
+      },
+      "expect": "WA",
+      "why": "Counts only delays smaller than the age, one day short on the curve."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-of-an-average.py"
+      },
+      "expect": "WA",
+      "why": "Takes the root of the rate over the number of days, not the bend of the log chance."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3\n2 3 3 2\n1000 1000 2000\n3 1 0\n6 2 1\n",
+          "expected": "4.736842 1.578947 9.947368\n",
+          "explanation": "The shares known are 1, 0.5 and 0.2, so the rides speak like 1.9 thousand. Nine frauds over 1.9 give 4.74 per 1000, and the 2.1 thousand silent rides hide about 9.95 more."
+        },
+        {
+          "input": "2\n2 2\n0 4\n500 500\n0 1\n0 0\n1 1\n7\n2000\n5\n8\n",
+          "expected": "0.000000 0.000000 0.000000\n4.000000 1.414214 0.000000\n",
+          "explanation": "In case 1 nothing was reported, so the best rate is 0. In case 2 every report comes the same day, so 8 frauds in 2 thousand rides are 4 per 1000 and nothing is waiting."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n1000\n0\n1\n",
+          "note": "one day, one fraud"
+        },
+        {
+          "input": "1\n1 1\n5\n0\n3\n0\n",
+          "note": "a day with no rides"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n100000 100000\n1000000 1000000\n1000 0\n1000000 1000000\n",
+          "note": "the longest age and the largest counts"
+        },
+        {
+          "input": "1\n3 2\n0 0 9\n500 700\n0 1\n0 0\n",
+          "note": "nothing could have come yet"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n1 1 2\n1000 1000 1000\n1 2 3\n2 5 4\n",
+          "note": "age just at the end of the curve and just past it"
+        },
+        {
+          "input": "1\n4 4\n3 0 0 1\n800 800 800 800\n0 1 2 3\n4 3 5 6\n",
+          "note": "a gap in the middle of the curve"
+        },
+        {
+          "input": "1\n2 2\n1 9\n10000 200\n1 0\n10 2\n",
+          "note": "one old quiet day and one fresh day full of reports"
+        },
+        {
+          "input": "1\n5 2\n1 0 0 0 99\n3000 4000\n0 0\n1 0\n",
+          "note": "every ride is fresh: most frauds are still hidden"
+        },
+        {
+          "input": "2\n2 1\n1 1\n2000\n0\n6\n2 2\n1 1\n1200 800\n0 0\n1 5\n",
+          "note": "the same day split in two gives the same answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          8,
+          12,
+          "slow"
+        ],
+        [
+          14,
+          40,
+          5,
+          6,
+          "fresh"
+        ],
+        [
+          15,
+          40,
+          10,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          12,
+          25,
+          "slow"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          400,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          2,
+          200,
+          20000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          600,
+          "fresh"
+        ],
+        [
+          32,
+          60,
+          60,
+          600,
+          "slow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What share of a day's frauds is known when the day is 0, 1, 2 days old? A running sum over `curve` tells you; after the end of the curve the share is 1.",
+    "Write $L(p)$ as a sum over days and drop everything without $p$. Only two totals are left: all the frauds seen, and the rides that have \"had time to talk\".",
+    "Set the first derivative to zero for `rate`. The second derivative is the total seen over $p$ squared, with a minus."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · c + 200 m)",
+      "space": "O(m)",
+      "summary": "Add up the curve afresh for every day, then close in on the point where the slope of the log chance changes sign."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c + m)",
+      "space": "O(c + m)",
+      "summary": "The rate is all frauds seen divided by the rides that count, each day weighted by the share already known; the spread is the root of the count over the same total."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight days of rides as bars, the reported frauds in green and the ones still unreported in grey. As the calendar moves on the grey part turns green, and below the raw rate slowly climbs while the corrected one stays close to the truth.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"delay","kind":"choice","label":{"en":"How the reports come","hi-Latn":"Reports kaise aati hain"},"values":["fast","slow"],"start":1}],"marks":[{"type":"rects","boxes":[[0.6,0,1.4,12]],"tone":"good"},{"type":"rects","boxes":[[0.6,12,1.4,18]],"tone":"mute"},{"type":"segments","pairs":[[1,6,10,6]],"tone":"good","dashed":true},{"type":"dots","points":[[1,3]],"tone":"bad","big":true},{"type":"dots","points":[[1,6]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,15],[1.6,0,2.4,11]],"tone":"good"},{"type":"rects","boxes":[[0.6,15,1.4,18],[1.6,11,2.4,21]],"tone":"mute"},{"type":"dots","points":[[2,3.25]],"tone":"bad","big":true},{"type":"dots","points":[[2,5]],"tone":"main","big":true},{"type":"line","points":[[1,3],[2,3.25]],"tone":"bad"},{"type":"line","points":[[1,6],[2,5]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,18],[1.6,0,2.4,16],[2.6,0,3.4,14]],"tone":"good"},{"type":"rects","boxes":[[1.6,16,2.4,21],[2.6,14,3.4,26]],"tone":"mute"},{"type":"dots","points":[[3,4]],"tone":"bad","big":true},{"type":"dots","points":[[3,5.217]],"tone":"main","big":true},{"type":"line","points":[[1,3],[2,3.25],[3,4]],"tone":"bad"},{"type":"line","points":[[1,6],[2,5],[3,5.217]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,18],[1.6,0,2.4,21],[2.6,0,3.4,20],[3.6,0,4.4,12]],"tone":"good"},{"type":"rects","boxes":[[2.6,20,3.4,26],[3.6,12,4.4,24]],"tone":"mute"},{"type":"dots","points":[[4,4.438]],"tone":"bad","big":true},{"type":"dots","points":[[4,5.379]],"tone":"main","big":true},{"type":"line","points":[[1,3],[2,3.25],[3,4],[4,4.438]],"tone":"bad"},{"type":"line","points":[[1,6],[2,5],[3,5.217],[4,5.379]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,18],[1.6,0,2.4,21],[2.6,0,3.4,26],[3.6,0,4.4,16],[4.6,0,5.4,9]],"tone":"good"},{"type":"rects","boxes":[[3.6,16,4.4,24],[4.6,9,5.4,27]],"tone":"mute"},{"type":"dots","points":[[5,4.5]],"tone":"bad","big":true},{"type":"dots","points":[[5,5.233]],"tone":"main","big":true},{"type":"line","points":[[1,3],[2,3.25],[3,4],[4,4.438],[5,4.5]],"tone":"bad"},{"type":"line","points":[[1,6],[2,5],[3,5.217],[4,5.379],[5,5.233]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,18],[1.6,0,2.4,21],[2.6,0,3.4,26],[3.6,0,4.4,24],[4.6,0,5.4,17],[5.6,0,6.4,10]],"tone":"good"},{"type":"rects","boxes":[[4.6,17,5.4,27],[5.6,10,6.4,18]],"tone":"mute"},{"type":"dots","points":[[6,4.833]],"tone":"bad","big":true},{"type":"dots","points":[[6,5.472]],"tone":"main","big":true},{"type":"line","points":[[1,3],[2,3.25],[3,4],[4,4.438],[5,4.5],[6,4.833]],"tone":"bad"},{"type":"line","points":[[1,6],[2,5],[3,5.217],[4,5.379],[5,5.233],[6,5.472]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,18],[1.6,0,2.4,21],[2.6,0,3.4,26],[3.6,0,4.4,24],[4.6,0,5.4,27],[5.6,0,6.4,11],[6.6,0,7.4,11]],"tone":"good"},{"type":"rects","boxes":[[5.6,11,6.4,18],[6.6,11,7.4,21]],"tone":"mute"},{"type":"dots","points":[[7,4.929]],"tone":"bad","big":true},{"type":"dots","points":[[7,5.476]],"tone":"main","big":true},{"type":"line","points":[[1,3],[2,3.25],[3,4],[4,4.438],[5,4.5],[6,4.833],[7,4.929]],"tone":"bad"},{"type":"line","points":[[1,6],[2,5],[3,5.217],[4,5.379],[5,5.233],[6,5.472],[7,5.476]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,18],[1.6,0,2.4,21],[2.6,0,3.4,26],[3.6,0,4.4,24],[4.6,0,5.4,27],[5.6,0,6.4,18],[6.6,0,7.4,18],[7.6,0,8.4,17]],"tone":"good"},{"type":"rects","boxes":[[6.6,18,7.4,21],[7.6,17,8.4,29]],"tone":"mute"},{"type":"dots","points":[[8,5.281]],"tone":"bad","big":true},{"type":"dots","points":[[8,5.788]],"tone":"main","big":true},{"type":"line","points":[[1,3],[2,3.25],[3,4],[4,4.438],[5,4.5],[6,4.833],[7,4.929],[8,5.281]],"tone":"bad"},{"type":"line","points":[[1,6],[2,5],[3,5.217],[4,5.379],[5,5.233],[6,5.472],[7,5.476],[8,5.788]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,18],[1.6,0,2.4,21],[2.6,0,3.4,26],[3.6,0,4.4,24],[4.6,0,5.4,27],[5.6,0,6.4,18],[6.6,0,7.4,21],[7.6,0,8.4,28]],"tone":"good"},{"type":"rects","boxes":[[7.6,28,8.4,29]],"tone":"mute"},{"type":"dots","points":[[9,5.719]],"tone":"bad","big":true},{"type":"dots","points":[[9,5.865]],"tone":"main","big":true},{"type":"line","points":[[1,3],[2,3.25],[3,4],[4,4.438],[5,4.5],[6,4.833],[7,4.929],[8,5.281],[9,5.719]],"tone":"bad"},{"type":"line","points":[[1,6],[2,5],[3,5.217],[4,5.379],[5,5.233],[6,5.472],[7,5.476],[8,5.788],[9,5.865]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,18],[1.6,0,2.4,21],[2.6,0,3.4,26],[3.6,0,4.4,24],[4.6,0,5.4,27],[5.6,0,6.4,18],[6.6,0,7.4,21],[7.6,0,8.4,29]],"tone":"good"},{"type":"dots","points":[[10,5.75]],"tone":"bad","big":true},{"type":"dots","points":[[10,5.75]],"tone":"main","big":true},{"type":"line","points":[[1,3],[2,3.25],[3,4],[4,4.438],[5,4.5],[6,4.833],[7,4.929],[8,5.281],[9,5.719],[10,5.75]],"tone":"bad"},{"type":"line","points":[[1,6],[2,5],[3,5.217],[4,5.379],[5,5.233],[6,5.472],[7,5.476],[8,5.788],[9,5.865],[10,5.75]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,4]],"tone":"good"},{"type":"rects","boxes":[[0.6,4,1.4,24]],"tone":"mute"},{"type":"segments","pairs":[[1,6,13,6]],"tone":"good","dashed":true},{"type":"dots","points":[[1,1]],"tone":"bad","big":true},{"type":"dots","points":[[1,10]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,6],[1.6,0,2.4,1]],"tone":"good"},{"type":"rects","boxes":[[0.6,6,1.4,24],[1.6,1,2.4,25]],"tone":"mute"},{"type":"dots","points":[[2,0.875]],"tone":"bad","big":true},{"type":"dots","points":[[2,5.833]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,0.875]],"tone":"bad"},{"type":"line","points":[[1,10],[2,5.833]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,9],[1.6,0,2.4,3],[2.6,0,3.4,2]],"tone":"good"},{"type":"rects","boxes":[[0.6,9,1.4,24],[1.6,3,2.4,25],[2.6,2,3.4,27]],"tone":"mute"},{"type":"dots","points":[[3,1.167]],"tone":"bad","big":true},{"type":"dots","points":[[3,5]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,0.875],[3,1.167]],"tone":"bad"},{"type":"line","points":[[1,10],[2,5.833],[3,5]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,18],[1.6,0,2.4,8],[2.6,0,3.4,3],[3.6,0,4.4,3]],"tone":"good"},{"type":"rects","boxes":[[0.6,18,1.4,24],[1.6,8,2.4,25],[2.6,3,3.4,27],[3.6,3,4.4,15]],"tone":"mute"},{"type":"dots","points":[[4,2]],"tone":"bad","big":true},{"type":"dots","points":[[4,5.714]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,0.875],[3,1.167],[4,2]],"tone":"bad"},{"type":"line","points":[[1,10],[2,5.833],[3,5],[4,5.714]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,22],[1.6,0,2.4,15],[2.6,0,3.4,9],[3.6,0,4.4,4],[4.6,0,5.4,6]],"tone":"good"},{"type":"rects","boxes":[[0.6,22,1.4,24],[1.6,15,2.4,25],[2.6,9,3.4,27],[3.6,4,4.4,15],[4.6,6,5.4,20]],"tone":"mute"},{"type":"dots","points":[[5,2.8]],"tone":"bad","big":true},{"type":"dots","points":[[5,6.087]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,0.875],[3,1.167],[4,2],[5,2.8]],"tone":"bad"},{"type":"line","points":[[1,10],[2,5.833],[3,5],[4,5.714],[5,6.087]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,24],[1.6,0,2.4,22],[2.6,0,3.4,22],[3.6,0,4.4,9],[4.6,0,5.4,10],[5.6,0,6.4,5]],"tone":"good"},{"type":"rects","boxes":[[1.6,22,2.4,25],[2.6,22,3.4,27],[3.6,9,4.4,15],[4.6,10,5.4,20],[5.6,5,6.4,26]],"tone":"mute"},{"type":"dots","points":[[6,3.833]],"tone":"bad","big":true},{"type":"dots","points":[[6,6.97]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,0.875],[3,1.167],[4,2],[5,2.8],[6,3.833]],"tone":"bad"},{"type":"line","points":[[1,10],[2,5.833],[3,5],[4,5.714],[5,6.087],[6,6.97]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,24],[1.6,0,2.4,25],[2.6,0,3.4,23],[3.6,0,4.4,14],[4.6,0,5.4,12],[5.6,0,6.4,8],[6.6,0,7.4,5]],"tone":"good"},{"type":"rects","boxes":[[2.6,23,3.4,27],[3.6,14,4.4,15],[4.6,12,5.4,20],[5.6,8,6.4,26],[6.6,5,7.4,20]],"tone":"mute"},{"type":"dots","points":[[7,3.964]],"tone":"bad","big":true},{"type":"dots","points":[[7,6.453]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,0.875],[3,1.167],[4,2],[5,2.8],[6,3.833],[7,3.964]],"tone":"bad"},{"type":"line","points":[[1,10],[2,5.833],[3,5],[4,5.714],[5,6.087],[6,6.97],[7,6.453]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,24],[1.6,0,2.4,25],[2.6,0,3.4,27],[3.6,0,4.4,14],[4.6,0,5.4,15],[5.6,0,6.4,12],[6.6,0,7.4,5],[7.6,0,8.4,1]],"tone":"good"},{"type":"rects","boxes":[[3.6,14,4.4,15],[4.6,15,5.4,20],[5.6,12,6.4,26],[6.6,5,7.4,20],[7.6,1,8.4,17]],"tone":"mute"},{"type":"dots","points":[[8,3.844]],"tone":"bad","big":true},{"type":"dots","points":[[8,5.802]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,0.875],[3,1.167],[4,2],[5,2.8],[6,3.833],[7,3.964],[8,3.844]],"tone":"bad"},{"type":"line","points":[[1,10],[2,5.833],[3,5],[4,5.714],[5,6.087],[6,6.97],[7,6.453],[8,5.802]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,24],[1.6,0,2.4,25],[2.6,0,3.4,27],[3.6,0,4.4,15],[4.6,0,5.4,17],[5.6,0,6.4,16],[6.6,0,7.4,6],[7.6,0,8.4,3]],"tone":"good"},{"type":"rects","boxes":[[4.6,17,5.4,20],[5.6,16,6.4,26],[6.6,6,7.4,20],[7.6,3,8.4,17]],"tone":"mute"},{"type":"dots","points":[[9,4.156]],"tone":"bad","big":true},{"type":"dots","points":[[9,5.363]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,0.875],[3,1.167],[4,2],[5,2.8],[6,3.833],[7,3.964],[8,3.844],[9,4.156]],"tone":"bad"},{"type":"line","points":[[1,10],[2,5.833],[3,5],[4,5.714],[5,6.087],[6,6.97],[7,6.453],[8,5.802],[9,5.363]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,24],[1.6,0,2.4,25],[2.6,0,3.4,27],[3.6,0,4.4,15],[4.6,0,5.4,20],[5.6,0,6.4,24],[6.6,0,7.4,11],[7.6,0,8.4,3]],"tone":"good"},{"type":"rects","boxes":[[5.6,24,6.4,26],[6.6,11,7.4,20],[7.6,3,8.4,17]],"tone":"mute"},{"type":"dots","points":[[10,4.656]],"tone":"bad","big":true},{"type":"dots","points":[[10,5.321]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,0.875],[3,1.167],[4,2],[5,2.8],[6,3.833],[7,3.964],[8,3.844],[9,4.156],[10,4.656]],"tone":"bad"},{"type":"line","points":[[1,10],[2,5.833],[3,5],[4,5.714],[5,6.087],[6,6.97],[7,6.453],[8,5.802],[9,5.363],[10,5.321]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,24],[1.6,0,2.4,25],[2.6,0,3.4,27],[3.6,0,4.4,15],[4.6,0,5.4,20],[5.6,0,6.4,26],[6.6,0,7.4,18],[7.6,0,8.4,9]],"tone":"good"},{"type":"rects","boxes":[[6.6,18,7.4,20],[7.6,9,8.4,17]],"tone":"mute"},{"type":"dots","points":[[11,5.125]],"tone":"bad","big":true},{"type":"dots","points":[[11,5.395]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,0.875],[3,1.167],[4,2],[5,2.8],[6,3.833],[7,3.964],[8,3.844],[9,4.156],[10,4.656],[11,5.125]],"tone":"bad"},{"type":"line","points":[[1,10],[2,5.833],[3,5],[4,5.714],[5,6.087],[6,6.97],[7,6.453],[8,5.802],[9,5.363],[10,5.321],[11,5.395]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,24],[1.6,0,2.4,25],[2.6,0,3.4,27],[3.6,0,4.4,15],[4.6,0,5.4,20],[5.6,0,6.4,26],[6.6,0,7.4,20],[7.6,0,8.4,15]],"tone":"good"},{"type":"rects","boxes":[[7.6,15,8.4,17]],"tone":"mute"},{"type":"dots","points":[[12,5.375]],"tone":"bad","big":true},{"type":"dots","points":[[12,5.443]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,0.875],[3,1.167],[4,2],[5,2.8],[6,3.833],[7,3.964],[8,3.844],[9,4.156],[10,4.656],[11,5.125],[12,5.375]],"tone":"bad"},{"type":"line","points":[[1,10],[2,5.833],[3,5],[4,5.714],[5,6.087],[6,6.97],[7,6.453],[8,5.802],[9,5.363],[10,5.321],[11,5.395],[12,5.443]],"tone":"main"},{"type":"rects","boxes":[[0.6,0,1.4,24],[1.6,0,2.4,25],[2.6,0,3.4,27],[3.6,0,4.4,15],[4.6,0,5.4,20],[5.6,0,6.4,26],[6.6,0,7.4,20],[7.6,0,8.4,17]],"tone":"good"},{"type":"dots","points":[[13,5.438]],"tone":"bad","big":true},{"type":"dots","points":[[13,5.438]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,0.875],[3,1.167],[4,2],[5,2.8],[6,3.833],[7,3.964],[8,3.844],[9,4.156],[10,4.656],[11,5.125],[12,5.375],[13,5.438]],"tone":"bad"},{"type":"line","points":[[1,10],[2,5.833],[3,5],[4,5.714],[5,6.087],[6,6.97],[7,6.453],[8,5.802],[9,5.363],[10,5.321],[11,5.395],[12,5.443],[13,5.438]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Day 1: 12 of 18 frauds are known. The raw rate says 3.0 per 1000, the corrected one 6.0.","hi-Latn":"Din 1: 18 mein se 12 fraud pata hain. Kachcha rate 1000 par 3.0 kehta hai, sudhara hua 6.0."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[0,1],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,10.4],"y":[0,10],"marks":[2,3,4],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"3.00","tone":"bad"},{"label":"Corrected","value":"6.00","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 2: 26 of 39 frauds are known. The raw rate says 3.2 per 1000, the corrected one 5.0.","hi-Latn":"Din 2: 39 mein se 26 fraud pata hain. Kachcha rate 1000 par 3.2 kehta hai, sudhara hua 5.0."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[5,6],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,10.4],"y":[0,10],"marks":[2,7,8,9,10],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"3.25","tone":"bad"},{"label":"Corrected","value":"5.00","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 3: 48 of 65 frauds are known. The raw rate says 4.0 per 1000, the corrected one 5.2.","hi-Latn":"Din 3: 65 mein se 48 fraud pata hain. Kachcha rate 1000 par 4.0 kehta hai, sudhara hua 5.2."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[11,12],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,10.4],"y":[0,10],"marks":[2,13,14,15,16],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"4.00","tone":"bad"},{"label":"Corrected","value":"5.22","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 4: 71 of 89 frauds are known. The raw rate says 4.4 per 1000, the corrected one 5.4.","hi-Latn":"Din 4: 89 mein se 71 fraud pata hain. Kachcha rate 1000 par 4.4 kehta hai, sudhara hua 5.4."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[17,18],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,10.4],"y":[0,10],"marks":[2,19,20,21,22],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"4.44","tone":"bad"},{"label":"Corrected","value":"5.38","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 5: 90 of 116 frauds are known. The raw rate says 4.5 per 1000, the corrected one 5.2.","hi-Latn":"Din 5: 116 mein se 90 fraud pata hain. Kachcha rate 1000 par 4.5 kehta hai, sudhara hua 5.2."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[23,24],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,10.4],"y":[0,10],"marks":[2,25,26,27,28],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"4.50","tone":"bad"},{"label":"Corrected","value":"5.23","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 6: 116 of 134 frauds are known. The raw rate says 4.8 per 1000, the corrected one 5.5.","hi-Latn":"Din 6: 134 mein se 116 fraud pata hain. Kachcha rate 1000 par 4.8 kehta hai, sudhara hua 5.5."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[29,30],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,10.4],"y":[0,10],"marks":[2,31,32,33,34],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"4.83","tone":"bad"},{"label":"Corrected","value":"5.47","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 7: 138 of 155 frauds are known. The raw rate says 4.9 per 1000, the corrected one 5.5.","hi-Latn":"Din 7: 155 mein se 138 fraud pata hain. Kachcha rate 1000 par 4.9 kehta hai, sudhara hua 5.5."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[35,36],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,10.4],"y":[0,10],"marks":[2,37,38,39,40],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"4.93","tone":"bad"},{"label":"Corrected","value":"5.48","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 8: 169 of 184 frauds are known. The raw rate says 5.3 per 1000, the corrected one 5.8.","hi-Latn":"Din 8: 184 mein se 169 fraud pata hain. Kachcha rate 1000 par 5.3 kehta hai, sudhara hua 5.8."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[41,42],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,10.4],"y":[0,10],"marks":[2,43,44,45,46],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"5.28","tone":"bad"},{"label":"Corrected","value":"5.79","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 9: 183 of 184 frauds are known. The raw rate says 5.7 per 1000, the corrected one 5.9.","hi-Latn":"Din 9: 184 mein se 183 fraud pata hain. Kachcha rate 1000 par 5.7 kehta hai, sudhara hua 5.9."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[47,48],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,10.4],"y":[0,10],"marks":[2,49,50,51,52],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"5.72","tone":"bad"},{"label":"Corrected","value":"5.87","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 10: 184 of 184 frauds are known. The raw rate says 5.8 per 1000, the corrected one 5.8.","hi-Latn":"Din 10: 184 mein se 184 fraud pata hain. Kachcha rate 1000 par 5.8 kehta hai, sudhara hua 5.8."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[53],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,10.4],"y":[0,10],"marks":[2,54,55,56,57],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"5.75","tone":"bad"},{"label":"Corrected","value":"5.75","tone":"main"},{"label":"True","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1: 4 of 24 frauds are known. The raw rate says 1.0 per 1000, the corrected one 10.0.","hi-Latn":"Din 1: 24 mein se 4 fraud pata hain. Kachcha rate 1000 par 1.0 kehta hai, sudhara hua 10.0."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[58,59],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,13.4],"y":[0,10],"marks":[60,61,62],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"1.00","tone":"bad"},{"label":"Corrected","value":"10.00","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 2: 7 of 49 frauds are known. The raw rate says 0.9 per 1000, the corrected one 5.8.","hi-Latn":"Din 2: 49 mein se 7 fraud pata hain. Kachcha rate 1000 par 0.9 kehta hai, sudhara hua 5.8."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[63,64],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,13.4],"y":[0,10],"marks":[60,65,66,67,68],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"0.88","tone":"bad"},{"label":"Corrected","value":"5.83","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 3: 14 of 76 frauds are known. The raw rate says 1.2 per 1000, the corrected one 5.0.","hi-Latn":"Din 3: 76 mein se 14 fraud pata hain. Kachcha rate 1000 par 1.2 kehta hai, sudhara hua 5.0."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[69,70],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,13.4],"y":[0,10],"marks":[60,71,72,73,74],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"1.17","tone":"bad"},{"label":"Corrected","value":"5.00","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 4: 32 of 91 frauds are known. The raw rate says 2.0 per 1000, the corrected one 5.7.","hi-Latn":"Din 4: 91 mein se 32 fraud pata hain. Kachcha rate 1000 par 2.0 kehta hai, sudhara hua 5.7."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[75,76],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,13.4],"y":[0,10],"marks":[60,77,78,79,80],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"2.00","tone":"bad"},{"label":"Corrected","value":"5.71","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 5: 56 of 111 frauds are known. The raw rate says 2.8 per 1000, the corrected one 6.1.","hi-Latn":"Din 5: 111 mein se 56 fraud pata hain. Kachcha rate 1000 par 2.8 kehta hai, sudhara hua 6.1."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[81,82],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,13.4],"y":[0,10],"marks":[60,83,84,85,86],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"2.80","tone":"bad"},{"label":"Corrected","value":"6.09","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 6: 92 of 137 frauds are known. The raw rate says 3.8 per 1000, the corrected one 7.0.","hi-Latn":"Din 6: 137 mein se 92 fraud pata hain. Kachcha rate 1000 par 3.8 kehta hai, sudhara hua 7.0."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[87,88],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,13.4],"y":[0,10],"marks":[60,89,90,91,92],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"3.83","tone":"bad"},{"label":"Corrected","value":"6.97","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 7: 111 of 157 frauds are known. The raw rate says 4.0 per 1000, the corrected one 6.5.","hi-Latn":"Din 7: 157 mein se 111 fraud pata hain. Kachcha rate 1000 par 4.0 kehta hai, sudhara hua 6.5."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[93,94],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,13.4],"y":[0,10],"marks":[60,95,96,97,98],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"3.96","tone":"bad"},{"label":"Corrected","value":"6.45","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 8: 123 of 174 frauds are known. The raw rate says 3.8 per 1000, the corrected one 5.8.","hi-Latn":"Din 8: 174 mein se 123 fraud pata hain. Kachcha rate 1000 par 3.8 kehta hai, sudhara hua 5.8."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[99,100],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,13.4],"y":[0,10],"marks":[60,101,102,103,104],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"3.84","tone":"bad"},{"label":"Corrected","value":"5.80","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 9: 133 of 174 frauds are known. The raw rate says 4.2 per 1000, the corrected one 5.4.","hi-Latn":"Din 9: 174 mein se 133 fraud pata hain. Kachcha rate 1000 par 4.2 kehta hai, sudhara hua 5.4."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[105,106],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,13.4],"y":[0,10],"marks":[60,107,108,109,110],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"4.16","tone":"bad"},{"label":"Corrected","value":"5.36","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 10: 149 of 174 frauds are known. The raw rate says 4.7 per 1000, the corrected one 5.3.","hi-Latn":"Din 10: 174 mein se 149 fraud pata hain. Kachcha rate 1000 par 4.7 kehta hai, sudhara hua 5.3."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[111,112],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,13.4],"y":[0,10],"marks":[60,113,114,115,116],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"4.66","tone":"bad"},{"label":"Corrected","value":"5.32","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 11: 164 of 174 frauds are known. The raw rate says 5.1 per 1000, the corrected one 5.4.","hi-Latn":"Din 11: 174 mein se 164 fraud pata hain. Kachcha rate 1000 par 5.1 kehta hai, sudhara hua 5.4."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[117,118],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,13.4],"y":[0,10],"marks":[60,119,120,121,122],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"5.12","tone":"bad"},{"label":"Corrected","value":"5.39","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 12: 172 of 174 frauds are known. The raw rate says 5.4 per 1000, the corrected one 5.4.","hi-Latn":"Din 12: 174 mein se 172 fraud pata hain. Kachcha rate 1000 par 5.4 kehta hai, sudhara hua 5.4."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[123,124],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,13.4],"y":[0,10],"marks":[60,125,126,127,128],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"5.38","tone":"bad"},{"label":"Corrected","value":"5.44","tone":"main"},{"label":"True","value":"6","tone":"good"}]},{"caption":{"en":"Day 13: 174 of 174 frauds are known. The raw rate says 5.4 per 1000, the corrected one 5.4.","hi-Latn":"Din 13: 174 mein se 174 fraud pata hain. Kachcha rate 1000 par 5.4 kehta hai, sudhara hua 5.4."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[0,40],"marks":[129],"xLabel":"ride day","yLabel":"frauds","title":{"en":"Green: reported. Grey: nobody knows yet","hi-Latn":"Hara: report hua. Grey: abhi chhupa"}},{"type":"plot","x":[0.6,13.4],"y":[0,10],"marks":[60,130,131,132,133],"xLabel":"today","yLabel":"per 1000","title":{"en":"Red raw, blue corrected, dashed true","hi-Latn":"Laal kachcha, blue sudhara, dashed asli"}}],"readouts":[{"label":"Raw","value":"5.44","tone":"bad"},{"label":"Corrected","value":"5.44","tone":"main"},{"label":"True","value":"6","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Reports come late. How do you read the recent rate fairly?",
+    "back": "Weight each day's rides by the share of reports that should have come by its age, add these up, and divide all reports seen by that one total."
+  },
+  "related": [
+    "ml-count-known-at-that-minute",
+    "ml-day-to-train-again",
+    "ml-riders-are-not-the-same-now"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fraud ki khabar der se aati hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `c` (curve ki lambai) aur `m` (haal ke dinon ki ginti); phir `curve` ki `c` values; phir `rides`, `age` aur `seen` ki `m` values, ek ek line mein.",
+      "output_format": "Har case ke liye ek line: rate, spread aur waiting, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ c ≤ 400, 1 ≤ m ≤ 20000, the sum of m over all cases ≤ 40000`\n- `0 ≤ curve[d] ≤ 100000, and the sum of curve is at least 1`\n- `0 ≤ rides[i] ≤ 1000000, 0 ≤ age[i] ≤ 1000`\n- `0 ≤ seen[i] ≤ rides[i], and seen[i] = 0 when no report could have come yet`",
+      "statement_rules": {
+        "output_when_empty": "Koi report abhi aa hi nahi sakti thi to teen zero. Ek bhi report nahi dikhi to bhi rate 0 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain. Rate ko kisi upar ki limit par nahi kaata jaata."
+      },
+      "hints": [
+        "Din 0, 1, 2 din purana ho to uske kitne hisse ke fraud pata hain? `curve` ka running sum batata hai; curve khatam hone ke baad hissa 1 hai.",
+        "$L(p)$ ko dinon ke sum ki tarah likho aur jisme $p$ nahi hai sab hata do. Sirf do total bachte hain: saare dikhe hue fraud, aur wo rides jinhe \"bolne ka time\" mil chuka hai.",
+        "`rate` ke liye pehla derivative zero rakho. Doosra derivative minus ke saath kul seen bhaag $p$ ka square hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har din ke liye curve phir se jodo, phir us jagah ko gherte jao jahan log chance ki dhalaan ka sign badalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rate matlab saare dikhe fraud bhaag wo rides jo ginti mein hain, har din apne pata chal chuke hisse ke weight ke saath; spread usi total par ginti ka root hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pata chale hisse 1, 0.5 aur 0.2 hain, isliye rides 1.9 hazaar jitna bolti hain. Nau fraud bhaag 1.9 se 1000 par 4.74 milta hai, aur 2.1 hazaar chup rides mein lagbhag 9.95 aur chhupe hain."
+            },
+            {
+              "explanation": "Case 1 mein kuch report nahi hua, isliye sabse achha rate 0 hai. Case 2 mein har report usi din aati hai, isliye 2 hazaar rides mein 8 fraud yaani 1000 par 4, aur kuch baaki nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath din ki rides ke bars, report hue fraud hare aur abhi na bataye gaye grey. Calendar aage badhta hai to grey hissa hara hota jaata hai, aur neeche kachcha rate dheere chadhta hai jabki sudhara hua rate sach ke paas rehta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Reports der se aati hain. Haal ka rate sahi kaise padhein?",
+        "back": "Har din ki rides ko us hisse se weight do jitni reports uski age tak aa jaani chahiye, sab jodo, aur saari dikhi reports ko usi ek total se bhaag do."
+      }
+    }
+  }
+}

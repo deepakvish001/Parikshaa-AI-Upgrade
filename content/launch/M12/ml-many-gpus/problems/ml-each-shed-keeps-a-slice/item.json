@@ -1,0 +1,487 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-each-shed-keeps-a-slice",
+  "version": 1,
+  "title": "Every shed keeps one slice of the notes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1790,
+  "tags": {
+    "topics": [
+      "numpy",
+      "zero-shards",
+      "adam",
+      "memory"
+    ],
+    "patterns": [
+      "sharding",
+      "global-norm"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the known idea of sharding the optimiser state (Rajbhandari and others, ZeRO, 2020) with clipping and Adam.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Many GPUs, on paper",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `K P N`, a line `lr b1 b2 eps clip` and a line with the `N` weights. Then come `K * P` lines of `N` numbers: the gradients of step 1 for shed 0, shed 1, ..., then those of step 2, and so on.",
+  "output_format": "For every case: one line with the `N` final weights, one line with the `K` lengths, both with 6 decimals, then one line for each shed with two whole numbers: numbers kept and numbers sent. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ K ≤ 200, 1 ≤ P ≤ 64, 1 ≤ N ≤ 20000`\n- `the sum of K * P * N over all cases ≤ 100000`\n- `each weight and gradient is from −1000 to 1000, at most 4 decimals`\n- `0.0001 ≤ lr ≤ 1, 0 ≤ b1, b2 ≤ 0.9999`\n- `0.00000001 ≤ eps ≤ 1, 0.001 ≤ clip ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "P",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "K * P * N summed over all cases is at most 100000"
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "grads",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "b1",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "b2",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "clip",
+      "type": "float",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step, one shed and one weight; a shed with an empty slice keeps 0 numbers.",
+    "ties": "A length equal to clip needs no scaling, and a length of 0 is never divided by.",
+    "floating": "Weights and lengths are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-slice-own-length.py"
+      },
+      "expect": "WA",
+      "why": "Scales every slice by its own length, so the slices are shrunk by different factors and the direction of the step changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clips-before-the-mean.py"
+      },
+      "expect": "WA",
+      "why": "Scales the gradient of every shed first and takes the mean after, which is not the scaled mean."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-cold-start.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the division by one minus the power of beta, so the first steps have the wrong size."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-shed-takes-the-rest.py"
+      },
+      "expect": "WA",
+      "why": "Gives the left-over weights to the last shed and not one each to the first sheds, so the kept and sent counts are wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sums-and-not-mean.py"
+      },
+      "expect": "WA",
+      "why": "Adds the gradients of the sheds without dividing, so the length grows with the number of sheds."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 3\n0.1 0.9 0.99 0.00000001 1\n1 0 -1\n3 0 4\n3 0 -4\n",
+          "expected": "0.900000 0.000000 -1.000000\n3.000000\n4 4\n2 4\n",
+          "explanation": "The mean gradient is 3, 0, 0 with length 3, scaled to 1, 0, 0. The first Adam step moves the first weight by 0.1. Shed 0 owns 2 weights and shed 1 owns 1; shed 0 sends 1 gradient number, 1 for the length and 2 weights."
+        },
+        {
+          "input": "1\n2 2 2\n1 0.5 0.5 0.00000001 5\n0 0\n6 8\n6 8\n0 2\n0 6\n",
+          "expected": "-1.577350 -2.000000\n10.000000 4.000000\n2 3\n2 3\n",
+          "explanation": "Step 1 has length 10, so 6, 8 becomes 3, 4 and both weights move by 1. Step 2 has length 4 and stays 0, 4: the first weight moves by 1 / √3, the second by 1 again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0.5 0.9 0.999 0.00000001 1\n2\n-3\n",
+          "note": "one step, one shed, one weight"
+        },
+        {
+          "input": "1\n2 2 3\n0.1 0.9 0.99 0.00000001 1\n1 2 3\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n",
+          "note": "all gradients are zero: nothing moves, nothing is divided by zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n1 0.9999 0.9999 0.00000001 0.001\n1000 -1000\n1000 -1000\n1000 1000\n-1000 1000\n-1000 -1000\n0 1000\n1000 0\n",
+          "note": "the largest values and betas"
+        },
+        {
+          "input": "1\n3 1 2\n0.1 0 0 0.5 1000000\n0 0\n1 -2\n3 4\n-5 0.5\n",
+          "note": "betas of zero: the step forgets the past"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 3\n0.1 0.8 0.9 0.001 1\n1 -1 0.5\n3 1 0\n0 2 1\n1 1 1\n4 -2 0\n2 0 -3\n0.1 0 0.2\n0 0.1 0\n0 0 0\n0.2 0.1 0\n0 0 0.3\n",
+          "note": "more sheds than weights: some slices are empty"
+        },
+        {
+          "input": "1\n2 2 2\n0.1 0.9 0.99 0.01 5\n0 0\n3 4\n3 4\n0.3 0.4\n0.3 0.4\n",
+          "note": "the length is exactly the limit"
+        },
+        {
+          "input": "1\n2 2 4\n0.5 0.5 0.9 0.00000001 1\n1 2 3 4\n5 -6 7 8\n-5 6 -7 -8\n1 1 1 1\n-1 -1 -1 -1\n",
+          "note": "the gradients of two sheds cancel in every step"
+        },
+        {
+          "input": "1\n3 2 4\n0.1 0.9 0.99 0.1 1\n0 0 0 0\n30 40 0.1 0.2\n30 40 0.3 0\n0.1 0.1 0.5 0.1\n0.1 0 0.5 0.2\n0 20 0.1 0.9\n10 0 0.7 0.1\n",
+          "note": "a quiet slice beside a loud slice"
+        },
+        {
+          "input": "1\n1 3 7\n0.05 0.9 0.999 0.00000001 2\n1 2 3 4 5 6 7\n1 0 2 0 3 0 4\n0 1 0 2 0 3 0\n1 1 1 1 1 1 1\n",
+          "note": "seven weights over three sheds"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          6,
+          8,
+          "thin"
+        ],
+        [
+          13,
+          30,
+          5,
+          4,
+          6,
+          "zeros"
+        ],
+        [
+          14,
+          30,
+          6,
+          3,
+          7,
+          "never"
+        ],
+        [
+          15,
+          40,
+          8,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          6,
+          5,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5,
+          8,
+          2500,
+          "full"
+        ],
+        [
+          22,
+          1,
+          200,
+          5,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40,
+          16,
+          150,
+          "spike"
+        ],
+        [
+          32,
+          10,
+          20,
+          7,
+          70,
+          "spike"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which of the four steps can a shed do alone with its own slice, and which one needs news from the others?",
+    "The square of a length adds up over slices. If each shed tells the others one number, all of them can find the same $G$.",
+    "That one number is the sum of squares of its mean slice. Everything after the common factor is Adam on the slice, with `k` counted from 1. For the count of numbers sent, add the three kinds of parcels separately; an empty slice still sends its one number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K * P * N)",
+      "space": "O(N)",
+      "summary": "Forget the sheds for the training itself: average, scale and update one full list of weights number by number, and count the parcels by walking over all pairs of sheds."
+    },
+    {
+      "name": "optimal",
+      "time": "O(K * P * N)",
+      "space": "O(N / P) of notes in each shed",
+      "summary": "Each shed averages its own slice, the sums of squares of all slices give one common scale, and Adam then runs on every slice alone; the counts follow from the slice lengths."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A heat table with three sheds as rows and seven weights as columns. The gradients turn into one mean slice in each shed, the sheds agree on one length, the slices are scaled and the new weights go back to everyone.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"limit","kind":"choice","label":{"en":"Largest length allowed","hi-Latn":"Sabse badi length"},"values":["1","3","10"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Every shed starts with its own gradient for all 7 weights: 21 numbers in all.","hi-Latn":"Har shed ke paas saare 7 weights ka apna gradient hai: kul 21 numbers."},"panels":[{"type":"cells","rows":[["2","-1","0","3","1","-2","1"],["4","1","-1","1","0","0","2"],["3","3","1","2","-1","-1","0"]],"tones":[["second","second","second","second","second","second","second"],["second","second","second","second","second","second","second"],["second","second","second","second","second","second","second"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]}],"readouts":[{"label":"Limit","value":"1"}]},{"caption":{"en":"The other pieces travel. Each shed now holds only the mean of its own slice: 3, 2 and 2 numbers.","hi-Latn":"Baaki tukde safar karte hain. Ab har shed ke paas sirf apni slice ka mean hai: 3, 2 aur 2 numbers."},"panels":[{"type":"cells","rows":[["3.00","1.00","0.00",null,null,null,null],[null,null,null,"2.00","0.00",null,null],[null,null,null,null,null,"-1.00","1.00"]],"tones":[["main","main","main",null,null,null,null],[null,null,null,"main","main",null,null],[null,null,null,null,null,"main","main"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]}],"readouts":[{"label":"Limit","value":"1"}]},{"caption":{"en":"Shed 0 tells the others one number, 10.00. The sum so far is 10.00.","hi-Latn":"Shed 0 baaki ko ek number batata hai, 10.00. Ab tak ka sum 10.00 hai."},"panels":[{"type":"cells","rows":[["3.00","1.00","0.00",null,null,null,null],[null,null,null,"2.00","0.00",null,null],[null,null,null,null,null,"-1.00","1.00"]],"tones":[["main","main","main",null,null,null,null],[null,null,null,"main","main",null,null],[null,null,null,null,null,"main","main"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]},{"type":"bars","names":["shed 0","shed 1","shed 2"],"values":[10,0,0],"range":[0,14],"tones":["third","third","third"],"title":{"en":"Sum of squares of each slice","hi-Latn":"Har slice ke squares ka sum"}}],"readouts":[{"label":"Sum so far","value":"10.00","tone":"third"}]},{"caption":{"en":"Shed 1 tells the others one number, 4.00. The sum so far is 14.00.","hi-Latn":"Shed 1 baaki ko ek number batata hai, 4.00. Ab tak ka sum 14.00 hai."},"panels":[{"type":"cells","rows":[["3.00","1.00","0.00",null,null,null,null],[null,null,null,"2.00","0.00",null,null],[null,null,null,null,null,"-1.00","1.00"]],"tones":[["main","main","main",null,null,null,null],[null,null,null,"main","main",null,null],[null,null,null,null,null,"main","main"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]},{"type":"bars","names":["shed 0","shed 1","shed 2"],"values":[10,4,0],"range":[0,14],"tones":["third","third","third"],"title":{"en":"Sum of squares of each slice","hi-Latn":"Har slice ke squares ka sum"}}],"readouts":[{"label":"Sum so far","value":"14.00","tone":"third"}]},{"caption":{"en":"Shed 2 tells the others one number, 2.00. The sum so far is 16.00.","hi-Latn":"Shed 2 baaki ko ek number batata hai, 2.00. Ab tak ka sum 16.00 hai."},"panels":[{"type":"cells","rows":[["3.00","1.00","0.00",null,null,null,null],[null,null,null,"2.00","0.00",null,null],[null,null,null,null,null,"-1.00","1.00"]],"tones":[["main","main","main",null,null,null,null],[null,null,null,"main","main",null,null],[null,null,null,null,null,"main","main"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]},{"type":"bars","names":["shed 0","shed 1","shed 2"],"values":[10,4,2],"range":[0,14],"tones":["third","third","third"],"title":{"en":"Sum of squares of each slice","hi-Latn":"Har slice ke squares ka sum"}}],"readouts":[{"label":"Sum so far","value":"16.00","tone":"third"}]},{"caption":{"en":"The whole length is 4.00 and the limit 1, so every slice is multiplied by 0.25.","hi-Latn":"Poori length 4.00 hai aur limit 1, isliye har slice 0.25 se guna hoti hai."},"panels":[{"type":"cells","rows":[["0.75","0.25","0.00",null,null,null,null],[null,null,null,"0.50","0.00",null,null],[null,null,null,null,null,"-0.25","0.25"]],"tones":[["bad","bad","bad",null,null,null,null],[null,null,null,"bad","bad",null,null],[null,null,null,null,null,"bad","bad"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]},{"type":"bars","names":["shed 0","shed 1","shed 2"],"values":[10,4,2],"range":[0,14],"tones":["third","third","third"],"title":{"en":"Sum of squares of each slice","hi-Latn":"Har slice ke squares ka sum"}}],"readouts":[{"label":"Length","value":"4.00","tone":"third"},{"label":"Factor","value":"0.25"}]},{"caption":{"en":"After the first update the new slices go to everyone: all three sheds hold the same 7 weights again.","hi-Latn":"Pehle update ke baad nayi slices sabko jaati hain: teeno sheds ke paas phir wahi 7 weights hain."},"panels":[{"type":"cells","rows":[["0.50","0.00","-0.50","1.50","0.00","1.50","-1.50"],["0.50","0.00","-0.50","1.50","0.00","1.50","-1.50"],["0.50","0.00","-0.50","1.50","0.00","1.50","-1.50"]],"tones":[["good","good","good","good","good","good","good"],["good","good","good","good","good","good","good"],["good","good","good","good","good","good","good"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]}],"readouts":[{"label":"Length","value":"4.00","tone":"third"},{"label":"Factor","value":"0.25"}]}]},{"frames":[{"caption":{"en":"Every shed starts with its own gradient for all 7 weights: 21 numbers in all.","hi-Latn":"Har shed ke paas saare 7 weights ka apna gradient hai: kul 21 numbers."},"panels":[{"type":"cells","rows":[["2","-1","0","3","1","-2","1"],["4","1","-1","1","0","0","2"],["3","3","1","2","-1","-1","0"]],"tones":[["second","second","second","second","second","second","second"],["second","second","second","second","second","second","second"],["second","second","second","second","second","second","second"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]}],"readouts":[{"label":"Limit","value":"3"}]},{"caption":{"en":"The other pieces travel. Each shed now holds only the mean of its own slice: 3, 2 and 2 numbers.","hi-Latn":"Baaki tukde safar karte hain. Ab har shed ke paas sirf apni slice ka mean hai: 3, 2 aur 2 numbers."},"panels":[{"type":"cells","rows":[["3.00","1.00","0.00",null,null,null,null],[null,null,null,"2.00","0.00",null,null],[null,null,null,null,null,"-1.00","1.00"]],"tones":[["main","main","main",null,null,null,null],[null,null,null,"main","main",null,null],[null,null,null,null,null,"main","main"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]}],"readouts":[{"label":"Limit","value":"3"}]},{"caption":{"en":"Shed 0 tells the others one number, 10.00. The sum so far is 10.00.","hi-Latn":"Shed 0 baaki ko ek number batata hai, 10.00. Ab tak ka sum 10.00 hai."},"panels":[{"type":"cells","rows":[["3.00","1.00","0.00",null,null,null,null],[null,null,null,"2.00","0.00",null,null],[null,null,null,null,null,"-1.00","1.00"]],"tones":[["main","main","main",null,null,null,null],[null,null,null,"main","main",null,null],[null,null,null,null,null,"main","main"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]},{"type":"bars","names":["shed 0","shed 1","shed 2"],"values":[10,0,0],"range":[0,14],"tones":["third","third","third"],"title":{"en":"Sum of squares of each slice","hi-Latn":"Har slice ke squares ka sum"}}],"readouts":[{"label":"Sum so far","value":"10.00","tone":"third"}]},{"caption":{"en":"Shed 1 tells the others one number, 4.00. The sum so far is 14.00.","hi-Latn":"Shed 1 baaki ko ek number batata hai, 4.00. Ab tak ka sum 14.00 hai."},"panels":[{"type":"cells","rows":[["3.00","1.00","0.00",null,null,null,null],[null,null,null,"2.00","0.00",null,null],[null,null,null,null,null,"-1.00","1.00"]],"tones":[["main","main","main",null,null,null,null],[null,null,null,"main","main",null,null],[null,null,null,null,null,"main","main"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]},{"type":"bars","names":["shed 0","shed 1","shed 2"],"values":[10,4,0],"range":[0,14],"tones":["third","third","third"],"title":{"en":"Sum of squares of each slice","hi-Latn":"Har slice ke squares ka sum"}}],"readouts":[{"label":"Sum so far","value":"14.00","tone":"third"}]},{"caption":{"en":"Shed 2 tells the others one number, 2.00. The sum so far is 16.00.","hi-Latn":"Shed 2 baaki ko ek number batata hai, 2.00. Ab tak ka sum 16.00 hai."},"panels":[{"type":"cells","rows":[["3.00","1.00","0.00",null,null,null,null],[null,null,null,"2.00","0.00",null,null],[null,null,null,null,null,"-1.00","1.00"]],"tones":[["main","main","main",null,null,null,null],[null,null,null,"main","main",null,null],[null,null,null,null,null,"main","main"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]},{"type":"bars","names":["shed 0","shed 1","shed 2"],"values":[10,4,2],"range":[0,14],"tones":["third","third","third"],"title":{"en":"Sum of squares of each slice","hi-Latn":"Har slice ke squares ka sum"}}],"readouts":[{"label":"Sum so far","value":"16.00","tone":"third"}]},{"caption":{"en":"The whole length is 4.00 and the limit 3, so every slice is multiplied by 0.75.","hi-Latn":"Poori length 4.00 hai aur limit 3, isliye har slice 0.75 se guna hoti hai."},"panels":[{"type":"cells","rows":[["2.25","0.75","0.00",null,null,null,null],[null,null,null,"1.50","0.00",null,null],[null,null,null,null,null,"-0.75","0.75"]],"tones":[["bad","bad","bad",null,null,null,null],[null,null,null,"bad","bad",null,null],[null,null,null,null,null,"bad","bad"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]},{"type":"bars","names":["shed 0","shed 1","shed 2"],"values":[10,4,2],"range":[0,14],"tones":["third","third","third"],"title":{"en":"Sum of squares of each slice","hi-Latn":"Har slice ke squares ka sum"}}],"readouts":[{"label":"Length","value":"4.00","tone":"third"},{"label":"Factor","value":"0.75"}]},{"caption":{"en":"After the first update the new slices go to everyone: all three sheds hold the same 7 weights again.","hi-Latn":"Pehle update ke baad nayi slices sabko jaati hain: teeno sheds ke paas phir wahi 7 weights hain."},"panels":[{"type":"cells","rows":[["0.50","0.00","-0.50","1.50","0.00","1.50","-1.50"],["0.50","0.00","-0.50","1.50","0.00","1.50","-1.50"],["0.50","0.00","-0.50","1.50","0.00","1.50","-1.50"]],"tones":[["good","good","good","good","good","good","good"],["good","good","good","good","good","good","good"],["good","good","good","good","good","good","good"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]}],"readouts":[{"label":"Length","value":"4.00","tone":"third"},{"label":"Factor","value":"0.75"}]}]},{"frames":[{"caption":{"en":"Every shed starts with its own gradient for all 7 weights: 21 numbers in all.","hi-Latn":"Har shed ke paas saare 7 weights ka apna gradient hai: kul 21 numbers."},"panels":[{"type":"cells","rows":[["2","-1","0","3","1","-2","1"],["4","1","-1","1","0","0","2"],["3","3","1","2","-1","-1","0"]],"tones":[["second","second","second","second","second","second","second"],["second","second","second","second","second","second","second"],["second","second","second","second","second","second","second"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]}],"readouts":[{"label":"Limit","value":"10"}]},{"caption":{"en":"The other pieces travel. Each shed now holds only the mean of its own slice: 3, 2 and 2 numbers.","hi-Latn":"Baaki tukde safar karte hain. Ab har shed ke paas sirf apni slice ka mean hai: 3, 2 aur 2 numbers."},"panels":[{"type":"cells","rows":[["3.00","1.00","0.00",null,null,null,null],[null,null,null,"2.00","0.00",null,null],[null,null,null,null,null,"-1.00","1.00"]],"tones":[["main","main","main",null,null,null,null],[null,null,null,"main","main",null,null],[null,null,null,null,null,"main","main"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]}],"readouts":[{"label":"Limit","value":"10"}]},{"caption":{"en":"Shed 0 tells the others one number, 10.00. The sum so far is 10.00.","hi-Latn":"Shed 0 baaki ko ek number batata hai, 10.00. Ab tak ka sum 10.00 hai."},"panels":[{"type":"cells","rows":[["3.00","1.00","0.00",null,null,null,null],[null,null,null,"2.00","0.00",null,null],[null,null,null,null,null,"-1.00","1.00"]],"tones":[["main","main","main",null,null,null,null],[null,null,null,"main","main",null,null],[null,null,null,null,null,"main","main"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]},{"type":"bars","names":["shed 0","shed 1","shed 2"],"values":[10,0,0],"range":[0,14],"tones":["third","third","third"],"title":{"en":"Sum of squares of each slice","hi-Latn":"Har slice ke squares ka sum"}}],"readouts":[{"label":"Sum so far","value":"10.00","tone":"third"}]},{"caption":{"en":"Shed 1 tells the others one number, 4.00. The sum so far is 14.00.","hi-Latn":"Shed 1 baaki ko ek number batata hai, 4.00. Ab tak ka sum 14.00 hai."},"panels":[{"type":"cells","rows":[["3.00","1.00","0.00",null,null,null,null],[null,null,null,"2.00","0.00",null,null],[null,null,null,null,null,"-1.00","1.00"]],"tones":[["main","main","main",null,null,null,null],[null,null,null,"main","main",null,null],[null,null,null,null,null,"main","main"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]},{"type":"bars","names":["shed 0","shed 1","shed 2"],"values":[10,4,0],"range":[0,14],"tones":["third","third","third"],"title":{"en":"Sum of squares of each slice","hi-Latn":"Har slice ke squares ka sum"}}],"readouts":[{"label":"Sum so far","value":"14.00","tone":"third"}]},{"caption":{"en":"Shed 2 tells the others one number, 2.00. The sum so far is 16.00.","hi-Latn":"Shed 2 baaki ko ek number batata hai, 2.00. Ab tak ka sum 16.00 hai."},"panels":[{"type":"cells","rows":[["3.00","1.00","0.00",null,null,null,null],[null,null,null,"2.00","0.00",null,null],[null,null,null,null,null,"-1.00","1.00"]],"tones":[["main","main","main",null,null,null,null],[null,null,null,"main","main",null,null],[null,null,null,null,null,"main","main"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]},{"type":"bars","names":["shed 0","shed 1","shed 2"],"values":[10,4,2],"range":[0,14],"tones":["third","third","third"],"title":{"en":"Sum of squares of each slice","hi-Latn":"Har slice ke squares ka sum"}}],"readouts":[{"label":"Sum so far","value":"16.00","tone":"third"}]},{"caption":{"en":"The whole length is 4.00 and the limit 10, so every slice is multiplied by 1.00.","hi-Latn":"Poori length 4.00 hai aur limit 10, isliye har slice 1.00 se guna hoti hai."},"panels":[{"type":"cells","rows":[["3.00","1.00","0.00",null,null,null,null],[null,null,null,"2.00","0.00",null,null],[null,null,null,null,null,"-1.00","1.00"]],"tones":[["main","main","main",null,null,null,null],[null,null,null,"main","main",null,null],[null,null,null,null,null,"main","main"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]},{"type":"bars","names":["shed 0","shed 1","shed 2"],"values":[10,4,2],"range":[0,14],"tones":["third","third","third"],"title":{"en":"Sum of squares of each slice","hi-Latn":"Har slice ke squares ka sum"}}],"readouts":[{"label":"Length","value":"4.00","tone":"third"},{"label":"Factor","value":"1.00"}]},{"caption":{"en":"After the first update the new slices go to everyone: all three sheds hold the same 7 weights again.","hi-Latn":"Pehle update ke baad nayi slices sabko jaati hain: teeno sheds ke paas phir wahi 7 weights hain."},"panels":[{"type":"cells","rows":[["0.50","0.00","-0.50","1.50","0.00","1.50","-1.50"],["0.50","0.00","-0.50","1.50","0.00","1.50","-1.50"],["0.50","0.00","-0.50","1.50","0.00","1.50","-1.50"]],"tones":[["good","good","good","good","good","good","good"],["good","good","good","good","good","good","good"],["good","good","good","good","good","good","good"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["w0","w1","w2","w3","w4","w5","w6"]}],"readouts":[{"label":"Length","value":"4.00","tone":"third"},{"label":"Factor","value":"1.00"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "The optimiser state is cut over the devices. What must they still agree on before each one updates its slice?",
+    "back": "The length of the whole gradient. Each device shares one number, the sum of squares of its slice; the root of the total gives one clipping factor for all."
+  },
+  "related": [
+    "ml-one-shed-memory-bill",
+    "ml-ring-pass-in-pieces",
+    "ml-belt-average-uneven-sheds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har shed notes ka ek tukda rakhta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `K P N`, ek line `lr b1 b2 eps clip` aur `N` weights ki ek line se shuru hota hai. Phir `N` numbers ki `K * P` lines aati hain: step 1 ke gradients shed 0, shed 1, ... ke liye, phir step 2 ke, aur aage aise hi.",
+      "output_format": "Har case ke liye: `N` aakhri weights ki ek line, `K` lengths ki ek line, dono 6 decimals ke saath, phir har shed ke liye do whole numbers ki ek line: kitne rakhe aur kitne bheje. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ K ≤ 200, 1 ≤ P ≤ 64, 1 ≤ N ≤ 20000`\n- `the sum of K * P * N over all cases ≤ 100000`\n- `each weight and gradient is from −1000 to 1000, at most 4 decimals`\n- `0.0001 ≤ lr ≤ 1, 0 ≤ b1, b2 ≤ 0.9999`\n- `0.00000001 ≤ eps ≤ 1, 0.001 ≤ clip ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step, ek shed aur ek weight hamesha hota hai; khaali slice wala shed 0 numbers rakhta hai.",
+        "ties": "Length clip ke barabar ho to scaling nahi hoti, aur length 0 se kabhi divide nahi karna.",
+        "floating": "Weights aur lengths 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Chaar steps mein se kaunsa shed apni slice ke saath akela kar sakta hai, aur kisme doosron ki khabar chahiye?",
+        "Length ka square slices par judta hai. Har shed doosron ko ek number bataye, to sab wahi $G$ nikaal sakte hain.",
+        "Wo ek number uski mean slice ke squares ka sum hai. Common factor ke baad sab kuch slice par Adam hi hai, `k` 1 se gina hua. Bheje gaye numbers ke liye teeno tarah ke parcels alag alag jodo; khaali slice bhi apna ek number bhejti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Training ke liye sheds ko bhool jao: weights ki ek poori list ko number by number average, scale aur update karo, aur parcels ko sheds ke saare jodon par chalkar gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har shed apni slice ka mean leta hai, saari slices ke squares ke sum se ek common scale milta hai, aur phir Adam har slice par akela chalta hai; ginti slice ki lengths se nikalti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mean gradient 3, 0, 0 hai, length 3, jo scale hokar 1, 0, 0 banta hai. Adam ka pehla step pehle weight ko 0.1 hilaata hai. Shed 0 ke 2 weights hain aur shed 1 ka 1; shed 0 gradient ka 1 number, length ke liye 1 aur 2 weights bhejta hai."
+            },
+            {
+              "explanation": "Step 1 ki length 10 hai, isliye 6, 8 badalkar 3, 4 hota hai aur dono weights 1 hilte hain. Step 2 ki length 4 hai aur 0, 4 waise hi rehta hai: pehla weight 1 / √3 hilta hai, doosra phir 1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek heat table jisme teen sheds rows hain aur saat weights columns. Gradients har shed mein ek mean slice ban jaate hain, sheds ek length par sehmat hote hain, slices scale hoti hain aur naye weights sabko lautte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Optimiser state devices mein bata hua hai. Har device apni slice update kare, usse pehle kis baat par sehmati chahiye?",
+        "back": "Poore gradient ki length par. Har device ek number batata hai, apni slice ke squares ka sum; total ka root sabke liye ek hi clipping factor deta hai."
+      }
+    }
+  }
+}
