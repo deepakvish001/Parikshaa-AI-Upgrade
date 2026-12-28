@@ -1,0 +1,752 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-bus-stops-between",
+  "version": 1,
+  "title": "The stops between",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "components",
+      "dom"
+    ],
+    "patterns": [
+      "disclosure"
+    ],
+    "extra": [
+      "accessibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the public pattern for a part that opens (roles and attributes) is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w3",
+      "module": "Menus and parts that open",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Each button already names its list in `aria-controls`. Start by finding that list for each button.",
+    "The list, the text and `aria-expanded` always change together. Put them into one function that is told if the part is open.",
+    "Call that function once for each button when the page opens, and again on each click. The list itself knows if it is hidden now."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-flag-for-both",
+      "why": "One `open` variable serves both routes, so after route 12 is opened the first click on route 7A does nothing.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/one-flag-for-both/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "expanded-forgotten",
+      "why": "The list and the text change, but `aria-expanded` stays `false`, so a screen reader still says the list is closed.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/expanded-forgotten/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "count-typed-in",
+      "why": "The numbers 6 and 4 are typed into the script, so the text is wrong as soon as the route changes.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/count-typed-in/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "at-first",
+      "hidden": false,
+      "title": {
+        "en": "Closed at first, and the buttons count",
+        "hg": "Shuru me band, aur buttons ginte hain"
+      },
+      "steps": [
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#between-12"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "is": "Show 6 stops between"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#between-7a"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "is": "Show 4 stops between"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "opens",
+      "hidden": false,
+      "title": {
+        "en": "A click opens the stops of route 7A",
+        "hg": "Click se route 7A ke stops khulte hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show 4 stops between"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#between-7a"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "is": "Hide stops"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#between-7a li"
+          },
+          "are": [
+            "Clock Tower",
+            "District Hospital",
+            "Stadium",
+            "Ring Road"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closes",
+      "hidden": false,
+      "title": {
+        "en": "The second click closes them, the third opens again",
+        "hg": "Doosra click band karta hai, teesra phir kholta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#between-12"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "is": "Hide stops"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#between-12"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "is": "Show 6 stops between"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#between-12"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "is": "Hide stops"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "id": "each-its-own",
+      "hidden": true,
+      "title": {
+        "en": "Each route is on its own",
+        "hg": "Har route apne aap me hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#between-12"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "is": "Hide stops"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#between-7a"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "is": "Hide stops"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#between-12"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "is": "Show 6 stops between"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#between-7a"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "is": "Hide stops"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#between-7a"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "is": "Show 4 stops between"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#between-7a"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "is": "Hide stops"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#between-12"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "is": "Show 6 stops between"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "hidden": true,
+      "title": {
+        "en": "Enter and Space work, and the focus stays",
+        "hg": "Enter aur Space chalte hain, aur focus wahin rehta hai"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#between-7a"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "is": "Hide stops"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#between-7a"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "is": "Show 4 stops between"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "counted",
+      "hidden": true,
+      "title": {
+        "en": "The number comes from the list",
+        "hg": "Ginti list se aati hai"
+      },
+      "steps": [
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#between-12"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "is": "Show 6 stops between"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#between-7a"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "is": "Show 4 stops between"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "source",
+          "file": "script.js",
+          "lacks": "6 stops",
+          "say": {
+            "en": "The script should count the stops in the list, not hold the number itself.",
+            "hg": "Script ko list ke stops ginne chahiye, number khud nahi rakhna chahiye."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "script.js",
+          "lacks": "4 stops",
+          "say": {
+            "en": "The script should count the stops in the list, not hold the number itself.",
+            "hg": "Script ko list ke stops ginne chahiye, number khud nahi rakhna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "hidden": true,
+      "title": {
+        "en": "Both open on a phone",
+        "hg": "Phone par dono khule"
+      },
+      "width": 360,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#between-12"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "is": "Hide stops"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-12\"]"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#between-7a"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "is": "Hide stops"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[aria-controls=\"between-7a\"]"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does a button that opens a part tell a screen reader, and how?",
+    "back": "If the part is open: `aria-expanded` on the button, `\"true\"` or `\"false\"`, changed with the part."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Beech ke stops",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har button `aria-controls` me apni list ka naam pehle se batata hai. Pehle har button ke liye wo list dhoondho.",
+        "List, text aur `aria-expanded` hamesha saath badalte hain. Inhe ek function me rakho jise bataya jaaye ki hissa khula hai ya nahi.",
+        "Wo function page khulne par har button ke liye ek baar chalao, aur phir har click par. List khud jaanti hai ki wo abhi chhupi hai ya nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Hissa kholne wala button screen reader ko kya batata hai, aur kaise?",
+        "back": "Ki hissa khula hai ya nahi: button par `aria-expanded`, `\"true\"` ya `\"false\"`, jo hisse ke saath badalta hai."
+      }
+    }
+  }
+}

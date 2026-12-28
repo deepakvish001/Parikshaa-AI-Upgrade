@@ -1,0 +1,938 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-farewell-show-order",
+  "version": 1,
+  "title": "The order of the farewell show",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "components",
+      "lists"
+    ],
+    "patterns": [
+      "order-in-data",
+      "focus-after-redraw"
+    ],
+    "extra": [
+      "accessibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w3",
+      "module": "Moving things",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The times, the disabled buttons and the guest's act all follow from the order. Where should the order be kept, so that one change is enough?",
+    "Let a click change the array only, and let one function draw the whole list from it. That function can carry the running time from act to act.",
+    "After drawing, the button that was pressed is no longer on the page. You know the act's new place, so find its new row there, and look whether the same button can still be used."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "acts.js",
+        "content": {
+          "$file": "start/acts.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-page-moves",
+      "why": "Only the `<li>` is moved; the array stays as it was, so the times and the guest's act are the old ones.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/only-the-page-moves/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-by-place",
+      "why": "The focus goes to the row at the old place, which now belongs to another act.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/focus-by-place/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-lost-at-end",
+      "why": "At the top or the bottom it focuses a disabled button, so the focus is lost.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/focus-lost-at-end/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "index-from-first-draw",
+      "why": "Each button keeps the index its act had at the start, so the second move takes the wrong act.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/index-from-first-draw/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "start",
+      "hidden": false,
+      "title": {
+        "en": "The show as it is planned",
+        "hg": "Show jaisa socha gaya hai"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Welcome song",
+            "Kathak solo",
+            "Hostel skit",
+            "Band set",
+            "Thank-you speech"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .time"
+          },
+          "are": [
+            "6:30 pm",
+            "6:35 pm",
+            "6:45 pm",
+            "7:00 pm",
+            "7:20 pm"
+          ],
+          "say": {
+            "en": "Each act should start when the act before it, in the new order, ends.",
+            "hg": "Naye order me har act tab shuru hona chahiye jab usse pehle wala khatam ho."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .mins"
+          },
+          "are": [
+            "5 min",
+            "10 min",
+            "15 min",
+            "20 min",
+            "5 min"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#guest"
+          },
+          "is": "Band set"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move up: Welcome song"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Move down: Welcome song"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Move up: Thank-you speech"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move down: Thank-you speech"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "up",
+      "hidden": false,
+      "title": {
+        "en": "The speech goes one place up",
+        "hg": "Speech ek jagah upar jaati hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move up: Thank-you speech"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Welcome song",
+            "Kathak solo",
+            "Hostel skit",
+            "Thank-you speech",
+            "Band set"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .time"
+          },
+          "are": [
+            "6:30 pm",
+            "6:35 pm",
+            "6:45 pm",
+            "7:00 pm",
+            "7:05 pm"
+          ],
+          "say": {
+            "en": "Each act should start when the act before it, in the new order, ends.",
+            "hg": "Naye order me har act tab shuru hona chahiye jab usse pehle wala khatam ho."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#guest"
+          },
+          "is": "Thank-you speech"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move down: Band set"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Move down: Thank-you speech"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move up: Thank-you speech"
+          },
+          "say": {
+            "en": "After the move the focus should be on `Move up: Thank-you speech`.",
+            "hg": "Move ke baad focus `Move up: Thank-you speech` par hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "down-keys",
+      "hidden": false,
+      "title": {
+        "en": "Enter, and the same button again",
+        "hg": "Enter, aur wahi button phir se"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "role": "button",
+            "name": "Move down: Kathak solo"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Welcome song",
+            "Hostel skit",
+            "Kathak solo",
+            "Band set",
+            "Thank-you speech"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .time"
+          },
+          "are": [
+            "6:30 pm",
+            "6:35 pm",
+            "6:50 pm",
+            "7:00 pm",
+            "7:20 pm"
+          ],
+          "say": {
+            "en": "Each act should start when the act before it, in the new order, ends.",
+            "hg": "Naye order me har act tab shuru hona chahiye jab usse pehle wala khatam ho."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move down: Kathak solo"
+          },
+          "say": {
+            "en": "After the move the focus should be on `Move down: Kathak solo`.",
+            "hg": "Move ke baad focus `Move down: Kathak solo` par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Welcome song",
+            "Hostel skit",
+            "Band set",
+            "Kathak solo",
+            "Thank-you speech"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .time"
+          },
+          "are": [
+            "6:30 pm",
+            "6:35 pm",
+            "6:50 pm",
+            "7:10 pm",
+            "7:20 pm"
+          ],
+          "say": {
+            "en": "Each act should start when the act before it, in the new order, ends.",
+            "hg": "Naye order me har act tab shuru hona chahiye jab usse pehle wala khatam ho."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move down: Kathak solo"
+          },
+          "say": {
+            "en": "After the move the focus should be on `Move down: Kathak solo`.",
+            "hg": "Move ke baad focus `Move down: Kathak solo` par hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "reaches-the-end",
+      "hidden": true,
+      "title": {
+        "en": "The focus when an act reaches an end",
+        "hg": "Act sire par pahunche tab focus"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "role": "button",
+            "name": "Move down: Band set"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Welcome song",
+            "Kathak solo",
+            "Hostel skit",
+            "Thank-you speech",
+            "Band set"
+          ]
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move down: Band set"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move up: Band set"
+          },
+          "say": {
+            "en": "After the move the focus should be on `Move up: Band set`.",
+            "hg": "Move ke baad focus `Move up: Band set` par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Welcome song",
+            "Kathak solo",
+            "Hostel skit",
+            "Band set",
+            "Thank-you speech"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move up: Band set"
+          },
+          "say": {
+            "en": "After the move the focus should be on `Move up: Band set`.",
+            "hg": "Move ke baad focus `Move up: Band set` par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move up: Kathak solo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Kathak solo",
+            "Welcome song",
+            "Hostel skit",
+            "Band set",
+            "Thank-you speech"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .time"
+          },
+          "are": [
+            "6:30 pm",
+            "6:40 pm",
+            "6:45 pm",
+            "7:00 pm",
+            "7:20 pm"
+          ],
+          "say": {
+            "en": "Each act should start when the act before it, in the new order, ends.",
+            "hg": "Naye order me har act tab shuru hona chahiye jab usse pehle wala khatam ho."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move up: Kathak solo"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Move up: Welcome song"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move down: Kathak solo"
+          },
+          "say": {
+            "en": "After the move the focus should be on `Move down: Kathak solo`.",
+            "hg": "Move ke baad focus `Move down: Kathak solo` par hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "many-moves",
+      "hidden": true,
+      "title": {
+        "en": "Different acts, one after another",
+        "hg": "Alag-alag acts, ek ke baad ek"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move down: Welcome song"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move down: Welcome song"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Kathak solo",
+            "Hostel skit",
+            "Welcome song",
+            "Band set",
+            "Thank-you speech"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move up: Band set"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Kathak solo",
+            "Hostel skit",
+            "Band set",
+            "Welcome song",
+            "Thank-you speech"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .time"
+          },
+          "are": [
+            "6:30 pm",
+            "6:40 pm",
+            "6:55 pm",
+            "7:15 pm",
+            "7:20 pm"
+          ],
+          "say": {
+            "en": "Each act should start when the act before it, in the new order, ends.",
+            "hg": "Naye order me har act tab shuru hona chahiye jab usse pehle wala khatam ho."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#guest"
+          },
+          "is": "Band set"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move down: Kathak solo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Hostel skit",
+            "Kathak solo",
+            "Band set",
+            "Welcome song",
+            "Thank-you speech"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move up: Thank-you speech"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Hostel skit",
+            "Kathak solo",
+            "Band set",
+            "Thank-you speech",
+            "Welcome song"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .time"
+          },
+          "are": [
+            "6:30 pm",
+            "6:45 pm",
+            "6:55 pm",
+            "7:15 pm",
+            "7:20 pm"
+          ],
+          "say": {
+            "en": "Each act should start when the act before it, in the new order, ends.",
+            "hg": "Naye order me har act tab shuru hona chahiye jab usse pehle wala khatam ho."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move up: Hostel skit"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move down: Welcome song"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Move up: Welcome song"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Move up: Thank-you speech"
+          },
+          "say": {
+            "en": "After the move the focus should be on `Move up: Thank-you speech`.",
+            "hg": "Move ke baad focus `Move up: Thank-you speech` par hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "guest",
+      "hidden": true,
+      "title": {
+        "en": "Who is on stage at 7:00 pm",
+        "hg": "7:00 pm par stage par kaun hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move up: Band set"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Welcome song",
+            "Kathak solo",
+            "Band set",
+            "Hostel skit",
+            "Thank-you speech"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#guest"
+          },
+          "is": "Band set"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .time"
+          },
+          "are": [
+            "6:30 pm",
+            "6:35 pm",
+            "6:45 pm",
+            "7:05 pm",
+            "7:20 pm"
+          ],
+          "say": {
+            "en": "Each act should start when the act before it, in the new order, ends.",
+            "hg": "Naye order me har act tab shuru hona chahiye jab usse pehle wala khatam ho."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move up: Band set"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Welcome song",
+            "Band set",
+            "Kathak solo",
+            "Hostel skit",
+            "Thank-you speech"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .time"
+          },
+          "are": [
+            "6:30 pm",
+            "6:35 pm",
+            "6:55 pm",
+            "7:05 pm",
+            "7:20 pm"
+          ],
+          "say": {
+            "en": "Each act should start when the act before it, in the new order, ends.",
+            "hg": "Naye order me har act tab shuru hona chahiye jab usse pehle wala khatam ho."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#guest"
+          },
+          "is": "Kathak solo"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move up: Band set"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move up: Hostel skit"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Band set",
+            "Welcome song",
+            "Hostel skit",
+            "Kathak solo",
+            "Thank-you speech"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .time"
+          },
+          "are": [
+            "6:30 pm",
+            "6:50 pm",
+            "6:55 pm",
+            "7:10 pm",
+            "7:20 pm"
+          ],
+          "say": {
+            "en": "Each act should start when the act before it, in the new order, ends.",
+            "hg": "Naye order me har act tab shuru hona chahiye jab usse pehle wala khatam ho."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#guest"
+          },
+          "is": "Hostel skit"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move down: Welcome song"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#show .what"
+          },
+          "are": [
+            "Band set",
+            "Hostel skit",
+            "Welcome song",
+            "Kathak solo",
+            "Thank-you speech"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#guest"
+          },
+          "is": "Hostel skit"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A list is drawn again from its array after a move. Where does the focus go?",
+    "back": "To the same button in the row's new place; if that button is disabled now, to the row's other button."
+  },
+  "related": [
+    "web-relay-team-lists",
+    "web-mela-work-board"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Farewell show ka order",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Times, disabled buttons aur guest wala act, sab order se nikalte hain. Order kahan rakha jaaye ki ek hi badlaav kaafi ho?",
+        "Click ko sirf array badalne do, aur ek function ko usse poori list draw karne do. Wahi function chalta hua time ek act se agle tak le ja sakta hai.",
+        "Draw karne ke baad dabaya gaya button page par nahi raha. Act ki nayi jagah tumhe pata hai, isliye uski nayi row wahan dhoondho, aur dekho ki wahi button ab bhi use ho sakta hai ya nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Move ke baad list apne array se dobara draw hoti hai. Focus kahan jaata hai?",
+        "back": "Row ki nayi jagah par usi button par; wo button ab disabled ho to row ke doosre button par."
+      }
+    }
+  }
+}

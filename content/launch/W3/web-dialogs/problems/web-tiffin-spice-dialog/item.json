@@ -1,0 +1,798 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-spice-dialog",
+  "version": 1,
+  "title": "How spicy should this tiffin be?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "components",
+      "dialog"
+    ],
+    "patterns": [
+      "dialog-return-value"
+    ],
+    "extra": [
+      "accessibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the public behaviour of a dialog with a form is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w3",
+      "module": "Dialogs",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "One dialog serves four tiffins. When an answer comes, which tiffin is it for? The script has to know that from the opening on.",
+    "Try it in this order: give Ravi an answer, open the dialog for Nani, and choose `Not now`. What does the dialog still remember?",
+    "The dialog keeps the value of the last button in a property. Empty it before every opening, read it in one listener for the end of the dialog, and add that listener only once."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "old-answer-stays",
+      "why": "The dialog keeps the answer given before, so Not now for the next person changes that tiffin to the old answer.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/old-answer-stays/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "listener-each-time",
+      "why": "A new listener is added at every opening, so one answer also changes the tiffins that were asked about before.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/listener-each-time/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-choice-pressed",
+      "why": "The present level is marked, but the mark of the last tiffin is never taken away, so two levels look chosen.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/old-choice-pressed/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-on-first",
+      "why": "The focus is left to the browser, which takes the first button, Mild, and not the level this tiffin has.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/focus-on-first/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "opens",
+      "hidden": false,
+      "title": {
+        "en": "It opens for this tiffin, with its present level",
+        "hg": "Isi tiffin ke liye khulta hai, abhi ke level ke saath"
+      },
+      "steps": [
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog",
+            "name": "How spicy?"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Asha"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "dialog",
+            "name": "How spicy?"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#spice-for"
+          },
+          "is": "For Asha"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Mild"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Medium"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Hot"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Hot"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#spice:modal"
+          },
+          "is": 1,
+          "say": {
+            "en": "The dialog should be modal, so that the page behind it cannot be used.",
+            "hg": "Dialog modal hona chahiye, taaki peeche ka page use na ho sake."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "hidden": false,
+      "title": {
+        "en": "An answer changes this tiffin only",
+        "hg": "Jawab sirf isi tiffin ko badalta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Ravi"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#spice-for"
+          },
+          "is": "For Ravi"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Hot"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog",
+            "name": "How spicy?"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".spice"
+          },
+          "are": [
+            "Hot",
+            "Mild",
+            "Hot",
+            "Medium"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Ravi"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-now",
+      "hidden": false,
+      "title": {
+        "en": "Not now changes nothing",
+        "hg": "Not now kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Nani"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#spice-for"
+          },
+          "is": "For Nani"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#not-now"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog",
+            "name": "How spicy?"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".spice"
+          },
+          "are": [
+            "Medium",
+            "Mild",
+            "Hot",
+            "Medium"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Nani"
+          }
+        }
+      ]
+    },
+    {
+      "id": "answer-then-not-now",
+      "hidden": true,
+      "title": {
+        "en": "An answer for one, then Not now for another",
+        "hg": "Ek ke liye jawab, phir doosre ke liye Not now"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Ravi"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Hot"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".spice"
+          },
+          "are": [
+            "Hot",
+            "Mild",
+            "Hot",
+            "Medium"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Nani"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#not-now"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog",
+            "name": "How spicy?"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".spice"
+          },
+          "are": [
+            "Hot",
+            "Mild",
+            "Hot",
+            "Medium"
+          ],
+          "say": {
+            "en": "Without an answer no tiffin should change, also when an earlier dialog got an answer.",
+            "hg": "Jawab na mile to koi tiffin nahi badalna chahiye, tab bhi jab pehle kisi dialog me jawab mila ho."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Nani"
+          }
+        }
+      ]
+    },
+    {
+      "id": "answer-then-escape",
+      "hidden": true,
+      "title": {
+        "en": "An answer for one, then Escape for another",
+        "hg": "Ek ke liye jawab, phir doosre ke liye Escape"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Imran"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mild"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".spice"
+          },
+          "are": [
+            "Medium",
+            "Mild",
+            "Hot",
+            "Mild"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Asha"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog",
+            "name": "How spicy?"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 150
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".spice"
+          },
+          "are": [
+            "Medium",
+            "Mild",
+            "Hot",
+            "Mild"
+          ],
+          "say": {
+            "en": "Without an answer no tiffin should change, also when an earlier dialog got an answer.",
+            "hg": "Jawab na mile to koi tiffin nahi badalna chahiye, tab bhi jab pehle kisi dialog me jawab mila ho."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Asha"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-answers",
+      "hidden": true,
+      "title": {
+        "en": "Two answers, each on its own tiffin",
+        "hg": "Do jawab, har ek apne tiffin par"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Ravi"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mild"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".spice"
+          },
+          "are": [
+            "Mild",
+            "Mild",
+            "Hot",
+            "Medium"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Asha"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Mild"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Medium"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Hot"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Medium"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".spice"
+          },
+          "are": [
+            "Mild",
+            "Mild",
+            "Medium",
+            "Medium"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Ravi"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#spice-for"
+          },
+          "is": "For Ravi"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Mild"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Medium"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Hot"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Mild"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Hot"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".spice"
+          },
+          "are": [
+            "Hot",
+            "Mild",
+            "Medium",
+            "Medium"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "hidden": true,
+      "title": {
+        "en": "By keyboard, on a phone's width",
+        "hg": "Keyboard se, phone jitni width par"
+      },
+      "width": 375,
+      "height": 740,
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Imran"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Medium"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog",
+            "name": "How spicy?"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".spice"
+          },
+          "are": [
+            "Medium",
+            "Mild",
+            "Hot",
+            "Medium"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Imran"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Medium"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Hot"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog",
+            "name": "How spicy?"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".spice"
+          },
+          "are": [
+            "Medium",
+            "Mild",
+            "Hot",
+            "Hot"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Change spice: Imran"
+          }
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A dialog got an answer. The next one is cancelled. What may `returnValue` hold?",
+    "back": "The old answer. Set `returnValue` to an empty string before every opening."
+  },
+  "related": [
+    "web-cancel-leave-dialog"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ye tiffin kitna spicy ho?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek dialog chaar tiffins ke kaam aata hai. Jawab aaye to wo kis tiffin ka hai? Ye script ko khulte waqt se hi pata hona chahiye.",
+        "Is order me chalao: Ravi ke liye jawab do, Nani ke liye dialog kholo, aur `Not now` chuno. Dialog ko ab bhi kya yaad hai?",
+        "Dialog aakhri button ki value ek property me rakhta hai. Har baar kholne se pehle use khaali karo, dialog ke ant ke ek listener me use padho, aur wo listener ek hi baar jodo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Ek dialog me jawab mila. Agla cancel hua. `returnValue` me kya ho sakta hai?",
+        "back": "Purana jawab. Har baar kholne se pehle `returnValue` ko khaali string karo."
+      }
+    }
+  }
+}
