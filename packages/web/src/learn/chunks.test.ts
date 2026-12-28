@@ -97,9 +97,10 @@ describe("Learn's chunks (vite manifest)", () => {
   });
 
   it("what draws a formula is a chunk of its own with its styles, fetched by a text that has one", () => {
-    const maths = manifest[keyOf("src/learn/maths.tsx")]!;
-    expect(maths.isDynamicEntry).toBe(true);
-    expect(manifest[keyOf("visuals")]!.dynamicImports).toContain(keyOf("src/learn/maths.tsx"));
+    // Aptitude's pages import it outright, so the build shares the one chunk between them and the dynamic import.
+    const maths = keyOf("maths");
+    expect(manifest[maths]!.css?.some((f) => /\/maths-/.test(f))).toBe(true);
+    expect(manifest[keyOf("visuals")]!.dynamicImports).toContain(maths);
     for (const screen of ["LearnWorkspace", "LearnLesson", "LearnEditorial", "LearnApp"]) {
       expect(filesOf(staticFiles(keyOf(`src/learn/${screen}.tsx`))).filter((f) => /\/maths-/.test(f))).toEqual([]);
     }
