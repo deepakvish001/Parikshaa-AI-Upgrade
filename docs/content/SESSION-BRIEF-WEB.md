@@ -31,7 +31,7 @@ for the keyboard [web-hostel-block-tabs](../../content/launch/W3/web-tabs/proble
 
 ## The problem
 
-- **Names:** a chapter's folder and every slug start with `web-`; chapters, their titles, counts and `cover` points are in `docs/content/curriculum/language-tracks.json`; a folder's manifest comes from `node scripts/content-compact.mjs manifest <folder>`.
+- **Names:** a chapter's folder and every slug start with `web-`; chapters, their titles, counts and `cover` points are in `docs/content/curriculum/language-tracks.json`; a folder's manifest is there already, never change it (made by `node scripts/content-compact.mjs manifest <folder>`).
 - **One thing taught**, named in `tags.patterns`, never in the title or statement. L0: one new thing, said plainly. L1: that thing in a real page. L2: two things together, or an edge case that
   matters. L3: a component with keyboard, focus and states. L4: the difficulty is the design of the state, not the length.
 - **The statement says everything a check holds**: ids, classes, labels, exact texts, sizes, widths, and each case (empty, none found, second use). In bold, what to write and in which file. End with an example. 90 to 220 words.

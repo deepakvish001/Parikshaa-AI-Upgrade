@@ -608,12 +608,36 @@ export const FAMILY_TRACKS: Readonly<Record<OwnFamily, readonly FamilyTrack[]>> 
       "title_hg": "HTML ke pages",
       "chapters": [
         {
-          "title": "Forms and labels",
-          "title_hg": "Forms aur labels"
+          "title": "Your first page",
+          "title_hg": "Aapka pehla page"
+        },
+        {
+          "title": "Text and headings",
+          "title_hg": "Text aur headings"
+        },
+        {
+          "title": "Links and lists",
+          "title_hg": "Links aur lists"
+        },
+        {
+          "title": "Pictures, sound and video",
+          "title_hg": "Tasveer, audio aur video"
         },
         {
           "title": "Tables",
           "title_hg": "Tables"
+        },
+        {
+          "title": "Forms and labels",
+          "title_hg": "Forms aur labels"
+        },
+        {
+          "title": "Rules of a form without a script",
+          "title_hg": "Bina script ke form ke rules"
+        },
+        {
+          "title": "Landmarks and meaning",
+          "title_hg": "Landmarks aur matlab"
         }
       ]
     },
@@ -625,6 +649,22 @@ export const FAMILY_TRACKS: Readonly<Record<OwnFamily, readonly FamilyTrack[]>> 
       "title_hg": "CSS layout",
       "chapters": [
         {
+          "title": "Selectors and the cascade",
+          "title_hg": "Selectors aur cascade"
+        },
+        {
+          "title": "The box",
+          "title_hg": "Box model"
+        },
+        {
+          "title": "Colours and type",
+          "title_hg": "Rang aur text ki shakal"
+        },
+        {
+          "title": "Units and variables",
+          "title_hg": "Units aur variables"
+        },
+        {
           "title": "Rows with flexbox",
           "title_hg": "Flexbox se rows"
         },
@@ -635,6 +675,18 @@ export const FAMILY_TRACKS: Readonly<Record<OwnFamily, readonly FamilyTrack[]>> 
         {
           "title": "Position and pseudo-elements",
           "title_hg": "Position aur pseudo-elements"
+        },
+        {
+          "title": "Pages for every width",
+          "title_hg": "Har chaudai ke page"
+        },
+        {
+          "title": "States and motion",
+          "title_hg": "Haalat aur harkat"
+        },
+        {
+          "title": "Forms and tables that look right",
+          "title_hg": "Sundar forms aur tables"
         }
       ]
     },
@@ -646,6 +698,14 @@ export const FAMILY_TRACKS: Readonly<Record<OwnFamily, readonly FamilyTrack[]>> 
       "title_hg": "DOM aur events",
       "chapters": [
         {
+          "title": "Finding and changing",
+          "title_hg": "Dhundhna aur badalna"
+        },
+        {
+          "title": "Clicks and state",
+          "title_hg": "Click aur state"
+        },
+        {
           "title": "Reading what is typed",
           "title_hg": "Jo likha gaya use padhna"
         },
@@ -654,8 +714,20 @@ export const FAMILY_TRACKS: Readonly<Record<OwnFamily, readonly FamilyTrack[]>> 
           "title_hg": "Data se list"
         },
         {
-          "title": "Clicks and state",
-          "title_hg": "Click aur state"
+          "title": "How an event travels",
+          "title_hg": "Event ka safar"
+        },
+        {
+          "title": "Forms with a script",
+          "title_hg": "Script wale forms"
+        },
+        {
+          "title": "Time and waiting",
+          "title_hg": "Waqt aur intezaar"
+        },
+        {
+          "title": "State that is kept",
+          "title_hg": "Jo state bachi rahe"
         }
       ]
     },
@@ -673,6 +745,22 @@ export const FAMILY_TRACKS: Readonly<Record<OwnFamily, readonly FamilyTrack[]>> 
         {
           "title": "Tabs",
           "title_hg": "Tabs"
+        },
+        {
+          "title": "Menus and parts that open",
+          "title_hg": "Menu aur khulne wale hisse"
+        },
+        {
+          "title": "Choosers and suggestions",
+          "title_hg": "Chunne wale hisse"
+        },
+        {
+          "title": "Messages that are heard",
+          "title_hg": "Sunaai dene wale message"
+        },
+        {
+          "title": "Moving things",
+          "title_hg": "Cheezein sarkana"
         }
       ]
     }
