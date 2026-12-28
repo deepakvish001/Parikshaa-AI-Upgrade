@@ -1,0 +1,443 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tutors-spread-over-machines",
+  "version": 1,
+  "title": "Tutors spread over machines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "mixture-of-experts",
+      "memory"
+    ],
+    "patterns": [
+      "counting-parameters",
+      "ceiling-division"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the usual parameter, memory and traffic count of expert parallelism.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Mixture of experts and state space",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line with ten whole numbers: `d h layers experts k shared width machines tokens memory`.",
+  "output_format": "For every case one line with the five numbers, in the order above.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d, h ≤ 20000`\n- `1 ≤ layers ≤ 200`\n- `1 ≤ k ≤ experts ≤ 2000`\n- `0 ≤ shared ≤ 10^12`\n- `width is 1, 2, 4 or 8`\n- `1 ≤ machines ≤ 2000`\n- `1 ≤ tokens ≤ 100000`\n- `1 ≤ memory ≤ 10^18`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "layers",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "experts",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "shared",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "machines",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "tokens",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "memory",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one layer and one tutor.",
+    "no_answer": "The fifth number is 0 when even one tutor a layer on a machine does not fit."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tutors-cut-in-pieces.py"
+      },
+      "expect": "WA",
+      "why": "Divides the bytes of all tutors by the free memory, as if a machine could hold a part of a tutor."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-floor-of-the-share.py"
+      },
+      "expect": "WA",
+      "why": "Uses the rounded-down share of tutors, which is the emptiest machine and not the fullest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-tutor-is-charged.py"
+      },
+      "expect": "WA",
+      "why": "Charges every visit as if it left the machine, also the visits to tutors at home."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-router-scores-only-k.py"
+      },
+      "expect": "WA",
+      "why": "Counts the router table for k tutors in the active part, but the router has to score all of them before it can choose."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 8 2 4 1 100 2 2 3 900\n",
+          "expected": "740 284 872 96 2\n",
+          "explanation": "A tutor has 2 x 32 + 12 = 76 parameters and the two routers 32. All: 100 + 32 + 8 x 76 = 740. Active: 132 + 2 x 76 = 284. A machine holds 2 tutors a layer: 2 x (132 + 4 x 76) = 872 bytes, which fits 900, and one machine would need 1480. On each machine half of the 3 visits a layer leave, 3 in all: 3 x 2 layers x 8 numbers x 2 bytes = 96."
+        },
+        {
+          "input": "2\n3 5 1 5 2 0 4 3 10 100\n3 5 1 5 2 0 4 1 10 820\n",
+          "expected": "205 91 364 960 0\n205 91 820 0 1\n",
+          "explanation": "A tutor has 38 parameters and the router 15. Three machines hold 2, 2 and 1 tutors, so the fullest stores 4 x (15 + 76) = 364 bytes. Even one tutor needs 212 bytes, more than 100. In case 2 everything fits on one machine and nothing is sent."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 0 1 1 1 1\n",
+          "note": "everything is 1"
+        },
+        {
+          "input": "1\n2 3 1 1 1 5 1 2 1 24\n",
+          "note": "one tutor, two machines"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n20000 20000 200 2000 2000 1000000000000 8 2000 100000 1000000000000000000\n",
+          "note": "the largest sizes"
+        },
+        {
+          "input": "1\n1 1 1 2000 1 1000000000000 1 1999 1 1\n",
+          "note": "the smallest memory with the largest shared part"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 8 2 4 1 100 2 2 3 872\n4 8 2 4 1 100 2 2 3 871\n",
+          "note": "the memory fits exactly, and one byte less does not"
+        },
+        {
+          "input": "1\n3 5 1 5 2 0 4 3 10 212\n",
+          "note": "one tutor a machine is just enough"
+        },
+        {
+          "input": "1\n3 5 1 5 2 0 4 3 10 211\n",
+          "note": "one byte short of a single tutor"
+        },
+        {
+          "input": "1\n2 2 3 3 2 10 2 7 4 100000\n",
+          "note": "more machines than tutors: some hold none"
+        },
+        {
+          "input": "1\n2 2 1 7 7 0 1 3 1 50\n",
+          "note": "7 tutors with room for 3: three machines, not two and a third"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          "edge"
+        ],
+        [
+          14,
+          60,
+          "edge"
+        ],
+        [
+          15,
+          60,
+          "crowd"
+        ],
+        [
+          16,
+          60,
+          "single"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "big"
+        ],
+        [
+          22,
+          60,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          "edge"
+        ],
+        [
+          32,
+          60,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Name three sizes first: one tutor, one router, and the part that every machine copies. All five answers are built from them.",
+    "A machine cannot hold a part of a tutor. So the fullest machine has the ceiling of tutors over machines, and never the plain quotient.",
+    "For the traffic, count visits that are free. Each machine keeps its own tutors' share, and these shares, added over all machines, make exactly one machine's worth of visits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(experts * (machines + experts))",
+      "space": "O(machines)",
+      "summary": "Deal the tutors out one at a time, charge every machine for every tutor that is somewhere else, and try 1, 2, 3 machines and so on until one fits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1)",
+      "space": "O(1)",
+      "summary": "Closed forms: the ceiling of tutors over machines for the memory, one machine less than all for the traffic, and the largest number of tutors a machine can take for the last answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten tutors in one layer, dealt out over machines. Move the slider for more machines: the table shows who sits where, and the plot shows the bytes on the fullest machine falling in steps while the bytes sent keep climbing.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"m","kind":"slider","label":{"en":"Machines","hi-Latn":"Machines"},"values":["1","2","3","4","5","6","7","8","9","10"],"start":2}],"marks":[{"type":"line","points":[[0.5,3.28],[1.5,3.28],[1.5,1.88],[2.5,1.88],[2.5,1.6],[3.5,1.6],[3.5,1.32],[4.5,1.32],[4.5,1.04],[5.5,1.04],[5.5,1.04],[6.5,1.04],[6.5,1.04],[7.5,1.04],[7.5,1.04],[8.5,1.04],[8.5,1.04],[9.5,1.04],[9.5,0.76],[10.5,0.76]],"tone":"mute"},{"type":"line","points":[[1,0],[2,0.32],[3,0.64],[4,0.96],[5,1.28],[6,1.6],[7,1.92],[8,2.24],[9,2.56],[10,2.88]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,3.28]],"tone":"main","big":true},{"type":"dots","points":[[1,0]],"tone":"second","shape":"square","big":true},{"type":"words","at":[3.2,3.2],"text":{"en":"stored (circle)","hi-Latn":"rakhe hue (gol)"},"tone":"main"},{"type":"words","at":[8.2,0.35],"text":{"en":"sent (square)","hi-Latn":"bheje gaye (square)"},"tone":"second"},{"type":"dots","points":[[2,1.88]],"tone":"main","big":true},{"type":"dots","points":[[2,0.32]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[3,1.6]],"tone":"main","big":true},{"type":"dots","points":[[3,0.64]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[4,1.32]],"tone":"main","big":true},{"type":"dots","points":[[4,0.96]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[5,1.04]],"tone":"main","big":true},{"type":"dots","points":[[5,1.28]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[6,1.04]],"tone":"main","big":true},{"type":"dots","points":[[6,1.6]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[7,1.04]],"tone":"main","big":true},{"type":"dots","points":[[7,1.92]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[8,1.04]],"tone":"main","big":true},{"type":"dots","points":[[8,2.24]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[9,1.04]],"tone":"main","big":true},{"type":"dots","points":[[9,2.56]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[10,0.76]],"tone":"main","big":true},{"type":"dots","points":[[10,2.88]],"tone":"second","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"1 machine: the fullest holds 10 of 10 tutors and 3280 bytes. With 10 tokens each, a step sends 0 bytes.","hi-Latn":"1 machine: sabse bhari par 10 mein se 10 tutor aur 3280 bytes hain. Har ek ke 10 token hon to step mein 0 bytes bheje jaate hain."},"panels":[{"type":"cells","rows":[["T0","T1","T2","T3","T4","T5","T6","T7","T8","T9"]],"tones":[["main","main","main","main","main","main","main","main","main","main"]],"rowNames":["machine 1"],"title":{"en":"Tutors on each machine","hi-Latn":"Har machine ke tutor"}},{"type":"plot","x":[0.5,10.5],"y":[0,3.6],"marks":[0,1,2,3,4,5],"xLabel":"machines","yLabel":"thousand bytes"}],"readouts":[{"label":"Fullest machine","value":"3280 bytes","tone":"main"},{"label":"Emptiest","value":"10 tutors"},{"label":"Sent a step","value":"0 bytes","tone":"second"}]}]},{"frames":[{"caption":{"en":"2 machines: the fullest holds 5 of 10 tutors and 1880 bytes. With 10 tokens each, a step sends 320 bytes.","hi-Latn":"2 machine: sabse bhari par 10 mein se 5 tutor aur 1880 bytes hain. Har ek ke 10 token hon to step mein 320 bytes bheje jaate hain."},"panels":[{"type":"cells","rows":[["T0","T2","T4","T6","T8"],["T1","T3","T5","T7","T9"]],"tones":[["main","main","main","main","main"],["main","main","main","main","main"]],"rowNames":["machine 1","machine 2"],"title":{"en":"Tutors on each machine","hi-Latn":"Har machine ke tutor"}},{"type":"plot","x":[0.5,10.5],"y":[0,3.6],"marks":[0,1,6,7,4,5],"xLabel":"machines","yLabel":"thousand bytes"}],"readouts":[{"label":"Fullest machine","value":"1880 bytes","tone":"main"},{"label":"Emptiest","value":"5 tutors"},{"label":"Sent a step","value":"320 bytes","tone":"second"}]}]},{"frames":[{"caption":{"en":"3 machines: the fullest holds 4 of 10 tutors and 1600 bytes. With 10 tokens each, a step sends 640 bytes.","hi-Latn":"3 machine: sabse bhari par 10 mein se 4 tutor aur 1600 bytes hain. Har ek ke 10 token hon to step mein 640 bytes bheje jaate hain."},"panels":[{"type":"cells","rows":[["T0","T3","T6","T9"],["T1","T4","T7",null],["T2","T5","T8",null]],"tones":[["main","main","main","main"],["mute","mute","mute",null],["mute","mute","mute",null]],"rowNames":["machine 1","machine 2","machine 3"],"title":{"en":"Tutors on each machine","hi-Latn":"Har machine ke tutor"}},{"type":"plot","x":[0.5,10.5],"y":[0,3.6],"marks":[0,1,8,9,4,5],"xLabel":"machines","yLabel":"thousand bytes"}],"readouts":[{"label":"Fullest machine","value":"1600 bytes","tone":"main"},{"label":"Emptiest","value":"3 tutors"},{"label":"Sent a step","value":"640 bytes","tone":"second"}]}]},{"frames":[{"caption":{"en":"4 machines: the fullest holds 3 of 10 tutors and 1320 bytes. With 10 tokens each, a step sends 960 bytes.","hi-Latn":"4 machine: sabse bhari par 10 mein se 3 tutor aur 1320 bytes hain. Har ek ke 10 token hon to step mein 960 bytes bheje jaate hain."},"panels":[{"type":"cells","rows":[["T0","T4","T8"],["T1","T5","T9"],["T2","T6",null],["T3","T7",null]],"tones":[["main","main","main"],["main","main","main"],["mute","mute",null],["mute","mute",null]],"rowNames":["machine 1","machine 2","machine 3","machine 4"],"title":{"en":"Tutors on each machine","hi-Latn":"Har machine ke tutor"}},{"type":"plot","x":[0.5,10.5],"y":[0,3.6],"marks":[0,1,10,11,4,5],"xLabel":"machines","yLabel":"thousand bytes"}],"readouts":[{"label":"Fullest machine","value":"1320 bytes","tone":"main"},{"label":"Emptiest","value":"2 tutors"},{"label":"Sent a step","value":"960 bytes","tone":"second"}]}]},{"frames":[{"caption":{"en":"5 machines: the fullest holds 2 of 10 tutors and 1040 bytes. With 10 tokens each, a step sends 1280 bytes.","hi-Latn":"5 machine: sabse bhari par 10 mein se 2 tutor aur 1040 bytes hain. Har ek ke 10 token hon to step mein 1280 bytes bheje jaate hain."},"panels":[{"type":"cells","rows":[["T0","T5"],["T1","T6"],["T2","T7"],["T3","T8"],["T4","T9"]],"tones":[["main","main"],["main","main"],["main","main"],["main","main"],["main","main"]],"rowNames":["machine 1","machine 2","machine 3","machine 4","machine 5"],"title":{"en":"Tutors on each machine","hi-Latn":"Har machine ke tutor"}},{"type":"plot","x":[0.5,10.5],"y":[0,3.6],"marks":[0,1,12,13,4,5],"xLabel":"machines","yLabel":"thousand bytes"}],"readouts":[{"label":"Fullest machine","value":"1040 bytes","tone":"main"},{"label":"Emptiest","value":"2 tutors"},{"label":"Sent a step","value":"1280 bytes","tone":"second"}]}]},{"frames":[{"caption":{"en":"6 machines: the fullest holds 2 of 10 tutors and 1040 bytes. With 10 tokens each, a step sends 1600 bytes.","hi-Latn":"6 machine: sabse bhari par 10 mein se 2 tutor aur 1040 bytes hain. Har ek ke 10 token hon to step mein 1600 bytes bheje jaate hain."},"panels":[{"type":"cells","rows":[["T0","T6"],["T1","T7"],["T2","T8"],["T3","T9"],["T4",null],["T5",null]],"tones":[["main","main"],["main","main"],["main","main"],["main","main"],["mute",null],["mute",null]],"rowNames":["machine 1","machine 2","machine 3","machine 4","machine 5","machine 6"],"title":{"en":"Tutors on each machine","hi-Latn":"Har machine ke tutor"}},{"type":"plot","x":[0.5,10.5],"y":[0,3.6],"marks":[0,1,14,15,4,5],"xLabel":"machines","yLabel":"thousand bytes"}],"readouts":[{"label":"Fullest machine","value":"1040 bytes","tone":"main"},{"label":"Emptiest","value":"1 tutor"},{"label":"Sent a step","value":"1600 bytes","tone":"second"}]}]},{"frames":[{"caption":{"en":"7 machines: the fullest holds 2 of 10 tutors and 1040 bytes. With 10 tokens each, a step sends 1920 bytes.","hi-Latn":"7 machine: sabse bhari par 10 mein se 2 tutor aur 1040 bytes hain. Har ek ke 10 token hon to step mein 1920 bytes bheje jaate hain."},"panels":[{"type":"cells","rows":[["T0","T7"],["T1","T8"],["T2","T9"],["T3",null],["T4",null],["T5",null],["T6",null]],"tones":[["main","main"],["main","main"],["main","main"],["mute",null],["mute",null],["mute",null],["mute",null]],"rowNames":["machine 1","machine 2","machine 3","machine 4","machine 5","machine 6","machine 7"],"title":{"en":"Tutors on each machine","hi-Latn":"Har machine ke tutor"}},{"type":"plot","x":[0.5,10.5],"y":[0,3.6],"marks":[0,1,16,17,4,5],"xLabel":"machines","yLabel":"thousand bytes"}],"readouts":[{"label":"Fullest machine","value":"1040 bytes","tone":"main"},{"label":"Emptiest","value":"1 tutor"},{"label":"Sent a step","value":"1920 bytes","tone":"second"}]}]},{"frames":[{"caption":{"en":"8 machines: the fullest holds 2 of 10 tutors and 1040 bytes. With 10 tokens each, a step sends 2240 bytes.","hi-Latn":"8 machine: sabse bhari par 10 mein se 2 tutor aur 1040 bytes hain. Har ek ke 10 token hon to step mein 2240 bytes bheje jaate hain."},"panels":[{"type":"cells","rows":[["T0","T8"],["T1","T9"],["T2",null],["T3",null],["T4",null],["T5",null],["T6",null],["T7",null]],"tones":[["main","main"],["main","main"],["mute",null],["mute",null],["mute",null],["mute",null],["mute",null],["mute",null]],"rowNames":["machine 1","machine 2","machine 3","machine 4","machine 5","machine 6","machine 7","machine 8"],"title":{"en":"Tutors on each machine","hi-Latn":"Har machine ke tutor"}},{"type":"plot","x":[0.5,10.5],"y":[0,3.6],"marks":[0,1,18,19,4,5],"xLabel":"machines","yLabel":"thousand bytes"}],"readouts":[{"label":"Fullest machine","value":"1040 bytes","tone":"main"},{"label":"Emptiest","value":"1 tutor"},{"label":"Sent a step","value":"2240 bytes","tone":"second"}]}]},{"frames":[{"caption":{"en":"9 machines: the fullest holds 2 of 10 tutors and 1040 bytes. With 10 tokens each, a step sends 2560 bytes.","hi-Latn":"9 machine: sabse bhari par 10 mein se 2 tutor aur 1040 bytes hain. Har ek ke 10 token hon to step mein 2560 bytes bheje jaate hain."},"panels":[{"type":"cells","rows":[["T0","T9"],["T1",null],["T2",null],["T3",null],["T4",null],["T5",null],["T6",null],["T7",null],["T8",null]],"tones":[["main","main"],["mute",null],["mute",null],["mute",null],["mute",null],["mute",null],["mute",null],["mute",null],["mute",null]],"rowNames":["machine 1","machine 2","machine 3","machine 4","machine 5","machine 6","machine 7","machine 8","machine 9"],"title":{"en":"Tutors on each machine","hi-Latn":"Har machine ke tutor"}},{"type":"plot","x":[0.5,10.5],"y":[0,3.6],"marks":[0,1,20,21,4,5],"xLabel":"machines","yLabel":"thousand bytes"}],"readouts":[{"label":"Fullest machine","value":"1040 bytes","tone":"main"},{"label":"Emptiest","value":"1 tutor"},{"label":"Sent a step","value":"2560 bytes","tone":"second"}]}]},{"frames":[{"caption":{"en":"10 machines: the fullest holds 1 of 10 tutors and 760 bytes. With 10 tokens each, a step sends 2880 bytes.","hi-Latn":"10 machine: sabse bhari par 10 mein se 1 tutor aur 760 bytes hain. Har ek ke 10 token hon to step mein 2880 bytes bheje jaate hain."},"panels":[{"type":"cells","rows":[["T0"],["T1"],["T2"],["T3"],["T4"],["T5"],["T6"],["T7"],["T8"],["T9"]],"tones":[["main"],["main"],["main"],["main"],["main"],["main"],["main"],["main"],["main"],["main"]],"rowNames":["machine 1","machine 2","machine 3","machine 4","machine 5","machine 6","machine 7","machine 8","machine 9","machine 10"],"title":{"en":"Tutors on each machine","hi-Latn":"Har machine ke tutor"}},{"type":"plot","x":[0.5,10.5],"y":[0,3.6],"marks":[0,1,22,23,4,5],"xLabel":"machines","yLabel":"thousand bytes"}],"readouts":[{"label":"Fullest machine","value":"760 bytes","tone":"main"},{"label":"Emptiest","value":"1 tutor"},{"label":"Sent a step","value":"2880 bytes","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "E experts are spread over M machines with even routing. How many of the B x k visits per machine leave it, summed over all machines?",
+    "back": "B x k x (M - 1). The shares that stay at home add up to one machine's worth, however the experts are dealt out. The memory of the fullest machine uses the ceiling of E / M."
+  },
+  "related": [
+    "ml-two-tutors-per-question",
+    "ml-kv-store-size-in-bytes",
+    "ml-full-tutors-turned-away"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Alag alag machines par baithe tutor",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line hai jisme das poore numbers hain: `d h layers experts k shared width machines tokens memory`.",
+      "output_format": "Har case ke liye ek line, upar wale kram mein paanch numbers.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d, h ≤ 20000`\n- `1 ≤ layers ≤ 200`\n- `1 ≤ k ≤ experts ≤ 2000`\n- `0 ≤ shared ≤ 10^12`\n- `width is 1, 2, 4 or 8`\n- `1 ≤ machines ≤ 2000`\n- `1 ≤ tokens ≤ 100000`\n- `1 ≤ memory ≤ 10^18`",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek layer aur ek tutor hota hai.",
+        "no_answer": "Agar ek machine par har layer ka ek tutor bhi nahi samaata, to paanchva number 0 hai."
+      },
+      "hints": [
+        "Pehle teen sizes ko naam do: ek tutor, ek router, aur wo hissa jo har machine copy karti hai. Paanchon jawab inhi se bante hain.",
+        "Machine tutor ka tukda nahi rakh sakti. Isliye sabse bhari machine par tutors aur machines ke quotient ka ceiling hota hai, seedha quotient kabhi nahi.",
+        "Traffic ke liye muft visits gino. Har machine apne tutors ka hissa khud rakhti hai, aur ye hisse saari machines par jodo to theek ek machine ki visits bante hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tutors ko ek ek karke baanto, har machine se har us tutor ka kharch lo jo kahin aur hai, aur 1, 2, 3 machines aazmaate jao jab tak fit na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Closed forms: memory ke liye tutors aur machines ka ceiling, traffic ke liye machines se ek kam, aur aakhri jawab ke liye ek machine par zyada se zyada kitne tutor aa sakte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek tutor mein 2 x 32 + 12 = 76 parameters hain aur do routers mein 32. Saare: 100 + 32 + 8 x 76 = 740. Active: 132 + 2 x 76 = 284. Ek machine par har layer ke 2 tutor: 2 x (132 + 4 x 76) = 872 bytes, jo 900 mein aata hai, aur ek akeli machine ko 1480 chahiye. Har machine par ek layer ki 3 visits mein se aadhi bahar jaati hain, kul 3: 3 x 2 layers x 8 numbers x 2 bytes = 96."
+            },
+            {
+              "explanation": "Ek tutor mein 38 parameters hain aur router mein 15. Teen machines par 2, 2 aur 1 tutor hain, isliye sabse bhari 4 x (15 + 76) = 364 bytes rakhti hai. Ek tutor ko bhi 212 bytes chahiye, 100 se zyada. Case 2 mein sab ek machine par aa jaata hai aur kuch nahi bheja jaata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek layer ke das tutor machines par baante gaye hain. Slider se machines badhao: table dikhati hai kaun kahan baitha hai, aur plot dikhata hai ki sabse bhari machine ke bytes seedhi ki tarah girte hain jabki bheje gaye bytes badhte jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "E experts M machines par hain aur routing barabar hai. Har machine ki B x k visits mein se, sab machines milakar, kitni bahar jaati hain?",
+        "back": "B x k x (M - 1). Ghar par rukne wale hisse milkar theek ek machine ke barabar hote hain, experts kaise bhi bante hon. Sabse bhari machine ki memory mein E / M ka ceiling lagta hai."
+      }
+    }
+  }
+}

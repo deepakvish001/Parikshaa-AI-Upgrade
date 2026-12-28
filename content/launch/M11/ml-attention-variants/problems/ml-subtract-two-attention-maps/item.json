@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-subtract-two-attention-maps",
+  "version": 1,
+  "title": "What both maps hear is only noise",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1960,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "normalization"
+    ],
+    "patterns": [
+      "differential-attention",
+      "per-head-norm"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own layout, numbers and tests; the classic idea is differential attention from the Differential Transformer paper (2024).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention variants",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n H d e lam0`. Then come `H` lines with the `4 · d` numbers of `a`, `b`, `c`, `g` of one head, `n` rows of `Q`, `n` rows of `K` and `n` rows of `V`.",
+  "output_format": "For every case `n` lines: the output of each token, `H · e` numbers with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 500`, and the sum of `n · n` over all cases is at most `250000`\n- `1 ≤ H, d, e ≤ 4`\n- `0 ≤ lam0 ≤ 0.95`, every number of `L` is from `-1` to `1`\n- every number of `Q`, `K` and `V` is from `-50` to `50` with at most `3` decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "the sum of n times n over all cases is at most 250000"
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "lam0",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.95"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Token 0 hears itself, so every softmax has at least one term.",
+    "floating": "Numbers are compared with a tolerance of 0.000001. The 0.00001 stands inside the root."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-subtracts-the-scores.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts the second scores from the first and takes one softmax, which can never give a word a weight below 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-size-for-all-heads.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean of the squares over all heads of a token together, so a loud head makes a quiet one vanish."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scales-by-the-learned-factor.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies by one minus the head's own factor instead of one minus the start value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-maps-and-heads-swapped.py"
+      },
+      "expect": "WA",
+      "why": "Reads a row as all first queries and then all second ones, although each head holds its own two next to each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-head-factor-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Works out the factor once, from the first head's vectors, and uses it in every head."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 2 0.5\n0 0 0 0\n0 0\n0 2\n0 0\n0 1\n3 -4\n9 0\n",
+          "expected": "0.424263 -0.565685\n0.513083 -0.486563\n",
+          "explanation": "All vectors are 0, so the factor is 1 - 1 + 0.5 = 0.5. Token 0 keeps half of (3, -4), which is (1.5, -2). For token 1 the first map is (0.5, 0.5) and the second (0.119203, 0.880797)."
+        },
+        {
+          "input": "1\n1 2 1 1 0.2\n1 1 0 0\n0 0 1 1\n1 1 1 1\n1 1 1 1\n5 5\n",
+          "expected": "-0.800000 0.800000\n",
+          "explanation": "With one token every map is 1. Head 0 has the factor e - 1 + 0.2 = 1.918282, so 5 turns negative; head 1 has 1 - e + 0.2 = -1.518282, so 5 grows. Each head is brought to size 1 and scaled by 0.8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0\n0.5 0.5 0.5 0.5\n1 1\n1 1\n0.001\n",
+          "note": "one token, one number"
+        },
+        {
+          "input": "1\n1 1 1 3 0.8\n0 0 0 0\n1 2\n3 4\n0 0 0\n",
+          "note": "a value of zero stays zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 4 1 0.95\n1 1 1 1 1 1 1 1 -1 -1 -1 -1 1 1 1 1\n50 50 50 50 -50 -50 -50 -50\n50 50 50 50 50 50 50 50\n-50 -50 -50 -50 -50 -50 -50 -50\n50 50 50 50 50 50 50 50\n-50 -50 -50 -50 50 50 50 50\n50 50 50 49.999 -50 -50 -50 -50\n50\n-50\n25\n",
+          "note": "the largest scores with opposite signs"
+        },
+        {
+          "input": "1\n3 1 2 2 0\n0.5 0.5 1 0 0 1 1 0\n1 0 0 1\n0 1 1 0\n1 1 1 -1\n1 0 0 1\n0 1 1 0\n1 1 1 1\n10 0\n0 10\n-5 5\n",
+          "note": "start value 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 1 2 0.5\n0 0 0 0\n1 1\n2 2\n-1 -1\n1 1\n0 0\n2 2\n4 1\n-3 2\n8 -9\n",
+          "note": "the two maps are the same and the factor is 0.5: half the plain output"
+        },
+        {
+          "input": "1\n2 2 1 2 0.35\n0.1 0.2 0.3 0.4\n-0.5 0.5 0.5 0.5\n1 0 0 1\n0.5 1 1 0\n1 1 2 2\n0 1 1 0\n50 -50 0.01 0.02\n40 -30 -0.03 0.01\n",
+          "note": "a loud head next to a quiet one"
+        },
+        {
+          "input": "1\n2 3 1 1 0.8\n1 1 -1 1\n-1 1 1 1\n0 0 0 0\n1 2 1 2 1 2\n2 1 2 1 2 1\n0 1 0 1 0 1\n1 0 1 0 1 0\n3 3 3\n7 7 7\n",
+          "note": "factors that differ a lot from head to head"
+        },
+        {
+          "input": "1\n3 1 1 2 0.2\n0.3 0.6 0.9 0.1\n50 50\n1 1\n1 1\n1 1\n50 50\n50 -50\n1 2\n3 4\n50 -50\n",
+          "note": "a huge later value must not leak into earlier tokens"
+        },
+        {
+          "input": "1\n3 2 1 4 0.5\n0.1 0.9 0.2 0.8\n0.7 0.3 0.6 0.4\n1 2 3 4\n4 3 2 1\n0 1 0 1\n1 0 1 0\n2 2 1 1\n0 3 0 3\n1 2 3 4 5 6 7 8\n8 7 6 5 4 3 2 1\n-1 1 -1 1 -2 2 -2 2\n",
+          "note": "more numbers in a value than in a key"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "zero"
+        ],
+        [
+          13,
+          40,
+          6,
+          "huge"
+        ],
+        [
+          14,
+          40,
+          9,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          25,
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          500,
+          "full"
+        ],
+        [
+          22,
+          10,
+          150,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          500,
+          "full"
+        ],
+        [
+          32,
+          25,
+          100,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Reshape `Q` and `K` to `(n, H, 2, d)`. Then the two maps are just one more axis, and one softmax call serves them all.",
+    "Hide the future before the softmax, in both maps. Each map must add up to 1 on its own before you subtract.",
+    "Work out one factor for each head from `L`, shape it so that it meets the head axis, and take the mean of the squares only over the last axis, the `e` numbers of a head."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · H · (d + e))",
+      "space": "O(n)",
+      "summary": "Do every head and token by itself with plain loops: two softmax lists, their difference, the weighted sum, then the size of that one short row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 · H · (d + e))",
+      "space": "O(n^2 · H)",
+      "summary": "Treat the pair of maps as an axis, take one masked softmax for all heads and maps, subtract with a factor for each head, and normalise over the last axis."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two attention maps over eight words drawn as two lines, and under them the first minus the factor times the second as bars. Play raises the factor from 0 to 1. A control picks whether the two maps share their noise.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"noise","kind":"choice","label":{"en":"Noise in map 2","hi-Latn":"Map 2 ka shor"},"values":["same noise","other noise"],"start":0}],"marks":[{"type":"line","points":[[1,0.08576],[2,0.1563],[3,0.06353],[4,0.3478],[5,0.0776],[6,0.1414],[7,0.05749],[8,0.07021]],"tone":"main"},{"type":"dots","points":[[1,0.08576],[2,0.1563],[3,0.06353],[4,0.3478],[5,0.0776],[6,0.1414],[7,0.05749],[8,0.07021]],"tone":"main"},{"type":"line","points":[[1,0.1326],[2,0.2187],[3,0.09825],[4,0.05392],[5,0.12],[6,0.179],[7,0.0889],[8,0.1086]],"tone":"second","dashed":true},{"type":"dots","points":[[1,0.1326],[2,0.2187],[3,0.09825],[4,0.05392],[5,0.12],[6,0.179],[7,0.0889],[8,0.1086]],"tone":"second","shape":"square"},{"type":"line","points":[[1,0.05181],[2,0.06993],[3,0.2566],[4,0.05726],[5,0.04688],[6,0.06328],[7,0.3134],[8,0.1408]],"tone":"second","dashed":true},{"type":"dots","points":[[1,0.05181],[2,0.06993],[3,0.2566],[4,0.05726],[5,0.04688],[6,0.06328],[7,0.3134],[8,0.1408]],"tone":"second","shape":"square"}],"scenes":[{"frames":[{"caption":{"en":"Factor 0.0: \"Pune\" keeps 0.35, the other seven words keep 0.65 together (sizes added).","hi-Latn":"Factor 0.0: \"Pune\" ke paas 0.35, baaki saat words ke paas milakar 0.65 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,2,3],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.08576,0.1563,0.06353,0.3478,0.0776,0.1414,0.05749,0.07021],"range":[-0.3,0.45],"tones":["mute","mute","mute","good","mute","mute","mute","mute"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.0","tone":"second"},{"label":"Share of Pune","value":"35%","tone":"good"},{"label":"Sum of weights","value":"1.00","tone":"mute"}]},{"caption":{"en":"Factor 0.1: \"Pune\" keeps 0.34, the other seven words keep 0.56 together (sizes added).","hi-Latn":"Factor 0.1: \"Pune\" ke paas 0.34, baaki saat words ke paas milakar 0.56 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,2,3],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.07249,0.1344,0.05371,0.3424,0.0656,0.1235,0.04859,0.05935],"range":[-0.3,0.45],"tones":["mute","mute","mute","good","mute","mute","mute","mute"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.1","tone":"second"},{"label":"Share of Pune","value":"38%","tone":"good"},{"label":"Sum of weights","value":"0.90","tone":"mute"}]},{"caption":{"en":"Factor 0.2: \"Pune\" keeps 0.34, the other seven words keep 0.46 together (sizes added).","hi-Latn":"Factor 0.2: \"Pune\" ke paas 0.34, baaki saat words ke paas milakar 0.46 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,2,3],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.05923,0.1125,0.04388,0.337,0.0536,0.1056,0.0397,0.0485],"range":[-0.3,0.45],"tones":["mute","mute","mute","good","mute","mute","mute","mute"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.2","tone":"second"},{"label":"Share of Pune","value":"42%","tone":"good"},{"label":"Sum of weights","value":"0.80","tone":"mute"}]},{"caption":{"en":"Factor 0.3: \"Pune\" keeps 0.33, the other seven words keep 0.37 together (sizes added).","hi-Latn":"Factor 0.3: \"Pune\" ke paas 0.33, baaki saat words ke paas milakar 0.37 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,2,3],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.04597,0.09066,0.03405,0.3316,0.04159,0.08768,0.03081,0.03764],"range":[-0.3,0.45],"tones":["mute","mute","mute","good","mute","mute","mute","mute"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.3","tone":"second"},{"label":"Share of Pune","value":"47%","tone":"good"},{"label":"Sum of weights","value":"0.70","tone":"mute"}]},{"caption":{"en":"Factor 0.4: \"Pune\" keeps 0.33, the other seven words keep 0.27 together (sizes added).","hi-Latn":"Factor 0.4: \"Pune\" ke paas 0.33, baaki saat words ke paas milakar 0.27 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,2,3],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.03271,0.06879,0.02423,0.3262,0.02959,0.06978,0.02192,0.02678],"range":[-0.3,0.45],"tones":["mute","mute","mute","good","mute","mute","mute","mute"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.4","tone":"second"},{"label":"Share of Pune","value":"54%","tone":"good"},{"label":"Sum of weights","value":"0.60","tone":"mute"}]},{"caption":{"en":"Factor 0.5: \"Pune\" keeps 0.32, the other seven words keep 0.18 together (sizes added).","hi-Latn":"Factor 0.5: \"Pune\" ke paas 0.32, baaki saat words ke paas milakar 0.18 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,2,3],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.01944,0.04693,0.0144,0.3208,0.01759,0.05188,0.01303,0.01592],"range":[-0.3,0.45],"tones":["mute","mute","mute","good","mute","mute","mute","mute"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.5","tone":"second"},{"label":"Share of Pune","value":"64%","tone":"good"},{"label":"Sum of weights","value":"0.50","tone":"mute"}]},{"caption":{"en":"Factor 0.6: \"Pune\" keeps 0.32, the other seven words keep 0.08 together (sizes added).","hi-Latn":"Factor 0.6: \"Pune\" ke paas 0.32, baaki saat words ke paas milakar 0.08 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,2,3],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.006181,0.02506,0.004579,0.3154,0.005593,0.03397,0.004143,0.00506],"range":[-0.3,0.45],"tones":["mute","mute","mute","good","mute","mute","mute","mute"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.6","tone":"second"},{"label":"Share of Pune","value":"79%","tone":"good"},{"label":"Sum of weights","value":"0.40","tone":"mute"}]},{"caption":{"en":"Factor 0.7: \"Pune\" keeps 0.31, the other seven words keep 0.05 together (sizes added).","hi-Latn":"Factor 0.7: \"Pune\" ke paas 0.31, baaki saat words ke paas milakar 0.05 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,2,3],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[-0.007082,0.003194,-0.005247,0.31,-0.006408,0.01607,-0.004747,-0.005798],"range":[-0.3,0.45],"tones":["bad","mute","bad","good","bad","mute","bad","bad"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.7","tone":"second"},{"label":"Share of Pune","value":"86%","tone":"good"},{"label":"Sum of weights","value":"0.30","tone":"mute"}]},{"caption":{"en":"Factor 0.8: \"Pune\" keeps 0.30, the other seven words keep 0.10 together (sizes added).","hi-Latn":"Factor 0.8: \"Pune\" ke paas 0.30, baaki saat words ke paas milakar 0.10 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,2,3],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[-0.02035,-0.01867,-0.01507,0.3046,-0.01841,-0.001833,-0.01364,-0.01666],"range":[-0.3,0.45],"tones":["bad","bad","bad","good","bad","bad","bad","bad"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.8","tone":"second"},{"label":"Share of Pune","value":"74%","tone":"good"},{"label":"Sum of weights","value":"0.20","tone":"mute"}]},{"caption":{"en":"Factor 0.9: \"Pune\" keeps 0.30, the other seven words keep 0.20 together (sizes added).","hi-Latn":"Factor 0.9: \"Pune\" ke paas 0.30, baaki saat words ke paas milakar 0.20 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,2,3],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[-0.03361,-0.04054,-0.0249,0.2992,-0.03041,-0.01974,-0.02253,-0.02752],"range":[-0.3,0.45],"tones":["bad","bad","bad","good","bad","bad","bad","bad"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.9","tone":"second"},{"label":"Share of Pune","value":"60%","tone":"good"},{"label":"Sum of weights","value":"0.10","tone":"mute"}]},{"caption":{"en":"Factor 1.0: \"Pune\" keeps 0.29, the other seven words keep 0.29 together (sizes added).","hi-Latn":"Factor 1.0: \"Pune\" ke paas 0.29, baaki saat words ke paas milakar 0.29 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,2,3],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[-0.04687,-0.06241,-0.03472,0.2938,-0.04241,-0.03764,-0.03142,-0.03837],"range":[-0.3,0.45],"tones":["bad","bad","bad","good","bad","bad","bad","bad"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"1.0","tone":"second"},{"label":"Share of Pune","value":"50%","tone":"good"},{"label":"Sum of weights","value":"0.00","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Factor 0.0: \"Pune\" keeps 0.35, the other seven words keep 0.65 together (sizes added).","hi-Latn":"Factor 0.0: \"Pune\" ke paas 0.35, baaki saat words ke paas milakar 0.65 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,4,5],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.08576,0.1563,0.06353,0.3478,0.0776,0.1414,0.05749,0.07021],"range":[-0.3,0.45],"tones":["mute","mute","mute","good","mute","mute","mute","mute"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.0","tone":"second"},{"label":"Share of Pune","value":"35%","tone":"good"},{"label":"Sum of weights","value":"1.00","tone":"mute"}]},{"caption":{"en":"Factor 0.1: \"Pune\" keeps 0.34, the other seven words keep 0.56 together (sizes added).","hi-Latn":"Factor 0.1: \"Pune\" ke paas 0.34, baaki saat words ke paas milakar 0.56 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,4,5],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.08058,0.1493,0.03787,0.342,0.07291,0.1351,0.02614,0.05613],"range":[-0.3,0.45],"tones":["mute","mute","mute","good","mute","mute","mute","mute"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.1","tone":"second"},{"label":"Share of Pune","value":"38%","tone":"good"},{"label":"Sum of weights","value":"0.90","tone":"mute"}]},{"caption":{"en":"Factor 0.2: \"Pune\" keeps 0.34, the other seven words keep 0.47 together (sizes added).","hi-Latn":"Factor 0.2: \"Pune\" ke paas 0.34, baaki saat words ke paas milakar 0.47 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,4,5],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.0754,0.1423,0.01221,0.3363,0.06822,0.1287,-0.005198,0.04205],"range":[-0.3,0.45],"tones":["mute","mute","mute","good","mute","mute","bad","mute"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.2","tone":"second"},{"label":"Share of Pune","value":"41%","tone":"good"},{"label":"Sum of weights","value":"0.80","tone":"mute"}]},{"caption":{"en":"Factor 0.3: \"Pune\" keeps 0.33, the other seven words keep 0.47 together (sizes added).","hi-Latn":"Factor 0.3: \"Pune\" ke paas 0.33, baaki saat words ke paas milakar 0.47 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,4,5],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.07022,0.1353,-0.01345,0.3306,0.06353,0.1224,-0.03654,0.02796],"range":[-0.3,0.45],"tones":["mute","mute","bad","good","mute","mute","bad","mute"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.3","tone":"second"},{"label":"Share of Pune","value":"41%","tone":"good"},{"label":"Sum of weights","value":"0.70","tone":"mute"}]},{"caption":{"en":"Factor 0.4: \"Pune\" keeps 0.32, the other seven words keep 0.49 together (sizes added).","hi-Latn":"Factor 0.4: \"Pune\" ke paas 0.32, baaki saat words ke paas milakar 0.49 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,4,5],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.06503,0.1283,-0.03911,0.3249,0.05885,0.1161,-0.06788,0.01388],"range":[-0.3,0.45],"tones":["mute","mute","bad","good","mute","mute","bad","mute"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.4","tone":"second"},{"label":"Share of Pune","value":"40%","tone":"good"},{"label":"Sum of weights","value":"0.60","tone":"mute"}]},{"caption":{"en":"Factor 0.5: \"Pune\" keeps 0.32, the other seven words keep 0.51 together (sizes added).","hi-Latn":"Factor 0.5: \"Pune\" ke paas 0.32, baaki saat words ke paas milakar 0.51 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,4,5],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.05985,0.1213,-0.06477,0.3191,0.05416,0.1098,-0.09922,-0.0002011],"range":[-0.3,0.45],"tones":["mute","mute","bad","good","mute","mute","bad","bad"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.5","tone":"second"},{"label":"Share of Pune","value":"39%","tone":"good"},{"label":"Sum of weights","value":"0.50","tone":"mute"}]},{"caption":{"en":"Factor 0.6: \"Pune\" keeps 0.31, the other seven words keep 0.56 together (sizes added).","hi-Latn":"Factor 0.6: \"Pune\" ke paas 0.31, baaki saat words ke paas milakar 0.56 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,4,5],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.05467,0.1143,-0.09043,0.3134,0.04947,0.1034,-0.1306,-0.01428],"range":[-0.3,0.45],"tones":["mute","mute","bad","good","mute","mute","bad","bad"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.6","tone":"second"},{"label":"Share of Pune","value":"36%","tone":"good"},{"label":"Sum of weights","value":"0.40","tone":"mute"}]},{"caption":{"en":"Factor 0.7: \"Pune\" keeps 0.31, the other seven words keep 0.61 together (sizes added).","hi-Latn":"Factor 0.7: \"Pune\" ke paas 0.31, baaki saat words ke paas milakar 0.61 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,4,5],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.04949,0.1073,-0.1161,0.3077,0.04478,0.0971,-0.1619,-0.02837],"range":[-0.3,0.45],"tones":["mute","mute","bad","good","mute","mute","bad","bad"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.7","tone":"second"},{"label":"Share of Pune","value":"34%","tone":"good"},{"label":"Sum of weights","value":"0.30","tone":"mute"}]},{"caption":{"en":"Factor 0.8: \"Pune\" keeps 0.30, the other seven words keep 0.65 together (sizes added).","hi-Latn":"Factor 0.8: \"Pune\" ke paas 0.30, baaki saat words ke paas milakar 0.65 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,4,5],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.04431,0.1003,-0.1418,0.302,0.04009,0.09077,-0.1932,-0.04245],"range":[-0.3,0.45],"tones":["mute","mute","bad","good","mute","mute","bad","bad"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.8","tone":"second"},{"label":"Share of Pune","value":"32%","tone":"good"},{"label":"Sum of weights","value":"0.20","tone":"mute"}]},{"caption":{"en":"Factor 0.9: \"Pune\" keeps 0.30, the other seven words keep 0.70 together (sizes added).","hi-Latn":"Factor 0.9: \"Pune\" ke paas 0.30, baaki saat words ke paas milakar 0.70 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,4,5],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.03913,0.09332,-0.1674,0.2962,0.03541,0.08444,-0.2246,-0.05653],"range":[-0.3,0.45],"tones":["mute","mute","bad","good","mute","mute","bad","bad"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"0.9","tone":"second"},{"label":"Share of Pune","value":"30%","tone":"good"},{"label":"Sum of weights","value":"0.10","tone":"mute"}]},{"caption":{"en":"Factor 1.0: \"Pune\" keeps 0.29, the other seven words keep 0.75 together (sizes added).","hi-Latn":"Factor 1.0: \"Pune\" ke paas 0.29, baaki saat words ke paas milakar 0.75 (size jodkar)."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,0.5],"marks":[0,1,4,5],"xLabel":"place of the word","yLabel":"weight","title":{"en":"Solid: map 1, dashed: map 2","hi-Latn":"Seedhi: map 1, tooti: map 2"}},{"type":"bars","names":["the","bus","from","Pune","was","late","by","an"],"values":[0.03395,0.08633,-0.1931,0.2905,0.03072,0.07811,-0.2559,-0.07061],"range":[-0.3,0.45],"tones":["mute","mute","bad","good","mute","mute","bad","bad"],"title":{"en":"Map 1 minus factor times map 2","hi-Latn":"Map 1 minus factor guna map 2"}}],"readouts":[{"label":"Factor","value":"1.0","tone":"second"},{"label":"Share of Pune","value":"28%","tone":"good"},{"label":"Sum of weights","value":"-0.00","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does differential attention compute in one head?",
+    "back": "Two softmax maps with their own queries and keys, first minus factor times second, applied to the values. Then each head's output is brought to size 1 by itself and scaled by 1 - lambda_0."
+  },
+  "related": [
+    "ml-even-length-queries-keys",
+    "ml-counters-share-key-sets",
+    "ml-small-latent-instead-of-keys"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo dono maps sunte hain wo sirf shor hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n H d e lam0` wali line se shuru hota hai. Phir `H` lines jinmein ek head ke `a`, `b`, `c`, `g` ke `4 · d` numbers hain, `Q` ki `n` rows, `K` ki `n` rows aur `V` ki `n` rows.",
+      "output_format": "Har case ke liye `n` lines: har token ka output, `H · e` numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 500`, aur saare cases ka `n · n` milakar zyada se zyada `250000`\n- `1 ≤ H, d, e ≤ 4`\n- `0 ≤ lam0 ≤ 0.95`, `L` ka har number `-1` se `1` tak\n- `Q`, `K` aur `V` ka har number `-50` se `50` tak, zyada se zyada `3` decimals",
+      "statement_rules": {
+        "output_when_empty": "Token 0 khud ko sunta hai, isliye har softmax mein kam se kam ek term hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain. 0.00001 root ke andar hai."
+      },
+      "hints": [
+        "`Q` aur `K` ko `(n, H, 2, d)` mein reshape karo. Phir do maps bas ek aur axis hain, aur ek softmax call sabke liye kaafi hai.",
+        "Softmax se pehle dono maps mein aage ke tokens chhupao. Ghatane se pehle har map ka apna sum 1 hona chahiye.",
+        "`L` se har head ka ek factor nikaalo, use aisa shape do ki wo head axis se mile, aur squares ka mean sirf aakhri axis par lo, yaani head ke `e` numbers par."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har head aur token ko seedhe loops se alag alag karo: do softmax lists, unka farq, weighted sum, phir us ek chhoti row ka size."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do maps ko ek axis maano, saare heads aur maps ka ek hi masked softmax lo, har head ke factor se ghatao, aur aakhri axis par normalise karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saare vectors 0 hain, isliye factor 1 - 1 + 0.5 = 0.5 hai. Token 0 ke paas (3, -4) ka aadha bachta hai, yaani (1.5, -2). Token 1 ke liye pehla map (0.5, 0.5) hai aur doosra (0.119203, 0.880797)."
+            },
+            {
+              "explanation": "Ek hi token ho to har map 1 hai. Head 0 ka factor e - 1 + 0.2 = 1.918282 hai, isliye 5 negative ho jaata hai; head 1 ka 1 - e + 0.2 = -1.518282 hai, isliye 5 badhta hai. Har head size 1 par aata hai aur 0.8 se scale hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath words par do attention maps do lines ke roop mein, aur unke neeche pehla minus factor guna doosra bars mein. Play factor ko 0 se 1 tak badhata hai. Control chunta hai ki dono maps ka shor ek jaisa hai ya nahi."
+        }
+      ],
+      "revision_card": {
+        "front": "Differential attention ek head mein kya nikaalti hai?",
+        "back": "Apni apni queries aur keys wale do softmax maps, pehla minus factor guna doosra, values par lagaya hua. Phir har head ka output alag se size 1 par aata hai aur 1 - lambda_0 se scale hota hai."
+      }
+    }
+  }
+}

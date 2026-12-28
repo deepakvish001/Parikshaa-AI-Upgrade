@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-every-tutor-equal-load",
+  "version": 1,
+  "title": "No tutor gets more than a fair share",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "mixture-of-experts",
+      "optimisation"
+    ],
+    "patterns": [
+      "min-cost-flow",
+      "successive-shortest-path"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; routing as a balanced assignment problem, as in the BASE layers paper (Lewis and others, 2021).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Mixture of experts and state space",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n E cap`, followed by `n` rows of `E` scores.",
+  "output_format": "For every case one line with the `n` tutor numbers. Any assignment with the largest total is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `the sum of n over all cases ≤ 2000`\n- `1 ≤ E ≤ 8`\n- `1 ≤ cap ≤ 2000`\n- `cap * E ≥ n`\n- `-1000000 ≤ S ≤ 1000000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum over all cases is at most 2000"
+    },
+    {
+      "name": "E",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question and enough room for all of them.",
+    "multiple_answers": "Any assignment that respects cap and reaches the largest total is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-come-first-served.py"
+      },
+      "expect": "WA",
+      "why": "Lets every question take its best free tutor in turn and never moves anybody afterwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-score-first.py"
+      },
+      "expect": "WA",
+      "why": "Goes through all pairs from the largest score down, which can leave the last questions with terrible tutors."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pushes-only-one.py"
+      },
+      "expect": "WA",
+      "why": "Lets the new question push one other question away, but not a longer chain of moves."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-most-to-lose-first.py"
+      },
+      "expect": "WA",
+      "why": "Seats first the questions with the largest gap between their best and second tutor, a good rule of thumb that is not always best."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n5 4\n6 1\n9 2\n",
+          "expected": "1 0 0\n",
+          "explanation": "All three like tutor 0 best, but it takes only two. Question 0 loses just 1 by moving to tutor 1, so the total is 4 + 6 + 9 = 19."
+        },
+        {
+          "input": "1\n3 3 1\n4 3 -2\n6 2 0\n5 1 -4\n",
+          "expected": "1 2 0\n",
+          "explanation": "One question each. The total is 3 + 0 + 5 = 8. Giving question 1 its favourite tutor 0 leaves at most 3 + 6 - 4 = 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n-7\n",
+          "note": "one question, one tutor"
+        },
+        {
+          "input": "1\n1 3 1\n2 9 4\n",
+          "note": "one question, three tutors"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 4\n3\n-2\n0\n1000000\n",
+          "note": "one tutor takes everything"
+        },
+        {
+          "input": "1\n4 4 1\n1000000 1000000 -1000000 0\n1000000 -1000000 1000000 0\n-1000000 1000000 1000000 0\n1000000 1000000 1000000 -1000000\n",
+          "note": "as many places as questions, scores at both limits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4 1\n9 8 0 0\n0 9 7 0\n0 0 9 8\n9 0 0 -9\n",
+          "note": "a chain of three moves is needed for the last question"
+        },
+        {
+          "input": "1\n6 3 2\n4 4 4\n4 4 4\n4 4 4\n4 4 4\n4 4 4\n4 4 4\n",
+          "note": "all scores equal"
+        },
+        {
+          "input": "1\n5 2 3\n-1 -9\n-2 -3\n-4 -4\n-1 -8\n-5 -6\n",
+          "note": "only negative scores"
+        },
+        {
+          "input": "1\n5 3 5\n1 2 3\n9 2 3\n1 2 0\n4 3 9\n7 7 1\n",
+          "note": "plenty of room: everybody gets the favourite"
+        },
+        {
+          "input": "1\n4 2 2\n10 9\n9 0\n9 1\n2 2\n",
+          "note": "the favourite pair first is a trap"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          9,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          4,
+          "ties"
+        ],
+        [
+          13,
+          40,
+          9,
+          3,
+          "popular"
+        ],
+        [
+          14,
+          30,
+          10,
+          4,
+          "line"
+        ],
+        [
+          15,
+          40,
+          9,
+          3,
+          "loose"
+        ],
+        [
+          16,
+          40,
+          7,
+          4,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          8,
+          "full-wide"
+        ],
+        [
+          22,
+          1,
+          2000,
+          8,
+          "full-popular"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2000,
+          8,
+          "full-line"
+        ],
+        [
+          32,
+          1,
+          2000,
+          7,
+          "full-late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose the questions so far are placed as well as possible and one more arrives. Must it take a free place itself, or can it push somebody on?",
+    "A question pushed from tutor p to tutor e loses `S[q, p] - S[q, e]`. For a pair of tutors only the smallest such loss matters, so the whole crowd shrinks to a small table with one row and one column per tutor.",
+    "The new question starts a chain: it enters one tutor, somebody there moves on, and so on until a tutor with a free place. The best chain is a cheapest path among at most 8 tutors. Some costs are negative, so relax all pairs again until nothing changes, then update the table for the tutors on the chain."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n E (cap + 1)^E)",
+      "space": "O(n (cap + 1)^E)",
+      "summary": "Remember, for every possible list of loads, the best total and the choices that lead to it, and add the questions one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n (E^3 + n E))",
+      "space": "O(n + E^2)",
+      "summary": "Seat the questions one at a time; each arrival starts the cheapest chain of moves through a small table that holds, for every pair of tutors, the smallest loss of moving one question."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven questions arrive one by one on the left and three tutors stand on the right. Lines join each question to its tutor in the best seating so far; a question that had to move is marked. A second plot compares the total with first come, first served.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cap","kind":"choice","label":{"en":"Places for each tutor","hi-Latn":"Har tutor ki jagah"},"values":["3","4"],"start":0}],"marks":[{"type":"line","points":[[0,0],[1,9]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,9]],"tone":"mute","shape":"square","big":true},{"type":"line","points":[[0,0],[1,9]],"tone":"good"},{"type":"dots","points":[[1,9]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,9],[2,18]],"tone":"mute","dashed":true},{"type":"dots","points":[[2,18]],"tone":"mute","shape":"square","big":true},{"type":"line","points":[[0,0],[1,9],[2,18]],"tone":"good"},{"type":"dots","points":[[2,18]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,9],[2,18],[3,26]],"tone":"mute","dashed":true},{"type":"dots","points":[[3,26]],"tone":"mute","shape":"square","big":true},{"type":"line","points":[[0,0],[1,9],[2,18],[3,26]],"tone":"good"},{"type":"dots","points":[[3,26]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,9],[2,18],[3,26],[4,34]],"tone":"mute","dashed":true},{"type":"dots","points":[[4,34]],"tone":"mute","shape":"square","big":true},{"type":"line","points":[[0,0],[1,9],[2,18],[3,26],[4,34]],"tone":"good"},{"type":"dots","points":[[4,34]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,9],[2,18],[3,26],[4,34],[5,39]],"tone":"mute","dashed":true},{"type":"dots","points":[[5,39]],"tone":"mute","shape":"square","big":true},{"type":"line","points":[[0,0],[1,9],[2,18],[3,26],[4,34],[5,39]],"tone":"good"},{"type":"dots","points":[[5,39]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,9],[2,18],[3,26],[4,34],[5,39],[6,41]],"tone":"mute","dashed":true},{"type":"dots","points":[[6,41]],"tone":"mute","shape":"square","big":true},{"type":"line","points":[[0,0],[1,9],[2,18],[3,26],[4,34],[5,39],[6,43]],"tone":"good"},{"type":"dots","points":[[6,43]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,9],[2,18],[3,26],[4,34],[5,39],[6,41],[7,43]],"tone":"mute","dashed":true},{"type":"dots","points":[[7,43]],"tone":"mute","shape":"square","big":true},{"type":"line","points":[[0,0],[1,9],[2,18],[3,26],[4,34],[5,39],[6,43],[7,51]],"tone":"good"},{"type":"dots","points":[[7,51]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,9],[2,18],[3,26],[4,34],[5,39],[6,44]],"tone":"mute","dashed":true},{"type":"dots","points":[[6,44]],"tone":"mute","shape":"square","big":true},{"type":"line","points":[[0,0],[1,9],[2,18],[3,26],[4,34],[5,39],[6,44]],"tone":"good"},{"type":"dots","points":[[6,44]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,9],[2,18],[3,26],[4,34],[5,39],[6,44],[7,52]],"tone":"mute","dashed":true},{"type":"dots","points":[[7,52]],"tone":"mute","shape":"square","big":true},{"type":"line","points":[[0,0],[1,9],[2,18],[3,26],[4,34],[5,39],[6,44],[7,52]],"tone":"good"},{"type":"dots","points":[[7,52]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Q1 (scores 9, 4, 7) goes to T0. Nobody has to move. Total 9.","hi-Latn":"Q1 (scores 9, 4, 7) T0 par jaata hai. Kisi ko hatna nahi padta. Total 9."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.95,"text":"Q1: 9","tone":"main"},{"id":"q1","x":0.12,"y":0.8,"text":"Q2","tone":"mute"},{"id":"q2","x":0.12,"y":0.65,"text":"Q3","tone":"mute"},{"id":"q3","x":0.12,"y":0.5,"text":"Q4","tone":"mute"},{"id":"q4","x":0.12,"y":0.35,"text":"Q5","tone":"mute"},{"id":"q5","x":0.12,"y":0.2,"text":"Q6","tone":"mute"},{"id":"q6","x":0.12,"y":0.05,"text":"Q7","tone":"mute"},{"id":"t0","x":0.88,"y":0.85,"text":"T0","tone":"good"},{"id":"t1","x":0.88,"y":0.5,"text":"T1","tone":"good"},{"id":"t2","x":0.88,"y":0.15,"text":"T2","tone":"good"}],"edges":[{"from":"q0","to":"t0","tone":"main"}],"title":{"en":"Best seating so far, with scores","hi-Latn":"Ab tak ki sabse achhi seating"}},{"type":"plot","x":[0,7.5],"y":[0,70],"marks":[0,1,2,3],"xLabel":"questions seated","yLabel":"total","title":{"en":"Line: best. Dashed: first come first","hi-Latn":"Line: sabse achha. Dashed: pehle aao"}}],"readouts":[{"label":"Best total","value":"9","tone":"good"},{"label":"First come","value":"9","tone":"mute"},{"label":"Moved","value":"0","tone":"third"}]},{"caption":{"en":"Q2 (scores 9, 1, 5) goes to T0. Nobody has to move. Total 18.","hi-Latn":"Q2 (scores 9, 1, 5) T0 par jaata hai. Kisi ko hatna nahi padta. Total 18."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.95,"text":"Q1: 9","tone":"second"},{"id":"q1","x":0.12,"y":0.8,"text":"Q2: 9","tone":"main"},{"id":"q2","x":0.12,"y":0.65,"text":"Q3","tone":"mute"},{"id":"q3","x":0.12,"y":0.5,"text":"Q4","tone":"mute"},{"id":"q4","x":0.12,"y":0.35,"text":"Q5","tone":"mute"},{"id":"q5","x":0.12,"y":0.2,"text":"Q6","tone":"mute"},{"id":"q6","x":0.12,"y":0.05,"text":"Q7","tone":"mute"},{"id":"t0","x":0.88,"y":0.85,"text":"T0","tone":"good"},{"id":"t1","x":0.88,"y":0.5,"text":"T1","tone":"good"},{"id":"t2","x":0.88,"y":0.15,"text":"T2","tone":"good"}],"edges":[{"from":"q0","to":"t0","tone":"second"},{"from":"q1","to":"t0","tone":"main"}],"title":{"en":"Best seating so far, with scores","hi-Latn":"Ab tak ki sabse achhi seating"}},{"type":"plot","x":[0,7.5],"y":[0,70],"marks":[4,5,6,7],"xLabel":"questions seated","yLabel":"total","title":{"en":"Line: best. Dashed: first come first","hi-Latn":"Line: sabse achha. Dashed: pehle aao"}}],"readouts":[{"label":"Best total","value":"18","tone":"good"},{"label":"First come","value":"18","tone":"mute"},{"label":"Moved","value":"0","tone":"third"}]},{"caption":{"en":"Q3 (scores 7, 6, 8) goes to T2. Nobody has to move. Total 26.","hi-Latn":"Q3 (scores 7, 6, 8) T2 par jaata hai. Kisi ko hatna nahi padta. Total 26."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.95,"text":"Q1: 9","tone":"second"},{"id":"q1","x":0.12,"y":0.8,"text":"Q2: 9","tone":"second"},{"id":"q2","x":0.12,"y":0.65,"text":"Q3: 8","tone":"main"},{"id":"q3","x":0.12,"y":0.5,"text":"Q4","tone":"mute"},{"id":"q4","x":0.12,"y":0.35,"text":"Q5","tone":"mute"},{"id":"q5","x":0.12,"y":0.2,"text":"Q6","tone":"mute"},{"id":"q6","x":0.12,"y":0.05,"text":"Q7","tone":"mute"},{"id":"t0","x":0.88,"y":0.85,"text":"T0","tone":"good"},{"id":"t1","x":0.88,"y":0.5,"text":"T1","tone":"good"},{"id":"t2","x":0.88,"y":0.15,"text":"T2","tone":"good"}],"edges":[{"from":"q0","to":"t0","tone":"second"},{"from":"q1","to":"t0","tone":"second"},{"from":"q2","to":"t2","tone":"main"}],"title":{"en":"Best seating so far, with scores","hi-Latn":"Ab tak ki sabse achhi seating"}},{"type":"plot","x":[0,7.5],"y":[0,70],"marks":[8,9,10,11],"xLabel":"questions seated","yLabel":"total","title":{"en":"Line: best. Dashed: first come first","hi-Latn":"Line: sabse achha. Dashed: pehle aao"}}],"readouts":[{"label":"Best total","value":"26","tone":"good"},{"label":"First come","value":"26","tone":"mute"},{"label":"Moved","value":"0","tone":"third"}]},{"caption":{"en":"Q4 (scores 7, 1, 8) goes to T2. Nobody has to move. Total 34.","hi-Latn":"Q4 (scores 7, 1, 8) T2 par jaata hai. Kisi ko hatna nahi padta. Total 34."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.95,"text":"Q1: 9","tone":"second"},{"id":"q1","x":0.12,"y":0.8,"text":"Q2: 9","tone":"second"},{"id":"q2","x":0.12,"y":0.65,"text":"Q3: 8","tone":"second"},{"id":"q3","x":0.12,"y":0.5,"text":"Q4: 8","tone":"main"},{"id":"q4","x":0.12,"y":0.35,"text":"Q5","tone":"mute"},{"id":"q5","x":0.12,"y":0.2,"text":"Q6","tone":"mute"},{"id":"q6","x":0.12,"y":0.05,"text":"Q7","tone":"mute"},{"id":"t0","x":0.88,"y":0.85,"text":"T0","tone":"good"},{"id":"t1","x":0.88,"y":0.5,"text":"T1","tone":"good"},{"id":"t2","x":0.88,"y":0.15,"text":"T2","tone":"good"}],"edges":[{"from":"q0","to":"t0","tone":"second"},{"from":"q1","to":"t0","tone":"second"},{"from":"q2","to":"t2","tone":"second"},{"from":"q3","to":"t2","tone":"main"}],"title":{"en":"Best seating so far, with scores","hi-Latn":"Ab tak ki sabse achhi seating"}},{"type":"plot","x":[0,7.5],"y":[0,70],"marks":[12,13,14,15],"xLabel":"questions seated","yLabel":"total","title":{"en":"Line: best. Dashed: first come first","hi-Latn":"Line: sabse achha. Dashed: pehle aao"}}],"readouts":[{"label":"Best total","value":"34","tone":"good"},{"label":"First come","value":"34","tone":"mute"},{"label":"Moved","value":"0","tone":"third"}]},{"caption":{"en":"Q5 (scores 1, 4, 5) goes to T2. Nobody has to move. Total 39.","hi-Latn":"Q5 (scores 1, 4, 5) T2 par jaata hai. Kisi ko hatna nahi padta. Total 39."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.95,"text":"Q1: 9","tone":"second"},{"id":"q1","x":0.12,"y":0.8,"text":"Q2: 9","tone":"second"},{"id":"q2","x":0.12,"y":0.65,"text":"Q3: 8","tone":"second"},{"id":"q3","x":0.12,"y":0.5,"text":"Q4: 8","tone":"second"},{"id":"q4","x":0.12,"y":0.35,"text":"Q5: 5","tone":"main"},{"id":"q5","x":0.12,"y":0.2,"text":"Q6","tone":"mute"},{"id":"q6","x":0.12,"y":0.05,"text":"Q7","tone":"mute"},{"id":"t0","x":0.88,"y":0.85,"text":"T0","tone":"good"},{"id":"t1","x":0.88,"y":0.5,"text":"T1","tone":"good"},{"id":"t2","x":0.88,"y":0.15,"text":"T2","tone":"bad"}],"edges":[{"from":"q0","to":"t0","tone":"second"},{"from":"q1","to":"t0","tone":"second"},{"from":"q2","to":"t2","tone":"second"},{"from":"q3","to":"t2","tone":"second"},{"from":"q4","to":"t2","tone":"main"}],"title":{"en":"Best seating so far, with scores","hi-Latn":"Ab tak ki sabse achhi seating"}},{"type":"plot","x":[0,7.5],"y":[0,70],"marks":[16,17,18,19],"xLabel":"questions seated","yLabel":"total","title":{"en":"Line: best. Dashed: first come first","hi-Latn":"Line: sabse achha. Dashed: pehle aao"}}],"readouts":[{"label":"Best total","value":"39","tone":"good"},{"label":"First come","value":"39","tone":"mute"},{"label":"Moved","value":"0","tone":"third"}]},{"caption":{"en":"Q6 (scores 2, 1, 5) goes to T2. To make room: Q3 to T0. Total 43.","hi-Latn":"Q6 (scores 2, 1, 5) T2 par jaata hai. Jagah banane ke liye: Q3 T0 par. Total 43."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.95,"text":"Q1: 9","tone":"second"},{"id":"q1","x":0.12,"y":0.8,"text":"Q2: 9","tone":"second"},{"id":"q2","x":0.12,"y":0.65,"text":"Q3: 7","tone":"third"},{"id":"q3","x":0.12,"y":0.5,"text":"Q4: 8","tone":"second"},{"id":"q4","x":0.12,"y":0.35,"text":"Q5: 5","tone":"second"},{"id":"q5","x":0.12,"y":0.2,"text":"Q6: 5","tone":"main"},{"id":"q6","x":0.12,"y":0.05,"text":"Q7","tone":"mute"},{"id":"t0","x":0.88,"y":0.85,"text":"T0","tone":"bad"},{"id":"t1","x":0.88,"y":0.5,"text":"T1","tone":"good"},{"id":"t2","x":0.88,"y":0.15,"text":"T2","tone":"bad"}],"edges":[{"from":"q0","to":"t0","tone":"second"},{"from":"q1","to":"t0","tone":"second"},{"from":"q2","to":"t0","tone":"third"},{"from":"q3","to":"t2","tone":"second"},{"from":"q4","to":"t2","tone":"second"},{"from":"q5","to":"t2","tone":"main"}],"title":{"en":"Best seating so far, with scores","hi-Latn":"Ab tak ki sabse achhi seating"}},{"type":"plot","x":[0,7.5],"y":[0,70],"marks":[20,21,22,23],"xLabel":"questions seated","yLabel":"total","title":{"en":"Line: best. Dashed: first come first","hi-Latn":"Line: sabse achha. Dashed: pehle aao"}}],"readouts":[{"label":"Best total","value":"43","tone":"good"},{"label":"First come","value":"41","tone":"mute"},{"label":"Moved","value":"1","tone":"third"}]},{"caption":{"en":"Q7 (scores 8, 2, 4) goes to T0. To make room: Q3 to T2, Q5 to T1. Total 51.","hi-Latn":"Q7 (scores 8, 2, 4) T0 par jaata hai. Jagah banane ke liye: Q3 T2 par, Q5 T1 par. Total 51."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.95,"text":"Q1: 9","tone":"second"},{"id":"q1","x":0.12,"y":0.8,"text":"Q2: 9","tone":"second"},{"id":"q2","x":0.12,"y":0.65,"text":"Q3: 8","tone":"third"},{"id":"q3","x":0.12,"y":0.5,"text":"Q4: 8","tone":"second"},{"id":"q4","x":0.12,"y":0.35,"text":"Q5: 4","tone":"third"},{"id":"q5","x":0.12,"y":0.2,"text":"Q6: 5","tone":"second"},{"id":"q6","x":0.12,"y":0.05,"text":"Q7: 8","tone":"main"},{"id":"t0","x":0.88,"y":0.85,"text":"T0","tone":"bad"},{"id":"t1","x":0.88,"y":0.5,"text":"T1","tone":"good"},{"id":"t2","x":0.88,"y":0.15,"text":"T2","tone":"bad"}],"edges":[{"from":"q0","to":"t0","tone":"second"},{"from":"q1","to":"t0","tone":"second"},{"from":"q2","to":"t2","tone":"third"},{"from":"q3","to":"t2","tone":"second"},{"from":"q4","to":"t1","tone":"third"},{"from":"q5","to":"t2","tone":"second"},{"from":"q6","to":"t0","tone":"main"}],"title":{"en":"Best seating so far, with scores","hi-Latn":"Ab tak ki sabse achhi seating"}},{"type":"plot","x":[0,7.5],"y":[0,70],"marks":[24,25,26,27],"xLabel":"questions seated","yLabel":"total","title":{"en":"Line: best. Dashed: first come first","hi-Latn":"Line: sabse achha. Dashed: pehle aao"}}],"readouts":[{"label":"Best total","value":"51","tone":"good"},{"label":"First come","value":"43","tone":"mute"},{"label":"Moved","value":"2","tone":"third"}]}]},{"frames":[{"caption":{"en":"Q1 (scores 9, 4, 7) goes to T0. Nobody has to move. Total 9.","hi-Latn":"Q1 (scores 9, 4, 7) T0 par jaata hai. Kisi ko hatna nahi padta. Total 9."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.95,"text":"Q1: 9","tone":"main"},{"id":"q1","x":0.12,"y":0.8,"text":"Q2","tone":"mute"},{"id":"q2","x":0.12,"y":0.65,"text":"Q3","tone":"mute"},{"id":"q3","x":0.12,"y":0.5,"text":"Q4","tone":"mute"},{"id":"q4","x":0.12,"y":0.35,"text":"Q5","tone":"mute"},{"id":"q5","x":0.12,"y":0.2,"text":"Q6","tone":"mute"},{"id":"q6","x":0.12,"y":0.05,"text":"Q7","tone":"mute"},{"id":"t0","x":0.88,"y":0.85,"text":"T0","tone":"good"},{"id":"t1","x":0.88,"y":0.5,"text":"T1","tone":"good"},{"id":"t2","x":0.88,"y":0.15,"text":"T2","tone":"good"}],"edges":[{"from":"q0","to":"t0","tone":"main"}],"title":{"en":"Best seating so far, with scores","hi-Latn":"Ab tak ki sabse achhi seating"}},{"type":"plot","x":[0,7.5],"y":[0,70],"marks":[0,1,2,3],"xLabel":"questions seated","yLabel":"total","title":{"en":"Line: best. Dashed: first come first","hi-Latn":"Line: sabse achha. Dashed: pehle aao"}}],"readouts":[{"label":"Best total","value":"9","tone":"good"},{"label":"First come","value":"9","tone":"mute"},{"label":"Moved","value":"0","tone":"third"}]},{"caption":{"en":"Q2 (scores 9, 1, 5) goes to T0. Nobody has to move. Total 18.","hi-Latn":"Q2 (scores 9, 1, 5) T0 par jaata hai. Kisi ko hatna nahi padta. Total 18."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.95,"text":"Q1: 9","tone":"second"},{"id":"q1","x":0.12,"y":0.8,"text":"Q2: 9","tone":"main"},{"id":"q2","x":0.12,"y":0.65,"text":"Q3","tone":"mute"},{"id":"q3","x":0.12,"y":0.5,"text":"Q4","tone":"mute"},{"id":"q4","x":0.12,"y":0.35,"text":"Q5","tone":"mute"},{"id":"q5","x":0.12,"y":0.2,"text":"Q6","tone":"mute"},{"id":"q6","x":0.12,"y":0.05,"text":"Q7","tone":"mute"},{"id":"t0","x":0.88,"y":0.85,"text":"T0","tone":"good"},{"id":"t1","x":0.88,"y":0.5,"text":"T1","tone":"good"},{"id":"t2","x":0.88,"y":0.15,"text":"T2","tone":"good"}],"edges":[{"from":"q0","to":"t0","tone":"second"},{"from":"q1","to":"t0","tone":"main"}],"title":{"en":"Best seating so far, with scores","hi-Latn":"Ab tak ki sabse achhi seating"}},{"type":"plot","x":[0,7.5],"y":[0,70],"marks":[4,5,6,7],"xLabel":"questions seated","yLabel":"total","title":{"en":"Line: best. Dashed: first come first","hi-Latn":"Line: sabse achha. Dashed: pehle aao"}}],"readouts":[{"label":"Best total","value":"18","tone":"good"},{"label":"First come","value":"18","tone":"mute"},{"label":"Moved","value":"0","tone":"third"}]},{"caption":{"en":"Q3 (scores 7, 6, 8) goes to T2. Nobody has to move. Total 26.","hi-Latn":"Q3 (scores 7, 6, 8) T2 par jaata hai. Kisi ko hatna nahi padta. Total 26."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.95,"text":"Q1: 9","tone":"second"},{"id":"q1","x":0.12,"y":0.8,"text":"Q2: 9","tone":"second"},{"id":"q2","x":0.12,"y":0.65,"text":"Q3: 8","tone":"main"},{"id":"q3","x":0.12,"y":0.5,"text":"Q4","tone":"mute"},{"id":"q4","x":0.12,"y":0.35,"text":"Q5","tone":"mute"},{"id":"q5","x":0.12,"y":0.2,"text":"Q6","tone":"mute"},{"id":"q6","x":0.12,"y":0.05,"text":"Q7","tone":"mute"},{"id":"t0","x":0.88,"y":0.85,"text":"T0","tone":"good"},{"id":"t1","x":0.88,"y":0.5,"text":"T1","tone":"good"},{"id":"t2","x":0.88,"y":0.15,"text":"T2","tone":"good"}],"edges":[{"from":"q0","to":"t0","tone":"second"},{"from":"q1","to":"t0","tone":"second"},{"from":"q2","to":"t2","tone":"main"}],"title":{"en":"Best seating so far, with scores","hi-Latn":"Ab tak ki sabse achhi seating"}},{"type":"plot","x":[0,7.5],"y":[0,70],"marks":[8,9,10,11],"xLabel":"questions seated","yLabel":"total","title":{"en":"Line: best. Dashed: first come first","hi-Latn":"Line: sabse achha. Dashed: pehle aao"}}],"readouts":[{"label":"Best total","value":"26","tone":"good"},{"label":"First come","value":"26","tone":"mute"},{"label":"Moved","value":"0","tone":"third"}]},{"caption":{"en":"Q4 (scores 7, 1, 8) goes to T2. Nobody has to move. Total 34.","hi-Latn":"Q4 (scores 7, 1, 8) T2 par jaata hai. Kisi ko hatna nahi padta. Total 34."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.95,"text":"Q1: 9","tone":"second"},{"id":"q1","x":0.12,"y":0.8,"text":"Q2: 9","tone":"second"},{"id":"q2","x":0.12,"y":0.65,"text":"Q3: 8","tone":"second"},{"id":"q3","x":0.12,"y":0.5,"text":"Q4: 8","tone":"main"},{"id":"q4","x":0.12,"y":0.35,"text":"Q5","tone":"mute"},{"id":"q5","x":0.12,"y":0.2,"text":"Q6","tone":"mute"},{"id":"q6","x":0.12,"y":0.05,"text":"Q7","tone":"mute"},{"id":"t0","x":0.88,"y":0.85,"text":"T0","tone":"good"},{"id":"t1","x":0.88,"y":0.5,"text":"T1","tone":"good"},{"id":"t2","x":0.88,"y":0.15,"text":"T2","tone":"good"}],"edges":[{"from":"q0","to":"t0","tone":"second"},{"from":"q1","to":"t0","tone":"second"},{"from":"q2","to":"t2","tone":"second"},{"from":"q3","to":"t2","tone":"main"}],"title":{"en":"Best seating so far, with scores","hi-Latn":"Ab tak ki sabse achhi seating"}},{"type":"plot","x":[0,7.5],"y":[0,70],"marks":[12,13,14,15],"xLabel":"questions seated","yLabel":"total","title":{"en":"Line: best. Dashed: first come first","hi-Latn":"Line: sabse achha. Dashed: pehle aao"}}],"readouts":[{"label":"Best total","value":"34","tone":"good"},{"label":"First come","value":"34","tone":"mute"},{"label":"Moved","value":"0","tone":"third"}]},{"caption":{"en":"Q5 (scores 1, 4, 5) goes to T2. Nobody has to move. Total 39.","hi-Latn":"Q5 (scores 1, 4, 5) T2 par jaata hai. Kisi ko hatna nahi padta. Total 39."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.95,"text":"Q1: 9","tone":"second"},{"id":"q1","x":0.12,"y":0.8,"text":"Q2: 9","tone":"second"},{"id":"q2","x":0.12,"y":0.65,"text":"Q3: 8","tone":"second"},{"id":"q3","x":0.12,"y":0.5,"text":"Q4: 8","tone":"second"},{"id":"q4","x":0.12,"y":0.35,"text":"Q5: 5","tone":"main"},{"id":"q5","x":0.12,"y":0.2,"text":"Q6","tone":"mute"},{"id":"q6","x":0.12,"y":0.05,"text":"Q7","tone":"mute"},{"id":"t0","x":0.88,"y":0.85,"text":"T0","tone":"good"},{"id":"t1","x":0.88,"y":0.5,"text":"T1","tone":"good"},{"id":"t2","x":0.88,"y":0.15,"text":"T2","tone":"good"}],"edges":[{"from":"q0","to":"t0","tone":"second"},{"from":"q1","to":"t0","tone":"second"},{"from":"q2","to":"t2","tone":"second"},{"from":"q3","to":"t2","tone":"second"},{"from":"q4","to":"t2","tone":"main"}],"title":{"en":"Best seating so far, with scores","hi-Latn":"Ab tak ki sabse achhi seating"}},{"type":"plot","x":[0,7.5],"y":[0,70],"marks":[16,17,18,19],"xLabel":"questions seated","yLabel":"total","title":{"en":"Line: best. Dashed: first come first","hi-Latn":"Line: sabse achha. Dashed: pehle aao"}}],"readouts":[{"label":"Best total","value":"39","tone":"good"},{"label":"First come","value":"39","tone":"mute"},{"label":"Moved","value":"0","tone":"third"}]},{"caption":{"en":"Q6 (scores 2, 1, 5) goes to T2. Nobody has to move. Total 44.","hi-Latn":"Q6 (scores 2, 1, 5) T2 par jaata hai. Kisi ko hatna nahi padta. Total 44."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.95,"text":"Q1: 9","tone":"second"},{"id":"q1","x":0.12,"y":0.8,"text":"Q2: 9","tone":"second"},{"id":"q2","x":0.12,"y":0.65,"text":"Q3: 8","tone":"second"},{"id":"q3","x":0.12,"y":0.5,"text":"Q4: 8","tone":"second"},{"id":"q4","x":0.12,"y":0.35,"text":"Q5: 5","tone":"second"},{"id":"q5","x":0.12,"y":0.2,"text":"Q6: 5","tone":"main"},{"id":"q6","x":0.12,"y":0.05,"text":"Q7","tone":"mute"},{"id":"t0","x":0.88,"y":0.85,"text":"T0","tone":"good"},{"id":"t1","x":0.88,"y":0.5,"text":"T1","tone":"good"},{"id":"t2","x":0.88,"y":0.15,"text":"T2","tone":"bad"}],"edges":[{"from":"q0","to":"t0","tone":"second"},{"from":"q1","to":"t0","tone":"second"},{"from":"q2","to":"t2","tone":"second"},{"from":"q3","to":"t2","tone":"second"},{"from":"q4","to":"t2","tone":"second"},{"from":"q5","to":"t2","tone":"main"}],"title":{"en":"Best seating so far, with scores","hi-Latn":"Ab tak ki sabse achhi seating"}},{"type":"plot","x":[0,7.5],"y":[0,70],"marks":[28,29,30,31],"xLabel":"questions seated","yLabel":"total","title":{"en":"Line: best. Dashed: first come first","hi-Latn":"Line: sabse achha. Dashed: pehle aao"}}],"readouts":[{"label":"Best total","value":"44","tone":"good"},{"label":"First come","value":"44","tone":"mute"},{"label":"Moved","value":"0","tone":"third"}]},{"caption":{"en":"Q7 (scores 8, 2, 4) goes to T0. Nobody has to move. Total 52.","hi-Latn":"Q7 (scores 8, 2, 4) T0 par jaata hai. Kisi ko hatna nahi padta. Total 52."},"panels":[{"type":"net","nodes":[{"id":"q0","x":0.12,"y":0.95,"text":"Q1: 9","tone":"second"},{"id":"q1","x":0.12,"y":0.8,"text":"Q2: 9","tone":"second"},{"id":"q2","x":0.12,"y":0.65,"text":"Q3: 8","tone":"second"},{"id":"q3","x":0.12,"y":0.5,"text":"Q4: 8","tone":"second"},{"id":"q4","x":0.12,"y":0.35,"text":"Q5: 5","tone":"second"},{"id":"q5","x":0.12,"y":0.2,"text":"Q6: 5","tone":"second"},{"id":"q6","x":0.12,"y":0.05,"text":"Q7: 8","tone":"main"},{"id":"t0","x":0.88,"y":0.85,"text":"T0","tone":"good"},{"id":"t1","x":0.88,"y":0.5,"text":"T1","tone":"good"},{"id":"t2","x":0.88,"y":0.15,"text":"T2","tone":"bad"}],"edges":[{"from":"q0","to":"t0","tone":"second"},{"from":"q1","to":"t0","tone":"second"},{"from":"q2","to":"t2","tone":"second"},{"from":"q3","to":"t2","tone":"second"},{"from":"q4","to":"t2","tone":"second"},{"from":"q5","to":"t2","tone":"second"},{"from":"q6","to":"t0","tone":"main"}],"title":{"en":"Best seating so far, with scores","hi-Latn":"Ab tak ki sabse achhi seating"}},{"type":"plot","x":[0,7.5],"y":[0,70],"marks":[32,33,34,35],"xLabel":"questions seated","yLabel":"total","title":{"en":"Line: best. Dashed: first come first","hi-Latn":"Line: sabse achha. Dashed: pehle aao"}}],"readouts":[{"label":"Best total","value":"52","tone":"good"},{"label":"First come","value":"52","tone":"mute"},{"label":"Moved","value":"0","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you route items to a few experts of limited size so that the total score is largest?",
+    "back": "Add items one at a time. Each arrival may push others on, so find the cheapest chain of moves. For every pair of experts only the smallest loss of moving one item counts, so the search runs on a tiny graph of experts."
+  },
+  "related": [
+    "ml-full-tutors-turned-away",
+    "ml-two-tutors-per-question",
+    "ml-fair-work-penalty-gradient"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kisi tutor par apne hisse se zyada bojh nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n E cap` hai, uske baad `E` scores ki `n` rows.",
+      "output_format": "Har case ke liye ek line mein `n` tutor numbers. Sabse bade total wala koi bhi jawab chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `the sum of n over all cases ≤ 2000`\n- `1 ≤ E ≤ 8`\n- `1 ≤ cap ≤ 2000`\n- `cap * E ≥ n`\n- `-1000000 ≤ S ≤ 1000000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal aur sabke liye kaafi jagah hamesha hoti hai.",
+        "multiple_answers": "Jo bhi jawab cap maane aur sabse bade total tak pahunche, wo chalega."
+      },
+      "hints": [
+        "Maan lo ab tak ke sawaal sabse achhe tareeke se baithe hain aur ek naya aata hai. Kya use khud khaali jagah leni hogi, ya wo kisi ko aage khiska sakta hai?",
+        "Tutor p se tutor e par bheja gaya sawaal `S[q, p] - S[q, e]` khota hai. Tutors ki ek jodi ke liye sirf sabse chhota nuksaan maayne rakhta hai, isliye poori bheed ek chhoti table ban jaati hai, har tutor ki ek row aur ek column.",
+        "Naya sawaal ek chain shuru karta hai: wo ek tutor mein ghusta hai, wahan se koi aage jaata hai, aur aise hi khaali jagah wale tutor tak. Sabse achhi chain zyada se zyada 8 tutors ke beech sabse sasta raasta hai. Kuch cost negative hain, isliye saari jodiyon ko tab tak dobara dekho jab tak kuch na badle, phir chain ke tutors ki table theek karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har mumkin load list ke liye sabse achha total aur us tak ke chunaav yaad rakho, aur sawaal ek ek karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sawaalon ko ek ek karke bithao; har naya sawaal us chhoti table par moves ki sabse sasti chain shuru karta hai, jismein tutors ki har jodi ke liye ek sawaal khiskane ka sabse chhota nuksaan hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teeno ko tutor 0 sabse zyada pasand hai, par wo sirf do leta hai. Sawaal 0 tutor 1 par jaakar bas 1 khota hai, isliye total 4 + 6 + 9 = 19 hai."
+            },
+            {
+              "explanation": "Har ek ko ek sawaal. Total 3 + 0 + 5 = 8 hai. Sawaal 1 ko uska pasandida tutor 0 dene par zyada se zyada 3 + 6 - 4 = 5 bachta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein saat sawaal ek ek karke aate hain aur daayein teen tutors hain. Lines har sawaal ko ab tak ki sabse achhi seating mein uske tutor se jodti hain; jise hatna pada wo alag dikhta hai. Doosra plot total ko pehle aao pehle pao se milata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kam size wale kuch experts mein items kaise baantein ki total score sabse bada ho?",
+        "back": "Items ek ek karke jodo. Har naya item doosron ko khiska sakta hai, isliye moves ki sabse sasti chain dhoondho. Experts ki har jodi ke liye bas ek item khiskane ka sabse chhota nuksaan chahiye, isliye khoj experts ke chhote graph par hoti hai."
+      }
+    }
+  }
+}

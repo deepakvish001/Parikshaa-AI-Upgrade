@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-block-rows-chosen-blocks",
+  "version": 1,
+  "title": "Every block picks the blocks it hears",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1780,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "sparse-attention"
+    ],
+    "patterns": [
+      "block-sparse",
+      "set-union"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rule of who hears whom, numbers and tests; the classic idea is block-sparse attention with local, global and extra blocks, as in the BigBird paper.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention variants",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d m b g p`. Then come `n` rows of `Q`, `n` rows of `K`, `n` rows of `V`, and `p` lines with one pair `i j` each.",
+  "output_format": "For every case `n` lines: the output of each token, `m` numbers with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 7000`, and the sum of `n` over all cases is at most `7000`\n- `1 ≤ d, m ≤ 4`\n- `1 ≤ b ≤ n, 0 ≤ g ≤ 8, 0 ≤ p ≤ 1000`\n- the sizes of `H(t)`, added over all tokens of a case, are at most `4000000`\n- every number of `Q`, `K` and `V` is from `-100` to `100` with at most `3` decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 7000,
+      "note": "the sum over all cases is at most 7000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 7000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every block hears itself, so no token is left without anything to hear.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hears-a-block-twice.py"
+      },
+      "expect": "WA",
+      "why": "Puts the blocks in a list, so a block that is a neighbour and also one of the first blocks gets double weight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pair-works-both-ways.py"
+      },
+      "expect": "WA",
+      "why": "Lets block j hear block i too, although a pair works in one direction."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-blocks-hear-all.py"
+      },
+      "expect": "WA",
+      "why": "Gives the first g blocks the right to hear everything, but the rule only says that they are heard by everyone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-of-the-raw-score.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of the raw scores; scores of several hundred and more overflow and the weights become nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-table-with-a-mask.py"
+      },
+      "expect": "MLE",
+      "why": "Builds the full n by n score table and hides the unheard pairs, which does not fit in memory for a long text."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n7 1 1 2 1 3\n0\n0\n0\n0\n0\n0\n0\n1\n1\n1\n1\n1\n1\n1\n10\n20\n30\n40\n50\n60\n70\n0 2\n3 0\n0 2\n",
+          "expected": "35.000000\n35.000000\n35.000000\n35.000000\n40.000000\n40.000000\n42.000000\n",
+          "explanation": "All queries are 0, so each output is a plain mean. Blocks 0 and 1 hear the first six tokens (35), block 2 hears all seven (40), and block 3 hears blocks 0, 2 and 3: (10 + 20 + 50 + 60 + 70) / 5 = 42."
+        },
+        {
+          "input": "2\n3 1 2 1 0 0\n0\n100\n-1\n0\n1\n100\n8 -8\n2 4\n6 1\n2 2 1 1 0 0\n1 1\n0 2\n1 0\n0 1\n5\n9\n",
+          "expected": "5.000000 -2.000000\n6.000000 1.000000\n2.000000 4.000000\n7.000000\n8.217719\n",
+          "explanation": "In case 1 each token is a block. Token 1 has scores 0, 100 and 10000, so only the last value counts. In case 2 the second token has scores 0 and 1.414214, so the value 9 gets the weight 0.804430."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0 0\n3\n-2\n7.5\n",
+          "note": "one token hears itself"
+        },
+        {
+          "input": "1\n2 1 1 2 1 1\n1\n2\n0\n1\n4\n8\n0 0\n",
+          "note": "one block that holds the whole text, named by every rule"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 2 2 8 0\n0.5\n1\n-1\n2\n0\n1\n0\n2\n-1\n1\n1 10\n2 20\n3 30\n4 40\n5 50\n",
+          "note": "more first blocks asked for than there are"
+        },
+        {
+          "input": "1\n3 4 1 1 1 1\n100 100 100 100\n-100 -100 -100 -100\n100 -100 100 -100\n100 100 100 100\n100 100 100 99.999\n-100 -100 -100 -100\n-100\n100\n50\n2 0\n",
+          "note": "the largest scores"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 1 2 0 0\n0\n0\n0\n0\n0\n1\n2\n3\n4\n5\n1\n10\n100\n-50\n-70\n",
+          "note": "the last block holds one token"
+        },
+        {
+          "input": "1\n4 1 1 1 0 4\n0\n0\n0\n0\n0\n0\n0\n0\n1\n10\n100\n-100\n0 3\n0 3\n0 3\n0 1\n",
+          "note": "the same pair three times, and a pair naming a neighbour"
+        },
+        {
+          "input": "1\n5 1 1 1 0 1\n0\n0\n0\n0\n0\n5\n4\n3\n2\n1\n1\n10\n100\n-100\n7\n4 0\n",
+          "note": "one-way pairs: block 4 hears block 0, not the other way round"
+        },
+        {
+          "input": "1\n4 1 1 1 1 0\n100\n100\n100\n100\n-90\n-80\n-70\n-100\n1\n2\n3\n4\n",
+          "note": "large negative scores in every heard key"
+        },
+        {
+          "input": "1\n6 2 1 2 1 2\n1 0\n0 1\n1 1\n-1 0\n0 -1\n2 1\n1 0\n0 1\n1 1\n-1 0\n0 -1\n2 1\n10\n-20\n30\n-40\n50\n-60\n1 0\n2 0\n",
+          "note": "a first block that is also a neighbour and a pair"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          4,
+          "repeat"
+        ],
+        [
+          13,
+          40,
+          9,
+          2,
+          "firsts"
+        ],
+        [
+          14,
+          40,
+          8,
+          3,
+          "local"
+        ],
+        [
+          15,
+          40,
+          8,
+          3,
+          "huge"
+        ],
+        [
+          16,
+          25,
+          24,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          7000,
+          20,
+          "full"
+        ],
+        [
+          22,
+          1,
+          7000,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          7000,
+          1,
+          "single"
+        ],
+        [
+          32,
+          8,
+          800,
+          8,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 224
+  },
+  "hints": [
+    "All tokens of one block hear exactly the same tokens. How often do you need to work out who is heard?",
+    "For one block, collect the numbers of the heard blocks in something that cannot hold a number twice, then drop those outside the text.",
+    "Join the token positions of those blocks into one index array. The scores of this block are a small table: its own queries against only those keys. Take each row's largest score away before `exp`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · (d + m + p))",
+      "space": "O(n)",
+      "summary": "For every pair of tokens ask the rules one by one whether the first hears the second, then take the softmax over those that pass."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S · (d + m)), S being the number of heard pairs",
+      "space": "O(n · (d + m)) and one small table a block",
+      "summary": "Go block by block: the union of the heard blocks gives one index array, and a small dense softmax over only those keys gives the outputs of the whole block."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of eight blocks against eight blocks. One row after another lights up and shows which blocks that row hears and by which rule. A control changes how many first blocks everybody hears.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"first","kind":"choice","label":{"en":"First blocks for all","hi-Latn":"Sabke shuru ke blocks"},"values":["0","1","2"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Block 0 hears 3 blocks: 0, 1, 5.","hi-Latn":"Block 0 3 blocks sunta hai: 0, 1, 5."},"panels":[{"type":"cells","rows":[["near","near","","","","pair","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["main","main",null,null,null,"third",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"3","tone":"main"},{"label":"Heard so far","value":"3 of 8","tone":"second"}]},{"caption":{"en":"Block 1 hears 3 blocks: 0, 1, 2.","hi-Latn":"Block 1 3 blocks sunta hai: 0, 1, 2."},"panels":[{"type":"cells","rows":[["near","near","","","","pair","",""],["near","near","near","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["main","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"3","tone":"main"},{"label":"Heard so far","value":"6 of 16","tone":"second"}]},{"caption":{"en":"Block 2 hears 4 blocks: 1, 2, 3, 7.","hi-Latn":"Block 2 4 blocks sunta hai: 1, 2, 3, 7."},"panels":[{"type":"cells","rows":[["near","near","","","","pair","",""],["near","near","near","","","","",""],["","near","near","near","","","","pair"],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],[null,"main","main","main",null,null,null,"third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"4","tone":"main"},{"label":"Heard so far","value":"10 of 24","tone":"second"}]},{"caption":{"en":"Block 3 hears 3 blocks: 2, 3, 4. Named by two rules but heard once: 4.","hi-Latn":"Block 3 3 blocks sunta hai: 2, 3, 4. Do rules se aaya par ek hi baar suna: 4."},"panels":[{"type":"cells","rows":[["near","near","","","","pair","",""],["near","near","near","","","","",""],["","near","near","near","","","","pair"],["","","near","near","both","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,"mute"],[null,null,"main","main","good",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"3","tone":"main"},{"label":"Heard so far","value":"13 of 32","tone":"second"}]},{"caption":{"en":"Block 4 hears 3 blocks: 3, 4, 5.","hi-Latn":"Block 4 3 blocks sunta hai: 3, 4, 5."},"panels":[{"type":"cells","rows":[["near","near","","","","pair","",""],["near","near","near","","","","",""],["","near","near","near","","","","pair"],["","","near","near","both","","",""],["","","","near","near","near","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,"mute"],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"main","main","main",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"3","tone":"main"},{"label":"Heard so far","value":"16 of 40","tone":"second"}]},{"caption":{"en":"Block 5 hears 3 blocks: 4, 5, 6.","hi-Latn":"Block 5 3 blocks sunta hai: 4, 5, 6."},"panels":[{"type":"cells","rows":[["near","near","","","","pair","",""],["near","near","near","","","","",""],["","near","near","near","","","","pair"],["","","near","near","both","","",""],["","","","near","near","near","",""],["","","","","near","near","near",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,"mute"],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"main","main","main",null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"3","tone":"main"},{"label":"Heard so far","value":"19 of 48","tone":"second"}]},{"caption":{"en":"Block 6 hears 4 blocks: 1, 5, 6, 7.","hi-Latn":"Block 6 4 blocks sunta hai: 1, 5, 6, 7."},"panels":[{"type":"cells","rows":[["near","near","","","","pair","",""],["near","near","near","","","","",""],["","near","near","near","","","","pair"],["","","near","near","both","","",""],["","","","near","near","near","",""],["","","","","near","near","near",""],["","pair","","","","near","near","near"],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,"mute"],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"mute","mute","mute",null],[null,"third",null,null,null,"main","main","main"],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"4","tone":"main"},{"label":"Heard so far","value":"23 of 56","tone":"second"}]},{"caption":{"en":"Block 7 hears 3 blocks: 3, 6, 7.","hi-Latn":"Block 7 3 blocks sunta hai: 3, 6, 7."},"panels":[{"type":"cells","rows":[["near","near","","","","pair","",""],["near","near","near","","","","",""],["","near","near","near","","","","pair"],["","","near","near","both","","",""],["","","","near","near","near","",""],["","","","","near","near","near",""],["","pair","","","","near","near","near"],["","","","pair","","","near","near"]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],[null,"mute","mute","mute",null,null,null,"mute"],[null,null,"mute","mute","mute",null,null,null],[null,null,null,"mute","mute","mute",null,null],[null,null,null,null,"mute","mute","mute",null],[null,"mute",null,null,null,"mute","mute","mute"],[null,null,null,"third",null,null,"main","main"]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"3","tone":"main"},{"label":"Heard so far","value":"26 of 64","tone":"second"}]}]},{"frames":[{"caption":{"en":"Block 0 hears 3 blocks: 0, 1, 5. Named by two rules but heard once: 0.","hi-Latn":"Block 0 3 blocks sunta hai: 0, 1, 5. Do rules se aaya par ek hi baar suna: 0."},"panels":[{"type":"cells","rows":[["both","near","","","","pair","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["good","main",null,null,null,"third",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"3","tone":"main"},{"label":"Heard so far","value":"3 of 8","tone":"second"}]},{"caption":{"en":"Block 1 hears 3 blocks: 0, 1, 2. Named by two rules but heard once: 0.","hi-Latn":"Block 1 3 blocks sunta hai: 0, 1, 2. Do rules se aaya par ek hi baar suna: 0."},"panels":[{"type":"cells","rows":[["both","near","","","","pair","",""],["both","near","near","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["good","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"3","tone":"main"},{"label":"Heard so far","value":"6 of 16","tone":"second"}]},{"caption":{"en":"Block 2 hears 5 blocks: 0, 1, 2, 3, 7.","hi-Latn":"Block 2 5 blocks sunta hai: 0, 1, 2, 3, 7."},"panels":[{"type":"cells","rows":[["both","near","","","","pair","",""],["both","near","near","","","","",""],["first","near","near","near","","","","pair"],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],["second","main","main","main",null,null,null,"third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"5","tone":"main"},{"label":"Heard so far","value":"11 of 24","tone":"second"}]},{"caption":{"en":"Block 3 hears 4 blocks: 0, 2, 3, 4. Named by two rules but heard once: 4.","hi-Latn":"Block 3 4 blocks sunta hai: 0, 2, 3, 4. Do rules se aaya par ek hi baar suna: 4."},"panels":[{"type":"cells","rows":[["both","near","","","","pair","",""],["both","near","near","","","","",""],["first","near","near","near","","","","pair"],["first","","near","near","both","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],["mute","mute","mute","mute",null,null,null,"mute"],["second",null,"main","main","good",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"4","tone":"main"},{"label":"Heard so far","value":"15 of 32","tone":"second"}]},{"caption":{"en":"Block 4 hears 4 blocks: 0, 3, 4, 5.","hi-Latn":"Block 4 4 blocks sunta hai: 0, 3, 4, 5."},"panels":[{"type":"cells","rows":[["both","near","","","","pair","",""],["both","near","near","","","","",""],["first","near","near","near","","","","pair"],["first","","near","near","both","","",""],["first","","","near","near","near","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],["mute","mute","mute","mute",null,null,null,"mute"],["mute",null,"mute","mute","mute",null,null,null],["second",null,null,"main","main","main",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"4","tone":"main"},{"label":"Heard so far","value":"19 of 40","tone":"second"}]},{"caption":{"en":"Block 5 hears 4 blocks: 0, 4, 5, 6.","hi-Latn":"Block 5 4 blocks sunta hai: 0, 4, 5, 6."},"panels":[{"type":"cells","rows":[["both","near","","","","pair","",""],["both","near","near","","","","",""],["first","near","near","near","","","","pair"],["first","","near","near","both","","",""],["first","","","near","near","near","",""],["first","","","","near","near","near",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],["mute","mute","mute","mute",null,null,null,"mute"],["mute",null,"mute","mute","mute",null,null,null],["mute",null,null,"mute","mute","mute",null,null],["second",null,null,null,"main","main","main",null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"4","tone":"main"},{"label":"Heard so far","value":"23 of 48","tone":"second"}]},{"caption":{"en":"Block 6 hears 5 blocks: 0, 1, 5, 6, 7.","hi-Latn":"Block 6 5 blocks sunta hai: 0, 1, 5, 6, 7."},"panels":[{"type":"cells","rows":[["both","near","","","","pair","",""],["both","near","near","","","","",""],["first","near","near","near","","","","pair"],["first","","near","near","both","","",""],["first","","","near","near","near","",""],["first","","","","near","near","near",""],["first","pair","","","","near","near","near"],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],["mute","mute","mute","mute",null,null,null,"mute"],["mute",null,"mute","mute","mute",null,null,null],["mute",null,null,"mute","mute","mute",null,null],["mute",null,null,null,"mute","mute","mute",null],["second","third",null,null,null,"main","main","main"],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"5","tone":"main"},{"label":"Heard so far","value":"28 of 56","tone":"second"}]},{"caption":{"en":"Block 7 hears 4 blocks: 0, 3, 6, 7.","hi-Latn":"Block 7 4 blocks sunta hai: 0, 3, 6, 7."},"panels":[{"type":"cells","rows":[["both","near","","","","pair","",""],["both","near","near","","","","",""],["first","near","near","near","","","","pair"],["first","","near","near","both","","",""],["first","","","near","near","near","",""],["first","","","","near","near","near",""],["first","pair","","","","near","near","near"],["first","","","pair","","","near","near"]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],["mute","mute","mute","mute",null,null,null,"mute"],["mute",null,"mute","mute","mute",null,null,null],["mute",null,null,"mute","mute","mute",null,null],["mute",null,null,null,"mute","mute","mute",null],["mute","mute",null,null,null,"mute","mute","mute"],["second",null,null,"third",null,null,"main","main"]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"4","tone":"main"},{"label":"Heard so far","value":"32 of 64","tone":"second"}]}]},{"frames":[{"caption":{"en":"Block 0 hears 3 blocks: 0, 1, 5. Named by two rules but heard once: 0, 1.","hi-Latn":"Block 0 3 blocks sunta hai: 0, 1, 5. Do rules se aaya par ek hi baar suna: 0, 1."},"panels":[{"type":"cells","rows":[["both","both","","","","pair","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["good","good",null,null,null,"third",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"3","tone":"main"},{"label":"Heard so far","value":"3 of 8","tone":"second"}]},{"caption":{"en":"Block 1 hears 3 blocks: 0, 1, 2. Named by two rules but heard once: 0, 1.","hi-Latn":"Block 1 3 blocks sunta hai: 0, 1, 2. Do rules se aaya par ek hi baar suna: 0, 1."},"panels":[{"type":"cells","rows":[["both","both","","","","pair","",""],["both","both","near","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["good","good","main",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"3","tone":"main"},{"label":"Heard so far","value":"6 of 16","tone":"second"}]},{"caption":{"en":"Block 2 hears 5 blocks: 0, 1, 2, 3, 7. Named by two rules but heard once: 1.","hi-Latn":"Block 2 5 blocks sunta hai: 0, 1, 2, 3, 7. Do rules se aaya par ek hi baar suna: 1."},"panels":[{"type":"cells","rows":[["both","both","","","","pair","",""],["both","both","near","","","","",""],["first","both","near","near","","","","pair"],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],["second","good","main","main",null,null,null,"third"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"5","tone":"main"},{"label":"Heard so far","value":"11 of 24","tone":"second"}]},{"caption":{"en":"Block 3 hears 5 blocks: 0, 1, 2, 3, 4. Named by two rules but heard once: 4.","hi-Latn":"Block 3 5 blocks sunta hai: 0, 1, 2, 3, 4. Do rules se aaya par ek hi baar suna: 4."},"panels":[{"type":"cells","rows":[["both","both","","","","pair","",""],["both","both","near","","","","",""],["first","both","near","near","","","","pair"],["first","first","near","near","both","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],["mute","mute","mute","mute",null,null,null,"mute"],["second","second","main","main","good",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"5","tone":"main"},{"label":"Heard so far","value":"16 of 32","tone":"second"}]},{"caption":{"en":"Block 4 hears 5 blocks: 0, 1, 3, 4, 5.","hi-Latn":"Block 4 5 blocks sunta hai: 0, 1, 3, 4, 5."},"panels":[{"type":"cells","rows":[["both","both","","","","pair","",""],["both","both","near","","","","",""],["first","both","near","near","","","","pair"],["first","first","near","near","both","","",""],["first","first","","near","near","near","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],["mute","mute","mute","mute",null,null,null,"mute"],["mute","mute","mute","mute","mute",null,null,null],["second","second",null,"main","main","main",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"5","tone":"main"},{"label":"Heard so far","value":"21 of 40","tone":"second"}]},{"caption":{"en":"Block 5 hears 5 blocks: 0, 1, 4, 5, 6.","hi-Latn":"Block 5 5 blocks sunta hai: 0, 1, 4, 5, 6."},"panels":[{"type":"cells","rows":[["both","both","","","","pair","",""],["both","both","near","","","","",""],["first","both","near","near","","","","pair"],["first","first","near","near","both","","",""],["first","first","","near","near","near","",""],["first","first","","","near","near","near",""],["","","","","","","",""],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],["mute","mute","mute","mute",null,null,null,"mute"],["mute","mute","mute","mute","mute",null,null,null],["mute","mute",null,"mute","mute","mute",null,null],["second","second",null,null,"main","main","main",null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"5","tone":"main"},{"label":"Heard so far","value":"26 of 48","tone":"second"}]},{"caption":{"en":"Block 6 hears 5 blocks: 0, 1, 5, 6, 7. Named by two rules but heard once: 1.","hi-Latn":"Block 6 5 blocks sunta hai: 0, 1, 5, 6, 7. Do rules se aaya par ek hi baar suna: 1."},"panels":[{"type":"cells","rows":[["both","both","","","","pair","",""],["both","both","near","","","","",""],["first","both","near","near","","","","pair"],["first","first","near","near","both","","",""],["first","first","","near","near","near","",""],["first","first","","","near","near","near",""],["first","both","","","","near","near","near"],["","","","","","","",""]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],["mute","mute","mute","mute",null,null,null,"mute"],["mute","mute","mute","mute","mute",null,null,null],["mute","mute",null,"mute","mute","mute",null,null],["mute","mute",null,null,"mute","mute","mute",null],["second","good",null,null,null,"main","main","main"],[null,null,null,null,null,null,null,null]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"5","tone":"main"},{"label":"Heard so far","value":"31 of 56","tone":"second"}]},{"caption":{"en":"Block 7 hears 5 blocks: 0, 1, 3, 6, 7.","hi-Latn":"Block 7 5 blocks sunta hai: 0, 1, 3, 6, 7."},"panels":[{"type":"cells","rows":[["both","both","","","","pair","",""],["both","both","near","","","","",""],["first","both","near","near","","","","pair"],["first","first","near","near","both","","",""],["first","first","","near","near","near","",""],["first","first","","","near","near","near",""],["first","both","","","","near","near","near"],["first","first","","pair","","","near","near"]],"tones":[["mute","mute",null,null,null,"mute",null,null],["mute","mute","mute",null,null,null,null,null],["mute","mute","mute","mute",null,null,null,"mute"],["mute","mute","mute","mute","mute",null,null,null],["mute","mute",null,"mute","mute","mute",null,null],["mute","mute",null,null,"mute","mute","mute",null],["mute","mute",null,null,null,"mute","mute","mute"],["second","second",null,"third",null,null,"main","main"]],"rowNames":["block 0","block 1","block 2","block 3","block 4","block 5","block 6","block 7"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"Row hears column","hi-Latn":"Row column ko sunti hai"}}],"readouts":[{"label":"Heard now","value":"5","tone":"main"},{"label":"Heard so far","value":"36 of 64","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In block-sparse attention, how do you use neighbour, first and extra blocks without counting one twice?",
+    "back": "For each block take the union of the block numbers, turn it into one index array and run a small dense softmax with the block's queries against only those keys."
+  },
+  "related": [
+    "ml-look-back-few-tokens",
+    "ml-skip-steps-who-is-heard",
+    "ml-running-totals-attention"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har block apne sunne wale blocks chunta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d m b g p` wali line se shuru hota hai. Phir `Q` ki `n` rows, `K` ki `n` rows, `V` ki `n` rows, aur `p` lines jinmein ek ek pair `i j` hai.",
+      "output_format": "Har case ke liye `n` lines: har token ka output, `m` numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 7000`, aur saare cases ka `n` milakar zyada se zyada `7000`\n- `1 ≤ d, m ≤ 4`\n- `1 ≤ b ≤ n, 0 ≤ g ≤ 8, 0 ≤ p ≤ 1000`\n- `H(t)` ke size, ek case ke saare tokens par jodkar, zyada se zyada `4000000`\n- `Q`, `K` aur `V` ka har number `-100` se `100` tak, zyada se zyada `3` decimals",
+      "statement_rules": {
+        "output_when_empty": "Har block khud ko sunta hai, isliye koi token khaali nahi rehta.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek block ke saare tokens bilkul wahi tokens sunte hain. Kaun suna jaata hai, ye kitni baar nikaalna padega?",
+        "Ek block ke liye sune jaane wale blocks ke number aisi cheez mein rakho jo ek number do baar nahi rakhti, phir text ke bahar wale hata do.",
+        "Un blocks ke token positions ko ek index array mein jodo. Is block ke scores ek chhoti table hain: apni queries aur sirf wahi keys. `exp` se pehle har row ka sabse bada score ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tokens ke har jode ke liye rules ek ek karke dekho ki pehla doosre ko sunta hai ya nahi, phir jo bache un par softmax lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Block by block chalo: sune jaane wale blocks ka union ek index array deta hai, aur sirf un keys par chhota dense softmax poore block ke outputs de deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saari queries 0 hain, isliye har output seedha mean hai. Block 0 aur 1 pehle chhe tokens sunte hain (35), block 2 saaton (40), aur block 3 blocks 0, 2 aur 3 sunta hai: (10 + 20 + 50 + 60 + 70) / 5 = 42."
+            },
+            {
+              "explanation": "Case 1 mein har token ek block hai. Token 1 ke scores 0, 100 aur 10000 hain, isliye sirf aakhri value ginti mein aati hai. Case 2 mein doosre token ke scores 0 aur 1.414214 hain, isliye value 9 ko weight 0.804430 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath blocks ki aath blocks ke saamne table. Ek ek row jalti hai aur dikhati hai ki wo row kaunse blocks kis rule se sunti hai. Control se badalta hai ki shuru ke kitne blocks sab sunte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Block-sparse attention mein padosi, shuru ke aur extra blocks ko do baar gine bina kaise use karte hain?",
+        "back": "Har block ke liye block numbers ka union lo, use ek index array banao, aur us block ki queries ka sirf un keys par chhota dense softmax chalao."
+      }
+    }
+  }
+}

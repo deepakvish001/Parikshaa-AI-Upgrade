@@ -1,0 +1,460 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-any-stretch-of-notes",
+  "version": 1,
+  "title": "Play any stretch of the tune",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1870,
+  "tags": {
+    "topics": [
+      "numpy",
+      "state-space-models",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "associative-combine",
+      "doubling-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the associative scan that state space layers use to run a recurrence in parallel.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Mixture of experts and state space",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `K m n q`. For each key there are `m` rows of its matrix and then one row with its vector. Then comes a line with the `n` notes, and then `q` lines, each with `left`, `right` and the `m` numbers of the start state.",
+  "output_format": "For every case `q` lines, each with the `m` numbers of the final state, 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ K ≤ 20`\n- `1 ≤ m ≤ 3`\n- `1 ≤ n ≤ 100000, and the sum of n over all cases ≤ 100000`\n- `1 ≤ q ≤ 12000, and the sum of q over all cases ≤ 12000`\n- `0 ≤ left ≤ right ≤ n`\n- `in every row of a matrix the absolute values add up to at most 1`\n- `-5 ≤ b ≤ 5 and -100 ≤ start ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 12000,
+      "note": "the sum over all cases is at most 12000"
+    },
+    {
+      "name": "left",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "right",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "A",
+      "type": "float",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "start",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A piece with left equal to right hears nothing: its start state is the answer.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-matrices-in-reading-order.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the matrices in the order the notes are read, but the later note must stand on the left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-adds-the-vectors.py"
+      },
+      "expect": "WA",
+      "why": "Adds the two vectors when joining, and forgets that the second note's matrix also changes the first vector."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-block-from-the-left-end.py"
+      },
+      "expect": "WA",
+      "why": "Takes every block from the left end of the piece and never moves on past the notes already heard."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-prefixes.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the joined step from the start of the tune and undoes the part before the piece with an inverse, which does not exist when a matrix forgets."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 4 3\n0 1\n1 0\n1 0\n0.5 0\n0 1\n0 2\n0 1 1 0\n0 2 4 2\n1 1 7 -3\n1 4 8 0\n",
+          "expected": "1.500000 6.000000\n7.000000 -3.000000\n5.000000 2.000000\n",
+          "explanation": "Piece 1 hears keys 0 and 1: (4, 2) becomes (3, 4), then (1.5, 6). Piece 2 hears nothing. Piece 3 hears keys 1, 1, 0: (8, 0) becomes (4, 2), (2, 4), (5, 2)."
+        },
+        {
+          "input": "1\n1 1 5 2\n0.5\n3\n0 0 0 0 0\n0 5 0\n2 3 10\n",
+          "expected": "5.812500\n8.000000\n",
+          "explanation": "Every note halves the number and adds 3: 0, 3, 4.5, 5.25, 5.625, 5.8125. The second piece hears one note: 10 becomes 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 3\n-0.5\n2\n0\n0 1 6\n0 0 6\n1 1 -4\n",
+          "note": "one key, one note, heard and not heard"
+        },
+        {
+          "input": "1\n2 1 2 1\n1\n1\n0.5\n0\n0 1\n0 2 3\n",
+          "note": "one piece of two notes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 4 3\n0 0 0\n0 0 0\n0 0 0\n5 -5 5\n1 0 0\n0 -1 0\n0 0 1\n-5 5 -5\n0 1 1 0\n0 3 100 -100 100\n1 3 100 -100 100\n0 4 1 2 3\n",
+          "note": "a matrix of zeros forgets everything, vectors at their limits"
+        },
+        {
+          "input": "1\n2 2 17 7\n0 -1\n1 0\n1 0\n0.5 0.5\n-0.25 0.75\n0 1\n0 1 0 0 1 1 0 1 0 1 1 1 0 0 1 0 1\n0 16 1 1\n1 17 1 1\n0 17 1 1\n0 15 1 1\n3 11 1 1\n4 11 1 1\n5 14 1 1\n",
+          "note": "lengths just at and around powers of two"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 6 4\n0 -1\n1 0\n0 0\n1 0\n0 -1\n0 0\n0 1 1 0 1 0\n0 2 3 1\n1 3 3 1\n3 5 3 1\n0 6 3 1\n",
+          "note": "two keys whose order matters: a turn and a flip"
+        },
+        {
+          "input": "1\n3 2 7 4\n0.5 0.5\n0.5 0.5\n1 -1\n0 0\n0 0\n2 3\n0 1\n1 0\n0.5 0.25\n2 1 0 2 1 2 2\n2 4 10 -20\n0 7 10 -20\n5 7 10 -20\n1 2 10 -20\n",
+          "note": "notes that forget sit before, inside and after the piece"
+        },
+        {
+          "input": "1\n1 2 3 5\n0.6 0.4\n-0.3 0.7\n0.1 -0.2\n0 0 0\n0 3 0 0\n0 3 100 -100\n0 3 -0.1 0.1\n0 3 0 0\n3 3 9 9\n",
+          "note": "many pieces on the same place, starts of different sizes"
+        },
+        {
+          "input": "1\n2 3 9 3\n1 0 0\n0 1 0\n0 0 1\n1 2 3\n1 0 0\n0 1 0\n0 0 1\n-0.5 0.25 5\n0 0 1 0 1 1 0 0 1\n0 9 0 0 0\n2 9 1 1 1\n4 5 1 1 1\n",
+          "note": "no matrix changes anything: the vectors only add up"
+        },
+        {
+          "input": "3\n1 1 1 1\n1\n5\n0\n0 1 100\n1 3 2 1\n0.2 0.3 0.5\n0.5 0.2 0.3\n0.3 0.5 0.2\n0 0 1\n0 0\n0 2 30 60 90\n1 2 5 1\n0 1\n-1 0\n0 0\n0 0 0 0 0\n0 5 2 7\n",
+          "note": "several cases of different sizes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          12,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          6,
+          10,
+          "short"
+        ],
+        [
+          14,
+          30,
+          33,
+          6,
+          "turn"
+        ],
+        [
+          15,
+          20,
+          60,
+          10,
+          "long"
+        ],
+        [
+          16,
+          40,
+          20,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          12000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          100000,
+          12000,
+          "full-turn"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          100000,
+          12000,
+          "full-long"
+        ],
+        [
+          32,
+          45,
+          2200,
+          260,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write out what two notes in a row do to a state. Can one single matrix and one single vector do the same job?",
+    "Hearing (A1, b1) and then (A2, b2) is one step with matrix `A2 A1` and vector `A2 b1 + b2`. Joined steps can be joined again, so long blocks are cheap to make from shorter ones.",
+    "For every place in the tune keep the joined step of the next 1, 2, 4, 8, ... notes. Cut each piece into such blocks from its left end, and let all pieces take their block of one size together."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q n m^2)",
+      "space": "O(m)",
+      "summary": "For every piece start from its state and hear its notes one by one, working out each new number from the old state."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n m^3 + q m^2) log n)",
+      "space": "O(n m^2)",
+      "summary": "Two steps in a row join into one step, so build the joined steps of 1, 2, 4, 8, ... notes from every place and let each piece use the sizes in the binary form of its length."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A state of two numbers drawn as a point. Two starts hear the same eight notes and jump after each one; a table lists the notes and both states. A choice plays the same notes from last to first, and the points end elsewhere.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"order","kind":"choice","label":{"en":"Order of the notes","hi-Latn":"Notes ka kram"},"values":["as written","last to first"],"start":0}],"marks":[{"type":"segments","pairs":[[-7,0,7,0],[0,-6,0,8]],"tone":"mute"},{"type":"dots","points":[[5,1]],"tone":"main","big":true},{"type":"dots","points":[[-4,3]],"tone":"second","shape":"square","big":true},{"type":"arrows","pairs":[[5,1,0,5]],"tone":"main"},{"type":"dots","points":[[0,5]],"tone":"main","big":true},{"type":"arrows","pairs":[[-4,3,-2,-4]],"tone":"second"},{"type":"dots","points":[[-2,-4]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[5,1],[0,5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,5,0,4.5]],"tone":"main"},{"type":"dots","points":[[0,4.5]],"tone":"main","big":true},{"type":"line","points":[[-4,3],[-2,-4]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[-2,-4,-1,0]],"tone":"second"},{"type":"dots","points":[[-1,0]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[5,1],[0,5],[0,4.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,4.5,-1,-3.5]],"tone":"main"},{"type":"dots","points":[[-1,-3.5]],"tone":"main","big":true},{"type":"line","points":[[-4,3],[-2,-4],[-1,0]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[-1,0,-2,1]],"tone":"second"},{"type":"dots","points":[[-2,1]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[5,1],[0,5],[0,4.5],[-1,-3.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[-1,-3.5,4.5,-1]],"tone":"main"},{"type":"dots","points":[[4.5,-1]],"tone":"main","big":true},{"type":"line","points":[[-4,3],[-2,-4],[-1,0],[-2,1]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[-2,1,0,-2]],"tone":"second"},{"type":"dots","points":[[0,-2]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[5,1],[0,5],[0,4.5],[-1,-3.5],[4.5,-1]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[4.5,-1,2,4.5]],"tone":"main"},{"type":"dots","points":[[2,4.5]],"tone":"main","big":true},{"type":"line","points":[[-4,3],[-2,-4],[-1,0],[-2,1],[0,-2]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,-2,3,0]],"tone":"second"},{"type":"dots","points":[[3,0]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[5,1],[0,5],[0,4.5],[-1,-3.5],[4.5,-1],[2,4.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[2,4.5,1,4.25]],"tone":"main"},{"type":"dots","points":[[1,4.25]],"tone":"main","big":true},{"type":"line","points":[[-4,3],[-2,-4],[-1,0],[-2,1],[0,-2],[3,0]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[3,0,1.5,2]],"tone":"second"},{"type":"dots","points":[[1.5,2]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[5,1],[0,5],[0,4.5],[-1,-3.5],[4.5,-1],[2,4.5],[1,4.25]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1,4.25,0,-3.25]],"tone":"main"},{"type":"dots","points":[[0,-3.25]],"tone":"main","big":true},{"type":"line","points":[[-4,3],[-2,-4],[-1,0],[-2,1],[0,-2],[3,0],[1.5,2]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.5,2,0.5,-1]],"tone":"second"},{"type":"dots","points":[[0.5,-1]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[5,1],[0,5],[0,4.5],[-1,-3.5],[4.5,-1],[2,4.5],[1,4.25],[0,-3.25]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,-3.25,4.25,0]],"tone":"main"},{"type":"dots","points":[[4.25,0]],"tone":"main","big":true},{"type":"line","points":[[-4,3],[-2,-4],[-1,0],[-2,1],[0,-2],[3,0],[1.5,2],[0.5,-1]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.5,-1,2,0.5]],"tone":"second"},{"type":"dots","points":[[2,0.5]],"tone":"second","shape":"square","big":true},{"type":"arrows","pairs":[[0,5,-1,-4]],"tone":"main"},{"type":"dots","points":[[-1,-4]],"tone":"main","big":true},{"type":"arrows","pairs":[[-2,-4,-3,5]],"tone":"second"},{"type":"dots","points":[[-3,5]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[5,1],[0,5],[-1,-4]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[-1,-4,-0.5,0]],"tone":"main"},{"type":"dots","points":[[-0.5,0]],"tone":"main","big":true},{"type":"line","points":[[-4,3],[-2,-4],[-3,5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[-3,5,-1.5,4.5]],"tone":"second"},{"type":"dots","points":[[-1.5,4.5]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[5,1],[0,5],[-1,-4],[-0.5,0]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[-0.5,0,1,-0.5]],"tone":"main"},{"type":"dots","points":[[1,-0.5]],"tone":"main","big":true},{"type":"line","points":[[-4,3],[-2,-4],[-3,5],[-1.5,4.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[-1.5,4.5,-3.5,-1.5]],"tone":"second"},{"type":"dots","points":[[-3.5,-1.5]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[5,1],[0,5],[-1,-4],[-0.5,0],[1,-0.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1,-0.5,1.5,1]],"tone":"main"},{"type":"dots","points":[[1.5,1]],"tone":"main","big":true},{"type":"line","points":[[-4,3],[-2,-4],[-3,5],[-1.5,4.5],[-3.5,-1.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[-3.5,-1.5,2.5,-3.5]],"tone":"second"},{"type":"dots","points":[[2.5,-3.5]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[5,1],[0,5],[-1,-4],[-0.5,0],[1,-0.5],[1.5,1]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.5,1,0.5,0]],"tone":"main"},{"type":"dots","points":[[0.5,0]],"tone":"main","big":true},{"type":"line","points":[[-4,3],[-2,-4],[-3,5],[-1.5,4.5],[-3.5,-1.5],[2.5,-3.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[2.5,-3.5,1.5,4.5]],"tone":"second"},{"type":"dots","points":[[1.5,4.5]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[5,1],[0,5],[-1,-4],[-0.5,0],[1,-0.5],[1.5,1],[0.5,0]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.5,0,0.25,2]],"tone":"main"},{"type":"dots","points":[[0.25,2]],"tone":"main","big":true},{"type":"line","points":[[-4,3],[-2,-4],[-3,5],[-1.5,4.5],[-3.5,-1.5],[2.5,-3.5],[1.5,4.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.5,4.5,0.75,4.25]],"tone":"second"},{"type":"dots","points":[[0.75,4.25]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[5,1],[0,5],[-1,-4],[-0.5,0],[1,-0.5],[1.5,1],[0.5,0],[0.25,2]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.25,2,-1,0.25]],"tone":"main"},{"type":"dots","points":[[-1,0.25]],"tone":"main","big":true},{"type":"line","points":[[-4,3],[-2,-4],[-3,5],[-1.5,4.5],[-3.5,-1.5],[2.5,-3.5],[1.5,4.5],[0.75,4.25]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.75,4.25,-3.25,0.75]],"tone":"second"},{"type":"dots","points":[[-3.25,0.75]],"tone":"second","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Two starts, one tune. Nothing is heard yet; the points are 9.22 apart.","hi-Latn":"Do shuruaatein, ek dhun. Abhi kuch nahi suna; points 9.22 door hain."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,1,2],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","","","",""],["H","","","",""],["F","","","",""],["T","","","",""],["T","","","",""],["H","","","",""],["F","","","",""],["T","","","",""]],"tones":[["main","main","main","second","second"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"5.00, 1.00","tone":"main"},{"label":"Q","value":"-4.00, 3.00","tone":"second"},{"label":"Gap","value":"9.22"}]},{"caption":{"en":"Note 1 is key T: a quarter turn, then 1 right. P is now at (0.00, 5.00).","hi-Latn":"Note 1 key T hai: chauthai ghumaav, phir 1 daayein. P ab (0.00, 5.00) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,3,4,5,6],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["H","","","",""],["F","","","",""],["T","","","",""],["T","","","",""],["H","","","",""],["F","","","",""],["T","","","",""]],"tones":[[null,null,null,null,null],["main","main","main","second","second"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"0.00, 5.00","tone":"main"},{"label":"Q","value":"-2.00, -4.00","tone":"second"},{"label":"Gap","value":"9.22"}]},{"caption":{"en":"Note 2 is key H: halve, then 2 up. P is now at (0.00, 4.50).","hi-Latn":"Note 2 key H hai: aadha karo, phir 2 upar. P ab (0.00, 4.50) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,7,8,9,10,11,12],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["H","0.00","4.50","-1.00","0.00"],["F","","","",""],["T","","","",""],["T","","","",""],["H","","","",""],["F","","","",""],["T","","","",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","second","second"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"0.00, 4.50","tone":"main"},{"label":"Q","value":"-1.00, 0.00","tone":"second"},{"label":"Gap","value":"4.61"}]},{"caption":{"en":"Note 3 is key F: flip up and down, then 1 left and 1 up. P is now at (-1.00, -3.50).","hi-Latn":"Note 3 key F hai: upar neeche palto, phir 1 baayein aur 1 upar. P ab (-1.00, -3.50) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,13,14,15,16,17,18],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["H","0.00","4.50","-1.00","0.00"],["F","-1.00","-3.50","-2.00","1.00"],["T","","","",""],["T","","","",""],["H","","","",""],["F","","","",""],["T","","","",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","second","second"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"-1.00, -3.50","tone":"main"},{"label":"Q","value":"-2.00, 1.00","tone":"second"},{"label":"Gap","value":"4.61"}]},{"caption":{"en":"Note 4 is key T: a quarter turn, then 1 right. P is now at (4.50, -1.00).","hi-Latn":"Note 4 key T hai: chauthai ghumaav, phir 1 daayein. P ab (4.50, -1.00) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,19,20,21,22,23,24],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["H","0.00","4.50","-1.00","0.00"],["F","-1.00","-3.50","-2.00","1.00"],["T","4.50","-1.00","0.00","-2.00"],["T","","","",""],["H","","","",""],["F","","","",""],["T","","","",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","second","second"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"4.50, -1.00","tone":"main"},{"label":"Q","value":"0.00, -2.00","tone":"second"},{"label":"Gap","value":"4.61"}]},{"caption":{"en":"Note 5 is key T: a quarter turn, then 1 right. P is now at (2.00, 4.50).","hi-Latn":"Note 5 key T hai: chauthai ghumaav, phir 1 daayein. P ab (2.00, 4.50) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,25,26,27,28,29,30],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["H","0.00","4.50","-1.00","0.00"],["F","-1.00","-3.50","-2.00","1.00"],["T","4.50","-1.00","0.00","-2.00"],["T","2.00","4.50","3.00","0.00"],["H","","","",""],["F","","","",""],["T","","","",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","second","second"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"2.00, 4.50","tone":"main"},{"label":"Q","value":"3.00, 0.00","tone":"second"},{"label":"Gap","value":"4.61"}]},{"caption":{"en":"Note 6 is key H: halve, then 2 up. P is now at (1.00, 4.25).","hi-Latn":"Note 6 key H hai: aadha karo, phir 2 upar. P ab (1.00, 4.25) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,31,32,33,34,35,36],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["H","0.00","4.50","-1.00","0.00"],["F","-1.00","-3.50","-2.00","1.00"],["T","4.50","-1.00","0.00","-2.00"],["T","2.00","4.50","3.00","0.00"],["H","1.00","4.25","1.50","2.00"],["F","","","",""],["T","","","",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","second","second"],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"1.00, 4.25","tone":"main"},{"label":"Q","value":"1.50, 2.00","tone":"second"},{"label":"Gap","value":"2.30"}]},{"caption":{"en":"Note 7 is key F: flip up and down, then 1 left and 1 up. P is now at (0.00, -3.25).","hi-Latn":"Note 7 key F hai: upar neeche palto, phir 1 baayein aur 1 upar. P ab (0.00, -3.25) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,37,38,39,40,41,42],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["H","0.00","4.50","-1.00","0.00"],["F","-1.00","-3.50","-2.00","1.00"],["T","4.50","-1.00","0.00","-2.00"],["T","2.00","4.50","3.00","0.00"],["H","1.00","4.25","1.50","2.00"],["F","0.00","-3.25","0.50","-1.00"],["T","","","",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","second","second"],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"0.00, -3.25","tone":"main"},{"label":"Q","value":"0.50, -1.00","tone":"second"},{"label":"Gap","value":"2.30"}]},{"caption":{"en":"Note 8 is key T: a quarter turn, then 1 right. P is now at (4.25, 0.00).","hi-Latn":"Note 8 key T hai: chauthai ghumaav, phir 1 daayein. P ab (4.25, 0.00) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,43,44,45,46,47,48],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["H","0.00","4.50","-1.00","0.00"],["F","-1.00","-3.50","-2.00","1.00"],["T","4.50","-1.00","0.00","-2.00"],["T","2.00","4.50","3.00","0.00"],["H","1.00","4.25","1.50","2.00"],["F","0.00","-3.25","0.50","-1.00"],["T","4.25","0.00","2.00","0.50"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","second","second"]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"4.25, 0.00","tone":"main"},{"label":"Q","value":"2.00, 0.50","tone":"second"},{"label":"Gap","value":"2.30"}]}]},{"frames":[{"caption":{"en":"Two starts, one tune. Nothing is heard yet; the points are 9.22 apart.","hi-Latn":"Do shuruaatein, ek dhun. Abhi kuch nahi suna; points 9.22 door hain."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,1,2],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","","","",""],["F","","","",""],["H","","","",""],["T","","","",""],["T","","","",""],["F","","","",""],["H","","","",""],["T","","","",""]],"tones":[["main","main","main","second","second"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"5.00, 1.00","tone":"main"},{"label":"Q","value":"-4.00, 3.00","tone":"second"},{"label":"Gap","value":"9.22"}]},{"caption":{"en":"Note 1 is key T: a quarter turn, then 1 right. P is now at (0.00, 5.00).","hi-Latn":"Note 1 key T hai: chauthai ghumaav, phir 1 daayein. P ab (0.00, 5.00) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,3,4,5,6],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["F","","","",""],["H","","","",""],["T","","","",""],["T","","","",""],["F","","","",""],["H","","","",""],["T","","","",""]],"tones":[[null,null,null,null,null],["main","main","main","second","second"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"0.00, 5.00","tone":"main"},{"label":"Q","value":"-2.00, -4.00","tone":"second"},{"label":"Gap","value":"9.22"}]},{"caption":{"en":"Note 2 is key F: flip up and down, then 1 left and 1 up. P is now at (-1.00, -4.00).","hi-Latn":"Note 2 key F hai: upar neeche palto, phir 1 baayein aur 1 upar. P ab (-1.00, -4.00) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,7,49,50,10,51,52],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["F","-1.00","-4.00","-3.00","5.00"],["H","","","",""],["T","","","",""],["T","","","",""],["F","","","",""],["H","","","",""],["T","","","",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","second","second"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"-1.00, -4.00","tone":"main"},{"label":"Q","value":"-3.00, 5.00","tone":"second"},{"label":"Gap","value":"9.22"}]},{"caption":{"en":"Note 3 is key H: halve, then 2 up. P is now at (-0.50, 0.00).","hi-Latn":"Note 3 key H hai: aadha karo, phir 2 upar. P ab (-0.50, 0.00) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,53,54,55,56,57,58],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["F","-1.00","-4.00","-3.00","5.00"],["H","-0.50","0.00","-1.50","4.50"],["T","","","",""],["T","","","",""],["F","","","",""],["H","","","",""],["T","","","",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","second","second"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"-0.50, 0.00","tone":"main"},{"label":"Q","value":"-1.50, 4.50","tone":"second"},{"label":"Gap","value":"4.61"}]},{"caption":{"en":"Note 4 is key T: a quarter turn, then 1 right. P is now at (1.00, -0.50).","hi-Latn":"Note 4 key T hai: chauthai ghumaav, phir 1 daayein. P ab (1.00, -0.50) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,59,60,61,62,63,64],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["F","-1.00","-4.00","-3.00","5.00"],["H","-0.50","0.00","-1.50","4.50"],["T","1.00","-0.50","-3.50","-1.50"],["T","","","",""],["F","","","",""],["H","","","",""],["T","","","",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","second","second"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"1.00, -0.50","tone":"main"},{"label":"Q","value":"-3.50, -1.50","tone":"second"},{"label":"Gap","value":"4.61"}]},{"caption":{"en":"Note 5 is key T: a quarter turn, then 1 right. P is now at (1.50, 1.00).","hi-Latn":"Note 5 key T hai: chauthai ghumaav, phir 1 daayein. P ab (1.50, 1.00) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,65,66,67,68,69,70],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["F","-1.00","-4.00","-3.00","5.00"],["H","-0.50","0.00","-1.50","4.50"],["T","1.00","-0.50","-3.50","-1.50"],["T","1.50","1.00","2.50","-3.50"],["F","","","",""],["H","","","",""],["T","","","",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","second","second"],["mute",null,null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"1.50, 1.00","tone":"main"},{"label":"Q","value":"2.50, -3.50","tone":"second"},{"label":"Gap","value":"4.61"}]},{"caption":{"en":"Note 6 is key F: flip up and down, then 1 left and 1 up. P is now at (0.50, 0.00).","hi-Latn":"Note 6 key F hai: upar neeche palto, phir 1 baayein aur 1 upar. P ab (0.50, 0.00) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,71,72,73,74,75,76],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["F","-1.00","-4.00","-3.00","5.00"],["H","-0.50","0.00","-1.50","4.50"],["T","1.00","-0.50","-3.50","-1.50"],["T","1.50","1.00","2.50","-3.50"],["F","0.50","0.00","1.50","4.50"],["H","","","",""],["T","","","",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","second","second"],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"0.50, 0.00","tone":"main"},{"label":"Q","value":"1.50, 4.50","tone":"second"},{"label":"Gap","value":"4.61"}]},{"caption":{"en":"Note 7 is key H: halve, then 2 up. P is now at (0.25, 2.00).","hi-Latn":"Note 7 key H hai: aadha karo, phir 2 upar. P ab (0.25, 2.00) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,77,78,79,80,81,82],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["F","-1.00","-4.00","-3.00","5.00"],["H","-0.50","0.00","-1.50","4.50"],["T","1.00","-0.50","-3.50","-1.50"],["T","1.50","1.00","2.50","-3.50"],["F","0.50","0.00","1.50","4.50"],["H","0.25","2.00","0.75","4.25"],["T","","","",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","second","second"],["mute",null,null,null,null]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"0.25, 2.00","tone":"main"},{"label":"Q","value":"0.75, 4.25","tone":"second"},{"label":"Gap","value":"2.30"}]},{"caption":{"en":"Note 8 is key T: a quarter turn, then 1 right. P is now at (-1.00, 0.25).","hi-Latn":"Note 8 key T hai: chauthai ghumaav, phir 1 daayein. P ab (-1.00, 0.25) par hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-6,8],"marks":[0,83,84,85,86,87,88],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Circle: start P. Square: start Q.","hi-Latn":"Gola: shuruaat P. Chaukor: shuruaat Q."}},{"type":"cells","rows":[["-","5.00","1.00","-4.00","3.00"],["T","0.00","5.00","-2.00","-4.00"],["F","-1.00","-4.00","-3.00","5.00"],["H","-0.50","0.00","-1.50","4.50"],["T","1.00","-0.50","-3.50","-1.50"],["T","1.50","1.00","2.50","-3.50"],["F","0.50","0.00","1.50","4.50"],["H","0.25","2.00","0.75","4.25"],["T","-1.00","0.25","-3.25","0.75"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","second","second"]],"rowNames":["start","note 1","note 2","note 3","note 4","note 5","note 6","note 7","note 8"],"colNames":["key","P 1st","P 2nd","Q 1st","Q 2nd"],"title":{"en":"The state after each note","hi-Latn":"Har note ke baad ki state"}}],"readouts":[{"label":"P","value":"-1.00, 0.25","tone":"main"},{"label":"Q","value":"-3.25, 0.75","tone":"second"},{"label":"Gap","value":"2.30"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Many pieces of one long recurrence h = A h + b are asked for. How do you avoid hearing each note again?",
+    "back": "Two steps join into one: matrix A2 A1, vector A2 b1 + b2. Joining is associative but the order matters. Build joined blocks of 1, 2, 4, 8, ... steps and cut each piece into such blocks."
+  },
+  "related": [
+    "ml-from-smooth-to-steps",
+    "ml-how-fast-to-forget",
+    "ml-trace-blame-through-memory"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dhun ka koi bhi tukda bajao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `K m n q` hai. Har key ke liye uski matrix ki `m` rows aur phir uske vector ki ek row hai. Phir ek line mein `n` notes hain, aur phir `q` lines, har ek mein `left`, `right` aur shuru ki state ke `m` numbers.",
+      "output_format": "Har case ke liye `q` lines, har ek mein aakhri state ke `m` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega, seedha ya relative.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ K ≤ 20`\n- `1 ≤ m ≤ 3`\n- `1 ≤ n ≤ 100000, and the sum of n over all cases ≤ 100000`\n- `1 ≤ q ≤ 12000, and the sum of q over all cases ≤ 12000`\n- `0 ≤ left ≤ right ≤ n`\n- `in every row of a matrix the absolute values add up to at most 1`\n- `-5 ≤ b ≤ 5 and -100 ≤ start ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Jis tukde mein left aur right barabar hain wo kuch nahi sunta: uski shuru ki state hi jawab hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, seedha ya relative."
+      },
+      "hints": [
+        "Likho ki lagataar do notes state ke saath kya karte hain. Kya ek hi matrix aur ek hi vector wahi kaam kar sakte hain?",
+        "(A1, b1) aur phir (A2, b2) sunna ek hi step hai, jiski matrix `A2 A1` aur vector `A2 b1 + b2` hai. Jude hue steps phir jud sakte hain, isliye lambe blocks chhote blocks se saste mein bante hain.",
+        "Dhun ki har jagah ke liye agle 1, 2, 4, 8, ... notes ka juda hua step rakho. Har tukde ko uske baayein sire se aise blocks mein kaato, aur ek size ka block saare tukde ek saath lein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tukde ke liye uski state se shuru karo aur notes ek ek karke suno, har naya number purani state se nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lagataar do steps judkar ek step bante hain, isliye har jagah se 1, 2, 4, 8, ... notes ke jude steps banao aur har tukda apni lambai ke binary roop wale size use kare."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tukda 1 keys 0 aur 1 sunta hai: (4, 2) se (3, 4), phir (1.5, 6). Tukda 2 kuch nahi sunta. Tukda 3 keys 1, 1, 0 sunta hai: (8, 0) se (4, 2), (2, 4), (5, 2)."
+            },
+            {
+              "explanation": "Har note number ko aadha karke 3 jodta hai: 0, 3, 4.5, 5.25, 5.625, 5.8125. Doosra tukda ek note sunta hai: 10 se 8."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do numbers ki state ek point ki tarah bani hai. Do shuruaatein wahi aath notes sunti hain aur har note par koodti hain; table mein notes aur dono states hain. Ek choice unhi notes ko ulta bajati hai, aur points kahin aur pahunchte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek lambi recurrence h = A h + b ke bahut se tukde pooche gaye hain. Har note dobara sune bina kaise karein?",
+        "back": "Do steps judkar ek bante hain: matrix A2 A1, vector A2 b1 + b2. Jodna associative hai par kram zaroori hai. 1, 2, 4, 8, ... steps ke jude blocks banao aur har tukde ko unmein kaato."
+      }
+    }
+  }
+}

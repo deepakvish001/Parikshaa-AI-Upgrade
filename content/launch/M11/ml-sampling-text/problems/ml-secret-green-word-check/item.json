@@ -1,0 +1,465 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-secret-green-word-check",
+  "version": 1,
+  "title": "The secret mark in the green words",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1930,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "metrics"
+    ],
+    "patterns": [
+      "sliding-window",
+      "previous-occurrence",
+      "difference-array"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hash, numbers and tests; the known idea of finding a text watermark by counting green words, with our own question about stretches.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Choosing the next token",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `w`; then `a`, `b`, `c`, `m` and `g`; then the `n` words.",
+  "output_format": "For every case one line: `T`, `G`, `z`, the start of the stretch and its `z`. Both scores have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 80000`, the sum of `n` over all cases is at most `80000`\n- `1 ≤ w ≤ n - 1`\n- `0 ≤ word ≤ 1000000000`\n- `2 ≤ m ≤ 2000000000`, `1 ≤ g < m`, `0 ≤ a, b, c < m`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 80000,
+      "note": "the sum over all cases is at most 80000"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 79999
+    },
+    {
+      "name": "word",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "m",
+      "type": "int64",
+      "min": 2,
+      "max": 2000000000
+    },
+    {
+      "name": "g",
+      "type": "int64",
+      "min": 1,
+      "max": 1999999999
+    },
+    {
+      "name": "a",
+      "type": "int64",
+      "min": 0,
+      "max": 1999999999
+    },
+    {
+      "name": "b",
+      "type": "int64",
+      "min": 0,
+      "max": 1999999999
+    },
+    {
+      "name": "c",
+      "type": "int64",
+      "min": 0,
+      "max": 1999999999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pair, so T is never 0.",
+    "ties": "Among stretches with an equal score the one that starts first.",
+    "floating": "Both scores are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-every-pair.py"
+      },
+      "expect": "WA",
+      "why": "Counts a pair again each time it comes, so a text that repeats one green phrase looks marked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-first-in-the-whole-text.py"
+      },
+      "expect": "WA",
+      "why": "Throws out every pair that came anywhere before, so a stretch loses pairs that are new inside it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-words-swapped-in-the-rule.py"
+      },
+      "expect": "WA",
+      "why": "Puts the current word where the previous one belongs in the rule."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-stretch-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last of the stretches with the highest score and not the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-divides-by-w.py"
+      },
+      "expect": "WA",
+      "why": "Uses w as the number of pairs in a stretch although repeated pairs make T smaller."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 3\n3 5 1 7 3\n4 2 6 2 6 1\n",
+          "expected": "4 3 1.299038 0 2.000000\n",
+          "explanation": "The pairs are 4-2, 2-6, 6-2, 2-6, 6-1 and only the last is not green. 2-6 counts once, so T is 4 and G is 3. The stretches have z 2.000, 1.633 (T is 2 there) and 0.833."
+        },
+        {
+          "input": "2\n4 2\n1 1 0 4 1\n5 5 5 5\n3 1\n1 0 0 2 1\n1 2 3\n",
+          "expected": "1 0 -0.577350 0 -0.577350\n2 1 0.000000 1 1.000000\n",
+          "explanation": "In case 1 there is one different pair and it is not green; both stretches are equal, so the first wins. In case 2 only the pair 2-3 is green, and it is the stretch that starts at 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n0 0 0 2 1\n0 0\n",
+          "note": "one pair, green"
+        },
+        {
+          "input": "1\n2 1\n0 0 1 2 1\n7 3\n",
+          "note": "one pair, not green"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2\n1999999999 1999999998 1999999997 2000000000 1000000000\n1000000000 999999999 1000000000 0 1000000000\n",
+          "note": "the largest words and the largest numbers in the rule"
+        },
+        {
+          "input": "1\n7 6\n2 3 1 5 2\n1 2 3 1 2 3 1\n",
+          "note": "the stretch is the whole text"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n12 5\n1 1 0 3 1\n1 2 1 2 1 2 1 2 1 2 1 2\n",
+          "note": "one green phrase said again and again"
+        },
+        {
+          "input": "1\n9 3\n1 2 0 7 2\n3 2 5 5 5 5 3 2 5\n",
+          "note": "a pair from the start of the text is new again in a later stretch"
+        },
+        {
+          "input": "1\n6 2\n1 3 0 5 2\n1 2 1 4 1 2\n",
+          "note": "the direction of the pair matters"
+        },
+        {
+          "input": "1\n8 1\n1 1 0 2 1\n1 1 2 2 1 1 2 2\n",
+          "note": "many stretches with the same score"
+        },
+        {
+          "input": "1\n7 4\n1 1 1 4 3\n2 3 2 6 1 6 2\n",
+          "note": "pairs with the same sum and the same product are different pairs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          12,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          14,
+          4,
+          "loop"
+        ],
+        [
+          13,
+          60,
+          14,
+          5,
+          "marked"
+        ],
+        [
+          14,
+          40,
+          30,
+          6,
+          "loop"
+        ],
+        [
+          15,
+          40,
+          25,
+          4,
+          "big"
+        ],
+        [
+          16,
+          60,
+          8,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          80000,
+          300,
+          "full"
+        ],
+        [
+          22,
+          8,
+          10000,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          80000,
+          2000,
+          "loops"
+        ],
+        [
+          32,
+          40,
+          2000,
+          40,
+          "loops"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When a pair comes more than once in a stretch, choose one of its places to stand for all of them, for example the first one inside the stretch.",
+    "For each place find where the same pair came last before it. Place `i` is the first of its kind in a stretch exactly when that earlier place lies before the start of the stretch.",
+    "So place `i` counts for one unbroken range of starts. Add 1 where the range begins, take 1 off after it ends, and one running sum gives `T` for every start. Do the same with only the green places for `G`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * w)",
+      "space": "O(n)",
+      "summary": "For every stretch put its pairs into a set and count the green ones again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Find for each pair its last earlier place by sorting; then each place counts for one range of starts, and a difference array gives T and G of every stretch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A text of 14 words with its pairs marked green or not. A stretch of 6 pairs slides over it, a pair that repeats inside the stretch is shown apart, and a line below draws the score of each start.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"text","kind":"choice","label":{"en":"Text","hi-Latn":"Text"},"values":["plain","marked","looped"],"start":1}],"marks":[{"type":"segments","pairs":[[0,0,7,0]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,-1.054]],"tone":"good","big":true},{"type":"dots","points":[[1,-0.2108]],"tone":"good","big":true},{"type":"line","points":[[0,-1.054],[1,-0.2108]],"tone":"main"},{"type":"line","points":[[0,-1.054],[1,-0.2108],[2,-0.2108]],"tone":"main"},{"type":"dots","points":[[3,0.6325]],"tone":"good","big":true},{"type":"line","points":[[0,-1.054],[1,-0.2108],[2,-0.2108],[3,0.6325]],"tone":"main"},{"type":"line","points":[[0,-1.054],[1,-0.2108],[2,-0.2108],[3,0.6325],[4,0.6325]],"tone":"main"},{"type":"dots","points":[[5,1.476]],"tone":"good","big":true},{"type":"line","points":[[0,-1.054],[1,-0.2108],[2,-0.2108],[3,0.6325],[4,0.6325],[5,1.476]],"tone":"main"},{"type":"line","points":[[0,-1.054],[1,-0.2108],[2,-0.2108],[3,0.6325],[4,0.6325],[5,1.476],[6,1.476]],"tone":"main"},{"type":"line","points":[[0,-1.054],[1,-0.2108],[2,-0.2108],[3,0.6325],[4,0.6325],[5,1.476],[6,1.476],[7,0.6325]],"tone":"main"},{"type":"dots","points":[[0,0.6325]],"tone":"good","big":true},{"type":"dots","points":[[1,1.476]],"tone":"good","big":true},{"type":"line","points":[[0,0.6325],[1,1.476]],"tone":"main"},{"type":"line","points":[[0,0.6325],[1,1.476],[2,1.476]],"tone":"main"},{"type":"dots","points":[[3,2.319]],"tone":"good","big":true},{"type":"line","points":[[0,0.6325],[1,1.476],[2,1.476],[3,2.319]],"tone":"main"},{"type":"dots","points":[[4,3.162]],"tone":"good","big":true},{"type":"line","points":[[0,0.6325],[1,1.476],[2,1.476],[3,2.319],[4,3.162]],"tone":"main"},{"type":"line","points":[[0,0.6325],[1,1.476],[2,1.476],[3,2.319],[4,3.162],[5,3.162]],"tone":"main"},{"type":"line","points":[[0,0.6325],[1,1.476],[2,1.476],[3,2.319],[4,3.162],[5,3.162],[6,2.319]],"tone":"main"},{"type":"line","points":[[0,0.6325],[1,1.476],[2,1.476],[3,2.319],[4,3.162],[5,3.162],[6,2.319],[7,1.476]],"tone":"main"},{"type":"dots","points":[[1,1.039]],"tone":"good","big":true},{"type":"line","points":[[0,0.6325],[1,1.039]],"tone":"main"},{"type":"line","points":[[0,0.6325],[1,1.039],[2,0.5164]],"tone":"main"},{"type":"dots","points":[[3,1.043]],"tone":"good","big":true},{"type":"line","points":[[0,0.6325],[1,1.039],[2,0.5164],[3,1.043]],"tone":"main"},{"type":"dots","points":[[4,1.826]],"tone":"good","big":true},{"type":"line","points":[[0,0.6325],[1,1.039],[2,0.5164],[3,1.043],[4,1.826]],"tone":"main"},{"type":"line","points":[[0,0.6325],[1,1.039],[2,0.5164],[3,1.043],[4,1.826],[5,1.826]],"tone":"main"},{"type":"line","points":[[0,0.6325],[1,1.039],[2,0.5164],[3,1.043],[4,1.826],[5,1.826],[6,1.043]],"tone":"main"},{"type":"line","points":[[0,0.6325],[1,1.039],[2,0.5164],[3,1.043],[4,1.826],[5,1.826],[6,1.043],[7,0.5164]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Pairs 0 to 5: 6 different, 1 green, z = -1.05. The best start so far is 0.","hi-Latn":"Pairs 0 se 5: 6 alag, 1 green, z = -1.05. Ab tak sabse achhi shuruaat 0 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,6,5,2,8,1,7,4,6,3],[null,"no","green","no","no","no","no","green","green","green","no","green","no","no"]],"tones":[[null,"second","second","second","second","second","second",null,null,null,null,null,null,null],[null,"mute","good","mute","mute","mute","mute",null,null,null,null,null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,1],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"1","tone":"good"},{"label":"z","value":"-1.05","tone":"main"},{"label":"z of all","value":"0.07","tone":"mute"}]},{"caption":{"en":"Pairs 1 to 6: 6 different, 2 green, z = -0.21. The best start so far is 1.","hi-Latn":"Pairs 1 se 6: 6 alag, 2 green, z = -0.21. Ab tak sabse achhi shuruaat 1 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,6,5,2,8,1,7,4,6,3],[null,"no","green","no","no","no","no","green","green","green","no","green","no","no"]],"tones":[[null,null,"second","second","second","second","second","second",null,null,null,null,null,null],[null,null,"good","mute","mute","mute","mute","good",null,null,null,null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,2,3],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"2","tone":"good"},{"label":"z","value":"-0.21","tone":"main"},{"label":"z of all","value":"0.07","tone":"mute"}]},{"caption":{"en":"Pairs 2 to 7: 6 different, 2 green, z = -0.21. The best start so far is 1.","hi-Latn":"Pairs 2 se 7: 6 alag, 2 green, z = -0.21. Ab tak sabse achhi shuruaat 1 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,6,5,2,8,1,7,4,6,3],[null,"no","green","no","no","no","no","green","green","green","no","green","no","no"]],"tones":[[null,null,null,"second","second","second","second","second","second",null,null,null,null,null],[null,null,null,"mute","mute","mute","mute","good","good",null,null,null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,2,4],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"2","tone":"good"},{"label":"z","value":"-0.21","tone":"main"},{"label":"z of all","value":"0.07","tone":"mute"}]},{"caption":{"en":"Pairs 3 to 8: 6 different, 3 green, z = 0.63. The best start so far is 3.","hi-Latn":"Pairs 3 se 8: 6 alag, 3 green, z = 0.63. Ab tak sabse achhi shuruaat 3 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,6,5,2,8,1,7,4,6,3],[null,"no","green","no","no","no","no","green","green","green","no","green","no","no"]],"tones":[[null,null,null,null,"second","second","second","second","second","second",null,null,null,null],[null,null,null,null,"mute","mute","mute","good","good","good",null,null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,5,6],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"3","tone":"good"},{"label":"z","value":"0.63","tone":"main"},{"label":"z of all","value":"0.07","tone":"mute"}]},{"caption":{"en":"Pairs 4 to 9: 6 different, 3 green, z = 0.63. The best start so far is 3.","hi-Latn":"Pairs 4 se 9: 6 alag, 3 green, z = 0.63. Ab tak sabse achhi shuruaat 3 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,6,5,2,8,1,7,4,6,3],[null,"no","green","no","no","no","no","green","green","green","no","green","no","no"]],"tones":[[null,null,null,null,null,"second","second","second","second","second","second",null,null,null],[null,null,null,null,null,"mute","mute","good","good","good","mute",null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,5,7],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"3","tone":"good"},{"label":"z","value":"0.63","tone":"main"},{"label":"z of all","value":"0.07","tone":"mute"}]},{"caption":{"en":"Pairs 5 to 10: 6 different, 4 green, z = 1.48. The best start so far is 5.","hi-Latn":"Pairs 5 se 10: 6 alag, 4 green, z = 1.48. Ab tak sabse achhi shuruaat 5 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,6,5,2,8,1,7,4,6,3],[null,"no","green","no","no","no","no","green","green","green","no","green","no","no"]],"tones":[[null,null,null,null,null,null,"second","second","second","second","second","second",null,null],[null,null,null,null,null,null,"mute","good","good","good","mute","good",null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,8,9],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"4","tone":"good"},{"label":"z","value":"1.48","tone":"main"},{"label":"z of all","value":"0.07","tone":"mute"}]},{"caption":{"en":"Pairs 6 to 11: 6 different, 4 green, z = 1.48. The best start so far is 5.","hi-Latn":"Pairs 6 se 11: 6 alag, 4 green, z = 1.48. Ab tak sabse achhi shuruaat 5 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,6,5,2,8,1,7,4,6,3],[null,"no","green","no","no","no","no","green","green","green","no","green","no","no"]],"tones":[[null,null,null,null,null,null,null,"second","second","second","second","second","second",null],[null,null,null,null,null,null,null,"good","good","good","mute","good","mute",null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,8,10],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"4","tone":"good"},{"label":"z","value":"1.48","tone":"main"},{"label":"z of all","value":"0.07","tone":"mute"}]},{"caption":{"en":"Pairs 7 to 12: 6 different, 3 green, z = 0.63. The best start so far is 5.","hi-Latn":"Pairs 7 se 12: 6 alag, 3 green, z = 0.63. Ab tak sabse achhi shuruaat 5 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,6,5,2,8,1,7,4,6,3],[null,"no","green","no","no","no","no","green","green","green","no","green","no","no"]],"tones":[[null,null,null,null,null,null,null,null,"second","second","second","second","second","second"],[null,null,null,null,null,null,null,null,"good","good","mute","good","mute","mute"]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,8,11],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"3","tone":"good"},{"label":"z","value":"0.63","tone":"main"},{"label":"z of all","value":"0.07","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Pairs 0 to 5: 6 different, 3 green, z = 0.63. The best start so far is 0.","hi-Latn":"Pairs 0 se 5: 6 alag, 3 green, z = 0.63. Ab tak sabse achhi shuruaat 0 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,8,6,7,6,4,5,2,4,6],[null,"no","green","no","no","green","green","green","green","green","green","green","no","no"]],"tones":[[null,"second","second","second","second","second","second",null,null,null,null,null,null,null],[null,"mute","good","mute","mute","good","good",null,null,null,null,null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,12],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"3","tone":"good"},{"label":"z","value":"0.63","tone":"main"},{"label":"z of all","value":"1.79","tone":"mute"}]},{"caption":{"en":"Pairs 1 to 6: 6 different, 4 green, z = 1.48. The best start so far is 1.","hi-Latn":"Pairs 1 se 6: 6 alag, 4 green, z = 1.48. Ab tak sabse achhi shuruaat 1 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,8,6,7,6,4,5,2,4,6],[null,"no","green","no","no","green","green","green","green","green","green","green","no","no"]],"tones":[[null,null,"second","second","second","second","second","second",null,null,null,null,null,null],[null,null,"good","mute","mute","good","good","good",null,null,null,null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,13,14],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"4","tone":"good"},{"label":"z","value":"1.48","tone":"main"},{"label":"z of all","value":"1.79","tone":"mute"}]},{"caption":{"en":"Pairs 2 to 7: 6 different, 4 green, z = 1.48. The best start so far is 1.","hi-Latn":"Pairs 2 se 7: 6 alag, 4 green, z = 1.48. Ab tak sabse achhi shuruaat 1 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,8,6,7,6,4,5,2,4,6],[null,"no","green","no","no","green","green","green","green","green","green","green","no","no"]],"tones":[[null,null,null,"second","second","second","second","second","second",null,null,null,null,null],[null,null,null,"mute","mute","good","good","good","good",null,null,null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,13,15],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"4","tone":"good"},{"label":"z","value":"1.48","tone":"main"},{"label":"z of all","value":"1.79","tone":"mute"}]},{"caption":{"en":"Pairs 3 to 8: 6 different, 5 green, z = 2.32. The best start so far is 3.","hi-Latn":"Pairs 3 se 8: 6 alag, 5 green, z = 2.32. Ab tak sabse achhi shuruaat 3 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,8,6,7,6,4,5,2,4,6],[null,"no","green","no","no","green","green","green","green","green","green","green","no","no"]],"tones":[[null,null,null,null,"second","second","second","second","second","second",null,null,null,null],[null,null,null,null,"mute","good","good","good","good","good",null,null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,16,17],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"5","tone":"good"},{"label":"z","value":"2.32","tone":"main"},{"label":"z of all","value":"1.79","tone":"mute"}]},{"caption":{"en":"Pairs 4 to 9: 6 different, 6 green, z = 3.16. The best start so far is 4.","hi-Latn":"Pairs 4 se 9: 6 alag, 6 green, z = 3.16. Ab tak sabse achhi shuruaat 4 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,8,6,7,6,4,5,2,4,6],[null,"no","green","no","no","green","green","green","green","green","green","green","no","no"]],"tones":[[null,null,null,null,null,"second","second","second","second","second","second",null,null,null],[null,null,null,null,null,"good","good","good","good","good","good",null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,18,19],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"6","tone":"good"},{"label":"z","value":"3.16","tone":"main"},{"label":"z of all","value":"1.79","tone":"mute"}]},{"caption":{"en":"Pairs 5 to 10: 6 different, 6 green, z = 3.16. The best start so far is 4.","hi-Latn":"Pairs 5 se 10: 6 alag, 6 green, z = 3.16. Ab tak sabse achhi shuruaat 4 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,8,6,7,6,4,5,2,4,6],[null,"no","green","no","no","green","green","green","green","green","green","green","no","no"]],"tones":[[null,null,null,null,null,null,"second","second","second","second","second","second",null,null],[null,null,null,null,null,null,"good","good","good","good","good","good",null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,18,20],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"6","tone":"good"},{"label":"z","value":"3.16","tone":"main"},{"label":"z of all","value":"1.79","tone":"mute"}]},{"caption":{"en":"Pairs 6 to 11: 6 different, 5 green, z = 2.32. The best start so far is 4.","hi-Latn":"Pairs 6 se 11: 6 alag, 5 green, z = 2.32. Ab tak sabse achhi shuruaat 4 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,8,6,7,6,4,5,2,4,6],[null,"no","green","no","no","green","green","green","green","green","green","green","no","no"]],"tones":[[null,null,null,null,null,null,null,"second","second","second","second","second","second",null],[null,null,null,null,null,null,null,"good","good","good","good","good","mute",null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,18,21],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"5","tone":"good"},{"label":"z","value":"2.32","tone":"main"},{"label":"z of all","value":"1.79","tone":"mute"}]},{"caption":{"en":"Pairs 7 to 12: 6 different, 4 green, z = 1.48. The best start so far is 4.","hi-Latn":"Pairs 7 se 12: 6 alag, 4 green, z = 1.48. Ab tak sabse achhi shuruaat 4 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,8,6,7,6,4,5,2,4,6],[null,"no","green","no","no","green","green","green","green","green","green","green","no","no"]],"tones":[[null,null,null,null,null,null,null,null,"second","second","second","second","second","second"],[null,null,null,null,null,null,null,null,"good","good","good","good","mute","mute"]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,18,22],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"4","tone":"good"},{"label":"z","value":"1.48","tone":"main"},{"label":"z of all","value":"1.79","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Pairs 0 to 5: 6 different, 3 green, z = 0.63. The best start so far is 0.","hi-Latn":"Pairs 0 se 5: 6 alag, 3 green, z = 0.63. Ab tak sabse achhi shuruaat 0 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,2,3,2,3,2,3,2,4,6],[null,"no","green","no","no","green","green","green","green","green","green","green","no","no"]],"tones":[[null,"second","second","second","second","second","second",null,null,null,null,null,null,null],[null,"mute","good","mute","mute","good","good",null,null,null,null,null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,12],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"6"},{"label":"Green","value":"3","tone":"good"},{"label":"z","value":"0.63","tone":"main"},{"label":"z of all","value":"0.00","tone":"mute"}]},{"caption":{"en":"Pairs 1 to 6: 5 different, 3 green, z = 1.04. The best start so far is 1.","hi-Latn":"Pairs 1 se 6: 5 alag, 3 green, z = 1.04. Ab tak sabse achhi shuruaat 1 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,2,3,2,3,2,3,2,4,6],[null,"no","green","no","no","green","green","again","green","green","green","green","no","no"]],"tones":[[null,null,"second","second","second","second","second","second",null,null,null,null,null,null],[null,null,"good","mute","mute","good","good","bad",null,null,null,null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,23,24],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"5"},{"label":"Green","value":"3","tone":"good"},{"label":"z","value":"1.04","tone":"main"},{"label":"z of all","value":"0.00","tone":"mute"}]},{"caption":{"en":"Pairs 2 to 7: 4 different, 2 green, z = 0.52. The best start so far is 1.","hi-Latn":"Pairs 2 se 7: 4 alag, 2 green, z = 0.52. Ab tak sabse achhi shuruaat 1 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,2,3,2,3,2,3,2,4,6],[null,"no","green","no","no","green","green","again","again","green","green","green","no","no"]],"tones":[[null,null,null,"second","second","second","second","second","second",null,null,null,null,null],[null,null,null,"mute","mute","good","good","bad","bad",null,null,null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,23,25],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"4"},{"label":"Green","value":"2","tone":"good"},{"label":"z","value":"0.52","tone":"main"},{"label":"z of all","value":"0.00","tone":"mute"}]},{"caption":{"en":"Pairs 3 to 8: 3 different, 2 green, z = 1.04. The best start so far is 3.","hi-Latn":"Pairs 3 se 8: 3 alag, 2 green, z = 1.04. Ab tak sabse achhi shuruaat 3 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,2,3,2,3,2,3,2,4,6],[null,"no","green","no","no","green","green","again","again","again","green","green","no","no"]],"tones":[[null,null,null,null,"second","second","second","second","second","second",null,null,null,null],[null,null,null,null,"mute","good","good","bad","bad","bad",null,null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,26,27],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"3"},{"label":"Green","value":"2","tone":"good"},{"label":"z","value":"1.04","tone":"main"},{"label":"z of all","value":"0.00","tone":"mute"}]},{"caption":{"en":"Pairs 4 to 9: 2 different, 2 green, z = 1.83. The best start so far is 4.","hi-Latn":"Pairs 4 se 9: 2 alag, 2 green, z = 1.83. Ab tak sabse achhi shuruaat 4 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,2,3,2,3,2,3,2,4,6],[null,"no","green","no","no","green","green","again","again","again","again","green","no","no"]],"tones":[[null,null,null,null,null,"second","second","second","second","second","second",null,null,null],[null,null,null,null,null,"good","good","bad","bad","bad","bad",null,null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,28,29],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"2"},{"label":"Green","value":"2","tone":"good"},{"label":"z","value":"1.83","tone":"main"},{"label":"z of all","value":"0.00","tone":"mute"}]},{"caption":{"en":"Pairs 5 to 10: 2 different, 2 green, z = 1.83. The best start so far is 4.","hi-Latn":"Pairs 5 se 10: 2 alag, 2 green, z = 1.83. Ab tak sabse achhi shuruaat 4 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,2,3,2,3,2,3,2,4,6],[null,"no","green","no","no","green","green","green","again","again","again","again","no","no"]],"tones":[[null,null,null,null,null,null,"second","second","second","second","second","second",null,null],[null,null,null,null,null,null,"good","good","bad","bad","bad","bad",null,null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,28,30],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"2"},{"label":"Green","value":"2","tone":"good"},{"label":"z","value":"1.83","tone":"main"},{"label":"z of all","value":"0.00","tone":"mute"}]},{"caption":{"en":"Pairs 6 to 11: 3 different, 2 green, z = 1.04. The best start so far is 4.","hi-Latn":"Pairs 6 se 11: 3 alag, 2 green, z = 1.04. Ab tak sabse achhi shuruaat 4 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,2,3,2,3,2,3,2,4,6],[null,"no","green","no","no","green","green","green","green","again","again","again","no","no"]],"tones":[[null,null,null,null,null,null,null,"second","second","second","second","second","second",null],[null,null,null,null,null,null,null,"good","good","bad","bad","bad","mute",null]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,28,31],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"3"},{"label":"Green","value":"2","tone":"good"},{"label":"z","value":"1.04","tone":"main"},{"label":"z of all","value":"0.00","tone":"mute"}]},{"caption":{"en":"Pairs 7 to 12: 4 different, 2 green, z = 0.52. The best start so far is 4.","hi-Latn":"Pairs 7 se 12: 4 alag, 2 green, z = 0.52. Ab tak sabse achhi shuruaat 4 hai."},"panels":[{"type":"cells","rows":[[1,4,2,7,3,2,3,2,3,2,3,2,4,6],[null,"no","green","no","no","green","green","green","green","green","again","again","no","no"]],"tones":[[null,null,null,null,null,null,null,null,"second","second","second","second","second","second"],[null,null,null,null,null,null,null,null,"good","good","bad","bad","mute","mute"]],"rowNames":["word","pair"],"title":{"en":"Each pair stands under its second word","hi-Latn":"Har pair apne doosre word ke neeche"}},{"type":"plot","x":[0,7],"y":[-3,4],"marks":[0,28,32],"xLabel":"start of the stretch","yLabel":"z","title":{"en":"Score of each stretch","hi-Latn":"Har stretch ka score"}}],"readouts":[{"label":"Different","value":"4"},{"label":"Green","value":"2","tone":"good"},{"label":"z","value":"0.52","tone":"main"},{"label":"z of all","value":"0.00","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count the different items in every window of a fixed length at once?",
+    "back": "Find for each place where the same item came last. The place counts for the starts after that one, as long as it lies in the window: one range of starts. Add the ranges with a difference array."
+  },
+  "related": [
+    "ml-few-best-sentences-alive",
+    "ml-shortlist-then-share-cut",
+    "ml-stop-words-across-pieces"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Green words mein chhupa nishaan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `w`; phir `a`, `b`, `c`, `m` aur `g`; phir `n` words.",
+      "output_format": "Har case ke liye ek line: `T`, `G`, `z`, stretch ki shuruaat aur uska `z`. Dono scores 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 80000`, saare cases ka `n` milakar zyada se zyada `80000`\n- `1 ≤ w ≤ n - 1`\n- `0 ≤ word ≤ 1000000000`\n- `2 ≤ m ≤ 2000000000`, `1 ≤ g < m`, `0 ≤ a, b, c < m`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pair hamesha hota hai, isliye T kabhi 0 nahi hota.",
+        "ties": "Barabar score wale stretches mein jo pehle shuru ho.",
+        "floating": "Dono scores 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Jab ek pair stretch mein kai baar aaye, to uski ek jagah chuno jo sabke liye gini jaaye, jaise stretch ke andar ki pehli jagah.",
+        "Har jagah ke liye dekho ki wahi pair usse pehle aakhri baar kahan aaya tha. Jagah `i` stretch mein apni tarah ki pehli tabhi hai jab wo purani jagah stretch ki shuruaat se pehle ho.",
+        "Isliye jagah `i` starts ki ek lagataar range ke liye gini jaati hai. Range shuru hone par 1 jodo, khatam hone ke baad 1 ghatao, aur ek running sum har start ka `T` deta hai. `G` ke liye yahi sirf green jagahon ke saath karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stretch ke pairs ko ek set mein daalo aur green walon ko dobara gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sort karke har pair ki pichhli jagah nikaalo; phir har jagah starts ki ek range ke liye gini jaati hai, aur difference array har stretch ka T aur G deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pairs 4-2, 2-6, 6-2, 2-6, 6-1 hain aur sirf aakhri green nahi hai. 2-6 ek baar gina jaata hai, isliye T 4 aur G 3 hai. Stretches ke z 2.000, 1.633 (wahan T 2 hai) aur 0.833 hain."
+            },
+            {
+              "explanation": "Case 1 mein ek hi alag pair hai aur wo green nahi hai; dono stretches barabar hain, isliye pehla jeetta hai. Case 2 mein sirf pair 2-3 green hai, aur wahi stretch 1 se shuru hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "14 words ka text, jiske pairs green hain ya nahi. 6 pairs ka stretch uspar khisakta hai, stretch ke andar dobara aaya pair alag dikhta hai, aur neeche ek line har start ka score banati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Tay length ki har window mein alag items ek saath kaise gine jaate hain?",
+        "back": "Har jagah ke liye dekho ki wahi item pichhli baar kahan tha. Jagah us ke baad wale starts ke liye gini jaati hai, jab tak window mein ho: starts ki ek range. Ranges ko difference array se jodo."
+      }
+    }
+  }
+}

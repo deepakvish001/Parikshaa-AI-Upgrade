@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shortlist-then-share-cut",
+  "version": 1,
+  "title": "A shortlist, then a cut by share",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1470,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "softmax"
+    ],
+    "patterns": [
+      "sort-and-cut",
+      "cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas of top-k and top-p sampling used one after the other.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Choosing the next token",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `k`, `p` and `d`; then the `n` scores; then the `d` numbers of `u`.",
+  "output_format": "For every case three lines: the number of kept words; the `d` drawn ids; the `d` chances of the drawn words with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 50000`, the sum of `n` over all cases is at most `50000`\n- `1 ≤ d ≤ 20000`, the sum of `d` over all cases is at most `20000`\n- `-1000 ≤ score ≤ 1000`, at most 2 decimals\n- `0 < p ≤ 1`, at most 4 decimals; `0 ≤ u < 1`, at most 6 decimals\n- No running total is closer than `0.000000001` to a `p` below 1 or to a `u` above 0, so rounding never decides.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word and one draw.",
+    "ties": "Among equal scores the smaller id comes first, in the shortlist, in the cut and in the draw.",
+    "floating": "The chances are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-of-all-words.py"
+      },
+      "expect": "WA",
+      "why": "Measures the share cut on the chances of all words and not on the shortlist scaled to 1, so too many words stay."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-crossing-word.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only words whose running total is still under p, so the word that crosses the line is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-draws-without-scaling.py"
+      },
+      "expect": "WA",
+      "why": "Compares u with the running totals before they are scaled to 1 again, so the last kept word gets the chance of every dropped one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-from-the-back.py"
+      },
+      "expect": "WA",
+      "why": "Turns a rising sort around, which puts the larger id first among equal scores."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3 0.6 2\n0.00 0.69 1.10 1.39\n0.5 0.9\n",
+          "expected": "2\n3 2\n0.571996 0.428004\n",
+          "explanation": "The shortlist is 3, 2, 1 with chances 0.445, 0.333 and 0.221. The total reaches 0.6 at the second word, so two words are kept and scaled to about 0.572 and 0.428. Then 0.5 falls in word 3 and 0.9 in word 2."
+        },
+        {
+          "input": "2\n3 2 1 3\n5.00 5.00 5.00\n0 0.4 0.75\n2 2 0.9 1\n1000.00 -1000.00\n0.999999\n",
+          "expected": "2\n0 0 1\n0.500000 0.500000 0.500000\n1\n0\n1.000000\n",
+          "explanation": "In case 1 all scores are equal, so the shortlist is the ids 0 and 1, and `p` of 1 keeps both. In case 2 the first word has nearly all the chance and is the only one kept."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.5 1\n0.00\n0\n",
+          "note": "one word"
+        },
+        {
+          "input": "1\n4 1 1 2\n1.00 3.00 3.00 2.00\n0 0.999999\n",
+          "note": "a shortlist of one word among several"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 1 3\n-1000.00 1000.00 -1000.00\n0 0.5 0.999999\n",
+          "note": "scores at both ends of the range, everything kept"
+        },
+        {
+          "input": "1\n5 5 0.0001 2\n0.10 0.20 0.30 0.20 0.10\n0 0.999999\n",
+          "note": "the smallest p keeps only the best word"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 4 0.6 4\n2.00 2.00 2.00 2.00 2.00 2.00\n0 0.3 0.4 0.999999\n",
+          "note": "equal scores: the cut and the draw follow the ids"
+        },
+        {
+          "input": "1\n5 3 0.95 3\n1.00 4.00 1.00 1.00 1.00\n0.1 0.97 0.999\n",
+          "note": "a tie on the border of the shortlist"
+        },
+        {
+          "input": "1\n4 3 0.8 3\n-999.00 -998.00 -1000.00 -999.50\n0.1 0.7 0.95\n",
+          "note": "all scores very low, where a plain exp gives 0"
+        },
+        {
+          "input": "1\n6 2 0.5 3\n1.00 1.10 1.00 1.00 1.00 1.00\n0 0.5 0.999999\n",
+          "note": "the share must be measured on the shortlist"
+        },
+        {
+          "input": "1\n3 3 0.52 3\n2.00 1.98 0.00\n0.2 0.49 0.6\n",
+          "note": "the crossing word brings most of the rest"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          8,
+          6,
+          "huge"
+        ],
+        [
+          14,
+          40,
+          6,
+          6,
+          "wide"
+        ],
+        [
+          15,
+          60,
+          5,
+          5,
+          "tie"
+        ],
+        [
+          16,
+          40,
+          12,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          300,
+          "tie"
+        ],
+        [
+          32,
+          60,
+          800,
+          300,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "All four steps use the same order of words. Find that order once and the rest is adding up from the left.",
+    "A score can be 1000, and `exp(1000)` is too big for a float. What happens to the chances if you take the same number away from every score?",
+    "One array of running totals answers both the cut and every draw. Instead of scaling the kept chances, compare the totals with `u` times the last kept total."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n + d * n)",
+      "space": "O(n)",
+      "summary": "Follow the four steps as they are written and walk along the kept words again for every draw."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + d log n)",
+      "space": "O(n + d)",
+      "summary": "Sort once, take running totals of the shortlist's chances, and find both the cut and every draw by a binary search in those totals."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three strips of length 1 cut into words: all six words, the shortlist, and the words kept by the share cut. The running total moves right until it reaches p, then arrows show which word each number u draws.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k","kind":"choice","label":{"en":"Shortlist size k","hi-Latn":"Shortlist ka size k"},"values":["3","5"],"start":1},{"id":"p","kind":"choice","label":{"en":"Share p","hi-Latn":"Hissa p"},"values":["0.5","0.7","0.9"],"start":1}],"marks":[{"type":"rects","boxes":[[0,2.2,0.2961,2.9],[0.2961,2.2,0.5385,2.9],[0.5385,2.2,0.718,2.9]],"tone":"second","labels":["dosa","idli","poha"]},{"type":"rects","boxes":[[0.718,2.2,0.8511,2.9],[0.8511,2.2,0.9402,2.9],[0.9402,2.2,1,2.9]],"tone":"mute","labels":["vada","upma","chai"]},{"type":"rects","boxes":[[0,1.2,0.4123,1.9],[0.4123,1.2,0.7499,1.9],[0.7499,1.2,1,1.9]],"tone":"main","labels":["dosa","idli","poha"]},{"type":"rects","boxes":[[0,1.2,0.4123,1.9]],"tone":"main","labels":["dosa"]},{"type":"rects","boxes":[[0.4123,1.2,0.7499,1.9],[0.7499,1.2,1,1.9]],"tone":"mute","labels":["idli","poha"]},{"type":"segments","pairs":[[0.5,1.05,0.5,2.05]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0,1.2,0.4123,1.9],[0.4123,1.2,0.7499,1.9]],"tone":"main","labels":["dosa","idli"]},{"type":"rects","boxes":[[0.7499,1.2,1,1.9]],"tone":"mute","labels":["poha"]},{"type":"rects","boxes":[[0,0.35,0.5498,1.05],[0.5498,0.35,1,1.05]],"tone":"good","labels":["dosa","idli"]},{"type":"arrows","pairs":[[0.2,0,0.2,0.33]],"tone":"third"},{"type":"arrows","pairs":[[0.55,0,0.55,0.33]],"tone":"third"},{"type":"arrows","pairs":[[0.9,0,0.9,0.33]],"tone":"third"},{"type":"segments","pairs":[[0.7,1.05,0.7,2.05]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0.9,1.05,0.9,2.05]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0,0.35,0.4123,1.05],[0.4123,0.35,0.7499,1.05],[0.7499,0.35,1,1.05]],"tone":"good","labels":["dosa","idli","poha"]},{"type":"rects","boxes":[[0,2.2,0.2961,2.9],[0.2961,2.2,0.5385,2.9],[0.5385,2.2,0.718,2.9],[0.718,2.2,0.8511,2.9],[0.8511,2.2,0.9402,2.9]],"tone":"second","labels":["dosa","idli","poha","vada","upma"]},{"type":"rects","boxes":[[0.9402,2.2,1,2.9]],"tone":"mute","labels":["chai"]},{"type":"rects","boxes":[[0,1.2,0.3149,1.9],[0.3149,1.2,0.5727,1.9],[0.5727,1.2,0.7637,1.9],[0.7637,1.2,0.9052,1.9],[0.9052,1.2,1,1.9]],"tone":"main","labels":["dosa","idli","poha","vada","upma"]},{"type":"rects","boxes":[[0,1.2,0.3149,1.9]],"tone":"main","labels":["dosa"]},{"type":"rects","boxes":[[0.3149,1.2,0.5727,1.9],[0.5727,1.2,0.7637,1.9],[0.7637,1.2,0.9052,1.9],[0.9052,1.2,1,1.9]],"tone":"mute","labels":["idli","poha","vada","upma"]},{"type":"rects","boxes":[[0,1.2,0.3149,1.9],[0.3149,1.2,0.5727,1.9]],"tone":"main","labels":["dosa","idli"]},{"type":"rects","boxes":[[0.5727,1.2,0.7637,1.9],[0.7637,1.2,0.9052,1.9],[0.9052,1.2,1,1.9]],"tone":"mute","labels":["poha","vada","upma"]},{"type":"rects","boxes":[[0,1.2,0.3149,1.9],[0.3149,1.2,0.5727,1.9],[0.5727,1.2,0.7637,1.9]],"tone":"main","labels":["dosa","idli","poha"]},{"type":"rects","boxes":[[0.7637,1.2,0.9052,1.9],[0.9052,1.2,1,1.9]],"tone":"mute","labels":["vada","upma"]},{"type":"rects","boxes":[[0,1.2,0.3149,1.9],[0.3149,1.2,0.5727,1.9],[0.5727,1.2,0.7637,1.9],[0.7637,1.2,0.9052,1.9]],"tone":"main","labels":["dosa","idli","poha","vada"]},{"type":"rects","boxes":[[0.9052,1.2,1,1.9]],"tone":"mute","labels":["upma"]},{"type":"rects","boxes":[[0,0.35,0.3479,1.05],[0.3479,0.35,0.6327,1.05],[0.6327,0.35,0.8437,1.05],[0.8437,0.35,1,1.05]],"tone":"good","labels":["dosa","idli","poha","vada"]}],"scenes":[{"frames":[{"caption":{"en":"All 6 words by falling chance. The best 3 go on the shortlist; together they hold 0.72.","hi-Latn":"Saare 6 words ghatte chance mein. Sabse achhe 3 shortlist mein jaate hain; unka kul hissa 0.72 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Shortlist","value":"3"},{"label":"p","value":"0.50"}]},{"caption":{"en":"The shortlist is scaled to fill the whole strip: dosa grows from 0.30 to 0.41.","hi-Latn":"Shortlist poori patti bharne ke liye scale hoti hai: dosa 0.30 se 0.41 ho jaata hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,2],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Shortlist","value":"3"},{"label":"p","value":"0.50"}]},{"caption":{"en":"dosa brings the total to 0.41, still under 0.50: go on.","hi-Latn":"dosa se total 0.41 hua, abhi 0.50 se kam: aage chalo."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,3,4,5],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.41","tone":"main"},{"label":"p","value":"0.50","tone":"bad"},{"label":"Kept","value":"1"}]},{"caption":{"en":"idli brings the total to 0.75, at least 0.50: it is kept and the walk stops.","hi-Latn":"idli se total 0.75 hua, 0.50 ya zyada: ye bhi bacha aur yahin rukna hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,6,7,5],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.75","tone":"good"},{"label":"p","value":"0.50","tone":"bad"},{"label":"Kept","value":"2"}]},{"caption":{"en":"The 2 kept words are scaled again, from 0.75 to 1. Now they are ready for the draw.","hi-Latn":"Bache 2 words phir scale hue, 0.75 se 1 tak. Ab draw ho sakta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,6,7,8],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Kept","value":"2","tone":"good"}]},{"caption":{"en":"u = 0.20 falls inside dosa, whose final chance is 0.55.","hi-Latn":"u = 0.20 dosa ke andar girta hai, jiska aakhri chance 0.55 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,6,7,8,9],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.20","tone":"third"},{"label":"Drawn","value":"dosa","tone":"good"},{"label":"Chance","value":"0.55"}]},{"caption":{"en":"u = 0.55 falls inside idli, whose final chance is 0.45.","hi-Latn":"u = 0.55 idli ke andar girta hai, jiska aakhri chance 0.45 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,6,7,8,10],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.55","tone":"third"},{"label":"Drawn","value":"idli","tone":"good"},{"label":"Chance","value":"0.45"}]},{"caption":{"en":"u = 0.90 falls inside idli, whose final chance is 0.45.","hi-Latn":"u = 0.90 idli ke andar girta hai, jiska aakhri chance 0.45 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,6,7,8,11],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.90","tone":"third"},{"label":"Drawn","value":"idli","tone":"good"},{"label":"Chance","value":"0.45"}]}]},{"frames":[{"caption":{"en":"All 6 words by falling chance. The best 3 go on the shortlist; together they hold 0.72.","hi-Latn":"Saare 6 words ghatte chance mein. Sabse achhe 3 shortlist mein jaate hain; unka kul hissa 0.72 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Shortlist","value":"3"},{"label":"p","value":"0.70"}]},{"caption":{"en":"The shortlist is scaled to fill the whole strip: dosa grows from 0.30 to 0.41.","hi-Latn":"Shortlist poori patti bharne ke liye scale hoti hai: dosa 0.30 se 0.41 ho jaata hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,2],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Shortlist","value":"3"},{"label":"p","value":"0.70"}]},{"caption":{"en":"dosa brings the total to 0.41, still under 0.70: go on.","hi-Latn":"dosa se total 0.41 hua, abhi 0.70 se kam: aage chalo."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,3,4,12],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.41","tone":"main"},{"label":"p","value":"0.70","tone":"bad"},{"label":"Kept","value":"1"}]},{"caption":{"en":"idli brings the total to 0.75, at least 0.70: it is kept and the walk stops.","hi-Latn":"idli se total 0.75 hua, 0.70 ya zyada: ye bhi bacha aur yahin rukna hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,6,7,12],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.75","tone":"good"},{"label":"p","value":"0.70","tone":"bad"},{"label":"Kept","value":"2"}]},{"caption":{"en":"The 2 kept words are scaled again, from 0.75 to 1. Now they are ready for the draw.","hi-Latn":"Bache 2 words phir scale hue, 0.75 se 1 tak. Ab draw ho sakta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,6,7,8],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Kept","value":"2","tone":"good"}]},{"caption":{"en":"u = 0.20 falls inside dosa, whose final chance is 0.55.","hi-Latn":"u = 0.20 dosa ke andar girta hai, jiska aakhri chance 0.55 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,6,7,8,9],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.20","tone":"third"},{"label":"Drawn","value":"dosa","tone":"good"},{"label":"Chance","value":"0.55"}]},{"caption":{"en":"u = 0.55 falls inside idli, whose final chance is 0.45.","hi-Latn":"u = 0.55 idli ke andar girta hai, jiska aakhri chance 0.45 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,6,7,8,10],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.55","tone":"third"},{"label":"Drawn","value":"idli","tone":"good"},{"label":"Chance","value":"0.45"}]},{"caption":{"en":"u = 0.90 falls inside idli, whose final chance is 0.45.","hi-Latn":"u = 0.90 idli ke andar girta hai, jiska aakhri chance 0.45 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,6,7,8,11],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.90","tone":"third"},{"label":"Drawn","value":"idli","tone":"good"},{"label":"Chance","value":"0.45"}]}]},{"frames":[{"caption":{"en":"All 6 words by falling chance. The best 3 go on the shortlist; together they hold 0.72.","hi-Latn":"Saare 6 words ghatte chance mein. Sabse achhe 3 shortlist mein jaate hain; unka kul hissa 0.72 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Shortlist","value":"3"},{"label":"p","value":"0.90"}]},{"caption":{"en":"The shortlist is scaled to fill the whole strip: dosa grows from 0.30 to 0.41.","hi-Latn":"Shortlist poori patti bharne ke liye scale hoti hai: dosa 0.30 se 0.41 ho jaata hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,2],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Shortlist","value":"3"},{"label":"p","value":"0.90"}]},{"caption":{"en":"dosa brings the total to 0.41, still under 0.90: go on.","hi-Latn":"dosa se total 0.41 hua, abhi 0.90 se kam: aage chalo."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,3,4,13],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.41","tone":"main"},{"label":"p","value":"0.90","tone":"bad"},{"label":"Kept","value":"1"}]},{"caption":{"en":"idli brings the total to 0.75, still under 0.90: go on.","hi-Latn":"idli se total 0.75 hua, abhi 0.90 se kam: aage chalo."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,6,7,13],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.75","tone":"main"},{"label":"p","value":"0.90","tone":"bad"},{"label":"Kept","value":"2"}]},{"caption":{"en":"poha brings the total to 1.00, at least 0.90: it is kept and the walk stops.","hi-Latn":"poha se total 1.00 hua, 0.90 ya zyada: ye bhi bacha aur yahin rukna hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,2,13],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"1.00","tone":"good"},{"label":"p","value":"0.90","tone":"bad"},{"label":"Kept","value":"3"}]},{"caption":{"en":"The 3 kept words are scaled again, from 1.00 to 1. Now they are ready for the draw.","hi-Latn":"Bache 3 words phir scale hue, 1.00 se 1 tak. Ab draw ho sakta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,2,14],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Kept","value":"3","tone":"good"}]},{"caption":{"en":"u = 0.20 falls inside dosa, whose final chance is 0.41.","hi-Latn":"u = 0.20 dosa ke andar girta hai, jiska aakhri chance 0.41 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,2,14,9],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.20","tone":"third"},{"label":"Drawn","value":"dosa","tone":"good"},{"label":"Chance","value":"0.41"}]},{"caption":{"en":"u = 0.55 falls inside idli, whose final chance is 0.34.","hi-Latn":"u = 0.55 idli ke andar girta hai, jiska aakhri chance 0.34 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,2,14,10],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.55","tone":"third"},{"label":"Drawn","value":"idli","tone":"good"},{"label":"Chance","value":"0.34"}]},{"caption":{"en":"u = 0.90 falls inside poha, whose final chance is 0.25.","hi-Latn":"u = 0.90 poha ke andar girta hai, jiska aakhri chance 0.25 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[0,1,2,14,11],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.90","tone":"third"},{"label":"Drawn","value":"poha","tone":"good"},{"label":"Chance","value":"0.25"}]}]},{"frames":[{"caption":{"en":"All 6 words by falling chance. The best 5 go on the shortlist; together they hold 0.94.","hi-Latn":"Saare 6 words ghatte chance mein. Sabse achhe 5 shortlist mein jaate hain; unka kul hissa 0.94 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Shortlist","value":"5"},{"label":"p","value":"0.50"}]},{"caption":{"en":"The shortlist is scaled to fill the whole strip: dosa grows from 0.30 to 0.31.","hi-Latn":"Shortlist poori patti bharne ke liye scale hoti hai: dosa 0.30 se 0.31 ho jaata hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,17],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Shortlist","value":"5"},{"label":"p","value":"0.50"}]},{"caption":{"en":"dosa brings the total to 0.31, still under 0.50: go on.","hi-Latn":"dosa se total 0.31 hua, abhi 0.50 se kam: aage chalo."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,18,19,5],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.31","tone":"main"},{"label":"p","value":"0.50","tone":"bad"},{"label":"Kept","value":"1"}]},{"caption":{"en":"idli brings the total to 0.57, at least 0.50: it is kept and the walk stops.","hi-Latn":"idli se total 0.57 hua, 0.50 ya zyada: ye bhi bacha aur yahin rukna hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,20,21,5],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.57","tone":"good"},{"label":"p","value":"0.50","tone":"bad"},{"label":"Kept","value":"2"}]},{"caption":{"en":"The 2 kept words are scaled again, from 0.57 to 1. Now they are ready for the draw.","hi-Latn":"Bache 2 words phir scale hue, 0.57 se 1 tak. Ab draw ho sakta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,20,21,8],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Kept","value":"2","tone":"good"}]},{"caption":{"en":"u = 0.20 falls inside dosa, whose final chance is 0.55.","hi-Latn":"u = 0.20 dosa ke andar girta hai, jiska aakhri chance 0.55 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,20,21,8,9],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.20","tone":"third"},{"label":"Drawn","value":"dosa","tone":"good"},{"label":"Chance","value":"0.55"}]},{"caption":{"en":"u = 0.55 falls inside idli, whose final chance is 0.45.","hi-Latn":"u = 0.55 idli ke andar girta hai, jiska aakhri chance 0.45 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,20,21,8,10],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.55","tone":"third"},{"label":"Drawn","value":"idli","tone":"good"},{"label":"Chance","value":"0.45"}]},{"caption":{"en":"u = 0.90 falls inside idli, whose final chance is 0.45.","hi-Latn":"u = 0.90 idli ke andar girta hai, jiska aakhri chance 0.45 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,20,21,8,11],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.90","tone":"third"},{"label":"Drawn","value":"idli","tone":"good"},{"label":"Chance","value":"0.45"}]}]},{"frames":[{"caption":{"en":"All 6 words by falling chance. The best 5 go on the shortlist; together they hold 0.94.","hi-Latn":"Saare 6 words ghatte chance mein. Sabse achhe 5 shortlist mein jaate hain; unka kul hissa 0.94 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Shortlist","value":"5"},{"label":"p","value":"0.70"}]},{"caption":{"en":"The shortlist is scaled to fill the whole strip: dosa grows from 0.30 to 0.31.","hi-Latn":"Shortlist poori patti bharne ke liye scale hoti hai: dosa 0.30 se 0.31 ho jaata hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,17],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Shortlist","value":"5"},{"label":"p","value":"0.70"}]},{"caption":{"en":"dosa brings the total to 0.31, still under 0.70: go on.","hi-Latn":"dosa se total 0.31 hua, abhi 0.70 se kam: aage chalo."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,18,19,12],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.31","tone":"main"},{"label":"p","value":"0.70","tone":"bad"},{"label":"Kept","value":"1"}]},{"caption":{"en":"idli brings the total to 0.57, still under 0.70: go on.","hi-Latn":"idli se total 0.57 hua, abhi 0.70 se kam: aage chalo."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,20,21,12],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.57","tone":"main"},{"label":"p","value":"0.70","tone":"bad"},{"label":"Kept","value":"2"}]},{"caption":{"en":"poha brings the total to 0.76, at least 0.70: it is kept and the walk stops.","hi-Latn":"poha se total 0.76 hua, 0.70 ya zyada: ye bhi bacha aur yahin rukna hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,22,23,12],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.76","tone":"good"},{"label":"p","value":"0.70","tone":"bad"},{"label":"Kept","value":"3"}]},{"caption":{"en":"The 3 kept words are scaled again, from 0.76 to 1. Now they are ready for the draw.","hi-Latn":"Bache 3 words phir scale hue, 0.76 se 1 tak. Ab draw ho sakta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,22,23,14],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Kept","value":"3","tone":"good"}]},{"caption":{"en":"u = 0.20 falls inside dosa, whose final chance is 0.41.","hi-Latn":"u = 0.20 dosa ke andar girta hai, jiska aakhri chance 0.41 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,22,23,14,9],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.20","tone":"third"},{"label":"Drawn","value":"dosa","tone":"good"},{"label":"Chance","value":"0.41"}]},{"caption":{"en":"u = 0.55 falls inside idli, whose final chance is 0.34.","hi-Latn":"u = 0.55 idli ke andar girta hai, jiska aakhri chance 0.34 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,22,23,14,10],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.55","tone":"third"},{"label":"Drawn","value":"idli","tone":"good"},{"label":"Chance","value":"0.34"}]},{"caption":{"en":"u = 0.90 falls inside poha, whose final chance is 0.25.","hi-Latn":"u = 0.90 poha ke andar girta hai, jiska aakhri chance 0.25 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,22,23,14,11],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.90","tone":"third"},{"label":"Drawn","value":"poha","tone":"good"},{"label":"Chance","value":"0.25"}]}]},{"frames":[{"caption":{"en":"All 6 words by falling chance. The best 5 go on the shortlist; together they hold 0.94.","hi-Latn":"Saare 6 words ghatte chance mein. Sabse achhe 5 shortlist mein jaate hain; unka kul hissa 0.94 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Shortlist","value":"5"},{"label":"p","value":"0.90"}]},{"caption":{"en":"The shortlist is scaled to fill the whole strip: dosa grows from 0.30 to 0.31.","hi-Latn":"Shortlist poori patti bharne ke liye scale hoti hai: dosa 0.30 se 0.31 ho jaata hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,17],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Shortlist","value":"5"},{"label":"p","value":"0.90"}]},{"caption":{"en":"dosa brings the total to 0.31, still under 0.90: go on.","hi-Latn":"dosa se total 0.31 hua, abhi 0.90 se kam: aage chalo."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,18,19,13],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.31","tone":"main"},{"label":"p","value":"0.90","tone":"bad"},{"label":"Kept","value":"1"}]},{"caption":{"en":"idli brings the total to 0.57, still under 0.90: go on.","hi-Latn":"idli se total 0.57 hua, abhi 0.90 se kam: aage chalo."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,20,21,13],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.57","tone":"main"},{"label":"p","value":"0.90","tone":"bad"},{"label":"Kept","value":"2"}]},{"caption":{"en":"poha brings the total to 0.76, still under 0.90: go on.","hi-Latn":"poha se total 0.76 hua, abhi 0.90 se kam: aage chalo."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,22,23,13],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.76","tone":"main"},{"label":"p","value":"0.90","tone":"bad"},{"label":"Kept","value":"3"}]},{"caption":{"en":"vada brings the total to 0.91, at least 0.90: it is kept and the walk stops.","hi-Latn":"vada se total 0.91 hua, 0.90 ya zyada: ye bhi bacha aur yahin rukna hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,24,25,13],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Total","value":"0.91","tone":"good"},{"label":"p","value":"0.90","tone":"bad"},{"label":"Kept","value":"4"}]},{"caption":{"en":"The 4 kept words are scaled again, from 0.91 to 1. Now they are ready for the draw.","hi-Latn":"Bache 4 words phir scale hue, 0.91 se 1 tak. Ab draw ho sakta hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,24,25,26],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"Kept","value":"4","tone":"good"}]},{"caption":{"en":"u = 0.20 falls inside dosa, whose final chance is 0.35.","hi-Latn":"u = 0.20 dosa ke andar girta hai, jiska aakhri chance 0.35 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,24,25,26,9],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.20","tone":"third"},{"label":"Drawn","value":"dosa","tone":"good"},{"label":"Chance","value":"0.35"}]},{"caption":{"en":"u = 0.55 falls inside idli, whose final chance is 0.28.","hi-Latn":"u = 0.55 idli ke andar girta hai, jiska aakhri chance 0.28 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,24,25,26,10],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.55","tone":"third"},{"label":"Drawn","value":"idli","tone":"good"},{"label":"Chance","value":"0.28"}]},{"caption":{"en":"u = 0.90 falls inside vada, whose final chance is 0.16.","hi-Latn":"u = 0.90 vada ke andar girta hai, jiska aakhri chance 0.16 hai."},"panels":[{"type":"plot","x":[0,1],"y":[0,3.2],"marks":[15,16,24,25,26,11],"xLabel":"running total of the chances","yLabel":"strip","title":{"en":"Top: all, middle: shortlist, low: kept","hi-Latn":"Upar sab, beech shortlist, neeche bache"}}],"readouts":[{"label":"u","value":"0.90","tone":"third"},{"label":"Drawn","value":"vada","tone":"good"},{"label":"Chance","value":"0.16"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In which order do a top-k cut and a top-p cut work, and what is easy to get wrong?",
+    "back": "Keep the k best, scale them to 1, then keep words up to and including the one that reaches p, and scale again. The share is measured on the shortlist, and the crossing word stays."
+  },
+  "related": [
+    "ml-boldness-knob-word-chances",
+    "ml-floor-under-the-best-word",
+    "ml-noisy-scores-fair-draw"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehle shortlist, phir hisse ka cut",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `k`, `p` aur `d`; phir `n` scores; phir `u` ke `d` numbers.",
+      "output_format": "Har case ke liye teen lines: bache words ki ginti; `d` chuni hui ids; chune hue words ke `d` chances 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 50000`, saare cases ka `n` milakar zyada se zyada `50000`\n- `1 ≤ d ≤ 20000`, saare cases ka `d` milakar zyada se zyada `20000`\n- `-1000 ≤ score ≤ 1000`, zyada se zyada 2 decimals\n- `0 < p ≤ 1`, zyada se zyada 4 decimals; `0 ≤ u < 1`, zyada se zyada 6 decimals\n- Koi running total `0.000000001` se zyada paas nahi hai, na 1 se chhote `p` ke, na 0 se bade `u` ke, isliye rounding kabhi faisla nahi karti.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek word aur ek draw hamesha hota hai.",
+        "ties": "Barabar scores mein chhoti id pehle aati hai, shortlist mein, cut mein aur draw mein.",
+        "floating": "Chances 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Chaaron steps words ka ek hi kram use karte hain. Wo kram ek baar nikaal lo, baaki sab baayein se jodna hai.",
+        "Score 1000 ho sakta hai, aur `exp(1000)` float ke liye bahut bada hai. Har score se ek hi number ghata do to chances ka kya hota hai?",
+        "Running totals ka ek hi array cut aur har draw, dono ka jawab deta hai. Bache chances ko scale karne ke bajaye totals ko `u` guna aakhri bache total se compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chaaron steps waise hi karo jaise likhe hain, aur har draw ke liye bache words par dobara chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar sort karo, shortlist ke chances ke running totals lo, aur cut aur har draw ko unhi totals mein binary search se dhoondho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shortlist 3, 2, 1 hai, chances 0.445, 0.333 aur 0.221. Total doosre word par 0.6 paar karta hai, isliye do words bache aur scale hokar lagbhag 0.572 aur 0.428 hue. Phir 0.5 word 3 mein girta hai aur 0.9 word 2 mein."
+            },
+            {
+              "explanation": "Case 1 mein saare scores barabar hain, isliye shortlist mein ids 0 aur 1 hain, aur `p` 1 hone se dono bachte hain. Case 2 mein pehle word ke paas lagbhag poora chance hai aur sirf wahi bachta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Lambai 1 ki teen pattiyan words mein kati hain: saare chhe words, shortlist, aur hisse ke cut ke baad bache words. Running total daayein badhta hai jab tak p na aaye, phir teer dikhate hain ki kaunsa u kaunsa word chunta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Top-k aur top-p cut kis kram mein chalte hain, aur galti kahan hoti hai?",
+        "back": "Sabse achhe k rakho, unhe 1 tak scale karo, phir p tak pahunchne wale word samet words rakho, aur dobara scale karo. Hissa shortlist par naapa jaata hai, aur paar karne wala word rehta hai."
+      }
+    }
+  }
+}

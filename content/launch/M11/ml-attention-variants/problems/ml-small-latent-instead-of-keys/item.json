@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-small-latent-instead-of-keys",
+  "version": 1,
+  "title": "Keys that are never written out",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1890,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "latent-attention"
+    ],
+    "patterns": [
+      "low-rank",
+      "multiply-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own store, queries, numbers and tests; the classic idea is multi-head latent attention from the DeepSeek-V2 paper.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention variants",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n r H d e m`. Then come `n` rows of `C`, `r` rows of `WK`, `r` rows of `WV`, `m` rows of `Q`, and one line with the `m` values of `seen`.",
+  "output_format": "For every case `m` lines: the answer to each query, `H · e` numbers with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`, and the sum of `n` over all cases is at most `20000`\n- `1 ≤ r ≤ 4`, `1 ≤ H ≤ 16`, `1 ≤ d ≤ 64`, `1 ≤ e ≤ 16`\n- `1 ≤ m ≤ 40`\n- every number of `C`, `WK`, `WV` and `Q` is from `-20` to `20` with at most `3` decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every query hears at least one word.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hears-the-whole-store.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that query j hears only the first seen[j] words and scores the whole store."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-heads-cut-across.py"
+      },
+      "expect": "WA",
+      "why": "Reshapes the up-matrix to (r, d, H), which mixes the numbers of different heads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scaled-by-the-short-size.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the root of r because the scoring now happens on rows of r numbers; the score is still the one of size d."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-of-the-raw-score.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of scores that can be far above 709, so the weights become nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-out-every-key.py"
+      },
+      "expect": "MLE",
+      "why": "Builds the long keys of all words first; 20,000 words with 1,024 numbers each need 164 MB."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 1 1 1 2\n1 0\n0 1\n1 1\n0\n1\n10\n20\n1\n0\n3 2\n",
+          "expected": "22.669564\n15.000000\n",
+          "explanation": "The keys are 0, 1, 1 and the values 10, 20, 30. Query 0 hears all three: (10 + 20e + 30e) / (1 + 2e). Query 1 is 0 and hears two words, so it gets the mean of 10 and 20."
+        },
+        {
+          "input": "1\n2 1 2 4 1 2\n1\n-1\n1 1 1 1 0 0 0 0\n5 -3\n1 0 0 0 9 9 9 9\n2 2 2 2 9 9 9 9\n2 1\n",
+          "expected": "2.310586 0.000000\n5.000000 -3.000000\n",
+          "explanation": "Query 0, head 0: the keys are all 1 and all -1, the scores 1/2 and -1/2, so the weights are 0.731059 and 0.268941 on 5 and -5. In head 1 all keys are 0: the mean of -3 and 3. Query 1 hears one word only."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1\n2\n3\n4\n-5\n1\n",
+          "note": "one word, one number"
+        },
+        {
+          "input": "1\n1 2 2 1 2 1\n1 -1\n1 2\n3 4\n1 2 3 4\n5 6 7 9\n1 1\n1\n",
+          "note": "one word, two heads"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 1 4 1 2\n10 10 10 10\n10 10 10 9.999\n-10 -10 -10 -10\n10 10 10 10\n10 10 10 10\n10 10 10 10\n10 10 10 10\n1\n2\n3\n4\n10 10 10 10\n-10 -10 -10 -10\n3 3\n",
+          "note": "huge scores"
+        },
+        {
+          "input": "1\n4 1 1 1 1 4\n1\n2\n3\n4\n1\n10\n0.5\n0.5\n0.5\n0.5\n4 1 3 2\n",
+          "note": "seen goes down, then up"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 1 1 1\n0 0\n0 0\n0 0\n1 2\n3 4\n5 6\n7 8\n1 1\n3\n",
+          "note": "a store of zeros: every key and value is 0"
+        },
+        {
+          "input": "1\n3 1 1 1 2 2\n1\n2\n10\n10\n1 -1\n10\n-10\n2 2\n",
+          "note": "a later word would win every weight, but it is not heard yet"
+        },
+        {
+          "input": "1\n3 4 1 1 1 1\n1 0 0 0\n0 1 0 1\n0 0 1 2\n1\n-1\n2\n0.5\n4\n3\n2\n1\n0.7\n3\n",
+          "note": "r larger than d"
+        },
+        {
+          "input": "1\n3 2 2 3 1 1\n1 0\n0 1\n1 1\n1 2 3 -4 -5 -6\n0 1 0 2 0 2\n10 -10\n20 5\n1 0 0.5 0.1 0.2 0.3\n3\n",
+          "note": "two heads with d = 3 that must not mix"
+        },
+        {
+          "input": "1\n4 2 1 2 1 4\n1 2\n2 1\n-1 1\n0 3\n0.3 0.1\n-0.2 0.4\n3\n7\n1 1\n1 1\n1 1\n1 1\n1 2 3 4\n",
+          "note": "the same query with different numbers of heard words"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "whole"
+        ],
+        [
+          13,
+          40,
+          6,
+          "huge"
+        ],
+        [
+          14,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          20,
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          32,
+          20,
+          1000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 224
+  },
+  "hints": [
+    "Write the score of one head as a chain of three factors: the short row, a piece of `WK`, the query. In which order can you multiply them?",
+    "Multiply the query with its head's piece of `WK` first. That gives `r` numbers for each head, and they can be scored directly against the short rows.",
+    "Do the same at the other end: use the weights to mix the short rows into one row of `r` numbers for each head, and only then multiply by that head's piece of `WV`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · n · H · r · (d + e))",
+      "space": "O(n + H · (d + e))",
+      "summary": "For each query and head, write out the key and the value of every heard word from its short row, then do the softmax by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · H · r · (n + d + e))",
+      "space": "O(H · n)",
+      "summary": "Carry each head's query back through WK to r numbers, score those against the short rows, mix the short rows with the weights, and go through WV once at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A query on the left, six stored words in the middle, the answer on the right. As Play lets more words be heard, arrows with weights appear. A control picks one of two heads, which weigh the same store differently.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"head","kind":"choice","label":{"en":"Head","hi-Latn":"Head"},"values":["1","2"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Head 1 hears 1 of 6 words. Word 1 has the largest weight, 1.00. The answer is 6.40.","hi-Latn":"Head 1 6 mein se 1 words sunta hai. Word 1 ka weight sabse bada hai, 1.00. Jawab 6.40 hai."},"panels":[{"type":"net","nodes":[{"id":"q","x":0.06,"y":0.5,"text":"query","tone":"main"},{"id":"o","x":0.94,"y":0.5,"text":"6.40","tone":"good"},{"id":"c0","x":0.5,"y":0.95,"text":"1.0, 0.2","tone":"second"},{"id":"c1","x":0.5,"y":0.77,"text":"0.1, 1.2","tone":"mute"},{"id":"c2","x":0.5,"y":0.59,"text":"-0.6, 0.9","tone":"mute"},{"id":"c3","x":0.5,"y":0.41,"text":"1.4, -0.5","tone":"mute"},{"id":"c4","x":0.5,"y":0.23,"text":"0.5, 0.5","tone":"mute"},{"id":"c5","x":0.5,"y":0.05,"text":"-1.0, -0.8","tone":"mute"}],"edges":[{"from":"q","to":"c0","text":"1.00","tone":"main"},{"from":"c0","to":"o"}],"title":{"en":"Middle: the short row of each word","hi-Latn":"Beech mein: har word ki chhoti row"}}],"readouts":[{"label":"Numbers stored","value":"2","tone":"second"},{"label":"Long keys + values","value":"10","tone":"bad"},{"label":"Answer","value":"6.40","tone":"good"}]},{"caption":{"en":"Head 1 hears 2 of 6 words. Word 1 has the largest weight, 0.71. The answer is 5.40.","hi-Latn":"Head 1 6 mein se 2 words sunta hai. Word 1 ka weight sabse bada hai, 0.71. Jawab 5.40 hai."},"panels":[{"type":"net","nodes":[{"id":"q","x":0.06,"y":0.5,"text":"query","tone":"main"},{"id":"o","x":0.94,"y":0.5,"text":"5.40","tone":"good"},{"id":"c0","x":0.5,"y":0.95,"text":"1.0, 0.2","tone":"second"},{"id":"c1","x":0.5,"y":0.77,"text":"0.1, 1.2","tone":"second"},{"id":"c2","x":0.5,"y":0.59,"text":"-0.6, 0.9","tone":"mute"},{"id":"c3","x":0.5,"y":0.41,"text":"1.4, -0.5","tone":"mute"},{"id":"c4","x":0.5,"y":0.23,"text":"0.5, 0.5","tone":"mute"},{"id":"c5","x":0.5,"y":0.05,"text":"-1.0, -0.8","tone":"mute"}],"edges":[{"from":"q","to":"c0","text":"0.71","tone":"main"},{"from":"c0","to":"o"},{"from":"q","to":"c1","text":"0.29","tone":"second"},{"from":"c1","to":"o"}],"title":{"en":"Middle: the short row of each word","hi-Latn":"Beech mein: har word ki chhoti row"}}],"readouts":[{"label":"Numbers stored","value":"4","tone":"second"},{"label":"Long keys + values","value":"20","tone":"bad"},{"label":"Answer","value":"5.40","tone":"good"}]},{"caption":{"en":"Head 1 hears 3 of 6 words. Word 1 has the largest weight, 0.62. The answer is 4.53.","hi-Latn":"Head 1 6 mein se 3 words sunta hai. Word 1 ka weight sabse bada hai, 0.62. Jawab 4.53 hai."},"panels":[{"type":"net","nodes":[{"id":"q","x":0.06,"y":0.5,"text":"query","tone":"main"},{"id":"o","x":0.94,"y":0.5,"text":"4.53","tone":"good"},{"id":"c0","x":0.5,"y":0.95,"text":"1.0, 0.2","tone":"second"},{"id":"c1","x":0.5,"y":0.77,"text":"0.1, 1.2","tone":"second"},{"id":"c2","x":0.5,"y":0.59,"text":"-0.6, 0.9","tone":"second"},{"id":"c3","x":0.5,"y":0.41,"text":"1.4, -0.5","tone":"mute"},{"id":"c4","x":0.5,"y":0.23,"text":"0.5, 0.5","tone":"mute"},{"id":"c5","x":0.5,"y":0.05,"text":"-1.0, -0.8","tone":"mute"}],"edges":[{"from":"q","to":"c0","text":"0.62","tone":"main"},{"from":"c0","to":"o"},{"from":"q","to":"c1","text":"0.26","tone":"second"},{"from":"c1","to":"o"},{"from":"q","to":"c2","text":"0.12","tone":"second"},{"from":"c2","to":"o"}],"title":{"en":"Middle: the short row of each word","hi-Latn":"Beech mein: har word ki chhoti row"}}],"readouts":[{"label":"Numbers stored","value":"6","tone":"second"},{"label":"Long keys + values","value":"30","tone":"bad"},{"label":"Answer","value":"4.53","tone":"good"}]},{"caption":{"en":"Head 1 hears 4 of 6 words. Word 4 has the largest weight, 0.47. The answer is 5.89.","hi-Latn":"Head 1 6 mein se 4 words sunta hai. Word 4 ka weight sabse bada hai, 0.47. Jawab 5.89 hai."},"panels":[{"type":"net","nodes":[{"id":"q","x":0.06,"y":0.5,"text":"query","tone":"main"},{"id":"o","x":0.94,"y":0.5,"text":"5.89","tone":"good"},{"id":"c0","x":0.5,"y":0.95,"text":"1.0, 0.2","tone":"second"},{"id":"c1","x":0.5,"y":0.77,"text":"0.1, 1.2","tone":"second"},{"id":"c2","x":0.5,"y":0.59,"text":"-0.6, 0.9","tone":"second"},{"id":"c3","x":0.5,"y":0.41,"text":"1.4, -0.5","tone":"second"},{"id":"c4","x":0.5,"y":0.23,"text":"0.5, 0.5","tone":"mute"},{"id":"c5","x":0.5,"y":0.05,"text":"-1.0, -0.8","tone":"mute"}],"edges":[{"from":"q","to":"c0","text":"0.33","tone":"second"},{"from":"c0","to":"o"},{"from":"q","to":"c1","text":"0.14","tone":"second"},{"from":"c1","to":"o"},{"from":"q","to":"c2","text":"0.06","tone":"second"},{"from":"c2","to":"o"},{"from":"q","to":"c3","text":"0.47","tone":"main"},{"from":"c3","to":"o"}],"title":{"en":"Middle: the short row of each word","hi-Latn":"Beech mein: har word ki chhoti row"}}],"readouts":[{"label":"Numbers stored","value":"8","tone":"second"},{"label":"Long keys + values","value":"40","tone":"bad"},{"label":"Answer","value":"5.89","tone":"good"}]},{"caption":{"en":"Head 1 hears 5 of 6 words. Word 4 has the largest weight, 0.40. The answer is 5.58.","hi-Latn":"Head 1 6 mein se 5 words sunta hai. Word 4 ka weight sabse bada hai, 0.40. Jawab 5.58 hai."},"panels":[{"type":"net","nodes":[{"id":"q","x":0.06,"y":0.5,"text":"query","tone":"main"},{"id":"o","x":0.94,"y":0.5,"text":"5.58","tone":"good"},{"id":"c0","x":0.5,"y":0.95,"text":"1.0, 0.2","tone":"second"},{"id":"c1","x":0.5,"y":0.77,"text":"0.1, 1.2","tone":"second"},{"id":"c2","x":0.5,"y":0.59,"text":"-0.6, 0.9","tone":"second"},{"id":"c3","x":0.5,"y":0.41,"text":"1.4, -0.5","tone":"second"},{"id":"c4","x":0.5,"y":0.23,"text":"0.5, 0.5","tone":"second"},{"id":"c5","x":0.5,"y":0.05,"text":"-1.0, -0.8","tone":"mute"}],"edges":[{"from":"q","to":"c0","text":"0.27","tone":"second"},{"from":"c0","to":"o"},{"from":"q","to":"c1","text":"0.11","tone":"second"},{"from":"c1","to":"o"},{"from":"q","to":"c2","text":"0.05","tone":"second"},{"from":"c2","to":"o"},{"from":"q","to":"c3","text":"0.40","tone":"main"},{"from":"c3","to":"o"},{"from":"q","to":"c4","text":"0.16","tone":"second"},{"from":"c4","to":"o"}],"title":{"en":"Middle: the short row of each word","hi-Latn":"Beech mein: har word ki chhoti row"}}],"readouts":[{"label":"Numbers stored","value":"10","tone":"second"},{"label":"Long keys + values","value":"50","tone":"bad"},{"label":"Answer","value":"5.58","tone":"good"}]},{"caption":{"en":"Head 1 hears 6 of 6 words. Word 4 has the largest weight, 0.38. The answer is 5.18.","hi-Latn":"Head 1 6 mein se 6 words sunta hai. Word 4 ka weight sabse bada hai, 0.38. Jawab 5.18 hai."},"panels":[{"type":"net","nodes":[{"id":"q","x":0.06,"y":0.5,"text":"query","tone":"main"},{"id":"o","x":0.94,"y":0.5,"text":"5.18","tone":"good"},{"id":"c0","x":0.5,"y":0.95,"text":"1.0, 0.2","tone":"second"},{"id":"c1","x":0.5,"y":0.77,"text":"0.1, 1.2","tone":"second"},{"id":"c2","x":0.5,"y":0.59,"text":"-0.6, 0.9","tone":"second"},{"id":"c3","x":0.5,"y":0.41,"text":"1.4, -0.5","tone":"second"},{"id":"c4","x":0.5,"y":0.23,"text":"0.5, 0.5","tone":"second"},{"id":"c5","x":0.5,"y":0.05,"text":"-1.0, -0.8","tone":"second"}],"edges":[{"from":"q","to":"c0","text":"0.26","tone":"second"},{"from":"c0","to":"o"},{"from":"q","to":"c1","text":"0.11","tone":"second"},{"from":"c1","to":"o"},{"from":"q","to":"c2","text":"0.05","tone":"second"},{"from":"c2","to":"o"},{"from":"q","to":"c3","text":"0.38","tone":"main"},{"from":"c3","to":"o"},{"from":"q","to":"c4","text":"0.16","tone":"second"},{"from":"c4","to":"o"},{"from":"q","to":"c5","text":"0.03","tone":"second"},{"from":"c5","to":"o"}],"title":{"en":"Middle: the short row of each word","hi-Latn":"Beech mein: har word ki chhoti row"}}],"readouts":[{"label":"Numbers stored","value":"12","tone":"second"},{"label":"Long keys + values","value":"60","tone":"bad"},{"label":"Answer","value":"5.18","tone":"good"}]}]},{"frames":[{"caption":{"en":"Head 2 hears 1 of 6 words. Word 1 has the largest weight, 1.00. The answer is -2.20.","hi-Latn":"Head 2 6 mein se 1 words sunta hai. Word 1 ka weight sabse bada hai, 1.00. Jawab -2.20 hai."},"panels":[{"type":"net","nodes":[{"id":"q","x":0.06,"y":0.5,"text":"query","tone":"main"},{"id":"o","x":0.94,"y":0.5,"text":"-2.20","tone":"good"},{"id":"c0","x":0.5,"y":0.95,"text":"1.0, 0.2","tone":"second"},{"id":"c1","x":0.5,"y":0.77,"text":"0.1, 1.2","tone":"mute"},{"id":"c2","x":0.5,"y":0.59,"text":"-0.6, 0.9","tone":"mute"},{"id":"c3","x":0.5,"y":0.41,"text":"1.4, -0.5","tone":"mute"},{"id":"c4","x":0.5,"y":0.23,"text":"0.5, 0.5","tone":"mute"},{"id":"c5","x":0.5,"y":0.05,"text":"-1.0, -0.8","tone":"mute"}],"edges":[{"from":"q","to":"c0","text":"1.00","tone":"main"},{"from":"c0","to":"o"}],"title":{"en":"Middle: the short row of each word","hi-Latn":"Beech mein: har word ki chhoti row"}}],"readouts":[{"label":"Numbers stored","value":"2","tone":"second"},{"label":"Long keys + values","value":"10","tone":"bad"},{"label":"Answer","value":"-2.20","tone":"good"}]},{"caption":{"en":"Head 2 hears 2 of 6 words. Word 2 has the largest weight, 0.71. The answer is 6.71.","hi-Latn":"Head 2 6 mein se 2 words sunta hai. Word 2 ka weight sabse bada hai, 0.71. Jawab 6.71 hai."},"panels":[{"type":"net","nodes":[{"id":"q","x":0.06,"y":0.5,"text":"query","tone":"main"},{"id":"o","x":0.94,"y":0.5,"text":"6.71","tone":"good"},{"id":"c0","x":0.5,"y":0.95,"text":"1.0, 0.2","tone":"second"},{"id":"c1","x":0.5,"y":0.77,"text":"0.1, 1.2","tone":"second"},{"id":"c2","x":0.5,"y":0.59,"text":"-0.6, 0.9","tone":"mute"},{"id":"c3","x":0.5,"y":0.41,"text":"1.4, -0.5","tone":"mute"},{"id":"c4","x":0.5,"y":0.23,"text":"0.5, 0.5","tone":"mute"},{"id":"c5","x":0.5,"y":0.05,"text":"-1.0, -0.8","tone":"mute"}],"edges":[{"from":"q","to":"c0","text":"0.29","tone":"second"},{"from":"c0","to":"o"},{"from":"q","to":"c1","text":"0.71","tone":"main"},{"from":"c1","to":"o"}],"title":{"en":"Middle: the short row of each word","hi-Latn":"Beech mein: har word ki chhoti row"}}],"readouts":[{"label":"Numbers stored","value":"4","tone":"second"},{"label":"Long keys + values","value":"20","tone":"bad"},{"label":"Answer","value":"6.71","tone":"good"}]},{"caption":{"en":"Head 2 hears 3 of 6 words. Word 2 has the largest weight, 0.44. The answer is 8.12.","hi-Latn":"Head 2 6 mein se 3 words sunta hai. Word 2 ka weight sabse bada hai, 0.44. Jawab 8.12 hai."},"panels":[{"type":"net","nodes":[{"id":"q","x":0.06,"y":0.5,"text":"query","tone":"main"},{"id":"o","x":0.94,"y":0.5,"text":"8.12","tone":"good"},{"id":"c0","x":0.5,"y":0.95,"text":"1.0, 0.2","tone":"second"},{"id":"c1","x":0.5,"y":0.77,"text":"0.1, 1.2","tone":"second"},{"id":"c2","x":0.5,"y":0.59,"text":"-0.6, 0.9","tone":"second"},{"id":"c3","x":0.5,"y":0.41,"text":"1.4, -0.5","tone":"mute"},{"id":"c4","x":0.5,"y":0.23,"text":"0.5, 0.5","tone":"mute"},{"id":"c5","x":0.5,"y":0.05,"text":"-1.0, -0.8","tone":"mute"}],"edges":[{"from":"q","to":"c0","text":"0.18","tone":"second"},{"from":"c0","to":"o"},{"from":"q","to":"c1","text":"0.44","tone":"main"},{"from":"c1","to":"o"},{"from":"q","to":"c2","text":"0.37","tone":"second"},{"from":"c2","to":"o"}],"title":{"en":"Middle: the short row of each word","hi-Latn":"Beech mein: har word ki chhoti row"}}],"readouts":[{"label":"Numbers stored","value":"6","tone":"second"},{"label":"Long keys + values","value":"30","tone":"bad"},{"label":"Answer","value":"8.12","tone":"good"}]},{"caption":{"en":"Head 2 hears 4 of 6 words. Word 2 has the largest weight, 0.40. The answer is 6.44.","hi-Latn":"Head 2 6 mein se 4 words sunta hai. Word 2 ka weight sabse bada hai, 0.40. Jawab 6.44 hai."},"panels":[{"type":"net","nodes":[{"id":"q","x":0.06,"y":0.5,"text":"query","tone":"main"},{"id":"o","x":0.94,"y":0.5,"text":"6.44","tone":"good"},{"id":"c0","x":0.5,"y":0.95,"text":"1.0, 0.2","tone":"second"},{"id":"c1","x":0.5,"y":0.77,"text":"0.1, 1.2","tone":"second"},{"id":"c2","x":0.5,"y":0.59,"text":"-0.6, 0.9","tone":"second"},{"id":"c3","x":0.5,"y":0.41,"text":"1.4, -0.5","tone":"second"},{"id":"c4","x":0.5,"y":0.23,"text":"0.5, 0.5","tone":"mute"},{"id":"c5","x":0.5,"y":0.05,"text":"-1.0, -0.8","tone":"mute"}],"edges":[{"from":"q","to":"c0","text":"0.17","tone":"second"},{"from":"c0","to":"o"},{"from":"q","to":"c1","text":"0.40","tone":"main"},{"from":"c1","to":"o"},{"from":"q","to":"c2","text":"0.34","tone":"second"},{"from":"c2","to":"o"},{"from":"q","to":"c3","text":"0.09","tone":"second"},{"from":"c3","to":"o"}],"title":{"en":"Middle: the short row of each word","hi-Latn":"Beech mein: har word ki chhoti row"}}],"readouts":[{"label":"Numbers stored","value":"8","tone":"second"},{"label":"Long keys + values","value":"40","tone":"bad"},{"label":"Answer","value":"6.44","tone":"good"}]},{"caption":{"en":"Head 2 hears 5 of 6 words. Word 2 has the largest weight, 0.33. The answer is 5.72.","hi-Latn":"Head 2 6 mein se 5 words sunta hai. Word 2 ka weight sabse bada hai, 0.33. Jawab 5.72 hai."},"panels":[{"type":"net","nodes":[{"id":"q","x":0.06,"y":0.5,"text":"query","tone":"main"},{"id":"o","x":0.94,"y":0.5,"text":"5.72","tone":"good"},{"id":"c0","x":0.5,"y":0.95,"text":"1.0, 0.2","tone":"second"},{"id":"c1","x":0.5,"y":0.77,"text":"0.1, 1.2","tone":"second"},{"id":"c2","x":0.5,"y":0.59,"text":"-0.6, 0.9","tone":"second"},{"id":"c3","x":0.5,"y":0.41,"text":"1.4, -0.5","tone":"second"},{"id":"c4","x":0.5,"y":0.23,"text":"0.5, 0.5","tone":"second"},{"id":"c5","x":0.5,"y":0.05,"text":"-1.0, -0.8","tone":"mute"}],"edges":[{"from":"q","to":"c0","text":"0.14","tone":"second"},{"from":"c0","to":"o"},{"from":"q","to":"c1","text":"0.33","tone":"main"},{"from":"c1","to":"o"},{"from":"q","to":"c2","text":"0.28","tone":"second"},{"from":"c2","to":"o"},{"from":"q","to":"c3","text":"0.08","tone":"second"},{"from":"c3","to":"o"},{"from":"q","to":"c4","text":"0.18","tone":"second"},{"from":"c4","to":"o"}],"title":{"en":"Middle: the short row of each word","hi-Latn":"Beech mein: har word ki chhoti row"}}],"readouts":[{"label":"Numbers stored","value":"10","tone":"second"},{"label":"Long keys + values","value":"50","tone":"bad"},{"label":"Answer","value":"5.72","tone":"good"}]},{"caption":{"en":"Head 2 hears 6 of 6 words. Word 2 has the largest weight, 0.31. The answer is 5.12.","hi-Latn":"Head 2 6 mein se 6 words sunta hai. Word 2 ka weight sabse bada hai, 0.31. Jawab 5.12 hai."},"panels":[{"type":"net","nodes":[{"id":"q","x":0.06,"y":0.5,"text":"query","tone":"main"},{"id":"o","x":0.94,"y":0.5,"text":"5.12","tone":"good"},{"id":"c0","x":0.5,"y":0.95,"text":"1.0, 0.2","tone":"second"},{"id":"c1","x":0.5,"y":0.77,"text":"0.1, 1.2","tone":"second"},{"id":"c2","x":0.5,"y":0.59,"text":"-0.6, 0.9","tone":"second"},{"id":"c3","x":0.5,"y":0.41,"text":"1.4, -0.5","tone":"second"},{"id":"c4","x":0.5,"y":0.23,"text":"0.5, 0.5","tone":"second"},{"id":"c5","x":0.5,"y":0.05,"text":"-1.0, -0.8","tone":"second"}],"edges":[{"from":"q","to":"c0","text":"0.13","tone":"second"},{"from":"c0","to":"o"},{"from":"q","to":"c1","text":"0.31","tone":"main"},{"from":"c1","to":"o"},{"from":"q","to":"c2","text":"0.26","tone":"second"},{"from":"c2","to":"o"},{"from":"q","to":"c3","text":"0.07","tone":"second"},{"from":"c3","to":"o"},{"from":"q","to":"c4","text":"0.17","tone":"second"},{"from":"c4","to":"o"},{"from":"q","to":"c5","text":"0.07","tone":"second"},{"from":"c5","to":"o"}],"title":{"en":"Middle: the short row of each word","hi-Latn":"Beech mein: har word ki chhoti row"}}],"readouts":[{"label":"Numbers stored","value":"12","tone":"second"},{"label":"Long keys + values","value":"60","tone":"bad"},{"label":"Answer","value":"5.12","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In latent attention, how do you answer a query without writing out the long keys and values?",
+    "back": "q · (c W_K) equals (q W_K^T) · c. Carry the query back to r numbers, score it against the short rows, mix the short rows by weight, then use W_V once."
+  },
+  "related": [
+    "ml-kv-store-size-in-bytes",
+    "ml-counters-share-key-sets",
+    "ml-running-totals-attention"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Keys jo kabhi poori likhi nahi jaati",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n r H d e m` wali line se shuru hota hai. Phir `C` ki `n` rows, `WK` ki `r` rows, `WV` ki `r` rows, `Q` ki `m` rows, aur ek line mein `seen` ki `m` values.",
+      "output_format": "Har case ke liye `m` lines: har query ka jawab, `H · e` numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`, aur saare cases ka `n` milakar zyada se zyada `20000`\n- `1 ≤ r ≤ 4`, `1 ≤ H ≤ 16`, `1 ≤ d ≤ 64`, `1 ≤ e ≤ 16`\n- `1 ≤ m ≤ 40`\n- `C`, `WK`, `WV` aur `Q` ka har number `-20` se `20` tak, zyada se zyada `3` decimals",
+      "statement_rules": {
+        "output_when_empty": "Har query kam se kam ek word sunti hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek head ka score teen cheezon ki chain ke roop mein likho: chhoti row, `WK` ka hissa, query. Inhe kis kram mein multiply kar sakte ho?",
+        "Pehle query ko uske head ke `WK` wale hisse se multiply karo. Har head ke liye `r` numbers milte hain, jinka score seedhe chhoti rows ke saath ban sakta hai.",
+        "Doosre sire par bhi yahi karo: weights se chhoti rows ko milakar har head ke liye `r` numbers ki ek row banao, aur uske baad hi us head ke `WV` wale hisse se multiply karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har query aur head ke liye har sune hue word ki key aur value uski chhoti row se poori banao, phir softmax seedhe nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har head ki query ko WK se wapas r numbers tak lao, unka score chhoti rows ke saath nikaalo, weights se chhoti rows milao, aur ant mein ek baar WV se guzro."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Keys 0, 1, 1 hain aur values 10, 20, 30. Query 0 teeno sunti hai: (10 + 20e + 30e) / (1 + 2e). Query 1 ki value 0 hai aur wo do words sunti hai, isliye use 10 aur 20 ka mean milta hai."
+            },
+            {
+              "explanation": "Query 0, head 0: keys saari 1 aur saari -1 hain, scores 1/2 aur -1/2, isliye 5 aur -5 par weights 0.731059 aur 0.268941 hain. Head 1 mein saari keys 0 hain: -3 aur 3 ka mean. Query 1 sirf ek word sunti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein ek query, beech mein chhe stored words, daayein jawab. Play se zyada words sune jaate hain to weights wale arrows aate hain. Control se do heads mein se ek chunte hain, jo usi store ko alag tolte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Latent attention mein lambi keys aur values banaye bina query ka jawab kaise dete hain?",
+        "back": "q · (c W_K) aur (q W_K^T) · c barabar hain. Query ko r numbers tak wapas lao, chhoti rows ke saath score banao, weights se chhoti rows milao, phir ek baar W_V lagao."
+      }
+    }
+  }
+}

@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-running-totals-attention",
+  "version": 1,
+  "title": "Attention that keeps only totals",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1830,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "linear-attention"
+    ],
+    "patterns": [
+      "linear-attention",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own skip rule, numbers and tests; the classic idea is causal linear attention with a positive feature map (Katharopoulos and others, 2020).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention variants",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d m`. Then come `n` rows of `Q`, `n` rows of `K`, `n` rows of `V`, and one line with the `n` values of `heard`.",
+  "output_format": "For every case `n` lines: the output of each token, `m` numbers with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`, and the sum of `n` over all cases is at most `20000`\n- `1 ≤ d, m ≤ 4`\n- every number of `Q` and `K` is from `-20` to `20`, every number of `V` from `-100` to `100`, at most `3` decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "heard",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A token with nobody to hear gets a row of zeros.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-number-in-the-denominator.py"
+      },
+      "expect": "WA",
+      "why": "Adds 0.000001 to the denominator to be safe, which pulls the output to 0 when the features are tiny."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-map-after-the-product.py"
+      },
+      "expect": "WA",
+      "why": "Mixes up the order and sums the raw keys before the positive map, so the totals are not totals of features."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-token-does-not-hear-itself.py"
+      },
+      "expect": "WA",
+      "why": "Uses the totals from before the token, so a token misses its own key and value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-padding-gets-no-output.py"
+      },
+      "expect": "WA",
+      "why": "Blanks the output of every padding token, although a padding token still hears the ones before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-scores-in-one-table.py"
+      },
+      "expect": "FAIL",
+      "why": "Builds the n by n table of scores and cuts it with a triangle; 20,000 tokens need 3.2 GB."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 1\n0\n1\n2\n1\n0\n3\n10\n40\n70\n1 1 1\n",
+          "expected": "10.000000\n20.000000\n48.571429\n",
+          "explanation": "The keys become 2, 1 and 4. The outputs are 10, then (2 · 10 + 1 · 40) / 3 = 20, then (20 + 40 + 4 · 70) / 7 = 340 / 7. With one number in the query, the query cancels out."
+        },
+        {
+          "input": "1\n4 2 2\n0 1\n1 0\n0 2\n3 0\n1 0\n1 0\n0 4\n2 2\n5 5\n10 -10\n30 6\n7 7\n0 1 1 0\n",
+          "expected": "0.000000 0.000000\n10.000000 -10.000000\n25.238095 2.190476\n20.000000 -2.000000\n",
+          "explanation": "Token 0 is padding with nobody before it: zeros. Token 1 hears only itself. Token 2 has the scores 1 · 2 + 3 · 1 = 5 and 1 · 1 + 3 · 5 = 16 with tokens 1 and 2. Token 3 is padding too, but it still hears tokens 1 and 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n-20\n-20\n99.5\n1\n",
+          "note": "one heard token"
+        },
+        {
+          "input": "1\n1 2 2\n1 1\n1 1\n5 -5\n0\n",
+          "note": "one padding token"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 2\n-20\n-20\n-20\n-20\n-19\n-20\n100 -100\n-50 25\n75 1\n1 1 1\n",
+          "note": "the smallest features there are"
+        },
+        {
+          "input": "1\n4 2 1\n20 -20\n-20 20\n-20 -20\n20 20\n-20 20\n20 -20\n-20 -20\n20 20\n100\n-100\n50\n-75\n1 1 1 1\n",
+          "note": "the largest features next to the smallest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1\n0 0\n0 0\n0 0\n0 0\n0 1\n1 0\n9\n18\n-27\n1 1 1\n",
+          "note": "zero sits where the two pieces of the map meet"
+        },
+        {
+          "input": "1\n4 1 2\n1\n2\n3\n4\n1\n2\n3\n4\n1 1\n2 2\n3 3\n4 4\n0 0 0 0\n",
+          "note": "everything is padding"
+        },
+        {
+          "input": "1\n5 1 1\n1\n1\n1\n1\n1\n0\n0\n20\n0\n0\n1\n3\n100\n5\n7\n1 1 0 1 1\n",
+          "note": "padding in the middle with a huge value"
+        },
+        {
+          "input": "1\n4 2 1\n1 -1\n2 -2\n3 -3\n-4 4\n1 1\n2 2\n3 3\n-4 0\n10\n20\n30\n40\n0 0 0 1\n",
+          "note": "only the last token is heard"
+        },
+        {
+          "input": "1\n5 3 2\n1 2 3\n-1 -2 -3\n0 0 0\n5 5 5\n-9 9 0\n1 -1 2\n1 -1 2\n1 -1 2\n1 -1 2\n1 -1 2\n2 1\n4 3\n6 5\n8 7\n10 9\n1 1 1 1 1\n",
+          "note": "all keys equal: a running mean"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          "padding"
+        ],
+        [
+          13,
+          40,
+          9,
+          "tiny"
+        ],
+        [
+          14,
+          40,
+          9,
+          "wide"
+        ],
+        [
+          15,
+          25,
+          30,
+          "mix"
+        ],
+        [
+          16,
+          25,
+          30,
+          "padding"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          "tinyfull"
+        ],
+        [
+          32,
+          20,
+          1000,
+          "padding"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the numerator for one value column and take $\\phi(q_t)$ out of the sum. What is left inside does not know the query.",
+    "Two things are left inside: the sum of $\\phi(k_s)$, and the sum of $\\phi(k_s)$ times each value of $v_s$. Both only grow as $t$ moves on.",
+    "Make an array of shape `(n, d, m)` with every key feature times every value, zero out the padding rows, and run `cumsum` over the tokens. Then one small product with $\\phi(q_t)$ a token is enough."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · (d + m))",
+      "space": "O(n · (d + m))",
+      "summary": "For each token go over all tokens up to it, work out the score with each heard one, and add up scores and scored values."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d · m)",
+      "space": "O(n · d · m)",
+      "summary": "The query leaves the sum, so running totals of the key features and of key features times values answer every token with one small product."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left the positive map as a curve, with the keys heard so far as dots on it. On the right the share of each earlier token in the output. Play brings in one token after another; a control picks the query.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"query","kind":"choice","label":{"en":"The query","hi-Latn":"Query"},"values":["(3, -3)","(0, 0)","(-3, 3)"],"start":0}],"marks":[{"type":"line","points":[[-3.5,0.0302],[-3.333,0.03567],[-3.167,0.04214],[-3,0.04979],[-2.833,0.05882],[-2.667,0.06948],[-2.5,0.08208],[-2.333,0.09697],[-2.167,0.1146],[-2,0.1353],[-1.833,0.1599],[-1.667,0.1889],[-1.5,0.2231],[-1.333,0.2636],[-1.167,0.3114],[-1,0.3679],[-0.8333,0.4346],[-0.6667,0.5134],[-0.5,0.6065],[-0.3333,0.7165],[-0.1667,0.8465],[0,1],[0.1667,1.167],[0.3333,1.333],[0.5,1.5],[0.6667,1.667],[0.8333,1.833],[1,2],[1.167,2.167],[1.333,2.333],[1.5,2.5],[1.667,2.667],[1.833,2.833],[2,3],[2.167,3.167],[2.333,3.333],[2.5,3.5],[2.667,3.667],[2.833,3.833],[3,4],[3.167,4.167],[3.333,4.333],[3.5,4.5]],"tone":"mute"},{"type":"dots","points":[[1,2]],"tone":"second","big":true},{"type":"dots","points":[[-2,0.1353]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[1,2],[-1,0.3679]],"tone":"second","big":true},{"type":"dots","points":[[-2,0.1353],[0.5,1.5]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[1,2],[-1,0.3679],[-3,0.04979]],"tone":"second","big":true},{"type":"dots","points":[[-2,0.1353],[0.5,1.5],[3,4]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[1,2],[-1,0.3679],[-3,0.04979],[0,1]],"tone":"second","big":true},{"type":"dots","points":[[-2,0.1353],[0.5,1.5],[3,4],[1.5,2.5]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[1,2],[-1,0.3679],[-3,0.04979],[0,1],[3,4]],"tone":"second","big":true},{"type":"dots","points":[[-2,0.1353],[0.5,1.5],[3,4],[1.5,2.5],[-2.5,0.08208]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[1,2],[-1,0.3679],[-3,0.04979],[0,1],[3,4],[-0.5,0.6065]],"tone":"second","big":true},{"type":"dots","points":[[-2,0.1353],[0.5,1.5],[3,4],[1.5,2.5],[-2.5,0.08208],[2,3]],"tone":"third","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Token 1 joins with score 8.01. All scores add up to 8.01, so its share is 1.00.","hi-Latn":"Token 1 score 8.01 ke saath judta hai. Saare scores ka sum 8.01 hai, isliye uska hissa 1.00 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,1,2],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[1,0,0,0,0,0,0],"range":[0,1],"tones":["main","mute","bad","mute","mute","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"10","tone":"mute"},{"label":"Sum of scores","value":"8.01","tone":"second"},{"label":"Output","value":"10.00","tone":"main"}]},{"caption":{"en":"Token 2 joins with score 1.55. All scores add up to 9.55, so its share is 0.16.","hi-Latn":"Token 2 score 1.55 ke saath judta hai. Saare scores ka sum 9.55 hai, isliye uska hissa 0.16 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,3,4],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.8381,0.1619,0,0,0,0,0],"range":[0,1],"tones":["second","main","bad","mute","mute","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"40","tone":"mute"},{"label":"Sum of scores","value":"9.55","tone":"second"},{"label":"Output","value":"14.86","tone":"main"}]},{"caption":{"en":"Token 3 is padding: nobody hears it, so all shares and the output stay as they were.","hi-Latn":"Token 3 padding hai: use koi nahi sunta, isliye saare hisse aur output wahi rehte hain."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,3,4],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.8381,0.1619,0,0,0,0,0],"range":[0,1],"tones":["second","second","bad","mute","mute","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"-20","tone":"mute"},{"label":"Sum of scores","value":"9.55","tone":"second"},{"label":"Output","value":"14.86","tone":"main"}]},{"caption":{"en":"Token 4 joins with score 0.40. All scores add up to 9.95, so its share is 0.04.","hi-Latn":"Token 4 score 0.40 ke saath judta hai. Saare scores ka sum 9.95 hai, isliye uska hissa 0.04 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,5,6],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.8046,0.1554,0,0.04002,0,0,0],"range":[0,1],"tones":["second","second","bad","main","mute","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"60","tone":"mute"},{"label":"Sum of scores","value":"9.95","tone":"second"},{"label":"Output","value":"16.66","tone":"main"}]},{"caption":{"en":"Token 5 joins with score 4.12. All scores add up to 14.08, so its share is 0.29.","hi-Latn":"Token 5 score 4.12 ke saath judta hai. Saare scores ka sum 14.08 hai, isliye uska hissa 0.29 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,7,8],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.5688,0.1098,0,0.0283,0.293,0,0],"range":[0,1],"tones":["second","second","bad","second","main","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"30","tone":"mute"},{"label":"Sum of scores","value":"14.08","tone":"second"},{"label":"Output","value":"20.57","tone":"main"}]},{"caption":{"en":"Token 6 joins with score 16.00. All scores add up to 30.08, so its share is 0.53.","hi-Latn":"Token 6 score 16.00 ke saath judta hai. Saare scores ka sum 30.08 hai, isliye uska hissa 0.53 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,9,10],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.2662,0.0514,0,0.01324,0.1371,0.5321,0],"range":[0,1],"tones":["second","second","bad","second","second","main","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"-50","tone":"mute"},{"label":"Sum of scores","value":"30.08","tone":"second"},{"label":"Output","value":"-16.98","tone":"main"}]},{"caption":{"en":"Token 7 joins with score 2.58. All scores add up to 32.66, so its share is 0.08.","hi-Latn":"Token 7 score 2.58 ke saath judta hai. Saare scores ka sum 32.66 hai, isliye uska hissa 0.08 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,11,12],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.2452,0.04735,0,0.0122,0.1263,0.4901,0.07887],"range":[0,1],"tones":["second","second","bad","second","second","second","main"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"20","tone":"mute"},{"label":"Sum of scores","value":"32.66","tone":"second"},{"label":"Output","value":"-14.06","tone":"main"}]}]},{"frames":[{"caption":{"en":"Token 1 joins with score 2.14. All scores add up to 2.14, so its share is 1.00.","hi-Latn":"Token 1 score 2.14 ke saath judta hai. Saare scores ka sum 2.14 hai, isliye uska hissa 1.00 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,1,2],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[1,0,0,0,0,0,0],"range":[0,1],"tones":["main","mute","bad","mute","mute","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"10","tone":"mute"},{"label":"Sum of scores","value":"2.14","tone":"second"},{"label":"Output","value":"10.00","tone":"main"}]},{"caption":{"en":"Token 2 joins with score 1.87. All scores add up to 4.00, so its share is 0.47.","hi-Latn":"Token 2 score 1.87 ke saath judta hai. Saare scores ka sum 4.00 hai, isliye uska hissa 0.47 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,3,4],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.5334,0.4666,0,0,0,0,0],"range":[0,1],"tones":["second","main","bad","mute","mute","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"40","tone":"mute"},{"label":"Sum of scores","value":"4.00","tone":"second"},{"label":"Output","value":"24.00","tone":"main"}]},{"caption":{"en":"Token 3 is padding: nobody hears it, so all shares and the output stay as they were.","hi-Latn":"Token 3 padding hai: use koi nahi sunta, isliye saare hisse aur output wahi rehte hain."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,3,4],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.5334,0.4666,0,0,0,0,0],"range":[0,1],"tones":["second","second","bad","mute","mute","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"-20","tone":"mute"},{"label":"Sum of scores","value":"4.00","tone":"second"},{"label":"Output","value":"24.00","tone":"main"}]},{"caption":{"en":"Token 4 joins with score 4.05. All scores add up to 8.05, so its share is 0.50.","hi-Latn":"Token 4 score 4.05 ke saath judta hai. Saare scores ka sum 8.05 hai, isliye uska hissa 0.50 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,5,6],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.2652,0.2319,0,0.5029,0,0,0],"range":[0,1],"tones":["second","second","bad","main","mute","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"60","tone":"mute"},{"label":"Sum of scores","value":"8.05","tone":"second"},{"label":"Output","value":"42.10","tone":"main"}]},{"caption":{"en":"Token 5 joins with score 3.50. All scores add up to 11.55, so its share is 0.30.","hi-Latn":"Token 5 score 3.50 ke saath judta hai. Saare scores ka sum 11.55 hai, isliye uska hissa 0.30 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,7,8],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.1848,0.1617,0,0.3505,0.303,0,0],"range":[0,1],"tones":["second","second","bad","second","main","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"30","tone":"mute"},{"label":"Sum of scores","value":"11.55","tone":"second"},{"label":"Output","value":"38.44","tone":"main"}]},{"caption":{"en":"Token 6 joins with score 4.08. All scores add up to 15.64, so its share is 0.26.","hi-Latn":"Token 6 score 4.08 ke saath judta hai. Saare scores ka sum 15.64 hai, isliye uska hissa 0.26 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,9,10],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.1366,0.1195,0,0.259,0.2239,0.2611,0],"range":[0,1],"tones":["second","second","bad","second","second","main","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"-50","tone":"mute"},{"label":"Sum of scores","value":"15.64","tone":"second"},{"label":"Output","value":"15.35","tone":"main"}]},{"caption":{"en":"Token 7 joins with score 3.61. All scores add up to 19.24, so its share is 0.19.","hi-Latn":"Token 7 score 3.61 ke saath judta hai. Saare scores ka sum 19.24 hai, isliye uska hissa 0.19 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,11,12],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.111,0.09707,0,0.2105,0.1819,0.2121,0.1874],"range":[0,1],"tones":["second","second","bad","second","second","second","main"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"20","tone":"mute"},{"label":"Sum of scores","value":"19.24","tone":"second"},{"label":"Output","value":"16.22","tone":"main"}]}]},{"frames":[{"caption":{"en":"Token 1 joins with score 0.64. All scores add up to 0.64, so its share is 1.00.","hi-Latn":"Token 1 score 0.64 ke saath judta hai. Saare scores ka sum 0.64 hai, isliye uska hissa 1.00 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,1,2],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[1,0,0,0,0,0,0],"range":[0,1],"tones":["main","mute","bad","mute","mute","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"10","tone":"mute"},{"label":"Sum of scores","value":"0.64","tone":"second"},{"label":"Output","value":"10.00","tone":"main"}]},{"caption":{"en":"Token 2 joins with score 6.02. All scores add up to 6.66, so its share is 0.90.","hi-Latn":"Token 2 score 6.02 ke saath judta hai. Saare scores ka sum 6.66 hai, isliye uska hissa 0.90 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,3,4],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.09624,0.9038,0,0,0,0,0],"range":[0,1],"tones":["second","main","bad","mute","mute","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"40","tone":"mute"},{"label":"Sum of scores","value":"6.66","tone":"second"},{"label":"Output","value":"37.11","tone":"main"}]},{"caption":{"en":"Token 3 is padding: nobody hears it, so all shares and the output stay as they were.","hi-Latn":"Token 3 padding hai: use koi nahi sunta, isliye saare hisse aur output wahi rehte hain."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,3,4],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.09624,0.9038,0,0,0,0,0],"range":[0,1],"tones":["second","second","bad","mute","mute","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"-20","tone":"mute"},{"label":"Sum of scores","value":"6.66","tone":"second"},{"label":"Output","value":"37.11","tone":"main"}]},{"caption":{"en":"Token 4 joins with score 16.00. All scores add up to 22.66, so its share is 0.71.","hi-Latn":"Token 4 score 16.00 ke saath judta hai. Saare scores ka sum 22.66 hai, isliye uska hissa 0.71 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,5,6],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.02828,0.2656,0,0.7061,0,0,0],"range":[0,1],"tones":["second","second","bad","main","mute","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"60","tone":"mute"},{"label":"Sum of scores","value":"22.66","tone":"second"},{"label":"Output","value":"53.27","tone":"main"}]},{"caption":{"en":"Token 5 joins with score 10.05. All scores add up to 32.71, so its share is 0.31.","hi-Latn":"Token 5 score 10.05 ke saath judta hai. Saare scores ka sum 32.71 hai, isliye uska hissa 0.31 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,7,8],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.01959,0.184,0,0.4892,0.3072,0,0],"range":[0,1],"tones":["second","second","bad","second","main","mute","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"30","tone":"mute"},{"label":"Sum of scores","value":"32.71","tone":"second"},{"label":"Output","value":"46.12","tone":"main"}]},{"caption":{"en":"Token 6 joins with score 0.53. All scores add up to 33.24, so its share is 0.02.","hi-Latn":"Token 6 score 0.53 ke saath judta hai. Saare scores ka sum 33.24 hai, isliye uska hissa 0.02 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,9,10],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.01928,0.1811,0,0.4814,0.3023,0.01587,0],"range":[0,1],"tones":["second","second","bad","second","second","main","mute"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"-50","tone":"mute"},{"label":"Sum of scores","value":"33.24","tone":"second"},{"label":"Output","value":"44.60","tone":"main"}]},{"caption":{"en":"Token 7 joins with score 12.03. All scores add up to 45.27, so its share is 0.27.","hi-Latn":"Token 7 score 12.03 ke saath judta hai. Saare scores ka sum 45.27 hai, isliye uska hissa 0.27 hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[0,4.5],"marks":[0,11,12],"xLabel":"number x in a key","yLabel":"positive number","title":{"en":"Circle: 1st, square: 2nd number","hi-Latn":"Gol: 1st, chaukor: 2nd number"}},{"type":"bars","names":["token 1","token 2","token 3","token 4","token 5","token 6","token 7"],"values":[0.01416,0.1329,0,0.3535,0.222,0.01165,0.2657],"range":[0,1],"tones":["second","second","bad","second","second","second","main"],"title":{"en":"Share in the output","hi-Latn":"Output mein hissa"}}],"readouts":[{"label":"Value here","value":"20","tone":"mute"},{"label":"Sum of scores","value":"45.27","tone":"second"},{"label":"Output","value":"38.06","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does attention with score phi(q) · phi(k) not need the table of all pairs?",
+    "back": "The query leaves the sum: keep running totals of phi(k) and of phi(k) times v. Each output is phi(q) times the second total, divided by phi(q) times the first."
+  },
+  "related": [
+    "ml-block-rows-chosen-blocks",
+    "ml-small-latent-instead-of-keys",
+    "ml-linear-attention-moving-window"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Attention jo sirf totals yaad rakhti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d m` wali line se shuru hota hai. Phir `Q` ki `n` rows, `K` ki `n` rows, `V` ki `n` rows, aur ek line mein `heard` ki `n` values.",
+      "output_format": "Har case ke liye `n` lines: har token ka output, `m` numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`, aur saare cases ka `n` milakar zyada se zyada `20000`\n- `1 ≤ d, m ≤ 4`\n- `Q` aur `K` ka har number `-20` se `20` tak, `V` ka har number `-100` se `100` tak, zyada se zyada `3` decimals",
+      "statement_rules": {
+        "output_when_empty": "Jis token ke paas sunne ko koi nahi, use zeros ki row milti hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek value column ka numerator likho aur $\\phi(q_t)$ ko sum ke bahar nikaalo. Jo andar bachta hai use query ka pata nahi.",
+        "Andar do cheezein bachti hain: $\\phi(k_s)$ ka sum, aur $\\phi(k_s)$ guna $v_s$ ki har value ka sum. $t$ aage badhne par dono mein sirf judta hai.",
+        "`(n, d, m)` shape ka array banao jismein har key feature guna har value ho, padding rows ko zero karo, aur tokens par `cumsum` chalao. Phir har token par $\\phi(q_t)$ ke saath ek chhota product kaafi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har token ke liye us tak ke saare tokens par jao, har sune jaane wale ka score nikaalo, aur scores aur score guna values jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Query sum se bahar aa jaati hai, isliye key features ke aur key features guna values ke running totals har token ka jawab ek chhote product se de dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Keys 2, 1 aur 4 ban jaati hain. Outputs hain 10, phir (2 · 10 + 1 · 40) / 3 = 20, phir (20 + 40 + 4 · 70) / 7 = 340 / 7. Query mein ek hi number ho to query kat jaati hai."
+            },
+            {
+              "explanation": "Token 0 padding hai aur usse pehle koi nahi: zeros. Token 1 sirf khud ko sunta hai. Token 2 ke scores tokens 1 aur 2 ke saath 1 · 2 + 3 · 1 = 5 aur 1 · 1 + 3 · 5 = 16 hain. Token 3 bhi padding hai, par wo tokens 1 aur 2 ko sunta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein positive map ka curve hai, jis par ab tak suni gayi keys dots hain. Daayein output mein har pehle token ka hissa. Play ek ek token laata hai; control se query chuni jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Score phi(q) · phi(k) wali attention ko saare jodon ki table kyun nahi chahiye?",
+        "back": "Query sum se bahar aa jaati hai: phi(k) aur phi(k) guna v ke running totals rakho. Har output phi(q) guna doosra total hai, phi(q) guna pehle total se divide karke."
+      }
+    }
+  }
+}

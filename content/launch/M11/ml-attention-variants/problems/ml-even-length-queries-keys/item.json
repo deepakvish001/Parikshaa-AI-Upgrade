@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-even-length-queries-keys",
+  "version": 1,
+  "title": "Queries and keys of even length",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1630,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "normalization"
+    ],
+    "patterns": [
+      "qk-norm",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, broken program, numbers and tests; the classic idea is normalising queries and keys before attention.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention variants",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m H s p eps`, then a line with the `H` numbers of `g`. Then come `n` rows of `Q` and `m` rows of `K` with `H * s` numbers, and `m` rows of `V` with `H * p` numbers.",
+  "output_format": "For every case `n` lines with `H * p` numbers each, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n, m ≤ 400, the sum of n and the sum of m over all cases ≤ 400`\n- `1 ≤ H ≤ 8, 1 ≤ s ≤ 8, 1 ≤ p ≤ 4`\n- `0.001 ≤ eps ≤ 1, with 3 decimals`\n- `0 ≤ g[h] ≤ 1000, with 2 decimals`\n- `every other number is from -100 to 100, with 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400,
+      "note": "the sum over all cases is at most 400"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 400,
+      "note": "the sum over all cases is at most 400"
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.001"
+    },
+    {
+      "name": "g",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one query and one key.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-starter-as-given.py"
+      },
+      "expect": "WA",
+      "why": "The broken program itself: it divides the whole row by its length before the heads are cut, and divides 0 by 0 for a zero row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-stops-the-nan.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the division by zero but still measures the whole row and not one head's part."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-measures-across-tokens.py"
+      },
+      "expect": "WA",
+      "why": "After the heads are moved to the front it measures along the axis of the tokens and not along the numbers of one token."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-eps-to-the-length.py"
+      },
+      "expect": "WA",
+      "why": "Adds eps to every length, so all parts come out a little too short, and not only the tiny ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 2 2 1 0.010\n2.00 5.00\n3.00 4.00 0.00 0.00\n3.00 4.00 1.00 0.00\n-4.00 3.00 0.00 1.00\n1.00 10.00\n3.00 20.00\n",
+          "expected": "1.238406 15.000000\n",
+          "explanation": "Head 0: the query and key 0 point the same way, key 1 stands at a right angle. The scores are 2 · 1 and 2 · 0, the weights 0.8808 and 0.1192, so 1 · 0.8808 + 3 · 0.1192 = 1.2384. Head 1: its part of the query is zero, both scores are 0, and the mean of 10 and 20 is 15."
+        },
+        {
+          "input": "1\n2 2 1 2 2 0.500\n3.00\n0.00 2.00\n1.00 0.00\n0.00 5.00\n0.00 0.10\n1.00 0.00\n0.00 1.00\n",
+          "expected": "0.916827 0.083173\n0.500000 0.500000\n",
+          "explanation": "Key 1 has length 0.1, less than eps, so it is divided by 0.5 and becomes (0, 0.2). For query 0 the scores are 3 and 3 · 0.2 = 0.6, which gives 0.9168 and 0.0832. Query 1 stands at a right angle to both keys: equal weights."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 0.001\n5.00\n2.00\n-3.00\n7.00\n",
+          "note": "one query, one key"
+        },
+        {
+          "input": "1\n1 2 1 2 1 0.001\n4.00\n1.00 2.00\n2.00 1.00\n-1.00 2.00\n5.00\n9.00\n",
+          "note": "one head with two keys: the starter is right here"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1 2 1 0.001\n1000.00\n1.00 0.00\n0.00 -1.00\n100.00 0.00\n99.99 1.00\n-100.00 0.00\n1.00\n2.00\n3.00\n",
+          "note": "the largest scale: exp of 1000 must not be taken"
+        },
+        {
+          "input": "1\n1 3 2 1 1 1.000\n0.00 0.00\n5.00 -5.00\n1.00 2.00\n3.00 4.00\n5.00 6.00\n3.00 1.00\n6.00 2.00\n9.00 6.00\n",
+          "note": "scale 0: every weight is equal, whatever the keys are"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 2 1 0.001\n3.00 6.00\n0.00 0.00 0.00 0.00\n1.00 1.00 2.00 -2.00\n0.00 0.00 0.00 0.00\n3.00 3.00 1.00 -1.00\n4.00 -4.00\n8.00 8.00\n",
+          "note": "a query and a key that are zero in all heads"
+        },
+        {
+          "input": "1\n1 3 2 2 1 0.001\n6.00 6.00\n100.00 0.00 0.10 0.10\n0.10 0.10 100.00 0.00\n50.00 1.00 0.20 0.20\n-1.00 1.00 0.10 -0.10\n1.00 1.00\n5.00 5.00\n9.00 9.00\n",
+          "note": "one loud head and one quiet head in the same row"
+        },
+        {
+          "input": "1\n1 3 1 2 1 1.000\n2.00\n0.60 0.60\n0.70 0.70\n0.80 0.80\n0.00 0.90\n1.00\n10.00\n100.00\n",
+          "note": "lengths just under and just over eps"
+        },
+        {
+          "input": "1\n2 3 3 1 1 0.001\n1.00 2.00 3.00\n5.00 -0.01 100.00\n-3.00 2.00 0.50\n1.00 1.00 1.00\n-2.00 30.00 0.40\n0.05 -7.00 -9.00\n1.00 2.00 3.00\n4.00 5.00 6.00\n7.00 8.00 9.00\n",
+          "note": "parts of one number become plus or minus one"
+        },
+        {
+          "input": "1\n4 2 2 1 3 0.100\n2.00 0.50\n1.00 -1.00\n0.05 0.05\n-4.00 0.00\n0.00 9.00\n3.00 0.02\n-0.04 -6.00\n1.00 2.00 3.00 4.00 5.00 6.00\n-1.00 0.50 7.00 2.00 -2.00 0.00\n",
+          "note": "more queries than keys, values wider than keys"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "zero"
+        ],
+        [
+          13,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          20,
+          6,
+          "single"
+        ],
+        [
+          15,
+          30,
+          8,
+          "zero"
+        ],
+        [
+          16,
+          30,
+          7,
+          "sharp"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          400,
+          "full"
+        ],
+        [
+          22,
+          4,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30,
+          13,
+          "zero"
+        ],
+        [
+          32,
+          30,
+          13,
+          "sharp"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one query and one key with two heads, and print the length of each head's part just before the scores are worked out. What should it be?",
+    "Follow the shapes line by line. Over which numbers does the program take the root of the sum of squares, and over which does the formula take it?",
+    "Cut into heads first, then measure each part along its last axis. A part that is shorter than `eps` is divided by `eps`, so an all-zero part stays zero and gives score 0 everywhere."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * m * H * (s + p))",
+      "space": "O(m * H * (s + p))",
+      "summary": "Follow the formula for one head and one query at a time with plain lists."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * m * H * (s + p))",
+      "space": "O(n * m * H)",
+      "summary": "Cut into heads first, then divide each head's part by its own length, never by less than eps, and run a softmax with the head's scale."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One query and three keys of one head as arrows. Key C grows step by step. Compare raw arrows with arrows of length 1, and watch the attention weights in the bars.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"kind","kind":"choice","label":{"en":"Arrows","hi-Latn":"Teer"},"values":["raw","length 1"],"start":0}],"marks":[{"type":"line","points":[[1,0],[0.9877,0.1564],[0.9511,0.309],[0.891,0.454],[0.809,0.5878],[0.7071,0.7071],[0.5878,0.809],[0.454,0.891],[0.309,0.9511],[0.1564,0.9877],[6.123e-17,1],[-0.1564,0.9877],[-0.309,0.9511],[-0.454,0.891],[-0.5878,0.809],[-0.7071,0.7071],[-0.809,0.5878],[-0.891,0.454],[-0.9511,0.309],[-0.9877,0.1564],[-1,1.225e-16],[-0.9877,-0.1564],[-0.9511,-0.309],[-0.891,-0.454],[-0.809,-0.5878],[-0.7071,-0.7071],[-0.5878,-0.809],[-0.454,-0.891],[-0.309,-0.9511],[-0.1564,-0.9877],[-1.837e-16,-1],[0.1564,-0.9877],[0.309,-0.9511],[0.454,-0.891],[0.5878,-0.809],[0.7071,-0.7071],[0.809,-0.5878],[0.891,-0.454],[0.9511,-0.309],[0.9877,-0.1564],[1,-2.449e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.7,0.3],[0,0,-0.6,1.5]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.7,-0.24]],"tone":"third"},{"type":"arrows","pairs":[[0,0,1.2,0.9]],"tone":"main"},{"type":"words","at":[1.95,0.35],"text":{"en":"A"},"tone":"second"},{"type":"words","at":[-1.1,1.9],"text":{"en":"B"},"tone":"second"},{"type":"words","at":[0.9,-0.59],"text":{"en":"C"},"tone":"third"},{"type":"words","at":[1.1,1.65],"text":{"en":"query"},"tone":"main"},{"type":"arrows","pairs":[[0,0,1.4,-0.48]],"tone":"third"},{"type":"words","at":[1.6,-0.83],"text":{"en":"C"},"tone":"third"},{"type":"arrows","pairs":[[0,0,2.1,-0.72]],"tone":"third"},{"type":"words","at":[2.3,-1.07],"text":{"en":"C"},"tone":"third"},{"type":"arrows","pairs":[[0,0,2.8,-0.96]],"tone":"bad"},{"type":"words","at":[3,-1.31],"text":{"en":"C"},"tone":"third"},{"type":"arrows","pairs":[[0,0,3.5,-1.2]],"tone":"bad"},{"type":"words","at":[3.7,-1.55],"text":{"en":"C"},"tone":"third"},{"type":"arrows","pairs":[[0,0,4.2,-1.44]],"tone":"bad"},{"type":"words","at":[4.4,-1.79],"text":{"en":"C"},"tone":"third"},{"type":"arrows","pairs":[[0,0,4.9,-1.68]],"tone":"bad"},{"type":"words","at":[5.1,-2.03],"text":{"en":"C"},"tone":"third"},{"type":"arrows","pairs":[[0,0,5.6,-1.92]],"tone":"bad"},{"type":"words","at":[5.8,-2.27],"text":{"en":"C"},"tone":"third"},{"type":"arrows","pairs":[[0,0,0.9848,0.1738],[0,0,-0.3714,0.9285]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.9459,-0.3243]],"tone":"third"},{"type":"arrows","pairs":[[0,0,0.8,0.6]],"tone":"main"},{"type":"words","at":[1.235,0.2238],"text":{"en":"A"},"tone":"second"},{"type":"words","at":[-0.8714,1.328],"text":{"en":"B"},"tone":"second"},{"type":"words","at":[1.146,-0.6743],"text":{"en":"C"},"tone":"third"},{"type":"words","at":[0.7,1.35],"text":{"en":"query"},"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Key C has length 0.74. Weights: A 0.73, B 0.14, C 0.14. Key A gets the most.","hi-Latn":"Key C ki lambai 0.74 hai. Weights: A 0.73, B 0.14, C 0.14. Sabse zyada key A ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,1,2,3,4,5,6,7],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.7291,0.1359,0.1351],"range":[0,1],"tones":["second","second","third"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"2.31","tone":"second"},{"label":"Score C","value":"0.62","tone":"third"}]},{"caption":{"en":"Key C has length 1.48. Weights: A 0.65, B 0.12, C 0.23. Key A gets the most.","hi-Latn":"Key C ki lambai 1.48 hai. Weights: A 0.65, B 0.12, C 0.23. Sabse zyada key A ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,1,8,3,4,5,9,7],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.6527,0.1216,0.2257],"range":[0,1],"tones":["second","second","third"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"2.31","tone":"second"},{"label":"Score C","value":"1.25","tone":"third"}]},{"caption":{"en":"Key C has length 2.22. Weights: A 0.55, B 0.10, C 0.35. Key A gets the most.","hi-Latn":"Key C ki lambai 2.22 hai. Weights: A 0.55, B 0.10, C 0.35. Sabse zyada key A ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,1,10,3,4,5,11,7],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.5459,0.1017,0.3523],"range":[0,1],"tones":["second","second","third"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"2.31","tone":"second"},{"label":"Score C","value":"1.87","tone":"third"}]},{"caption":{"en":"Key C has length 2.96. Weights: A 0.42, B 0.08, C 0.50. Key C gets the most.","hi-Latn":"Key C ki lambai 2.96 hai. Weights: A 0.42, B 0.08, C 0.50. Sabse zyada key C ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,1,12,3,4,5,13,7],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.4183,0.07795,0.5038],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"2.31","tone":"second"},{"label":"Score C","value":"2.50","tone":"third"}]},{"caption":{"en":"Key C has length 3.70. Weights: A 0.29, B 0.05, C 0.65. Key C gets the most.","hi-Latn":"Key C ki lambai 3.70 hai. Weights: A 0.29, B 0.05, C 0.65. Sabse zyada key C ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,1,14,3,4,5,15,7],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.2912,0.05427,0.6545],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"2.31","tone":"second"},{"label":"Score C","value":"3.12","tone":"third"}]},{"caption":{"en":"Key C has length 4.44. Weights: A 0.19, B 0.03, C 0.78. Key C gets the most.","hi-Latn":"Key C ki lambai 4.44 hai. Weights: A 0.19, B 0.03, C 0.78. Sabse zyada key C ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,1,16,3,4,5,17,7],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.1858,0.03463,0.7796],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"2.31","tone":"second"},{"label":"Score C","value":"3.74","tone":"third"}]},{"caption":{"en":"Key C has length 5.18. Weights: A 0.11, B 0.02, C 0.87. Key C gets the most.","hi-Latn":"Key C ki lambai 5.18 hai. Weights: A 0.11, B 0.02, C 0.87. Sabse zyada key C ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,1,18,3,4,5,19,7],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.1109,0.02067,0.8684],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"2.31","tone":"second"},{"label":"Score C","value":"4.37","tone":"third"}]},{"caption":{"en":"Key C has length 5.92. Weights: A 0.06, B 0.01, C 0.92. Key C gets the most.","hi-Latn":"Key C ki lambai 5.92 hai. Weights: A 0.06, B 0.01, C 0.92. Sabse zyada key C ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,1,20,3,4,5,21,7],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.06329,0.0118,0.9249],"range":[0,1],"tones":["second","second","bad"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"2.31","tone":"second"},{"label":"Score C","value":"4.99","tone":"third"}]}]},{"frames":[{"caption":{"en":"Key C has length 0.74, drawn as 1. Weights: A 0.74, B 0.06, C 0.20. Key A gets the most.","hi-Latn":"Key C ki lambai 0.74 hai, 1 banakar dikhayi. Weights: A 0.74, B 0.06, C 0.20. Sabse zyada key A ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,22,23,24,25,26,27,28],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.7424,0.05923,0.1984],"range":[0,1],"tones":["second","second","third"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"3.57","tone":"second"},{"label":"Score C","value":"2.25","tone":"third"}]},{"caption":{"en":"Key C has length 1.48, drawn as 1. Weights: A 0.74, B 0.06, C 0.20. Key A gets the most.","hi-Latn":"Key C ki lambai 1.48 hai, 1 banakar dikhayi. Weights: A 0.74, B 0.06, C 0.20. Sabse zyada key A ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,22,23,24,25,26,27,28],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.7424,0.05923,0.1984],"range":[0,1],"tones":["second","second","third"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"3.57","tone":"second"},{"label":"Score C","value":"2.25","tone":"third"}]},{"caption":{"en":"Key C has length 2.22, drawn as 1. Weights: A 0.74, B 0.06, C 0.20. Key A gets the most.","hi-Latn":"Key C ki lambai 2.22 hai, 1 banakar dikhayi. Weights: A 0.74, B 0.06, C 0.20. Sabse zyada key A ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,22,23,24,25,26,27,28],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.7424,0.05923,0.1984],"range":[0,1],"tones":["second","second","third"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"3.57","tone":"second"},{"label":"Score C","value":"2.25","tone":"third"}]},{"caption":{"en":"Key C has length 2.96, drawn as 1. Weights: A 0.74, B 0.06, C 0.20. Key A gets the most.","hi-Latn":"Key C ki lambai 2.96 hai, 1 banakar dikhayi. Weights: A 0.74, B 0.06, C 0.20. Sabse zyada key A ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,22,23,24,25,26,27,28],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.7424,0.05923,0.1984],"range":[0,1],"tones":["second","second","third"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"3.57","tone":"second"},{"label":"Score C","value":"2.25","tone":"third"}]},{"caption":{"en":"Key C has length 3.70, drawn as 1. Weights: A 0.74, B 0.06, C 0.20. Key A gets the most.","hi-Latn":"Key C ki lambai 3.70 hai, 1 banakar dikhayi. Weights: A 0.74, B 0.06, C 0.20. Sabse zyada key A ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,22,23,24,25,26,27,28],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.7424,0.05923,0.1984],"range":[0,1],"tones":["second","second","third"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"3.57","tone":"second"},{"label":"Score C","value":"2.25","tone":"third"}]},{"caption":{"en":"Key C has length 4.44, drawn as 1. Weights: A 0.74, B 0.06, C 0.20. Key A gets the most.","hi-Latn":"Key C ki lambai 4.44 hai, 1 banakar dikhayi. Weights: A 0.74, B 0.06, C 0.20. Sabse zyada key A ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,22,23,24,25,26,27,28],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.7424,0.05923,0.1984],"range":[0,1],"tones":["second","second","third"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"3.57","tone":"second"},{"label":"Score C","value":"2.25","tone":"third"}]},{"caption":{"en":"Key C has length 5.18, drawn as 1. Weights: A 0.74, B 0.06, C 0.20. Key A gets the most.","hi-Latn":"Key C ki lambai 5.18 hai, 1 banakar dikhayi. Weights: A 0.74, B 0.06, C 0.20. Sabse zyada key A ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,22,23,24,25,26,27,28],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.7424,0.05923,0.1984],"range":[0,1],"tones":["second","second","third"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"3.57","tone":"second"},{"label":"Score C","value":"2.25","tone":"third"}]},{"caption":{"en":"Key C has length 5.92, drawn as 1. Weights: A 0.74, B 0.06, C 0.20. Key A gets the most.","hi-Latn":"Key C ki lambai 5.92 hai, 1 banakar dikhayi. Weights: A 0.74, B 0.06, C 0.20. Sabse zyada key A ko."},"panels":[{"type":"plot","x":[-2.2,6.6],"y":[-3,3],"marks":[0,22,23,24,25,26,27,28],"xLabel":"number 0","yLabel":"number 1","equal":true,"title":{"en":"Query and keys","hi-Latn":"Query aur keys"}},{"type":"bars","names":["A","B","C"],"values":[0.7424,0.05923,0.1984],"range":[0,1],"tones":["second","second","third"],"title":{"en":"Attention weights","hi-Latn":"Attention weights"}}],"readouts":[{"label":"Score A","value":"3.57","tone":"second"},{"label":"Score C","value":"2.25","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Where does the normalisation of queries and keys belong in multi-head attention?",
+    "back": "After the cut into heads, along the last axis, one length for each head's part. Divide by max(length, eps), then scale by a learned number and use the softmax."
+  },
+  "related": [
+    "ml-counters-share-key-sets",
+    "ml-subtract-two-attention-maps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Barabar lambai ki queries aur keys",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n m H s p eps` se shuru hota hai, phir ek line mein `g` ke `H` numbers. Phir `Q` ki `n` rows aur `K` ki `m` rows, `H * s` numbers wali, aur `V` ki `m` rows, `H * p` numbers wali.",
+      "output_format": "Har case ke liye `n` lines, har ek mein `H * p` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n, m ≤ 400, the sum of n and the sum of m over all cases ≤ 400`\n- `1 ≤ H ≤ 8, 1 ≤ s ≤ 8, 1 ≤ p ≤ 4`\n- `0.001 ≤ eps ≤ 1, with 3 decimals`\n- `0 ≤ g[h] ≤ 1000, with 2 decimals`\n- `every other number is from -100 to 100, with 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek query aur ek key hamesha hoti hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Do heads ke saath ek query aur ek key lo, aur scores nikalne se theek pehle har head ke hisse ki lambai print karo. Wo kitni honi chahiye?",
+        "Shapes ko line dar line dekho. Program squares ke sum ka root kin numbers par leta hai, aur formula kin par leta hai?",
+        "Pehle heads mein kaato, phir har hisse ko uske aakhri axis par naapo. Jo hissa `eps` se chhota hai wo `eps` se divide hota hai, isliye poora zero hissa zero rehta hai aur har jagah score 0 deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Seedhi lists se ek baar mein ek head aur ek query ke liye formula chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle heads mein kaato, phir har head ke hisse ko uski apni lambai se divide karo, eps se kam se kabhi nahi, aur head ke scale ke saath softmax chalao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Head 0: query aur key 0 ek hi disha mein hain, key 1 right angle par hai. Scores 2 · 1 aur 2 · 0 hain, weights 0.8808 aur 0.1192, isliye 1 · 0.8808 + 3 · 0.1192 = 1.2384. Head 1: query ka iska hissa zero hai, dono scores 0 hain, aur 10 aur 20 ka mean 15 hai."
+            },
+            {
+              "explanation": "Key 1 ki lambai 0.1 hai, eps se kam, isliye wo 0.5 se divide hokar (0, 0.2) banti hai. Query 0 ke scores 3 aur 3 · 0.2 = 0.6 hain, jisse 0.9168 aur 0.0832 milte hain. Query 1 dono keys se right angle par hai: weights barabar."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek head ki ek query aur teen keys teeron ki tarah. Key C har step mein lambi hoti hai. Kachche teer aur lambai 1 wale teer ko compare karo, aur bars mein attention weights dekho."
+        }
+      ],
+      "revision_card": {
+        "front": "Multi-head attention mein queries aur keys ka normalisation kahan hota hai?",
+        "back": "Heads mein kaatne ke baad, aakhri axis par, har head ke hisse ki apni lambai se. max(lambai, eps) se divide karo, phir seekhe hue number se scale karke softmax lo."
+      }
+    }
+  }
+}

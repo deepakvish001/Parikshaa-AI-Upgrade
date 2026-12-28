@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-tutors-per-question",
+  "version": 1,
+  "title": "Two tutors for every question",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "numpy",
+      "mixture-of-experts",
+      "softmax"
+    ],
+    "patterns": [
+      "top-k-selection",
+      "softmax"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic top-k router of a mixture-of-experts layer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Mixture of experts and state space",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d E m k`. Then come `n` rows of `X` with `d` numbers, `d` rows of `R` with `E` numbers, and the tables of the tutors one after the other: `E` times `d` rows with `m` numbers.",
+  "output_format": "For every question one line: the `k` chosen tutors, then the `m` numbers of the answer with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 8000`\n- `the sum of n over all cases ≤ 8000`\n- `1 ≤ d, m ≤ 8`\n- `1 ≤ k ≤ E ≤ 32`\n- `-100 ≤ X, R ≤ 100, multiples of 0.5, so scores are exact and equal means equal`\n- `-100 ≤ T ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 8000,
+      "note": "the sum over all cases is at most 8000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "E",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "X",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "R",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "T",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question and one tutor.",
+    "ties": "Equal scores: the tutor with the smaller number comes first.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-over-all-tutors.py"
+      },
+      "expect": "WA",
+      "why": "Takes the softmax over all tutors and then keeps the chosen ones, so the weights add up to less than 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-goes-to-the-last.py"
+      },
+      "expect": "WA",
+      "why": "Sorts upwards and reads the row backwards, so among equal scores the larger number comes first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exponent-too-large.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of the raw scores; past about 709 it overflows and the weights become nan."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 3 1 2\n1.0 0.0\n0.0 2.0\n2.0 0.0 2.0\n0.0 1.0 0.5\n1\n0\n0\n3\n5\n1\n",
+          "expected": "0 2 3.000000\n1 2 4.924234\n",
+          "explanation": "Question 0 scores the tutors 2, 0, 2. Tutors 0 and 2 tie, so each weighs 0.5 and the answer is 0.5 x 1 + 0.5 x 5 = 3. Question 1 scores them 0, 2, 1: the weights are 0.731059 and 0.268941, and 0.731059 x 6 + 0.268941 x 2 = 4.924234."
+        },
+        {
+          "input": "1\n1 2 3 2 2\n10.0 1.0\n100.0 100.0 0.0\n0.0 -1.0 5.0\n0.10 0\n0 2\n0.20 0\n1 0\n3 3\n3 3\n",
+          "expected": "0 1 1.537883 1.462117\n",
+          "explanation": "The scores are 1000, 999 and 5. Only their difference matters: the weights of tutors 0 and 1 are 0.731059 and 0.268941. Their answers are (1, 2) and (3, 0)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n2.0\n3.0\n1.50\n",
+          "note": "one question, one tutor"
+        },
+        {
+          "input": "1\n1 1 2 1 1\n1.0\n0.0 0.5\n4\n7\n",
+          "note": "one tutor of two"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 3 1 3\n100.0 100.0\n100.0 100.0 99.5\n100.0 100.0 100.0\n1\n1\n2\n2\n3\n3\n",
+          "note": "the largest scores of one sign, all tutors chosen"
+        },
+        {
+          "input": "1\n2 1 3 2 2\n-100.0\n100.0\n100.0 100.0 99.5\n1 2\n3 4\n5 6\n",
+          "note": "the most negative scores"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 4 2 2\n0.0 0.0 0.0\n1.0 2.0 3.0 4.0\n1.0 2.0 3.0 4.0\n1.0 2.0 3.0 4.0\n1 1\n1 1\n1 1\n2 2\n2 2\n2 2\n3 3\n3 3\n3 3\n4 4\n4 4\n4 4\n",
+          "note": "a zero question: every score is 0, the answer is 0"
+        },
+        {
+          "input": "1\n1 1 5 1 2\n1.0\n1.0 3.0 2.0 2.0 2.0\n10\n20\n30\n40\n50\n",
+          "note": "a tie at the last chosen place"
+        },
+        {
+          "input": "1\n2 1 4 1 3\n1.0\n-1.0\n0.5 0.5 0.5 0.5\n10\n20\n30\n70\n",
+          "note": "all tutors tie, all but one chosen"
+        },
+        {
+          "input": "1\n1 1 3 1 2\n50.0\n20.0 -20.0 0.0\n5\n6\n7\n",
+          "note": "very different scores: the second weight is almost 0"
+        },
+        {
+          "input": "1\n3 2 3 2 2\n-1.0 -2.0\n-2.0 0.5\n1.5 -1.5\n1.0 0.5 2.0\n1.0 1.5 0.5\n1 -1\n2 -2\n3 -3\n4 -4\n5 -5\n6 -6\n",
+          "note": "the best tutor has a negative score"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          6,
+          "huge"
+        ],
+        [
+          14,
+          30,
+          6,
+          "all"
+        ],
+        [
+          15,
+          30,
+          6,
+          "one"
+        ],
+        [
+          16,
+          40,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          8000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          150,
+          "tie"
+        ],
+        [
+          32,
+          40,
+          150,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First get all scores as one table of shape (n, E). Which matrix product gives it?",
+    "A sort that keeps the order of equal items, run on the negated scores, puts the best tutor first and settles ties by the smaller number.",
+    "Softmax does not change when you take the same number off every chosen score. Take off the best one: the largest exponent is then 0 and nothing overflows."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k (E d + d m))",
+      "space": "O(E)",
+      "summary": "For every question, pick the best unused tutor k times by looking at all scores, then add up the answers number by number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n E (d + log E) + n k d m)",
+      "space": "O(n (E + k d m))",
+      "summary": "One matrix product gives all scores, a stable sort gives the chosen tutors of every row, and one summed product mixes only the chosen tables."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A question on the left is joined to four tutors, and the chosen tutors to the answer on the right. Bars show the scores. Change how many tutors answer and step through five questions: other tutors light up and the weights change.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k","kind":"choice","label":{"en":"Tutors a question","hi-Latn":"Ek sawaal par tutor"},"values":["1","2","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Question 1 goes to T1. Answer: 1.00 x 60 = 60.0.","hi-Latn":"Sawaal 1 T1 ke paas jaata hai. Jawab: 1.00 x 60 = 60.0."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[1,2.5,0.5,2],"range":[0,3.2],"tones":["mute","main","mute","mute"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q1","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"60.0","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0","tone":"mute"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1 says 60","tone":"main"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2","tone":"mute"},{"id":"t3","x":0.5,"y":0.9,"text":"T3","tone":"mute"}],"edges":[{"from":"q","to":"t0","tone":"mute"},{"from":"q","to":"t1","tone":"main"},{"from":"t1","to":"a","text":"1.00","tone":"good"},{"from":"q","to":"t2","tone":"mute"},{"from":"q","to":"t3","tone":"mute"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"1 of 4","tone":"main"},{"label":"Answer","value":"60.0","tone":"good"}]},{"caption":{"en":"Question 2 goes to T0. Answer: 1.00 x 90 = 90.0.","hi-Latn":"Sawaal 2 T0 ke paas jaata hai. Jawab: 1.00 x 90 = 90.0."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[3,0.5,1.5,1],"range":[0,3.2],"tones":["main","mute","mute","mute"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q2","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"90.0","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0 says 90","tone":"main"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1","tone":"mute"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2","tone":"mute"},{"id":"t3","x":0.5,"y":0.9,"text":"T3","tone":"mute"}],"edges":[{"from":"q","to":"t0","tone":"main"},{"from":"t0","to":"a","text":"1.00","tone":"good"},{"from":"q","to":"t1","tone":"mute"},{"from":"q","to":"t2","tone":"mute"},{"from":"q","to":"t3","tone":"mute"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"1 of 4","tone":"main"},{"label":"Answer","value":"90.0","tone":"good"}]},{"caption":{"en":"Question 3 goes to T2. Answer: 1.00 x 40 = 40.0.","hi-Latn":"Sawaal 3 T2 ke paas jaata hai. Jawab: 1.00 x 40 = 40.0."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[0.5,1,2,2],"range":[0,3.2],"tones":["mute","mute","main","mute"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q3","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"40.0","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0","tone":"mute"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1","tone":"mute"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2 says 40","tone":"main"},{"id":"t3","x":0.5,"y":0.9,"text":"T3","tone":"mute"}],"edges":[{"from":"q","to":"t0","tone":"mute"},{"from":"q","to":"t1","tone":"mute"},{"from":"q","to":"t2","tone":"main"},{"from":"t2","to":"a","text":"1.00","tone":"good"},{"from":"q","to":"t3","tone":"mute"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"1 of 4","tone":"main"},{"label":"Answer","value":"40.0","tone":"good"}]},{"caption":{"en":"Question 4 goes to T3. Answer: 1.00 x 70 = 70.0.","hi-Latn":"Sawaal 4 T3 ke paas jaata hai. Jawab: 1.00 x 70 = 70.0."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[1.5,1.5,1.5,3],"range":[0,3.2],"tones":["mute","mute","mute","main"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q4","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"70.0","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0","tone":"mute"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1","tone":"mute"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2","tone":"mute"},{"id":"t3","x":0.5,"y":0.9,"text":"T3 says 70","tone":"main"}],"edges":[{"from":"q","to":"t0","tone":"mute"},{"from":"q","to":"t1","tone":"mute"},{"from":"q","to":"t2","tone":"mute"},{"from":"q","to":"t3","tone":"main"},{"from":"t3","to":"a","text":"1.00","tone":"good"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"1 of 4","tone":"main"},{"label":"Answer","value":"70.0","tone":"good"}]},{"caption":{"en":"Question 5 goes to T2. Answer: 1.00 x 60 = 60.0.","hi-Latn":"Sawaal 5 T2 ke paas jaata hai. Jawab: 1.00 x 60 = 60.0."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[2,0,2.5,1],"range":[0,3.2],"tones":["mute","mute","main","mute"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q5","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"60.0","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0","tone":"mute"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1","tone":"mute"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2 says 60","tone":"main"},{"id":"t3","x":0.5,"y":0.9,"text":"T3","tone":"mute"}],"edges":[{"from":"q","to":"t0","tone":"mute"},{"from":"q","to":"t1","tone":"mute"},{"from":"q","to":"t2","tone":"main"},{"from":"t2","to":"a","text":"1.00","tone":"good"},{"from":"q","to":"t3","tone":"mute"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"1 of 4","tone":"main"},{"label":"Answer","value":"60.0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Question 1 goes to T1, T3. Answer: 0.62 x 60 + 0.38 x 80 = 67.6.","hi-Latn":"Sawaal 1 T1, T3 ke paas jaata hai. Jawab: 0.62 x 60 + 0.38 x 80 = 67.6."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[1,2.5,0.5,2],"range":[0,3.2],"tones":["mute","main","mute","main"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q1","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"67.6","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0","tone":"mute"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1 says 60","tone":"main"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2","tone":"mute"},{"id":"t3","x":0.5,"y":0.9,"text":"T3 says 80","tone":"main"}],"edges":[{"from":"q","to":"t0","tone":"mute"},{"from":"q","to":"t1","tone":"main"},{"from":"t1","to":"a","text":"0.62","tone":"good"},{"from":"q","to":"t2","tone":"mute"},{"from":"q","to":"t3","tone":"main"},{"from":"t3","to":"a","text":"0.38","tone":"good"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"2 of 4","tone":"main"},{"label":"Answer","value":"67.6","tone":"good"}]},{"caption":{"en":"Question 2 goes to T0, T2. Answer: 0.82 x 90 + 0.18 x 50 = 82.7.","hi-Latn":"Sawaal 2 T0, T2 ke paas jaata hai. Jawab: 0.82 x 90 + 0.18 x 50 = 82.7."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[3,0.5,1.5,1],"range":[0,3.2],"tones":["main","mute","main","mute"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q2","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"82.7","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0 says 90","tone":"main"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1","tone":"mute"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2 says 50","tone":"main"},{"id":"t3","x":0.5,"y":0.9,"text":"T3","tone":"mute"}],"edges":[{"from":"q","to":"t0","tone":"main"},{"from":"t0","to":"a","text":"0.82","tone":"good"},{"from":"q","to":"t1","tone":"mute"},{"from":"q","to":"t2","tone":"main"},{"from":"t2","to":"a","text":"0.18","tone":"good"},{"from":"q","to":"t3","tone":"mute"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"2 of 4","tone":"main"},{"label":"Answer","value":"82.7","tone":"good"}]},{"caption":{"en":"Question 3 goes to T2, T3. Answer: 0.50 x 40 + 0.50 x 60 = 50.0.","hi-Latn":"Sawaal 3 T2, T3 ke paas jaata hai. Jawab: 0.50 x 40 + 0.50 x 60 = 50.0."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[0.5,1,2,2],"range":[0,3.2],"tones":["mute","mute","main","main"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q3","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"50.0","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0","tone":"mute"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1","tone":"mute"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2 says 40","tone":"main"},{"id":"t3","x":0.5,"y":0.9,"text":"T3 says 60","tone":"main"}],"edges":[{"from":"q","to":"t0","tone":"mute"},{"from":"q","to":"t1","tone":"mute"},{"from":"q","to":"t2","tone":"main"},{"from":"t2","to":"a","text":"0.50","tone":"good"},{"from":"q","to":"t3","tone":"main"},{"from":"t3","to":"a","text":"0.50","tone":"good"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"2 of 4","tone":"main"},{"label":"Answer","value":"50.0","tone":"good"}]},{"caption":{"en":"Question 4 goes to T3, T0. Answer: 0.82 x 70 + 0.18 x 50 = 66.4.","hi-Latn":"Sawaal 4 T3, T0 ke paas jaata hai. Jawab: 0.82 x 70 + 0.18 x 50 = 66.4."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[1.5,1.5,1.5,3],"range":[0,3.2],"tones":["main","mute","mute","main"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q4","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"66.4","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0 says 50","tone":"main"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1","tone":"mute"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2","tone":"mute"},{"id":"t3","x":0.5,"y":0.9,"text":"T3 says 70","tone":"main"}],"edges":[{"from":"q","to":"t0","tone":"main"},{"from":"t0","to":"a","text":"0.18","tone":"good"},{"from":"q","to":"t1","tone":"mute"},{"from":"q","to":"t2","tone":"mute"},{"from":"q","to":"t3","tone":"main"},{"from":"t3","to":"a","text":"0.82","tone":"good"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"2 of 4","tone":"main"},{"label":"Answer","value":"66.4","tone":"good"}]},{"caption":{"en":"Question 5 goes to T2, T0. Answer: 0.62 x 60 + 0.38 x 80 = 67.6.","hi-Latn":"Sawaal 5 T2, T0 ke paas jaata hai. Jawab: 0.62 x 60 + 0.38 x 80 = 67.6."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[2,0,2.5,1],"range":[0,3.2],"tones":["main","mute","main","mute"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q5","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"67.6","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0 says 80","tone":"main"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1","tone":"mute"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2 says 60","tone":"main"},{"id":"t3","x":0.5,"y":0.9,"text":"T3","tone":"mute"}],"edges":[{"from":"q","to":"t0","tone":"main"},{"from":"t0","to":"a","text":"0.38","tone":"good"},{"from":"q","to":"t1","tone":"mute"},{"from":"q","to":"t2","tone":"main"},{"from":"t2","to":"a","text":"0.62","tone":"good"},{"from":"q","to":"t3","tone":"mute"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"2 of 4","tone":"main"},{"label":"Answer","value":"67.6","tone":"good"}]}]},{"frames":[{"caption":{"en":"Question 1 goes to T1, T3, T0. Answer: 0.55 x 60 + 0.33 x 80 + 0.12 x 40 = 64.2.","hi-Latn":"Sawaal 1 T1, T3, T0 ke paas jaata hai. Jawab: 0.55 x 60 + 0.33 x 80 + 0.12 x 40 = 64.2."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[1,2.5,0.5,2],"range":[0,3.2],"tones":["main","main","mute","main"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q1","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"64.2","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0 says 40","tone":"main"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1 says 60","tone":"main"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2","tone":"mute"},{"id":"t3","x":0.5,"y":0.9,"text":"T3 says 80","tone":"main"}],"edges":[{"from":"q","to":"t0","tone":"main"},{"from":"t0","to":"a","text":"0.12","tone":"good"},{"from":"q","to":"t1","tone":"main"},{"from":"t1","to":"a","text":"0.55","tone":"good"},{"from":"q","to":"t2","tone":"mute"},{"from":"q","to":"t3","tone":"main"},{"from":"t3","to":"a","text":"0.33","tone":"good"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"3 of 4","tone":"main"},{"label":"Answer","value":"64.2","tone":"good"}]},{"caption":{"en":"Question 2 goes to T0, T2, T3. Answer: 0.74 x 90 + 0.16 x 50 + 0.10 x 10 = 75.5.","hi-Latn":"Sawaal 2 T0, T2, T3 ke paas jaata hai. Jawab: 0.74 x 90 + 0.16 x 50 + 0.10 x 10 = 75.5."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[3,0.5,1.5,1],"range":[0,3.2],"tones":["main","mute","main","main"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q2","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"75.5","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0 says 90","tone":"main"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1","tone":"mute"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2 says 50","tone":"main"},{"id":"t3","x":0.5,"y":0.9,"text":"T3 says 10","tone":"main"}],"edges":[{"from":"q","to":"t0","tone":"main"},{"from":"t0","to":"a","text":"0.74","tone":"good"},{"from":"q","to":"t1","tone":"mute"},{"from":"q","to":"t2","tone":"main"},{"from":"t2","to":"a","text":"0.16","tone":"good"},{"from":"q","to":"t3","tone":"main"},{"from":"t3","to":"a","text":"0.10","tone":"good"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"3 of 4","tone":"main"},{"label":"Answer","value":"75.5","tone":"good"}]},{"caption":{"en":"Question 3 goes to T2, T3, T1. Answer: 0.42 x 40 + 0.42 x 60 + 0.16 x 70 = 53.1.","hi-Latn":"Sawaal 3 T2, T3, T1 ke paas jaata hai. Jawab: 0.42 x 40 + 0.42 x 60 + 0.16 x 70 = 53.1."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[0.5,1,2,2],"range":[0,3.2],"tones":["mute","main","main","main"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q3","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"53.1","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0","tone":"mute"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1 says 70","tone":"main"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2 says 40","tone":"main"},{"id":"t3","x":0.5,"y":0.9,"text":"T3 says 60","tone":"main"}],"edges":[{"from":"q","to":"t0","tone":"mute"},{"from":"q","to":"t1","tone":"main"},{"from":"t1","to":"a","text":"0.16","tone":"good"},{"from":"q","to":"t2","tone":"main"},{"from":"t2","to":"a","text":"0.42","tone":"good"},{"from":"q","to":"t3","tone":"main"},{"from":"t3","to":"a","text":"0.42","tone":"good"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"3 of 4","tone":"main"},{"label":"Answer","value":"53.1","tone":"good"}]},{"caption":{"en":"Question 4 goes to T3, T0, T1. Answer: 0.69 x 70 + 0.15 x 50 + 0.15 x 30 = 60.7.","hi-Latn":"Sawaal 4 T3, T0, T1 ke paas jaata hai. Jawab: 0.69 x 70 + 0.15 x 50 + 0.15 x 30 = 60.7."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[1.5,1.5,1.5,3],"range":[0,3.2],"tones":["main","main","mute","main"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q4","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"60.7","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0 says 50","tone":"main"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1 says 30","tone":"main"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2","tone":"mute"},{"id":"t3","x":0.5,"y":0.9,"text":"T3 says 70","tone":"main"}],"edges":[{"from":"q","to":"t0","tone":"main"},{"from":"t0","to":"a","text":"0.15","tone":"good"},{"from":"q","to":"t1","tone":"main"},{"from":"t1","to":"a","text":"0.15","tone":"good"},{"from":"q","to":"t2","tone":"mute"},{"from":"q","to":"t3","tone":"main"},{"from":"t3","to":"a","text":"0.69","tone":"good"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"3 of 4","tone":"main"},{"label":"Answer","value":"60.7","tone":"good"}]},{"caption":{"en":"Question 5 goes to T2, T0, T3. Answer: 0.55 x 60 + 0.33 x 80 + 0.12 x 30 = 63.0.","hi-Latn":"Sawaal 5 T2, T0, T3 ke paas jaata hai. Jawab: 0.55 x 60 + 0.33 x 80 + 0.12 x 30 = 63.0."},"panels":[{"type":"bars","names":["T0","T1","T2","T3"],"values":[2,0,2.5,1],"range":[0,3.2],"tones":["main","mute","main","main"],"title":{"en":"Router score of each tutor","hi-Latn":"Har tutor ka router score"}},{"type":"net","nodes":[{"id":"q","x":0.08,"y":0.5,"text":"Q5","tone":"main"},{"id":"a","x":0.92,"y":0.5,"text":"63.0","tone":"good"},{"id":"t0","x":0.5,"y":0.1,"text":"T0 says 80","tone":"main"},{"id":"t1","x":0.5,"y":0.3667,"text":"T1","tone":"mute"},{"id":"t2","x":0.5,"y":0.6333,"text":"T2 says 60","tone":"main"},{"id":"t3","x":0.5,"y":0.9,"text":"T3 says 30","tone":"main"}],"edges":[{"from":"q","to":"t0","tone":"main"},{"from":"t0","to":"a","text":"0.33","tone":"good"},{"from":"q","to":"t1","tone":"mute"},{"from":"q","to":"t2","tone":"main"},{"from":"t2","to":"a","text":"0.55","tone":"good"},{"from":"q","to":"t3","tone":"main"},{"from":"t3","to":"a","text":"0.12","tone":"good"}],"title":{"en":"Who answers, with what weight","hi-Latn":"Kaun jawab deta hai, kitne weight se"}}],"readouts":[{"label":"Tutors asked","value":"3 of 4","tone":"main"},{"label":"Answer","value":"63.0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In a top-k router, over which scores is the softmax taken, and how do you keep it from overflowing?",
+    "back": "Over the k chosen scores only, so their weights add up to 1. Take the best score off each of them first; the weights stay the same and no exponent is above 0."
+  },
+  "related": [
+    "ml-full-tutors-turned-away",
+    "ml-tutors-spread-over-machines",
+    "ml-shortlist-then-share-cut"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har sawaal ke liye do tutor",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n d E m k` hai. Phir `X` ki `n` rows (`d` numbers), `R` ki `d` rows (`E` numbers), aur tutors ki tables ek ke baad ek: `E` baar `d` rows, har row mein `m` numbers.",
+      "output_format": "Har sawaal ke liye ek line: `k` chune hue tutor, phir jawab ke `m` numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 8000`\n- `the sum of n over all cases ≤ 8000`\n- `1 ≤ d, m ≤ 8`\n- `1 ≤ k ≤ E ≤ 32`\n- `-100 ≤ X, R ≤ 100, multiples of 0.5, so scores are exact and equal means equal`\n- `-100 ≤ T ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal aur ek tutor hamesha hota hai.",
+        "ties": "Barabar score par chhote number wala tutor pehle aata hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle saare scores (n, E) shape ki ek table mein lao. Kaunsa matrix product ye deta hai?",
+        "Aisa sort jo barabar cheezon ka kram nahi badalta, minus lage scores par chalao: sabse achha tutor pehle aata hai aur tie mein chhota number.",
+        "Har chune hue score se ek hi number ghatane par softmax nahi badalta. Sabse bada score ghatao: tab sabse bada exponent 0 hota hai aur kuch overflow nahi hota."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye k baar saare scores dekh kar sabse achha bacha hua tutor chuno, phir jawab ek ek number karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix product saare scores deta hai, stable sort har row ke chune hue tutor deta hai, aur ek hi product sirf chuni hui tables ko milata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sawaal 0 tutors ko 2, 0, 2 score deta hai. Tutor 0 aur 2 barabar hain, isliye dono ka weight 0.5 hai aur jawab 0.5 x 1 + 0.5 x 5 = 3. Sawaal 1 mein scores 0, 2, 1 hain: weights 0.731059 aur 0.268941, aur 0.731059 x 6 + 0.268941 x 2 = 4.924234."
+            },
+            {
+              "explanation": "Scores 1000, 999 aur 5 hain. Sirf unka farq maayne rakhta hai: tutor 0 aur 1 ke weights 0.731059 aur 0.268941 hain. Unke jawab (1, 2) aur (3, 0) hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein ek sawaal chaar tutors se juda hai, aur chune hue tutor daayein jawab se. Bars scores dikhate hain. Kitne tutor jawab dein ye badlo aur paanch sawaal dekho: alag tutor chamakte hain aur weights badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Top-k router mein softmax kin scores par lagta hai, aur overflow se kaise bachte hain?",
+        "back": "Sirf k chune hue scores par, taaki unke weights ka jod 1 ho. Pehle har ek se sabse bada score ghatao; weights wahi rehte hain aur koi exponent 0 se upar nahi jaata."
+      }
+    }
+  }
+}
