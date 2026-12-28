@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { itemsOf, seedWebSite, type WebSite } from "./web-studio-seed.js";
+import { itemsOf, pasteOver, seedWebSite, type WebSite } from "./web-studio-seed.js";
 
 /**
  * Problems with a server side in Code Studio (docs/content/SERVER-PROBLEM.md), from the console's upload to Accepted: an
@@ -17,7 +17,8 @@ const filesOf = (item: Record<string, any>, wrong?: string): File[] => {
 };
 
 let web: WebSite;
-test.describe.configure({ mode: "serial" });
+// In order, on one site; not serial: each stands alone, so one that fails hides no other.
+test.describe.configure({ mode: "default" });
 test.beforeAll(async ({ request }) => {
   test.setTimeout(240_000);
   web = await seedWebSite(request, ["W6", "W7"], [LEDGER["slug"], DESK["slug"]]);
@@ -31,18 +32,14 @@ const open = async (page: Page, item: Record<string, any>) => {
 const write = async (page: Page, files: File[]) => {
   for (const { path, content } of files) {
     await page.getByRole("tab", { name: path, exact: true }).click();
-    await page.getByRole("textbox", { name: `${path}, your code` }).click();
-    await page.keyboard.press("ControlOrMeta+a");
-    await page.evaluate((t) => navigator.clipboard.writeText(t), content);
-    await page.keyboard.press("ControlOrMeta+v");
+    await pasteOver(page, page.getByRole("textbox", { name: `${path}, your code` }), content);
   }
 };
 const run = async (page: Page) => page.getByRole("button", { name: "Run", exact: true }).click();
 const ALL = "Every check here passes. Submit to have it judged.";
 
-test("an Express server: run, requests of one's own, submit wrong, submit right", async ({ page, context }) => {
+test("an Express server: run, requests of one's own, submit wrong, submit right", async ({ page }) => {
   test.setTimeout(150_000);
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await open(page, DESK);
   await run(page);
   await expect(page.locator(".sto-sum")).toHaveText(new RegExp(`^\\d of ${shown(DESK)} checks pass here`), { timeout: 60_000 });
@@ -73,9 +70,8 @@ test("an Express server: run, requests of one's own, submit wrong, submit right"
   await expect(page.locator(".lw-verdict").getByText("Accepted", { exact: true })).toBeVisible({ timeout: 90_000 });
 });
 
-test("a program: run, a run of one's own, submit right", async ({ page, context }) => {
+test("a program: run, a run of one's own, submit right", async ({ page }) => {
   test.setTimeout(120_000);
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await open(page, LEDGER);
   await write(page, filesOf(LEDGER));
   await run(page);
