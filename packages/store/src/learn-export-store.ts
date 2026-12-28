@@ -70,7 +70,6 @@ export const EXPORT_TABLES: readonly ExportTable[] = [
   { key: "guardianConsents", table: "contest_guardian_consents", columns: `t.channel, t.contact, t.guardian_name, t.state, t.decided_at, t.created_at`, order: "t.created_at DESC" },
   { key: "contestAppeals", table: "integrity_appeals", columns: `t.body, t.filed_at, t.decided_at, t.outcome, t.reason`, order: "t.filed_at DESC" },
   { key: "reactions", table: "learn_reactions", columns: `t.kind, t.ref_id AS about, t.value, t.created_at`, order: "t.created_at DESC" },
-  { key: "codeDrafts", table: "learn_code_drafts", columns: `p.slug AS problem, t.source, t.updated_at`, join: PROBLEM, order: "t.updated_at DESC" },
   { key: "announcementsClosed", table: "learn_announcement_dismissals", columns: `t.announcement_id AS announcement, t.dismissed_at`, order: "t.dismissed_at DESC" },
 ];
 
