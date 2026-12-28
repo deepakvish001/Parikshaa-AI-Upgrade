@@ -1,0 +1,467 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-two-ways-to-hear-commentary",
+  "version": 1,
+  "title": "Commentary, heard two ways",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "tcp",
+      "simulation"
+    ],
+    "patterns": [
+      "reorder-buffer",
+      "next-expected"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, words and tests; the classic difference between datagrams and an ordered stream.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Names and packets",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, the number of arrivals. Then `n` lines follow in the order of arrival, each with the number of a piece and its word.",
+  "output_format": "For each arrival one line: `udp`, the words of the radio app, `|`, `tcp`, the words of the text app, all with single spaces. The program prints `-` for an empty array.",
+  "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ number ≤ 40000`\n- a word has `1` to `8` small letters `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "word",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An app that gets nothing at an arrival is shown with a dash."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-piece-at-a-time.js"
+      },
+      "expect": "WA",
+      "why": "Hands over at most one piece at an arrival, so the held pieces do not follow when a gap is filled."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-old-piece-again.js"
+      },
+      "expect": "WA",
+      "why": "Hands a copy of an old piece to the text app again, because only pieces that are too early are treated with care."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-radio-without-copies.js"
+      },
+      "expect": "WA",
+      "why": "Throws copies away for UDP too, although UDP promises no protection against them."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-jumps-over-the-gap.js"
+      },
+      "expect": "WA",
+      "why": "Hands over any piece that is newer than the last one, so a late piece is lost and a gap is passed."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-sorts-every-time.js"
+      },
+      "expect": "TLE",
+      "why": "Sorts all held pieces again after every arrival, which is far too slow when thousands wait behind one gap."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 batter\n3 the\n4 ball\n2 hits\n5 hard\n",
+          "expected": "udp batter | tcp batter\nudp the | tcp -\nudp ball | tcp -\nudp hits | tcp hits the ball\nudp hard | tcp hard\n",
+          "explanation": "The radio app hears each word as it comes. The text app waits for piece 2; when it arrives, pieces 2, 3 and 4 are handed over together."
+        },
+        {
+          "input": "7\n1 out\n2 not\n1 out\n4 six\n4 six\n3 out\n6 wide\n",
+          "expected": "udp out | tcp out\nudp not | tcp not\nudp out | tcp -\nudp six | tcp -\nudp six | tcp -\nudp out | tcp out six\nudp wide | tcp -\n",
+          "explanation": "The copies of pieces 1 and 4 are played by the radio but give the text app nothing. Pieces 1 and 3 have the same word and are still different pieces. Piece 5 never comes, so piece 6 stays held."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 toss\n",
+          "note": "one arrival, the first piece"
+        },
+        {
+          "input": "1\n2 toss\n",
+          "note": "one arrival, not the first piece"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n40000 end\n1 start\n40000 end\n",
+          "note": "the largest number, alone and early"
+        },
+        {
+          "input": "5\n5 e\n4 d\n3 c\n2 b\n1 a\n",
+          "note": "everything backwards"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n2 four\n3 six\n2 four\n5 out\n4 run\n3 six\n",
+          "note": "the first piece never comes"
+        },
+        {
+          "input": "7\n2 b\n1 a\n2 b\n1 a\n3 c\n3 c\n4 d\n",
+          "note": "a copy right after a gap was filled"
+        },
+        {
+          "input": "4\n1 six\n1 six\n1 six\n1 six\n",
+          "note": "only copies of one piece"
+        },
+        {
+          "input": "5\n3 run\n1 run\n2 run\n5 run\n4 run\n",
+          "note": "the same word in every piece, out of order"
+        },
+        {
+          "input": "8\n2 b\n1 a\n4 d\n3 c\n6 f\n5 e\n8 h\n7 g\n",
+          "note": "gap after gap, each filled by the next arrival"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n4 d\n2 b\n3 c\n1 a\n",
+          "note": "the text app gets nothing until the very last arrival"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "shuffle"
+        ],
+        [
+          2,
+          12,
+          "shuffle"
+        ],
+        [
+          3,
+          30,
+          "shuffle"
+        ],
+        [
+          4,
+          12,
+          "copies"
+        ],
+        [
+          5,
+          20,
+          "copies"
+        ],
+        [
+          6,
+          40,
+          "copies"
+        ],
+        [
+          7,
+          15,
+          "late"
+        ],
+        [
+          8,
+          25,
+          "late"
+        ],
+        [
+          9,
+          50,
+          "late"
+        ],
+        [
+          10,
+          12,
+          "early"
+        ],
+        [
+          11,
+          30,
+          "early"
+        ],
+        [
+          12,
+          20,
+          "blocks"
+        ],
+        [
+          13,
+          50,
+          "blocks"
+        ],
+        [
+          14,
+          15,
+          "nofirst"
+        ],
+        [
+          15,
+          20,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40000,
+          "shuffle"
+        ],
+        [
+          22,
+          40000,
+          "late"
+        ],
+        [
+          23,
+          40000,
+          "copies"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "reverse"
+        ],
+        [
+          32,
+          40000,
+          "firstlast"
+        ],
+        [
+          33,
+          40000,
+          "blocks"
+        ],
+        [
+          34,
+          40000,
+          "early"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One of the two methods needs no memory at all. What must the other one remember between two arrivals?",
+    "For TCP remember the number of the next piece the app is waiting for, and the pieces that came too early.",
+    "Put an early piece into a `Map` under its number. After each arrival, as long as the map has the next number, hand that word over, remove it and go one number on."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 log n)",
+      "space": "O(n)",
+      "summary": "Keep the held pieces in an array and sort it again after every arrival."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep the number of the next wanted piece and a map of the held ones; every piece goes in once and out once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight arrivals from left to right, the piece number going up. Dots show what the radio app hears at once; a stepped line shows how far the text app has come. It stands still at a gap and jumps when the gap is filled.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"day","kind":"choice","label":{"en":"Match day","hi-Latn":"Match ka din"},"values":["1","2","3"],"start":1}],"marks":[{"type":"line","points":[[0,0],[1,0],[1,1]],"tone":"good"},{"type":"dots","points":[[1,1]],"tone":"second"},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,2]],"tone":"good"},{"type":"dots","points":[[1,1],[2,2]],"tone":"second"},{"type":"dots","points":[[2,2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,3]],"tone":"good"},{"type":"dots","points":[[1,1],[2,2],[3,3]],"tone":"second"},{"type":"dots","points":[[3,3]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,3],[4,3],[4,4]],"tone":"good"},{"type":"dots","points":[[1,1],[2,2],[3,3],[4,4]],"tone":"second"},{"type":"dots","points":[[4,4]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,3],[4,3],[4,4],[5,4],[5,5]],"tone":"good"},{"type":"dots","points":[[1,1],[2,2],[3,3],[4,4],[5,5]],"tone":"second"},{"type":"dots","points":[[5,5]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,3],[4,3],[4,4],[5,4],[5,5],[6,5],[6,6]],"tone":"good"},{"type":"dots","points":[[1,1],[2,2],[3,3],[4,4],[5,5],[6,6]],"tone":"second"},{"type":"dots","points":[[6,6]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,3],[4,3],[4,4],[5,4],[5,5],[6,5],[6,6],[7,6],[7,7]],"tone":"good"},{"type":"dots","points":[[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7]],"tone":"second"},{"type":"dots","points":[[7,7]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,3],[4,3],[4,4],[5,4],[5,5],[6,5],[6,6],[7,6],[7,7],[8,7],[8,8]],"tone":"good"},{"type":"dots","points":[[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8]],"tone":"second"},{"type":"dots","points":[[8,8]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,1]],"tone":"good"},{"type":"dots","points":[[1,1],[2,3]],"tone":"second"},{"type":"dots","points":[[2,3]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,1],[3,1],[3,1]],"tone":"good"},{"type":"dots","points":[[1,1],[2,3],[3,4]],"tone":"second"},{"type":"dots","points":[[3,4]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,1],[3,1],[3,1],[4,1],[4,4]],"tone":"good"},{"type":"dots","points":[[1,1],[2,3],[3,4],[4,2]],"tone":"second"},{"type":"dots","points":[[4,2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,1],[3,1],[3,1],[4,1],[4,4],[5,4],[5,5]],"tone":"good"},{"type":"dots","points":[[1,1],[2,3],[3,4],[4,2],[5,5]],"tone":"second"},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,1],[3,1],[3,1],[4,1],[4,4],[5,4],[5,5],[6,5],[6,5]],"tone":"good"},{"type":"dots","points":[[1,1],[2,3],[3,4],[4,2],[5,5],[6,7]],"tone":"second"},{"type":"dots","points":[[6,7]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,1],[3,1],[3,1],[4,1],[4,4],[5,4],[5,5],[6,5],[6,5],[7,5],[7,5]],"tone":"good"},{"type":"dots","points":[[1,1],[2,3],[3,4],[4,2],[5,5],[6,7],[7,8]],"tone":"second"},{"type":"dots","points":[[7,8]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,1],[3,1],[3,1],[4,1],[4,4],[5,4],[5,5],[6,5],[6,5],[7,5],[7,5],[8,5],[8,8]],"tone":"good"},{"type":"dots","points":[[1,1],[2,3],[3,4],[4,2],[5,5],[6,7],[7,8],[8,6]],"tone":"second"},{"type":"dots","points":[[8,6]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,2]],"tone":"good"},{"type":"dots","points":[[1,1],[2,2],[3,2]],"tone":"second"},{"type":"dots","points":[[3,2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,2],[4,2],[4,2]],"tone":"good"},{"type":"dots","points":[[1,1],[2,2],[3,2],[4,4]],"tone":"second"},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,2],[4,2],[4,2],[5,2],[5,2]],"tone":"good"},{"type":"dots","points":[[1,1],[2,2],[3,2],[4,4],[5,5]],"tone":"second"},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,2],[4,2],[4,2],[5,2],[5,2],[6,2],[6,2]],"tone":"good"},{"type":"dots","points":[[1,1],[2,2],[3,2],[4,4],[5,5],[6,6]],"tone":"second"},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,2],[4,2],[4,2],[5,2],[5,2],[6,2],[6,2],[7,2],[7,2]],"tone":"good"},{"type":"dots","points":[[1,1],[2,2],[3,2],[4,4],[5,5],[6,6],[7,4]],"tone":"second"},{"type":"dots","points":[[7,4]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[3,2],[4,2],[4,2],[5,2],[5,2],[6,2],[6,2],[7,2],[7,2],[8,2],[8,2]],"tone":"good"},{"type":"dots","points":[[1,1],[2,2],[3,2],[4,4],[5,5],[6,6],[7,4],[8,7]],"tone":"second"},{"type":"dots","points":[[8,7]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Piece 1 arrives. Radio plays it. Text gets: 1.","hi-Latn":"Piece 1 aaya. Radio use bajata hai. Text ko milta hai: 1."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[0,1,2],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1",null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"1","tone":"second"},{"label":"Text has up to","value":"1","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 2 arrives. Radio plays it. Text gets: 2.","hi-Latn":"Piece 2 aaya. Radio use bajata hai. Text ko milta hai: 2."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[3,4,5],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2",null,null,null,null,null,null]],"tones":[["good","main",null,null,null,null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"2","tone":"second"},{"label":"Text has up to","value":"2","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 3 arrives. Radio plays it. Text gets: 3.","hi-Latn":"Piece 3 aaya. Radio use bajata hai. Text ko milta hai: 3."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[6,7,8],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2","3",null,null,null,null,null]],"tones":[["good","good","main",null,null,null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"3","tone":"second"},{"label":"Text has up to","value":"3","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 4 arrives. Radio plays it. Text gets: 4.","hi-Latn":"Piece 4 aaya. Radio use bajata hai. Text ko milta hai: 4."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[9,10,11],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2","3","4",null,null,null,null]],"tones":[["good","good","good","main",null,null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"4","tone":"second"},{"label":"Text has up to","value":"4","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 5 arrives. Radio plays it. Text gets: 5.","hi-Latn":"Piece 5 aaya. Radio use bajata hai. Text ko milta hai: 5."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[12,13,14],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2","3","4","5",null,null,null]],"tones":[["good","good","good","good","main",null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"5","tone":"second"},{"label":"Text has up to","value":"5","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 6 arrives. Radio plays it. Text gets: 6.","hi-Latn":"Piece 6 aaya. Radio use bajata hai. Text ko milta hai: 6."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[15,16,17],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2","3","4","5","6",null,null]],"tones":[["good","good","good","good","good","main",null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"6","tone":"second"},{"label":"Text has up to","value":"6","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 7 arrives. Radio plays it. Text gets: 7.","hi-Latn":"Piece 7 aaya. Radio use bajata hai. Text ko milta hai: 7."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[18,19,20],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2","3","4","5","6","7",null]],"tones":[["good","good","good","good","good","good","main",null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"7","tone":"second"},{"label":"Text has up to","value":"7","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 8 arrives. Radio plays it. Text gets: 8.","hi-Latn":"Piece 8 aaya. Radio use bajata hai. Text ko milta hai: 8."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[21,22,23],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2","3","4","5","6","7","8"]],"tones":[["good","good","good","good","good","good","good","main"]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"8","tone":"second"},{"label":"Text has up to","value":"8","tone":"good"},{"label":"Held","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Piece 1 arrives. Radio plays it. Text gets: 1.","hi-Latn":"Piece 1 aaya. Radio use bajata hai. Text ko milta hai: 1."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[0,1,2],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1",null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"1","tone":"second"},{"label":"Text has up to","value":"1","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 3 arrives. Radio plays it. Text holds it: piece 2 is not here yet.","hi-Latn":"Piece 3 aaya. Radio use bajata hai. Text use rokta hai: piece 2 abhi nahi aaya."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[24,25,26],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1",null,"3",null,null,null,null,null]],"tones":[["good",null,"third",null,null,null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"3","tone":"second"},{"label":"Text has up to","value":"1","tone":"good"},{"label":"Held","value":"1","tone":"third"}]},{"caption":{"en":"Piece 4 arrives. Radio plays it. Text holds it: piece 2 is not here yet.","hi-Latn":"Piece 4 aaya. Radio use bajata hai. Text use rokta hai: piece 2 abhi nahi aaya."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[27,28,29],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1",null,"3","4",null,null,null,null]],"tones":[["good",null,"third","third",null,null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"4","tone":"second"},{"label":"Text has up to","value":"1","tone":"good"},{"label":"Held","value":"2","tone":"third"}]},{"caption":{"en":"Piece 2 arrives. Radio plays it. Text gets: 2 3 4.","hi-Latn":"Piece 2 aaya. Radio use bajata hai. Text ko milta hai: 2 3 4."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[30,31,32],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2","3","4",null,null,null,null]],"tones":[["good","main","main","main",null,null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"2","tone":"second"},{"label":"Text has up to","value":"4","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 5 arrives. Radio plays it. Text gets: 5.","hi-Latn":"Piece 5 aaya. Radio use bajata hai. Text ko milta hai: 5."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[33,34,14],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2","3","4","5",null,null,null]],"tones":[["good","good","good","good","main",null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"5","tone":"second"},{"label":"Text has up to","value":"5","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 7 arrives. Radio plays it. Text holds it: piece 6 is not here yet.","hi-Latn":"Piece 7 aaya. Radio use bajata hai. Text use rokta hai: piece 6 abhi nahi aaya."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[35,36,37],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2","3","4","5",null,"7",null]],"tones":[["good","good","good","good","good",null,"third",null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"7","tone":"second"},{"label":"Text has up to","value":"5","tone":"good"},{"label":"Held","value":"1","tone":"third"}]},{"caption":{"en":"Piece 8 arrives. Radio plays it. Text holds it: piece 6 is not here yet.","hi-Latn":"Piece 8 aaya. Radio use bajata hai. Text use rokta hai: piece 6 abhi nahi aaya."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[38,39,40],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2","3","4","5",null,"7","8"]],"tones":[["good","good","good","good","good",null,"third","third"]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"8","tone":"second"},{"label":"Text has up to","value":"5","tone":"good"},{"label":"Held","value":"2","tone":"third"}]},{"caption":{"en":"Piece 6 arrives. Radio plays it. Text gets: 6 7 8.","hi-Latn":"Piece 6 aaya. Radio use bajata hai. Text ko milta hai: 6 7 8."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[41,42,43],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2","3","4","5","6","7","8"]],"tones":[["good","good","good","good","good","main","main","main"]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"6","tone":"second"},{"label":"Text has up to","value":"8","tone":"good"},{"label":"Held","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Piece 1 arrives. Radio plays it. Text gets: 1.","hi-Latn":"Piece 1 aaya. Radio use bajata hai. Text ko milta hai: 1."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[0,1,2],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1",null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"1","tone":"second"},{"label":"Text has up to","value":"1","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 2 arrives. Radio plays it. Text gets: 2.","hi-Latn":"Piece 2 aaya. Radio use bajata hai. Text ko milta hai: 2."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[3,4,5],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2",null,null,null,null,null,null]],"tones":[["good","main",null,null,null,null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"2","tone":"second"},{"label":"Text has up to","value":"2","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 2 comes again. Radio plays it again. Text throws the copy away.","hi-Latn":"Piece 2 phir aaya. Radio use phir bajata hai. Text copy ko phenk deta hai."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[44,45,46],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2",null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"2","tone":"second"},{"label":"Text has up to","value":"2","tone":"good"},{"label":"Held","value":"0","tone":"third"}]},{"caption":{"en":"Piece 4 arrives. Radio plays it. Text holds it: piece 3 is not here yet.","hi-Latn":"Piece 4 aaya. Radio use bajata hai. Text use rokta hai: piece 3 abhi nahi aaya."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[47,48,11],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2",null,"4",null,null,null,null]],"tones":[["good","good",null,"third",null,null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"4","tone":"second"},{"label":"Text has up to","value":"2","tone":"good"},{"label":"Held","value":"1","tone":"third"}]},{"caption":{"en":"Piece 5 arrives. Radio plays it. Text holds it: piece 3 is not here yet.","hi-Latn":"Piece 5 aaya. Radio use bajata hai. Text use rokta hai: piece 3 abhi nahi aaya."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[49,50,14],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2",null,"4","5",null,null,null]],"tones":[["good","good",null,"third","third",null,null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"5","tone":"second"},{"label":"Text has up to","value":"2","tone":"good"},{"label":"Held","value":"2","tone":"third"}]},{"caption":{"en":"Piece 6 arrives. Radio plays it. Text holds it: piece 3 is not here yet.","hi-Latn":"Piece 6 aaya. Radio use bajata hai. Text use rokta hai: piece 3 abhi nahi aaya."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[51,52,17],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2",null,"4","5","6",null,null]],"tones":[["good","good",null,"third","third","third",null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"6","tone":"second"},{"label":"Text has up to","value":"2","tone":"good"},{"label":"Held","value":"3","tone":"third"}]},{"caption":{"en":"Piece 4 comes again. Radio plays it again. Text throws the copy away.","hi-Latn":"Piece 4 phir aaya. Radio use phir bajata hai. Text copy ko phenk deta hai."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[53,54,55],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2",null,"4","5","6",null,null]],"tones":[["good","good",null,"third","third","third",null,null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"4","tone":"second"},{"label":"Text has up to","value":"2","tone":"good"},{"label":"Held","value":"3","tone":"third"}]},{"caption":{"en":"Piece 7 arrives. Radio plays it. Text holds it: piece 3 is not here yet.","hi-Latn":"Piece 7 aaya. Radio use bajata hai. Text use rokta hai: piece 3 abhi nahi aaya."},"panels":[{"type":"plot","x":[0,8.6],"y":[0,8.8],"marks":[56,57,58],"xLabel":"arrival","yLabel":"piece number","title":{"en":"Dots: radio (UDP). Line: text (TCP)","hi-Latn":"Dots: radio (UDP). Line: text (TCP)"}},{"type":"cells","rows":[["1","2",null,"4","5","6","7",null]],"tones":[["good","good",null,"third","third","third","third",null]],"title":{"en":"Text app: pieces given and held","hi-Latn":"Text app: diye aur roke hue pieces"}}],"readouts":[{"label":"Radio plays","value":"7","tone":"second"},{"label":"Text has up to","value":"2","tone":"good"},{"label":"Held","value":"4","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does TCP promise an app that UDP does not?",
+    "back": "Every piece once, in order, never past a gap: early pieces are held back. UDP hands over what arrives, as it arrives, with copies and gaps."
+  },
+  "related": [
+    "web-letter-in-numbered-pieces",
+    "web-ask-for-the-next-byte",
+    "web-window-full-of-packets"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Commentary, do tarah se suni",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai, arrivals ki ginti. Phir `n` lines aane ke order mein hain, har ek mein piece ka number aur uska word.",
+      "output_format": "Har arrival ke liye ek line: `udp`, radio app ke words, `|`, `tcp`, text app ke words, sabke beech ek space. Khaali array ke liye program `-` print karta hai.",
+      "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ number ≤ 40000`\n- ek word mein `1` se `8` small letters hain, `a` se `z`",
+      "statement_rules": {
+        "output_when_empty": "Jis app ko kisi arrival par kuch nahi milta, uske liye dash dikhta hai."
+      },
+      "hints": [
+        "Do mein se ek method ko koi yaaddasht nahi chahiye. Doosre ko do arrivals ke beech kya yaad rakhna hoga?",
+        "TCP ke liye us agle piece ka number yaad rakho jiska app intezaar kar raha hai, aur wo pieces jo jaldi aa gaye.",
+        "Jaldi aaye piece ko uske number ke saath `Map` mein rakho. Har arrival ke baad, jab tak map mein agla number hai, wo word de do, use hatao aur ek number aage badho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Roke hue pieces ko array mein rakho aur har arrival ke baad use phir se sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Agle chahiye wale piece ka number aur roke hue pieces ka map rakho; har piece ek baar andar jaata hai aur ek baar bahar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Radio app har word ko aate hi sunta hai. Text app piece 2 ka intezaar karta hai; uske aane par piece 2, 3 aur 4 ek saath milte hain."
+            },
+            {
+              "explanation": "Piece 1 aur 4 ki copies radio par bajti hain par text app ko kuch nahi milta. Piece 1 aur 3 ka word ek hai, phir bhi wo alag pieces hain. Piece 5 kabhi nahi aata, isliye piece 6 ruka rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath arrivals baayein se daayein, piece number upar ki taraf. Dots wo hain jo radio app turant sunta hai; seedhi jaisi line dikhati hai ki text app kahan tak pahuncha. Gap par wo ruk jaati hai aur gap bharne par uchhalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "TCP app se aisa kya vaada karta hai jo UDP nahi karta?",
+        "back": "Har piece ek baar, order mein, gap ke aage kabhi nahi: jaldi aaye pieces roke jaate hain. UDP jo aata hai wahi aate hi de deta hai, copies aur gaps ke saath."
+      }
+    }
+  }
+}

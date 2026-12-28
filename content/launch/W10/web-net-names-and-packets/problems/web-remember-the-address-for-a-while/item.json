@@ -1,0 +1,485 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-remember-the-address-for-a-while",
+  "version": 1,
+  "title": "The enquiry clerk's memory",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "dns",
+      "caching"
+    ],
+    "patterns": [
+      "expiry-time",
+      "hash-map"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a cache whose entries end after their TTL.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Names and packets",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, the number of events. Then `n` lines follow, each `SET time name address ttl` or `ASK time name`. The times never go down; events in the same second happen in the order given. Before a name is asked for, it has been set at least once.",
+  "output_format": "One line for each `ASK`: what `answer` returns. Then a last line with the number of calls of `askServer`.",
+  "constraints": "- `1 ≤ n ≤ 15000`\n- `0 ≤ time ≤ 1000000000`\n- `0 ≤ ttl ≤ 2147483647`\n- a name has `1` to `20` characters: small letters, digits, `-` and `.`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 15000
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "ttl",
+      "type": "int",
+      "min": 0,
+      "max": 2147483647
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "address",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When nobody asks, only the last line is printed, with 0.",
+    "ties": "In the second s + ttl itself the remembered answer is no longer used."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-second-too-long.js"
+      },
+      "expect": "WA",
+      "why": "Still uses the answer in the very second in which its life is over."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-lives-longer-when-used.js"
+      },
+      "expect": "WA",
+      "why": "Starts the lifetime again each time the remembered answer is used, so a popular name never gets a new address."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-zero-means-not-given.js"
+      },
+      "expect": "WA",
+      "why": "Reads a TTL of 0 as \"no TTL was given\" and remembers the answer for a minute."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-end-in-32-bits.js"
+      },
+      "expect": "WA",
+      "why": "Cuts the sum of time and TTL to 32 bits, so a very long life ends in the past."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nSET 0 parcel.example 192.0.2.7 60\nASK 10 parcel.example\nASK 30 parcel.example\nSET 40 parcel.example 192.0.2.9 20\nASK 50 parcel.example\nASK 75 parcel.example\nASK 80 parcel.example\n",
+          "expected": "192.0.2.7 server\n192.0.2.7 cache 40\n192.0.2.7 cache 20\n192.0.2.9 server\n192.0.2.9 cache 15\n2\n",
+          "explanation": "The answer from second 10 lives until second 70. At 50 the server already has a new address, but the clerk still uses the old one. At 75 the clerk asks again and may keep the new answer until 95. The server was asked 2 times."
+        },
+        {
+          "input": "8\nSET 5 canteen.example 198.51.100.1 0\nSET 5 platform.example 198.51.100.2 10\nASK 6 canteen.example\nASK 6 canteen.example\nASK 6 platform.example\nASK 15 platform.example\nASK 16 platform.example\nASK 17 platform.example\n",
+          "expected": "198.51.100.1 server\n198.51.100.1 server\n198.51.100.2 server\n198.51.100.2 cache 1\n198.51.100.2 server\n198.51.100.2 cache 9\n4\n",
+          "explanation": "The canteen's TTL is 0, so the server is asked both times, even in the same second. The platform's answer from second 6 is used at 15 with 1 second left; at 16 its time is over."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nSET 0 a 192.0.2.1 5\n",
+          "note": "nobody asks"
+        },
+        {
+          "input": "2\nSET 0 a 192.0.2.1 5\nASK 0 a\n",
+          "note": "one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nSET 3 a 192.0.2.1 1\nASK 3 a\nASK 3 a\nASK 4 a\nASK 4 a\n",
+          "note": "a life of one second"
+        },
+        {
+          "input": "5\nSET 0 a 192.0.2.1 2147483647\nASK 0 a\nASK 1000000000 a\nSET 1000000000 b 192.0.2.2 2147483647\nASK 1000000000 b\n",
+          "note": "the longest life and the latest time"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nSET 0 a 192.0.2.1 10\nASK 0 a\nSET 1 a 192.0.2.2 10\nASK 6 a\nASK 9 a\nASK 12 a\nASK 21 a\n",
+          "note": "used often, but the life does not grow"
+        },
+        {
+          "input": "4\nSET 999999000 a 192.0.2.1 2147483647\nASK 999999000 a\nASK 999999001 a\nASK 1000000000 a\n",
+          "note": "a very long life that begins late, asked again"
+        },
+        {
+          "input": "8\nSET 0 a 192.0.2.1 4\nASK 1 a\nSET 2 a 192.0.2.3 0\nASK 4 a\nASK 5 a\nASK 5 a\nSET 6 a 192.0.2.4 3\nASK 7 a\n",
+          "note": "the server's TTL becomes 0 while an answer is remembered"
+        },
+        {
+          "input": "7\nSET 5 a 192.0.2.1 5\nASK 5 a\nSET 5 a 192.0.2.2 9\nASK 5 a\nASK 10 a\nSET 10 a 192.0.2.3 1\nASK 18 a\n",
+          "note": "set and asked in the same second, several times"
+        },
+        {
+          "input": "9\nSET 0 constructor 192.0.2.1 9\nSET 0 constructor. 192.0.2.2 9\nSET 0 a.b 192.0.2.3 9\nSET 0 a-b 192.0.2.4 9\nASK 1 constructor\nASK 2 constructor.\nASK 3 a.b\nASK 4 a-b\nASK 5 constructor\n",
+          "note": "names that differ a little, and words an object knows"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nSET 0 a 192.0.2.1 0\nASK 0 a\nASK 0 a\nASK 0 a\nASK 1 a\nASK 1 a\n",
+          "note": "the memory never helps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          20,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          25,
+          1,
+          "calm"
+        ],
+        [
+          6,
+          40,
+          4,
+          "calm"
+        ],
+        [
+          7,
+          30,
+          2,
+          "zero"
+        ],
+        [
+          8,
+          40,
+          3,
+          "zero"
+        ],
+        [
+          9,
+          30,
+          1,
+          "edge"
+        ],
+        [
+          10,
+          40,
+          2,
+          "edge"
+        ],
+        [
+          11,
+          60,
+          3,
+          "edge"
+        ],
+        [
+          12,
+          30,
+          3,
+          "still"
+        ],
+        [
+          13,
+          30,
+          3,
+          "huge"
+        ],
+        [
+          14,
+          40,
+          2,
+          "far"
+        ],
+        [
+          15,
+          60,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          15000,
+          50,
+          "mix"
+        ],
+        [
+          22,
+          15000,
+          2000,
+          "far"
+        ],
+        [
+          23,
+          15000,
+          3000,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          15000,
+          5,
+          "edge"
+        ],
+        [
+          32,
+          15000,
+          400,
+          "huge"
+        ],
+        [
+          33,
+          15000,
+          20,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must you write down beside an address so that you can tell later whether it may still be used?",
+    "For each name keep the address and the second in which its life ends. That second is fixed when the answer comes from the server.",
+    "Look the name up in a `Map`. If there is an entry and `time < end`, the seconds left are `end - time`. In every other case ask the server, and store only when `ttl > 0`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Keep a list of all answers ever received and search it from the end for the name at every question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "A map from the name to its address and the second its life ends; one comparison says whether it may still be used."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A time line of one minute. Falling lines show how many seconds the clerk's remembered answer still has. The server's address changes once. At each question the clerk uses the memory or phones the server.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"ttl","kind":"choice","label":{"en":"TTL in seconds","hi-Latn":"TTL seconds mein"},"values":["5","15","30"],"start":1}],"marks":[{"type":"segments","pairs":[[28,0,28,44]],"tone":"second","dashed":true},{"type":"words","at":[14,41],"text":{"en":"server has .7","hi-Latn":"server: .7"},"tone":"second"},{"type":"words","at":[44,41],"text":{"en":"server has .9","hi-Latn":"server: .9"},"tone":"second"},{"type":"segments","pairs":[[2,5,7,0]],"tone":"third"},{"type":"dots","points":[[2,5]],"tone":"third"},{"type":"dots","points":[[2,0],[9,0],[16,0],[24,0],[33,0],[40,0],[47,0],[56,0]],"tone":"mute"},{"type":"segments","pairs":[[2,0,2,5]],"tone":"main"},{"type":"dots","points":[[2,5]],"tone":"main","big":true},{"type":"words","at":[3.5,8],"text":{"en":".7"},"tone":"third"},{"type":"segments","pairs":[[2,5,7,0],[9,5,14,0]],"tone":"third"},{"type":"dots","points":[[2,5],[9,5]],"tone":"third"},{"type":"segments","pairs":[[9,0,9,5]],"tone":"main"},{"type":"dots","points":[[9,5]],"tone":"main","big":true},{"type":"words","at":[10.5,8],"text":{"en":".7"},"tone":"third"},{"type":"segments","pairs":[[2,5,7,0],[9,5,14,0],[16,5,21,0]],"tone":"third"},{"type":"dots","points":[[2,5],[9,5],[16,5]],"tone":"third"},{"type":"segments","pairs":[[16,0,16,5]],"tone":"main"},{"type":"dots","points":[[16,5]],"tone":"main","big":true},{"type":"words","at":[17.5,8],"text":{"en":".7"},"tone":"third"},{"type":"segments","pairs":[[2,5,7,0],[9,5,14,0],[16,5,21,0],[24,5,29,0]],"tone":"third"},{"type":"dots","points":[[2,5],[9,5],[16,5],[24,5]],"tone":"third"},{"type":"segments","pairs":[[24,0,24,5]],"tone":"main"},{"type":"dots","points":[[24,5]],"tone":"main","big":true},{"type":"words","at":[25.5,8],"text":{"en":".7"},"tone":"third"},{"type":"segments","pairs":[[2,5,7,0],[9,5,14,0],[16,5,21,0],[24,5,29,0],[33,5,38,0]],"tone":"third"},{"type":"dots","points":[[2,5],[9,5],[16,5],[24,5],[33,5]],"tone":"third"},{"type":"segments","pairs":[[33,0,33,5]],"tone":"main"},{"type":"dots","points":[[33,5]],"tone":"main","big":true},{"type":"words","at":[34.5,8],"text":{"en":".9"},"tone":"third"},{"type":"segments","pairs":[[2,5,7,0],[9,5,14,0],[16,5,21,0],[24,5,29,0],[33,5,38,0],[40,5,45,0]],"tone":"third"},{"type":"dots","points":[[2,5],[9,5],[16,5],[24,5],[33,5],[40,5]],"tone":"third"},{"type":"segments","pairs":[[40,0,40,5]],"tone":"main"},{"type":"dots","points":[[40,5]],"tone":"main","big":true},{"type":"words","at":[41.5,8],"text":{"en":".9"},"tone":"third"},{"type":"segments","pairs":[[2,5,7,0],[9,5,14,0],[16,5,21,0],[24,5,29,0],[33,5,38,0],[40,5,45,0],[47,5,52,0]],"tone":"third"},{"type":"dots","points":[[2,5],[9,5],[16,5],[24,5],[33,5],[40,5],[47,5]],"tone":"third"},{"type":"segments","pairs":[[47,0,47,5]],"tone":"main"},{"type":"dots","points":[[47,5]],"tone":"main","big":true},{"type":"words","at":[48.5,8],"text":{"en":".9"},"tone":"third"},{"type":"segments","pairs":[[2,5,7,0],[9,5,14,0],[16,5,21,0],[24,5,29,0],[33,5,38,0],[40,5,45,0],[47,5,52,0],[56,5,60,1]],"tone":"third"},{"type":"dots","points":[[2,5],[9,5],[16,5],[24,5],[33,5],[40,5],[47,5],[56,5]],"tone":"third"},{"type":"segments","pairs":[[56,0,56,5]],"tone":"main"},{"type":"dots","points":[[56,5]],"tone":"main","big":true},{"type":"words","at":[57.5,8],"text":{"en":".9"},"tone":"third"},{"type":"segments","pairs":[[2,15,17,0]],"tone":"third"},{"type":"dots","points":[[2,15]],"tone":"third"},{"type":"segments","pairs":[[2,0,2,15]],"tone":"main"},{"type":"dots","points":[[2,15]],"tone":"main","big":true},{"type":"words","at":[3.5,18],"text":{"en":".7"},"tone":"third"},{"type":"segments","pairs":[[9,0,9,8]],"tone":"main"},{"type":"dots","points":[[9,8]],"tone":"main","big":true},{"type":"segments","pairs":[[16,0,16,1]],"tone":"main"},{"type":"dots","points":[[16,1]],"tone":"main","big":true},{"type":"segments","pairs":[[2,15,17,0],[24,15,39,0]],"tone":"third"},{"type":"dots","points":[[2,15],[24,15]],"tone":"third"},{"type":"segments","pairs":[[24,0,24,15]],"tone":"main"},{"type":"dots","points":[[24,15]],"tone":"main","big":true},{"type":"words","at":[25.5,18],"text":{"en":".7"},"tone":"third"},{"type":"segments","pairs":[[33,0,33,6]],"tone":"main"},{"type":"dots","points":[[33,6]],"tone":"main","big":true},{"type":"segments","pairs":[[2,15,17,0],[24,15,39,0],[40,15,55,0]],"tone":"third"},{"type":"dots","points":[[2,15],[24,15],[40,15]],"tone":"third"},{"type":"segments","pairs":[[40,0,40,15]],"tone":"main"},{"type":"dots","points":[[40,15]],"tone":"main","big":true},{"type":"words","at":[41.5,18],"text":{"en":".9"},"tone":"third"},{"type":"segments","pairs":[[47,0,47,8]],"tone":"main"},{"type":"dots","points":[[47,8]],"tone":"main","big":true},{"type":"segments","pairs":[[2,15,17,0],[24,15,39,0],[40,15,55,0],[56,15,60,11]],"tone":"third"},{"type":"dots","points":[[2,15],[24,15],[40,15],[56,15]],"tone":"third"},{"type":"segments","pairs":[[56,0,56,15]],"tone":"main"},{"type":"dots","points":[[56,15]],"tone":"main","big":true},{"type":"words","at":[57.5,18],"text":{"en":".9"},"tone":"third"},{"type":"segments","pairs":[[2,30,32,0]],"tone":"third"},{"type":"dots","points":[[2,30]],"tone":"third"},{"type":"segments","pairs":[[2,0,2,30]],"tone":"main"},{"type":"dots","points":[[2,30]],"tone":"main","big":true},{"type":"words","at":[3.5,33],"text":{"en":".7"},"tone":"third"},{"type":"segments","pairs":[[9,0,9,23]],"tone":"main"},{"type":"dots","points":[[9,23]],"tone":"main","big":true},{"type":"segments","pairs":[[16,0,16,16]],"tone":"main"},{"type":"dots","points":[[16,16]],"tone":"main","big":true},{"type":"segments","pairs":[[24,0,24,8]],"tone":"main"},{"type":"dots","points":[[24,8]],"tone":"main","big":true},{"type":"segments","pairs":[[2,30,32,0],[33,30,60,3]],"tone":"third"},{"type":"dots","points":[[2,30],[33,30]],"tone":"third"},{"type":"segments","pairs":[[33,0,33,30]],"tone":"main"},{"type":"dots","points":[[33,30]],"tone":"main","big":true},{"type":"words","at":[34.5,33],"text":{"en":".9"},"tone":"third"},{"type":"segments","pairs":[[40,0,40,23]],"tone":"main"},{"type":"dots","points":[[40,23]],"tone":"main","big":true},{"type":"segments","pairs":[[47,0,47,16]],"tone":"main"},{"type":"dots","points":[[47,16]],"tone":"main","big":true},{"type":"segments","pairs":[[56,0,56,7]],"tone":"main"},{"type":"dots","points":[[56,7]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Second 2: the memory is empty. The clerk phones the server, gets .7 and remembers it for 5 s.","hi-Latn":"Second 2: yaaddasht khaali hai. Clerk server ko phone karta hai, .7 milta hai aur 5 s yaad rakhta hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,3,4,5,6,7,8],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".7","tone":"good"},{"label":"From","value":"server","tone":"second"},{"label":"Phone calls","value":"1"}]},{"caption":{"en":"Second 9: the old memory is over. The clerk phones the server, gets .7 and remembers it for 5 s.","hi-Latn":"Second 9: purani yaad khatam ho gayi. Clerk server ko phone karta hai, .7 milta hai aur 5 s yaad rakhta hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,9,10,5,11,12,8,13],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".7","tone":"good"},{"label":"From","value":"server","tone":"second"},{"label":"Phone calls","value":"2"}]},{"caption":{"en":"Second 16: the old memory is over. The clerk phones the server, gets .7 and remembers it for 5 s.","hi-Latn":"Second 16: purani yaad khatam ho gayi. Clerk server ko phone karta hai, .7 milta hai aur 5 s yaad rakhta hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,14,15,5,16,17,8,13,18],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".7","tone":"good"},{"label":"From","value":"server","tone":"second"},{"label":"Phone calls","value":"3"}]},{"caption":{"en":"Second 24: the old memory is over. The clerk phones the server, gets .7 and remembers it for 5 s.","hi-Latn":"Second 24: purani yaad khatam ho gayi. Clerk server ko phone karta hai, .7 milta hai aur 5 s yaad rakhta hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,19,20,5,21,22,8,13,18,23],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".7","tone":"good"},{"label":"From","value":"server","tone":"second"},{"label":"Phone calls","value":"4"}]},{"caption":{"en":"Second 33: the old memory is over. The clerk phones the server, gets .9 and remembers it for 5 s.","hi-Latn":"Second 33: purani yaad khatam ho gayi. Clerk server ko phone karta hai, .9 milta hai aur 5 s yaad rakhta hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,24,25,5,26,27,8,13,18,23,28],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".9","tone":"good"},{"label":"From","value":"server","tone":"second"},{"label":"Phone calls","value":"5"}]},{"caption":{"en":"Second 40: the old memory is over. The clerk phones the server, gets .9 and remembers it for 5 s.","hi-Latn":"Second 40: purani yaad khatam ho gayi. Clerk server ko phone karta hai, .9 milta hai aur 5 s yaad rakhta hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,29,30,5,31,32,8,13,18,23,28,33],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".9","tone":"good"},{"label":"From","value":"server","tone":"second"},{"label":"Phone calls","value":"6"}]},{"caption":{"en":"Second 47: the old memory is over. The clerk phones the server, gets .9 and remembers it for 5 s.","hi-Latn":"Second 47: purani yaad khatam ho gayi. Clerk server ko phone karta hai, .9 milta hai aur 5 s yaad rakhta hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,34,35,5,36,37,8,13,18,23,28,33,38],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".9","tone":"good"},{"label":"From","value":"server","tone":"second"},{"label":"Phone calls","value":"7"}]},{"caption":{"en":"Second 56: the old memory is over. The clerk phones the server, gets .9 and remembers it for 5 s.","hi-Latn":"Second 56: purani yaad khatam ho gayi. Clerk server ko phone karta hai, .9 milta hai aur 5 s yaad rakhta hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,39,40,5,41,42,8,13,18,23,28,33,38,43],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".9","tone":"good"},{"label":"From","value":"server","tone":"second"},{"label":"Phone calls","value":"8"}]}]},{"frames":[{"caption":{"en":"Second 2: the memory is empty. The clerk phones the server, gets .7 and remembers it for 15 s.","hi-Latn":"Second 2: yaaddasht khaali hai. Clerk server ko phone karta hai, .7 milta hai aur 15 s yaad rakhta hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,44,45,5,46,47,48],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".7","tone":"good"},{"label":"From","value":"server","tone":"second"},{"label":"Phone calls","value":"1"}]},{"caption":{"en":"Second 9: the memory still holds for 8 s. The answer .7 comes from it.","hi-Latn":"Second 9: yaad ab bhi 8 s chalegi. Jawab .7 wahi se aata hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,44,45,5,49,50,48],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".7","tone":"good"},{"label":"From","value":"memory","tone":"third"},{"label":"Phone calls","value":"1"}]},{"caption":{"en":"Second 16: the memory still holds for 1 s. The answer .7 comes from it.","hi-Latn":"Second 16: yaad ab bhi 1 s chalegi. Jawab .7 wahi se aata hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,44,45,5,51,52,48],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".7","tone":"good"},{"label":"From","value":"memory","tone":"third"},{"label":"Phone calls","value":"1"}]},{"caption":{"en":"Second 24: the old memory is over. The clerk phones the server, gets .7 and remembers it for 15 s.","hi-Latn":"Second 24: purani yaad khatam ho gayi. Clerk server ko phone karta hai, .7 milta hai aur 15 s yaad rakhta hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,53,54,5,55,56,48,57],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".7","tone":"good"},{"label":"From","value":"server","tone":"second"},{"label":"Phone calls","value":"2"}]},{"caption":{"en":"Second 33: the memory still holds for 6 s. The answer .7 comes from it, though the server has a new one.","hi-Latn":"Second 33: yaad ab bhi 6 s chalegi. Jawab .7 wahi se aata hai, jabki server ke paas naya hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,53,54,5,58,59,48,57],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".7","tone":"bad"},{"label":"From","value":"memory","tone":"third"},{"label":"Phone calls","value":"2"}]},{"caption":{"en":"Second 40: the old memory is over. The clerk phones the server, gets .9 and remembers it for 15 s.","hi-Latn":"Second 40: purani yaad khatam ho gayi. Clerk server ko phone karta hai, .9 milta hai aur 15 s yaad rakhta hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,60,61,5,62,63,48,57,64],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".9","tone":"good"},{"label":"From","value":"server","tone":"second"},{"label":"Phone calls","value":"3"}]},{"caption":{"en":"Second 47: the memory still holds for 8 s. The answer .9 comes from it.","hi-Latn":"Second 47: yaad ab bhi 8 s chalegi. Jawab .9 wahi se aata hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,60,61,5,65,66,48,57,64],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".9","tone":"good"},{"label":"From","value":"memory","tone":"third"},{"label":"Phone calls","value":"3"}]},{"caption":{"en":"Second 56: the old memory is over. The clerk phones the server, gets .9 and remembers it for 15 s.","hi-Latn":"Second 56: purani yaad khatam ho gayi. Clerk server ko phone karta hai, .9 milta hai aur 15 s yaad rakhta hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,67,68,5,69,70,48,57,64,71],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".9","tone":"good"},{"label":"From","value":"server","tone":"second"},{"label":"Phone calls","value":"4"}]}]},{"frames":[{"caption":{"en":"Second 2: the memory is empty. The clerk phones the server, gets .7 and remembers it for 30 s.","hi-Latn":"Second 2: yaaddasht khaali hai. Clerk server ko phone karta hai, .7 milta hai aur 30 s yaad rakhta hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,72,73,5,74,75,76],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".7","tone":"good"},{"label":"From","value":"server","tone":"second"},{"label":"Phone calls","value":"1"}]},{"caption":{"en":"Second 9: the memory still holds for 23 s. The answer .7 comes from it.","hi-Latn":"Second 9: yaad ab bhi 23 s chalegi. Jawab .7 wahi se aata hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,72,73,5,77,78,76],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".7","tone":"good"},{"label":"From","value":"memory","tone":"third"},{"label":"Phone calls","value":"1"}]},{"caption":{"en":"Second 16: the memory still holds for 16 s. The answer .7 comes from it.","hi-Latn":"Second 16: yaad ab bhi 16 s chalegi. Jawab .7 wahi se aata hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,72,73,5,79,80,76],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".7","tone":"good"},{"label":"From","value":"memory","tone":"third"},{"label":"Phone calls","value":"1"}]},{"caption":{"en":"Second 24: the memory still holds for 8 s. The answer .7 comes from it.","hi-Latn":"Second 24: yaad ab bhi 8 s chalegi. Jawab .7 wahi se aata hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,72,73,5,81,82,76],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".7","tone":"good"},{"label":"From","value":"memory","tone":"third"},{"label":"Phone calls","value":"1"}]},{"caption":{"en":"Second 33: the old memory is over. The clerk phones the server, gets .9 and remembers it for 30 s.","hi-Latn":"Second 33: purani yaad khatam ho gayi. Clerk server ko phone karta hai, .9 milta hai aur 30 s yaad rakhta hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,83,84,5,85,86,76,87],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".9","tone":"good"},{"label":"From","value":"server","tone":"second"},{"label":"Phone calls","value":"2"}]},{"caption":{"en":"Second 40: the memory still holds for 23 s. The answer .9 comes from it.","hi-Latn":"Second 40: yaad ab bhi 23 s chalegi. Jawab .9 wahi se aata hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,83,84,5,88,89,76,87],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".9","tone":"good"},{"label":"From","value":"memory","tone":"third"},{"label":"Phone calls","value":"2"}]},{"caption":{"en":"Second 47: the memory still holds for 16 s. The answer .9 comes from it.","hi-Latn":"Second 47: yaad ab bhi 16 s chalegi. Jawab .9 wahi se aata hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,83,84,5,90,91,76,87],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".9","tone":"good"},{"label":"From","value":"memory","tone":"third"},{"label":"Phone calls","value":"2"}]},{"caption":{"en":"Second 56: the memory still holds for 7 s. The answer .9 comes from it.","hi-Latn":"Second 56: yaad ab bhi 7 s chalegi. Jawab .9 wahi se aata hai."},"panels":[{"type":"plot","x":[0,60],"y":[0,45],"marks":[0,1,2,83,84,5,92,93,76,87],"xLabel":"second","yLabel":"seconds left"}],"readouts":[{"label":"Answer","value":".9","tone":"good"},{"label":"From","value":"memory","tone":"third"},{"label":"Phone calls","value":"2"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When may a remembered DNS answer still be used?",
+    "back": "While the time is smaller than the second it was stored plus its TTL. Using it does not make it live longer, and a TTL of 0 is never stored."
+  },
+  "related": [
+    "web-name-to-number-lookup",
+    "web-is-yesterdays-price-list-fresh"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Enquiry clerk ki yaaddasht",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai, events ki ginti. Phir `n` lines hain, har ek `SET time name address ttl` ya `ASK time name`. Time kabhi kam nahi hota; ek hi second ke events diye gaye order mein hote hain. Koi naam pooche jaane se pehle kam se kam ek baar set ho chuka hota hai.",
+      "output_format": "Har `ASK` ke liye ek line: jo `answer` return karta hai. Phir aakhri line mein `askServer` ke calls ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 15000`\n- `0 ≤ time ≤ 1000000000`\n- `0 ≤ ttl ≤ 2147483647`\n- ek naam mein `1` se `20` characters hain: small letters, digits, `-` aur `.`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi nahi poochta, sirf aakhri line print hoti hai, 0 ke saath.",
+        "ties": "Theek second s + ttl par yaad rakha jawab ab use nahi hota."
+      },
+      "hints": [
+        "Address ke saath aur kya likhna hoga taaki baad mein pata chale ki wo ab bhi use ho sakta hai?",
+        "Har naam ke liye address aur wo second rakho jab uski life khatam hoti hai. Ye second tabhi tay ho jaata hai jab jawab server se aata hai.",
+        "Naam ko `Map` mein dekho. Agar entry hai aur `time < end` hai, to bache hue seconds `end - time` hain. Baaki har case mein server se poocho, aur tabhi store karo jab `ttl > 0` ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ab tak mile saare jawab ki list rakho aur har sawaal par use ant se naam ke liye dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Naam se uske address aur life khatam hone ke second tak ka map; ek comparison batata hai ki wo ab bhi use ho sakta hai ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Second 10 ka jawab second 70 tak chalta hai. 50 par server ke paas naya address hai, par clerk ab bhi purana use karta hai. 75 par clerk phir poochta hai aur naya jawab 95 tak rakh sakta hai. Server se 2 baar poocha gaya."
+            },
+            {
+              "explanation": "Canteen ka TTL 0 hai, isliye dono baar server se poocha jaata hai, ek hi second mein bhi. Platform ka second 6 wala jawab 15 par use hota hai, 1 second bacha hai; 16 par uska time khatam hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek minute ki time line. Girti lines dikhati hain ki clerk ko yaad jawab ke kitne seconds bache hain. Server ka address ek baar badalta hai. Har sawaal par clerk yaaddasht use karta hai ya server ko phone karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Yaad rakha DNS jawab kab tak use ho sakta hai?",
+        "back": "Jab tak time us second se chhota hai jo store karne ka second plus TTL hai. Use karne se life nahi badhti, aur TTL 0 kabhi store nahi hota."
+      }
+    }
+  }
+}
