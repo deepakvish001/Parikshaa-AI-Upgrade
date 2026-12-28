@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-fraud-above-honest-chance",
+  "version": 1,
+  "title": "Does the fraud stand above the honest one?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "ranking"
+    ],
+    "patterns": [
+      "sort-and-sweep",
+      "tie-groups"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic area under the ROC curve with ties, and the largest gap between its two rates.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging a classifier",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`; then the `n` scores; then the `n` values of `fraud`.",
+  "output_format": "For every case one line: the AUC and the best gap with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 60000`\n- `the sum of n over all cases ≤ 60000`\n- `0 ≤ score ≤ 1, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum over all cases is at most 60000"
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "fraud",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With only frauds or only honest transfers the answer is 0.5 and 0.0.",
+    "ties": "A pair with equal scores earns 0.5; equal scores are always stopped together.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-ranks-thrown-away.py"
+      },
+      "expect": "WA",
+      "why": "Gives a group of equal scores its middle rank with whole-number division, so a group of even size loses half a rank."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-inside-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Reads the two shares after every single transfer, so a line may stop only some of the transfers with the same score."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-without-a-sign.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest distance between the shares, so scores that put honest transfers on top look good."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n7\n0.6000 0.8000 0.3000 0.5000 0.1000 0.2000 0.0500\n0 1 0 1 0 1 0\n",
+          "expected": "0.750000 0.500000\n",
+          "explanation": "The frauds at 0.8, 0.5 and 0.2 stand above 4, 3 and 2 of the 4 honest ones: 9 points from 12 pairs. The line 0.2 stops all frauds and 2 of 4 honest ones: gap 1 − 0.5."
+        },
+        {
+          "input": "1\n5\n0.5000 0.5000 0.9000 0.5000 0.2000\n0 0 1 1 0\n",
+          "expected": "0.833333 0.500000\n",
+          "explanation": "The fraud at 0.9 earns 3 points. The one at 0.5 is above one honest transfer and level with two: 1 + 0.5 + 0.5 = 2. That is 5 points from 6 pairs. The best line is 0.9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0.4000\n1\n",
+          "note": "one transfer, no pair"
+        },
+        {
+          "input": "1\n2\n0.5000 0.5000\n1 0\n",
+          "note": "one of each, level"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4\n0.0000 1.0000 0.0000 1.0000\n0 1 0 1\n4\n0.0000 1.0000 0.0000 1.0000\n1 0 1 0\n",
+          "note": "scores at both ends, a perfect order and its opposite"
+        },
+        {
+          "input": "2\n4\n1.0000 1.0000 1.0000 1.0000\n1 1 0 0\n3\n0.0000 0.0000 0.0000\n1 0 0\n",
+          "note": "all scores equal"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3\n0.2000 0.9000 0.9000\n1 1 1\n3\n0.2000 0.9000 0.9000\n0 0 0\n",
+          "note": "only frauds, then only honest transfers"
+        },
+        {
+          "input": "1\n6\n0.7000 0.7000 0.7000 0.7000 0.2000 0.1000\n1 1 0 0 0 1\n",
+          "note": "a tie with the frauds written first"
+        },
+        {
+          "input": "1\n5\n0.9000 0.8000 0.7000 0.2000 0.1000\n0 0 0 1 1\n",
+          "note": "honest transfers mostly on top: a line that stops nothing is best"
+        },
+        {
+          "input": "1\n7\n0.3000 0.3000 0.1000 0.2000 0.4000 0.5000 0.6000\n1 0 0 0 0 0 0\n",
+          "note": "one fraud among many honest ones, level with one"
+        },
+        {
+          "input": "1\n8\n0.4000 0.4000 0.6000 0.6000 0.6000 0.6000 0.8000 0.8000\n0 1 1 0 1 0 1 1\n",
+          "note": "groups of two and of four"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          10,
+          "back"
+        ],
+        [
+          14,
+          30,
+          6,
+          "one"
+        ],
+        [
+          15,
+          40,
+          12,
+          "tie"
+        ],
+        [
+          16,
+          40,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          6000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          60000,
+          "few"
+        ],
+        [
+          32,
+          60,
+          1000,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one fraud you only need to know how many honest transfers are below it and how many are level with it.",
+    "Transfers with the same score behave alike. Work with the distinct scores, and count the frauds and the honest transfers at each.",
+    "A running sum over the honest counts gives how many lie below each distinct score. Running sums from the top give what each line stops, for both kinds."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Give points to every pair of a fraud and an honest transfer, then try every score as the line and count again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Count frauds and honest transfers at each distinct score; running sums give the honest ones below each fraud and what every line stops."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten transfers on a score line, frauds as crosses above and honest ones as circles below. As the line moves left, a path grows on a square: up for a fraud, right for an honest one, slanted when equal scores enter together.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"scores","kind":"choice","label":{"en":"Scores","hi-Latn":"Scores"},"values":["all different","with ties"],"start":0}],"marks":[{"type":"rects","boxes":[[1,-1,1.05,1.2]],"tone":"mute"},{"type":"dots","points":[[0.95,0.45],[0.85,0.45],[0.62,0.45],[0.46,0.45],[0.2,0.45]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.75,-0.45],[0.55,-0.45],[0.38,-0.45],[0.3,-0.45],[0.1,-0.45]],"tone":"second","big":true},{"type":"segments","pairs":[[1,-1,1,1.2]],"tone":"main"},{"type":"line","points":[[0,0],[1,1]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0,0,0,0]],"tone":"third"},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"rects","boxes":[[0.95,-1,1.05,1.2]],"tone":"mute"},{"type":"segments","pairs":[[0.95,-1,0.95,1.2]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.2]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.2]],"tone":"main"},{"type":"segments","pairs":[[0,0,0,0.2]],"tone":"third"},{"type":"dots","points":[[0,0.2]],"tone":"main","big":true},{"type":"rects","boxes":[[0.85,-1,1.05,1.2]],"tone":"mute"},{"type":"segments","pairs":[[0.85,-1,0.85,1.2]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.2],[0,0.4]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.2],[0,0.4]],"tone":"main"},{"type":"segments","pairs":[[0,0,0,0.4]],"tone":"third"},{"type":"dots","points":[[0,0.4]],"tone":"main","big":true},{"type":"rects","boxes":[[0.75,-1,1.05,1.2]],"tone":"mute"},{"type":"segments","pairs":[[0.75,-1,0.75,1.2]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4]],"tone":"main"},{"type":"segments","pairs":[[0.2,0.2,0.2,0.4]],"tone":"third"},{"type":"dots","points":[[0.2,0.4]],"tone":"main","big":true},{"type":"rects","boxes":[[0.62,-1,1.05,1.2]],"tone":"mute"},{"type":"segments","pairs":[[0.62,-1,0.62,1.2]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4],[0.2,0.6]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4],[0.2,0.6]],"tone":"main"},{"type":"segments","pairs":[[0.2,0.2,0.2,0.6]],"tone":"third"},{"type":"dots","points":[[0.2,0.6]],"tone":"main","big":true},{"type":"rects","boxes":[[0.55,-1,1.05,1.2]],"tone":"mute"},{"type":"segments","pairs":[[0.55,-1,0.55,1.2]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4],[0.2,0.6],[0.4,0.6]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4],[0.2,0.6],[0.4,0.6]],"tone":"main"},{"type":"segments","pairs":[[0.4,0.4,0.4,0.6]],"tone":"third"},{"type":"dots","points":[[0.4,0.6]],"tone":"main","big":true},{"type":"rects","boxes":[[0.46,-1,1.05,1.2]],"tone":"mute"},{"type":"segments","pairs":[[0.46,-1,0.46,1.2]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4],[0.2,0.6],[0.4,0.6],[0.4,0.8]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4],[0.2,0.6],[0.4,0.6],[0.4,0.8]],"tone":"main"},{"type":"segments","pairs":[[0.4,0.4,0.4,0.8]],"tone":"third"},{"type":"dots","points":[[0.4,0.8]],"tone":"main","big":true},{"type":"rects","boxes":[[0.38,-1,1.05,1.2]],"tone":"mute"},{"type":"segments","pairs":[[0.38,-1,0.38,1.2]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4],[0.2,0.6],[0.4,0.6],[0.4,0.8],[0.6,0.8]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4],[0.2,0.6],[0.4,0.6],[0.4,0.8],[0.6,0.8]],"tone":"main"},{"type":"segments","pairs":[[0.6,0.6,0.6,0.8]],"tone":"third"},{"type":"dots","points":[[0.6,0.8]],"tone":"main","big":true},{"type":"rects","boxes":[[0.3,-1,1.05,1.2]],"tone":"mute"},{"type":"segments","pairs":[[0.3,-1,0.3,1.2]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4],[0.2,0.6],[0.4,0.6],[0.4,0.8],[0.6,0.8],[0.8,0.8]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4],[0.2,0.6],[0.4,0.6],[0.4,0.8],[0.6,0.8],[0.8,0.8]],"tone":"main"},{"type":"segments","pairs":[[0.8,0.8,0.8,0.8]],"tone":"third"},{"type":"dots","points":[[0.8,0.8]],"tone":"main","big":true},{"type":"rects","boxes":[[0.2,-1,1.05,1.2]],"tone":"mute"},{"type":"segments","pairs":[[0.2,-1,0.2,1.2]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4],[0.2,0.6],[0.4,0.6],[0.4,0.8],[0.6,0.8],[0.8,0.8],[0.8,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4],[0.2,0.6],[0.4,0.6],[0.4,0.8],[0.6,0.8],[0.8,0.8],[0.8,1]],"tone":"main"},{"type":"segments","pairs":[[0.8,0.8,0.8,1]],"tone":"third"},{"type":"dots","points":[[0.8,1]],"tone":"main","big":true},{"type":"rects","boxes":[[0.1,-1,1.05,1.2]],"tone":"mute"},{"type":"segments","pairs":[[0.1,-1,0.1,1.2]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4],[0.2,0.6],[0.4,0.6],[0.4,0.8],[0.6,0.8],[0.8,0.8],[0.8,1],[1,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.2],[0,0.4],[0.2,0.4],[0.2,0.6],[0.4,0.6],[0.4,0.8],[0.6,0.8],[0.8,0.8],[0.8,1],[1,1]],"tone":"main"},{"type":"segments","pairs":[[1,1,1,1]],"tone":"third"},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"dots","points":[[0.9,0.45],[0.9,0.67],[0.7,0.45],[0.7,0.67],[0.3,0.45]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.7,-0.45],[0.5,-0.45],[0.5,-0.23],[0.3,-0.45],[0.1,-0.45]],"tone":"second","big":true},{"type":"rects","boxes":[[0.9,-1,1.05,1.2]],"tone":"mute"},{"type":"segments","pairs":[[0.9,-1,0.9,1.2]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.4]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.4]],"tone":"main"},{"type":"rects","boxes":[[0.7,-1,1.05,1.2]],"tone":"mute"},{"type":"segments","pairs":[[0.7,-1,0.7,1.2]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.4],[0.2,0.8]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.4],[0.2,0.8]],"tone":"main"},{"type":"segments","pairs":[[0.2,0.2,0.2,0.8]],"tone":"third"},{"type":"dots","points":[[0.2,0.8]],"tone":"main","big":true},{"type":"rects","boxes":[[0.5,-1,1.05,1.2]],"tone":"mute"},{"type":"segments","pairs":[[0.5,-1,0.5,1.2]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.4],[0.2,0.8],[0.6,0.8]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.4],[0.2,0.8],[0.6,0.8]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.4],[0.2,0.8],[0.6,0.8],[0.8,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.4],[0.2,0.8],[0.6,0.8],[0.8,1]],"tone":"main"},{"type":"area","points":[[0,0],[0,0.4],[0.2,0.8],[0.6,0.8],[0.8,1],[1,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.4],[0.2,0.8],[0.6,0.8],[0.8,1],[1,1]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Line at 1.00: new fraud 0, new honest 0. Caught share 0.00, false share 0.00, gap 0.00.","hi-Latn":"Line 1.00 par: 0 fraud aur 0 sahi andar aaye. Caught share 0.00, false share 0.00, gap 0.00."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[0,1,2,3],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,5,6],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.00","tone":"main"},{"label":"Gap now","value":"0.00","tone":"third"},{"label":"Best gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Line at 0.95: new fraud 1, new honest 0. Caught share 0.20, false share 0.00, gap 0.20.","hi-Latn":"Line 0.95 par: 1 fraud aur 0 sahi andar aaye. Caught share 0.20, false share 0.00, gap 0.20."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[7,1,2,8],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,9,10,11,12],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.00","tone":"main"},{"label":"Gap now","value":"0.20","tone":"third"},{"label":"Best gap","value":"0.20","tone":"good"}]},{"caption":{"en":"Line at 0.85: new fraud 1, new honest 0. Caught share 0.40, false share 0.00, gap 0.40.","hi-Latn":"Line 0.85 par: 1 fraud aur 0 sahi andar aaye. Caught share 0.40, false share 0.00, gap 0.40."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[13,1,2,14],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,15,16,17,18],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.00","tone":"main"},{"label":"Gap now","value":"0.40","tone":"third"},{"label":"Best gap","value":"0.40","tone":"good"}]},{"caption":{"en":"Line at 0.75: new fraud 0, new honest 1. Caught share 0.40, false share 0.20, gap 0.20.","hi-Latn":"Line 0.75 par: 0 fraud aur 1 sahi andar aaye. Caught share 0.40, false share 0.20, gap 0.20."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[19,1,2,20],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,21,22,23,24],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.08","tone":"main"},{"label":"Gap now","value":"0.20","tone":"third"},{"label":"Best gap","value":"0.40","tone":"good"}]},{"caption":{"en":"Line at 0.62: new fraud 1, new honest 0. Caught share 0.60, false share 0.20, gap 0.40.","hi-Latn":"Line 0.62 par: 1 fraud aur 0 sahi andar aaye. Caught share 0.60, false share 0.20, gap 0.40."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[25,1,2,26],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,27,28,29,30],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.08","tone":"main"},{"label":"Gap now","value":"0.40","tone":"third"},{"label":"Best gap","value":"0.40","tone":"good"}]},{"caption":{"en":"Line at 0.55: new fraud 0, new honest 1. Caught share 0.60, false share 0.40, gap 0.20.","hi-Latn":"Line 0.55 par: 0 fraud aur 1 sahi andar aaye. Caught share 0.60, false share 0.40, gap 0.20."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[31,1,2,32],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,33,34,35,36],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.20","tone":"main"},{"label":"Gap now","value":"0.20","tone":"third"},{"label":"Best gap","value":"0.40","tone":"good"}]},{"caption":{"en":"Line at 0.46: new fraud 1, new honest 0. Caught share 0.80, false share 0.40, gap 0.40.","hi-Latn":"Line 0.46 par: 1 fraud aur 0 sahi andar aaye. Caught share 0.80, false share 0.40, gap 0.40."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[37,1,2,38],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,39,40,41,42],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.20","tone":"main"},{"label":"Gap now","value":"0.40","tone":"third"},{"label":"Best gap","value":"0.40","tone":"good"}]},{"caption":{"en":"Line at 0.38: new fraud 0, new honest 1. Caught share 0.80, false share 0.60, gap 0.20.","hi-Latn":"Line 0.38 par: 0 fraud aur 1 sahi andar aaye. Caught share 0.80, false share 0.60, gap 0.20."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[43,1,2,44],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,45,46,47,48],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.36","tone":"main"},{"label":"Gap now","value":"0.20","tone":"third"},{"label":"Best gap","value":"0.40","tone":"good"}]},{"caption":{"en":"Line at 0.30: new fraud 0, new honest 1. Caught share 0.80, false share 0.80, gap 0.00.","hi-Latn":"Line 0.30 par: 0 fraud aur 1 sahi andar aaye. Caught share 0.80, false share 0.80, gap 0.00."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[49,1,2,50],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,51,52,53,54],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.52","tone":"main"},{"label":"Gap now","value":"0.00","tone":"third"},{"label":"Best gap","value":"0.40","tone":"good"}]},{"caption":{"en":"Line at 0.20: new fraud 1, new honest 0. Caught share 1.00, false share 0.80, gap 0.20.","hi-Latn":"Line 0.20 par: 1 fraud aur 0 sahi andar aaye. Caught share 1.00, false share 0.80, gap 0.20."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[55,1,2,56],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,57,58,59,60],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.52","tone":"main"},{"label":"Gap now","value":"0.20","tone":"third"},{"label":"Best gap","value":"0.40","tone":"good"}]},{"caption":{"en":"Line at 0.10: new fraud 0, new honest 1. Caught share 1.00, false share 1.00, gap 0.00.","hi-Latn":"Line 0.10 par: 0 fraud aur 1 sahi andar aaye. Caught share 1.00, false share 1.00, gap 0.00."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[61,1,2,62],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,63,64,65,66],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.72","tone":"main"},{"label":"Gap now","value":"0.00","tone":"third"},{"label":"Best gap","value":"0.40","tone":"good"}]}]},{"frames":[{"caption":{"en":"Line at 1.00: new fraud 0, new honest 0. Caught share 0.00, false share 0.00, gap 0.00.","hi-Latn":"Line 1.00 par: 0 fraud aur 0 sahi andar aaye. Caught share 0.00, false share 0.00, gap 0.00."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[0,67,68,3],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,5,6],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.00","tone":"main"},{"label":"Gap now","value":"0.00","tone":"third"},{"label":"Best gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Line at 0.90: new fraud 2, new honest 0. Caught share 0.40, false share 0.00, gap 0.40.","hi-Latn":"Line 0.90 par: 2 fraud aur 0 sahi andar aaye. Caught share 0.40, false share 0.00, gap 0.40."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[69,67,68,70],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,71,72,17,18],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.00","tone":"main"},{"label":"Gap now","value":"0.40","tone":"third"},{"label":"Best gap","value":"0.40","tone":"good"}]},{"caption":{"en":"Line at 0.70: new fraud 2, new honest 1. Caught share 0.80, false share 0.20, gap 0.60.","hi-Latn":"Line 0.70 par: 2 fraud aur 1 sahi andar aaye. Caught share 0.80, false share 0.20, gap 0.60."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[73,67,68,74],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,75,76,77,78],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.12","tone":"main"},{"label":"Gap now","value":"0.60","tone":"third"},{"label":"Best gap","value":"0.60","tone":"good"}]},{"caption":{"en":"Line at 0.50: new fraud 0, new honest 2. Caught share 0.80, false share 0.60, gap 0.20.","hi-Latn":"Line 0.50 par: 0 fraud aur 2 sahi andar aaye. Caught share 0.80, false share 0.60, gap 0.20."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[79,67,68,80],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,81,82,47,48],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.44","tone":"main"},{"label":"Gap now","value":"0.20","tone":"third"},{"label":"Best gap","value":"0.60","tone":"good"}]},{"caption":{"en":"Line at 0.30: new fraud 1, new honest 1. Caught share 1.00, false share 0.80, gap 0.20.","hi-Latn":"Line 0.30 par: 1 fraud aur 1 sahi andar aaye. Caught share 1.00, false share 0.80, gap 0.20."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[49,67,68,50],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,83,84,59,60],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.62","tone":"main"},{"label":"Gap now","value":"0.20","tone":"third"},{"label":"Best gap","value":"0.60","tone":"good"}]},{"caption":{"en":"Line at 0.10: new fraud 0, new honest 1. Caught share 1.00, false share 1.00, gap 0.00.","hi-Latn":"Line 0.10 par: 0 fraud aur 1 sahi andar aaye. Caught share 1.00, false share 1.00, gap 0.00."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1.2],"marks":[61,67,68,62],"xLabel":"risk score","title":{"en":"Frauds above, honest below","hi-Latn":"Fraud upar, sahi neeche"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[4,85,86,65,66],"xLabel":"false share","yLabel":"caught share","equal":true}],"readouts":[{"label":"Area so far","value":"0.82","tone":"main"},{"label":"Gap now","value":"0.00","tone":"third"},{"label":"Best gap","value":"0.60","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the AUC mean without drawing a curve?",
+    "back": "The chance that a random positive scores above a random negative, a tie counting half. Count, for every distinct score, the negatives below and level."
+  },
+  "related": [
+    "ml-alert-list-average-precision-bug",
+    "ml-fraud-alarm-trust-and-catch",
+    "ml-two-models-same-transfers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya fraud sahi transfer se upar khada hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`; phir `n` scores; phir `fraud` ki `n` values.",
+      "output_format": "Har case ke liye ek line: AUC aur best gap, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 60000`\n- `the sum of n over all cases ≤ 60000`\n- `0 ≤ score ≤ 1, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Sirf fraud ya sirf sahi transfers hon to jawab 0.5 aur 0.0 hai.",
+        "ties": "Barabar scores wale pair ko 0.5 milta hai; barabar scores hamesha saath rukte hain.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek fraud ke liye bas itna chahiye ki kitne sahi transfers uske neeche hain aur kitne uske barabar.",
+        "Same score wale transfers ek jaisa bartaav karte hain. Alag alag scores ke saath kaam karo, aur har ek par fraud aur sahi transfers gino.",
+        "Sahi counts ka running sum batata hai ki har alag score ke neeche kitne hain. Upar se chalne wale running sums batate hain ki har line dono tarah ke kitne rokti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Fraud aur sahi transfer ke har pair ko points do, phir har score ko line maan kar dobara gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har alag score par fraud aur sahi transfers gino; running sums batate hain ki har fraud ke neeche kitne sahi hain aur har line kya rokti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "0.8, 0.5 aur 0.2 wale fraud 4 sahi transfers mein se 4, 3 aur 2 se upar hain: 12 pairs se 9 points. Line 0.2 saare fraud aur 4 mein se 2 sahi rokti hai: gap 1 − 0.5."
+            },
+            {
+              "explanation": "0.9 wala fraud 3 points kamata hai. 0.5 wala ek sahi transfer se upar aur do ke barabar hai: 1 + 0.5 + 0.5 = 2. Yaani 6 pairs se 5 points. Sabse achhi line 0.9 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Score line par das transfers, fraud cross upar aur sahi wale gol neeche. Line baayein chalti hai to ek square par raasta banta hai: fraud par upar, sahi par daayein, aur barabar scores saath aayein to tirchha."
+        }
+      ],
+      "revision_card": {
+        "front": "Curve banaye bina AUC ka matlab kya hai?",
+        "back": "Kitna chance hai ki koi random positive kisi random negative se upar score kare, tie aadha gina jaata hai. Har alag score ke liye neeche aur barabar wale negatives gino."
+      }
+    }
+  }
+}

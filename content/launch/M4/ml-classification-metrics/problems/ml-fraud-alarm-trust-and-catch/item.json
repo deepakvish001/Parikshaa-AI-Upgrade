@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-fraud-alarm-trust-and-catch",
+  "version": 1,
+  "title": "Alarms you can trust, frauds you catch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1120,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "precision",
+      "recall"
+    ],
+    "patterns": [
+      "matrix-counting",
+      "safe-division"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are precision, recall and the F1 score.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging a classifier",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `r` and `n`, the number of rules and of payments. The next line holds the `n` values of `truth`. Then come `r` lines with `n` values each, the table `alarms`.",
+  "output_format": "For every rule of every case one line: precision, recall and F1 with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ r ≤ 200`\n- `1 ≤ n ≤ 20000`\n- `the sum of r · n over all cases ≤ 200000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of r times n over all cases is at most 200000"
+    },
+    {
+      "name": "truth",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "alarms",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one rule and one payment. A score whose bottom number is 0 is 0.",
+    "floating": "Every score is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-silent-rule-gives-nan.py"
+      },
+      "expect": "WA",
+      "why": "Divides without looking at the rings, so a rule that never rings gets \"not a number\" as its precision."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bottom-at-least-one-for-f1.py"
+      },
+      "expect": "WA",
+      "why": "Guards the F1 with a bottom number of at least 1. That is safe for counts, but precision plus recall is often below 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-perfect-recall-without-fraud.py"
+      },
+      "expect": "WA",
+      "why": "Says the recall is 1 when there was no fraud to catch, but the statement says 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 6\n1 0 1 0 1 0\n1 1 1 0 0 0\n1 1 1 1 1 0\n",
+          "expected": "0.666667 0.666667 0.666667\n0.600000 1.000000 0.750000\n",
+          "explanation": "Three payments are fraud. Rule 1 rings 3 times and catches 2. Rule 2 rings 5 times and catches all 3, so its precision is 3/5 and its recall is 1."
+        },
+        {
+          "input": "2\n1 4\n1 1 1 1\n1 0 0 0\n3 2\n0 1\n1 0\n0 1\n1 1\n",
+          "expected": "1.000000 0.250000 0.400000\n0.000000 0.000000 0.000000\n1.000000 1.000000 1.000000\n0.500000 1.000000 0.666667\n",
+          "explanation": "The rule of case 1 is always right when it rings but catches one fraud of four. In case 2 rule 1 rings only for an honest payment, so all its scores are 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n1\n",
+          "note": "one payment, a fraud, caught"
+        },
+        {
+          "input": "1\n1 1\n0\n0\n",
+          "note": "one honest payment and a silent rule"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1\n1\n1\n0\n1\n0\n",
+          "note": "one payment and many rules"
+        },
+        {
+          "input": "1\n1 8\n0 0 1 0 0 1 0 1\n0 1 1 0 0 0 0 0\n",
+          "note": "one rule and many payments"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5\n1 0 0 1 0\n0 0 0 0 0\n1 0 0 0 0\n",
+          "note": "a rule that never rings beside one that does"
+        },
+        {
+          "input": "1\n3 4\n0 0 0 0\n1 0 1 0\n0 0 0 0\n1 1 1 1\n",
+          "note": "no fraud at all, the rules still ring"
+        },
+        {
+          "input": "1\n2 10\n1 1 1 1 1 0 0 0 0 0\n1 0 0 0 0 1 1 1 0 0\n0 1 0 0 0 1 1 1 1 1\n",
+          "note": "precision and recall are both small: together below 1"
+        },
+        {
+          "input": "1\n3 3\n1 0 0\n1 1 1\n0 1 1\n1 0 0\n",
+          "note": "as many rules as payments: rows are the rules"
+        },
+        {
+          "input": "1\n2 5\n1 1 1 1 1\n1 1 0 0 0\n1 1 1 1 1\n",
+          "note": "every payment is fraud"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          6,
+          "square"
+        ],
+        [
+          13,
+          30,
+          4,
+          8,
+          "nofraud"
+        ],
+        [
+          14,
+          30,
+          4,
+          8,
+          "allfraud"
+        ],
+        [
+          15,
+          40,
+          6,
+          40,
+          "rare"
+        ],
+        [
+          16,
+          60,
+          6,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          200,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          5,
+          600,
+          "rare"
+        ],
+        [
+          32,
+          40,
+          60,
+          60,
+          "square"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do one rule by hand first. Which payments count as caught, and which row or column do you add up to get the rings of one rule?",
+    "`alarms * truth` lines the truth up with every row, and keeps a 1 only where the rule rang on a real fraud. Adding along each row gives one number for each rule.",
+    "Make a table of zeros first, and divide only where the bottom number is above 0. `np.divide` with `out` and `where` does this for all rules together."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r n)",
+      "space": "O(r)",
+      "summary": "Take one rule at a time, walk over the payments, and keep the three counts in plain variables."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r n)",
+      "space": "O(r n)",
+      "summary": "Multiply the table by the truth, add along the rows for all rules at once, and divide only where the bottom number is not 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two bars that overlap: ten real frauds, and the payments where the alarm rang. As the alarm gets more nervous its bar grows. The overlap is the fraud it caught. Precision, recall and F1 change beside it.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rule","kind":"choice","label":{"en":"Which alarm","hi-Latn":"Kaunsa alarm"},"values":["sharp","rough"],"start":0}],"marks":[{"type":"rects","boxes":[[0,1.5,10,2.6]],"tone":"second"},{"type":"rects","boxes":[[8,0.4,10,1.5]],"tone":"main"},{"type":"rects","boxes":[[8,0.4,10,2.6]],"tone":"good"},{"type":"words","at":[5,2.85],"text":{"en":"real frauds: 10","hi-Latn":"asli fraud: 10"},"tone":"mute"},{"type":"words","at":[9,0.15],"text":{"en":"rings: 2"},"tone":"mute"},{"type":"rects","boxes":[[7,0.4,11,1.5]],"tone":"main"},{"type":"rects","boxes":[[7,0.4,10,2.6]],"tone":"good"},{"type":"words","at":[9,0.15],"text":{"en":"rings: 4"},"tone":"mute"},{"type":"rects","boxes":[[5,0.4,11,1.5]],"tone":"main"},{"type":"rects","boxes":[[5,0.4,10,2.6]],"tone":"good"},{"type":"words","at":[8,0.15],"text":{"en":"rings: 6"},"tone":"mute"},{"type":"rects","boxes":[[4,0.4,12,1.5]],"tone":"main"},{"type":"rects","boxes":[[4,0.4,10,2.6]],"tone":"good"},{"type":"words","at":[8,0.15],"text":{"en":"rings: 8"},"tone":"mute"},{"type":"rects","boxes":[[2,0.4,12,1.5]],"tone":"main"},{"type":"rects","boxes":[[2,0.4,10,2.6]],"tone":"good"},{"type":"words","at":[7,0.15],"text":{"en":"rings: 10"},"tone":"mute"},{"type":"rects","boxes":[[2,0.4,14,1.5]],"tone":"main"},{"type":"words","at":[8,0.15],"text":{"en":"rings: 12"},"tone":"mute"},{"type":"rects","boxes":[[1,0.4,15,1.5]],"tone":"main"},{"type":"rects","boxes":[[1,0.4,10,2.6]],"tone":"good"},{"type":"words","at":[8,0.15],"text":{"en":"rings: 14"},"tone":"mute"},{"type":"rects","boxes":[[1,0.4,17,1.5]],"tone":"main"},{"type":"words","at":[9,0.15],"text":{"en":"rings: 16"},"tone":"mute"},{"type":"rects","boxes":[[0,0.4,18,1.5]],"tone":"main"},{"type":"rects","boxes":[[0,0.4,10,2.6]],"tone":"good"},{"type":"words","at":[9,0.15],"text":{"en":"rings: 18"},"tone":"mute"},{"type":"rects","boxes":[[0,0.4,20,1.5]],"tone":"main"},{"type":"words","at":[10,0.15],"text":{"en":"rings: 20"},"tone":"mute"},{"type":"rects","boxes":[[0,0.4,22,1.5]],"tone":"main"},{"type":"words","at":[11,0.15],"text":{"en":"rings: 22"},"tone":"mute"},{"type":"rects","boxes":[[0,0.4,24,1.5]],"tone":"main"},{"type":"words","at":[12,0.15],"text":{"en":"rings: 24"},"tone":"mute"},{"type":"rects","boxes":[[9,0.4,11,1.5]],"tone":"main"},{"type":"rects","boxes":[[9,0.4,10,2.6]],"tone":"good"},{"type":"words","at":[10,0.15],"text":{"en":"rings: 2"},"tone":"mute"},{"type":"rects","boxes":[[8,0.4,12,1.5]],"tone":"main"},{"type":"words","at":[10,0.15],"text":{"en":"rings: 4"},"tone":"mute"},{"type":"rects","boxes":[[7,0.4,13,1.5]],"tone":"main"},{"type":"words","at":[10,0.15],"text":{"en":"rings: 6"},"tone":"mute"},{"type":"rects","boxes":[[6,0.4,14,1.5]],"tone":"main"},{"type":"rects","boxes":[[6,0.4,10,2.6]],"tone":"good"},{"type":"words","at":[10,0.15],"text":{"en":"rings: 8"},"tone":"mute"},{"type":"rects","boxes":[[6,0.4,16,1.5]],"tone":"main"},{"type":"words","at":[11,0.15],"text":{"en":"rings: 10"},"tone":"mute"},{"type":"rects","boxes":[[5,0.4,17,1.5]],"tone":"main"},{"type":"words","at":[11,0.15],"text":{"en":"rings: 12"},"tone":"mute"},{"type":"rects","boxes":[[4,0.4,18,1.5]],"tone":"main"},{"type":"words","at":[11,0.15],"text":{"en":"rings: 14"},"tone":"mute"},{"type":"rects","boxes":[[3,0.4,19,1.5]],"tone":"main"},{"type":"rects","boxes":[[3,0.4,10,2.6]],"tone":"good"},{"type":"words","at":[11,0.15],"text":{"en":"rings: 16"},"tone":"mute"},{"type":"rects","boxes":[[2,0.4,20,1.5]],"tone":"main"},{"type":"words","at":[11,0.15],"text":{"en":"rings: 18"},"tone":"mute"},{"type":"rects","boxes":[[2,0.4,22,1.5]],"tone":"main"},{"type":"words","at":[12,0.15],"text":{"en":"rings: 20"},"tone":"mute"},{"type":"rects","boxes":[[1,0.4,23,1.5]],"tone":"main"},{"type":"words","at":[12,0.15],"text":{"en":"rings: 22"},"tone":"mute"}],"scenes":[{"frames":[{"caption":{"en":"Rings: 2. Real frauds among them: 2. So it has caught 2 of all 10 frauds.","hi-Latn":"Rings: 2. Unmein asli fraud: 2. Yaani kul 10 mein se 2 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,1,2,3,4],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[1,0.2,0.3333],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"1.00","tone":"main"},{"label":"Recall","value":"0.20","tone":"second"},{"label":"F1","value":"0.33","tone":"good"}]},{"caption":{"en":"Rings: 4. Real frauds among them: 3. So it has caught 3 of all 10 frauds.","hi-Latn":"Rings: 4. Unmein asli fraud: 3. Yaani kul 10 mein se 3 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,5,6,3,7],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.75,0.3,0.4286],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.75","tone":"main"},{"label":"Recall","value":"0.30","tone":"second"},{"label":"F1","value":"0.43","tone":"good"}]},{"caption":{"en":"Rings: 6. Real frauds among them: 5. So it has caught 5 of all 10 frauds.","hi-Latn":"Rings: 6. Unmein asli fraud: 5. Yaani kul 10 mein se 5 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,8,9,3,10],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.8333,0.5,0.625],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.83","tone":"main"},{"label":"Recall","value":"0.50","tone":"second"},{"label":"F1","value":"0.62","tone":"good"}]},{"caption":{"en":"Rings: 8. Real frauds among them: 6. So it has caught 6 of all 10 frauds.","hi-Latn":"Rings: 8. Unmein asli fraud: 6. Yaani kul 10 mein se 6 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,11,12,3,13],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.75,0.6,0.6667],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.75","tone":"main"},{"label":"Recall","value":"0.60","tone":"second"},{"label":"F1","value":"0.67","tone":"good"}]},{"caption":{"en":"Rings: 10. Real frauds among them: 8. So it has caught 8 of all 10 frauds.","hi-Latn":"Rings: 10. Unmein asli fraud: 8. Yaani kul 10 mein se 8 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,14,15,3,16],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.8,0.8,0.8],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.80","tone":"main"},{"label":"Recall","value":"0.80","tone":"second"},{"label":"F1","value":"0.80","tone":"good"}]},{"caption":{"en":"Rings: 12. Real frauds among them: 8. So it has caught 8 of all 10 frauds.","hi-Latn":"Rings: 12. Unmein asli fraud: 8. Yaani kul 10 mein se 8 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,17,15,3,18],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.6667,0.8,0.7273],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.67","tone":"main"},{"label":"Recall","value":"0.80","tone":"second"},{"label":"F1","value":"0.73","tone":"good"}]},{"caption":{"en":"Rings: 14. Real frauds among them: 9. So it has caught 9 of all 10 frauds.","hi-Latn":"Rings: 14. Unmein asli fraud: 9. Yaani kul 10 mein se 9 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,19,20,3,21],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.6429,0.9,0.75],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.64","tone":"main"},{"label":"Recall","value":"0.90","tone":"second"},{"label":"F1","value":"0.75","tone":"good"}]},{"caption":{"en":"Rings: 16. Real frauds among them: 9. So it has caught 9 of all 10 frauds.","hi-Latn":"Rings: 16. Unmein asli fraud: 9. Yaani kul 10 mein se 9 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,22,20,3,23],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.5625,0.9,0.6923],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.56","tone":"main"},{"label":"Recall","value":"0.90","tone":"second"},{"label":"F1","value":"0.69","tone":"good"}]},{"caption":{"en":"Rings: 18. Real frauds among them: 10. So it has caught 10 of all 10 frauds.","hi-Latn":"Rings: 18. Unmein asli fraud: 10. Yaani kul 10 mein se 10 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,24,25,3,26],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.5556,1,0.7143],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.56","tone":"main"},{"label":"Recall","value":"1.00","tone":"second"},{"label":"F1","value":"0.71","tone":"good"}]},{"caption":{"en":"Rings: 20. Real frauds among them: 10. So it has caught 10 of all 10 frauds.","hi-Latn":"Rings: 20. Unmein asli fraud: 10. Yaani kul 10 mein se 10 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,27,25,3,28],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.5,1,0.6667],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.50","tone":"main"},{"label":"Recall","value":"1.00","tone":"second"},{"label":"F1","value":"0.67","tone":"good"}]},{"caption":{"en":"Rings: 22. Real frauds among them: 10. So it has caught 10 of all 10 frauds.","hi-Latn":"Rings: 22. Unmein asli fraud: 10. Yaani kul 10 mein se 10 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,29,25,3,30],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.4545,1,0.625],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.45","tone":"main"},{"label":"Recall","value":"1.00","tone":"second"},{"label":"F1","value":"0.62","tone":"good"}]},{"caption":{"en":"Rings: 24. Real frauds among them: 10. So it has caught 10 of all 10 frauds.","hi-Latn":"Rings: 24. Unmein asli fraud: 10. Yaani kul 10 mein se 10 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,31,25,3,32],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.4167,1,0.5882],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.42","tone":"main"},{"label":"Recall","value":"1.00","tone":"second"},{"label":"F1","value":"0.59","tone":"good"}]}]},{"frames":[{"caption":{"en":"Rings: 2. Real frauds among them: 1. So it has caught 1 of all 10 frauds.","hi-Latn":"Rings: 2. Unmein asli fraud: 1. Yaani kul 10 mein se 1 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,33,34,3,35],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.5,0.1,0.1667],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.50","tone":"main"},{"label":"Recall","value":"0.10","tone":"second"},{"label":"F1","value":"0.17","tone":"good"}]},{"caption":{"en":"Rings: 4. Real frauds among them: 2. So it has caught 2 of all 10 frauds.","hi-Latn":"Rings: 4. Unmein asli fraud: 2. Yaani kul 10 mein se 2 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,36,2,3,37],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.5,0.2,0.2857],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.50","tone":"main"},{"label":"Recall","value":"0.20","tone":"second"},{"label":"F1","value":"0.29","tone":"good"}]},{"caption":{"en":"Rings: 6. Real frauds among them: 3. So it has caught 3 of all 10 frauds.","hi-Latn":"Rings: 6. Unmein asli fraud: 3. Yaani kul 10 mein se 3 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,38,6,3,39],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.5,0.3,0.375],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.50","tone":"main"},{"label":"Recall","value":"0.30","tone":"second"},{"label":"F1","value":"0.37","tone":"good"}]},{"caption":{"en":"Rings: 8. Real frauds among them: 4. So it has caught 4 of all 10 frauds.","hi-Latn":"Rings: 8. Unmein asli fraud: 4. Yaani kul 10 mein se 4 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,40,41,3,42],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.5,0.4,0.4444],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.50","tone":"main"},{"label":"Recall","value":"0.40","tone":"second"},{"label":"F1","value":"0.44","tone":"good"}]},{"caption":{"en":"Rings: 10. Real frauds among them: 4. So it has caught 4 of all 10 frauds.","hi-Latn":"Rings: 10. Unmein asli fraud: 4. Yaani kul 10 mein se 4 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,43,41,3,44],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.4,0.4,0.4],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.40","tone":"main"},{"label":"Recall","value":"0.40","tone":"second"},{"label":"F1","value":"0.40","tone":"good"}]},{"caption":{"en":"Rings: 12. Real frauds among them: 5. So it has caught 5 of all 10 frauds.","hi-Latn":"Rings: 12. Unmein asli fraud: 5. Yaani kul 10 mein se 5 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,45,9,3,46],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.4167,0.5,0.4545],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.42","tone":"main"},{"label":"Recall","value":"0.50","tone":"second"},{"label":"F1","value":"0.45","tone":"good"}]},{"caption":{"en":"Rings: 14. Real frauds among them: 6. So it has caught 6 of all 10 frauds.","hi-Latn":"Rings: 14. Unmein asli fraud: 6. Yaani kul 10 mein se 6 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,47,12,3,48],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.4286,0.6,0.5],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.43","tone":"main"},{"label":"Recall","value":"0.60","tone":"second"},{"label":"F1","value":"0.50","tone":"good"}]},{"caption":{"en":"Rings: 16. Real frauds among them: 7. So it has caught 7 of all 10 frauds.","hi-Latn":"Rings: 16. Unmein asli fraud: 7. Yaani kul 10 mein se 7 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,49,50,3,51],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.4375,0.7,0.5385],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.44","tone":"main"},{"label":"Recall","value":"0.70","tone":"second"},{"label":"F1","value":"0.54","tone":"good"}]},{"caption":{"en":"Rings: 18. Real frauds among them: 8. So it has caught 8 of all 10 frauds.","hi-Latn":"Rings: 18. Unmein asli fraud: 8. Yaani kul 10 mein se 8 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,52,15,3,53],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.4444,0.8,0.5714],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.44","tone":"main"},{"label":"Recall","value":"0.80","tone":"second"},{"label":"F1","value":"0.57","tone":"good"}]},{"caption":{"en":"Rings: 20. Real frauds among them: 8. So it has caught 8 of all 10 frauds.","hi-Latn":"Rings: 20. Unmein asli fraud: 8. Yaani kul 10 mein se 8 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,54,15,3,55],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.4,0.8,0.5333],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.40","tone":"main"},{"label":"Recall","value":"0.80","tone":"second"},{"label":"F1","value":"0.53","tone":"good"}]},{"caption":{"en":"Rings: 22. Real frauds among them: 9. So it has caught 9 of all 10 frauds.","hi-Latn":"Rings: 22. Unmein asli fraud: 9. Yaani kul 10 mein se 9 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,56,20,3,57],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.4091,0.9,0.5625],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.41","tone":"main"},{"label":"Recall","value":"0.90","tone":"second"},{"label":"F1","value":"0.56","tone":"good"}]},{"caption":{"en":"Rings: 24. Real frauds among them: 10. So it has caught 10 of all 10 frauds.","hi-Latn":"Rings: 24. Unmein asli fraud: 10. Yaani kul 10 mein se 10 fraud pakde gaye."},"panels":[{"type":"plot","x":[0,25],"y":[0,3.1],"marks":[0,31,25,3,32],"xLabel":"payments","title":{"en":"The overlap is what was caught","hi-Latn":"Saajha hissa pakda gaya fraud hai"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.4167,1,0.5882],"range":[0,1],"tones":["main","second","good"]}],"readouts":[{"label":"Precision","value":"0.42","tone":"main"},{"label":"Recall","value":"1.00","tone":"second"},{"label":"F1","value":"0.59","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do precision and recall of an alarm tell you, and why does F1 join them?",
+    "back": "Precision: of the rings, the share that was real. Recall: of the real cases, the share that rang. F1 = 2pr / (p + r) is high only when both are high; use 0 where a bottom number is 0."
+  },
+  "related": [
+    "ml-crop-leaf-four-counts",
+    "ml-precision-needed-for-goal",
+    "ml-three-ways-to-average-f1"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bharose wale alarm, pakde gaye fraud",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `r` aur `n` hain, rules aur payments ki ginti. Agli line mein `truth` ki `n` values hain. Phir `r` lines aati hain, har ek mein `n` values, yaani table `alarms`.",
+      "output_format": "Har case ke har rule ke liye ek line: precision, recall aur F1, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ r ≤ 200`\n- `1 ≤ n ≤ 20000`\n- `the sum of r · n over all cases ≤ 200000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek rule aur ek payment hamesha hota hai. Jis score ka neeche wala number 0 ho, wo 0 hai.",
+        "floating": "Har score 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle ek rule haath se karo. Kaunse payments caught gine jaate hain, aur ek rule ke rings ke liye row jodni hai ya column?",
+        "`alarms * truth` sach ko har row ke saath milata hai, aur 1 wahin bachta hai jahan rule asli fraud par baja. Har row ke saath jodne par har rule ka ek number milta hai.",
+        "Pehle zeros banao, aur divide sirf wahan karo jahan neeche wala number 0 se bada ho. `np.divide` mein `out` aur `where` dekar ye saare rules ke liye ek saath hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek rule lo, payments par chalo, aur teeno ginti saade variables mein rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table ko truth se multiply karo, saare rules ke liye rows ke saath ek baar mein jodo, aur wahin divide karo jahan neeche wala number 0 nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen payments fraud hain. Rule 1 teen baar bajta hai aur 2 pakadta hai. Rule 2 paanch baar bajta hai aur teeno pakadta hai, isliye precision 3/5 aur recall 1 hai."
+            },
+            {
+              "explanation": "Case 1 ka rule jab bajta hai sahi hota hai, par chaar mein se ek hi fraud pakadta hai. Case 2 mein rule 1 sirf sahi payment par bajta hai, isliye uske saare scores 0 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do pattiyan jo ek doosre par aati hain: das asli fraud, aur wo payments jahan alarm baja. Alarm jitna ghabraata hai, uski patti utni badhti hai. Dono ka saajha hissa pakda gaya fraud hai. Saath mein precision, recall aur F1 badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Alarm ki precision aur recall kya batate hain, aur F1 dono ko kyun jodta hai?",
+        "back": "Precision: rings mein se kitna hissa asli tha. Recall: asli cases mein se kitna hissa baja. F1 = 2pr / (p + r) tabhi bada hai jab dono bade hon; neeche 0 ho to score 0 lo."
+      }
+    }
+  }
+}

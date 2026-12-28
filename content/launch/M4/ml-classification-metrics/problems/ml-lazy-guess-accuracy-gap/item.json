@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-lazy-guess-accuracy-gap",
+  "version": 1,
+  "title": "Can the model beat a lazy guard?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "accuracy"
+    ],
+    "patterns": [
+      "group-counting",
+      "per-class-mean"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are accuracy, the majority-class baseline and balanced accuracy.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging a classifier",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, the number of transfers; then the `n` values of `truth`; then the `n` values of `guess`.",
+  "output_format": "For every case one line: the accuracy with 6 decimals, the lazy guard's kind as a whole number, the lazy accuracy and the balanced accuracy with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ truth, guess ≤ 999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "truth",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "guess",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one transfer.",
+    "ties": "Among the most common kinds the lazy guard says the smallest number.",
+    "floating": "The three shares are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-kinds-never-in-truth.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean over the kinds seen in the truth or in the guess, so a kind that never really happened pulls the mean down with a rate of 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lazy-kind-from-the-guesses.py"
+      },
+      "expect": "WA",
+      "why": "Takes the most common kind of the model's guesses, but the lazy guard follows the truth."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-kind-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last of the largest counts, which is the largest kind of a tie and not the smallest."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n10\n0 0 0 0 0 0 0 1 1 2\n0 0 0 0 0 0 0 0 1 0\n",
+          "expected": "0.800000 0 0.700000 0.500000\n",
+          "explanation": "The model is right 8 times of 10. Always saying 0 is right 7 times. The hit rates are 7/7, 1/2 and 0/1, and their mean is 0.5."
+        },
+        {
+          "input": "2\n4\n5 5 5 9\n5 5 9 9\n3\n4 4 4\n4 4 4\n",
+          "expected": "0.750000 5 0.750000 0.833333\n1.000000 4 1.000000 1.000000\n",
+          "explanation": "In case 1 the hit rates are 2/3 for kind 5 and 1/1 for kind 9, so the mean is 0.833333. In case 2 there is only one kind."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0\n0\n",
+          "note": "one transfer, right"
+        },
+        {
+          "input": "1\n1\n3\n8\n",
+          "note": "one transfer, wrong: the guess is a kind that never happened"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n999 0 999 0\n999 0 0 0\n",
+          "note": "smallest and largest kind numbers, a tie between them"
+        },
+        {
+          "input": "1\n3\n999 999 999\n0 0 0\n",
+          "note": "the lazy guard is always right and the model never"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\n7 2 5 5 2 7\n7 7 5 5 2 2\n",
+          "note": "three kinds equally common: the smallest is said"
+        },
+        {
+          "input": "1\n6\n1 1 1 2 2 2\n1 4 5 2 6 7\n",
+          "note": "guesses hold kinds that never happened"
+        },
+        {
+          "input": "1\n7\n0 0 0 0 3 3 3\n3 3 3 0 3 3 3\n",
+          "note": "the model says one kind most, but another is most common in truth"
+        },
+        {
+          "input": "1\n5\n8 1 1 1 8\n8 8 1 1 1\n",
+          "note": "the most common kind is not the first one in the list"
+        },
+        {
+          "input": "1\n4\n10 20 30 40\n20 30 40 10\n",
+          "note": "every kind appears once, nothing is right"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          4,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          12,
+          3,
+          "extra"
+        ],
+        [
+          14,
+          40,
+          40,
+          4,
+          "rare"
+        ],
+        [
+          15,
+          60,
+          6,
+          6,
+          "tie"
+        ],
+        [
+          16,
+          60,
+          60,
+          8,
+          "extra"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          20,
+          "rare"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          40,
+          "extra"
+        ],
+        [
+          32,
+          60,
+          800,
+          30,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The lazy guard is right exactly as often as his chosen kind appears. So you only need to count the kinds in `truth`.",
+    "`np.unique` with `return_counts=True` gives the kinds in rising order and how often each one appears. The first largest count is then the smallest kind of a tie.",
+    "For balanced accuracy count, for every kind in `truth`, the places where the truth is that kind and the guess is right. Divide each count by the size of that kind, then take the mean of these rates."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k)",
+      "space": "O(k)",
+      "summary": "For every kind in the truth, walk over all the transfers again and count how many there are and how many were guessed right."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Find the kinds and their sizes once, count the right guesses of every kind in one go, divide, and take the mean."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A thousand transfers. Step by step fraud gets rarer, from 500 down to 10. The accuracy of a lazy guard who always says honest climbs towards 1, while his balanced accuracy stays at one half. Bars compare him with a model.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"model","kind":"choice","label":{"en":"The model","hi-Latn":"Model"},"values":["catches 5 in 10","catches 9 in 10"],"start":0}],"marks":[{"type":"line","points":[[50,0.5],[45,0.55],[40,0.6],[35,0.65],[30,0.7],[25,0.75],[20,0.8],[15,0.85],[10,0.9],[5,0.95],[2,0.98],[1,0.99]],"tone":"mute","dashed":true},{"type":"line","points":[[50,0.5],[1,0.5]],"tone":"bad","dashed":true},{"type":"dots","points":[[50,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[50,0.5]],"tone":"main","big":true},{"type":"words","at":[39,0.8],"text":{"en":"lazy accuracy"},"tone":"mute"},{"type":"words","at":[25,0.43],"text":{"en":"lazy balanced accuracy"},"tone":"mute"},{"type":"dots","points":[[45,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[45,0.55]],"tone":"main","big":true},{"type":"line","points":[[50,0.5],[45,0.55]],"tone":"main"},{"type":"dots","points":[[40,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[40,0.6]],"tone":"main","big":true},{"type":"line","points":[[50,0.5],[45,0.55],[40,0.6]],"tone":"main"},{"type":"dots","points":[[35,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[35,0.65]],"tone":"main","big":true},{"type":"line","points":[[50,0.5],[45,0.55],[40,0.6],[35,0.65]],"tone":"main"},{"type":"dots","points":[[30,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[30,0.7]],"tone":"main","big":true},{"type":"line","points":[[50,0.5],[45,0.55],[40,0.6],[35,0.65],[30,0.7]],"tone":"main"},{"type":"dots","points":[[25,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[25,0.75]],"tone":"main","big":true},{"type":"line","points":[[50,0.5],[45,0.55],[40,0.6],[35,0.65],[30,0.7],[25,0.75]],"tone":"main"},{"type":"dots","points":[[20,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[20,0.8]],"tone":"main","big":true},{"type":"line","points":[[50,0.5],[45,0.55],[40,0.6],[35,0.65],[30,0.7],[25,0.75],[20,0.8]],"tone":"main"},{"type":"dots","points":[[15,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[15,0.85]],"tone":"main","big":true},{"type":"line","points":[[50,0.5],[45,0.55],[40,0.6],[35,0.65],[30,0.7],[25,0.75],[20,0.8],[15,0.85]],"tone":"main"},{"type":"dots","points":[[10,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[10,0.9]],"tone":"main","big":true},{"type":"line","points":[[50,0.5],[45,0.55],[40,0.6],[35,0.65],[30,0.7],[25,0.75],[20,0.8],[15,0.85],[10,0.9]],"tone":"main"},{"type":"dots","points":[[5,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5,0.95]],"tone":"main","big":true},{"type":"line","points":[[50,0.5],[45,0.55],[40,0.6],[35,0.65],[30,0.7],[25,0.75],[20,0.8],[15,0.85],[10,0.9],[5,0.95]],"tone":"main"},{"type":"dots","points":[[2,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2,0.98]],"tone":"main","big":true},{"type":"line","points":[[50,0.5],[45,0.55],[40,0.6],[35,0.65],[30,0.7],[25,0.75],[20,0.8],[15,0.85],[10,0.9],[5,0.95],[2,0.98]],"tone":"main"},{"type":"dots","points":[[1,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.99]],"tone":"main","big":true},{"type":"line","points":[[50,0.5],[45,0.55],[40,0.6],[35,0.65],[30,0.7],[25,0.75],[20,0.8],[15,0.85],[10,0.9],[5,0.95],[2,0.98],[1,0.99]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"500 frauds in 1000. The lazy guard has accuracy 0.50, the model 0.70.","hi-Latn":"1000 mein 500 fraud. Aalsi guard ki accuracy 0.50 hai, model ki 0.70."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,2,3,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.5,0.7,0.5,0.7],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.50","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.70","tone":"good"}]},{"caption":{"en":"450 frauds in 1000. The lazy guard has accuracy 0.55, the model 0.72.","hi-Latn":"1000 mein 450 fraud. Aalsi guard ki accuracy 0.55 hai, model ki 0.72."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,8,6,7,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.55,0.72,0.5,0.7],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.55","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.70","tone":"good"}]},{"caption":{"en":"400 frauds in 1000. The lazy guard has accuracy 0.60, the model 0.74.","hi-Latn":"1000 mein 400 fraud. Aalsi guard ki accuracy 0.60 hai, model ki 0.74."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,11,9,10,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.6,0.74,0.5,0.7],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.60","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.70","tone":"good"}]},{"caption":{"en":"350 frauds in 1000. The lazy guard has accuracy 0.65, the model 0.76.","hi-Latn":"1000 mein 350 fraud. Aalsi guard ki accuracy 0.65 hai, model ki 0.76."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,14,12,13,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.65,0.76,0.5,0.7],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.65","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.70","tone":"good"}]},{"caption":{"en":"300 frauds in 1000. The lazy guard has accuracy 0.70, the model 0.78.","hi-Latn":"1000 mein 300 fraud. Aalsi guard ki accuracy 0.70 hai, model ki 0.78."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,17,15,16,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.7,0.78,0.5,0.7],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.70","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.70","tone":"good"}]},{"caption":{"en":"250 frauds in 1000. The lazy guard has accuracy 0.75, the model 0.80.","hi-Latn":"1000 mein 250 fraud. Aalsi guard ki accuracy 0.75 hai, model ki 0.80."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,20,18,19,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.75,0.8,0.5,0.7],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.75","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.70","tone":"good"}]},{"caption":{"en":"200 frauds in 1000. The lazy guard has accuracy 0.80, the model 0.82.","hi-Latn":"1000 mein 200 fraud. Aalsi guard ki accuracy 0.80 hai, model ki 0.82."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,23,21,22,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.8,0.82,0.5,0.7],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.80","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.70","tone":"good"}]},{"caption":{"en":"150 frauds in 1000. The lazy guard has accuracy 0.85 and beats the model's 0.84, yet he catches no fraud.","hi-Latn":"1000 mein 150 fraud. Aalsi guard ki accuracy 0.85 hai, model ki 0.84 se zyada, par wo ek bhi fraud nahi pakadta."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,26,24,25,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.85,0.84,0.5,0.7],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.85","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.70","tone":"good"}]},{"caption":{"en":"100 frauds in 1000. The lazy guard has accuracy 0.90 and beats the model's 0.86, yet he catches no fraud.","hi-Latn":"1000 mein 100 fraud. Aalsi guard ki accuracy 0.90 hai, model ki 0.86 se zyada, par wo ek bhi fraud nahi pakadta."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,29,27,28,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.9,0.86,0.5,0.7],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.90","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.70","tone":"good"}]},{"caption":{"en":"50 frauds in 1000. The lazy guard has accuracy 0.95 and beats the model's 0.88, yet he catches no fraud.","hi-Latn":"1000 mein 50 fraud. Aalsi guard ki accuracy 0.95 hai, model ki 0.88 se zyada, par wo ek bhi fraud nahi pakadta."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,32,30,31,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.95,0.88,0.5,0.7],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.95","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.70","tone":"good"}]},{"caption":{"en":"20 frauds in 1000. The lazy guard has accuracy 0.98 and beats the model's 0.89, yet he catches no fraud.","hi-Latn":"1000 mein 20 fraud. Aalsi guard ki accuracy 0.98 hai, model ki 0.89 se zyada, par wo ek bhi fraud nahi pakadta."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,35,33,34,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.98,0.892,0.5,0.7],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.98","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.70","tone":"good"}]},{"caption":{"en":"10 frauds in 1000. The lazy guard has accuracy 0.99 and beats the model's 0.90, yet he catches no fraud.","hi-Latn":"1000 mein 10 fraud. Aalsi guard ki accuracy 0.99 hai, model ki 0.90 se zyada, par wo ek bhi fraud nahi pakadta."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,38,36,37,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.99,0.896,0.5,0.7],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.99","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.70","tone":"good"}]}]},{"frames":[{"caption":{"en":"500 frauds in 1000. The lazy guard has accuracy 0.50, the model 0.90.","hi-Latn":"1000 mein 500 fraud. Aalsi guard ki accuracy 0.50 hai, model ki 0.90."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,2,3,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.5,0.9,0.5,0.9],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.50","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.90","tone":"good"}]},{"caption":{"en":"450 frauds in 1000. The lazy guard has accuracy 0.55, the model 0.90.","hi-Latn":"1000 mein 450 fraud. Aalsi guard ki accuracy 0.55 hai, model ki 0.90."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,8,6,7,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.55,0.9,0.5,0.9],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.55","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.90","tone":"good"}]},{"caption":{"en":"400 frauds in 1000. The lazy guard has accuracy 0.60, the model 0.90.","hi-Latn":"1000 mein 400 fraud. Aalsi guard ki accuracy 0.60 hai, model ki 0.90."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,11,9,10,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.6,0.9,0.5,0.9],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.60","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.90","tone":"good"}]},{"caption":{"en":"350 frauds in 1000. The lazy guard has accuracy 0.65, the model 0.90.","hi-Latn":"1000 mein 350 fraud. Aalsi guard ki accuracy 0.65 hai, model ki 0.90."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,14,12,13,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.65,0.9,0.5,0.9],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.65","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.90","tone":"good"}]},{"caption":{"en":"300 frauds in 1000. The lazy guard has accuracy 0.70, the model 0.90.","hi-Latn":"1000 mein 300 fraud. Aalsi guard ki accuracy 0.70 hai, model ki 0.90."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,17,15,16,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.7,0.9,0.5,0.9],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.70","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.90","tone":"good"}]},{"caption":{"en":"250 frauds in 1000. The lazy guard has accuracy 0.75, the model 0.90.","hi-Latn":"1000 mein 250 fraud. Aalsi guard ki accuracy 0.75 hai, model ki 0.90."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,20,18,19,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.75,0.9,0.5,0.9],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.75","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.90","tone":"good"}]},{"caption":{"en":"200 frauds in 1000. The lazy guard has accuracy 0.80, the model 0.90.","hi-Latn":"1000 mein 200 fraud. Aalsi guard ki accuracy 0.80 hai, model ki 0.90."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,23,21,22,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.8,0.9,0.5,0.9],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.80","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.90","tone":"good"}]},{"caption":{"en":"150 frauds in 1000. The lazy guard has accuracy 0.85, the model 0.90.","hi-Latn":"1000 mein 150 fraud. Aalsi guard ki accuracy 0.85 hai, model ki 0.90."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,26,24,25,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.85,0.9,0.5,0.9],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.85","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.90","tone":"good"}]},{"caption":{"en":"100 frauds in 1000. The lazy guard has accuracy 0.90, the model 0.90.","hi-Latn":"1000 mein 100 fraud. Aalsi guard ki accuracy 0.90 hai, model ki 0.90."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,29,27,28,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.9,0.9,0.5,0.9],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.90","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.90","tone":"good"}]},{"caption":{"en":"50 frauds in 1000. The lazy guard has accuracy 0.95 and beats the model's 0.90, yet he catches no fraud.","hi-Latn":"1000 mein 50 fraud. Aalsi guard ki accuracy 0.95 hai, model ki 0.90 se zyada, par wo ek bhi fraud nahi pakadta."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,32,30,31,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.95,0.9,0.5,0.9],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.95","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.90","tone":"good"}]},{"caption":{"en":"20 frauds in 1000. The lazy guard has accuracy 0.98 and beats the model's 0.90, yet he catches no fraud.","hi-Latn":"1000 mein 20 fraud. Aalsi guard ki accuracy 0.98 hai, model ki 0.90 se zyada, par wo ek bhi fraud nahi pakadta."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,35,33,34,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.98,0.9,0.5,0.9],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.98","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.90","tone":"good"}]},{"caption":{"en":"10 frauds in 1000. The lazy guard has accuracy 0.99 and beats the model's 0.90, yet he catches no fraud.","hi-Latn":"1000 mein 10 fraud. Aalsi guard ki accuracy 0.99 hai, model ki 0.90 se zyada, par wo ek bhi fraud nahi pakadta."},"panels":[{"type":"plot","x":[0,52],"y":[0.3,1.05],"marks":[0,1,38,36,37,4,5],"xLabel":"fraud in 100 transfers","yLabel":"share"},{"type":"bars","names":["lazy acc","model acc","lazy bal","model bal"],"values":[0.99,0.9,0.5,0.9],"range":[0,1],"tones":["main","second","bad","good"],"title":{"en":"Accuracy, then balanced accuracy","hi-Latn":"Accuracy, phir balanced accuracy"}}],"readouts":[{"label":"Lazy accuracy","value":"0.99","tone":"main"},{"label":"Lazy balanced","value":"0.50","tone":"bad"},{"label":"Model balanced","value":"0.90","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why can a model with 99 percent accuracy be useless, and what do you look at beside it?",
+    "back": "If one class holds 99 percent of the rows, always saying it scores the same. Compare with that lazy guess, and look at balanced accuracy: the plain mean of the hit rate of each class."
+  },
+  "related": [
+    "ml-crop-leaf-four-counts",
+    "ml-fraud-alarm-trust-and-catch",
+    "ml-three-ways-to-average-f1"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya model aalsi guard ko hara sakta hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, transfers ki ginti; phir `truth` ki `n` values; phir `guess` ki `n` values.",
+      "output_format": "Har case ke liye ek line: accuracy 6 decimals ke saath, aalsi guard ka kind poore number mein, phir lazy accuracy aur balanced accuracy 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ truth, guess ≤ 999`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek transfer hamesha hota hai.",
+        "ties": "Sabse aam kinds mein se aalsi guard sabse chhota number bolta hai.",
+        "floating": "Teeno shares 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Aalsi guard utni hi baar sahi hota hai jitni baar uska chuna hua kind aata hai. Isliye sirf `truth` mein kinds ginne hain.",
+        "`np.unique` ko `return_counts=True` do to kinds badhte kram mein milte hain aur har ek ki ginti bhi. Pehli sabse badi ginti hi barabari mein sabse chhota kind hai.",
+        "Balanced accuracy ke liye `truth` ke har kind mein wo jagah gino jahan truth wahi kind hai aur guess sahi hai. Har ginti ko us kind ke size se divide karo, phir in rates ka mean lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Truth ke har kind ke liye saare transfers par dobara chalo aur gino ki kitne hain aur kitne sahi guess hue."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kinds aur unke size ek baar nikalo, har kind ke sahi guess ek saath gino, divide karo aur mean lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Model 10 mein 8 baar sahi hai. Hamesha 0 bolna 7 baar sahi hai. Hit rates 7/7, 1/2 aur 0/1 hain, aur unka mean 0.5 hai."
+            },
+            {
+              "explanation": "Case 1 mein hit rate kind 5 ka 2/3 aur kind 9 ka 1/1 hai, isliye mean 0.833333 hai. Case 2 mein ek hi kind hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Hazaar transfers. Har step par fraud kam hota jaata hai, 500 se 10 tak. Hamesha sahi bolne wale aalsi guard ki accuracy 1 ki taraf chadhti hai, par uski balanced accuracy aadhe par hi rehti hai. Bars usse ek model se milate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "99 percent accuracy wala model bekaar kaise ho sakta hai, aur saath mein kya dekhna chahiye?",
+        "back": "Agar ek class mein 99 percent rows hain, to hamesha wahi bolna bhi utna hi score deta hai. Us lazy guess se milao, aur balanced accuracy dekho: har class ke hit rate ka seedha mean."
+      }
+    }
+  }
+}

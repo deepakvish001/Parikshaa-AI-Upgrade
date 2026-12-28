@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-confident-and-wrong-price",
+  "version": 1,
+  "title": "What it costs to be sure and wrong",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "probability"
+    ],
+    "patterns": [
+      "clipping",
+      "vectorised-mean"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic log loss and Brier score of predicted probabilities.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging a classifier",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `eps`; then the `n` chances; then the `n` values of `happened`.",
+  "output_format": "For every case one line: the log loss and the Brier score with 6 decimals, then the index. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ p ≤ 1, at most 4 decimals`\n- `0.000001 ≤ eps ≤ 0.1, at most 6 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.000001 to 0.1"
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row.",
+    "ties": "The smallest index among the rows with the largest log loss.",
+    "floating": "The two scores are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-brier-after-clipping.py"
+      },
+      "expect": "WA",
+      "why": "Works out the Brier score from the clipped chances, which moves it when `eps` is not tiny."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clips-only-the-zero-end.py"
+      },
+      "expect": "WA",
+      "why": "Lifts small chances to eps but leaves a chance of 1 alone, so a sure and wrong \"yes\" takes the log of 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-worst-row-before-clipping.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the dearest row in the chances before clipping, so two rows that cost the same after it are told apart."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 0.001000\n0.9000 0.2000 0.4000\n1 0 1\n",
+          "expected": "0.414932 0.136667 2\n",
+          "explanation": "What happened had been given 0.9, 0.8 and 0.4. The three log prices 0.105361, 0.223144 and 0.916291 have the mean 0.414932. The squared gaps 0.01, 0.04 and 0.36 have the mean 0.136667."
+        },
+        {
+          "input": "1\n5 0.000001\n0.5000 0.0000 0.7000 0.1000 0.2000\n1 1 1 0 0\n",
+          "expected": "3.038767 0.278000 1\n",
+          "explanation": "Row 1 said 0 and the pest came. After clipping its chance is 0.000001 and it alone costs 13.815511; without clipping it would cost infinitely much."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.010000\n0.5000\n0\n",
+          "note": "one row, an even chance"
+        },
+        {
+          "input": "1\n1 0.100000\n1.0000\n1\n",
+          "note": "one row, sure and right"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0.000001\n1.0000 0.0000\n0 1\n",
+          "note": "sure and wrong in both directions, the smallest eps"
+        },
+        {
+          "input": "2\n4 0.100000\n0.0000 1.0000 0.0000 1.0000\n0 1 1 0\n3 0.100000\n0.1000 0.9000 0.9500\n0 0 0\n",
+          "note": "the largest eps, every kind of sure row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0.001000\n0.3000 1.0000 0.6000\n0 0 1\n",
+          "note": "a chance of 1 and no pest"
+        },
+        {
+          "input": "1\n4 0.010000\n0.9000 0.0050 0.0000 0.7000\n1 1 1 1\n",
+          "note": "two rows cost the same only after clipping"
+        },
+        {
+          "input": "2\n3 0.000100\n0.9000 0.7000 0.3000\n1 0 1\n3 0.000100\n0.9000 0.3000 0.7000\n1 1 0\n",
+          "note": "0.3 and one minus 0.7 are the same chance"
+        },
+        {
+          "input": "1\n6 0.001000\n0.2000 0.2000 0.2000 0.2000 0.2000 0.2000\n1 1 1 1 1 1\n",
+          "note": "all rows alike"
+        },
+        {
+          "input": "1\n5 0.100000\n0.0000 0.0200 0.0500 0.9900 0.9700\n0 0 0 0 0\n",
+          "note": "only no-pest weeks, a large eps moves many chances"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "sure"
+        ],
+        [
+          13,
+          30,
+          8,
+          "good"
+        ],
+        [
+          14,
+          40,
+          5,
+          "sure"
+        ],
+        [
+          15,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          12,
+          "good"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "sure"
+        ],
+        [
+          32,
+          60,
+          800,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each row, ask one question first: what chance did the app give to the thing that really happened?",
+    "Clip into a new array and keep the old one for the Brier score. A condition on `happened` picks the clipped chance or one minus it.",
+    "The logarithm keeps the order, so the dearest row is the one with the smallest such chance. Round those chances to 9 decimals before you look for the first smallest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Walk over the rows, add up both prices, and keep the dearest row seen so far."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Clip a copy, pick the chance given to what happened with one condition, and take means over whole arrays; the smallest rounded chance marks the dearest row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two price curves over the chance the app gave, one for log loss and one for the squared gap. The chance moves step by step, two dots ride on the curves, and bars show both prices.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"what","kind":"choice","label":{"en":"What happened","hi-Latn":"Kya hua"},"values":["pest came","no pest"],"start":0}],"marks":[{"type":"line","points":[[0.016,4.135],[0.0324,3.43],[0.0488,3.02],[0.0652,2.73],[0.0816,2.506],[0.098,2.323],[0.1144,2.168],[0.1308,2.034],[0.1472,1.916],[0.1636,1.81],[0.18,1.715],[0.1964,1.628],[0.2128,1.547],[0.2292,1.473],[0.2456,1.404],[0.262,1.339],[0.2784,1.279],[0.2948,1.221],[0.3112,1.167],[0.3276,1.116],[0.344,1.067],[0.3604,1.021],[0.3768,0.976],[0.3932,0.9334],[0.4096,0.8926],[0.426,0.8533],[0.4424,0.8155],[0.4588,0.7791],[0.4752,0.744],[0.4916,0.7101],[0.508,0.6773],[0.5244,0.6455],[0.5408,0.6147],[0.5572,0.5848],[0.5736,0.5558],[0.59,0.5276],[0.6064,0.5002],[0.6228,0.4735],[0.6392,0.4475],[0.6556,0.4222],[0.672,0.3975],[0.6884,0.3734],[0.7048,0.3498],[0.7212,0.3268],[0.7376,0.3044],[0.754,0.2824],[0.7704,0.2608],[0.7868,0.2398],[0.8032,0.2192],[0.8196,0.1989],[0.836,0.1791],[0.8524,0.1597],[0.8688,0.1406],[0.8852,0.1219],[0.9016,0.1036],[0.918,0.08556],[0.9344,0.06785],[0.9508,0.05045],[0.9672,0.03335],[0.9836,0.01654],[1,0]],"tone":"main"},{"type":"line","points":[[0,1],[0.03333,0.9344],[0.06667,0.8711],[0.1,0.81],[0.1333,0.7511],[0.1667,0.6944],[0.2,0.64],[0.2333,0.5878],[0.2667,0.5378],[0.3,0.49],[0.3333,0.4444],[0.3667,0.4011],[0.4,0.36],[0.4333,0.3211],[0.4667,0.2844],[0.5,0.25],[0.5333,0.2178],[0.5667,0.1878],[0.6,0.16],[0.6333,0.1344],[0.6667,0.1111],[0.7,0.09],[0.7333,0.07111],[0.7667,0.05444],[0.8,0.04],[0.8333,0.02778],[0.8667,0.01778],[0.9,0.01],[0.9333,0.004444],[0.9667,0.001111],[1,0]],"tone":"second"},{"type":"segments","pairs":[[0.02,0,0.02,4.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.02,3.912]],"tone":"main","big":true},{"type":"dots","points":[[0.02,0.9604]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.05,0,0.05,4.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.05,2.996]],"tone":"main","big":true},{"type":"dots","points":[[0.05,0.9025]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.1,0,0.1,4.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.1,2.303]],"tone":"main","big":true},{"type":"dots","points":[[0.1,0.81]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.2,0,0.2,4.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.2,1.609]],"tone":"main","big":true},{"type":"dots","points":[[0.2,0.64]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.3,0,0.3,4.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.3,1.204]],"tone":"main","big":true},{"type":"dots","points":[[0.3,0.49]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.4,0,0.4,4.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.4,0.9163]],"tone":"main","big":true},{"type":"dots","points":[[0.4,0.36]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.5,0,0.5,4.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.5,0.6931]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.25]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.6,0,0.6,4.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.6,0.5108]],"tone":"main","big":true},{"type":"dots","points":[[0.6,0.16]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.7,0,0.7,4.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.7,0.3567]],"tone":"main","big":true},{"type":"dots","points":[[0.7,0.09]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.8,0,0.8,4.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.8,0.2231]],"tone":"main","big":true},{"type":"dots","points":[[0.8,0.04]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.9,0,0.9,4.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.9,0.1054]],"tone":"main","big":true},{"type":"dots","points":[[0.9,0.01]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.95,0,0.95,4.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.95,0.05129]],"tone":"main","big":true},{"type":"dots","points":[[0.95,0.0025]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[0.98,0,0.98,4.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.98,0.0202]],"tone":"main","big":true},{"type":"dots","points":[[0.98,0.0004]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0],[0.0164,0.01654],[0.0328,0.03335],[0.0492,0.05045],[0.0656,0.06785],[0.082,0.08556],[0.0984,0.1036],[0.1148,0.1219],[0.1312,0.1406],[0.1476,0.1597],[0.164,0.1791],[0.1804,0.1989],[0.1968,0.2192],[0.2132,0.2398],[0.2296,0.2608],[0.246,0.2824],[0.2624,0.3044],[0.2788,0.3268],[0.2952,0.3498],[0.3116,0.3734],[0.328,0.3975],[0.3444,0.4222],[0.3608,0.4475],[0.3772,0.4735],[0.3936,0.5002],[0.41,0.5276],[0.4264,0.5558],[0.4428,0.5848],[0.4592,0.6147],[0.4756,0.6455],[0.492,0.6773],[0.5084,0.7101],[0.5248,0.744],[0.5412,0.7791],[0.5576,0.8155],[0.574,0.8533],[0.5904,0.8926],[0.6068,0.9334],[0.6232,0.976],[0.6396,1.021],[0.656,1.067],[0.6724,1.116],[0.6888,1.167],[0.7052,1.221],[0.7216,1.279],[0.738,1.339],[0.7544,1.404],[0.7708,1.473],[0.7872,1.547],[0.8036,1.628],[0.82,1.715],[0.8364,1.81],[0.8528,1.916],[0.8692,2.034],[0.8856,2.168],[0.902,2.323],[0.9184,2.506],[0.9348,2.73],[0.9512,3.02],[0.9676,3.43],[0.984,4.135]],"tone":"main"},{"type":"line","points":[[0,0],[0.03333,0.001111],[0.06667,0.004444],[0.1,0.01],[0.1333,0.01778],[0.1667,0.02778],[0.2,0.04],[0.2333,0.05444],[0.2667,0.07111],[0.3,0.09],[0.3333,0.1111],[0.3667,0.1344],[0.4,0.16],[0.4333,0.1878],[0.4667,0.2178],[0.5,0.25],[0.5333,0.2844],[0.5667,0.3211],[0.6,0.36],[0.6333,0.4011],[0.6667,0.4444],[0.7,0.49],[0.7333,0.5378],[0.7667,0.5878],[0.8,0.64],[0.8333,0.6944],[0.8667,0.7511],[0.9,0.81],[0.9333,0.8711],[0.9667,0.9344],[1,1]],"tone":"second"},{"type":"dots","points":[[0.02,0.0202]],"tone":"main","big":true},{"type":"dots","points":[[0.02,0.0004]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.05,0.05129]],"tone":"main","big":true},{"type":"dots","points":[[0.05,0.0025]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.1,0.1054]],"tone":"main","big":true},{"type":"dots","points":[[0.1,0.01]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.2,0.2231]],"tone":"main","big":true},{"type":"dots","points":[[0.2,0.04]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.3,0.3567]],"tone":"main","big":true},{"type":"dots","points":[[0.3,0.09]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.4,0.5108]],"tone":"main","big":true},{"type":"dots","points":[[0.4,0.16]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.6,0.9163]],"tone":"main","big":true},{"type":"dots","points":[[0.6,0.36]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.7,1.204]],"tone":"main","big":true},{"type":"dots","points":[[0.7,0.49]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.8,1.609]],"tone":"main","big":true},{"type":"dots","points":[[0.8,0.64]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.9,2.303]],"tone":"main","big":true},{"type":"dots","points":[[0.9,0.81]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.95,2.996]],"tone":"main","big":true},{"type":"dots","points":[[0.95,0.9025]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.98,3.912]],"tone":"main","big":true},{"type":"dots","points":[[0.98,0.9604]],"tone":"second","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"The app said 0.02. What happened had got a chance of 0.02: log loss 3.91, squared gap 0.96.","hi-Latn":"App ne 0.02 kaha. Jo hua use 0.02 chance mila tha: log loss 3.91, farq ka square 0.96."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,1,2,3,4],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[3.912,0.9604],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.02","tone":"bad"},{"label":"Log loss","value":"3.91","tone":"main"},{"label":"Squared gap","value":"0.96","tone":"second"}]},{"caption":{"en":"The app said 0.05. What happened had got a chance of 0.05: log loss 3.00, squared gap 0.90.","hi-Latn":"App ne 0.05 kaha. Jo hua use 0.05 chance mila tha: log loss 3.00, farq ka square 0.90."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,1,5,6,7],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[2.996,0.9025],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.05","tone":"bad"},{"label":"Log loss","value":"3.00","tone":"main"},{"label":"Squared gap","value":"0.90","tone":"second"}]},{"caption":{"en":"The app said 0.10. What happened had got a chance of 0.10: log loss 2.30, squared gap 0.81.","hi-Latn":"App ne 0.10 kaha. Jo hua use 0.10 chance mila tha: log loss 2.30, farq ka square 0.81."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,1,8,9,10],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[2.303,0.81],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.10","tone":"bad"},{"label":"Log loss","value":"2.30","tone":"main"},{"label":"Squared gap","value":"0.81","tone":"second"}]},{"caption":{"en":"The app said 0.20. What happened had got a chance of 0.20: log loss 1.61, squared gap 0.64.","hi-Latn":"App ne 0.20 kaha. Jo hua use 0.20 chance mila tha: log loss 1.61, farq ka square 0.64."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,1,11,12,13],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[1.609,0.64],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.20","tone":"bad"},{"label":"Log loss","value":"1.61","tone":"main"},{"label":"Squared gap","value":"0.64","tone":"second"}]},{"caption":{"en":"The app said 0.30. What happened had got a chance of 0.30: log loss 1.20, squared gap 0.49.","hi-Latn":"App ne 0.30 kaha. Jo hua use 0.30 chance mila tha: log loss 1.20, farq ka square 0.49."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,1,14,15,16],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[1.204,0.49],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.30","tone":"bad"},{"label":"Log loss","value":"1.20","tone":"main"},{"label":"Squared gap","value":"0.49","tone":"second"}]},{"caption":{"en":"The app said 0.40. What happened had got a chance of 0.40: log loss 0.92, squared gap 0.36.","hi-Latn":"App ne 0.40 kaha. Jo hua use 0.40 chance mila tha: log loss 0.92, farq ka square 0.36."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,1,17,18,19],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.9163,0.36],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.40","tone":"bad"},{"label":"Log loss","value":"0.92","tone":"main"},{"label":"Squared gap","value":"0.36","tone":"second"}]},{"caption":{"en":"The app said 0.50. What happened had got a chance of 0.50: log loss 0.69, squared gap 0.25.","hi-Latn":"App ne 0.50 kaha. Jo hua use 0.50 chance mila tha: log loss 0.69, farq ka square 0.25."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,1,20,21,22],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.6931,0.25],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.50","tone":"mute"},{"label":"Log loss","value":"0.69","tone":"main"},{"label":"Squared gap","value":"0.25","tone":"second"}]},{"caption":{"en":"The app said 0.60. What happened had got a chance of 0.60: log loss 0.51, squared gap 0.16.","hi-Latn":"App ne 0.60 kaha. Jo hua use 0.60 chance mila tha: log loss 0.51, farq ka square 0.16."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,1,23,24,25],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.5108,0.16],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.60","tone":"good"},{"label":"Log loss","value":"0.51","tone":"main"},{"label":"Squared gap","value":"0.16","tone":"second"}]},{"caption":{"en":"The app said 0.70. What happened had got a chance of 0.70: log loss 0.36, squared gap 0.09.","hi-Latn":"App ne 0.70 kaha. Jo hua use 0.70 chance mila tha: log loss 0.36, farq ka square 0.09."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,1,26,27,28],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.3567,0.09],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.70","tone":"good"},{"label":"Log loss","value":"0.36","tone":"main"},{"label":"Squared gap","value":"0.09","tone":"second"}]},{"caption":{"en":"The app said 0.80. What happened had got a chance of 0.80: log loss 0.22, squared gap 0.04.","hi-Latn":"App ne 0.80 kaha. Jo hua use 0.80 chance mila tha: log loss 0.22, farq ka square 0.04."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,1,29,30,31],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.2231,0.04],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.80","tone":"good"},{"label":"Log loss","value":"0.22","tone":"main"},{"label":"Squared gap","value":"0.04","tone":"second"}]},{"caption":{"en":"The app said 0.90. What happened had got a chance of 0.90: log loss 0.11, squared gap 0.01.","hi-Latn":"App ne 0.90 kaha. Jo hua use 0.90 chance mila tha: log loss 0.11, farq ka square 0.01."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,1,32,33,34],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.1054,0.01],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.90","tone":"good"},{"label":"Log loss","value":"0.11","tone":"main"},{"label":"Squared gap","value":"0.01","tone":"second"}]},{"caption":{"en":"The app said 0.95. What happened had got a chance of 0.95: log loss 0.05, squared gap 0.00.","hi-Latn":"App ne 0.95 kaha. Jo hua use 0.95 chance mila tha: log loss 0.05, farq ka square 0.00."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,1,35,36,37],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.05129,0.0025],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.95","tone":"good"},{"label":"Log loss","value":"0.05","tone":"main"},{"label":"Squared gap","value":"0.00","tone":"second"}]},{"caption":{"en":"The app said 0.98. What happened had got a chance of 0.98: log loss 0.02, squared gap 0.00.","hi-Latn":"App ne 0.98 kaha. Jo hua use 0.98 chance mila tha: log loss 0.02, farq ka square 0.00."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[0,1,38,39,40],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.0202,0.0004],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.98","tone":"good"},{"label":"Log loss","value":"0.02","tone":"main"},{"label":"Squared gap","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"The app said 0.02. What happened had got a chance of 0.98: log loss 0.02, squared gap 0.00.","hi-Latn":"App ne 0.02 kaha. Jo hua use 0.98 chance mila tha: log loss 0.02, farq ka square 0.00."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[41,42,2,43,44],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.0202,0.0004],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.98","tone":"good"},{"label":"Log loss","value":"0.02","tone":"main"},{"label":"Squared gap","value":"0.00","tone":"second"}]},{"caption":{"en":"The app said 0.05. What happened had got a chance of 0.95: log loss 0.05, squared gap 0.00.","hi-Latn":"App ne 0.05 kaha. Jo hua use 0.95 chance mila tha: log loss 0.05, farq ka square 0.00."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[41,42,5,45,46],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.05129,0.0025],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.95","tone":"good"},{"label":"Log loss","value":"0.05","tone":"main"},{"label":"Squared gap","value":"0.00","tone":"second"}]},{"caption":{"en":"The app said 0.10. What happened had got a chance of 0.90: log loss 0.11, squared gap 0.01.","hi-Latn":"App ne 0.10 kaha. Jo hua use 0.90 chance mila tha: log loss 0.11, farq ka square 0.01."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[41,42,8,47,48],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.1054,0.01],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.90","tone":"good"},{"label":"Log loss","value":"0.11","tone":"main"},{"label":"Squared gap","value":"0.01","tone":"second"}]},{"caption":{"en":"The app said 0.20. What happened had got a chance of 0.80: log loss 0.22, squared gap 0.04.","hi-Latn":"App ne 0.20 kaha. Jo hua use 0.80 chance mila tha: log loss 0.22, farq ka square 0.04."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[41,42,11,49,50],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.2231,0.04],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.80","tone":"good"},{"label":"Log loss","value":"0.22","tone":"main"},{"label":"Squared gap","value":"0.04","tone":"second"}]},{"caption":{"en":"The app said 0.30. What happened had got a chance of 0.70: log loss 0.36, squared gap 0.09.","hi-Latn":"App ne 0.30 kaha. Jo hua use 0.70 chance mila tha: log loss 0.36, farq ka square 0.09."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[41,42,14,51,52],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.3567,0.09],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.70","tone":"good"},{"label":"Log loss","value":"0.36","tone":"main"},{"label":"Squared gap","value":"0.09","tone":"second"}]},{"caption":{"en":"The app said 0.40. What happened had got a chance of 0.60: log loss 0.51, squared gap 0.16.","hi-Latn":"App ne 0.40 kaha. Jo hua use 0.60 chance mila tha: log loss 0.51, farq ka square 0.16."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[41,42,17,53,54],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.5108,0.16],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.60","tone":"good"},{"label":"Log loss","value":"0.51","tone":"main"},{"label":"Squared gap","value":"0.16","tone":"second"}]},{"caption":{"en":"The app said 0.50. What happened had got a chance of 0.50: log loss 0.69, squared gap 0.25.","hi-Latn":"App ne 0.50 kaha. Jo hua use 0.50 chance mila tha: log loss 0.69, farq ka square 0.25."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[41,42,20,21,22],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.6931,0.25],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.50","tone":"mute"},{"label":"Log loss","value":"0.69","tone":"main"},{"label":"Squared gap","value":"0.25","tone":"second"}]},{"caption":{"en":"The app said 0.60. What happened had got a chance of 0.40: log loss 0.92, squared gap 0.36.","hi-Latn":"App ne 0.60 kaha. Jo hua use 0.40 chance mila tha: log loss 0.92, farq ka square 0.36."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[41,42,23,55,56],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[0.9163,0.36],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.40","tone":"bad"},{"label":"Log loss","value":"0.92","tone":"main"},{"label":"Squared gap","value":"0.36","tone":"second"}]},{"caption":{"en":"The app said 0.70. What happened had got a chance of 0.30: log loss 1.20, squared gap 0.49.","hi-Latn":"App ne 0.70 kaha. Jo hua use 0.30 chance mila tha: log loss 1.20, farq ka square 0.49."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[41,42,26,57,58],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[1.204,0.49],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.30","tone":"bad"},{"label":"Log loss","value":"1.20","tone":"main"},{"label":"Squared gap","value":"0.49","tone":"second"}]},{"caption":{"en":"The app said 0.80. What happened had got a chance of 0.20: log loss 1.61, squared gap 0.64.","hi-Latn":"App ne 0.80 kaha. Jo hua use 0.20 chance mila tha: log loss 1.61, farq ka square 0.64."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[41,42,29,59,60],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[1.609,0.64],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.20","tone":"bad"},{"label":"Log loss","value":"1.61","tone":"main"},{"label":"Squared gap","value":"0.64","tone":"second"}]},{"caption":{"en":"The app said 0.90. What happened had got a chance of 0.10: log loss 2.30, squared gap 0.81.","hi-Latn":"App ne 0.90 kaha. Jo hua use 0.10 chance mila tha: log loss 2.30, farq ka square 0.81."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[41,42,32,61,62],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[2.303,0.81],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.10","tone":"bad"},{"label":"Log loss","value":"2.30","tone":"main"},{"label":"Squared gap","value":"0.81","tone":"second"}]},{"caption":{"en":"The app said 0.95. What happened had got a chance of 0.05: log loss 3.00, squared gap 0.90.","hi-Latn":"App ne 0.95 kaha. Jo hua use 0.05 chance mila tha: log loss 3.00, farq ka square 0.90."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[41,42,35,63,64],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[2.996,0.9025],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.05","tone":"bad"},{"label":"Log loss","value":"3.00","tone":"main"},{"label":"Squared gap","value":"0.90","tone":"second"}]},{"caption":{"en":"The app said 0.98. What happened had got a chance of 0.02: log loss 3.91, squared gap 0.96.","hi-Latn":"App ne 0.98 kaha. Jo hua use 0.02 chance mila tha: log loss 3.91, farq ka square 0.96."},"panels":[{"type":"plot","x":[0,1],"y":[0,4.2],"marks":[41,42,38,65,66],"xLabel":"chance given to pest","yLabel":"price"},{"type":"bars","names":["log loss","squared gap"],"values":[3.912,0.9604],"range":[0,4.2],"tones":["main","second"],"title":{"en":"Price of this row","hi-Latn":"Is row ki keemat"}}],"readouts":[{"label":"Chance of what happened","value":"0.02","tone":"bad"},{"label":"Log loss","value":"3.91","tone":"main"},{"label":"Squared gap","value":"0.96","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do log loss and the Brier score differ on a chance that was sure and wrong?",
+    "back": "The Brier price of a row is never above 1. The log price grows without end as the chance given to the truth goes to 0, so chances are clipped at a small eps first."
+  },
+  "related": [
+    "ml-does-seventy-mean-seventy",
+    "ml-lazy-guess-accuracy-gap",
+    "ml-never-falling-probability-map"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pakka bolkar galat hone ki keemat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `eps`; phir `n` chances; phir `happened` ki `n` values.",
+      "output_format": "Har case ke liye ek line: log loss aur Brier score 6 decimals ke saath, phir index. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ p ≤ 1, at most 4 decimals`\n- `0.000001 ≤ eps ≤ 0.1, at most 6 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row hamesha hoti hai.",
+        "ties": "Sabse zyada log loss wali rows mein sabse chhota index.",
+        "floating": "Dono scores 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Har row ke liye pehle ek sawaal poochho: jo sach mein hua, use app ne kitna chance diya tha?",
+        "Clip ka result naye array mein rakho aur purana Brier score ke liye bachao. `happened` par ek condition clipped chance ya ek minus wo chunti hai.",
+        "Logarithm order nahi badalta, isliye sabse mehngi row wahi hai jiska ye chance sabse chhota hai. Pehla sabse chhota dhoondhne se pehle in chances ko 9 decimals tak round karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rows par ek ek karke chalo, dono keematein jodo, aur ab tak ki sabse mehngi row yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Copy ko clip karo, ek condition se jo hua uska chance chuno, aur poore arrays par mean lo; sabse chhota rounded chance sabse mehngi row batata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jo hua use 0.9, 0.8 aur 0.4 chance mila tha. Teen log keematein 0.105361, 0.223144 aur 0.916291 ka mean 0.414932 hai. Farq ke square 0.01, 0.04 aur 0.36 ka mean 0.136667 hai."
+            },
+            {
+              "explanation": "Row 1 ne 0 kaha aur keeda aa gaya. Clip ke baad uska chance 0.000001 hai aur akele uski keemat 13.815511 hai; bina clip ke wo infinite hoti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "App ke diye chance par do keemat curves, ek log loss ki aur ek farq ke square ki. Chance ek ek kadam chalta hai, do dots curves par chalte hain, aur bars dono keematein dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Pakke par galat chance par log loss aur Brier score mein kya farq hai?",
+        "back": "Brier mein ek row ki keemat 1 se upar nahi jaati. Log keemat bina ruke badhti hai jab sach ko mila chance 0 ki taraf jaata hai, isliye pehle chances ko chhote eps par clip karte hain."
+      }
+    }
+  }
+}
