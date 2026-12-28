@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-question-was-in-the-book",
+  "version": 1,
+  "title": "The question was already in the book",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "contamination",
+      "evaluation"
+    ],
+    "patterns": [
+      "n-gram-overlap",
+      "rank-compression"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the n-gram overlap check for test data that leaked into training text.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Evaluating LLM systems",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has six lines: `m`, `w`, `q`, `n` and `line`; then the `m` values of `text`; then the `m` values of `page`; then the `w` values of `asks`; then the `w` values of `owner`; then the `q` values of `right`.",
+  "output_format": "For every case two lines: the `q` shares; then the clean and the dirty result. All with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, the sum of m over all cases ≤ 60000`\n- `1 ≤ q ≤ w, the sum of w over all cases ≤ 20000`\n- `0 ≤ word number ≤ 99999`\n- `0 ≤ page < m, never falling`\n- `owner starts at 0, ends at q - 1 and grows by 0 or 1`\n- `1 ≤ n ≤ 13`\n- `1 ≤ line ≤ 100, a whole number`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum over all cases is at most 60000"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 13
+    },
+    {
+      "name": "line",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "word",
+      "type": "int",
+      "min": 0,
+      "max": 99999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every question and the text have at least one word. A group with no question gives -1.",
+    "ties": "A share equal to the line makes the question dirty.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-over-the-page-end.py"
+      },
+      "expect": "WA",
+      "why": "Lets a run begin on one page and end on the next, so it finds runs that no page holds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-single-words.py"
+      },
+      "expect": "WA",
+      "why": "Calls a word covered when it stands anywhere in the text, so any question made of common words looks copied."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-marks-only-the-first-word.py"
+      },
+      "expect": "WA",
+      "why": "Marks the place where a known run starts and forgets its other words, so a fully copied question never reaches 100 percent."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n9 10 3 3 60\n5 8 2 9 4 7 7 1 3\n0 0 0 0 0 1 1 1 1\n6 8 2 9 4 4 7 7 5 8\n0 0 0 0 0 1 1 1 2 2\n1 0 1\n",
+          "expected": "0.800000 0.000000 0.000000\n0.500000 1.000000\n",
+          "explanation": "Question 0 has the runs 8 2 9 and 2 9 4 of page 0, so 4 of its 5 words are covered. The words 4 7 7 of question 1 are side by side only over the end of page 0. Question 2 is too short."
+        },
+        {
+          "input": "2\n4 4 2 2 50\n1 2 3 4\n0 0 0 0\n2 3 9 9\n0 0 0 1\n1 0\n2 3 1 1 100\n6 7\n0 1\n7 6 7\n0 0 0\n0\n",
+          "expected": "0.666667 0.000000\n0.000000 1.000000\n1.000000\n-1.000000 0.000000\n",
+          "explanation": "In case 1 the run 2 3 covers two of the three words of question 0, so it is dirty, and it was answered well. In case 2 every word is known by itself; no question is clean, hence -1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n5\n0\n5\n0\n1\n",
+          "note": "one word, the same"
+        },
+        {
+          "input": "1\n1 1 1 2 1\n5\n0\n5\n0\n0\n",
+          "note": "one word, runs of two"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n14 14 1 13 93\n99999 99998 99997 99996 99995 99994 99993 99992 99991 99990 99989 99988 99987 0\n0 0 0 0 0 0 0 0 0 0 0 0 0 0\n99999 99998 99997 99996 99995 99994 99993 99992 99991 99990 99989 99988 99987 1\n0 0 0 0 0 0 0 0 0 0 0 0 0 0\n1\n",
+          "note": "the longest run and the largest words, copied in full but for the last word"
+        },
+        {
+          "input": "1\n3 8 2 5 1\n1 1 1\n0 1 2\n1 1 1 1 1 1 1 1\n0 0 0 0 0 0 0 1\n1 0\n",
+          "note": "text shorter than one run"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 3 1 3 10\n1 2 3 4 5 6\n0 0 1 1 2 2\n2 3 4\n0 0 0\n1\n",
+          "note": "the run is there only over the end of a page"
+        },
+        {
+          "input": "1\n4 4 2 3 10\n1 2 3 4\n0 0 0 0\n1 2 3 4\n0 0 1 1\n1 0\n",
+          "note": "the run is there only over the end of a question"
+        },
+        {
+          "input": "1\n5 5 1 2 1\n1 2 3 4 5\n0 0 0 0 0\n5 4 3 2 1\n0 0 0 0 0\n0\n",
+          "note": "the same words in another order"
+        },
+        {
+          "input": "1\n5 8 1 3 50\n7 7 7 7 7\n3 3 3 3 4\n7 7 7 7 1 2 3 4\n0 0 0 0 0 0 0 0\n1\n",
+          "note": "known runs that lie over each other, and a share equal to the line"
+        },
+        {
+          "input": "1\n6 6 3 2 100\n4 5 4 5 6 1\n0 0 2 2 2 5\n4 5 5 6 4 5\n0 0 1 1 2 2\n1 1 0\n",
+          "note": "pages with gaps in their numbers, all questions dirty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          14,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          20,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          14,
+          16,
+          "onepage"
+        ],
+        [
+          14,
+          40,
+          30,
+          30,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          8,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          40,
+          30,
+          "onepage"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60000,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          10000,
+          3300,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          60000,
+          20000,
+          "leak"
+        ],
+        [
+          32,
+          60,
+          900,
+          300,
+          "leak"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Where can a run start? Which starts must be thrown out because the run would leave its page or its question?",
+    "Comparing `n` words at a time is slow. Can every different run get one small number, so that two runs are equal exactly when their numbers are?",
+    "A number for runs of 2 words comes from the pair (number of the first word, next word). From 2 words go to 3 in the same way. For the covered words, put +1 where a known run starts and -1 just after it ends, then take a running sum."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * w * n)",
+      "space": "O(m + w)",
+      "summary": "Cut the text into pages and the asks into questions, then compare every run of a question with every place of every page."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n (m + w) log(m + w))",
+      "space": "O(m + w)",
+      "summary": "Join text and questions in one row and give every run a small number by growing it one word at a time; then known runs come from one membership test and covered words from one running sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A training page of fourteen words above and a test question of nine words below. A window of n words slides along the question; when the page holds the same words side by side, they turn green in both places.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"n","kind":"choice","label":{"en":"Words in a window","hi-Latn":"Window mein words"},"values":["1","2","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Window \"how\": the page does not have these words side by side.","hi-Latn":"Window \"how\": page mein ye words saath saath nahi hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","-","-","-","-","-","-","-","-"]],"tones":[["main","mute","mute","mute","mute","mute","mute","mute","mute"],["main","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"not known","tone":"mute"},{"label":"Covered","value":"0 of 9","tone":"main"},{"label":"Share","value":"0.00","tone":"main"}]},{"caption":{"en":"Window \"to\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"to\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["good","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","-","-","-","-","-","-","-"]],"tones":[["mute","good","mute","mute","mute","mute","mute","mute","mute"],["mute","good","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"1 of 9","tone":"main"},{"label":"Share","value":"0.11","tone":"main"}]},{"caption":{"en":"Window \"cancel\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"cancel\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","good","mute","mute","mute","mute","mute"],["mute","mute","good","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","-","-","-","-","-","-"]],"tones":[["mute","second","good","mute","mute","mute","mute","mute","mute"],["mute","second","good","mute","mute","mute","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"2 of 9","tone":"main"},{"label":"Share","value":"0.22","tone":"main"}]},{"caption":{"en":"Window \"a\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"a\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","good","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","-","-","-","-","-"]],"tones":[["mute","second","second","good","mute","mute","mute","mute","mute"],["mute","second","second","good","mute","mute","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"3 of 9","tone":"main"},{"label":"Share","value":"0.33","tone":"main"}]},{"caption":{"en":"Window \"cab\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"cab\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","good","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","-","-","-","-"]],"tones":[["mute","second","second","second","good","mute","mute","mute","mute"],["mute","second","second","second","good","mute","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"4 of 9","tone":"main"},{"label":"Share","value":"0.44","tone":"main"}]},{"caption":{"en":"Window \"then\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"then\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["good","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","yes","-","-","-"]],"tones":[["mute","second","second","second","second","good","mute","mute","mute"],["mute","second","second","second","second","good","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"5 of 9","tone":"main"},{"label":"Share","value":"0.56","tone":"main"}]},{"caption":{"en":"Window \"tap\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"tap\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","good","mute","mute"],["mute","good","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","yes","yes","-","-"]],"tones":[["mute","second","second","second","second","second","good","mute","mute"],["mute","second","second","second","second","second","good","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"6 of 9","tone":"main"},{"label":"Share","value":"0.67","tone":"main"}]},{"caption":{"en":"Window \"cancel\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"cancel\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","good","mute","mute","mute","mute","mute"],["mute","mute","good","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","yes","yes","yes","-"]],"tones":[["mute","second","second","second","second","second","second","good","mute"],["mute","second","second","second","second","second","second","good","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"7 of 9","tone":"main"},{"label":"Share","value":"0.78","tone":"main"}]},{"caption":{"en":"Window \"twice\": the page does not have these words side by side.","hi-Latn":"Window \"twice\": page mein ye words saath saath nahi hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","yes","yes","yes","-"]],"tones":[["mute","second","second","second","second","second","second","second","main"],["mute","second","second","second","second","second","second","second","main"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"not known","tone":"mute"},{"label":"Covered","value":"7 of 9","tone":"main"},{"label":"Share","value":"0.78","tone":"main"}]},{"caption":{"en":"Every window is checked: 7 of 9 words are covered, a share of 0.78.","hi-Latn":"Har window dekh li: 9 mein se 7 words covered hain, share 0.78."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","yes","yes","yes","-"]],"tones":[["bad","good","good","good","good","good","good","good","bad"],["bad","good","good","good","good","good","good","good","bad"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"done","tone":"mute"},{"label":"Covered","value":"7 of 9","tone":"main"},{"label":"Share","value":"0.78","tone":"main"}]}]},{"frames":[{"caption":{"en":"Window \"how to\": the page does not have these words side by side.","hi-Latn":"Window \"how to\": page mein ye words saath saath nahi hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","-","-","-","-","-","-","-","-"]],"tones":[["main","main","mute","mute","mute","mute","mute","mute","mute"],["main","main","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"not known","tone":"mute"},{"label":"Covered","value":"0 of 9","tone":"main"},{"label":"Share","value":"0.00","tone":"main"}]},{"caption":{"en":"Window \"to cancel\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"to cancel\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["good","good","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","-","-","-","-","-","-"]],"tones":[["mute","good","good","mute","mute","mute","mute","mute","mute"],["mute","good","good","mute","mute","mute","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"2 of 9","tone":"main"},{"label":"Share","value":"0.22","tone":"main"}]},{"caption":{"en":"Window \"cancel a\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"cancel a\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","good","good","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","-","-","-","-","-"]],"tones":[["mute","second","good","good","mute","mute","mute","mute","mute"],["mute","second","good","good","mute","mute","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"3 of 9","tone":"main"},{"label":"Share","value":"0.33","tone":"main"}]},{"caption":{"en":"Window \"a cab\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"a cab\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","good","good","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","-","-","-","-"]],"tones":[["mute","second","second","good","good","mute","mute","mute","mute"],["mute","second","second","good","good","mute","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"4 of 9","tone":"main"},{"label":"Share","value":"0.44","tone":"main"}]},{"caption":{"en":"Window \"cab then\": the page does not have these words side by side.","hi-Latn":"Window \"cab then\": page mein ye words saath saath nahi hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","-","-","-","-"]],"tones":[["mute","second","second","second","main","main","mute","mute","mute"],["mute","second","second","second","main","main","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"not known","tone":"mute"},{"label":"Covered","value":"4 of 9","tone":"main"},{"label":"Share","value":"0.44","tone":"main"}]},{"caption":{"en":"Window \"then tap\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"then tap\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["good","good","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","yes","yes","-","-"]],"tones":[["mute","second","second","second","second","good","good","mute","mute"],["mute","second","second","second","second","good","good","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"6 of 9","tone":"main"},{"label":"Share","value":"0.67","tone":"main"}]},{"caption":{"en":"Window \"tap cancel\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"tap cancel\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","good","good","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","yes","yes","yes","-"]],"tones":[["mute","second","second","second","second","second","good","good","mute"],["mute","second","second","second","second","second","good","good","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"7 of 9","tone":"main"},{"label":"Share","value":"0.78","tone":"main"}]},{"caption":{"en":"Window \"cancel twice\": the page does not have these words side by side.","hi-Latn":"Window \"cancel twice\": page mein ye words saath saath nahi hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","yes","yes","yes","-"]],"tones":[["mute","second","second","second","second","second","second","main","main"],["mute","second","second","second","second","second","second","main","main"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"not known","tone":"mute"},{"label":"Covered","value":"7 of 9","tone":"main"},{"label":"Share","value":"0.78","tone":"main"}]},{"caption":{"en":"Every window is checked: 7 of 9 words are covered, a share of 0.78.","hi-Latn":"Har window dekh li: 9 mein se 7 words covered hain, share 0.78."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","yes","yes","yes","-"]],"tones":[["bad","good","good","good","good","good","good","good","bad"],["bad","good","good","good","good","good","good","good","bad"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"done","tone":"mute"},{"label":"Covered","value":"7 of 9","tone":"main"},{"label":"Share","value":"0.78","tone":"main"}]}]},{"frames":[{"caption":{"en":"Window \"how to cancel\": the page does not have these words side by side.","hi-Latn":"Window \"how to cancel\": page mein ye words saath saath nahi hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","-","-","-","-","-","-","-","-"]],"tones":[["main","main","main","mute","mute","mute","mute","mute","mute"],["main","main","main","mute","mute","mute","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"not known","tone":"mute"},{"label":"Covered","value":"0 of 9","tone":"main"},{"label":"Share","value":"0.00","tone":"main"}]},{"caption":{"en":"Window \"to cancel a\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"to cancel a\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["good","good","good","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","-","-","-","-","-"]],"tones":[["mute","good","good","good","mute","mute","mute","mute","mute"],["mute","good","good","good","mute","mute","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"3 of 9","tone":"main"},{"label":"Share","value":"0.33","tone":"main"}]},{"caption":{"en":"Window \"cancel a cab\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"cancel a cab\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","good","good","good","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","-","-","-","-"]],"tones":[["mute","second","good","good","good","mute","mute","mute","mute"],["mute","second","good","good","good","mute","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"4 of 9","tone":"main"},{"label":"Share","value":"0.44","tone":"main"}]},{"caption":{"en":"Window \"a cab then\": the page does not have these words side by side.","hi-Latn":"Window \"a cab then\": page mein ye words saath saath nahi hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","-","-","-","-"]],"tones":[["mute","second","second","main","main","main","mute","mute","mute"],["mute","second","second","main","main","main","mute","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"not known","tone":"mute"},{"label":"Covered","value":"4 of 9","tone":"main"},{"label":"Share","value":"0.44","tone":"main"}]},{"caption":{"en":"Window \"cab then tap\": the page does not have these words side by side.","hi-Latn":"Window \"cab then tap\": page mein ye words saath saath nahi hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","-","-","-","-"]],"tones":[["mute","second","second","second","main","main","main","mute","mute"],["mute","second","second","second","main","main","main","mute","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"not known","tone":"mute"},{"label":"Covered","value":"4 of 9","tone":"main"},{"label":"Share","value":"0.44","tone":"main"}]},{"caption":{"en":"Window \"then tap cancel\": the page has these words side by side, so they are covered.","hi-Latn":"Window \"then tap cancel\": page mein ye words saath saath hain, isliye covered hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["good","good","good","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","yes","yes","yes","-"]],"tones":[["mute","second","second","second","second","good","good","good","mute"],["mute","second","second","second","second","good","good","good","mute"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"known","tone":"good"},{"label":"Covered","value":"7 of 9","tone":"main"},{"label":"Share","value":"0.78","tone":"main"}]},{"caption":{"en":"Window \"tap cancel twice\": the page does not have these words side by side.","hi-Latn":"Window \"tap cancel twice\": page mein ye words saath saath nahi hain."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","yes","yes","yes","-"]],"tones":[["mute","second","second","second","second","second","main","main","main"],["mute","second","second","second","second","second","main","main","main"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"not known","tone":"mute"},{"label":"Covered","value":"7 of 9","tone":"main"},{"label":"Share","value":"0.78","tone":"main"}]},{"caption":{"en":"Every window is checked: 7 of 9 words are covered, a share of 0.78.","hi-Latn":"Har window dekh li: 9 mein se 7 words covered hain, share 0.78."},"panels":[{"type":"cells","rows":[["to","cancel","a","cab","tap","the","trip"],["then","tap","cancel","and","say","why","now"]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"Training page, read row by row","hi-Latn":"Training page, row ke baad row"}},{"type":"cells","rows":[["how","to","cancel","a","cab","then","tap","cancel","twice"],["-","yes","yes","yes","yes","yes","yes","yes","-"]],"tones":[["bad","good","good","good","good","good","good","good","bad"],["bad","good","good","good","good","good","good","good","bad"]],"rowNames":["word","covered"],"title":{"en":"Test question","hi-Latn":"Test ka sawaal"}}],"readouts":[{"label":"Window","value":"done","tone":"mute"},{"label":"Covered","value":"7 of 9","tone":"main"},{"label":"Share","value":"0.78","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you compare all runs of n words of two texts without comparing word by word?",
+    "back": "Give each run a small number. Grow it by one word at a time: the pair (number of the shorter run, next word) gets its rank among all pairs. Equal numbers then mean equal runs, with no false match."
+  },
+  "related": [
+    "ml-same-answer-other-words",
+    "ml-marks-sheet-with-gaps",
+    "ml-may-this-version-go-out"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sawaal pehle se kitaab mein tha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chhe lines hain: `m`, `w`, `q`, `n` aur `line`; phir `text` ki `m` values; phir `page` ki `m` values; phir `asks` ki `w` values; phir `owner` ki `w` values; phir `right` ki `q` values.",
+      "output_format": "Har case ke liye do lines: `q` shares; phir clean aur dirty ka result. Sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, the sum of m over all cases ≤ 60000`\n- `1 ≤ q ≤ w, the sum of w over all cases ≤ 20000`\n- `0 ≤ word number ≤ 99999`\n- `0 ≤ page < m, never falling`\n- `owner starts at 0, ends at q - 1 and grows by 0 or 1`\n- `1 ≤ n ≤ 13`\n- `1 ≤ line ≤ 100, a whole number`",
+      "statement_rules": {
+        "output_when_empty": "Har sawaal mein aur text mein kam se kam ek word hota hai. Jis group mein koi sawaal nahi, wo -1 deta hai.",
+        "ties": "Share line ke barabar ho to sawaal dirty hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Run kahan se shuru ho sakta hai? Kaunse start hatane padenge kyunki run apne page ya apne sawaal se bahar nikal jaayega?",
+        "Ek baar mein `n` words compare karna dheema hai. Kya har alag run ko ek chhota number mil sakta hai, taaki do runs tabhi barabar hon jab unke numbers barabar hon?",
+        "2 words ke run ka number (pehle word ka number, agla word) ki jodi se banta hai. 2 words se 3 par bhi aise hi jao. Covered words ke liye, jahan known run shuru hota hai wahan +1 aur jahan khatam hota hai uske theek baad -1 rakho, phir running sum lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text ko pages mein aur asks ko sawaalon mein kaato, phir sawaal ke har run ko har page ki har jagah se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Text aur sawaalon ko ek row mein jodo aur har run ko ek ek word badhakar chhota number do; phir known runs ek membership test se aur covered words ek running sum se milte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sawaal 0 mein page 0 ke runs 8 2 9 aur 2 9 4 hain, isliye uske 5 mein se 4 words covered hain. Sawaal 1 ke words 4 7 7 sirf page 0 ke ant ke paar saath hain. Sawaal 2 bahut chhota hai."
+            },
+            {
+              "explanation": "Case 1 mein run 2 3 sawaal 0 ke teen mein se do words cover karta hai, isliye wo dirty hai, aur uska jawab achha tha. Case 2 mein har word akela hi known hai; koi sawaal clean nahi, isliye -1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar chaudah words ka training page aur neeche nau words ka test sawaal. n words ki window sawaal par khisakti hai; jab page mein wahi words saath saath khade milte hain, to dono jagah hare ho jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Do texts ke n words wale saare runs ko word by word compare kiye bina kaise milate hain?",
+        "back": "Har run ko ek chhota number do. Ek ek word badhao: (chhote run ka number, agla word) ki jodi ko saari jodiyon mein uski rank milti hai. Tab barabar number matlab barabar run, koi jhootha match nahi."
+      }
+    }
+  }
+}
