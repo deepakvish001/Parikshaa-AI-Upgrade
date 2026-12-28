@@ -47,7 +47,7 @@ Input padho, `fair_centre_loss` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(R (n K^2 + K^3) + V n K) with about 10 rounds R hai aur extra space O(V n K + K^2) hai.
+Time complexity O(R (n K^2 + K^3) + V n K) hai, jahan rounds R lagbhag 10 hain, aur extra space O(V n K + K^2) hai.
 
 Aam galti: Centre kam hilne lage to ruk jaana. Groups hon to dheemi repair bahut thoda hilti hai aur phir bhi door hoti hai. Mean shares ko dekho.
 

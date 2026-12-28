@@ -15,4 +15,4 @@ Here `a` is the tile that asks. The table `bias` has the shape `(2·mh - 1, 2·m
 
 $$o_a = \sum_{b \in P(a)} \frac{e^{s_{ab}}}{\sum_{g \in P(a)} e^{s_{ag}}} \, v_b$$
 
-**Write `fenced_attention(x, WQ, WK, WV, bias, mh, mw, sh, sw)`.** Return an array of shape `(H, W, d)`, each output at the place of its tile. Scores can be in the thousands, so take care with the exponential. Do not change the inputs.
+**Write `fenced_attention(x, WQ, WK, WV, bias, mh, mw, sh, sw)`.** Return an array of shape `(H, W, d)`, each output at the place of its tile. Scores can run into the millions, so take care with the exponential. Do not change the inputs.

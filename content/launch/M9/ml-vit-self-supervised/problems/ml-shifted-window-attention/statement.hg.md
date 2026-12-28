@@ -15,4 +15,4 @@ Yahan `a` wo tile hai jo poochti hai. Table `bias` ki shape `(2·mh - 1, 2·mw -
 
 $$o_a = \sum_{b \in P(a)} \frac{e^{s_{ab}}}{\sum_{g \in P(a)} e^{s_{ag}}} \, v_b$$
 
-**`fenced_attention(x, WQ, WK, WV, bias, mh, mw, sh, sw)` likho.** Shape `(H, W, d)` ka array return karo, har output apni tile ki jagah par. Scores hazaaron mein ho sakte hain, isliye exponential ke saath savdhaan raho. Inputs ko mat badalna.
+**`fenced_attention(x, WQ, WK, WV, bias, mh, mw, sh, sw)` likho.** Shape `(H, W, d)` ka array return karo, har output apni tile ki jagah par. Scores millions mein ho sakte hain, isliye exponential ke saath savdhaan raho. Inputs ko mat badalna.

@@ -59,7 +59,7 @@ Input padho, `probe` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(s (n + m) D K) for s steps hai aur extra space O((n + m) D) hai.
+Time complexity O(s (n + m) D K) hai, jahan s steps ki ginti hai, aur extra space O((n + m) D) hai.
 
 Aam galti: Unseen rows ko unke apne numbers se scale karna. Sab mein ek hi fasal ho to unka mean beech mein aa jaata hai aur fasal kho jaati hai.
 
