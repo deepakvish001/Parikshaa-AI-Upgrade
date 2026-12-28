@@ -16,23 +16,37 @@ export class BrowserGone extends Error {
 }
 export class CdpTimeout extends BrowserGone {
   constructor(method: string) {
-    super(`The page did not answer ${method} in time`);
+    super(`The browser did not answer ${method} in time`);
     this.name = "CdpTimeout";
+  }
+}
+/** The page's own script holds its thread: it burned processor time while a question that takes a moment waited. */
+export class PageHung extends BrowserGone {
+  constructor() {
+    super("The page's script never gave the thread back");
+    this.name = "PageHung";
   }
 }
 
 /** Most the browser may send in one message: a page's text and styles fit many times over. */
 const MAX_MESSAGE = 16 * 1024 * 1024;
+/** Processor seconds the browser may burn while one question waits: a probe takes milliseconds. */
+const HUNG_CPU_S = 2.5;
+/** Seconds one answer may take on a judge that is slow, not hung. */
+const PATIENCE_S = 25;
 
 export class Cdp {
   readonly #write: Writable;
+  readonly #cpuSeconds: () => number;
   readonly #waiting = new Map<number, { readonly resolve: (value: Record<string, any>) => void; readonly reject: (error: Error) => void; readonly timer: NodeJS.Timeout }>();
   readonly #handlers = new Map<string, Set<Handler>>();
   #next = 1;
   #gone: BrowserGone | null = null;
 
-  constructor(write: Writable, read: Readable) {
+  /** `cpuSeconds`: the processor time the browser's processes have used so far. */
+  constructor(write: Writable, read: Readable, cpuSeconds: () => number) {
     this.#write = write;
+    this.#cpuSeconds = cpuSeconds;
     let parts: Buffer[] = [];
     let size = 0;
     write.on("error", () => this.close("The browser stopped"));
@@ -92,6 +106,32 @@ export class Cdp {
       this.#waiting.set(id, { resolve, reject, timer });
       this.#write.write(`${JSON.stringify({ id, method, params, ...(options.session === undefined ? {} : { sessionId: options.session }) })}\0`);
     });
+  }
+
+  /**
+   * Work on the page, given up when the page is to blame or when the judge is. Told apart by processor time, not by the
+   * clock: a loop burns seconds of it while a probe waits, a slow or busy machine does not. So a right answer is never
+   * called an endless loop because the judge had a bad moment: that is `CdpTimeout`, and the learner is asked to try again.
+   */
+  async patient<T>(what: string, work: Promise<T>): Promise<T> {
+    let done = false;
+    work.then(
+      () => (done = true),
+      () => (done = true),
+    );
+    const watch = async (): Promise<never> => {
+      const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+      await wait(1_000);
+      if (done) return new Promise<never>(() => undefined);
+      const before = this.#cpuSeconds();
+      for (let waited = 1; waited < PATIENCE_S; waited++) {
+        await wait(1_000);
+        if (done) return new Promise<never>(() => undefined);
+        if (this.#cpuSeconds() - before >= HUNG_CPU_S) throw new PageHung();
+      }
+      throw new CdpTimeout(what);
+    };
+    return Promise.race([work, watch()]);
   }
 
   /** A command whose answer does not matter, and whose failure is the browser's going, which others see. */

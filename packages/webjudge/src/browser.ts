@@ -1,5 +1,5 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import type { Readable, Writable } from "node:stream";
 import { sandboxed, type Slot } from "@parikshaa/runner";
 import { BrowserGone, Cdp } from "./cdp.js";
@@ -59,12 +59,32 @@ const FLAGS = [
   "--disable-features=Translate,OptimizationHints,MediaRouter,DialMediaRouteProvider,InterestFeedContentSuggestions,PaintHolding,BackForwardCache,WebRtcHideLocalIpsWithMdns",
 ] as const;
 
-const PLACES = ["/usr/bin/chromium-headless-shell", "/usr/bin/chromium", "/opt/pw-browsers/chromium", "/usr/bin/google-chrome"];
+// The headless shell first: it starts and draws in half the time of the whole browser.
+const PLACES = ["/usr/bin/chromium-headless-shell", "/opt/pw-browsers/headless_shell_as_downloaded/chrome-headless-shell", "/usr/bin/chromium", "/opt/pw-browsers/chromium", "/usr/bin/google-chrome"];
 /** Chromium's program: `CHROMIUM_PATH`, or where the image (and a development machine) has it. */
 export function chromiumPath(env: Readonly<Record<string, string | undefined>> = process.env): string {
   const found = env["CHROMIUM_PATH"] || PLACES.find((p) => existsSync(p));
   if (found === undefined) throw new Error("No Chromium: set CHROMIUM_PATH");
   return found;
+}
+
+/** The processor time, in seconds, of every process a slot's uid owns; without a slot, of a process group. From /proc. */
+export function cpuSecondsOf(owner: { readonly uid: number } | { readonly group: number }): number {
+  let ticks = 0;
+  for (const pid of readdirSync("/proc")) {
+    if (!/^\d+$/.test(pid)) continue;
+    try {
+      if ("uid" in owner && statSync(`/proc/${pid}`).uid !== owner.uid) continue;
+      // After the name, which may hold spaces and brackets: state, ppid, pgrp, … utime (12th) and stime (13th).
+      const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+      const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+      if ("group" in owner && Number(fields[2]) !== owner.group) continue;
+      ticks += Number(fields[11]) + Number(fields[12]);
+    } catch {
+      // It ended meanwhile.
+    }
+  }
+  return ticks / 100;
 }
 
 export interface Browser {
@@ -92,7 +112,7 @@ export async function startBrowser(options: { readonly dir: string; readonly slo
       resolve();
     });
   });
-  const cdp = new Cdp(child.stdio[3] as Writable, child.stdio[4] as Readable);
+  const cdp = new Cdp(child.stdio[3] as Writable, child.stdio[4] as Readable, () => cpuSecondsOf(options.slot !== null ? { uid: options.slot.uid } : { group: child.pid ?? -1 }));
   void ended.then(() => cdp.close(`The browser stopped: ${said.trim().split("\n").slice(-3).join(" | ") || "it said nothing"}`));
 
   const stop = async () => {

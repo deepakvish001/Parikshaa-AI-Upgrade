@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { decodeWebFiles, readWebCheck, runWebCheck, WEB_SCREEN, webFileKind, type WebFiles } from "@parikshaa/core";
 import { StopTracker, sweep, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "@parikshaa/runner";
 import { startBrowser, type Browser } from "./browser.js";
-import { BrowserGone, CdpTimeout } from "./cdp.js";
+import { BrowserGone, CdpTimeout, PageHung } from "./cdp.js";
 import { openPage } from "./page.js";
 
 /**
@@ -15,8 +15,6 @@ import { openPage } from "./page.js";
  * a hidden one the API drops it (practice.ts), so a hidden check tells its verdict alone.
  */
 
-/** The most one check may take, its page's loading included. */
-export const CHECK_MS = 12_000;
 /** The most one submission may take, unless its stop rule says less. */
 export const WALL_MS = 60_000;
 
@@ -28,13 +26,6 @@ const HUNG = {
   hg: "Page ne jawab dena band kar diya: aisa loop dekho jo kabhi khatam nahi hota.",
 };
 
-class CheckTimeout extends Error {}
-const within = <T>(work: Promise<T>, ms: number): Promise<T> =>
-  new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new CheckTimeout()), ms);
-    work.then(resolve, reject).finally(() => clearTimeout(timer));
-  });
-
 export function webJudge(chromium: string): (request: RunRequest, options: SandboxOptions) => Promise<RunResult> {
   return async (request, options) => {
     const files = decodeWebFiles(request.source);
@@ -43,7 +34,7 @@ export function webJudge(chromium: string): (request: RunRequest, options: Sandb
     if (options.slot !== null) await chmod(options.workRoot, 0o711);
 
     const tests: TestResult[] = [];
-    const stop = new StopTracker({ ...request.stop, wallMs: Math.min(request.stop?.wallMs ?? WALL_MS, WALL_MS) }, () => performance.now(), { testMs: CHECK_MS / 2 });
+    const stop = new StopTracker({ ...request.stop, wallMs: Math.min(request.stop?.wallMs ?? WALL_MS, WALL_MS) }, () => performance.now(), { testMs: 3_000 });
     let browser: Browser | null = null;
     let dir: string | null = null;
     const end = async () => {
@@ -75,21 +66,17 @@ export function webJudge(chromium: string): (request: RunRequest, options: Sandb
           // A browser that does not start is the judge's fault: it is thrown, and the learner is told to try again.
           const { cdp } = await start();
           try {
-            found = await within(
-              (async () => {
-                const page = await openPage(cdp, files, entry, { width: check.width ?? WEB_SCREEN.width, height: check.height ?? WEB_SCREEN.height });
-                try {
-                  const outcome = await runWebCheck(check, page, files);
-                  return outcome.ok ? result("passed") : result("wrong_answer", JSON.stringify({ message: outcome.message, step: outcome.step }));
-                } finally {
-                  await page.close();
-                }
-              })(),
-              CHECK_MS,
-            );
+            const page = await openPage(cdp, files, entry, { width: check.width ?? WEB_SCREEN.width, height: check.height ?? WEB_SCREEN.height });
+            try {
+              const outcome = await runWebCheck(check, page, files);
+              found = outcome.ok ? result("passed") : result("wrong_answer", JSON.stringify({ message: outcome.message, step: outcome.step }));
+            } finally {
+              await page.close();
+            }
           } catch (error) {
-            const hung = error instanceof CdpTimeout || error instanceof CheckTimeout;
-            if (!hung && !(error instanceof BrowserGone)) throw error;
+            // The judge itself was too slow, or a fault of its own: no verdict on the learner's page.
+            if (error instanceof CdpTimeout || !(error instanceof BrowserGone)) throw error;
+            const hung = error instanceof PageHung;
             // Hung, or its page took the browser down with it (memory): a new browser for what is left.
             found = hung ? result("time_limit", JSON.stringify({ message: HUNG })) : result("runtime_error", JSON.stringify({ message: { en: "The page crashed the browser.", hg: "Page ne browser ko crash kar diya." } }));
             await end();

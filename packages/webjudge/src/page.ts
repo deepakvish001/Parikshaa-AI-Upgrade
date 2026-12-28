@@ -1,5 +1,5 @@
 import { WEB_CONTENT_TYPE, webFileKind, webProbeSource, type WebAction, type WebFiles, type WebHost, type WebProbeAnswer, type WebProbeOp } from "@parikshaa/core";
-import { CdpTimeout, type Cdp } from "./cdp.js";
+import { CdpTimeout, PageHung, type Cdp } from "./cdp.js";
 
 /**
  * One check's page: a browser context of its own (nothing kept from the check before), the learner's files at an origin
@@ -25,9 +25,8 @@ const CSP = [
   "base-uri 'none'",
 ].join("; ");
 const WORLD = "parikshaa-probe";
-/** A probe answers at once; one that does not has a page whose script never gives the thread back. */
-const PROBE_MS = 3_000;
-const LOAD_MS = 6_000;
+/** Past `patient`'s own limit: a command it gave up on ends here. */
+const COMMAND_MS = 40_000;
 const MAX_ERRORS = 20;
 
 type Rejected = Extract<WebProbeAnswer, { kind: "error" }>;
@@ -64,7 +63,7 @@ export async function openPage(cdp: Cdp, files: WebFiles, entry: string, size: {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank", browserContextId, width: size.width, height: size.height });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const session = sessionId as string;
-  const send = (method: string, params: Record<string, unknown> = {}, timeoutMs = PROBE_MS) => cdp.send(method, params, { session, timeoutMs });
+  const send = (method: string, params: Record<string, unknown> = {}) => cdp.patient(method, cdp.send(method, params, { session, timeoutMs: COMMAND_MS }));
   const mine = (handler: (params: Record<string, any>) => void) => (params: Record<string, any>, from: string | undefined) => {
     if (from === session) handler(params);
   };
@@ -105,6 +104,9 @@ export async function openPage(cdp: Cdp, files: WebFiles, entry: string, size: {
       );
     })),
     cdp.on("Page.loadEventFired", mine(() => loaded())),
+    // Out of memory, as a rule. What was asked of it is never answered, so the browser is given up whole.
+    cdp.on("Inspector.targetCrashed", mine(() => cdp.close("The page crashed"))),
+    cdp.on("Target.targetCrashed", (crashed) => crashed["targetId"] === targetId && cdp.close("The page crashed")),
     // An alert would hold the page, and every probe after it, until someone answers.
     cdp.on("Page.javascriptDialogOpening", mine(() => cdp.tell("Page.handleJavaScriptDialog", { accept: true }, session))),
     cdp.on("Runtime.exceptionThrown", mine(({ exceptionDetails: d }) => {
@@ -117,8 +119,8 @@ export async function openPage(cdp: Cdp, files: WebFiles, entry: string, size: {
     cdp.on("Runtime.executionContextsCleared", mine(() => (world = null))),
     // A page it opens is a target of this context: shut before it can do anything.
     cdp.on("Target.targetCreated", ({ targetInfo }) => {
-      const t = targetInfo as { targetId: string; browserContextId?: string };
-      if (t.browserContextId === browserContextId && t.targetId !== targetId) cdp.tell("Target.closeTarget", { targetId: t.targetId });
+      const t = targetInfo as { targetId: string; type: string; browserContextId?: string };
+      if (t.type === "page" && t.browserContextId === browserContextId && t.targetId !== targetId) cdp.tell("Target.closeTarget", { targetId: t.targetId });
     }),
   ];
   const close = async () => {
@@ -135,20 +137,14 @@ export async function openPage(cdp: Cdp, files: WebFiles, entry: string, size: {
       cdp.send("Target.setDiscoverTargets", { discover: true }),
       send("Page.enable"),
       send("Runtime.enable"),
+      send("Inspector.enable"),
       send("Fetch.enable", { patterns: [{ urlPattern: "*" }] }),
       send("Page.setDownloadBehavior", { behavior: "deny" }).catch(() => undefined),
       send("Emulation.setFocusEmulationEnabled", { enabled: true }),
       resize(size.width),
     ]);
-    await send("Page.navigate", { url: `${ORIGIN}/${entry}` }, LOAD_MS);
-    await Promise.race([
-      load,
-      new Promise((_, reject) => {
-        const t = setTimeout(() => reject(new CdpTimeout("load")), LOAD_MS);
-        t.unref();
-        void load.then(() => clearTimeout(t));
-      }),
-    ]);
+    await send("Page.navigate", { url: `${ORIGIN}/${entry}` });
+    await cdp.patient("load", load);
   } catch (error) {
     await close();
     throw error;
@@ -171,7 +167,7 @@ export async function openPage(cdp: Cdp, files: WebFiles, entry: string, size: {
         return (result as { value: WebProbeAnswer }).value;
       } catch (error) {
         // The page moved on between the two calls: its new document is asked once more.
-        if (error instanceof CdpTimeout || attempt >= 2 || !/context|navigated|Cannot find/i.test((error as Error).message)) throw error;
+        if (error instanceof CdpTimeout || error instanceof PageHung || attempt >= 2 || !/context|navigated|Cannot find/i.test((error as Error).message)) throw error;
         world = null;
       }
     }

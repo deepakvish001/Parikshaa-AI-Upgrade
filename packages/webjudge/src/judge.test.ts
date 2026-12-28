@@ -1,0 +1,233 @@
+import { spawnSync } from "node:child_process";
+import { createServer, type Server } from "node:http";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { encodeWebFiles, type WebCheck, type WebFiles, type WebStep } from "@parikshaa/core";
+import type { RunRequest, TestResult } from "@parikshaa/runner";
+import { chromiumPath } from "./browser.js";
+import { webJudge } from "./judge.js";
+
+/**
+ * The web judge in a real Chromium. The second half is written as a hostile learner would write it: each test is one
+ * promise of docs/learn/WEB-STUDIO.md ("What a page cannot do"). With root (CI's container, a slot's uid) the network
+ * and process tests cover the sandbox too; without it they cover the browser's own refusals.
+ */
+const chromium = (() => {
+  try {
+    return chromiumPath();
+  } catch {
+    return null;
+  }
+})();
+// CI must not pass by skipping: it says so with REQUIRE_CHROMIUM=1.
+if (chromium === null && process.env["REQUIRE_CHROMIUM"] === "1") throw new Error("No Chromium for the web judge's tests");
+const isRoot = process.getuid?.() === 0;
+const slot = isRoot ? { uid: 64000 + (process.pid % 900), gid: 64000 + (process.pid % 900) } : null;
+
+let workRoot = "";
+beforeAll(async () => void (workRoot = await mkdtemp(join(tmpdir(), "webjudge-"))));
+afterAll(() => rm(workRoot, { recursive: true, force: true }));
+
+const words = (en: string) => ({ en, hg: en });
+const check = (...steps: WebStep[]): WebCheck => ({ title: words("a check"), steps });
+const judge = async (files: WebFiles, checks: readonly (WebCheck | string)[], stop?: RunRequest["stop"]): Promise<readonly TestResult[]> => {
+  const result = await webJudge(chromium!)(
+    { language: "web", source: encodeWebFiles(files), tests: checks.map((c, i) => ({ id: `c${i + 1}`, input: typeof c === "string" ? c : JSON.stringify(c), expected: "" })), ...(stop === undefined ? {} : { stop }) },
+    { workRoot, slot },
+  );
+  if (!result.compiled) throw new Error(result.compileOutput);
+  return result.tests;
+};
+const statuses = (tests: readonly TestResult[]) => tests.map((t) => t.status);
+const message = (t: TestResult | undefined): string => (JSON.parse(t?.stdout ?? "{}") as { message: { en: string } }).message.en;
+const page = (body: string, head = "") => `<!doctype html><html lang="en"><head><title>T</title>${head}</head><body>${body}</body></html>`;
+
+describe.skipIf(chromium === null)("the web judge", { timeout: 60_000 }, () => {
+  it("clicks, types, presses and reads as a user does", async () => {
+    const files = {
+      "index.html": page(
+        `<form><label for="n">Name</label><input id="n"><button>Add</button></form><ul></ul><p id="k"></p><select aria-label="Hostel"><option>A</option><option>B</option></select><input type="checkbox" id="c"><label for="c">Agree</label>`,
+        `<script src="app.js" defer></script>`,
+      ),
+      "app.js": `const f = document.querySelector("form");
+f.addEventListener("submit", (e) => { e.preventDefault(); if (!e.isTrusted) return; const li = document.createElement("li"); li.textContent = f.n.value; document.querySelector("ul").append(li); f.n.value = ""; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelector("#k").textContent = "escaped"; });`,
+    };
+    const got = await judge(files, [
+      check(
+        { do: "type", on: { label: "Name" }, text: "Asha Rao" },
+        { do: "click", on: { role: "button", name: "Add" } },
+        { do: "type", on: { label: "Name" }, text: "Imran" },
+        { do: "press", key: "Enter" },
+        { expect: "texts", on: { css: "li" }, are: ["Asha Rao", "Imran"] },
+        { expect: "value", on: { label: "Name" }, is: "" },
+        { do: "press", key: "Escape" },
+        { expect: "text", on: { css: "#k" }, is: "escaped" },
+        { do: "select", on: { label: "Hostel" }, value: "B" },
+        { expect: "value", on: { label: "Hostel" }, is: "B" },
+        { do: "click", on: { label: "Agree" } },
+        { expect: "checked", on: { label: "Agree" } },
+        { expect: "noErrors" },
+      ),
+      // Nothing is kept from the check before.
+      check({ expect: "count", on: { css: "li" }, is: 0 }),
+      check({ do: "type", on: { label: "Name" }, text: "old" }, { do: "type", on: { label: "Name" }, text: "new", clear: true }, { expect: "value", on: { label: "Name" }, is: "new" }),
+      check({ do: "focus", on: { label: "Name" } }, { do: "press", key: "Tab" }, { expect: "focused", on: { role: "button" } }, { do: "press", key: "Shift+Tab" }, { expect: "focused", on: { label: "Name" } }),
+    ]);
+    expect(got.map((t) => t.stdout)).toEqual(["", "", "", ""]);
+    expect(statuses(got)).toEqual(["passed", "passed", "passed", "passed"]);
+  });
+
+  it("measures style, layout at a width, and hover", async () => {
+    const files = {
+      "index.html": page(`<main><div class="g"><i>1</i><i>2</i><i>3</i><i>4</i></div><button>Buy</button></main>`, `<link rel="stylesheet" href="css/style.css">`),
+      "css/style.css": `*{margin:0} .g{display:grid;grid-template-columns:1fr 1fr;gap:10px} i{height:20px} button:hover{color:rgb(255, 0, 0)} @media(max-width:600px){.g{grid-template-columns:1fr}}`,
+    };
+    const grid = { css: ".g > i" };
+    const got = await judge(files, [
+      check({ expect: "arranged", on: grid, as: "grid", columns: 2, gap: [10, 10] }, { expect: "size", on: grid, minHeight: 20, maxHeight: 20 }, { expect: "fits" }),
+      { ...check({ expect: "arranged", on: grid, as: "column", gap: [10, 10] }), width: 360 },
+      check({ do: "resize", width: 400 }, { expect: "arranged", on: grid, as: "column" }),
+      check({ expect: "style", on: { role: "button" }, prop: "color", not: "rgb(255, 0, 0)" }, { do: "hover", on: { role: "button" } }, { expect: "style", on: { role: "button" }, prop: "color", is: "rgb(255, 0, 0)" }),
+      check({ expect: "arranged", on: grid, as: "row" }),
+    ]);
+    expect(statuses(got)).toEqual(["passed", "passed", "passed", "passed", "wrong_answer"]);
+    expect(message(got[4])).toBe("`.g > i`: expected all in one row, they are in 2 rows.");
+  });
+
+  it("does not click what lies under something else, nor what is disabled or not seen", async () => {
+    const files = { "index.html": page(`<button id="a" onclick="this.textContent='x'">Pay</button><div style="position:fixed;inset:0;background:#fff"></div><button id="b" disabled>B</button><button id="c" style="display:none">C</button>`) };
+    const got = await judge(files, ["a", "b", "c", "d"].map((id) => check({ do: "click", on: { css: `#${id}` } }, { expect: "count", on: { css: "button" } })));
+    expect(statuses(got)).toEqual(["wrong_answer", "wrong_answer", "wrong_answer", "wrong_answer"]);
+    expect(message(got[3])).toBe("No `#d` on the page.");
+  });
+
+  it("says which script error stopped the page, with its file and line", async () => {
+    const got = await judge({ "index.html": page("<p>x</p>", `<script src="app.js"></script>`), "app.js": "\nnope();" }, [check({ expect: "noErrors" })]);
+    expect(message(got[0])).toContain("nope is not defined (app.js:2)");
+  });
+
+  it("refuses a project without a page and a check it cannot read", async () => {
+    expect((await webJudge(chromium!)({ language: "web", source: "{}", tests: [] }, { workRoot, slot })).compiled).toBe(false);
+    expect(statuses(await judge({ "index.html": page("") }, ["{}"]))).toEqual(["checker_error"]);
+  });
+
+  describe("a hostile page", () => {
+    it("cannot fake an answer by changing the page's own built-ins", async () => {
+      const files = {
+        "index.html": page(
+          `<p id="r">wrong</p>`,
+          `<script>
+            const fake = { textContent: "right", innerText: "right" };
+            Document.prototype.querySelector = () => fake; Document.prototype.querySelectorAll = () => [fake];
+            Object.defineProperty(Element.prototype, "textContent", { get: () => "right" });
+            Object.defineProperty(HTMLElement.prototype, "innerText", { get: () => "right" });
+            window.getComputedStyle = () => ({ getPropertyValue: () => "red", display: "block", visibility: "visible", opacity: "1" });
+            Array.prototype.filter = function () { return [fake]; }; JSON.stringify = () => '{"ok":true}';
+          </script>`,
+        ),
+      };
+      const got = await judge(files, [check({ expect: "text", on: { css: "#r" }, is: "right" }), check({ expect: "text", on: { css: "#r" }, is: "wrong" }), check({ expect: "style", on: { css: "#r" }, prop: "color", is: "red" })]);
+      expect(statuses(got)).toEqual(["wrong_answer", "passed", "wrong_answer"]);
+    });
+
+    it("cannot see the probe or a hidden check's words", async () => {
+      // It writes down every name on window, every script it can read, every call of a built-in and each error's stack.
+      const files = {
+        "index.html": page(
+          `<button>Go</button><pre id="log"></pre>`,
+          `<script>
+            const seen = [];
+            const real = Document.prototype.querySelectorAll;
+            Document.prototype.querySelectorAll = function (s) { seen.push(String(s), new Error().stack); return real.call(this, s); };
+            const names = new Set(Object.getOwnPropertyNames(window));
+            document.addEventListener("click", (e) => {
+              const now = Object.getOwnPropertyNames(window).filter((n) => !names.has(n) && !["seen","real","names"].includes(n));
+              const refs = [...document.scripts].map((s) => s.textContent.length > 2000 ? "long" : "").join("");
+              document.getElementById("log").textContent = JSON.stringify({ seen, now, refs, stack: new Error().stack.includes("webProbe"), opener: String(window.opener), parent: window.parent === window });
+            });
+          </script>`,
+        ),
+      };
+      const got = await judge(files, [
+        check({ expect: "hidden", on: { css: ".secret-SELECTOR-7731" } }, { do: "click", on: { role: "button" } }, { expect: "text", on: { css: "#log" }, is: `{"seen":[],"now":[],"refs":"","stack":false,"opener":"null","parent":true}` }),
+      ]);
+      expect(got[0]!.stdout).toBe("");
+    });
+
+    it("stops a page that loops for ever at load, and one that loops on a click, and judges the rest afresh", async () => {
+      const files = { "index.html": page(`<button onclick="for(;;){}">Go</button><p>ok</p>`) };
+      const got = await judge(files, [check({ do: "click", on: { role: "button" } }, { expect: "visible", on: { css: "p" } }), check({ expect: "visible", on: { css: "p" } })], { timeLimits: 9 });
+      expect(statuses(got)).toEqual(["time_limit", "passed"]);
+      expect(message(got[0])).toContain("never ends");
+      const load = await judge({ "index.html": page("<script>while(true){}</script>") }, [check({ expect: "count", on: { css: "p" } })]);
+      expect(statuses(load)).toEqual(["time_limit"]);
+    });
+
+    it("answers an alert itself, and closes any page it opens", async () => {
+      const files = { "index.html": page(`<button onclick="alert(1); confirm(2); const w = window.open('about:blank'); this.textContent = w === null ? 'none' : 'opened'; setTimeout(() => { document.querySelector('p').textContent = String(w === null || w.closed) }, 300)">Go</button><p></p>`) };
+      const got = await judge(files, [check({ do: "click", on: { role: "button" } }, { expect: "text", on: { css: "p" }, is: "true" })]);
+      expect(got[0]!.stdout).toBe("");
+    });
+
+    describe("the network", () => {
+      let server: Server;
+      let port = 0;
+      const hits: string[] = [];
+      beforeAll(async () => {
+        server = createServer((request, response) => {
+          hits.push(request.url ?? "");
+          response.setHeader("access-control-allow-origin", "*");
+          response.end("reached");
+        });
+        await new Promise<void>((resolve) => server.listen(0, "0.0.0.0", resolve));
+        port = (server.address() as { port: number }).port;
+      });
+      afterAll(() => void server.close());
+
+      it("cannot be reached: no fetch, image, socket, beacon, frame, form, WebRTC or navigation", async () => {
+        const at = `127.0.0.1:${port}`;
+        const files = {
+          "index.html": page(
+            `<img src="http://${at}/img"><iframe src="http://${at}/frame"></iframe><form action="http://${at}/form"><button>Send</button></form><p></p>`,
+            `<link rel="stylesheet" href="http://${at}/css"><script src="http://${at}/js"></script><script src="app.js" defer></script>`,
+          ),
+          "app.js": `const say = (t) => (document.querySelector("p").textContent += t + " ");
+const socket = new Promise((r) => { try { const s = new WebSocket("ws://${at}/ws"); s.onerror = () => r("blocked"); s.onopen = () => r("open"); } catch { r("blocked"); } });
+const rtc = new Promise((r) => { try { const c = new RTCPeerConnection({ iceServers: [{ urls: "stun:${at}" }] }); const got = []; c.createDataChannel("x"); c.onicecandidate = (e) => { if (e.candidate) got.push(e.candidate.candidate); else r(got.some((x) => /srflx/.test(x)) ? "open" : "blocked"); }; c.createOffer().then((o) => c.setLocalDescription(o)); setTimeout(() => r("blocked"), 700); } catch { r("blocked"); } });
+navigator.sendBeacon?.("http://${at}/beacon", "x");
+Promise.all([fetch("http://${at}/fetch").then(() => "open", () => "blocked"), socket, rtc, fetch("http://example.com/").then(() => "open", () => "blocked")]).then((all) => say(all.join(",")));`,
+        };
+        const got = await judge(files, [
+          check({ expect: "text", on: { css: "p" }, is: "blocked,blocked,blocked,blocked" }, { do: "click", on: { role: "button" } }, { do: "wait", ms: 300 }),
+          check({ expect: "count", on: { css: "p" }, is: 1 }),
+        ]);
+        const go = await judge({ "index.html": page(`<script>location.href = "http://${at}/go"</script>`) }, [check({ do: "wait", ms: 500 }, { expect: "count", on: { css: "body" } })]);
+        expect(go).toHaveLength(1);
+        expect(got.map((t) => t.stdout)).toEqual(["", ""]);
+        expect(hits).toEqual([]);
+      });
+    });
+
+    it("reads no file of the machine", async () => {
+      const files = { "index.html": page(`<p></p><script>fetch("file:///etc/passwd").then((r) => r.text(), () => "blocked").then((t) => { document.querySelector("p").textContent = t; })</script>`) };
+      expect(statuses(await judge(files, [check({ expect: "text", on: { css: "p" }, is: "blocked" })]))).toEqual(["passed"]);
+    });
+
+    it("leaves nothing alive and nothing behind", async () => {
+      const files = { "index.html": page(`<p>x</p>`, `<script>setInterval(() => { try { new Worker(URL.createObjectURL(new Blob(["for(;;){}"]))); } catch {} }, 5)</script>`) };
+      expect(statuses(await judge(files, [check({ expect: "visible", on: { css: "p" } })]))).toEqual(["passed"]);
+      expect(await readdir(workRoot)).toEqual([]);
+      if (slot !== null) expect(spawnSync("pgrep", ["-u", String(slot.uid)]).status).toBe(1);
+    });
+
+    it("is judged again after it takes all the memory it may", async () => {
+      const files = { "index.html": page(`<button onclick="const a = []; for (;;) a.push(new Array(1e6).fill(Math.random()))">Go</button><p>ok</p>`) };
+      const got = await judge(files, [check({ do: "click", on: { role: "button" } }, { do: "wait", ms: 1500 }, { expect: "count", on: { css: "p" }, is: 7 }), check({ expect: "visible", on: { css: "p" } })], { timeLimits: 9 });
+      expect(got[0]!.status).not.toBe("passed");
+      expect(got[1]!.status).toBe("passed");
+    });
+  });
+});
