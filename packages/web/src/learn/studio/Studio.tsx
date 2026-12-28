@@ -3,7 +3,7 @@ import type { EditorView } from "@codemirror/view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Panes, PHONE_QUERY, useMedia, usePanes } from "@parikshaa/brand/kit";
 import type { CandidateCodeQuestion } from "@parikshaa/core/browser";
-import { decodeWebFiles, encodeWebFiles, readWebCheck, startFiles, WEB_LIMITS, webFilesProblems, webSetupOf, type WebFiles, type WebSetup } from "@parikshaa/core/web";
+import { decodeWebFiles, encodeWebFiles, readWebCheck, startFiles, WEB_LIMITS, webFilesProblems, webSetupOf, type WebFiles, type WebSetup, type WebWords } from "@parikshaa/core/web";
 import { ApiError } from "../../api.ts";
 import { PlainCode } from "../../components/PlainCode.tsx";
 import type { CodeEditor as TheEditor } from "../../components/CodeEditor.tsx";
@@ -23,7 +23,8 @@ import { FileList, KindMark } from "./FileList.tsx";
 import { Close, Files, Page, Play, RotateCcw, Send } from "./glyphs.tsx";
 import { languageOf, modeOf } from "./modes.ts";
 import { Preview } from "./Preview.tsx";
-import { BuildProblems, ConsoleLines, RunResults, VerdictResults, type ConsoleLine, type Words } from "./Results.tsx";
+import { useNodeRun } from "./node-run.ts";
+import { BuildProblems, ConsoleLines, RunResults, titleOf, VerdictResults, type ConsoleLine, type Words } from "./Results.tsx";
 import { runChecks, type CheckResult } from "./run.ts";
 import { SW } from "./words.ts";
 import "./studio.css";
@@ -34,6 +35,9 @@ import "./studio.css";
  * ours; Run does the visible checks there at once, and Submit sends the files to the judge, whose word alone counts.
  */
 const CodeEditor = lazy(() => import("../../components/CodeEditor.tsx").then((m) => ({ default: m.CodeEditor })), (props: Parameters<typeof TheEditor>[0]) => <PlainCode {...props} className="lw-plain" />);
+
+/** A Node problem's requests and answers, in the preview's place: a chunk of its own, which a page's problem never asks for. */
+const Requests = lazy(() => import("./Requests.tsx"));
 
 type Pane = "stmt" | "code" | "view";
 
@@ -48,7 +52,7 @@ export interface StudioProps {
 
 export default function Studio(props: StudioProps) {
   const question = props.problem.question as CandidateCodeQuestion;
-  const starter = question.starters["web"];
+  const starter = question.starters["web"] ?? question.starters["server"];
   const setup = useMemo(() => webSetupOf({ starters: { web: starter ?? "" } }), [starter]);
   // The API sends what the gates have checked; this is a problem broken in the database.
   if (setup === null) return <Trouble error={new Error("This problem's files could not be read")} onRetry={() => window.location.reload()} headingLevel={2} />;
@@ -95,7 +99,11 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     if (at !== null) document.getElementById(`${id}-t-${at}`)?.parentElement?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [at, id, phoneTab]);
 
-  const checks = useMemo(() => question.samples.flatMap((s) => readWebCheck(s.input) ?? []), [question.samples]);
+  /** The answer is a Node program: Run and Submit both start it on the judge, and there is no page to preview. */
+  const node = setup.runtime === "node";
+  const pageChecks = useMemo(() => (node ? [] : question.samples.flatMap((s) => readWebCheck(s.input) ?? [])), [node, question.samples]);
+  const nodeChecks = useMemo(() => (node ? question.samples.map((s) => ({ title: titleOf(s.input) ?? { en: "", hg: "" } })) : []), [node, question.samples]);
+  const checks: readonly { readonly title: WebWords }[] = node ? nodeChecks : pageChecks;
   const hg = langOf(problem.textLanguage) === "en-IN";
   const words: Words = (w) => (hg ? w.hg : w.en);
   const [panel, setPanel] = useState<"tests" | "problems" | "console">("tests");
@@ -151,11 +159,12 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     if (underlined !== null) mark(underlined).catch(() => undefined);
   }, [underlined, mark, tabs]);
   const tooLarge = webFilesProblems(files).length > 0;
+  const nodeRun = useNodeRun(problem.slug, test?.calls(client) ?? client);
 
   const runNo = useRef(0);
   useEffect(() => () => void (runNo.current = -1), []);
   const run = async () => {
-    if (running || tooLarge) return;
+    if (running || tooLarge || (node && (!signedIn || !online || nodeRun.busy))) return;
     const no = ++runNo.current;
     setPanel("tests");
     setVerdict(null);
@@ -165,6 +174,11 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     setRanOn(files);
     const told: (CheckResult | undefined)[] = [];
     try {
+      if (node) {
+        const seen = await nodeRun.run(files);
+        if (seen !== null && runNo.current === no) setResults(seen.map((s) => s.result));
+        return;
+      }
       const page = await building.now(files);
       if (runNo.current !== no) return;
       if (page === null) {
@@ -174,7 +188,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
         return;
       }
       await runChecks(
-        checks,
+        pageChecks,
         files,
         page,
         setup.entry,
@@ -189,7 +203,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     }
   };
   const submit = useMutation({
-    mutationFn: (of: WebFiles) => (test?.calls(client) ?? client).submit(problem.slug, encodeWebFiles(of), "web"),
+    mutationFn: (of: WebFiles) => (test?.calls(client) ?? client).submit(problem.slug, encodeWebFiles(of), question.language),
     onMutate: () => setPanel("tests"),
     onSuccess: async (told, of) => {
       setVerdict({ verdict: told, of });
@@ -234,7 +248,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     if (from !== null) change({ ...from });
   };
 
-  const labels: Readonly<Record<Pane, string>> = { stmt: t(SW.problem), code: t(SW.code), view: t(SW.preview) };
+  const labels: Readonly<Record<Pane, string>> = { stmt: t(SW.problem), code: t(SW.code), view: t(node ? SW.requests : SW.preview) };
   const icons: Readonly<Record<Pane, ReactNode>> = { stmt: <FileText />, code: <CodeXml />, view: <Page /> };
   const toggles = (
     <div className="lw-toggles" role="group" aria-label={t(SW.panes)}>
@@ -247,7 +261,8 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     </div>
   );
   const dark = theme === "dark" || settings.colours === "dark";
-  const away = submit.error instanceof ApiError && (submit.error.status === 503 || ["judge_busy", "runner_unavailable"].includes(submit.error.code));
+  const isAway = (error: unknown): boolean => error instanceof ApiError && (error.status === 503 || ["judge_busy", "runner_unavailable"].includes(error.code));
+  const away = isAway(submit.error);
 
   const code = (
     <div className="lw-codepane sto-code">
@@ -349,7 +364,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
       <div className="lw-box lw-box-tests" id={`${id}-box`} style={{ "--share": `${share}%` } as CSSProperties}>
         <section className="lw-console" aria-label={t(SW.results)}>
           <div className="lw-console-tabs" role="tablist" aria-label={t(SW.results)}>
-            {(building.needed ? (["tests", "problems", "console"] as const) : (["tests", "console"] as const)).map((name) => (
+            {(node ? (["tests"] as const) : building.needed ? (["tests", "problems", "console"] as const) : (["tests", "console"] as const)).map((name) => (
               <button key={name} type="button" role="tab" id={`${id}-${name}`} aria-selected={panel === name} aria-controls={`${id}-panel`} className={panel === name ? "lw-tab lw-on" : "lw-tab"} onClick={() => setPanel(name)}>
                 {t(SW[name])}
                 {name === "problems" && problems.length > 0 ? <span className="lw-count sto-errors">{problems.length}</span> : null}
@@ -381,8 +396,27 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
               )
             ) : verdict !== null ? (
               <VerdictResults verdict={verdict.verdict} words={words} onOpen={goTo} onEditorial={test === null ? () => (onEditorial(), setPhoneTab("stmt"), panes.show("stmt")) : null} />
+            ) : nodeRun.error !== null && !running ? (
+              nodeRun.error instanceof ApiError && nodeRun.error.status === 429 ? (
+                <p className="ln-notice ln-notice-info" role="status">
+                  {t(SW.runsLeft)}
+                </p>
+              ) : isAway(nodeRun.error) ? (
+                <p className="ln-notice ln-notice-info" role="status">
+                  {t(SW.away)}
+                </p>
+              ) : (
+                <Trouble error={nodeRun.error} onRetry={() => void run()} headingLevel={3} />
+              )
             ) : (
-              <RunResults checks={checks} results={results} running={running} changed={ranOn !== null && ranOn !== files} words={words} />
+              <RunResults
+                checks={checks}
+                results={results}
+                running={running}
+                changed={ranOn !== null && ranOn !== files}
+                words={words}
+                {...(node ? { note: t(SW.nodeNote), wait: `${t(SW.nodeRunning)}${nodeRun.ahead === null ? "" : ` ${nodeRun.ahead === 0 ? t(SW.aheadNone) : fill(t(SW.ahead), { n: nodeRun.ahead })}`}` } : {})}
+              />
             )}
           </div>
         </section>
@@ -402,7 +436,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
           )}
           <span className="ln-grow" />
           <span className="ln-faint lw-small lw-aside lw-keys">{t(SW.shortcuts)}</span>
-          <button type="button" className="ln-btn ln-btn-sm" disabled={running || submit.isPending || tooLarge} onClick={() => void run()} aria-keyshortcuts="Control+Enter">
+          <button type="button" className="ln-btn ln-btn-sm" disabled={running || submit.isPending || tooLarge || (node && (!signedIn || !online || nodeRun.busy))} onClick={() => void run()} aria-keyshortcuts="Control+Enter">
             <Play />
             {t(running ? SW.running : SW.run)}
           </button>
@@ -444,7 +478,13 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
             weight: 0.3,
             min: 280,
             rail: false,
-            content: <Preview building={building} onProblems={() => (setPanel("problems"), setPhoneTab("code"), panes.show("code"))} entry={setup.entry} fresh={() => setLines([])} hear={(line) => setLines((was) => (was.length >= 400 ? was : [...was, line]))} />,
+            content: node ? (
+              <Suspense fallback={null}>
+                <Requests checks={checks} run={nodeRun} send={(request) => void nodeRun.send(files, request)} canSend={signedIn && online && !running && !submit.isPending && !tooLarge && !nodeRun.busy} words={words} />
+              </Suspense>
+            ) : (
+              <Preview building={building} onProblems={() => (setPanel("problems"), setPhoneTab("code"), panes.show("code"))} entry={setup.entry} fresh={() => setLines([])} hear={(line) => setLines((was) => (was.length >= 400 ? was : [...was, line]))} />
+            ),
           },
         ]}
       />

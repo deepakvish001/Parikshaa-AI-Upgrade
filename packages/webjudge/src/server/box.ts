@@ -273,7 +273,11 @@ export async function openBox(options: BoxOptions): Promise<Box> {
       if (child.pid !== undefined) {
         // As the runner ends a slot's run: the first process of the namespaces first, so unshare reaps it (execute.ts).
         if (slot !== null) spawnSync("pkill", ["-KILL", "-P", String(child.pid)]);
-        const late = setTimeout(whole, slot === null ? 6_000 : 1_000);
+        const late = setTimeout(() => {
+          whole();
+          // Whoever still holds an end of them, this box is over.
+          for (const pipe of child.stdio) pipe?.destroy();
+        }, slot === null ? 6_000 : 1_000);
         await closed;
         clearTimeout(late);
       }

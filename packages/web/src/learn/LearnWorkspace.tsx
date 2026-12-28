@@ -312,8 +312,8 @@ const SqlRows = lazy(() => sqlChunk().then((m) => ({ default: m.SqlRows })));
 const SqlCompare = lazy(() => sqlChunk().then((m) => ({ default: m.SqlCompare })));
 /** Code Studio, for a web problem: loaded when one opens. */
 const Studio = lazy(() => import("./studio/Studio.tsx"));
-/** A web problem: a code problem in the language `web` (core web-project.ts, which only Studio's chunk loads). */
-const isWeb = (question: CandidateQuestion): boolean => question.kind === "code" && question.language === "web";
+/** A web problem: a code problem in the language `web`, or `server` for a Node program (core web-project.ts, which only Studio's chunk loads). */
+const isWeb = (question: CandidateQuestion): boolean => question.kind === "code" && (question.language === "web" || question.language === "server");
 /** A web submission as its files, one after another; the text as it is when it is not one. */
 function webFilesText(answer: string): string {
   try {
@@ -1093,7 +1093,7 @@ function Submissions({ problem, onLoad }: { readonly problem: Problem; readonly 
             {open === s.id ? (
               <div className="lw-sub-code">
                 <pre tabIndex={0} aria-label={fill(t(LW.subN), { n })} data-content>
-                  {s.language === "web" ? webFilesText(s.answer) : s.answer}
+                  {s.language === "web" || s.language === "server" ? webFilesText(s.answer) : s.answer}
                 </pre>
                 <button
                   type="button"

@@ -113,7 +113,10 @@ for line in sys.stdin:
         # After all that has been written so far. The word is the judge's own, new each time, and never shown to the program.
         os.write(3, order["word"].encode())
         os.write(6, order["word"].encode())
+# The judge has closed the box. In namespaces the end of this process is everyone's; without them, not.
 stop()
+if caller not in ended:
+    os.killpg(caller, signal.SIGKILL)
 `;
 
 /**

@@ -88,6 +88,13 @@ export const SW = {
   clear: ["Clear"],
   uncaught: ["Error"],
   atLine: ["{file}, line {n}"],
+  // A Node problem: its program runs on the judge, for Run too (its panel's words are in requests-words.ts)
+  requests: ["Requests"],
+  nodeNote: ["Run starts your program on our server and sends it these checks. Submit adds the hidden ones, and that counts."],
+  nodeRunning: ["Running on our server…"],
+  aheadNone: ["Your program is next."],
+  ahead: ["{n} before yours in the queue."],
+  runsLeft: ["Too many runs in a short while. Wait ten seconds, then run again."],
   // The preview
   frame: ["Preview of your page"],
   size: ["Screen size"],

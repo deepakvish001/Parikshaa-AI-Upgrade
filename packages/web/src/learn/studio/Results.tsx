@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { readWebCheck, type WebCheck, type WebWords } from "@parikshaa/core/web";
+import type { WebWords } from "@parikshaa/core/web";
 import type { BuildError } from "@parikshaa/studio-kit";
 import type { Verdict } from "../../practice/client.ts";
 import { useLearn } from "../context.tsx";
@@ -42,8 +42,18 @@ function CheckRow({ state, title, note }: { readonly state: Row; readonly title:
   );
 }
 
-/** Run's results: the visible checks, each as it comes. */
-export function RunResults({ checks, results, running, changed, words }: { readonly checks: readonly WebCheck[]; readonly results: readonly (CheckResult | undefined)[]; readonly running: boolean; readonly changed: boolean; readonly words: Words }) {
+/** A shown check's title, whichever kind of check it is: the gates have read the rest. */
+export function titleOf(input: string | null): WebWords | null {
+  try {
+    const title = (JSON.parse(input ?? "") as { title?: Partial<WebWords> } | null)?.title;
+    return typeof title?.en === "string" && typeof title.hg === "string" ? { en: title.en, hg: title.hg } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Run's results: the visible checks, each as it comes. `note`: what is said before the first run. */
+export function RunResults({ checks, results, running, changed, words, note, wait }: { readonly note?: string; /** Said while it runs. */ readonly wait?: string; readonly checks: readonly { readonly title: WebWords }[]; readonly results: readonly (CheckResult | undefined)[]; readonly running: boolean; readonly changed: boolean; readonly words: Words }) {
   const { t } = useLearn();
   const told = results.filter((r) => r !== undefined);
   const here = checks.length - told.filter((r) => r.state === "judge").length;
@@ -53,7 +63,7 @@ export function RunResults({ checks, results, running, changed, words }: { reado
   return (
     <>
       <p className={told.length === 0 && !running ? "ln-faint lw-small" : "sto-sum"} role="status">
-        {running ? t(SW.running) : told.length === 0 ? t(SW.testsNote) : passed === here ? t(SW.allPass) : fill(t(SW.checksPass), { n: passed, m: here })}
+        {running ? (wait ?? t(SW.running)) : told.length === 0 ? (note ?? t(SW.testsNote)) : passed === here ? t(SW.allPass) : fill(t(SW.checksPass), { n: passed, m: here })}
         {changed && told.length > 0 && !running ? <span className="ln-faint"> {t(SW.changed)}</span> : null}
       </p>
       <ol className="sto-checks">
@@ -149,9 +159,9 @@ export function VerdictResults({ verdict, words, onEditorial, onOpen }: { readon
   const unbuilt = verdict.status === "compile_error" ? judgeErrors(verdict.compileOutput ?? "") : [];
   let count = 0;
   const all = verdict.cases.map((c) => {
-    const check = c.visible ? readWebCheck(c.input ?? "") : null;
-    if (check === null) count += 1;
-    return { c, check, hidden: count };
+    const title = c.visible ? titleOf(c.input) : null;
+    if (title === null) count += 1;
+    return { c, title, hidden: count };
   });
   // What did not pass comes first: it is what the learner looks for, and the panel is small.
   const rows = [...all.filter((r) => r.c.status !== "passed"), ...all.filter((r) => r.c.status === "passed")];
@@ -167,14 +177,14 @@ export function VerdictResults({ verdict, words, onEditorial, onOpen }: { readon
       <p className="lw-small">{unbuilt.length > 0 ? t(SW.noBuildJudge) : fill(t(SW.judged), { n: verdict.passed, m: verdict.total })}</p>
       {unbuilt.length > 0 ? <ProblemList errors={unbuilt} onOpen={onOpen} /> : verdict.compileOutput === null || verdict.compileOutput === "" ? null : <p className="lw-small">{verdict.compileOutput}</p>}
       <ol className="sto-checks">
-        {rows.map(({ c, check, hidden }) => {
+        {rows.map(({ c, title, hidden }) => {
           const good = c.status === "passed";
           const message = c.visible ? caseMessage(c.stdout) : null;
           return (
             <CheckRow
               key={c.number}
               state={good ? "passed" : "failed"}
-              title={check === null ? fill(t(SW.hiddenCheck), { n: hidden }) : <span data-content>{words(check.title)}</span>}
+              title={title === null ? fill(t(SW.hiddenCheck), { n: hidden }) : <span data-content>{words(title)}</span>}
               {...(good ? {} : { note: message !== null ? <span data-content>{coded(words(message))}</span> : t(c.status === "time_limit" ? SW.tooLong : SW.hiddenFail) })}
             />
           );
