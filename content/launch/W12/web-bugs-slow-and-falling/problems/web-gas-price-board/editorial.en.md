@@ -25,7 +25,7 @@ const { date, cylinders } = await known.answer.json();
 
 ## The Friday
 
-I set the company to `silent` and opened the board. No answer, no error, nothing in the terminal. When a request simply hangs, I ask: who is waiting, for whom, and until when? The page waits for our server, our server waits for the company, and nobody has said until when. `fetch` alone will wait for minutes.
+I set the company to `silent` and opened the board. No answer, no error, nothing in the terminal. When a request simply hangs, I ask: who is waiting, for whom, and until when? The page waits for our server, our server waits for the company, and nobody has said until when. `fetch` alone will wait for minutes. Our stand-in hangs up after 1.5 seconds, and `hungUp` on `/ops/company` went from 0 to 1: it was the company that ended the silence, not we.
 
 The road for a bad day was already built: `catch` sets `old`, and the last prices go out. A silent company never led there, because silence is not an error until we make it one.
 
@@ -34,17 +34,17 @@ The road for a bad day was already built: `catch` sets `old`, and the last price
 Everything is in `ask()`:
 
 ```js
-const answer = await fetch(PRICES_URL, { signal: AbortSignal.timeout(PATIENCE) });
+const answer = await fetch(PRICES_URL, { signal: AbortSignal.timeout(patience()) });
 if (!answer.ok) throw new Error(`The company answered ${answer.status}`);
 const { date, cylinders } = await answer.json();
 known = { at: now(), date, cylinders };
 ```
 
-The body is read once, inside the question, and what we keep is plain data that a hundred boards can read. The signal covers the body too: if the company stops in the middle of its answer, `answer.json()` is cut off as well. And `known` changes only when all went well, so a failure spoils nothing.
+The body is read once, inside the question, and what we keep is plain data that a hundred boards can read. `patience()` is asked at each question, so the limit is the one that holds now. The signal covers the body too: if the company stops in the middle of its answer, `answer.json()` is cut off as well. And `known` changes only when all went well, so a failure spoils nothing.
 
 ## Why the quick repairs are not enough
 
-- **A race between `fetch` and a timer.** `fetch` is done as soon as the *first* words arrive. A company that stops halfway has won the race, and `.json()` waits for ever.
+- **A race between `fetch` and a timer.** `fetch` is done as soon as the *first* words arrive. A company that stops halfway has won the race, and `.json()` waits until the company hangs up.
 - **Asking the company for each board.** No kept `Response`, no error. But ten boards make ten questions, and the ten minutes are gone.
 - **Keeping the question itself for ten minutes.** Nice and short, until a question fails. Then the failure is kept for ten minutes too, though the company is back.
 - **`200` with an empty list.** The board looks fine and shows nothing. `503` says honestly that we do not know.

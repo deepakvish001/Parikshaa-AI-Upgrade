@@ -1,12 +1,11 @@
-import { now } from "./clock.js";
+import { now, patience } from "./clock.js";
 import { PRICES_URL } from "./company.js";
 
-const PATIENCE = 300;
 
 let known = null; // the last prices the company gave us
 
 async function ask() {
-  const answer = await fetch(PRICES_URL, { signal: AbortSignal.timeout(PATIENCE) });
+  const answer = await fetch(PRICES_URL, { signal: AbortSignal.timeout(patience()) });
   if (!answer.ok) throw new Error(`The company answered ${answer.status}`);
   const { date, cylinders } = await answer.json();
   known = { at: now(), date, cylinders };

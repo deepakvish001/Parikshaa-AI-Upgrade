@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { setForward } from "../clock.js";
+import { patience, setForward, setPatience } from "../clock.js";
 import { company } from "../company.js";
 
 const MODES = ["answers", "fails", "silent", "halfway"];
@@ -16,8 +16,9 @@ ops.post("/company", (req, res) => {
 });
 
 ops.post("/clock", (req, res) => {
-  const { minutes } = req.body ?? {};
-  if (!Number.isInteger(minutes) || minutes < 0) return res.status(400).json({ error: "minutes is a whole number" });
+  const { minutes = 0, patience: wait = patience() } = req.body ?? {};
+  if (![minutes, wait].every((n) => Number.isInteger(n) && n >= 0)) return res.status(400).json({ error: "minutes and patience are whole numbers" });
   setForward(minutes);
+  setPatience(wait);
   res.status(204).end();
 });

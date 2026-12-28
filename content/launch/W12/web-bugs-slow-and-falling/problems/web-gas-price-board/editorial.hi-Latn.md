@@ -25,7 +25,7 @@ const { date, cylinders } = await known.answer.json();
 
 ## Friday wali baat
 
-Maine company ko `silent` kiya aur board khola. Na jawab, na error, terminal me kuch nahi. Jab request bas latak jaaye, to main poochhta hoon: kaun ruka hai, kiske liye, aur kab tak? Page hamare server ke liye ruka hai, hamara server company ke liye, aur kab tak, ye kisi ne nahi kaha. Akela `fetch` kai minute tak rukega.
+Maine company ko `silent` kiya aur board khola. Na jawab, na error, terminal me kuch nahi. Jab request bas latak jaaye, to main poochhta hoon: kaun ruka hai, kiske liye, aur kab tak? Page hamare server ke liye ruka hai, hamara server company ke liye, aur kab tak, ye kisi ne nahi kaha. Akela `fetch` kai minute tak rukega. Hamara stand-in 1.5 second baad khud line kaat deta hai, aur `/ops/company` par `hungUp` 0 se 1 ho gaya: chuppi company ne khatam ki, humne nahi.
 
 Bure din ka raasta pehle se bana tha: `catch` `old` ko set karta hai, aur aakhri daam chale jaate hain. Chup company wahan tak pahunchi hi nahi, kyunki chuppi tab tak error nahi hoti jab tak hum use error na banayein.
 
@@ -34,17 +34,17 @@ Bure din ka raasta pehle se bana tha: `catch` `old` ko set karta hai, aur aakhri
 Sab kuch `ask()` me hai:
 
 ```js
-const answer = await fetch(PRICES_URL, { signal: AbortSignal.timeout(PATIENCE) });
+const answer = await fetch(PRICES_URL, { signal: AbortSignal.timeout(patience()) });
 if (!answer.ok) throw new Error(`The company answered ${answer.status}`);
 const { date, cylinders } = await answer.json();
 known = { at: now(), date, cylinders };
 ```
 
-Body ek baar padhi jaati hai, sawaal ke andar hi, aur hum seedha data rakhte hain jise sau board padh sakte hain. Signal body par bhi lagta hai: company jawab ke beech me ruke to `answer.json()` bhi kat jaata hai. Aur `known` tabhi badalta hai jab sab theek raha, isliye failure kuch nahi bigaadta.
+Body ek baar padhi jaati hai, sawaal ke andar hi, aur hum seedha data rakhte hain jise sau board padh sakte hain. `patience()` har sawaal par poochha jaata hai, isliye limit wahi hoti hai jo abhi hai. Signal body par bhi lagta hai: company jawab ke beech me ruke to `answer.json()` bhi kat jaata hai. Aur `known` tabhi badalta hai jab sab theek raha, isliye failure kuch nahi bigaadta.
 
 ## Jaldi wale repair kyun kaafi nahi
 
-- **`fetch` aur timer ki race.** `fetch` *pehle* shabd aate hi poora maana jaata hai. Beech me rukne wali company race jeet chuki hai, aur `.json()` hamesha rukta hai.
+- **`fetch` aur timer ki race.** `fetch` *pehle* shabd aate hi poora maana jaata hai. Beech me rukne wali company race jeet chuki hai, aur `.json()` tab tak rukta hai jab tak company line na kaate.
 - **Har board ke liye company se poochhna.** Na rakha hua `Response`, na error. Par das board matlab das sawaal, aur das minute wali baat gayi.
 - **Sawaal ko hi das minute rakhna.** Chhota aur sundar, jab tak koi sawaal fail na ho. Tab failure bhi das minute rakha jaata hai, jabki company wapas aa chuki hai.
 - **Khaali list ke saath `200`.** Board theek lagta hai aur kuch nahi dikhata. `503` imaandaari se kehta hai ki hume pata nahi.
