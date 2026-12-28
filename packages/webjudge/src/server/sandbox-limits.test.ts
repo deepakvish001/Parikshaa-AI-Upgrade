@@ -89,5 +89,6 @@ describe.runIf(gvisor)("a server's limits under gVisor", { timeout: 60_000 }, ()
     expect(flood!.log).toContain("its log passed 1 MB");
     const [mute] = await run({ "server.js": "setInterval(() => {}, 1000);\n" }, [OK]);
     expect(mute!.message).toContain("did not listen on process.env.PORT");
+    expect(mute!.status).toBe("time_limit");
   });
 });

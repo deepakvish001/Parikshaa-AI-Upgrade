@@ -462,6 +462,28 @@ const part = (got: unknown, want: unknown): boolean =>
 
 const typeOf = (v: unknown): string => (v === null ? "null" : Array.isArray(v) ? "array" : typeof v);
 
+const elements = (n: number): string => (n === 1 ? "1 element" : `${n} elements`);
+/** The first place where two values are not the same, in the order the check writes them: a whole answer beside another says little. */
+function differs(what: string, got: unknown, want: unknown): Bad {
+  if (sameJson(got, want)) return null;
+  if (Array.isArray(got) && Array.isArray(want)) {
+    if (got.length !== want.length) return wanted(what, elements(want.length), elements(got.length));
+    const i = want.findIndex((w, n) => !sameJson(got[n], w));
+    return differs(`${what}[${i}]`, got[i], want[i]);
+  }
+  if (isRecord(got) && isRecord(want)) {
+    const inside = (key: string) => what + (/^[\p{L}_$][\p{L}\p{N}_$-]*$/u.test(key) ? `.${key}` : `[${JSON.stringify(key)}]`);
+    for (const key of Object.keys(want)) {
+      if (!Object.hasOwn(got, key)) return words(`${inside(key)} is not there.`, `${inside(key)} nahi hai.`);
+      const wrong = differs(inside(key), got[key], want[key]);
+      if (wrong !== null) return wrong;
+    }
+    const more = Object.keys(got).find((key) => !Object.hasOwn(want, key))!;
+    return words(`${inside(more)} should not be there; it is ${shown(got[more])}.`, `${inside(more)} hona hi nahi chahiye; abhi ${shown(got[more])} hai.`);
+  }
+  return wanted(what, shown(want), shown(got));
+}
+
 function valueProblem(what: string, got: unknown, step: Value): Bad {
   if (step.absent === true) return got === undefined ? null : words(`${what} should not be there; it is ${shown(got)}.`, `${what} hona hi nahi chahiye; abhi ${shown(got)} hai.`);
   if (got === undefined) return words(`${what} is not there.`, `${what} nahi hai.`);
@@ -475,7 +497,7 @@ function valueProblem(what: string, got: unknown, step: Value): Bad {
         return at >= 0;
       });
     }
-    if (!same) return wanted(what, shown(step.is), shown(got));
+    if (!same) return step.anyOrder === true ? wanted(what, shown(step.is), shown(got)) : (differs(what, got, step.is) ?? wanted(what, shown(step.is), shown(got)));
   }
   if ("not" in step && sameJson(got, step.not)) return words(`${what} should not be ${shown(step.not)}.`, `${what} ${shown(step.not)} nahi hona chahiye.`);
   if ("has" in step && !holdsJson(got, step.has)) return words(`${what} should hold ${shown(step.has)}; it is ${shown(got)}.`, `${what} me ${shown(step.has)} hona chahiye; abhi ${shown(got)} hai.`);
@@ -491,12 +513,28 @@ function valueProblem(what: string, got: unknown, step: Value): Bad {
   return null;
 }
 
+/** What a web page says, for an answer that should have been JSON: Express puts its error in a <pre>, with the stack below. */
+function pageSays(body: string): string | null {
+  if (!/^\s*<(?:!doctype|html)/i.test(body)) return null;
+  const inside = /<pre>([\s\S]*?)<\/pre>/i.exec(body)?.[1] ?? /<title>([\s\S]*?)<\/title>/i.exec(body)?.[1] ?? "";
+  const plain = inside.split(/<br|\n/i)[0]!.replace(/<[^>]*>/g, "").replace(/&(lt|gt|quot|#39|amp);/g, (_, e: string) => ({ lt: "<", gt: ">", quot: '"', "#39": "'", amp: "&" })[e]!);
+  return plain.trim();
+}
+
 /** Without the spaces at the ends of lines, and the empty lines at the end: no one sees them. */
 const tidy = (s: string): string => s.replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").replace(/\n+$/, "");
 const quoted = (s: string): string => (s === "" ? "nothing" : JSON.stringify(cut(s, 300)));
 
 function textProblem(what: string, got: string, step: Text): Bad {
-  if (step.is !== undefined && tidy(got) !== tidy(step.is)) return wanted(what, quoted(tidy(step.is)), quoted(tidy(got)));
+  if (step.is !== undefined && tidy(got) !== tidy(step.is)) {
+    const [mine, want] = [tidy(got).split("\n"), tidy(step.is).split("\n")];
+    // Of several lines, the first that is not right.
+    if (tidy(got) === "" || (mine.length === 1 && want.length === 1)) return wanted(what, quoted(want.join("\n")), quoted(mine.join("\n")));
+    const i = Array.from({ length: Math.max(mine.length, want.length) }).findIndex((_, n) => mine[n] !== want[n]);
+    const line = (l: string | undefined): string => (l === undefined ? "nothing" : l === "" ? "an empty line" : quoted(l));
+    if (want[i] === undefined) return words(`${what}, line ${i + 1}: nothing more should come, got ${line(mine[i])}.`, `${what}, line ${i + 1}: iske aage kuch nahi hona chahiye tha, mila ${line(mine[i])}.`);
+    return wanted(`${what}, line ${i + 1}`, line(want[i]), line(mine[i]));
+  }
   if (step.has !== undefined && step.times !== undefined) {
     const n = got.split(step.has).length - 1;
     if (n !== step.times) return words(`${what} should have ${quoted(step.has)} ${step.times} times; it has it ${n} times.`, `${what} me ${quoted(step.has)} ${step.times} baar hona chahiye; abhi ${n} baar hai.`);
@@ -649,6 +687,8 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
     }
     if (step.expect === "json") {
       const body = parsed(answer.body);
+      const page = body === null ? pageSays(answer.body) : null;
+      if (page !== null) return words(`${what} answered with a web page, not JSON${page === "" ? "" : `: ${quoted(page)}`}.`, `${what} ka jawab web page hai, JSON nahi${page === "" ? "" : `: ${quoted(page)}`}.`);
       if (body === null) return words(`${what} did not answer with JSON: ${quoted(answer.body)}.`, `${what} ka jawab JSON nahi hai: ${quoted(answer.body)}.`);
       return valueProblem(`${what} ${step.at ?? "$"}`, valueAt(body.value, step.at ?? "$"), step);
     }

@@ -313,6 +313,7 @@ What the learner writes: [../content/SERVER-PROBLEM.md](../content/SERVER-PROBLE
 - **Uids:** the slot's for the program, +1000 for the caller, +2000 for the database. The judge tells the caller what to send, one line at a time, and asks the database by a pipe of its own.
 - **Limits:** 192 MB that the program and all its children make their own, 128 MB of heap a process (Node's own program, some 110 MB, is one copy in memory and is not counted; looked at ten times a second, so a burst may pass it for a moment), 64 processes, 10 s of processor time, 10 s to start, 5 s a request, 25 s a check,
   60 s a submission, 1 MB of an answer or a log, 16 MB a file.
+- **Ports** are not the usual ones (3000, 27017), so an answer that writes its own in place of `process.env.PORT` fails, and is told which port it listens on.
 - **`packages/webjudge/src/server/stage.ts`** has the other stage, without any sandbox, for whoever writes a problem.
 
 **Measured** under gVisor 20261228 on 4 CPUs: 0.4 s to make the sandbox, about 0.7 s an Express check, 6.5 s a Submit of 9 checks (one with a restart), 0.3 s a run of a small program, 2 s a check with a database and a restart.

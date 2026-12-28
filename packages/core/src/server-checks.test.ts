@@ -136,6 +136,22 @@ describe("doing a server's check", () => {
     expect((await run([get, { expect: "json", is: 1 }], host(() => ({ body: "Hi" })))).message?.en).toContain("did not answer with JSON");
   });
 
+  it("names the first thing that differs, not two long values", async () => {
+    const said = async (step: object, answer: Partial<ServerAnswer>) => (await run([get, step], host(() => answer))).message?.en;
+    const want = { name: "Asha", marks: [{ id: 1, got: 40 }, { id: 2, got: 35 }], "roll no": 7 };
+    const is = { expect: "json", is: want };
+    expect(await said(is, json({ ...want, marks: [] }))).toBe("GET / $.marks: expected 2 elements, got 0 elements.");
+    expect(await said(is, json({ "roll no": 7, marks: [{ got: 40, id: 1 }, { got: 36, id: 2 }], name: "Asha" }))).toBe("GET / $.marks[1].got: expected 35, got 36.");
+    expect(await said(is, json({ name: "Asha", marks: want.marks }))).toBe('GET / $["roll no"] is not there.');
+    expect(await said(is, json({ ...want, pin: 1 }))).toBe("GET / $.pin should not be there; it is 1.");
+    expect(await said({ expect: "body", is: "a\nb\nc" }, { body: "a\nb" })).toBe('GET / body, line 3: expected "c", got nothing.');
+    expect(await said({ expect: "body", is: "a\nb" }, { body: "a\nx\nc" })).toBe('GET / body, line 2: expected "b", got "x".');
+    expect(await said({ expect: "body", is: "a" }, { body: "a\nb" })).toBe('GET / body, line 2: nothing more should come, got "b".');
+    expect(await said({ expect: "body", is: "a" }, { body: "b" })).toBe('GET / body: expected "a", got "b".');
+    const page = '<!DOCTYPE html>\n<html lang="en"><head><title>Error</title></head><body><pre>Cannot GET /heats/&quot;h3&quot;<br> &nbsp; at x</pre></body></html>';
+    expect(await said({ expect: "json", at: "$.a", is: 1 }, { body: page })).toBe('GET / answered with a web page, not JSON: "Cannot GET /heats/\\"h3\\"".');
+  });
+
   it("reads each kind of expectation", async () => {
     const h = host(() => ({ ...json({ n: 3, list: [3, 1], s: "x" }), headers: [["content-type", "Application/JSON; charset=utf-8"]] }), { log: () => "a\nab\n", file: (p) => Promise.resolve(p === "b.json" ? '{"days":3}' : null) });
     const good = [{ expect: "header", name: "Content-Type", has: "application/json" }, { expect: "header", name: "x", absent: true }, { expect: "json", at: "$.n", min: 3, max: 3, type: "integer", not: 4 }, { expect: "json", at: "$.list", is: [1, 3], anyOrder: true, count: 2 }, { expect: "json", lacks: "password" }, { expect: "log", has: "a", times: 2 }, { expect: "file", path: "b.json", at: "$.days", is: 3 }, { expect: "file", path: "c.txt", absent: true }, { expect: "running" }];

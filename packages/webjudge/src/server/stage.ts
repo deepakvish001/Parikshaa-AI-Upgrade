@@ -36,6 +36,8 @@ export interface Database {
 
 /** For a project that needs more than a small server does (a Next.js site and its build: next.ts). */
 export interface Room {
+  /** Where the site listens in the sandbox; on a writer's machine it is any free one. */
+  readonly port: number;
   /** In MB: what the disk holds in all, what the program and all it starts may use, and the heap one Node process gets. */
   readonly diskMb: number;
   readonly memoryMb: number;
@@ -62,6 +64,8 @@ export interface Stage {
   spawn(argv: readonly string[], env: Readonly<Record<string, string>>): Program;
   /** The address the port answers on, once something listens there. */
   listening(): Promise<string | null>;
+  /** One of the usual ports that something listens on in place of the one it was told; only where nobody else could be listening there. */
+  elsewhere?(): Promise<number | null>;
   /** Each request with its answer; the ones given together are sent together. */
   send(host: string, requests: readonly ServerSent[]): Promise<readonly Called[]>;
   database(seed: ServerSeed): Promise<Database>;

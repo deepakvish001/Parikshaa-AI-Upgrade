@@ -112,7 +112,7 @@ The steps of a server problem ([SERVER-PROBLEM.md](SERVER-PROBLEM.md) has each i
 - **A page without anything dynamic is drawn at build time** and stays so. When the data changes, the page needs `export const dynamic = "force-dynamic"` or the action needs `revalidatePath`. Say in the
   statement which behaviour is wanted, or make it the problem.
 - Never hold a check to an exact time or a random value: the clock is UTC, and a page drawn at build time holds the build's clock.
-- Server code may ask its own site at run time, on the judge too: `` fetch(`http://127.0.0.1:${process.env.PORT}/feed`) ``, always with `process.env.PORT`. While it builds nothing answers there. A learner's page should call the function instead; this is for a read-only route that tests something, such as a stream.
+- Server code may ask its own site at run time, on the judge too: `` fetch(`http://127.0.0.1:${process.env.PORT}/feed`) ``, always with `process.env.PORT`. `localhost:3000` is the browser's name for the site: nobody answers there on the server's side. While it builds nothing answers there. A learner's page should call the function instead; this is for a read-only route that tests something, such as a stream.
 - In the browser the site is `http://localhost:3000`; cookies with `secure` and `httpOnly` work.
 - Hidden checks use other data: another `[id]`, another query, other text typed. The files of the project are the same for all checks.
 

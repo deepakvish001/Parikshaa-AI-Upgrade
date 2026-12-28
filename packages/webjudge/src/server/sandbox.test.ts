@@ -114,6 +114,18 @@ describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, (
     expect([t!.status, next!.status]).toEqual(["passed", "passed"]);
   });
 
+  it("is told at once when it listens on a port of its own choice, and a fixed database address is not ours", async () => {
+    const began = Date.now();
+    const [t] = await run({ "server.js": 'import { createServer } from "node:http";\ncreateServer((q, r) => r.end("ok")).listen(3000);\n' }, [OK]);
+    expect(t!.message).toBe("The server listens on port 3000, not on process.env.PORT, the port it is given.");
+    expect(Date.now() - began).toBeLessThan(6_000);
+    const [both] = await run({ "server.js": 'import { createServer } from "node:http";\ncreateServer().listen(3000);\nsetTimeout(() => createServer((q, r) => r.end("ok")).listen(process.env.PORT), 2000);\n' }, [OK]);
+    expect(both!.status).toBe("passed");
+    const fixed = 'import { createServer } from "node:http";\nimport { MongoClient } from "mongodb";\nconst c = new MongoClient("mongodb://127.0.0.1:27017", { serverSelectionTimeoutMS: 500 });\nconst said = await c.connect().then(() => "reached", () => "nobody");\ncreateServer((q, r) => r.end(said)).listen(process.env.PORT);\n';
+    const [m] = await run({ "server.js": fixed }, [[{ do: "request", path: "/" }, { expect: "body", is: "nobody" }]], { packages: ["mongodb"], seed: { a: [{ n: 1 }] } });
+    expect([m!.message, m!.status]).toEqual(["", "passed"]);
+  });
+
   it("has only the packages that were named", async () => {
     const [t] = await run({ "server.js": 'import "zod";\n' }, [OK], { packages: ["express"] });
     expect(t!.message).toContain("There is no package zod here");

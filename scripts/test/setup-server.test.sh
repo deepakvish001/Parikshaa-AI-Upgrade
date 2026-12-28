@@ -122,6 +122,8 @@ cat >"$work/fake/docker" <<'EOF'
 printf '%s\n' "$*" >>"$FAKE_LOG"
 case " $* " in
   *" exec "*) [[ "$FAKE_RUNNER" == up ]] ;;
+  *" run "*) [[ "$FAKE_RUNNER" == up ]] || { echo "The sandbox self-test failed at room" >&2; exit 1; } ;;
+  *" ps "*) [[ "${FAKE_OLD:-}" != serving ]] || echo c1 ;;
   *" logs "*) echo "The sandbox self-test failed at unshare: unshare: unshare failed: Operation not permitted" ;;
   *) exit 0 ;;
 esac
@@ -148,6 +150,23 @@ if env -i PATH="$work/fake:$PATH" ENV_FILE="$work/none.env" FAKE_LOG="$work/none
 else check "no settings file: nothing to check" 'grep -q "set the machine up first" "$work/none.log"'; fi
 check "the full setup checks the runner after the API, before it reports done" \
   'awk "/^echo \"The API answers.\"/ { a = NR } /^check_runner\$/ { c = NR } /^say \"Done.\"/ { d = NR } END { exit !(a && c > a && d > c) }" "$REPO/scripts/setup-server.sh"'
+
+# --- the new runner is tried before the old one goes ---------------------------
+try() {
+  env -i PATH="$work/fake:$PATH" HOME="$work" ENV_FILE="$work/split.env" FAKE_LOG="$work/try-$1-$2.calls" FAKE_RUNNER="$1" FAKE_OLD="$2" \
+    "$REPO/scripts/setup-server.sh" --try-runner >"$work/try-$1-$2.log" 2>&1
+}
+if try up serving; then
+  check "new runner: tried in a throwaway container of the service, built first, and nothing started" \
+    'grep -q "external-db.yml build runner" "$work/try-up-serving.calls" && grep -q "run --rm --no-deps -T runner node packages/runner/dist/main.js --self-test" "$work/try-up-serving.calls" && ! grep -q " up " "$work/try-up-serving.calls"'
+else fail "new runner: tried in a throwaway container of the service"; fi
+if try down serving; then fail "new runner: one that cannot run a program stops the deploy, the old one serving"; else
+  check "new runner: one that cannot run a program stops the deploy, the old one serving" \
+    'grep -q "nothing was replaced" "$work/try-down-serving.log" && grep -q "failed at room" "$work/try-down-serving.log" && ! grep -Eq " (up|rm|stop|down) " "$work/try-down-serving.calls"'
+fi
+if try down none; then pass "new runner: with none running there is nothing to keep, and the setup goes on"; else fail "new runner: with none running there is nothing to keep, and the setup goes on"; fi
+check "the full setup tries the runner before it starts anything, either way the database is" \
+  '[[ "$(grep -c "^  try_runner$" "$REPO/scripts/setup-server.sh")" == 2 ]] && awk "/^  try_runner\$/ { t = NR } / up -d --build/ && !/^#/ { if (!t || NR < t) bad = 1; t = 0 } END { exit bad }" "$REPO/scripts/setup-server.sh"'
 
 # --- refused ----------------------------------------------------------------
 if setup same DOMAIN=exam.example.in APP_DOMAIN=exam.example.in; then fail "the pages and the API on one name are refused"; else
