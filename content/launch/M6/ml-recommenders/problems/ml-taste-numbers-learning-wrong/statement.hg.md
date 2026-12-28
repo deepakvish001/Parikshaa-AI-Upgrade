@@ -12,6 +12,6 @@ Yahan $\eta$ `rate` hai, $\lambda$ `shrink` hai, aur $'$ ka nishaan nayi rows ke
 
 $$\text{RMSE} = \sqrt{\frac{1}{n} \sum (r - p_u \cdot q_i)^2}$$
 
-Editor wale program ko yahi karna chahiye, aur uska error girta bhi hai. Par kuch gadbad hai. Ek hi card ke baad passenger ki row notebook se milti hai aur magazine ki row nahi milti. Aur jab program unhi start tables se doosri baar chalta hai, to pehli baar se alag numbers print karta hai.
+Editor wale program ko yahi karna chahiye, aur uska error girta bhi hai. Par kuch gadbad hai. Ek hi card ke baad passenger ki row notebook se milti hai aur magazine ki row nahi milti. Aur jab function ko unhi start tables ke saath doosri baar bulate hain, to wo pehli baar se alag numbers return karta hai.
 
 **`learn_tastes(passenger, magazine, stars, P, Q, rate, shrink, rounds)` theek karo.** `P` aur `Q` start tables hain, 2-D float arrays, har passenger ki ek row aur har magazine ki ek row. Seekhe hue tables aur errors ki list return karo, har round ka ek error. Start tables waise hi rehne chahiye: aas paas ka program function ko unhi arrays ke saath **do baar** bulata hai aur doosra result print karta hai.
