@@ -1,0 +1,958 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-chalk-price-tags",
+  "version": 1,
+  "title": "Chalk price tags",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "react",
+      "keyboard",
+      "accessibility"
+    ],
+    "patterns": [
+      "edit-in-place",
+      "focus-return",
+      "blur-and-cancel"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the public idea of editing a text in its place is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "State and what follows from it",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write down every way out of the field: Enter, Escape, Cancel, Tab, a tap elsewhere. For each, ask two things: is the price saved, and where is the focus afterwards?",
+    "Give each tag its own state: is it open, what is typed, was it refused. Leaving the field saves. So Escape should just close the tag and never leave the field by itself, and a press on Cancel must not take the focus out of the field before its click comes.",
+    "Pressing the mouse down on a button moves the focus, and that default can be prevented. For the way back, remember in state how the tag was closed. After a key or Cancel, let the button take the focus on its own. If Enter seems to do nothing, ask where the rest of that same key press goes."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.jsx",
+        "content": {
+          "$file": "start/main.jsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "price-tag.jsx",
+        "content": {
+          "$file": "start/price-tag.jsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "price-tag.jsx",
+      "content": {
+        "$file": "reference/price-tag.jsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "escape-through-blur",
+      "why": "Escape leaves the field with blur(), and leaving saves what was typed.",
+      "files": [
+        {
+          "path": "price-tag.jsx",
+          "content": {
+            "$file": "wrong/escape-through-blur/price-tag.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cancel-comes-late",
+      "why": "Pressing Cancel leaves the field first, so the price is saved before the click arrives.",
+      "files": [
+        {
+          "path": "price-tag.jsx",
+          "content": {
+            "$file": "wrong/cancel-comes-late/price-tag.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "enter-opens-again",
+      "why": "The focus goes to the button during the same Enter press, and that press then opens the tag again.",
+      "files": [
+        {
+          "path": "price-tag.jsx",
+          "content": {
+            "$file": "wrong/enter-opens-again/price-tag.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-lost",
+      "why": "Nothing gives the focus back to the button, so a keyboard user starts again from the top.",
+      "files": [
+        {
+          "path": "price-tag.jsx",
+          "content": {
+            "$file": "wrong/focus-lost/price-tag.jsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "escape",
+      "hidden": false,
+      "title": {
+        "en": "Escape puts the old price back",
+        "hg": "Escape purana daam wapas laata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tomatoes ₹40"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "New price of Tomatoes"
+          },
+          "say": {
+            "en": "The caret must be in the field, ready for typing.",
+            "hg": "Caret field me hona chahiye, likhne ke liye taiyaar."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "New price of Tomatoes"
+          },
+          "is": "40"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Tomatoes"
+          },
+          "text": "99",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Tomatoes ₹40"
+          },
+          "say": {
+            "en": "Escape must not save what was typed.",
+            "hg": "Escape ko likha hua daam save nahi karna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "label": "New price of Tomatoes"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Tomatoes ₹40"
+          },
+          "say": {
+            "en": "After Enter, Escape or Cancel the focus must be on the tag's button.",
+            "hg": "Enter, Escape ya Cancel ke baad focus tag ke button par hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#changes"
+          },
+          "is": "Prices saved: 0",
+          "say": {
+            "en": "Escape must not save what was typed.",
+            "hg": "Escape ko likha hua daam save nahi karna chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "tab-saves",
+      "hidden": false,
+      "title": {
+        "en": "Tab saves the price",
+        "hg": "Tab daam save karta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Onions ₹30"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Onions"
+          },
+          "text": "35",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Onions ₹35"
+          },
+          "say": {
+            "en": "Tab must save the price and leave the tag.",
+            "hg": "Tab ko daam save karke tag se nikalna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "label": "New price of Onions"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#changes"
+          },
+          "is": "Prices saved: 1"
+        }
+      ]
+    },
+    {
+      "id": "cancel",
+      "hidden": false,
+      "title": {
+        "en": "Cancel saves nothing",
+        "hg": "Cancel kuch save nahi karta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Okra ₹60"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Okra"
+          },
+          "text": "80",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cancel"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Okra ₹60"
+          },
+          "say": {
+            "en": "Cancel must not save what was typed.",
+            "hg": "Cancel ko likha hua daam save nahi karna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "label": "New price of Okra"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#changes"
+          },
+          "is": "Prices saved: 0",
+          "say": {
+            "en": "Cancel must not save what was typed.",
+            "hg": "Cancel ko likha hua daam save nahi karna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "refused",
+      "hidden": false,
+      "title": {
+        "en": "₹0 is refused",
+        "hg": "₹0 manzoor nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Spinach ₹25"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Spinach"
+          },
+          "text": "0",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Only whole rupees, 1 to 999"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "New price of Spinach"
+          },
+          "is": "0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#changes"
+          },
+          "is": "Prices saved: 0"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Spinach"
+          },
+          "text": "28",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Spinach ₹28"
+          },
+          "say": {
+            "en": "Tab must save the price and leave the tag.",
+            "hg": "Tab ko daam save karke tag se nikalna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Only whole rupees, 1 to 999"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#changes"
+          },
+          "is": "Prices saved: 1"
+        }
+      ]
+    },
+    {
+      "id": "enter",
+      "hidden": true,
+      "title": {
+        "en": "Enter saves once, or refuses",
+        "hg": "Enter ek baar save karta hai, ya mana karta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tomatoes ₹40"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Tomatoes"
+          },
+          "text": "44",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Tomatoes ₹44"
+          },
+          "say": {
+            "en": "After Enter the tag must be closed, with the new price on it.",
+            "hg": "Enter ke baad tag band hona chahiye, naye daam ke saath."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Tomatoes ₹44"
+          },
+          "say": {
+            "en": "After Enter, Escape or Cancel the focus must be on the tag's button.",
+            "hg": "Enter, Escape ya Cancel ke baad focus tag ke button par hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#changes"
+          },
+          "is": "Prices saved: 1",
+          "say": {
+            "en": "One Enter must save the price once.",
+            "hg": "Ek Enter ko daam ek hi baar save karna chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "New price of Tomatoes"
+          },
+          "say": {
+            "en": "The caret must be in the field, ready for typing.",
+            "hg": "Caret field me hona chahiye, likhne ke liye taiyaar."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Tomatoes"
+          },
+          "text": "12.5",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Only whole rupees, 1 to 999"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "New price of Tomatoes"
+          },
+          "is": "12.5"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "New price of Tomatoes"
+          },
+          "say": {
+            "en": "The caret must be in the field, ready for typing.",
+            "hg": "Caret field me hona chahiye, likhne ke liye taiyaar."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#changes"
+          },
+          "is": "Prices saved: 1"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Tomatoes"
+          },
+          "text": "45",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Tomatoes ₹45"
+          },
+          "say": {
+            "en": "After Enter, Escape or Cancel the focus must be on the tag's button.",
+            "hg": "Enter, Escape ya Cancel ke baad focus tag ke button par hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#changes"
+          },
+          "is": "Prices saved: 2"
+        }
+      ]
+    },
+    {
+      "id": "two-tags",
+      "hidden": true,
+      "title": {
+        "en": "Two tags open at once",
+        "hg": "Do tags ek saath khule"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tomatoes ₹40"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Tomatoes"
+          },
+          "text": "0",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Onions ₹30"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "New price of Tomatoes"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "New price of Onions"
+          },
+          "say": {
+            "en": "The caret must be in the field, ready for typing.",
+            "hg": "Caret field me hona chahiye, likhne ke liye taiyaar."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "text": "Only whole rupees, 1 to 999"
+          },
+          "is": 1
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Onions"
+          },
+          "text": "33",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Onions ₹33"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "New price of Tomatoes"
+          },
+          "is": "0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#changes"
+          },
+          "is": "Prices saved: 1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cancel"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Tomatoes ₹40"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Only whole rupees, 1 to 999"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Onions ₹33"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#changes"
+          },
+          "is": "Prices saved: 1"
+        }
+      ]
+    },
+    {
+      "id": "evening",
+      "hidden": true,
+      "title": {
+        "en": "The field opens with today's price",
+        "hg": "Field abhi wale daam se khulta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Evening: ₹5 off"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tomatoes ₹35"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "New price of Tomatoes"
+          },
+          "is": "35",
+          "say": {
+            "en": "The field must open with the price that the tag shows.",
+            "hg": "Field usi daam se khulna chahiye jo tag par dikh raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Tomatoes"
+          },
+          "text": "36",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Evening: ₹5 off"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Tomatoes ₹31"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "New price of Tomatoes"
+          },
+          "is": "31"
+        }
+      ]
+    },
+    {
+      "id": "same-price",
+      "hidden": true,
+      "title": {
+        "en": "An unchanged price, and where Tab goes",
+        "hg": "Wahi daam, aur Tab kahan jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Onions ₹30"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Onions ₹30"
+          },
+          "say": {
+            "en": "Tab must save the price and leave the tag.",
+            "hg": "Tab ko daam save karke tag se nikalna chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Okra ₹60"
+          },
+          "say": {
+            "en": "Tab must go on to the next tag.",
+            "hg": "Tab ko agle tag par jaana chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#changes"
+          },
+          "is": "Prices saved: 0",
+          "say": {
+            "en": "The same price must not be saved again.",
+            "hg": "Wahi daam dobara save nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "hidden": true,
+      "title": {
+        "en": "1 and 999 pass, 1000 and empty do not",
+        "hg": "1 aur 999 chalte hain, 1000 aur khaali nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Okra ₹60"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Okra"
+          },
+          "text": "1000",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Only whole rupees, 1 to 999"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Okra"
+          },
+          "text": "999",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Okra ₹999"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Okra ₹999"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Okra"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Only whole rupees, 1 to 999"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "New price of Okra"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "New price of Okra"
+          },
+          "text": "1",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Okra ₹1"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#changes"
+          },
+          "is": "Prices saved: 2"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "In an edit field, leaving saves and Cancel does not. Why can Cancel save by mistake?",
+    "back": "Pressing it moves the focus first, so blur comes before click. Prevent the default of `mousedown`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chalk ke price tags",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Field se nikalne ke saare raaste likho: Enter, Escape, Cancel, Tab, kahin aur tap. Har ek ke liye do baatein poochho: daam save hota hai kya, aur uske baad focus kahan hai?",
+        "Har tag ko apni state do: khula hai kya, kya likha hai, mana hua kya. Field chhodna save karta hai. Isliye Escape bas tag band kare, khud field na chhode, aur Cancel dabane par uske click se pehle focus field se bahar nahi jaana chahiye.",
+        "Button par mouse dabate hi focus hat jaata hai, aur is default ko roka ja sakta hai. Wapsi ke liye state me yaad rakho ki tag kaise band hua. Key ya Cancel ke baad button khud focus le le. Agar Enter kuch karta na dikhe, to socho ki usi key press ka baaki hissa kahan jaata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Edit field me chhodna save karta hai aur Cancel nahi. Phir Cancel galti se save kaise kar deta hai?",
+        "back": "Dabate hi pehle focus hatta hai, isliye blur click se pehle aata hai. `mousedown` ka default roko."
+      }
+    }
+  }
+}

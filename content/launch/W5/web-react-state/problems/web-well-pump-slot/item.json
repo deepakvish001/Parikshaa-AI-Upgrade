@@ -1,0 +1,598 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-well-pump-slot",
+  "version": 1,
+  "title": "A slot at the well pump",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "forms"
+    ],
+    "patterns": [
+      "hooks-at-the-top",
+      "where-state-lives"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the public idea of state that lives as long as its component is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "State and what follows from it",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Open the pump and read the error in the console. How many times is `useState` called while the pump is closed, and how many times when it is open?",
+    "React finds each state by its turn, so every render must ask for the same ones. Then think of each field: how long should its value live? A state lives exactly as long as the component that holds it.",
+    "Move every `useState` of the big component above the first `return`. Let the big component hold the crop too and hand it down. Leave the meter reading in the small part, which goes away on folding."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.jsx",
+        "content": {
+          "$file": "start/main.jsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "pump-slot.jsx",
+        "content": {
+          "$file": "start/pump-slot.jsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "pump-slot.jsx",
+      "content": {
+        "$file": "reference/pump-slot.jsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "form-goes-with-the-pump",
+      "why": "The form is a component of its own with all the state, so closing the pump forgets everything.",
+      "files": [
+        {
+          "path": "pump-slot.jsx",
+          "content": {
+            "$file": "wrong/form-goes-with-the-pump/pump-slot.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "part-only-hidden",
+      "why": "The field details are hidden and not taken away, so the old meter reading is still there.",
+      "files": [
+        {
+          "path": "pump-slot.jsx",
+          "content": {
+            "$file": "wrong/part-only-hidden/pump-slot.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "emptied-by-the-button",
+      "why": "Only the button empties the meter reading, so it survives when the pump closes.",
+      "files": [
+        {
+          "path": "pump-slot.jsx",
+          "content": {
+            "$file": "wrong/emptied-by-the-button/pump-slot.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "part-made-inside",
+      "why": "The part is a component made inside the other one, so it is a new one after each key and loses the typing.",
+      "files": [
+        {
+          "path": "pump-slot.jsx",
+          "content": {
+            "$file": "wrong/part-made-inside/pump-slot.jsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "pump-opens",
+      "hidden": false,
+      "title": {
+        "en": "The form comes when the pump opens",
+        "hg": "Pump khulte hi form aata hai"
+      },
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "text": "The pump is closed"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the pump"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "Your name"
+          },
+          "say": {
+            "en": "The form must be there after the pump opens.",
+            "hg": "Pump khulne ke baad form dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "The pump is closed"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "label": "Crop"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#cost"
+          },
+          "is": "To pay: ₹40"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "crop-stays",
+      "hidden": false,
+      "title": {
+        "en": "Folding keeps the crop",
+        "hg": "Band karne par crop rehta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the pump"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Field details"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Crop"
+          },
+          "text": "Wheat"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Crop"
+          },
+          "is": "Wheat"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Field details"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "label": "Crop"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Field details"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Crop"
+          },
+          "is": "Wheat",
+          "say": {
+            "en": "What was typed here must still be there.",
+            "hg": "Yahan jo likha tha wo ab bhi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "reading-blank",
+      "hidden": false,
+      "title": {
+        "en": "The meter reading starts blank",
+        "hg": "Meter reading khaali shuru hoti hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the pump"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Field details"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Meter reading now"
+          },
+          "text": "482"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Meter reading now"
+          },
+          "is": "482"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Field details"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Field details"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Meter reading now"
+          },
+          "is": "",
+          "say": {
+            "en": "Meter reading now must be blank each time it comes back.",
+            "hg": "Meter reading now jab bhi wapas aaye, khaali hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pump-closes",
+      "hidden": true,
+      "title": {
+        "en": "Closing the pump forgets nothing else",
+        "hg": "Pump band hone par baaki kuch nahi bhoolta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the pump"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Sunita"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Hours of water"
+          },
+          "value": "3"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#cost"
+          },
+          "is": "To pay: ₹120"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Field details"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Crop"
+          },
+          "text": "Sugarcane"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close the pump"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "The pump is closed"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "label": "Your name"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the pump"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your name"
+          },
+          "is": "Sunita",
+          "say": {
+            "en": "What was typed here must still be there.",
+            "hg": "Yahan jo likha tha wo ab bhi hona chahiye."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Hours of water"
+          },
+          "is": "3",
+          "say": {
+            "en": "What was typed here must still be there.",
+            "hg": "Yahan jo likha tha wo ab bhi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#cost"
+          },
+          "is": "To pay: ₹120"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Crop"
+          },
+          "is": "Sugarcane",
+          "say": {
+            "en": "What was typed here must still be there.",
+            "hg": "Yahan jo likha tha wo ab bhi hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "reading-after-pump",
+      "hidden": true,
+      "title": {
+        "en": "Blank after the pump closes too",
+        "hg": "Pump band hone ke baad bhi khaali"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the pump"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Field details"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Meter reading now"
+          },
+          "text": "517"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close the pump"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the pump"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Meter reading now"
+          },
+          "is": "",
+          "say": {
+            "en": "Meter reading now must be blank each time it comes back.",
+            "hg": "Meter reading now jab bhi wapas aaye, khaali hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "reading-meanwhile",
+      "hidden": true,
+      "title": {
+        "en": "Other fields leave the reading alone",
+        "hg": "Baaki fields reading ko nahi chhedte"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the pump"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Field details"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Meter reading now"
+          },
+          "text": "6"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Om"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Hours of water"
+          },
+          "value": "2"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Crop"
+          },
+          "text": "Gram"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Meter reading now"
+          },
+          "is": "6",
+          "say": {
+            "en": "Typing in another field must not empty the reading.",
+            "hg": "Doosre field me likhne se reading khaali nahi honi chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#cost"
+          },
+          "is": "To pay: ₹80"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "One field must survive when a part folds away, another must start blank. Where does each state live?",
+    "back": "The first in the parent that stays, the second in the part that goes."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuen ke pump ka slot",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pump kholo aur console me error padho. Pump band ho to `useState` kitni baar chalta hai, aur khula ho to kitni baar?",
+        "React har state ko uski baari se pehchaanta hai, isliye har render ko wahi saari states maangni hoti hain. Phir har field ke liye socho: uski value kab tak jeeni chahiye? State utna hi jeeti hai jitna wo component jisme wo hai.",
+        "Bade component ke saare `useState` pehle `return` ke upar le jao. Crop bhi bada component rakhe aur neeche de. Meter reading chhote hisse me hi rehne do, jo band karne par chala jaata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Hissa band hone par ek field ko bachna hai, doosre ko khaali shuru hona hai. Kaunsi state kahan rahegi?",
+        "back": "Pehli us parent me jo rehta hai, doosri us hisse me jo chala jaata hai."
+      }
+    }
+  }
+}
