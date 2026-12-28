@@ -1,0 +1,510 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-cookie-jar-over-a-day",
+  "version": 1,
+  "title": "The mess token jar",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "cookies",
+      "http",
+      "simulation"
+    ],
+    "patterns": [
+      "ordered-map",
+      "header-parsing",
+      "expiry-times"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, events and tests; the rules are a small part of the public cookie standard.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Cookies, login and trust",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of events. Each of the next `q` lines is one event: `time set line`, `time close` or `time show`, with one space between the parts. The times never go down.",
+  "output_format": "For every `show` one line: the texts with ` | ` between them, or `empty` if there are none.",
+  "constraints": "- `1 ≤ q ≤ 10000`, `0 ≤ time ≤ 86400`\n- A line has at most `200` characters: letters, digits, spaces and `; = - _ . / + \"`\n- The first piece always has an `=` and a name that is not empty; the value may be empty\n- A number in `Max-Age` or `Expires` has at most `9` digits\n- At least one event is a `show`; the whole output is under `900000` characters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 0,
+      "max": 86400
+    },
+    {
+      "name": "line",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`show` on a jar without cookies prints `empty`.",
+    "ties": "Cookies stand in the order in which they first came into the jar.",
+    "case": "Attribute names compare without case; cookie names and paths with it."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-expires-wins.js"
+      },
+      "expect": "WA",
+      "why": "Lets Expires decide although Max-Age is there too."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-new-value-goes-last.js"
+      },
+      "expect": "WA",
+      "why": "Removes the old cookie and adds the new one at the end, so a changed cookie loses its place."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-run-out-cookie-keeps-its-place.js"
+      },
+      "expect": "WA",
+      "why": "A cookie that ran out earlier is still in the Map, so a new one with its name takes over the old place."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-same-name-is-enough.js"
+      },
+      "expect": "WA",
+      "why": "Compares only the names, so cookies for two paths push each other out."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-unreadable-age-is-zero.js"
+      },
+      "expect": "WA",
+      "why": "Takes the last Max-Age as it is with parseInt, also when it is not a whole number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n100 set token=A7; Max-Age=60; Path=/lunch\n110 set menu=veg\n120 show\n130 set token=B2; Max-Age=60; Path=/lunch\n160 show\n170 close\n170 show\n",
+          "expected": "token=A7 (/lunch) | menu=veg (/)\ntoken=B2 (/lunch) | menu=veg (/)\ntoken=B2 (/lunch)\n",
+          "explanation": "At 130 `token` gets a new value and ends at 190 instead of 160. Closing the browser removes `menu`, which has no end of its own."
+        },
+        {
+          "input": "8\n10 set seat=4=b ; EXPIRES=50; Secure\n20 set k=1; Expires=900; max-age=5\n24 show\n25 show\n30 set seat=5; Path=/hall\n40 set seat=; Max-Age=0\n40 show\n50 show\n",
+          "expected": "seat=4=b (/) | k=1 (/)\nseat=4=b (/)\nseat=5 (/hall)\nseat=5 (/hall)\n",
+          "explanation": "`k` ends at 25 because `Max-Age` counts and not `Expires`. At 40 the cookie `seat` with path `/` is removed; the one with path `/hall` is another cookie."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 show\n",
+          "note": "only a look"
+        },
+        {
+          "input": "2\n5 set a=1\n5 show\n",
+          "note": "one session cookie"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 set a=1; Max-Age=999999999\n0 set b=2; Expires=86400\n86399 show\n86400 set c=3; Expires=999999999\n86400 show\n",
+          "note": "the last second of the day and the longest ages"
+        },
+        {
+          "input": "6\n7 set a=1; Max-Age=1\n7 set b=1; Expires=7\n7 set c=1; Expires=8\n7 show\n8 show\n8 show\n",
+          "note": "a cookie that ends one second later and one that ends at once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n0 set token=1; Max-Age=10\n1 set menu=2\n10 set token=3; Max-Age=10\n11 show\n12 set token=4\n13 show\n",
+          "note": "a cookie that ran out comes back at the end of the row"
+        },
+        {
+          "input": "9\n0 set a=1; Max-Age=60s\n0 set b=1; Max-Age=60; Max-Age=abc\n0 set c=1; Max-Age=; Expires=30\n0 set d=1; Expires=-5\n0 set e=1; Max-Age=+9; Expires=1.5\n30 show\n60 show\n61 close\n61 show\n",
+          "note": "numbers that are no numbers, and the last good one"
+        },
+        {
+          "input": "6\n0 set a=1; Path=/x; Path=y\n0 set a=2; Path=y; Path=/x\n0 set a=3; path\n0 set A=4; Path=/X\n0 set a=5; PATH=/X\n1 show\n",
+          "note": "the last path counts, also when it does not start with a slash"
+        },
+        {
+          "input": "6\n3 set a=1; Max-Age=-5\n3 set a=; Max-Age=0\n3 set b=1; Expires=2\n3 show\n4 set a=9\n4 show\n",
+          "note": "removing something that is not there, twice"
+        },
+        {
+          "input": "6\n0 set   a  =  p q  ;  Max-Age  =  9  ;; ;Path= /m \n0 set b==; Secure=1; Max-Ages=0\n0 set c=x=y=z;Max-Age=8;HttpOnly\n7 show\n8 show\n9 show\n",
+          "note": "spaces and signs inside the line"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 show\n1 set a=1\n1 close\n1 show\n2 show\n",
+          "note": "always empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          14,
+          "mix"
+        ],
+        [
+          13,
+          16,
+          "few"
+        ],
+        [
+          14,
+          16,
+          "few"
+        ],
+        [
+          15,
+          20,
+          "both"
+        ],
+        [
+          16,
+          20,
+          "both"
+        ],
+        [
+          17,
+          20,
+          "zero"
+        ],
+        [
+          18,
+          24,
+          "zero"
+        ],
+        [
+          19,
+          20,
+          "bad"
+        ],
+        [
+          20,
+          24,
+          "bad"
+        ],
+        [
+          21,
+          20,
+          "close"
+        ],
+        [
+          22,
+          24,
+          "close"
+        ],
+        [
+          23,
+          40,
+          "mix"
+        ],
+        [
+          24,
+          40,
+          "few"
+        ],
+        [
+          25,
+          40,
+          "both"
+        ],
+        [
+          26,
+          40,
+          "zero"
+        ],
+        [
+          27,
+          60,
+          "bad"
+        ],
+        [
+          28,
+          60,
+          "close"
+        ],
+        [
+          29,
+          80,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          10000,
+          "mix"
+        ],
+        [
+          42,
+          10000,
+          "few"
+        ],
+        [
+          43,
+          9000,
+          "both"
+        ],
+        [
+          44,
+          9500,
+          "close"
+        ],
+        [
+          45,
+          10000,
+          "bad"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          10000,
+          "zero"
+        ],
+        [
+          52,
+          600,
+          "few"
+        ],
+        [
+          53,
+          800,
+          "both"
+        ],
+        [
+          54,
+          800,
+          "bad"
+        ],
+        [
+          55,
+          700,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First write a small function that turns one line into name, value, path and end. Test it alone, then think about the jar.",
+    "Keep one end for every cookie. What number could stand for the end of a session cookie, so that it is later than every time?",
+    "A `Map` with name and path as key helps: `map.set` on a key it already has changes the value and leaves the place. A cookie that has run out must be deleted before that."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * c)",
+      "space": "O(c)",
+      "summary": "Keep the cookies in an array and search the whole array for name and path at every set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a set, O(c) for a show with c cookies",
+      "space": "O(c)",
+      "summary": "Keep a Map from name and path to value and end. It remembers the order in which keys came, and a changed key stays in its place."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A day from 7 in the morning to 7 in the evening. Each cookie is a bar from the hour it came to the hour it ends, a line for now moves to the right, and a table lists what is in the jar.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[{"type":"rects","boxes":[[7,0.75,10,1.25]],"tone":"mute"},{"type":"dots","points":[[7,1]],"tone":"second"},{"type":"segments","pairs":[[7,0.4,7,4.6]],"tone":"main"},{"type":"rects","boxes":[[8,0.75,10,1.25]],"tone":"mute"},{"type":"rects","boxes":[[7,0.75,8,1.25]],"tone":"second"},{"type":"dots","points":[[8,2]],"tone":"second"},{"type":"segments","pairs":[[8,0.4,8,4.6]],"tone":"main"},{"type":"rects","boxes":[[9,0.75,10,1.25]],"tone":"mute"},{"type":"rects","boxes":[[7,0.75,9,1.25]],"tone":"second"},{"type":"rects","boxes":[[8,1.75,9,2.25]],"tone":"second"},{"type":"rects","boxes":[[9,2.75,18,3.25]],"tone":"mute"},{"type":"dots","points":[[9,3]],"tone":"second"},{"type":"segments","pairs":[[9,0.4,9,4.6]],"tone":"main"},{"type":"dots","points":[[7,1]],"tone":"mute"},{"type":"dots","points":[[10,1]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[8,1.75,10,2.25]],"tone":"second"},{"type":"rects","boxes":[[10,2.75,18,3.25]],"tone":"mute"},{"type":"rects","boxes":[[9,2.75,10,3.25]],"tone":"second"},{"type":"segments","pairs":[[10,0.4,10,4.6]],"tone":"main"},{"type":"rects","boxes":[[8,1.75,11,2.25]],"tone":"second"},{"type":"rects","boxes":[[11,2.75,18,3.25]],"tone":"mute"},{"type":"rects","boxes":[[9,2.75,11,3.25]],"tone":"second"},{"type":"segments","pairs":[[11,0.4,11,4.6]],"tone":"main"},{"type":"rects","boxes":[[8,1.75,12,2.25]],"tone":"second"},{"type":"rects","boxes":[[12,2.75,18,3.25]],"tone":"mute"},{"type":"rects","boxes":[[9,2.75,12,3.25]],"tone":"second"},{"type":"rects","boxes":[[12,3.75,14,4.25]],"tone":"mute"},{"type":"dots","points":[[12,4]],"tone":"second"},{"type":"segments","pairs":[[12,0.4,12,4.6]],"tone":"main"},{"type":"rects","boxes":[[8,1.75,13,2.25]],"tone":"second"},{"type":"rects","boxes":[[13,2.75,18,3.25]],"tone":"mute"},{"type":"rects","boxes":[[9,2.75,13,3.25]],"tone":"second"},{"type":"rects","boxes":[[13,3.75,14,4.25]],"tone":"mute"},{"type":"rects","boxes":[[12,3.75,13,4.25]],"tone":"second"},{"type":"segments","pairs":[[13,0.4,13,4.6]],"tone":"main"},{"type":"rects","boxes":[[8,1.75,14,2.25]],"tone":"second"},{"type":"rects","boxes":[[14,2.75,18,3.25]],"tone":"mute"},{"type":"rects","boxes":[[9,2.75,14,3.25]],"tone":"second"},{"type":"dots","points":[[12,4]],"tone":"mute"},{"type":"dots","points":[[14,4]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[14,0.4,14,4.6]],"tone":"main"},{"type":"rects","boxes":[[8,1.75,15,2.25]],"tone":"second"},{"type":"rects","boxes":[[15,2.75,18,3.25]],"tone":"mute"},{"type":"rects","boxes":[[9,2.75,15,3.25]],"tone":"second"},{"type":"segments","pairs":[[15,0.4,15,4.6]],"tone":"main"},{"type":"rects","boxes":[[8,1.75,16,2.25]],"tone":"second"},{"type":"rects","boxes":[[16,2.75,18,3.25]],"tone":"mute"},{"type":"rects","boxes":[[9,2.75,16,3.25]],"tone":"second"},{"type":"segments","pairs":[[16,0.4,16,4.6]],"tone":"main"},{"type":"rects","boxes":[[8,1.75,17,2.25]],"tone":"mute"},{"type":"dots","points":[[8,2]],"tone":"mute"},{"type":"dots","points":[[17,2]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[17,2.75,18,3.25]],"tone":"mute"},{"type":"rects","boxes":[[9,2.75,17,3.25]],"tone":"second"},{"type":"segments","pairs":[[17,0.4,17,4.6]],"tone":"main"},{"type":"dots","points":[[9,3]],"tone":"mute"},{"type":"dots","points":[[18,3]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[18,0.4,18,4.6]],"tone":"main"},{"type":"segments","pairs":[[19,0.4,19,4.6]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"7:00. token comes in for 3 hours. In the jar: 1.","hi-Latn":"7:00. token aayi, 3 ghante ke liye. Jar mein: 1."},"panels":[{"type":"plot","x":[6,20],"y":[0.4,4.6],"marks":[0,1,2],"xLabel":"hour of the day","yLabel":"cookie number","title":{"en":"How long each cookie lives","hi-Latn":"Har cookie kab tak jeeti hai"}},{"type":"cells","rows":[["-"],["-"],["-"],["3 h"]],"tones":[["mute"],["mute"],["mute"],["good"]],"rowNames":["4 offer","3 seat","2 menu","1 token"],"colNames":["time left"],"title":{"en":"In the jar","hi-Latn":"Jar mein"}}],"readouts":[{"label":"Now","value":"7:00","tone":"main"},{"label":"In the jar","value":"1","tone":"good"}]},{"caption":{"en":"8:00. menu comes in, a session cookie. In the jar: 2.","hi-Latn":"8:00. menu aayi, ye session cookie hai. Jar mein: 2."},"panels":[{"type":"plot","x":[6,20],"y":[0.4,4.6],"marks":[3,4,1,5,6],"xLabel":"hour of the day","yLabel":"cookie number","title":{"en":"How long each cookie lives","hi-Latn":"Har cookie kab tak jeeti hai"}},{"type":"cells","rows":[["-"],["-"],["till close"],["2 h"]],"tones":[["mute"],["mute"],["good"],["good"]],"rowNames":["4 offer","3 seat","2 menu","1 token"],"colNames":["time left"],"title":{"en":"In the jar","hi-Latn":"Jar mein"}}],"readouts":[{"label":"Now","value":"8:00","tone":"main"},{"label":"In the jar","value":"2","tone":"good"}]},{"caption":{"en":"9:00. seat comes in for 9 hours. In the jar: 3.","hi-Latn":"9:00. seat aayi, 9 ghante ke liye. Jar mein: 3."},"panels":[{"type":"plot","x":[6,20],"y":[0.4,4.6],"marks":[7,8,1,9,5,10,11,12],"xLabel":"hour of the day","yLabel":"cookie number","title":{"en":"How long each cookie lives","hi-Latn":"Har cookie kab tak jeeti hai"}},{"type":"cells","rows":[["-"],["9 h"],["till close"],["1 h"]],"tones":[["mute"],["good"],["good"],["good"]],"rowNames":["4 offer","3 seat","2 menu","1 token"],"colNames":["time left"],"title":{"en":"In the jar","hi-Latn":"Jar mein"}}],"readouts":[{"label":"Now","value":"9:00","tone":"main"},{"label":"In the jar","value":"3","tone":"good"}]},{"caption":{"en":"10:00. token has run out. In the jar: 2.","hi-Latn":"10:00. token ka time khatam. Jar mein: 2."},"panels":[{"type":"plot","x":[6,20],"y":[0.4,4.6],"marks":[0,13,14,15,5,16,17,11,18],"xLabel":"hour of the day","yLabel":"cookie number","title":{"en":"How long each cookie lives","hi-Latn":"Har cookie kab tak jeeti hai"}},{"type":"cells","rows":[["-"],["8 h"],["till close"],["gone"]],"tones":[["mute"],["good"],["good"],["bad"]],"rowNames":["4 offer","3 seat","2 menu","1 token"],"colNames":["time left"],"title":{"en":"In the jar","hi-Latn":"Jar mein"}}],"readouts":[{"label":"Now","value":"10:00","tone":"main"},{"label":"In the jar","value":"2","tone":"good"}]},{"caption":{"en":"11:00. Nothing new. In the jar: 2.","hi-Latn":"11:00. Kuch naya nahi. Jar mein: 2."},"panels":[{"type":"plot","x":[6,20],"y":[0.4,4.6],"marks":[0,13,14,19,5,20,21,11,22],"xLabel":"hour of the day","yLabel":"cookie number","title":{"en":"How long each cookie lives","hi-Latn":"Har cookie kab tak jeeti hai"}},{"type":"cells","rows":[["-"],["7 h"],["till close"],["gone"]],"tones":[["mute"],["good"],["good"],["bad"]],"rowNames":["4 offer","3 seat","2 menu","1 token"],"colNames":["time left"],"title":{"en":"In the jar","hi-Latn":"Jar mein"}}],"readouts":[{"label":"Now","value":"11:00","tone":"main"},{"label":"In the jar","value":"2","tone":"good"}]},{"caption":{"en":"12:00. offer comes in for 2 hours. In the jar: 3.","hi-Latn":"12:00. offer aayi, 2 ghante ke liye. Jar mein: 3."},"panels":[{"type":"plot","x":[6,20],"y":[0.4,4.6],"marks":[0,13,14,23,5,24,25,11,26,27,28],"xLabel":"hour of the day","yLabel":"cookie number","title":{"en":"How long each cookie lives","hi-Latn":"Har cookie kab tak jeeti hai"}},{"type":"cells","rows":[["2 h"],["6 h"],["till close"],["gone"]],"tones":[["good"],["good"],["good"],["bad"]],"rowNames":["4 offer","3 seat","2 menu","1 token"],"colNames":["time left"],"title":{"en":"In the jar","hi-Latn":"Jar mein"}}],"readouts":[{"label":"Now","value":"12:00","tone":"main"},{"label":"In the jar","value":"3","tone":"good"}]},{"caption":{"en":"13:00. Nothing new. In the jar: 3.","hi-Latn":"13:00. Kuch naya nahi. Jar mein: 3."},"panels":[{"type":"plot","x":[6,20],"y":[0.4,4.6],"marks":[0,13,14,29,5,30,31,11,32,33,27,34],"xLabel":"hour of the day","yLabel":"cookie number","title":{"en":"How long each cookie lives","hi-Latn":"Har cookie kab tak jeeti hai"}},{"type":"cells","rows":[["1 h"],["5 h"],["till close"],["gone"]],"tones":[["good"],["good"],["good"],["bad"]],"rowNames":["4 offer","3 seat","2 menu","1 token"],"colNames":["time left"],"title":{"en":"In the jar","hi-Latn":"Jar mein"}}],"readouts":[{"label":"Now","value":"13:00","tone":"main"},{"label":"In the jar","value":"3","tone":"good"}]},{"caption":{"en":"14:00. offer has run out. In the jar: 2.","hi-Latn":"14:00. offer ka time khatam. Jar mein: 2."},"panels":[{"type":"plot","x":[6,20],"y":[0.4,4.6],"marks":[0,13,14,35,5,36,37,11,26,38,39,40],"xLabel":"hour of the day","yLabel":"cookie number","title":{"en":"How long each cookie lives","hi-Latn":"Har cookie kab tak jeeti hai"}},{"type":"cells","rows":[["gone"],["4 h"],["till close"],["gone"]],"tones":[["bad"],["good"],["good"],["bad"]],"rowNames":["4 offer","3 seat","2 menu","1 token"],"colNames":["time left"],"title":{"en":"In the jar","hi-Latn":"Jar mein"}}],"readouts":[{"label":"Now","value":"14:00","tone":"main"},{"label":"In the jar","value":"2","tone":"good"}]},{"caption":{"en":"15:00. Nothing new. In the jar: 2.","hi-Latn":"15:00. Kuch naya nahi. Jar mein: 2."},"panels":[{"type":"plot","x":[6,20],"y":[0.4,4.6],"marks":[0,13,14,41,5,42,43,11,26,38,39,44],"xLabel":"hour of the day","yLabel":"cookie number","title":{"en":"How long each cookie lives","hi-Latn":"Har cookie kab tak jeeti hai"}},{"type":"cells","rows":[["gone"],["3 h"],["till close"],["gone"]],"tones":[["bad"],["good"],["good"],["bad"]],"rowNames":["4 offer","3 seat","2 menu","1 token"],"colNames":["time left"],"title":{"en":"In the jar","hi-Latn":"Jar mein"}}],"readouts":[{"label":"Now","value":"15:00","tone":"main"},{"label":"In the jar","value":"2","tone":"good"}]},{"caption":{"en":"16:00. Nothing new. In the jar: 2.","hi-Latn":"16:00. Kuch naya nahi. Jar mein: 2."},"panels":[{"type":"plot","x":[6,20],"y":[0.4,4.6],"marks":[0,13,14,45,5,46,47,11,26,38,39,48],"xLabel":"hour of the day","yLabel":"cookie number","title":{"en":"How long each cookie lives","hi-Latn":"Har cookie kab tak jeeti hai"}},{"type":"cells","rows":[["gone"],["2 h"],["till close"],["gone"]],"tones":[["bad"],["good"],["good"],["bad"]],"rowNames":["4 offer","3 seat","2 menu","1 token"],"colNames":["time left"],"title":{"en":"In the jar","hi-Latn":"Jar mein"}}],"readouts":[{"label":"Now","value":"16:00","tone":"main"},{"label":"In the jar","value":"2","tone":"good"}]},{"caption":{"en":"17:00. The browser is closed: menu goes. In the jar: 1.","hi-Latn":"17:00. Browser band hua: menu gayi. Jar mein: 1."},"panels":[{"type":"plot","x":[6,20],"y":[0.4,4.6],"marks":[0,13,14,49,50,51,52,53,11,26,38,39,54],"xLabel":"hour of the day","yLabel":"cookie number","title":{"en":"How long each cookie lives","hi-Latn":"Har cookie kab tak jeeti hai"}},{"type":"cells","rows":[["gone"],["1 h"],["gone"],["gone"]],"tones":[["bad"],["good"],["bad"],["bad"]],"rowNames":["4 offer","3 seat","2 menu","1 token"],"colNames":["time left"],"title":{"en":"In the jar","hi-Latn":"Jar mein"}}],"readouts":[{"label":"Now","value":"17:00","tone":"main"},{"label":"In the jar","value":"1","tone":"good"}]},{"caption":{"en":"18:00. seat has run out. In the jar: 0.","hi-Latn":"18:00. seat ka time khatam. Jar mein: 0."},"panels":[{"type":"plot","x":[6,20],"y":[0.4,4.6],"marks":[0,13,14,49,50,51,10,55,56,26,38,39,57],"xLabel":"hour of the day","yLabel":"cookie number","title":{"en":"How long each cookie lives","hi-Latn":"Har cookie kab tak jeeti hai"}},{"type":"cells","rows":[["gone"],["gone"],["gone"],["gone"]],"tones":[["bad"],["bad"],["bad"],["bad"]],"rowNames":["4 offer","3 seat","2 menu","1 token"],"colNames":["time left"],"title":{"en":"In the jar","hi-Latn":"Jar mein"}}],"readouts":[{"label":"Now","value":"18:00","tone":"main"},{"label":"In the jar","value":"0","tone":"good"}]},{"caption":{"en":"19:00. Nothing new. In the jar: 0.","hi-Latn":"19:00. Kuch naya nahi. Jar mein: 0."},"panels":[{"type":"plot","x":[6,20],"y":[0.4,4.6],"marks":[0,13,14,49,50,51,10,55,56,26,38,39,58],"xLabel":"hour of the day","yLabel":"cookie number","title":{"en":"How long each cookie lives","hi-Latn":"Har cookie kab tak jeeti hai"}},{"type":"cells","rows":[["gone"],["gone"],["gone"],["gone"]],"tones":[["bad"],["bad"],["bad"],["bad"]],"rowNames":["4 offer","3 seat","2 menu","1 token"],"colNames":["time left"],"title":{"en":"In the jar","hi-Latn":"Jar mein"}}],"readouts":[{"label":"Now","value":"19:00","tone":"main"},{"label":"In the jar","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A site sends a cookie that the browser already has. What happens to the old one?",
+    "back": "Same name, path and host: value and end are replaced, but its age for the order stays. `Max-Age` wins over `Expires`; `Max-Age=0` deletes; without both it goes when the browser closes."
+  },
+  "related": [
+    "web-cookies-that-go-along",
+    "web-library-card-for-an-hour",
+    "web-visitor-from-another-site"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ke tokens ka jar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, events ki ginti. Agli `q` lines mein ek ek event hai: `time set line`, `time close` ya `time show`, parts ke beech ek space. Time kabhi peeche nahi jaata.",
+      "output_format": "Har `show` ke liye ek line: texts, beech mein ` | `, ya `empty` agar koi nahi hai.",
+      "constraints": "- `1 ≤ q ≤ 10000`, `0 ≤ time ≤ 86400`\n- Ek line mein zyada se zyada `200` characters hain: letters, digits, spaces aur `; = - _ . / + \"`\n- Pehle piece mein hamesha `=` hota hai aur naam khaali nahi hota; value khaali ho sakti hai\n- `Max-Age` ya `Expires` ke number mein zyada se zyada `9` digits hain\n- Kam se kam ek event `show` hai; poora output `900000` characters se kam hai",
+      "statement_rules": {
+        "output_when_empty": "Bina cookie wale jar par `show` `empty` print karta hai.",
+        "ties": "Cookies usi kram mein hain jisme wo pehli baar jar mein aayi thi.",
+        "case": "Attribute ke naam mein capital aur small barabar hain; cookie ke naam aur path mein alag."
+      },
+      "hints": [
+        "Pehle ek chhota function likho jo ek line ko naam, value, path aur ant mein badle. Use akele test karo, phir jar ke baare mein socho.",
+        "Har cookie ke liye ek ant rakho. Session cookie ke ant ki jagah kaunsa number ho sakta hai jo har time se baad ka ho?",
+        "`Map` kaam aata hai jiski key naam aur path hai: jo key pehle se hai us par `map.set` value badalta hai aur jagah nahi. Jis cookie ka time khatam ho chuka, use isse pehle delete karna hoga."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Cookies ko array mein rakho aur har set par naam aur path ke liye poora array dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Naam aur path se value aur ant tak ka Map rakho. Use yaad rehta hai ki keys kis kram mein aayi, aur badli hui key apni jagah par rehti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "130 par `token` ko nayi value milti hai aur wo 160 ki jagah 190 par khatam hogi. Browser band karne se `menu` hat jaati hai, jiska apna koi ant nahi hai."
+            },
+            {
+              "explanation": "`k` 25 par khatam hoti hai kyunki `Max-Age` gina jaata hai, `Expires` nahi. 40 par path `/` wali `seat` hat jaati hai; path `/hall` wali alag cookie hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Subah 7 se shaam 7 baje tak ka ek din. Har cookie ek bar hai, aane ke ghante se khatam hone ke ghante tak, abhi ki line right ko chalti hai, aur ek table batati hai ki jar mein kya hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Site ek aisi cookie bhejti hai jo browser ke paas pehle se hai. Purani ka kya hota hai?",
+        "back": "Naam, path aur host same ho: value aur ant badal jaate hain, par order ke liye uski umar wahi rehti hai. `Max-Age` `Expires` se jeetta hai; `Max-Age=0` delete karta hai; dono na hon to browser band hone par jaati hai."
+      }
+    }
+  }
+}
