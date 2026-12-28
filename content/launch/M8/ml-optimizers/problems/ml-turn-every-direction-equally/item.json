@@ -1,0 +1,479 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-turn-every-direction-equally",
+  "version": 1,
+  "title": "Turn every direction equally",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimizers",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "odd-matrix-polynomial",
+      "small-gram-matrix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own task, numbers and tests; the classic idea of the Muon optimizer, an orthogonalised momentum step (Jordan and others, 2024) by Newton-Schulz rounds.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Optimizers",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `p q c steps rounds lr beta`. Then come the `p` rows of `w`, and after them the `c` gradients, each as `p` rows of `q` numbers.",
+  "output_format": "For every case the `p` rows of the final weights, `q` numbers a row, with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ p, q ≤ 5000`\n- `1 ≤ c ≤ 5, 1 ≤ steps ≤ 60, 1 ≤ rounds ≤ 12`\n- `the sum of p · q · (c + 1) over all cases ≤ 60000`\n- `-100 ≤ weight, gradient ≤ 100, at most 4 decimals`\n- `0 < lr ≤ 1, 0 ≤ beta < 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "rounds",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one weight and one step.",
+    "ties": "Equal strengths are no problem; the result of a round is the same however the directions are chosen.",
+    "no_answer": "When the memory is all zeros, the step changes nothing.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cubes-every-entry.py"
+      },
+      "expect": "WA",
+      "why": "Cubes the entries of the matrix instead of its strengths, which is the same only when each row and column holds one number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-all-the-way-to-one.py"
+      },
+      "expect": "WA",
+      "why": "Sets every strength to exactly 1, but the rounds stop earlier and weak directions are still on their way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-levelled-step-becomes-the-memory.py"
+      },
+      "expect": "WA",
+      "why": "Stores the levelled matrix as the memory, so the next step mixes the new gradient with the wrong past."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-largest-strength.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the largest strength instead of the root of the sum of squares, so the strengths start too high."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-through-the-big-square.py"
+      },
+      "expect": "TLE",
+      "why": "Always multiplies X by its transpose first, which builds a 5000 by 5000 matrix in every round for a tall layer."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 1 1 1 1 0.9\n1 1 1\n1 1 1\n3 0 0\n0 4 0\n",
+          "expected": "0.20800000 1.00000000 1.00000000\n1.00000000 0.05600000 1.00000000\n",
+          "explanation": "The norm is 5, so the strengths are 0.6 and 0.8. One round gives 1.5 · 0.6 - 0.5 · 0.216 = 0.792 and 1.5 · 0.8 - 0.5 · 0.512 = 0.944. They are taken off the two weights they stand on."
+        },
+        {
+          "input": "1\n3 1 1 2 3 0.7 0.5\n1\n1\n1\n2\n3\n6\n",
+          "expected": "0.60000000\n0.40000000\n-0.20000000\n",
+          "explanation": "One column has a single direction. Its strength is 1 after dividing by the norm 7, and it stays 1. Both steps are 0.7 · (2, 3, 6) / 7, though the memory grows from (2, 3, 6) to (3, 4.5, 9)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 0.5 0\n2\n-3\n",
+          "note": "one weight"
+        },
+        {
+          "input": "1\n1 1 1 3 4 0.5 0.9\n2.5\n0\n",
+          "note": "one zero gradient"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 60 12 1 0.95\n100 -100\n50 0\n100 -100\n99 100\n",
+          "note": "the largest rate, steps and rounds on a small matrix"
+        },
+        {
+          "input": "2\n1 4 2 5 2 0.3 0.9\n1 2 3 4\n4 3 2 1\n-1 0 0 5\n4 1 2 5 2 0.3 0.9\n1\n2\n3\n4\n4\n3\n2\n1\n-1\n0\n0\n5\n",
+          "note": "one row against one column"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 2 8 0.5 0\n0 0\n0 0\n0 0\n1 2\n2 4\n3 6\n",
+          "note": "a gradient of rank 1: the silent direction must stay silent"
+        },
+        {
+          "input": "1\n2 3 1 1 12 1 0\n0 0 0\n0 0 0\n100 0 0\n0 0.1 0.1\n",
+          "note": "one direction is a thousand times quieter than the other"
+        },
+        {
+          "input": "1\n2 2 2 3 4 0.5 0.5\n1 2\n3 4\n2 4\n-6 8\n-1 -2\n3 -4\n",
+          "note": "the memory becomes all zeros in the second step"
+        },
+        {
+          "input": "1\n2 2 1 3 5 0.25 0.9\n1 0\n0 1\n3 4\n-4 3\n",
+          "note": "equal strengths"
+        },
+        {
+          "input": "1\n2 3 3 2 3 0.5 0.9\n1 2 3\n4 5 6\n1 -1 2\n0 3 1\n2 2 -5\n1 0 1\n90 90 90\n-90 90 90\n",
+          "note": "more gradients than steps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          3,
+          3,
+          8,
+          "loud"
+        ],
+        [
+          12,
+          20,
+          3,
+          5,
+          3,
+          8,
+          "loud"
+        ],
+        [
+          13,
+          20,
+          5,
+          5,
+          2,
+          6,
+          "plain"
+        ],
+        [
+          14,
+          20,
+          5,
+          4,
+          3,
+          8,
+          "rank"
+        ],
+        [
+          15,
+          20,
+          4,
+          5,
+          4,
+          9,
+          "zero"
+        ],
+        [
+          16,
+          20,
+          6,
+          2,
+          5,
+          12,
+          "loud"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          100,
+          4,
+          30,
+          "full"
+        ],
+        [
+          22,
+          6,
+          1000,
+          3,
+          2,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          5000,
+          2,
+          3,
+          60,
+          "full"
+        ],
+        [
+          32,
+          1,
+          2,
+          5000,
+          3,
+          60,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write out X times its transpose times X with the sum of directions. What is left, when all the u and v are at right angles?",
+    "That product has the same directions with every strength cubed. So a round needs no search for the directions at all.",
+    "A product of three matrices can be worked out in two orders. One goes through a tiny square, the other through a square of 5000 by 5000. Choose by the shape."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps · rounds · p · q^2)",
+      "space": "O(p q + q^2)",
+      "summary": "Do every matrix product with three plain loops over lists."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps · rounds · p q · min(p, q))",
+      "space": "O(p q)",
+      "summary": "X times its transpose times X cubes every strength, so a round is a small matrix polynomial; go through the smaller of the two square products."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A flat ellipse shows what a two by two step matrix does to a circle: far along its loud direction, hardly at all along its quiet one. Round after round it swells into a circle, and two bars show both strengths climbing to 1.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"ratio","kind":"choice","label":{"en":"Loud against quiet","hi-Latn":"Tez aur dheemi ka ratio"},"values":["3","12","40"],"start":1}],"marks":[{"type":"line","points":[[1,0],[0.9659,0.2588],[0.866,0.5],[0.7071,0.7071],[0.5,0.866],[0.2588,0.9659],[6.123e-17,1],[-0.2588,0.9659],[-0.5,0.866],[-0.7071,0.7071],[-0.866,0.5],[-0.9659,0.2588],[-1,1.225e-16],[-0.9659,-0.2588],[-0.866,-0.5],[-0.7071,-0.7071],[-0.5,-0.866],[-0.2588,-0.9659],[-1.837e-16,-1],[0.2588,-0.9659],[0.5,-0.866],[0.7071,-0.7071],[0.866,-0.5],[0.9659,-0.2588],[1,-2.449e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[0.51,-0.04],[0.67,0.1],[0.78,0.23],[0.84,0.35],[0.84,0.44],[0.78,0.5],[0.67,0.53],[0.52,0.52],[0.33,0.48],[0.11,0.4],[-0.11,0.3],[-0.32,0.18],[-0.51,0.04],[-0.67,-0.1],[-0.78,-0.23],[-0.84,-0.35],[-0.84,-0.44],[-0.78,-0.5],[-0.67,-0.53],[-0.52,-0.52],[-0.33,-0.48],[-0.11,-0.4],[0.11,-0.3],[0.32,-0.18],[0.51,-0.04]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.8325,0.4548]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.1516,0.2775]],"tone":"third"},{"type":"line","points":[[0.59,-0.14],[0.75,0.02],[0.85,0.18],[0.9,0.33],[0.88,0.46],[0.81,0.55],[0.68,0.61],[0.5,0.62],[0.29,0.6],[0.06,0.53],[-0.17,0.43],[-0.4,0.29],[-0.59,0.14],[-0.75,-0.02],[-0.85,-0.18],[-0.9,-0.33],[-0.88,-0.46],[-0.81,-0.55],[-0.68,-0.61],[-0.5,-0.62],[-0.29,-0.6],[-0.06,-0.53],[0.17,-0.43],[0.4,-0.29],[0.59,-0.14]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.8742,0.4776]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.2198,0.4024]],"tone":"third"},{"type":"line","points":[[0.67,-0.28],[0.81,-0.1],[0.9,0.1],[0.93,0.28],[0.89,0.45],[0.79,0.59],[0.64,0.68],[0.45,0.73],[0.22,0.73],[-0.02,0.68],[-0.26,0.59],[-0.48,0.45],[-0.67,0.28],[-0.81,0.1],[-0.9,-0.1],[-0.93,-0.28],[-0.89,-0.45],[-0.79,-0.59],[-0.64,-0.68],[-0.45,-0.73],[-0.22,-0.73],[0.02,-0.68],[0.26,-0.59],[0.48,-0.45],[0.67,-0.28]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.8776,0.4794]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.3066,0.5613]],"tone":"third"},{"type":"line","points":[[0.75,-0.43],[0.88,-0.22],[0.95,0.01],[0.96,0.23],[0.9,0.44],[0.78,0.62],[0.6,0.76],[0.39,0.84],[0.15,0.87],[-0.11,0.84],[-0.35,0.75],[-0.57,0.61],[-0.75,0.43],[-0.88,0.22],[-0.95,-0.01],[-0.96,-0.23],[-0.9,-0.44],[-0.78,-0.62],[-0.6,-0.76],[-0.39,-0.84],[-0.15,-0.87],[0.11,-0.84],[0.35,-0.75],[0.57,-0.61],[0.75,-0.43]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.3972,0.7271]],"tone":"third"},{"type":"line","points":[[0.81,-0.53],[0.93,-0.3],[0.99,-0.06],[0.98,0.2],[0.9,0.43],[0.76,0.64],[0.57,0.81],[0.35,0.92],[0.09,0.97],[-0.17,0.95],[-0.41,0.87],[-0.63,0.72],[-0.81,0.53],[-0.93,0.3],[-0.99,0.06],[-0.98,-0.2],[-0.9,-0.43],[-0.76,-0.64],[-0.57,-0.81],[-0.35,-0.92],[-0.09,-0.97],[0.17,-0.95],[0.41,-0.87],[0.63,-0.72],[0.81,-0.53]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.4595,0.8411]],"tone":"third"},{"type":"line","points":[[0.82,-0.56],[0.94,-0.33],[1,-0.08],[0.98,0.19],[0.9,0.43],[0.76,0.65],[0.57,0.82],[0.33,0.94],[0.08,1],[-0.18,0.98],[-0.43,0.9],[-0.65,0.76],[-0.82,0.56],[-0.94,0.33],[-1,0.08],[-0.98,-0.19],[-0.9,-0.43],[-0.76,-0.65],[-0.57,-0.82],[-0.33,-0.94],[-0.08,-1],[0.18,-0.98],[0.43,-0.9],[0.65,-0.76],[0.82,-0.56]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.4782,0.8753]],"tone":"third"},{"type":"line","points":[[0.83,-0.56],[0.94,-0.33],[1,-0.08],[0.98,0.18],[0.9,0.43],[0.76,0.65],[0.56,0.83],[0.33,0.94],[0.08,1],[-0.18,0.98],[-0.43,0.9],[-0.65,0.76],[-0.83,0.56],[-0.94,0.33],[-1,0.08],[-0.98,-0.18],[-0.9,-0.43],[-0.76,-0.65],[-0.56,-0.83],[-0.33,-0.94],[-0.08,-1],[0.18,-0.98],[0.43,-0.9],[0.65,-0.76],[0.83,-0.56]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.4794,0.8776]],"tone":"third"},{"type":"line","points":[[0.43,0.15],[0.61,0.27],[0.75,0.36],[0.84,0.43],[0.88,0.47],[0.85,0.48],[0.76,0.46],[0.62,0.4],[0.44,0.32],[0.23,0.22],[0.01,0.1],[-0.22,-0.03],[-0.43,-0.15],[-0.61,-0.27],[-0.75,-0.36],[-0.84,-0.43],[-0.88,-0.47],[-0.85,-0.48],[-0.76,-0.46],[-0.62,-0.4],[-0.44,-0.32],[-0.23,-0.22],[-0.01,-0.1],[0.22,0.03],[0.43,0.15]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.8746,0.4778]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.03981,0.07288]],"tone":"third"},{"type":"line","points":[[0.45,0.12],[0.63,0.24],[0.77,0.34],[0.85,0.42],[0.88,0.47],[0.85,0.49],[0.76,0.48],[0.61,0.43],[0.43,0.35],[0.21,0.25],[-0.01,0.13],[-0.24,0.01],[-0.45,-0.12],[-0.63,-0.24],[-0.77,-0.34],[-0.85,-0.42],[-0.88,-0.47],[-0.85,-0.49],[-0.76,-0.48],[-0.61,-0.43],[-0.43,-0.35],[-0.21,-0.25],[0.01,-0.13],[0.24,-0.01],[0.45,0.12]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.05958,0.1091]],"tone":"third"},{"type":"line","points":[[0.48,0.07],[0.65,0.2],[0.78,0.31],[0.86,0.41],[0.88,0.47],[0.84,0.5],[0.74,0.5],[0.59,0.47],[0.4,0.4],[0.19,0.3],[-0.04,0.19],[-0.27,0.06],[-0.48,-0.07],[-0.65,-0.2],[-0.78,-0.31],[-0.86,-0.41],[-0.88,-0.47],[-0.84,-0.5],[-0.74,-0.5],[-0.59,-0.47],[-0.4,-0.4],[-0.19,-0.3],[0.04,-0.19],[0.27,-0.06],[0.48,0.07]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.08892,0.1628]],"tone":"third"},{"type":"line","points":[[0.52,0],[0.68,0.14],[0.81,0.27],[0.88,0.38],[0.88,0.47],[0.83,0.52],[0.72,0.54],[0.56,0.52],[0.37,0.46],[0.15,0.38],[-0.09,0.27],[-0.31,0.14],[-0.52,0],[-0.68,-0.14],[-0.81,-0.27],[-0.88,-0.38],[-0.88,-0.47],[-0.83,-0.52],[-0.72,-0.54],[-0.56,-0.52],[-0.37,-0.46],[-0.15,-0.38],[0.09,-0.27],[0.31,-0.14],[0.52,0]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.1318,0.2413]],"tone":"third"},{"type":"line","points":[[0.57,-0.1],[0.73,0.06],[0.84,0.21],[0.89,0.35],[0.89,0.46],[0.82,0.54],[0.69,0.59],[0.52,0.59],[0.32,0.56],[0.09,0.48],[-0.15,0.38],[-0.37,0.25],[-0.57,0.1],[-0.73,-0.06],[-0.84,-0.21],[-0.89,-0.35],[-0.89,-0.46],[-0.82,-0.54],[-0.69,-0.59],[-0.52,-0.59],[-0.32,-0.56],[-0.09,-0.48],[0.15,-0.38],[0.37,-0.25],[0.57,-0.1]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.1928,0.3529]],"tone":"third"},{"type":"line","points":[[0.64,-0.23],[0.79,-0.05],[0.88,0.13],[0.92,0.3],[0.89,0.45],[0.8,0.57],[0.66,0.65],[0.47,0.69],[0.25,0.68],[0.01,0.62],[-0.23,0.53],[-0.45,0.39],[-0.64,0.23],[-0.79,0.05],[-0.88,-0.13],[-0.92,-0.3],[-0.89,-0.45],[-0.8,-0.57],[-0.66,-0.65],[-0.47,-0.69],[-0.25,-0.68],[-0.01,-0.62],[0.23,-0.53],[0.45,-0.39],[0.64,-0.23]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.2736,0.5008]],"tone":"third"},{"type":"line","points":[[0.72,-0.38],[0.86,-0.18],[0.94,0.04],[0.95,0.25],[0.9,0.44],[0.78,0.61],[0.62,0.73],[0.41,0.8],[0.17,0.82],[-0.08,0.79],[-0.32,0.69],[-0.54,0.56],[-0.72,0.38],[-0.86,0.18],[-0.94,-0.04],[-0.95,-0.25],[-0.9,-0.44],[-0.78,-0.61],[-0.62,-0.73],[-0.41,-0.8],[-0.17,-0.82],[0.08,-0.79],[0.32,-0.69],[0.54,-0.56],[0.72,-0.38]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.3658,0.6697]],"tone":"third"},{"type":"line","points":[[0.79,-0.5],[0.92,-0.28],[0.98,-0.04],[0.97,0.21],[0.9,0.44],[0.77,0.64],[0.58,0.79],[0.36,0.9],[0.11,0.94],[-0.15,0.92],[-0.4,0.83],[-0.61,0.69],[-0.79,0.5],[-0.92,0.28],[-0.98,0.04],[-0.97,-0.21],[-0.9,-0.44],[-0.77,-0.64],[-0.58,-0.79],[-0.36,-0.9],[-0.11,-0.94],[0.15,-0.92],[0.4,-0.83],[0.61,-0.69],[0.79,-0.5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.4422,0.8095]],"tone":"third"},{"type":"line","points":[[0.82,-0.56],[0.94,-0.33],[0.99,-0.07],[0.98,0.19],[0.9,0.43],[0.76,0.65],[0.57,0.82],[0.33,0.94],[0.08,0.99],[-0.18,0.98],[-0.43,0.89],[-0.65,0.75],[-0.82,0.56],[-0.94,0.33],[-0.99,0.07],[-0.98,-0.19],[-0.9,-0.43],[-0.76,-0.65],[-0.57,-0.82],[-0.33,-0.94],[-0.08,-0.99],[0.18,-0.98],[0.43,-0.89],[0.65,-0.75],[0.82,-0.56]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.4752,0.8699]],"tone":"third"},{"type":"line","points":[[0.41,0.2],[0.6,0.3],[0.74,0.39],[0.84,0.45],[0.88,0.48],[0.86,0.47],[0.78,0.44],[0.64,0.37],[0.47,0.28],[0.26,0.17],[0.03,0.05],[-0.19,-0.08],[-0.41,-0.2],[-0.6,-0.3],[-0.74,-0.39],[-0.84,-0.45],[-0.88,-0.48],[-0.86,-0.47],[-0.78,-0.44],[-0.64,-0.37],[-0.47,-0.28],[-0.26,-0.17],[-0.03,-0.05],[0.19,0.08],[0.41,0.2]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.8773,0.4793]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.01198,0.02193]],"tone":"third"},{"type":"line","points":[[0.41,0.19],[0.6,0.3],[0.75,0.38],[0.84,0.45],[0.88,0.48],[0.85,0.48],[0.77,0.44],[0.64,0.38],[0.46,0.29],[0.25,0.18],[0.03,0.06],[-0.2,-0.07],[-0.41,-0.19],[-0.6,-0.3],[-0.75,-0.38],[-0.84,-0.45],[-0.88,-0.48],[-0.85,-0.48],[-0.77,-0.44],[-0.64,-0.38],[-0.46,-0.29],[-0.25,-0.18],[-0.03,-0.06],[0.2,0.07],[0.41,0.19]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.01797,0.03289]],"tone":"third"},{"type":"line","points":[[0.42,0.17],[0.61,0.28],[0.75,0.38],[0.84,0.44],[0.88,0.48],[0.85,0.48],[0.77,0.45],[0.63,0.39],[0.46,0.3],[0.25,0.2],[0.02,0.07],[-0.21,-0.05],[-0.42,-0.17],[-0.61,-0.28],[-0.75,-0.38],[-0.84,-0.44],[-0.88,-0.48],[-0.85,-0.48],[-0.77,-0.45],[-0.63,-0.39],[-0.46,-0.3],[-0.25,-0.2],[-0.02,-0.07],[0.21,0.05],[0.42,0.17]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.02694,0.04932]],"tone":"third"},{"type":"line","points":[[0.43,0.15],[0.62,0.27],[0.76,0.36],[0.85,0.43],[0.88,0.47],[0.85,0.48],[0.76,0.46],[0.63,0.41],[0.44,0.32],[0.23,0.22],[0.01,0.1],[-0.22,-0.03],[-0.43,-0.15],[-0.62,-0.27],[-0.76,-0.36],[-0.85,-0.43],[-0.88,-0.47],[-0.85,-0.48],[-0.76,-0.46],[-0.63,-0.41],[-0.44,-0.32],[-0.23,-0.22],[-0.01,-0.1],[0.22,0.03],[0.43,0.15]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.04037,0.07389]],"tone":"third"},{"type":"line","points":[[0.45,0.12],[0.63,0.24],[0.77,0.34],[0.85,0.42],[0.88,0.47],[0.85,0.49],[0.75,0.48],[0.61,0.43],[0.43,0.35],[0.21,0.25],[-0.01,0.14],[-0.24,0.01],[-0.45,-0.12],[-0.63,-0.24],[-0.77,-0.34],[-0.85,-0.42],[-0.88,-0.47],[-0.85,-0.49],[-0.75,-0.48],[-0.61,-0.43],[-0.43,-0.35],[-0.21,-0.25],[0.01,-0.14],[0.24,-0.01],[0.45,0.12]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.06041,0.1106]],"tone":"third"},{"type":"line","points":[[0.48,0.07],[0.65,0.2],[0.78,0.31],[0.86,0.4],[0.88,0.47],[0.84,0.5],[0.74,0.5],[0.59,0.47],[0.4,0.4],[0.19,0.31],[-0.04,0.19],[-0.27,0.06],[-0.48,-0.07],[-0.65,-0.2],[-0.78,-0.31],[-0.86,-0.4],[-0.88,-0.47],[-0.84,-0.5],[-0.74,-0.5],[-0.59,-0.47],[-0.4,-0.4],[-0.19,-0.31],[0.04,-0.19],[0.27,-0.06],[0.48,0.07]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.09014,0.165]],"tone":"third"},{"type":"line","points":[[0.52,0],[0.69,0.14],[0.81,0.27],[0.88,0.38],[0.88,0.47],[0.83,0.52],[0.72,0.54],[0.56,0.52],[0.37,0.47],[0.14,0.38],[-0.09,0.27],[-0.31,0.14],[-0.52,0],[-0.69,-0.14],[-0.81,-0.27],[-0.88,-0.38],[-0.88,-0.47],[-0.83,-0.52],[-0.72,-0.54],[-0.56,-0.52],[-0.37,-0.47],[-0.14,-0.38],[0.09,-0.27],[0.31,-0.14],[0.52,0]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.1336,0.2446]],"tone":"third"},{"type":"line","points":[[0.57,-0.1],[0.73,0.05],[0.84,0.21],[0.89,0.35],[0.89,0.46],[0.82,0.54],[0.69,0.59],[0.52,0.6],[0.31,0.56],[0.09,0.49],[-0.15,0.38],[-0.37,0.25],[-0.57,0.1],[-0.73,-0.05],[-0.84,-0.21],[-0.89,-0.35],[-0.89,-0.46],[-0.82,-0.54],[-0.69,-0.59],[-0.52,-0.6],[-0.31,-0.56],[-0.09,-0.49],[0.15,-0.38],[0.37,-0.25],[0.57,-0.1]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.1952,0.3574]],"tone":"third"},{"type":"line","points":[[0.64,-0.23],[0.79,-0.06],[0.89,0.13],[0.92,0.3],[0.89,0.45],[0.8,0.57],[0.66,0.66],[0.47,0.7],[0.25,0.69],[0.01,0.63],[-0.23,0.53],[-0.45,0.4],[-0.64,0.23],[-0.79,0.06],[-0.89,-0.13],[-0.92,-0.3],[-0.89,-0.45],[-0.8,-0.57],[-0.66,-0.66],[-0.47,-0.7],[-0.25,-0.69],[-0.01,-0.63],[0.23,-0.53],[0.45,-0.4],[0.64,-0.23]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.2767,0.5064]],"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"Before any round: strengths 0.949 and 0.316, the loud one 3 times the quiet one.","hi-Latn":"Kisi round se pehle: strengths 0.949 aur 0.316, tez wali dheemi ki 3 guna."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,1,2,3],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[0.9487,0.3162],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"0"},{"label":"Loud","value":"0.949","tone":"second"},{"label":"Quiet","value":"0.316","tone":"third"},{"label":"Loud / quiet","value":"3.00","tone":"main"}]},{"caption":{"en":"After round 1 the strengths are 0.996 and 0.459. The arrows kept their directions.","hi-Latn":"Round 1 ke baad strengths 0.996 aur 0.459 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,4,5,6],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[0.9961,0.4585],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Loud","value":"0.996","tone":"second"},{"label":"Quiet","value":"0.459","tone":"third"},{"label":"Loud / quiet","value":"2.17","tone":"main"}]},{"caption":{"en":"After round 2 the strengths are 1.000 and 0.640. The arrows kept their directions.","hi-Latn":"Round 2 ke baad strengths 1.000 aur 0.640 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,7,8,9],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.6396],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.640","tone":"third"},{"label":"Loud / quiet","value":"1.56","tone":"main"}]},{"caption":{"en":"After round 3 the strengths are 1.000 and 0.829. The arrows kept their directions.","hi-Latn":"Round 3 ke baad strengths 1.000 aur 0.829 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,10,8,11],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.8286],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.829","tone":"third"},{"label":"Loud / quiet","value":"1.21","tone":"main"}]},{"caption":{"en":"After round 4 the strengths are 1.000 and 0.958. The arrows kept their directions.","hi-Latn":"Round 4 ke baad strengths 1.000 aur 0.958 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,12,8,13],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.9584],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"4"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.958","tone":"third"},{"label":"Loud / quiet","value":"1.04","tone":"main"}]},{"caption":{"en":"After round 5 the strengths are 1.000 and 0.997. The arrows kept their directions.","hi-Latn":"Round 5 ke baad strengths 1.000 aur 0.997 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,14,8,15],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.9974],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"5"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.997","tone":"third"},{"label":"Loud / quiet","value":"1.00","tone":"good"}]},{"caption":{"en":"After round 6 the strengths are 1.000 and 1.000. The arrows kept their directions.","hi-Latn":"Round 6 ke baad strengths 1.000 aur 1.000 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,16,8,17],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,1],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"6"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"1.000","tone":"third"},{"label":"Loud / quiet","value":"1.00","tone":"good"}]},{"caption":{"en":"After round 7 the strengths are 1.000 and 1.000. The arrows kept their directions.","hi-Latn":"Round 7 ke baad strengths 1.000 aur 1.000 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,16,8,17],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,1],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"7"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"1.000","tone":"third"},{"label":"Loud / quiet","value":"1.00","tone":"good"}]},{"caption":{"en":"After round 8 the strengths are 1.000 and 1.000. The arrows kept their directions.","hi-Latn":"Round 8 ke baad strengths 1.000 aur 1.000 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,16,8,17],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,1],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"8"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"1.000","tone":"third"},{"label":"Loud / quiet","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Before any round: strengths 0.997 and 0.083, the loud one 12 times the quiet one.","hi-Latn":"Kisi round se pehle: strengths 0.997 aur 0.083, tez wali dheemi ki 12 guna."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,18,19,20],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[0.9965,0.08305],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"0"},{"label":"Loud","value":"0.997","tone":"second"},{"label":"Quiet","value":"0.083","tone":"third"},{"label":"Loud / quiet","value":"12.00","tone":"main"}]},{"caption":{"en":"After round 1 the strengths are 1.000 and 0.124. The arrows kept their directions.","hi-Latn":"Round 1 ke baad strengths 1.000 aur 0.124 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,21,8,22],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.1243],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.124","tone":"third"},{"label":"Loud / quiet","value":"8.05","tone":"main"}]},{"caption":{"en":"After round 2 the strengths are 1.000 and 0.185. The arrows kept their directions.","hi-Latn":"Round 2 ke baad strengths 1.000 aur 0.185 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,23,8,24],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.1855],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.185","tone":"third"},{"label":"Loud / quiet","value":"5.39","tone":"main"}]},{"caption":{"en":"After round 3 the strengths are 1.000 and 0.275. The arrows kept their directions.","hi-Latn":"Round 3 ke baad strengths 1.000 aur 0.275 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,25,8,26],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.275],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.275","tone":"third"},{"label":"Loud / quiet","value":"3.64","tone":"main"}]},{"caption":{"en":"After round 4 the strengths are 1.000 and 0.402. The arrows kept their directions.","hi-Latn":"Round 4 ke baad strengths 1.000 aur 0.402 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,27,8,28],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.4021],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"4"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.402","tone":"third"},{"label":"Loud / quiet","value":"2.49","tone":"main"}]},{"caption":{"en":"After round 5 the strengths are 1.000 and 0.571. The arrows kept their directions.","hi-Latn":"Round 5 ke baad strengths 1.000 aur 0.571 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,29,8,30],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.5707],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"5"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.571","tone":"third"},{"label":"Loud / quiet","value":"1.75","tone":"main"}]},{"caption":{"en":"After round 6 the strengths are 1.000 and 0.763. The arrows kept their directions.","hi-Latn":"Round 6 ke baad strengths 1.000 aur 0.763 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,31,8,32],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.7631],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"6"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.763","tone":"third"},{"label":"Loud / quiet","value":"1.31","tone":"main"}]},{"caption":{"en":"After round 7 the strengths are 1.000 and 0.922. The arrows kept their directions.","hi-Latn":"Round 7 ke baad strengths 1.000 aur 0.922 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,33,8,34],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.9224],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"7"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.922","tone":"third"},{"label":"Loud / quiet","value":"1.08","tone":"main"}]},{"caption":{"en":"After round 8 the strengths are 1.000 and 0.991. The arrows kept their directions.","hi-Latn":"Round 8 ke baad strengths 1.000 aur 0.991 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,35,8,36],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.9912],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"8"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.991","tone":"third"},{"label":"Loud / quiet","value":"1.01","tone":"good"}]}]},{"frames":[{"caption":{"en":"Before any round: strengths 1.000 and 0.025, the loud one 40 times the quiet one.","hi-Latn":"Kisi round se pehle: strengths 1.000 aur 0.025, tez wali dheemi ki 40 guna."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,37,38,39],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[0.9997,0.02499],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"0"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.025","tone":"third"},{"label":"Loud / quiet","value":"40.00","tone":"main"}]},{"caption":{"en":"After round 1 the strengths are 1.000 and 0.037. The arrows kept their directions.","hi-Latn":"Round 1 ke baad strengths 1.000 aur 0.037 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,40,8,41],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.03748],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.037","tone":"third"},{"label":"Loud / quiet","value":"26.68","tone":"main"}]},{"caption":{"en":"After round 2 the strengths are 1.000 and 0.056. The arrows kept their directions.","hi-Latn":"Round 2 ke baad strengths 1.000 aur 0.056 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,42,8,43],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.05619],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.056","tone":"third"},{"label":"Loud / quiet","value":"17.80","tone":"main"}]},{"caption":{"en":"After round 3 the strengths are 1.000 and 0.084. The arrows kept their directions.","hi-Latn":"Round 3 ke baad strengths 1.000 aur 0.084 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,44,8,45],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.0842],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.084","tone":"third"},{"label":"Loud / quiet","value":"11.88","tone":"main"}]},{"caption":{"en":"After round 4 the strengths are 1.000 and 0.126. The arrows kept their directions.","hi-Latn":"Round 4 ke baad strengths 1.000 aur 0.126 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,46,8,47],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.126],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"4"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.126","tone":"third"},{"label":"Loud / quiet","value":"7.94","tone":"main"}]},{"caption":{"en":"After round 5 the strengths are 1.000 and 0.188. The arrows kept their directions.","hi-Latn":"Round 5 ke baad strengths 1.000 aur 0.188 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,48,8,49],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.188],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"5"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.188","tone":"third"},{"label":"Loud / quiet","value":"5.32","tone":"main"}]},{"caption":{"en":"After round 6 the strengths are 1.000 and 0.279. The arrows kept their directions.","hi-Latn":"Round 6 ke baad strengths 1.000 aur 0.279 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,50,8,51],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.2787],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"6"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.279","tone":"third"},{"label":"Loud / quiet","value":"3.59","tone":"main"}]},{"caption":{"en":"After round 7 the strengths are 1.000 and 0.407. The arrows kept their directions.","hi-Latn":"Round 7 ke baad strengths 1.000 aur 0.407 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,52,8,53],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.4072],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"7"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.407","tone":"third"},{"label":"Loud / quiet","value":"2.46","tone":"main"}]},{"caption":{"en":"After round 8 the strengths are 1.000 and 0.577. The arrows kept their directions.","hi-Latn":"Round 8 ke baad strengths 1.000 aur 0.577 hain. Teeron ki disha wahi rahi."},"panels":[{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,54,8,55],"xLabel":"change 1","yLabel":"change 2","equal":true,"title":{"en":"Dashed: all directions equal","hi-Latn":"Tooti line: sab dishayen barabar"}},{"type":"bars","names":["loud","quiet"],"values":[1,0.5771],"range":[0,1.05],"tones":["second","third"],"title":{"en":"Strength of each direction","hi-Latn":"Har disha ki strength"}}],"readouts":[{"label":"Round","value":"8"},{"label":"Loud","value":"1.000","tone":"second"},{"label":"Quiet","value":"0.577","tone":"third"},{"label":"Loud / quiet","value":"1.73","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can all singular values of a step matrix be pushed towards 1 without computing them?",
+    "back": "Divide by the Frobenius norm, then repeat X = 1.5 X - 0.5 X (X^T X). The odd polynomial acts on each singular value alone. For a wide matrix use (X X^T) X."
+  },
+  "related": [
+    "ml-only-the-sign-matters",
+    "ml-cycle-downhill-with-speed",
+    "ml-rare-loud-gradient"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har disha ko barabar ghumao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ki pehli line `p q c steps rounds lr beta` hai. Phir `w` ki `p` rows aati hain, aur unke baad `c` gradients, har ek `q` numbers ki `p` rows mein.",
+      "output_format": "Har case ke liye aakhri weights ki `p` rows, har row mein `q` numbers, 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ p, q ≤ 5000`\n- `1 ≤ c ≤ 5, 1 ≤ steps ≤ 60, 1 ≤ rounds ≤ 12`\n- `the sum of p · q · (c + 1) over all cases ≤ 60000`\n- `-100 ≤ weight, gradient ≤ 100, at most 4 decimals`\n- `0 < lr ≤ 1, 0 ≤ beta < 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek weight aur ek step hamesha hota hai.",
+        "ties": "Barabar strengths se koi dikkat nahi; dishayen kaise bhi chuno, round ka result wahi hai.",
+        "no_answer": "Memory poori zeros ho to step kuch nahi badalta.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "X guna uska transpose guna X ko dishaon ke sum se likh kar dekho. Jab saare u aur v right angle par hain, to kya bachta hai?",
+        "Us product mein wahi dishayen hain, bas har strength ka cube ho gaya. Isliye round ke liye dishayen dhoondne ki zaroorat hi nahi.",
+        "Teen matrices ka product do kram se nikal sakta hai. Ek chhote se square se guzarta hai, doosra 5000 by 5000 ke square se. Shape dekh kar chuno."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har matrix product ko lists par teen saade loops se karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "X guna uska transpose guna X har strength ka cube kar deta hai, isliye round ek chhota matrix polynomial hai; do square products mein se chhote wale se guzro."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Norm 5 hai, isliye strengths 0.6 aur 0.8 hain. Ek round se 1.5 · 0.6 - 0.5 · 0.216 = 0.792 aur 1.5 · 0.8 - 0.5 · 0.512 = 0.944 milta hai. Ye un do weights se ghatte hain jin par wo baithe hain."
+            },
+            {
+              "explanation": "Ek column mein ek hi disha hai. Norm 7 se bhaag dene par uski strength 1 hai, aur 1 hi rehti hai. Dono steps 0.7 · (2, 3, 6) / 7 hain, halaanki memory (2, 3, 6) se (3, 4.5, 9) ho jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chapta ellipse dikhata hai ki 2 by 2 step matrix ek circle ke saath kya karti hai: tez disha mein door tak, dheemi disha mein mushkil se. Har round mein wo phool kar circle banta hai, aur do bars dikhate hain ki dono strengths 1 tak chadhti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Step matrix ki saari singular values ko bina nikale 1 ki taraf kaise dhakelte hain?",
+        "back": "Frobenius norm se bhaag do, phir X = 1.5 X - 0.5 X (X^T X) dohrao. Ye odd polynomial har singular value par alag se kaam karta hai. Chaudi matrix ke liye (X X^T) X lo."
+      }
+    }
+  }
+}

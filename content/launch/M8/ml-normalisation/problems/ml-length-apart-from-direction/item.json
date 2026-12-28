@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-length-apart-from-direction",
+  "version": 1,
+  "title": "One knob for the length, one for the direction",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "weight-norm",
+      "normalisation",
+      "gradients"
+    ],
+    "patterns": [
+      "projection",
+      "chain-rule"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic weight norm layer, forward and backward (Salimans and Kingma, 2016).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Normalisation layers",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `N K D`, then a line with the `K` values of `g`. Then come `K` lines with the rows of `v`, `N` lines with the rows of `X` and `N` lines with the rows of `dY`.",
+  "output_format": "For every case the `N` rows of `Y`, then one line with the `K` slopes for `g`, then the `K` rows of slopes for `v`, all with 7 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, K, D ≤ 200`\n- `the sum of K * D + N * D + N * K over all cases ≤ 60000`\n- `-100 ≤ x, v, g ≤ 100`\n- `-10 ≤ dY ≤ 10`\n- `each row of v has a length of at least 0.01`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "K * D + N * D + N * K is at most 60000 over all cases"
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "g",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "dY",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row, one unit and one input number.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-length-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the length of the whole matrix, so the units share one length instead of having one each."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-part-along.py"
+      },
+      "expect": "WA",
+      "why": "Hands the full slope of W on to v and forgets that a longer v changes nothing in the output."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-length-below.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies by g but does not divide by the length of v, which only fits when v has length one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 2\n10\n3 4\n1 2\n2\n",
+          "expected": "22.0000000\n4.4000000\n-1.2800000 0.9600000\n",
+          "explanation": "`v` is 5 long, so w is 10 times (0.6, 0.8) = (6, 8) and Y = 22. The slope r is (2, 4). Along the direction it is 1.2 + 3.2 = 4.4. What remains is (2 - 2.64, 4 - 3.52) = (-0.64, 0.48), and times 10 / 5 that is (-1.28, 0.96)."
+        },
+        {
+          "input": "1\n2 2 3\n2 -1\n0 0 0.5\n1 2 2\n1 0 3\n0 1 1\n1 3\n0 -6\n",
+          "expected": "6.0000000 -2.3333333\n2.0000000 -1.3333333\n3.0000000 -1.0000000\n4.0000000 0.0000000 0.0000000\n-1.1111111 1.7777778 -1.2222222\n",
+          "explanation": "Unit 0 points along the third input, so w is (0, 0, 2); its row r is (1, 0, 3), and the 3 goes to `g`, the 1 times 2 / 0.5 to `v`. For unit 1 r is (3, -6, 3), its part along (1, 2, 2) / 3 is -1, and `g` is negative."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n3\n-2\n4\n0.5\n",
+          "note": "one number everywhere: v has no other direction to go"
+        },
+        {
+          "input": "1\n1 1 2\n1\n1 1\n1 0\n1\n",
+          "note": "one unit, two inputs"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2\n100 -100\n100 100\n-100 100\n100 -100\n10 -10\n",
+          "note": "largest values"
+        },
+        {
+          "input": "1\n2 2 2\n1 2\n0.01 0\n0.006 -0.008\n1 2\n3 4\n1 -1\n0.5 2\n",
+          "note": "the shortest rows of v"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n0 0\n1 2\n3 -1\n1 1\n2 0\n1 2\n-1 1\n",
+          "note": "g is zero: the output is 0 and v has no slope, but g has one"
+        },
+        {
+          "input": "1\n2 3 2\n2 2 2\n1 1\n10 10\n-0.1 -0.1\n3 1\n0 2\n1 1 1\n2 2 2\n",
+          "note": "the same direction with three lengths gives the same outputs"
+        },
+        {
+          "input": "1\n1 1 3\n4\n1 2 2\n2 4 4\n3\n",
+          "note": "r lies exactly along v: nothing is left for v"
+        },
+        {
+          "input": "1\n1 1 2\n-3\n0 7\n5 0\n2\n",
+          "note": "r at a right angle to v: nothing is left for g"
+        },
+        {
+          "input": "1\n3 3 3\n1 2 3\n1 0 2\n0 3 4\n5 1 1\n1 2 3\n-1 0 2\n4 4 -4\n1 0 2\n0 1 1\n3 -1 0\n",
+          "note": "square tables, so a wrong axis has the right shape"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          "signs"
+        ],
+        [
+          13,
+          30,
+          5,
+          "lengths"
+        ],
+        [
+          14,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          4,
+          "thin"
+        ],
+        [
+          16,
+          30,
+          6,
+          "lengths"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          20,
+          1,
+          1,
+          "full"
+        ],
+        [
+          21,
+          1,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          8,
+          "lengths"
+        ],
+        [
+          32,
+          60,
+          8,
+          "signs"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First make the rows of `v` one long each. Every formula of the statement gets shorter with these unit rows.",
+    "One length belongs to one unit, so there are `K` lengths. What shape must they have to divide a table of shape `(K, D)` row by row?",
+    "The part of a row along a unit row is their dot product times the unit row. You already have these `K` dot products: they are the slopes for `g`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N K D + K D^2)",
+      "space": "O(K D)",
+      "summary": "Go unit by unit and ask for each stored number v_k how every weight w_j moves with it: g / |v| when j = k, minus g v_j v_k / |v|^3. Add up the slopes over all weights."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N K D)",
+      "space": "O(N K + K D)",
+      "summary": "Work with the unit rows u of v: W is g times u, the slope for g is the dot product of r and u, and the slope for v is (r minus that dot product times u) times g over the length."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A plane with two arrows from the centre: the stored v and the weight w that is really used, with its tip on a circle of radius g. Step by step w walks to a target. v only turns and gets a little longer with every step, while the circle grows or shrinks by itself.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rate","kind":"choice","label":{"en":"Learning rate","hi-Latn":"Learning rate"},"values":["0.3","0.9"],"start":0}],"marks":[{"type":"segments","pairs":[[-3,0,3,0],[0,-2.4,0,2.8]],"tone":"mute"},{"type":"line","points":[[1,0],[0.9808,0.1951],[0.9239,0.3827],[0.8315,0.5556],[0.7071,0.7071],[0.5556,0.8315],[0.3827,0.9239],[0.1951,0.9808],[6.123e-17,1],[-0.1951,0.9808],[-0.3827,0.9239],[-0.5556,0.8315],[-0.7071,0.7071],[-0.8315,0.5556],[-0.9239,0.3827],[-0.9808,0.1951],[-1,1.225e-16],[-0.9808,-0.1951],[-0.9239,-0.3827],[-0.8315,-0.5556],[-0.7071,-0.7071],[-0.5556,-0.8315],[-0.3827,-0.9239],[-0.1951,-0.9808],[-1.837e-16,-1],[0.1951,-0.9808],[0.3827,-0.9239],[0.5556,-0.8315],[0.7071,-0.7071],[0.8315,-0.5556],[0.9239,-0.3827],[0.9808,-0.1951],[1,-2.449e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.5,0.3]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.9806,0.1961]],"tone":"main"},{"type":"dots","points":[[-0.8,1.8]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.5706,0],[0.5596,0.1113],[0.5271,0.2183],[0.4744,0.317],[0.4034,0.4034],[0.317,0.4744],[0.2183,0.5271],[0.1113,0.5596],[3.494e-17,0.5706],[-0.1113,0.5596],[-0.2183,0.5271],[-0.317,0.4744],[-0.4034,0.4034],[-0.4744,0.317],[-0.5271,0.2183],[-0.5596,0.1113],[-0.5706,6.987e-17],[-0.5596,-0.1113],[-0.5271,-0.2183],[-0.4744,-0.317],[-0.4034,-0.4034],[-0.317,-0.4744],[-0.2183,-0.5271],[-0.1113,-0.5596],[-1.048e-16,-0.5706],[0.1113,-0.5596],[0.2183,-0.5271],[0.317,-0.4744],[0.4034,-0.4034],[0.4744,-0.317],[0.5271,-0.2183],[0.5596,-0.1113],[0.5706,-1.397e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.426,0.6696]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,1.426,0.6696]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.5165,0.2425]],"tone":"main"},{"type":"line","points":[[0.4117,0],[0.4038,0.08031],[0.3803,0.1575],[0.3423,0.2287],[0.2911,0.2911],[0.2287,0.3423],[0.1575,0.3803],[0.08031,0.4038],[2.521e-17,0.4117],[-0.08031,0.4038],[-0.1575,0.3803],[-0.2287,0.3423],[-0.2911,0.2911],[-0.3423,0.2287],[-0.3803,0.1575],[-0.4038,0.08031],[-0.4117,5.041e-17],[-0.4038,-0.08031],[-0.3803,-0.1575],[-0.3423,-0.2287],[-0.2911,-0.2911],[-0.2287,-0.3423],[-0.1575,-0.3803],[-0.08031,-0.4038],[-7.562e-17,-0.4117],[0.08031,-0.4038],[0.1575,-0.3803],[0.2287,-0.3423],[0.2911,-0.2911],[0.3423,-0.2287],[0.3803,-0.1575],[0.4038,-0.08031],[0.4117,-1.008e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.426,0.6696],[1.335,0.8633]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,1.335,0.8633]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.3457,0.2235]],"tone":"main"},{"type":"line","points":[[0.3798,0],[0.3725,0.0741],[0.3509,0.1454],[0.3158,0.211],[0.2686,0.2686],[0.211,0.3158],[0.1454,0.3509],[0.0741,0.3725],[2.326e-17,0.3798],[-0.0741,0.3725],[-0.1454,0.3509],[-0.211,0.3158],[-0.2686,0.2686],[-0.3158,0.211],[-0.3509,0.1454],[-0.3725,0.0741],[-0.3798,4.652e-17],[-0.3725,-0.0741],[-0.3509,-0.1454],[-0.3158,-0.211],[-0.2686,-0.2686],[-0.211,-0.3158],[-0.1454,-0.3509],[-0.0741,-0.3725],[-6.977e-17,-0.3798],[0.0741,-0.3725],[0.1454,-0.3509],[0.211,-0.3158],[0.2686,-0.2686],[0.3158,-0.211],[0.3509,-0.1454],[0.3725,-0.0741],[0.3798,-9.303e-17]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.426,0.6696],[1.335,0.8633],[1.253,0.9902]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,1.253,0.9902]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.298,0.2355]],"tone":"main"},{"type":"line","points":[[0.4124,0],[0.4045,0.08045],[0.381,0.1578],[0.3429,0.2291],[0.2916,0.2916],[0.2291,0.3429],[0.1578,0.381],[0.08045,0.4045],[2.525e-17,0.4124],[-0.08045,0.4045],[-0.1578,0.381],[-0.2291,0.3429],[-0.2916,0.2916],[-0.3429,0.2291],[-0.381,0.1578],[-0.4045,0.08045],[-0.4124,5.05e-17],[-0.4045,-0.08045],[-0.381,-0.1578],[-0.3429,-0.2291],[-0.2916,-0.2916],[-0.2291,-0.3429],[-0.1578,-0.381],[-0.08045,-0.4045],[-7.575e-17,-0.4124],[0.08045,-0.4045],[0.1578,-0.381],[0.2291,-0.3429],[0.2916,-0.2916],[0.3429,-0.2291],[0.381,-0.1578],[0.4045,-0.08045],[0.4124,-1.01e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.426,0.6696],[1.335,0.8633],[1.253,0.9902],[1.169,1.097]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,1.169,1.097]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.3007,0.2822]],"tone":"main"},{"type":"line","points":[[0.4833,0],[0.474,0.09428],[0.4465,0.1849],[0.4018,0.2685],[0.3417,0.3417],[0.2685,0.4018],[0.1849,0.4465],[0.09428,0.474],[2.959e-17,0.4833],[-0.09428,0.474],[-0.1849,0.4465],[-0.2685,0.4018],[-0.3417,0.3417],[-0.4018,0.2685],[-0.4465,0.1849],[-0.474,0.09428],[-0.4833,5.918e-17],[-0.474,-0.09428],[-0.4465,-0.1849],[-0.4018,-0.2685],[-0.3417,-0.3417],[-0.2685,-0.4018],[-0.1849,-0.4465],[-0.09428,-0.474],[-8.877e-17,-0.4833],[0.09428,-0.474],[0.1849,-0.4465],[0.2685,-0.4018],[0.3417,-0.3417],[0.4018,-0.2685],[0.4465,-0.1849],[0.474,-0.09428],[0.4833,-1.184e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.426,0.6696],[1.335,0.8633],[1.253,0.9902],[1.169,1.097],[1.07,1.202]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,1.07,1.202]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.3214,0.3609]],"tone":"main"},{"type":"line","points":[[0.5819,0],[0.5707,0.1135],[0.5376,0.2227],[0.4838,0.3233],[0.4115,0.4115],[0.3233,0.4838],[0.2227,0.5376],[0.1135,0.5707],[3.563e-17,0.5819],[-0.1135,0.5707],[-0.2227,0.5376],[-0.3233,0.4838],[-0.4115,0.4115],[-0.4838,0.3233],[-0.5376,0.2227],[-0.5707,0.1135],[-0.5819,7.126e-17],[-0.5707,-0.1135],[-0.5376,-0.2227],[-0.4838,-0.3233],[-0.4115,-0.4115],[-0.3233,-0.4838],[-0.2227,-0.5376],[-0.1135,-0.5707],[-1.069e-16,-0.5819],[0.1135,-0.5707],[0.2227,-0.5376],[0.3233,-0.4838],[0.4115,-0.4115],[0.4838,-0.3233],[0.5376,-0.2227],[0.5707,-0.1135],[0.5819,-1.425e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.426,0.6696],[1.335,0.8633],[1.253,0.9902],[1.169,1.097],[1.07,1.202],[0.9497,1.309]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,0.9497,1.309]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.3417,0.471]],"tone":"main"},{"type":"line","points":[[0.7035,0],[0.69,0.1372],[0.65,0.2692],[0.5849,0.3908],[0.4975,0.4975],[0.3908,0.5849],[0.2692,0.65],[0.1372,0.69],[4.308e-17,0.7035],[-0.1372,0.69],[-0.2692,0.65],[-0.3908,0.5849],[-0.4975,0.4975],[-0.5849,0.3908],[-0.65,0.2692],[-0.69,0.1372],[-0.7035,8.616e-17],[-0.69,-0.1372],[-0.65,-0.2692],[-0.5849,-0.3908],[-0.4975,-0.4975],[-0.3908,-0.5849],[-0.2692,-0.65],[-0.1372,-0.69],[-1.292e-16,-0.7035],[0.1372,-0.69],[0.2692,-0.65],[0.3908,-0.5849],[0.4975,-0.4975],[0.5849,-0.3908],[0.65,-0.2692],[0.69,-0.1372],[0.7035,-1.723e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.426,0.6696],[1.335,0.8633],[1.253,0.9902],[1.169,1.097],[1.07,1.202],[0.9497,1.309],[0.8008,1.417]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,0.8008,1.417]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.3461,0.6125]],"tone":"main"},{"type":"line","points":[[0.8445,0],[0.8283,0.1648],[0.7803,0.3232],[0.7022,0.4692],[0.5972,0.5972],[0.4692,0.7022],[0.3232,0.7803],[0.1648,0.8283],[5.171e-17,0.8445],[-0.1648,0.8283],[-0.3232,0.7803],[-0.4692,0.7022],[-0.5972,0.5972],[-0.7022,0.4692],[-0.7803,0.3232],[-0.8283,0.1648],[-0.8445,1.034e-16],[-0.8283,-0.1648],[-0.7803,-0.3232],[-0.7022,-0.4692],[-0.5972,-0.5972],[-0.4692,-0.7022],[-0.3232,-0.7803],[-0.1648,-0.8283],[-1.551e-16,-0.8445],[0.1648,-0.8283],[0.3232,-0.7803],[0.4692,-0.7022],[0.5972,-0.5972],[0.7022,-0.4692],[0.7803,-0.3232],[0.8283,-0.1648],[0.8445,-2.069e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.426,0.6696],[1.335,0.8633],[1.253,0.9902],[1.169,1.097],[1.07,1.202],[0.9497,1.309],[0.8008,1.417],[0.6222,1.518]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,0.6222,1.518]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.3203,0.7815]],"tone":"main"},{"type":"line","points":[[0.9998,0],[0.9806,0.1951],[0.9237,0.3826],[0.8313,0.5555],[0.707,0.707],[0.5555,0.8313],[0.3826,0.9237],[0.1951,0.9806],[6.122e-17,0.9998],[-0.1951,0.9806],[-0.3826,0.9237],[-0.5555,0.8313],[-0.707,0.707],[-0.8313,0.5555],[-0.9237,0.3826],[-0.9806,0.1951],[-0.9998,1.224e-16],[-0.9806,-0.1951],[-0.9237,-0.3826],[-0.8313,-0.5555],[-0.707,-0.707],[-0.5555,-0.8313],[-0.3826,-0.9237],[-0.1951,-0.9806],[-1.837e-16,-0.9998],[0.1951,-0.9806],[0.3826,-0.9237],[0.5555,-0.8313],[0.707,-0.707],[0.8313,-0.5555],[0.9237,-0.3826],[0.9806,-0.1951],[0.9998,-2.449e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.426,0.6696],[1.335,0.8633],[1.253,0.9902],[1.169,1.097],[1.07,1.202],[0.9497,1.309],[0.8008,1.417],[0.6222,1.518],[0.4189,1.601]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,0.4189,1.601]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.253,0.9673]],"tone":"main"},{"type":"line","points":[[1.162,0],[1.139,0.2266],[1.073,0.4445],[0.9658,0.6453],[0.8214,0.8214],[0.6453,0.9658],[0.4445,1.073],[0.2266,1.139],[7.113e-17,1.162],[-0.2266,1.139],[-0.4445,1.073],[-0.6453,0.9658],[-0.8214,0.8214],[-0.9658,0.6453],[-1.073,0.4445],[-1.139,0.2266],[-1.162,1.423e-16],[-1.139,-0.2266],[-1.073,-0.4445],[-0.9658,-0.6453],[-0.8214,-0.8214],[-0.6453,-0.9658],[-0.4445,-1.073],[-0.2266,-1.139],[-2.134e-16,-1.162],[0.2266,-1.139],[0.4445,-1.073],[0.6453,-0.9658],[0.8214,-0.8214],[0.9658,-0.6453],[1.073,-0.4445],[1.139,-0.2266],[1.162,-2.845e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.426,0.6696],[1.335,0.8633],[1.253,0.9902],[1.169,1.097],[1.07,1.202],[0.9497,1.309],[0.8008,1.417],[0.6222,1.518],[0.4189,1.601],[0.2034,1.658]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,0.2034,1.658]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.1414,1.153]],"tone":"main"},{"type":"line","points":[[0.2883,0],[0.2828,0.05625],[0.2664,0.1103],[0.2397,0.1602],[0.2039,0.2039],[0.1602,0.2397],[0.1103,0.2664],[0.05625,0.2828],[1.765e-17,0.2883],[-0.05625,0.2828],[-0.1103,0.2664],[-0.1602,0.2397],[-0.2039,0.2039],[-0.2397,0.1602],[-0.2664,0.1103],[-0.2828,0.05625],[-0.2883,3.531e-17],[-0.2828,-0.05625],[-0.2664,-0.1103],[-0.2397,-0.1602],[-0.2039,-0.2039],[-0.1602,-0.2397],[-0.1103,-0.2664],[-0.05625,-0.2828],[-5.296e-17,-0.2883],[0.05625,-0.2828],[0.1103,-0.2664],[0.1602,-0.2397],[0.2039,-0.2039],[0.2397,-0.1602],[0.2664,-0.1103],[0.2828,-0.05625],[0.2883,-7.062e-17]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.278,1.409]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,1.278,1.409]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.1937,-0.2135]],"tone":"main"},{"type":"line","points":[[0.6871,0],[0.6739,0.1341],[0.6348,0.263],[0.5713,0.3817],[0.4859,0.4859],[0.3817,0.5713],[0.263,0.6348],[0.1341,0.6739],[4.207e-17,0.6871],[-0.1341,0.6739],[-0.263,0.6348],[-0.3817,0.5713],[-0.4859,0.4859],[-0.5713,0.3817],[-0.6348,0.263],[-0.6739,0.1341],[-0.6871,8.415e-17],[-0.6739,-0.1341],[-0.6348,-0.263],[-0.5713,-0.3817],[-0.4859,-0.4859],[-0.3817,-0.5713],[-0.263,-0.6348],[-0.1341,-0.6739],[-1.262e-16,-0.6871],[0.1341,-0.6739],[0.263,-0.6348],[0.3817,-0.5713],[0.4859,-0.4859],[0.5713,-0.3817],[0.6348,-0.263],[0.6739,-0.1341],[0.6871,-1.683e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.278,1.409],[1.46,1.244]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,1.46,1.244]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.5231,0.4455]],"tone":"main"},{"type":"line","points":[[0.5709,0],[0.56,0.1114],[0.5275,0.2185],[0.4747,0.3172],[0.4037,0.4037],[0.3172,0.4747],[0.2185,0.5275],[0.1114,0.56],[3.496e-17,0.5709],[-0.1114,0.56],[-0.2185,0.5275],[-0.3172,0.4747],[-0.4037,0.4037],[-0.4747,0.3172],[-0.5275,0.2185],[-0.56,0.1114],[-0.5709,6.992e-17],[-0.56,-0.1114],[-0.5275,-0.2185],[-0.4747,-0.3172],[-0.4037,-0.4037],[-0.3172,-0.4747],[-0.2185,-0.5275],[-0.1114,-0.56],[-1.049e-16,-0.5709],[0.1114,-0.56],[0.2185,-0.5275],[0.3172,-0.4747],[0.4037,-0.4037],[0.4747,-0.3172],[0.5275,-0.2185],[0.56,-0.1114],[0.5709,-1.398e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.278,1.409],[1.46,1.244],[1.065,1.707]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,1.065,1.707]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.3022,0.4844]],"tone":"main"},{"type":"line","points":[[1.05,0],[1.03,0.2049],[0.9704,0.4019],[0.8733,0.5835],[0.7427,0.7427],[0.5835,0.8733],[0.4019,0.9704],[0.2049,1.03],[6.431e-17,1.05],[-0.2049,1.03],[-0.4019,0.9704],[-0.5835,0.8733],[-0.7427,0.7427],[-0.8733,0.5835],[-0.9704,0.4019],[-1.03,0.2049],[-1.05,1.286e-16],[-1.03,-0.2049],[-0.9704,-0.4019],[-0.8733,-0.5835],[-0.7427,-0.7427],[-0.5835,-0.8733],[-0.4019,-0.9704],[-0.2049,-1.03],[-1.929e-16,-1.05],[0.2049,-1.03],[0.4019,-0.9704],[0.5835,-0.8733],[0.7427,-0.7427],[0.8733,-0.5835],[0.9704,-0.4019],[1.03,-0.2049],[1.05,-2.573e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.278,1.409],[1.46,1.244],[1.065,1.707],[0.7119,1.928]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,0.7119,1.928]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.3639,0.9853]],"tone":"main"},{"type":"line","points":[[1.375,0],[1.349,0.2683],[1.271,0.5263],[1.144,0.7641],[0.9725,0.9725],[0.7641,1.144],[0.5263,1.271],[0.2683,1.349],[8.421e-17,1.375],[-0.2683,1.349],[-0.5263,1.271],[-0.7641,1.144],[-0.9725,0.9725],[-1.144,0.7641],[-1.271,0.5263],[-1.349,0.2683],[-1.375,1.684e-16],[-1.349,-0.2683],[-1.271,-0.5263],[-1.144,-0.7641],[-0.9725,-0.9725],[-0.7641,-1.144],[-0.5263,-1.271],[-0.2683,-1.349],[-2.526e-16,-1.375],[0.2683,-1.349],[0.5263,-1.271],[0.7641,-1.144],[0.9725,-0.9725],[1.144,-0.7641],[1.271,-0.5263],[1.349,-0.2683],[1.375,-3.368e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.278,1.409],[1.46,1.244],[1.065,1.707],[0.7119,1.928],[0.1191,2.147]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,0.1191,2.147]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.07617,1.373]],"tone":"main"},{"type":"line","points":[[1.715,0],[1.682,0.3346],[1.585,0.6564],[1.426,0.9529],[1.213,1.213],[0.9529,1.426],[0.6564,1.585],[0.3346,1.682],[1.05e-16,1.715],[-0.3346,1.682],[-0.6564,1.585],[-0.9529,1.426],[-1.213,1.213],[-1.426,0.9529],[-1.585,0.6564],[-1.682,0.3346],[-1.715,2.1e-16],[-1.682,-0.3346],[-1.585,-0.6564],[-1.426,-0.9529],[-1.213,-1.213],[-0.9529,-1.426],[-0.6564,-1.585],[-0.3346,-1.682],[-3.151e-16,-1.715],[0.3346,-1.682],[0.6564,-1.585],[0.9529,-1.426],[1.213,-1.213],[1.426,-0.9529],[1.585,-0.6564],[1.682,-0.3346],[1.715,-4.201e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.278,1.409],[1.46,1.244],[1.065,1.707],[0.7119,1.928],[0.1191,2.147],[-0.3973,2.175]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-0.3973,2.175]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.3082,1.687]],"tone":"main"},{"type":"line","points":[[1.895,0],[1.858,0.3696],[1.75,0.725],[1.575,1.053],[1.34,1.34],[1.053,1.575],[0.725,1.75],[0.3696,1.858],[1.16e-16,1.895],[-0.3696,1.858],[-0.725,1.75],[-1.053,1.575],[-1.34,1.34],[-1.575,1.053],[-1.75,0.725],[-1.858,0.3696],[-1.895,2.32e-16],[-1.858,-0.3696],[-1.75,-0.725],[-1.575,-1.053],[-1.34,-1.34],[-1.053,-1.575],[-0.725,-1.75],[-0.3696,-1.858],[-3.48e-16,-1.895],[0.3696,-1.858],[0.725,-1.75],[1.053,-1.575],[1.34,-1.34],[1.575,-1.053],[1.75,-0.725],[1.858,-0.3696],[1.895,-4.64e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.278,1.409],[1.46,1.244],[1.065,1.707],[0.7119,1.928],[0.1191,2.147],[-0.3973,2.175],[-0.7157,2.117]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-0.7157,2.117]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.6066,1.795]],"tone":"main"},{"type":"line","points":[[1.955,0],[1.917,0.3813],[1.806,0.748],[1.625,1.086],[1.382,1.382],[1.086,1.625],[0.748,1.806],[0.3813,1.917],[1.197e-16,1.955],[-0.3813,1.917],[-0.748,1.806],[-1.086,1.625],[-1.382,1.382],[-1.625,1.086],[-1.806,0.748],[-1.917,0.3813],[-1.955,2.394e-16],[-1.917,-0.3813],[-1.806,-0.748],[-1.625,-1.086],[-1.382,-1.382],[-1.086,-1.625],[-0.748,-1.806],[-0.3813,-1.917],[-3.591e-16,-1.955],[0.3813,-1.917],[0.748,-1.806],[1.086,-1.625],[1.382,-1.382],[1.625,-1.086],[1.806,-0.748],[1.917,-0.3813],[1.955,-4.788e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.278,1.409],[1.46,1.244],[1.065,1.707],[0.7119,1.928],[0.1191,2.147],[-0.3973,2.175],[-0.7157,2.117],[-0.8468,2.073]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-0.8468,2.073]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.7392,1.81]],"tone":"main"},{"type":"line","points":[[1.967,0],[1.93,0.3838],[1.818,0.7529],[1.636,1.093],[1.391,1.391],[1.093,1.636],[0.7529,1.818],[0.3838,1.93],[1.205e-16,1.967],[-0.3838,1.93],[-0.7529,1.818],[-1.093,1.636],[-1.391,1.391],[-1.636,1.093],[-1.818,0.7529],[-1.93,0.3838],[-1.967,2.409e-16],[-1.93,-0.3838],[-1.818,-0.7529],[-1.636,-1.093],[-1.391,-1.391],[-1.093,-1.636],[-0.7529,-1.818],[-0.3838,-1.93],[-3.614e-16,-1.967],[0.3838,-1.93],[0.7529,-1.818],[1.093,-1.636],[1.391,-1.391],[1.636,-1.093],[1.818,-0.7529],[1.93,-0.3838],[1.967,-4.819e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.278,1.409],[1.46,1.244],[1.065,1.707],[0.7119,1.928],[0.1191,2.147],[-0.3973,2.175],[-0.7157,2.117],[-0.8468,2.073],[-0.8904,2.055]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-0.8904,2.055]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.7821,1.805]],"tone":"main"},{"type":"line","points":[[1.969,0],[1.932,0.3842],[1.82,0.7537],[1.638,1.094],[1.393,1.393],[1.094,1.638],[0.7537,1.82],[0.3842,1.932],[1.206e-16,1.969],[-0.3842,1.932],[-0.7537,1.82],[-1.094,1.638],[-1.393,1.393],[-1.638,1.094],[-1.82,0.7537],[-1.932,0.3842],[-1.969,2.412e-16],[-1.932,-0.3842],[-1.82,-0.7537],[-1.638,-1.094],[-1.393,-1.393],[-1.094,-1.638],[-0.7537,-1.82],[-0.3842,-1.932],[-3.618e-16,-1.969],[0.3842,-1.932],[0.7537,-1.82],[1.094,-1.638],[1.393,-1.393],[1.638,-1.094],[1.82,-0.7537],[1.932,-0.3842],[1.969,-4.824e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[1.5,0.3],[1.278,1.409],[1.46,1.244],[1.065,1.707],[0.7119,1.928],[0.1191,2.147],[-0.3973,2.175],[-0.7157,2.117],[-0.8468,2.073],[-0.8904,2.055],[-0.9038,2.049]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-0.9038,2.049]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.7947,1.802]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Step 0: v is 1.53 long, w is 1.00 long (the circle, g). Loss 2.871; the cross is the target.","hi-Latn":"Step 0: v ki lambai 1.53, w ki 1.00 (circle, g). Loss 2.871; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,1,2,3,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"1.530","tone":"second"},{"label":"g","value":"1.000","tone":"main"},{"label":"Loss","value":"2.871","tone":"bad"}]},{"caption":{"en":"Step 1: v is 1.58 long, w is 0.57 long (the circle, g). Loss 2.079; the cross is the target.","hi-Latn":"Step 1: v ki lambai 1.58, w ki 0.57 (circle, g). Loss 2.079; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,5,6,7,8,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"1.575","tone":"second"},{"label":"g","value":"0.571","tone":"main"},{"label":"Loss","value":"2.079","tone":"bad"}]},{"caption":{"en":"Step 2: v is 1.59 long, w is 0.41 long (the circle, g). Loss 1.899; the cross is the target.","hi-Latn":"Step 2: v ki lambai 1.59, w ki 0.41 (circle, g). Loss 1.899; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,9,10,11,12,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"1.590","tone":"second"},{"label":"g","value":"0.412","tone":"main"},{"label":"Loss","value":"1.899","tone":"bad"}]},{"caption":{"en":"Step 3: v is 1.60 long, w is 0.38 long (the circle, g). Loss 1.827; the cross is the target.","hi-Latn":"Step 3: v ki lambai 1.60, w ki 0.38 (circle, g). Loss 1.827; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,13,14,15,16,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"1.597","tone":"second"},{"label":"g","value":"0.380","tone":"main"},{"label":"Loss","value":"1.827","tone":"bad"}]},{"caption":{"en":"Step 4: v is 1.60 long, w is 0.41 long (the circle, g). Loss 1.758; the cross is the target.","hi-Latn":"Step 4: v ki lambai 1.60, w ki 0.41 (circle, g). Loss 1.758; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,17,18,19,20,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"1.603","tone":"second"},{"label":"g","value":"0.412","tone":"main"},{"label":"Loss","value":"1.758","tone":"bad"}]},{"caption":{"en":"Step 5: v is 1.61 long, w is 0.48 long (the circle, g). Loss 1.664; the cross is the target.","hi-Latn":"Step 5: v ki lambai 1.61, w ki 0.48 (circle, g). Loss 1.664; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,21,22,23,24,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"1.609","tone":"second"},{"label":"g","value":"0.483","tone":"main"},{"label":"Loss","value":"1.664","tone":"bad"}]},{"caption":{"en":"Step 6: v is 1.62 long, w is 0.58 long (the circle, g). Loss 1.535; the cross is the target.","hi-Latn":"Step 6: v ki lambai 1.62, w ki 0.58 (circle, g). Loss 1.535; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,25,26,27,28,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"1.617","tone":"second"},{"label":"g","value":"0.582","tone":"main"},{"label":"Loss","value":"1.535","tone":"bad"}]},{"caption":{"en":"Step 7: v is 1.63 long, w is 0.70 long (the circle, g). Loss 1.362; the cross is the target.","hi-Latn":"Step 7: v ki lambai 1.63, w ki 0.70 (circle, g). Loss 1.362; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,29,30,31,32,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"1.628","tone":"second"},{"label":"g","value":"0.704","tone":"main"},{"label":"Loss","value":"1.362","tone":"bad"}]},{"caption":{"en":"Step 8: v is 1.64 long, w is 0.84 long (the circle, g). Loss 1.146; the cross is the target.","hi-Latn":"Step 8: v ki lambai 1.64, w ki 0.84 (circle, g). Loss 1.146; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,33,34,35,36,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"1.641","tone":"second"},{"label":"g","value":"0.845","tone":"main"},{"label":"Loss","value":"1.146","tone":"bad"}]},{"caption":{"en":"Step 9: v is 1.66 long, w is 1.00 long (the circle, g). Loss 0.901; the cross is the target.","hi-Latn":"Step 9: v ki lambai 1.66, w ki 1.00 (circle, g). Loss 0.901; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,37,38,39,40,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"1.655","tone":"second"},{"label":"g","value":"1.000","tone":"main"},{"label":"Loss","value":"0.901","tone":"bad"}]},{"caption":{"en":"Step 10: v is 1.67 long, w is 1.16 long (the circle, g). Loss 0.652; the cross is the target.","hi-Latn":"Step 10: v ki lambai 1.67, w ki 1.16 (circle, g). Loss 0.652; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,41,42,43,44,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"1.670","tone":"second"},{"label":"g","value":"1.162","tone":"main"},{"label":"Loss","value":"0.652","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0: v is 1.53 long, w is 1.00 long (the circle, g). Loss 2.871; the cross is the target.","hi-Latn":"Step 0: v ki lambai 1.53, w ki 1.00 (circle, g). Loss 2.871; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,1,2,3,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"1.530","tone":"second"},{"label":"g","value":"1.000","tone":"main"},{"label":"Loss","value":"2.871","tone":"bad"}]},{"caption":{"en":"Step 1: v is 1.90 long, w is 0.29 long (the circle, g). Loss 2.211; the cross is the target.","hi-Latn":"Step 1: v ki lambai 1.90, w ki 0.29 (circle, g). Loss 2.211; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,45,46,47,48,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"1.902","tone":"second"},{"label":"g","value":"-0.288","tone":"main"},{"label":"Loss","value":"2.211","tone":"bad"}]},{"caption":{"en":"Step 2: v is 1.92 long, w is 0.69 long (the circle, g). Loss 1.793; the cross is the target.","hi-Latn":"Step 2: v ki lambai 1.92, w ki 0.69 (circle, g). Loss 1.793; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,49,50,51,52,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"1.918","tone":"second"},{"label":"g","value":"0.687","tone":"main"},{"label":"Loss","value":"1.793","tone":"bad"}]},{"caption":{"en":"Step 3: v is 2.01 long, w is 0.57 long (the circle, g). Loss 1.473; the cross is the target.","hi-Latn":"Step 3: v ki lambai 2.01, w ki 0.57 (circle, g). Loss 1.473; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,53,54,55,56,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"2.012","tone":"second"},{"label":"g","value":"0.571","tone":"main"},{"label":"Loss","value":"1.473","tone":"bad"}]},{"caption":{"en":"Step 4: v is 2.06 long, w is 1.05 long (the circle, g). Loss 1.009; the cross is the target.","hi-Latn":"Step 4: v ki lambai 2.06, w ki 1.05 (circle, g). Loss 1.009; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,57,58,59,60,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"2.055","tone":"second"},{"label":"g","value":"1.050","tone":"main"},{"label":"Loss","value":"1.009","tone":"bad"}]},{"caption":{"en":"Step 5: v is 2.15 long, w is 1.38 long (the circle, g). Loss 0.475; the cross is the target.","hi-Latn":"Step 5: v ki lambai 2.15, w ki 1.38 (circle, g). Loss 0.475; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,61,62,63,64,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"2.150","tone":"second"},{"label":"g","value":"1.375","tone":"main"},{"label":"Loss","value":"0.475","tone":"bad"}]},{"caption":{"en":"Step 6: v is 2.21 long, w is 1.72 long (the circle, g). Loss 0.127; the cross is the target.","hi-Latn":"Step 6: v ki lambai 2.21, w ki 1.72 (circle, g). Loss 0.127; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,65,66,67,68,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"2.211","tone":"second"},{"label":"g","value":"1.715","tone":"main"},{"label":"Loss","value":"0.127","tone":"bad"}]},{"caption":{"en":"Step 7: v is 2.23 long, w is 1.89 long (the circle, g). Loss 0.019; the cross is the target.","hi-Latn":"Step 7: v ki lambai 2.23, w ki 1.89 (circle, g). Loss 0.019; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,69,70,71,72,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"2.235","tone":"second"},{"label":"g","value":"1.895","tone":"main"},{"label":"Loss","value":"0.019","tone":"bad"}]},{"caption":{"en":"Step 8: v is 2.24 long, w is 1.95 long (the circle, g). Loss 0.002; the cross is the target.","hi-Latn":"Step 8: v ki lambai 2.24, w ki 1.95 (circle, g). Loss 0.002; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,73,74,75,76,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"2.239","tone":"second"},{"label":"g","value":"1.955","tone":"main"},{"label":"Loss","value":"0.002","tone":"bad"}]},{"caption":{"en":"Step 9: v is 2.24 long, w is 1.97 long (the circle, g). Loss 0.000; the cross is the target.","hi-Latn":"Step 9: v ki lambai 2.24, w ki 1.97 (circle, g). Loss 0.000; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,77,78,79,80,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"2.240","tone":"second"},{"label":"g","value":"1.967","tone":"main"},{"label":"Loss","value":"0.000","tone":"bad"}]},{"caption":{"en":"Step 10: v is 2.24 long, w is 1.97 long (the circle, g). Loss 0.000; the cross is the target.","hi-Latn":"Step 10: v ki lambai 2.24, w ki 1.97 (circle, g). Loss 0.000; cross target hai."},"panels":[{"type":"plot","x":[-3,3],"y":[-2.4,2.8],"marks":[0,81,82,83,84,4],"xLabel":"weight 1","yLabel":"weight 2","equal":true}],"readouts":[{"label":"Length of v","value":"2.240","tone":"second"},{"label":"g","value":"1.969","tone":"main"},{"label":"Loss","value":"0.000","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In weight norm, what are the slopes for g and for v?",
+    "back": "Let u be v divided by its length and r the slope for w. The slope for g is r dot u. The slope for v is g over the length of v, times r with its part along u taken away; it is at a right angle to v."
+  },
+  "related": [
+    "ml-share-the-mean-in-groups",
+    "ml-weights-that-only-turn",
+    "ml-blame-through-the-batch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek knob lambai ka, ek disha ka",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `N K D` wali line se shuru hota hai, phir ek line mein `g` ki `K` values. Phir `v` ki rows wali `K` lines, `X` ki rows wali `N` lines aur `dY` ki rows wali `N` lines.",
+      "output_format": "Har case ke liye `Y` ki `N` rows, phir ek line mein `g` ke `K` slopes, phir `v` ke slopes ki `K` rows, sab 7 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, K, D ≤ 200`\n- `the sum of K * D + N * D + N * K over all cases ≤ 60000`\n- `-100 ≤ x, v, g ≤ 100`\n- `-10 ≤ dY ≤ 10`\n- `each row of v has a length of at least 0.01`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row, ek unit aur ek input number hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle `v` ki har row ki lambai ek kar do. In unit rows ke saath statement ka har formula chhota ho jaata hai.",
+        "Ek lambai ek unit ki hai, isliye `K` lambaiyan hain. `(K, D)` shape ki table ko row by row divide karne ke liye unki shape kya honi chahiye?",
+        "Ek row ka unit row ki disha wala hissa unka dot product guna wahi unit row hai. Ye `K` dot products tumhare paas pehle se hain: yahi `g` ke slopes hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek unit lo aur har store kiye number v_k ke liye dekho ki har weight w_j uske saath kitna hilta hai: j = k par g / |v|, aur usme se g v_j v_k / |v|^3 kam. Saare weights par slopes jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`v` ki unit rows u ke saath kaam karo: W yaani g guna u, `g` ka slope r aur u ka dot product, aur `v` ka slope (r minus wo dot product guna u) guna g by lambai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`v` ki lambai 5 hai, isliye w 10 guna (0.6, 0.8) = (6, 8) hai aur Y = 22. Slope r (2, 4) hai. Disha mein uska hissa 1.2 + 3.2 = 4.4 hai. Jo bachta hai wo (2 - 2.64, 4 - 3.52) = (-0.64, 0.48) hai, aur 10 / 5 guna karke (-1.28, 0.96)."
+            },
+            {
+              "explanation": "Unit 0 teesre input ki taraf dekhta hai, isliye w (0, 0, 2) hai; uski row r (1, 0, 3) hai, 3 `g` ko jaata hai aur 1 guna 2 / 0.5 `v` ko. Unit 1 ke liye r (3, -6, 3) hai, (1, 2, 2) / 3 ki disha mein uska hissa -1 hai, aur `g` negative hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek plane par centre se do arrows: store kiya hua v, aur asli weight w, jiski nok g radius ke circle par hai. Step by step w target tak chalta hai. v sirf ghoomta hai aur har step mein thoda lamba hota hai, jabki circle alag se bada ya chhota hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Weight norm mein `g` aur `v` ke slopes kya hain?",
+        "back": "Maan lo u yaani v by uski lambai, aur r yaani w ka slope. `g` ka slope r dot u hai. `v` ka slope g by v ki lambai, guna r jisme se u ki disha wala hissa hata diya gaya; wo v se right angle par hota hai."
+      }
+    }
+  }
+}

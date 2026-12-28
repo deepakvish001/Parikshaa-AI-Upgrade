@@ -1,0 +1,423 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-weights-that-only-turn",
+  "version": 1,
+  "title": "Weights that only turn",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "normalisation",
+      "weight-decay",
+      "training-dynamics"
+    ],
+    "patterns": [
+      "scale-invariance",
+      "fixed-point",
+      "stable-arithmetic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the known balance of weight decay and scale-invariant weights (Van Laarhoven, 2017, and later work on the equilibrium of the effective learning rate).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Normalisation layers",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case has three lines: `M lr decay steps`; then the `M` first lengths; then the `M` sizes.",
+  "output_format": "For every case a line with `turn`, then `M` lines, one a vector: `length rate settled`. All with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 10`\n- `the sum of M over all cases ≤ 20000`\n- `0.01 ≤ first length ≤ 1000, 0.01 ≤ size ≤ 100`\n- `0.0001 ≤ lr ≤ 10, 0.00000001 ≤ decay ≤ 1`\n- `0.000000000001 ≤ lr · decay ≤ 0.5`\n- `0 ≤ steps ≤ 10^18; when steps > 2000, lr · decay ≥ 0.001`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.0001"
+    },
+    {
+      "name": "decay",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.00000001"
+    },
+    {
+      "name": "steps",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one vector; with 0 steps the length is the first length.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gradient-never-shrinks.py"
+      },
+      "expect": "WA",
+      "why": "Uses a gradient of the same length for every weight, though a vector twice as long feels half the gradient."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-steps-along-the-weight.py"
+      },
+      "expect": "WA",
+      "why": "Takes the gradient off the length itself, as if it pointed along the weight and not across it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-decay-lost-in-rounding.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts two numbers that are almost 1, so for a tiny decay only a few digits of the settled length are right."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-calls-it-settled-too-soon.py"
+      },
+      "expect": "WA",
+      "why": "Stops after a thousand steps, but with a small decay the length needs many thousands to settle."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 0.5 1\n1.0 2.0\n1.0 1.0\n",
+          "expected": "60.000000000\n1.118033989 0.800000000 1.074569932\n1.118033989 0.800000000 1.074569932\n",
+          "explanation": "Decay halves the weight and the gradient step comes in at a right angle. From length 1 the squared length is 0.25 + 1, from length 2 it is 1 + 0.25: both 1.25. The settled length is 1.0746, and there each step turns the weight by 60 degrees."
+        },
+        {
+          "input": "2\n2 0.1 0.1 1000000000000000000\n0.5 50.0\n1.0 4.0\n1 0.1 0.1 0\n3.0\n1.0\n",
+          "expected": "8.109614456\n0.841950833 0.141067360 0.841950833\n1.683901666 0.035266840 1.683901666\n8.109614456\n3.000000000 0.011111111 0.841950833\n",
+          "explanation": "After so many steps the first lengths are forgotten. A size 4 times larger settles at twice the length, and its effective rate is a quarter; the turn is 8.11 degrees for both. In case 2 no step is made."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.1 0.01 1\n1.0\n2.0\n",
+          "note": "one vector, one step"
+        },
+        {
+          "input": "1\n1 0.5 0.5 0\n7.0\n0.5\n",
+          "note": "one vector, no step"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0.0001 0.00000001 2000\n0.01 1000.0\n100.0 0.01\n",
+          "note": "the smallest lr and decay"
+        },
+        {
+          "input": "1\n3 10 0.05 1000000000000000000\n0.01 1000.0 1.0\n100.0 0.01 1.0\n",
+          "note": "the largest product and the most steps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.01 1\n0.01\n10.0\n",
+          "note": "a very short vector is thrown far out by its first step"
+        },
+        {
+          "input": "1\n1 0.6 0.5 5\n1.0\n1.19023807\n",
+          "note": "started exactly where nothing changes but the direction"
+        },
+        {
+          "input": "1\n2 1 0.001 1000000000000000000\n1000.0 0.01\n1.0 1.0\n",
+          "note": "the slowest settling that is allowed, from far away"
+        },
+        {
+          "input": "1\n3 0.0001 0.00000001 10\n1.0 2.0 3.0\n100.0 1.0 0.01\n",
+          "note": "a tiny decay: the settled length is far off and needs every digit"
+        },
+        {
+          "input": "1\n2 1 0.5 3\n1 2\n3 4\n",
+          "note": "whole numbers only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          10,
+          4,
+          "tiny"
+        ],
+        [
+          14,
+          10,
+          3,
+          "huge"
+        ],
+        [
+          15,
+          6,
+          3,
+          "slow"
+        ],
+        [
+          16,
+          10,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          10000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          2000,
+          "tiny"
+        ],
+        [
+          32,
+          8,
+          200,
+          "slow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Walk a little along `w` itself: the loss does not change. What does that say about the angle between `w` and its gradient? Then double `w` and ask how fast the loss changes for the same small move.",
+    "The gradient is at a right angle to `w` and its length is `size / length`. Decay shortens `w`, the gradient step is added at the right angle: Pythagoras gives the new squared length from the old one alone.",
+    "For very many steps, stop when the squared length no longer changes. The settled length comes from setting new equal to old. There, write `1 - (1 - p)^2` as `p * (2 - p)`, where `p` is `lr * decay`, or a tiny `p` is lost in rounding."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(M · steps until nothing changes)",
+      "space": "O(1)",
+      "summary": "Keep a real vector in the plane, build its gradient and make the steps one by one; find the settled length by halving a range in high precision."
+    },
+    {
+      "name": "optimal",
+      "time": "O(M / (lr · decay)) at most",
+      "space": "O(M)",
+      "summary": "Follow the squared length of all vectors at once and stop when it stands still; the settled length and the turn come from closed forms written without a loss of digits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A weight arrow turns around a centre, step after step. A dashed circle marks the length at which it settles. Started short it jumps out and comes back, started long it shrinks slowly to the circle; a second plot shows the length.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"first","kind":"choice","label":{"en":"First length","hi-Latn":"Pehli lambai"},"values":["0.2","2.4"],"start":1}],"marks":[{"type":"line","points":[[0.8961,0],[0.8736,0.1994],[0.8073,0.3888],[0.7006,0.5587],[0.5587,0.7006],[0.3888,0.8073],[0.1994,0.8736],[5.487e-17,0.8961],[-0.1994,0.8736],[-0.3888,0.8073],[-0.5587,0.7006],[-0.7006,0.5587],[-0.8073,0.3888],[-0.8736,0.1994],[-0.8961,1.097e-16],[-0.8736,-0.1994],[-0.8073,-0.3888],[-0.7006,-0.5587],[-0.5587,-0.7006],[-0.3888,-0.8073],[-0.1994,-0.8736],[-1.646e-16,-0.8961],[0.1994,-0.8736],[0.3888,-0.8073],[0.5587,-0.7006],[0.7006,-0.5587],[0.8073,-0.3888],[0.8736,-0.1994],[0.8961,-2.195e-16]],"tone":"good","dashed":true},{"type":"dots","points":[[0.2,0]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.2,0]],"tone":"main"},{"type":"segments","pairs":[[0,0.8961,12,0.8961]],"tone":"good","dashed":true},{"type":"dots","points":[[0,0.2]],"tone":"main","big":true},{"type":"dots","points":[[0.2,0],[0.18,1.75]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.18,1.75]],"tone":"main"},{"type":"dots","points":[[1,1.759]],"tone":"main","big":true},{"type":"line","points":[[0,0.2],[1,1.759]],"tone":"main"},{"type":"dots","points":[[0.2,0],[0.18,1.75],[-0.03591,1.595]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.03591,1.595]],"tone":"main"},{"type":"dots","points":[[2,1.596]],"tone":"main","big":true},{"type":"line","points":[[0,0.2],[1,1.759],[2,1.596]],"tone":"main"},{"type":"dots","points":[[0.2,0],[0.18,1.75],[-0.03591,1.595],[-0.2516,1.431]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.2516,1.431]],"tone":"main"},{"type":"dots","points":[[3,1.453]],"tone":"main","big":true},{"type":"line","points":[[0,0.2],[1,1.759],[2,1.596],[3,1.453]],"tone":"main"},{"type":"dots","points":[[0.2,0],[0.18,1.75],[-0.03591,1.595],[-0.2516,1.431],[-0.4637,1.246]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.4637,1.246]],"tone":"main"},{"type":"dots","points":[[4,1.33]],"tone":"main","big":true},{"type":"line","points":[[0,0.2],[1,1.759],[2,1.596],[3,1.453],[4,1.33]],"tone":"main"},{"type":"dots","points":[[0.2,0],[0.18,1.75],[-0.03591,1.595],[-0.2516,1.431],[-0.4637,1.246],[-0.664,1.03]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.664,1.03]],"tone":"main"},{"type":"dots","points":[[5,1.225]],"tone":"main","big":true},{"type":"line","points":[[0,0.2],[1,1.759],[2,1.596],[3,1.453],[4,1.33],[5,1.225]],"tone":"main"},{"type":"dots","points":[[0.18,1.75],[-0.03591,1.595],[-0.2516,1.431],[-0.4637,1.246],[-0.664,1.03],[-0.8377,0.7719]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.8377,0.7719]],"tone":"main"},{"type":"dots","points":[[6,1.139]],"tone":"main","big":true},{"type":"line","points":[[0,0.2],[1,1.759],[2,1.596],[3,1.453],[4,1.33],[5,1.225],[6,1.139]],"tone":"main"},{"type":"dots","points":[[-0.03591,1.595],[-0.2516,1.431],[-0.4637,1.246],[-0.664,1.03],[-0.8377,0.7719],[-0.9621,0.4687]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.9621,0.4687]],"tone":"main"},{"type":"dots","points":[[7,1.07]],"tone":"main","big":true},{"type":"line","points":[[0,0.2],[1,1.759],[2,1.596],[3,1.453],[4,1.33],[5,1.225],[6,1.139],[7,1.07]],"tone":"main"},{"type":"dots","points":[[-0.2516,1.431],[-0.4637,1.246],[-0.664,1.03],[-0.8377,0.7719],[-0.9621,0.4687],[-1.009,0.1278]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-1.009,0.1278]],"tone":"main"},{"type":"dots","points":[[8,1.017]],"tone":"main","big":true},{"type":"line","points":[[0,0.2],[1,1.759],[2,1.596],[3,1.453],[4,1.33],[5,1.225],[6,1.139],[7,1.07],[8,1.017]],"tone":"main"},{"type":"dots","points":[[-0.4637,1.246],[-0.664,1.03],[-0.8377,0.7719],[-0.9621,0.4687],[-1.009,0.1278],[-0.9515,-0.2263]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.9515,-0.2263]],"tone":"main"},{"type":"dots","points":[[9,0.978]],"tone":"main","big":true},{"type":"line","points":[[0,0.2],[1,1.759],[2,1.596],[3,1.453],[4,1.33],[5,1.225],[6,1.139],[7,1.07],[8,1.017],[9,0.978]],"tone":"main"},{"type":"dots","points":[[-0.664,1.03],[-0.8377,0.7719],[-0.9621,0.4687],[-1.009,0.1278],[-0.9515,-0.2263],[-0.7735,-0.5518]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.7735,-0.5518]],"tone":"main"},{"type":"dots","points":[[10,0.9502]],"tone":"main","big":true},{"type":"line","points":[[0,0.2],[1,1.759],[2,1.596],[3,1.453],[4,1.33],[5,1.225],[6,1.139],[7,1.07],[8,1.017],[9,0.978],[10,0.9502]],"tone":"main"},{"type":"dots","points":[[-0.8377,0.7719],[-0.9621,0.4687],[-1.009,0.1278],[-0.9515,-0.2263],[-0.7735,-0.5518],[-0.4823,-0.7965]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.4823,-0.7965]],"tone":"main"},{"type":"dots","points":[[11,0.9311]],"tone":"main","big":true},{"type":"line","points":[[0,0.2],[1,1.759],[2,1.596],[3,1.453],[4,1.33],[5,1.225],[6,1.139],[7,1.07],[8,1.017],[9,0.978],[10,0.9502],[11,0.9311]],"tone":"main"},{"type":"dots","points":[[-0.9621,0.4687],[-1.009,0.1278],[-0.9515,-0.2263],[-0.7735,-0.5518],[-0.4823,-0.7965],[-0.1125,-0.9115]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.1125,-0.9115]],"tone":"main"},{"type":"dots","points":[[12,0.9185]],"tone":"main","big":true},{"type":"line","points":[[0,0.2],[1,1.759],[2,1.596],[3,1.453],[4,1.33],[5,1.225],[6,1.139],[7,1.07],[8,1.017],[9,0.978],[10,0.9502],[11,0.9311],[12,0.9185]],"tone":"main"},{"type":"dots","points":[[2.4,0]],"tone":"second"},{"type":"arrows","pairs":[[0,0,2.4,0]],"tone":"main"},{"type":"dots","points":[[0,2.4]],"tone":"main","big":true},{"type":"dots","points":[[2.4,0],[2.16,0.1458]],"tone":"second"},{"type":"arrows","pairs":[[0,0,2.16,0.1458]],"tone":"main"},{"type":"dots","points":[[1,2.165]],"tone":"main","big":true},{"type":"line","points":[[0,2.4],[1,2.165]],"tone":"main"},{"type":"dots","points":[[2.4,0],[2.16,0.1458],[1.933,0.2926]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.933,0.2926]],"tone":"main"},{"type":"dots","points":[[2,1.955]],"tone":"main","big":true},{"type":"line","points":[[0,2.4],[1,2.165],[2,1.955]],"tone":"main"},{"type":"dots","points":[[2.4,0],[2.16,0.1458],[1.933,0.2926],[1.713,0.4403]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.713,0.4403]],"tone":"main"},{"type":"dots","points":[[3,1.769]],"tone":"main","big":true},{"type":"line","points":[[0,2.4],[1,2.165],[2,1.955],[3,1.769]],"tone":"main"},{"type":"dots","points":[[2.4,0],[2.16,0.1458],[1.933,0.2926],[1.713,0.4403],[1.492,0.5879]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.492,0.5879]],"tone":"main"},{"type":"dots","points":[[4,1.604]],"tone":"main","big":true},{"type":"line","points":[[0,2.4],[1,2.165],[2,1.955],[3,1.769],[4,1.604]],"tone":"main"},{"type":"dots","points":[[2.4,0],[2.16,0.1458],[1.933,0.2926],[1.713,0.4403],[1.492,0.5879],[1.263,0.7321]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.263,0.7321]],"tone":"main"},{"type":"dots","points":[[5,1.46]],"tone":"main","big":true},{"type":"line","points":[[0,2.4],[1,2.165],[2,1.955],[3,1.769],[4,1.604],[5,1.46]],"tone":"main"},{"type":"dots","points":[[2.16,0.1458],[1.933,0.2926],[1.713,0.4403],[1.492,0.5879],[1.263,0.7321],[1.017,0.8663]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.017,0.8663]],"tone":"main"},{"type":"dots","points":[[6,1.336]],"tone":"main","big":true},{"type":"line","points":[[0,2.4],[1,2.165],[2,1.955],[3,1.769],[4,1.604],[5,1.46],[6,1.336]],"tone":"main"},{"type":"dots","points":[[1.933,0.2926],[1.713,0.4403],[1.492,0.5879],[1.263,0.7321],[1.017,0.8663],[0.7451,0.9791]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.7451,0.9791]],"tone":"main"},{"type":"dots","points":[[7,1.23]],"tone":"main","big":true},{"type":"line","points":[[0,2.4],[1,2.165],[2,1.955],[3,1.769],[4,1.604],[5,1.46],[6,1.336],[7,1.23]],"tone":"main"},{"type":"dots","points":[[1.713,0.4403],[1.492,0.5879],[1.263,0.7321],[1.017,0.8663],[0.7451,0.9791],[0.4442,1.053]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.4442,1.053]],"tone":"main"},{"type":"dots","points":[[8,1.143]],"tone":"main","big":true},{"type":"line","points":[[0,2.4],[1,2.165],[2,1.955],[3,1.769],[4,1.604],[5,1.46],[6,1.336],[7,1.23],[8,1.143]],"tone":"main"},{"type":"dots","points":[[1.492,0.5879],[1.263,0.7321],[1.017,0.8663],[0.7451,0.9791],[0.4442,1.053],[0.1177,1.067]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.1177,1.067]],"tone":"main"},{"type":"dots","points":[[9,1.074]],"tone":"main","big":true},{"type":"line","points":[[0,2.4],[1,2.165],[2,1.955],[3,1.769],[4,1.604],[5,1.46],[6,1.336],[7,1.23],[8,1.143],[9,1.074]],"tone":"main"},{"type":"dots","points":[[1.263,0.7321],[1.017,0.8663],[0.7451,0.9791],[0.4442,1.053],[0.1177,1.067],[-0.2181,0.9961]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.2181,0.9961]],"tone":"main"},{"type":"dots","points":[[10,1.02]],"tone":"main","big":true},{"type":"line","points":[[0,2.4],[1,2.165],[2,1.955],[3,1.769],[4,1.604],[5,1.46],[6,1.336],[7,1.23],[8,1.143],[9,1.074],[10,1.02]],"tone":"main"},{"type":"dots","points":[[1.017,0.8663],[0.7451,0.9791],[0.4442,1.053],[0.1177,1.067],[-0.2181,0.9961],[-0.5316,0.8231]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.5316,0.8231]],"tone":"main"},{"type":"dots","points":[[11,0.9798]],"tone":"main","big":true},{"type":"line","points":[[0,2.4],[1,2.165],[2,1.955],[3,1.769],[4,1.604],[5,1.46],[6,1.336],[7,1.23],[8,1.143],[9,1.074],[10,1.02],[11,0.9798]],"tone":"main"},{"type":"dots","points":[[0.7451,0.9791],[0.4442,1.053],[0.1177,1.067],[-0.2181,0.9961],[-0.5316,0.8231],[-0.7785,0.547]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.7785,0.547]],"tone":"main"},{"type":"dots","points":[[12,0.9514]],"tone":"main","big":true},{"type":"line","points":[[0,2.4],[1,2.165],[2,1.955],[3,1.769],[4,1.604],[5,1.46],[6,1.336],[7,1.23],[8,1.143],[9,1.074],[10,1.02],[11,0.9798],[12,0.9514]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"The weight starts with length 0.20. The dashed circle has length 0.90.","hi-Latn":"Weight 0.20 lambai se shuru hota hai. Tooti line wale gol ki lambai 0.90 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,4],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"0.200","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"0.0 deg","tone":"second"}]},{"caption":{"en":"Step 1 turns the weight by 84.1 degrees. Its length goes from 0.20 to 1.76.","hi-Latn":"Step 1 weight ko 84.1 degree ghumata hai. Uski lambai 0.20 se 1.76 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,5,6],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,7,8],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.759","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"84.1 deg","tone":"second"}]},{"caption":{"en":"Step 2 turns the weight by 7.2 degrees. Its length goes from 1.76 to 1.60.","hi-Latn":"Step 2 weight ko 7.2 degree ghumata hai. Uski lambai 1.76 se 1.60 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,9,10],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,11,12],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.596","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"7.2 deg","tone":"second"}]},{"caption":{"en":"Step 3 turns the weight by 8.7 degrees. Its length goes from 1.60 to 1.45.","hi-Latn":"Step 3 weight ko 8.7 degree ghumata hai. Uski lambai 1.60 se 1.45 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,13,14],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,15,16],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.453","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"8.7 deg","tone":"second"}]},{"caption":{"en":"Step 4 turns the weight by 10.4 degrees. Its length goes from 1.45 to 1.33.","hi-Latn":"Step 4 weight ko 10.4 degree ghumata hai. Uski lambai 1.45 se 1.33 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,17,18],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,19,20],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.330","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"10.4 deg","tone":"second"}]},{"caption":{"en":"Step 5 turns the weight by 12.4 degrees. Its length goes from 1.33 to 1.23.","hi-Latn":"Step 5 weight ko 12.4 degree ghumata hai. Uski lambai 1.33 se 1.23 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,21,22],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,23,24],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.225","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"12.4 deg","tone":"second"}]},{"caption":{"en":"Step 6 turns the weight by 14.5 degrees. Its length goes from 1.23 to 1.14.","hi-Latn":"Step 6 weight ko 14.5 degree ghumata hai. Uski lambai 1.23 se 1.14 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,25,26],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,27,28],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.139","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"14.5 deg","tone":"second"}]},{"caption":{"en":"Step 7 turns the weight by 16.7 degrees. Its length goes from 1.14 to 1.07.","hi-Latn":"Step 7 weight ko 16.7 degree ghumata hai. Uski lambai 1.14 se 1.07 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,29,30],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,31,32],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.070","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"16.7 deg","tone":"second"}]},{"caption":{"en":"Step 8 turns the weight by 18.8 degrees. Its length goes from 1.07 to 1.02.","hi-Latn":"Step 8 weight ko 18.8 degree ghumata hai. Uski lambai 1.07 se 1.02 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,33,34],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,35,36],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.017","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"18.8 deg","tone":"second"}]},{"caption":{"en":"Step 9 turns the weight by 20.6 degrees. Its length goes from 1.02 to 0.98.","hi-Latn":"Step 9 weight ko 20.6 degree ghumata hai. Uski lambai 1.02 se 0.98 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,37,38],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,39,40],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"0.978","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"20.6 deg","tone":"second"}]},{"caption":{"en":"Step 10 turns the weight by 22.1 degrees. Its length goes from 0.98 to 0.95.","hi-Latn":"Step 10 weight ko 22.1 degree ghumata hai. Uski lambai 0.98 se 0.95 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,41,42],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,43,44],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"0.950","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"22.1 deg","tone":"second"}]},{"caption":{"en":"Step 11 turns the weight by 23.3 degrees. Its length goes from 0.95 to 0.93.","hi-Latn":"Step 11 weight ko 23.3 degree ghumata hai. Uski lambai 0.95 se 0.93 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,45,46],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,47,48],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"0.931","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"23.3 deg","tone":"second"}]},{"caption":{"en":"Step 12 turns the weight by 24.2 degrees. Its length goes from 0.93 to 0.92.","hi-Latn":"Step 12 weight ko 24.2 degree ghumata hai. Uski lambai 0.93 se 0.92 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,49,50],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,51,52],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"0.918","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"24.2 deg","tone":"second"}]}]},{"frames":[{"caption":{"en":"The weight starts with length 2.40. The dashed circle has length 0.90.","hi-Latn":"Weight 2.40 lambai se shuru hota hai. Tooti line wale gol ki lambai 0.90 hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,53,54],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,55],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"2.400","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"0.0 deg","tone":"second"}]},{"caption":{"en":"Step 1 turns the weight by 3.9 degrees. Its length goes from 2.40 to 2.16.","hi-Latn":"Step 1 weight ko 3.9 degree ghumata hai. Uski lambai 2.40 se 2.16 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,56,57],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,58,59],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"2.165","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"3.9 deg","tone":"second"}]},{"caption":{"en":"Step 2 turns the weight by 4.7 degrees. Its length goes from 2.16 to 1.96.","hi-Latn":"Step 2 weight ko 4.7 degree ghumata hai. Uski lambai 2.16 se 1.96 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,60,61],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,62,63],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.955","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"4.7 deg","tone":"second"}]},{"caption":{"en":"Step 3 turns the weight by 5.8 degrees. Its length goes from 1.96 to 1.77.","hi-Latn":"Step 3 weight ko 5.8 degree ghumata hai. Uski lambai 1.96 se 1.77 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,64,65],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,66,67],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.769","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"5.8 deg","tone":"second"}]},{"caption":{"en":"Step 4 turns the weight by 7.1 degrees. Its length goes from 1.77 to 1.60.","hi-Latn":"Step 4 weight ko 7.1 degree ghumata hai. Uski lambai 1.77 se 1.60 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,68,69],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,70,71],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.604","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"7.1 deg","tone":"second"}]},{"caption":{"en":"Step 5 turns the weight by 8.6 degrees. Its length goes from 1.60 to 1.46.","hi-Latn":"Step 5 weight ko 8.6 degree ghumata hai. Uski lambai 1.60 se 1.46 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,72,73],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,74,75],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.460","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"8.6 deg","tone":"second"}]},{"caption":{"en":"Step 6 turns the weight by 10.3 degrees. Its length goes from 1.46 to 1.34.","hi-Latn":"Step 6 weight ko 10.3 degree ghumata hai. Uski lambai 1.46 se 1.34 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,76,77],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,78,79],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.336","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"10.3 deg","tone":"second"}]},{"caption":{"en":"Step 7 turns the weight by 12.3 degrees. Its length goes from 1.34 to 1.23.","hi-Latn":"Step 7 weight ko 12.3 degree ghumata hai. Uski lambai 1.34 se 1.23 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,80,81],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,82,83],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.230","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"12.3 deg","tone":"second"}]},{"caption":{"en":"Step 8 turns the weight by 14.4 degrees. Its length goes from 1.23 to 1.14.","hi-Latn":"Step 8 weight ko 14.4 degree ghumata hai. Uski lambai 1.23 se 1.14 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,84,85],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,86,87],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.143","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"14.4 deg","tone":"second"}]},{"caption":{"en":"Step 9 turns the weight by 16.6 degrees. Its length goes from 1.14 to 1.07.","hi-Latn":"Step 9 weight ko 16.6 degree ghumata hai. Uski lambai 1.14 se 1.07 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,88,89],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,90,91],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.074","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"16.6 deg","tone":"second"}]},{"caption":{"en":"Step 10 turns the weight by 18.6 degrees. Its length goes from 1.07 to 1.02.","hi-Latn":"Step 10 weight ko 18.6 degree ghumata hai. Uski lambai 1.07 se 1.02 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,92,93],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,94,95],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"1.020","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"18.6 deg","tone":"second"}]},{"caption":{"en":"Step 11 turns the weight by 20.5 degrees. Its length goes from 1.02 to 0.98.","hi-Latn":"Step 11 weight ko 20.5 degree ghumata hai. Uski lambai 1.02 se 0.98 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,96,97],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,98,99],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"0.980","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"20.5 deg","tone":"second"}]},{"caption":{"en":"Step 12 turns the weight by 22.1 degrees. Its length goes from 0.98 to 0.95.","hi-Latn":"Step 12 weight ko 22.1 degree ghumata hai. Uski lambai 0.98 se 0.95 ho jaati hai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,100,101],"xLabel":"first weight","yLabel":"second weight","equal":true,"title":{"en":"The weight and where it has been","hi-Latn":"Weight aur wo kahan kahan tha"}},{"type":"plot","x":[0,12],"y":[0,2.6],"marks":[3,102,103],"xLabel":"step","yLabel":"length","title":{"en":"Length of the weight","hi-Latn":"Weight ki lambai"}}],"readouts":[{"label":"Length","value":"0.951","tone":"main"},{"label":"Circle","value":"0.896","tone":"good"},{"label":"Turn of this step","value":"22.1 deg","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do weight decay and the learning rate do to a weight under a norm layer?",
+    "back": "The gradient stands at a right angle to it and shrinks as 1 over its length. The squared length follows r2 → (1-p)^2·r2 + (lr·G)^2/r2 with p = lr·decay. It settles, and each step then turns the weight by the angle whose cosine is 1 - p."
+  },
+  "related": [
+    "ml-blame-through-the-batch",
+    "ml-length-apart-from-direction",
+    "ml-norm-before-or-after"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Weights jo sirf ghoomte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Ek case mein teen lines hain: `M lr decay steps`; phir `M` pehli lambaiyan; phir `M` sizes.",
+      "output_format": "Har case ke liye ek line mein `turn`, phir `M` lines, har vector ki ek: `length rate settled`. Sab 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 10`\n- `the sum of M over all cases ≤ 20000`\n- `0.01 ≤ first length ≤ 1000, 0.01 ≤ size ≤ 100`\n- `0.0001 ≤ lr ≤ 10, 0.00000001 ≤ decay ≤ 1`\n- `0.000000000001 ≤ lr · decay ≤ 0.5`\n- `0 ≤ steps ≤ 10^18; when steps > 2000, lr · decay ≥ 0.001`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek vector hamesha hota hai; 0 steps par lambai pehli lambai hi hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "`w` ke saath saath hi thoda chalo: loss nahi badalta. Isse `w` aur uske gradient ke beech ke angle ke baare mein kya pata chalta hai? Phir `w` ko double karo aur socho ki utne hi chhote move par loss kitni tezi se badalta hai.",
+        "Gradient `w` se right angle par hai aur uski lambai `size / length` hai. Decay `w` ko chhota karta hai, gradient ka step right angle par judta hai: Pythagoras purani lambai ke square se hi nayi ka square deta hai.",
+        "Bahut zyada steps ke liye tab ruko jab lambai ka square badalna band ho jaaye. Settled lambai naye ko purane ke barabar rakhne se milti hai. Wahan `1 - (1 - p)^2` ko `p * (2 - p)` likho, jahan `p` matlab `lr * decay` hai, warna chhota `p` rounding mein kho jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Plane mein ek asli vector rakho, uska gradient banao aur ek ek karke steps lo; settled lambai ko high precision mein range aadhi karte hue dhundo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare vectors ki lambai ke square ko ek saath aage badhao aur jab wo ruk jaaye to ruko; settled lambai aur turn closed forms se aate hain, jo digits khoye bina likhe gaye hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Decay weight ko aadha karta hai aur gradient ka step right angle par aata hai. Lambai 1 se lambai ka square 0.25 + 1 hai, lambai 2 se 1 + 0.25: dono 1.25. Settled lambai 1.0746 hai, aur wahan har step weight ko 60 degree ghumata hai."
+            },
+            {
+              "explanation": "Itne steps ke baad pehli lambai bhula di jaati hai. 4 guna bada size dugni lambai par rukta hai, aur uska effective rate ek chauthai hai; turn dono ka 8.11 degree hai. Case 2 mein koi step nahi hota."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek weight arrow step dar step ek centre ke chaaron taraf ghoomta hai. Tooti line wala gol wo lambai hai jahan wo ruk jaati hai. Chhota shuru ho to bahar kood kar wapas aata hai, lamba shuru ho to dheere dheere gol tak chhota hota hai; doosra plot lambai dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Norm layer ke neeche wale weight ke saath weight decay aur learning rate kya karte hain?",
+        "back": "Gradient us par right angle par khada hai aur 1 / lambai ki tarah ghatta hai. Lambai ka square r2 → (1-p)^2·r2 + (lr·G)^2/r2 par chalta hai, p = lr·decay. Wo ruk jaata hai, aur phir har step weight ko us angle se ghumata hai jiska cosine 1 - p hai."
+      }
+    }
+  }
+}

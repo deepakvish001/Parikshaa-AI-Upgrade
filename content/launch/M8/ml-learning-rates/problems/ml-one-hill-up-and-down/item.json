@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-hill-up-and-down",
+  "version": 1,
+  "title": "One hill, then a long way down",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "learning-rate",
+      "one-cycle",
+      "momentum"
+    ],
+    "patterns": [
+      "piecewise-schedule",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own program, numbers and tests; the classic idea is the one-cycle policy of Leslie Smith.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Learning rates",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `top`, `total`, `peak`, `start_div`, `end_div`; then `high`, `low` and `q`; then the `q` asked steps.",
+  "output_format": "For every asked step one line: the rate with 9 decimals and the momentum with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ total ≤ 1000000000`\n- `1 ≤ peak ≤ total − 2`\n- `1 ≤ q, the sum of q over all cases ≤ 30000`\n- `0 ≤ asked step ≤ total − 1`\n- `0.01 ≤ top ≤ 10000`\n- `1 ≤ start_div ≤ 100, 1 ≤ end_div ≤ 10000`\n- `0 ≤ low ≤ high < 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "total",
+      "type": "int",
+      "min": 3,
+      "max": 1000000000
+    },
+    {
+      "name": "peak",
+      "type": "int",
+      "min": 1,
+      "max": 999999998,
+      "note": "at most total - 2"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "top",
+      "type": "float",
+      "min": 0,
+      "max": 10000,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "start_div",
+      "type": "float",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "end_div",
+      "type": "float",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "high",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "below 1"
+    },
+    {
+      "name": "low",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most high"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one asked step.",
+    "floating": "Rates and momenta are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-reaches-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Repairs only the momentum; the way down is still divided by one move too many, so the last step stops short of the end rate."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-momentum-jumps-after-the-top.py"
+      },
+      "expect": "WA",
+      "why": "Repairs only the last step; on the way down the momentum still starts from the high value and falls again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-measured-from-the-top.py"
+      },
+      "expect": "WA",
+      "why": "Divides the top by end_div, but the end is counted from the start rate and lies far below it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n40 9 4 4 10\n0.95 0.85 5\n0 2 4 6 8\n",
+          "expected": "10.000000000 0.950000000\n25.000000000 0.900000000\n40.000000000 0.850000000\n20.500000000 0.900000000\n1.000000000 0.950000000\n",
+          "explanation": "The start is 40 / 4 = 10 and the end 10 / 10 = 1. Steps 2 and 6 are halfway up and halfway down, so they have the middle values 25 and 20.5, and the momentum is 0.9 both times."
+        },
+        {
+          "input": "1\n6 3 1 2 3\n0.90 0.50 3\n2 0 1\n",
+          "expected": "1.000000000 0.900000000\n3.000000000 0.900000000\n6.000000000 0.500000000\n",
+          "explanation": "One move up and one move down. Step 2 is the last: rate 3 / 3 = 1 and momentum back at 0.9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3 1 1 1\n0.90 0.10 1\n2\n",
+          "note": "the shortest ride, only its last step"
+        },
+        {
+          "input": "1\n5 3 1 5 10\n0.90 0.10 1\n0\n",
+          "note": "the shortest ride, only its first step"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10000 5 2 100 10000\n0.99 0.00 5\n0 1 2 3 4\n",
+          "note": "the largest rates and divisors"
+        },
+        {
+          "input": "1\n10000 1000000000 300000000 25 10000\n0.95 0.85 5\n0 299999999 300000000 300000001 999999999\n",
+          "note": "the longest run"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 10 8 4 4\n0.90 0.60 4\n7 8 9 0\n",
+          "note": "the top is the last but one step"
+        },
+        {
+          "input": "1\n8 10 1 4 4\n0.90 0.60 5\n0 1 2 5 9\n",
+          "note": "the top is step 1"
+        },
+        {
+          "input": "1\n7 6 2 1 1\n0.90 0.30 6\n0 1 2 3 4 5\n",
+          "note": "nothing divides: start, top and end are the same rate"
+        },
+        {
+          "input": "1\n50 7 3 10 5\n0.90 0.90 4\n0 3 5 6\n",
+          "note": "the momentum stays the same"
+        },
+        {
+          "input": "1\n100 12 4 20 100\n0.95 0.85 8\n11 11 10 5 5 4 3 0\n",
+          "note": "repeated steps in falling order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "tiny"
+        ],
+        [
+          12,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          8,
+          "early"
+        ],
+        [
+          14,
+          30,
+          8,
+          "late"
+        ],
+        [
+          15,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          10,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          3000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          500,
+          "tiny"
+        ],
+        [
+          32,
+          60,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a very small ride, 5 steps with the top at step 2, and write down by hand what every step should be. Then compare with what the program prints.",
+    "Follow $f$ at the last step. How many moves lie between step $P$ and step $T-1$? Count them on your fingers for the small ride.",
+    "Look at $f = 0$ on the way down. The glide must then give the value it starts from. Check for the rate and for the momentum which value that is."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Handle one asked step at a time: decide if it lies on the climb or on the way down, then use the glide formula twice."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Work out the part of the way done for all asked steps at once, with P moves on the climb and T - 1 - P moves on the way down, and give each glide its own first and last value."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A hill drawn from the rate of each step of a 21-step run, with a dot that rides over it, and below it the momentum of the same steps, which dips where the hill is high. A control moves the top of the hill.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"top","kind":"choice","label":{"en":"Step of the top","hi-Latn":"Choti ka step"},"values":["5","8","14"],"start":1}],"marks":[{"type":"area","points":[[0,12],[1,16.58],[2,28.58],[3,43.42],[4,55.42],[5,60],[6,59.35],[7,57.43],[8,54.33],[9,50.17],[10,45.15],[11,39.48],[12,33.4],[13,27.2],[14,21.12],[15,15.45],[16,10.43],[17,6.272],[18,3.168],[19,1.249],[20,0.6]],"tone":"mute"},{"type":"line","points":[[0,12],[1,16.58],[2,28.58],[3,43.42],[4,55.42],[5,60],[6,59.35],[7,57.43],[8,54.33],[9,50.17],[10,45.15],[11,39.48],[12,33.4],[13,27.2],[14,21.12],[15,15.45],[16,10.43],[17,6.272],[18,3.168],[19,1.249],[20,0.6]],"tone":"main"},{"type":"segments","pairs":[[0,12,20,12]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,12]],"tone":"main","big":true},{"type":"line","points":[[0,0.95],[1,0.9357],[2,0.8982],[3,0.8518],[4,0.8143],[5,0.8],[6,0.8016],[7,0.8065],[8,0.8143],[9,0.8248],[10,0.8375],[11,0.8518],[12,0.8672],[13,0.8828],[14,0.8982],[15,0.9125],[16,0.9252],[17,0.9357],[18,0.9435],[19,0.9484],[20,0.95]],"tone":"second"},{"type":"dots","points":[[0,0.95]],"tone":"second","big":true},{"type":"dots","points":[[2,28.58]],"tone":"main","big":true},{"type":"dots","points":[[2,0.8982]],"tone":"second","big":true},{"type":"dots","points":[[4,55.42]],"tone":"main","big":true},{"type":"dots","points":[[4,0.8143]],"tone":"second","big":true},{"type":"dots","points":[[5,60]],"tone":"good","big":true},{"type":"dots","points":[[5,0.8]],"tone":"second","big":true},{"type":"dots","points":[[6,59.35]],"tone":"main","big":true},{"type":"dots","points":[[6,0.8016]],"tone":"second","big":true},{"type":"dots","points":[[8,54.33]],"tone":"main","big":true},{"type":"dots","points":[[8,0.8143]],"tone":"second","big":true},{"type":"dots","points":[[10,45.15]],"tone":"main","big":true},{"type":"dots","points":[[10,0.8375]],"tone":"second","big":true},{"type":"dots","points":[[12,33.4]],"tone":"main","big":true},{"type":"dots","points":[[12,0.8672]],"tone":"second","big":true},{"type":"dots","points":[[14,21.12]],"tone":"main","big":true},{"type":"dots","points":[[14,0.8982]],"tone":"second","big":true},{"type":"dots","points":[[16,10.43]],"tone":"main","big":true},{"type":"dots","points":[[16,0.9252]],"tone":"second","big":true},{"type":"dots","points":[[18,3.168]],"tone":"main","big":true},{"type":"dots","points":[[18,0.9435]],"tone":"second","big":true},{"type":"dots","points":[[20,0.6]],"tone":"main","big":true},{"type":"dots","points":[[20,0.95]],"tone":"second","big":true},{"type":"area","points":[[0,12],[1,13.83],[2,19.03],[3,26.82],[4,36],[5,45.18],[6,52.97],[7,58.17],[8,60],[9,58.99],[10,56.02],[11,51.3],[12,45.15],[13,37.99],[14,30.3],[15,22.61],[16,15.45],[17,9.299],[18,4.579],[19,1.612],[20,0.6]],"tone":"mute"},{"type":"line","points":[[0,12],[1,13.83],[2,19.03],[3,26.82],[4,36],[5,45.18],[6,52.97],[7,58.17],[8,60],[9,58.99],[10,56.02],[11,51.3],[12,45.15],[13,37.99],[14,30.3],[15,22.61],[16,15.45],[17,9.299],[18,4.579],[19,1.612],[20,0.6]],"tone":"main"},{"type":"line","points":[[0,0.95],[1,0.9443],[2,0.928],[3,0.9037],[4,0.875],[5,0.8463],[6,0.822],[7,0.8057],[8,0.8],[9,0.8026],[10,0.81],[11,0.822],[12,0.8375],[13,0.8556],[14,0.875],[15,0.8944],[16,0.9125],[17,0.928],[18,0.94],[19,0.9474],[20,0.95]],"tone":"second"},{"type":"dots","points":[[2,19.03]],"tone":"main","big":true},{"type":"dots","points":[[2,0.928]],"tone":"second","big":true},{"type":"dots","points":[[4,36]],"tone":"main","big":true},{"type":"dots","points":[[4,0.875]],"tone":"second","big":true},{"type":"dots","points":[[6,52.97]],"tone":"main","big":true},{"type":"dots","points":[[6,0.822]],"tone":"second","big":true},{"type":"dots","points":[[8,60]],"tone":"good","big":true},{"type":"dots","points":[[8,0.8]],"tone":"second","big":true},{"type":"dots","points":[[10,56.02]],"tone":"main","big":true},{"type":"dots","points":[[10,0.81]],"tone":"second","big":true},{"type":"dots","points":[[12,45.15]],"tone":"main","big":true},{"type":"dots","points":[[12,0.8375]],"tone":"second","big":true},{"type":"dots","points":[[14,30.3]],"tone":"main","big":true},{"type":"dots","points":[[14,0.875]],"tone":"second","big":true},{"type":"dots","points":[[16,15.45]],"tone":"main","big":true},{"type":"dots","points":[[16,0.9125]],"tone":"second","big":true},{"type":"dots","points":[[18,4.579]],"tone":"main","big":true},{"type":"dots","points":[[18,0.94]],"tone":"second","big":true},{"type":"area","points":[[0,12],[1,12.6],[2,14.38],[3,17.24],[4,21.04],[5,25.59],[6,30.66],[7,36],[8,41.34],[9,46.41],[10,50.96],[11,54.76],[12,57.62],[13,59.4],[14,60],[15,56.02],[16,45.15],[17,30.3],[18,15.45],[19,4.579],[20,0.6]],"tone":"mute"},{"type":"line","points":[[0,12],[1,12.6],[2,14.38],[3,17.24],[4,21.04],[5,25.59],[6,30.66],[7,36],[8,41.34],[9,46.41],[10,50.96],[11,54.76],[12,57.62],[13,59.4],[14,60],[15,56.02],[16,45.15],[17,30.3],[18,15.45],[19,4.579],[20,0.6]],"tone":"main"},{"type":"line","points":[[0,0.95],[1,0.9481],[2,0.9426],[3,0.9336],[4,0.9218],[5,0.9075],[6,0.8917],[7,0.875],[8,0.8583],[9,0.8425],[10,0.8282],[11,0.8164],[12,0.8074],[13,0.8019],[14,0.8],[15,0.81],[16,0.8375],[17,0.875],[18,0.9125],[19,0.94],[20,0.95]],"tone":"second"},{"type":"dots","points":[[2,14.38]],"tone":"main","big":true},{"type":"dots","points":[[2,0.9426]],"tone":"second","big":true},{"type":"dots","points":[[4,21.04]],"tone":"main","big":true},{"type":"dots","points":[[4,0.9218]],"tone":"second","big":true},{"type":"dots","points":[[6,30.66]],"tone":"main","big":true},{"type":"dots","points":[[6,0.8917]],"tone":"second","big":true},{"type":"dots","points":[[8,41.34]],"tone":"main","big":true},{"type":"dots","points":[[8,0.8583]],"tone":"second","big":true},{"type":"dots","points":[[10,50.96]],"tone":"main","big":true},{"type":"dots","points":[[10,0.8282]],"tone":"second","big":true},{"type":"dots","points":[[12,57.62]],"tone":"main","big":true},{"type":"dots","points":[[12,0.8074]],"tone":"second","big":true},{"type":"dots","points":[[14,60]],"tone":"good","big":true},{"type":"dots","points":[[14,0.8]],"tone":"second","big":true},{"type":"dots","points":[[16,45.15]],"tone":"main","big":true},{"type":"dots","points":[[16,0.8375]],"tone":"second","big":true},{"type":"dots","points":[[18,15.45]],"tone":"main","big":true},{"type":"dots","points":[[18,0.9125]],"tone":"second","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 0: the ride starts at rate 12.0 with the momentum 0.95.","hi-Latn":"Step 0: safar rate 12.0 aur momentum 0.95 se shuru hota hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[0,1,2,3],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[4,5],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"12.0","tone":"main"},{"label":"Momentum","value":"0.950","tone":"second"}]},{"caption":{"en":"Step 2, climbing: the rate has grown to 28.6 and the momentum is 0.898.","hi-Latn":"Step 2, chadhai: rate badh kar 28.6 hua aur momentum 0.898 hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[0,1,2,6],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[4,7],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"28.6","tone":"main"},{"label":"Momentum","value":"0.898","tone":"second"}]},{"caption":{"en":"Step 4, climbing: the rate has grown to 55.4 and the momentum is 0.814.","hi-Latn":"Step 4, chadhai: rate badh kar 55.4 hua aur momentum 0.814 hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[0,1,2,8],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[4,9],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"55.4","tone":"main"},{"label":"Momentum","value":"0.814","tone":"second"}]},{"caption":{"en":"The top, step 5: the rate is 60.0, its largest, and the momentum 0.80, its smallest.","hi-Latn":"Choti, step 5: rate 60.0 sabse bada hai aur momentum 0.80 sabse chhota."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[0,1,2,10],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[4,11],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"60.0","tone":"main"},{"label":"Momentum","value":"0.800","tone":"second"}]},{"caption":{"en":"Step 6, riding down: the rate is 59.4 and the momentum is back up to 0.802.","hi-Latn":"Step 6, dhalaan: rate 59.4 hai aur momentum wapas 0.802 tak aaya."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[0,1,2,12],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[4,13],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"59.4","tone":"main"},{"label":"Momentum","value":"0.802","tone":"second"}]},{"caption":{"en":"Step 8, riding down: the rate is 54.3 and the momentum is back up to 0.814.","hi-Latn":"Step 8, dhalaan: rate 54.3 hai aur momentum wapas 0.814 tak aaya."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[0,1,2,14],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[4,15],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"54.3","tone":"main"},{"label":"Momentum","value":"0.814","tone":"second"}]},{"caption":{"en":"Step 10, riding down: the rate is 45.1 and the momentum is back up to 0.838.","hi-Latn":"Step 10, dhalaan: rate 45.1 hai aur momentum wapas 0.838 tak aaya."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[0,1,2,16],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[4,17],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"45.1","tone":"main"},{"label":"Momentum","value":"0.838","tone":"second"}]},{"caption":{"en":"Step 12, riding down: the rate is 33.4 and the momentum is back up to 0.867.","hi-Latn":"Step 12, dhalaan: rate 33.4 hai aur momentum wapas 0.867 tak aaya."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[0,1,2,18],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[4,19],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"33.4","tone":"main"},{"label":"Momentum","value":"0.867","tone":"second"}]},{"caption":{"en":"Step 14, riding down: the rate is 21.1 and the momentum is back up to 0.898.","hi-Latn":"Step 14, dhalaan: rate 21.1 hai aur momentum wapas 0.898 tak aaya."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[0,1,2,20],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[4,21],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"21.1","tone":"main"},{"label":"Momentum","value":"0.898","tone":"second"}]},{"caption":{"en":"Step 16, riding down: the rate is 10.4 and the momentum is back up to 0.925.","hi-Latn":"Step 16, dhalaan: rate 10.4 hai aur momentum wapas 0.925 tak aaya."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[0,1,2,22],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[4,23],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"10.4","tone":"main"},{"label":"Momentum","value":"0.925","tone":"second"}]},{"caption":{"en":"Step 18, riding down: the rate is 3.2 and the momentum is back up to 0.944.","hi-Latn":"Step 18, dhalaan: rate 3.2 hai aur momentum wapas 0.944 tak aaya."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[0,1,2,24],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[4,25],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"3.2","tone":"main"},{"label":"Momentum","value":"0.944","tone":"second"}]},{"caption":{"en":"Step 20, the last: the rate is only 0.6, far below the 12.0 it began with.","hi-Latn":"Step 20, aakhri: rate sirf 0.6 hai, shuruaat ke 12.0 se bahut neeche."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[0,1,2,26],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[4,27],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"0.6","tone":"main"},{"label":"Momentum","value":"0.950","tone":"second"}]}]},{"frames":[{"caption":{"en":"Step 0: the ride starts at rate 12.0 with the momentum 0.95.","hi-Latn":"Step 0: safar rate 12.0 aur momentum 0.95 se shuru hota hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[28,29,2,3],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[30,5],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"12.0","tone":"main"},{"label":"Momentum","value":"0.950","tone":"second"}]},{"caption":{"en":"Step 2, climbing: the rate has grown to 19.0 and the momentum is 0.928.","hi-Latn":"Step 2, chadhai: rate badh kar 19.0 hua aur momentum 0.928 hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[28,29,2,31],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[30,32],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"19.0","tone":"main"},{"label":"Momentum","value":"0.928","tone":"second"}]},{"caption":{"en":"Step 4, climbing: the rate has grown to 36.0 and the momentum is 0.875.","hi-Latn":"Step 4, chadhai: rate badh kar 36.0 hua aur momentum 0.875 hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[28,29,2,33],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[30,34],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"36.0","tone":"main"},{"label":"Momentum","value":"0.875","tone":"second"}]},{"caption":{"en":"Step 6, climbing: the rate has grown to 53.0 and the momentum is 0.822.","hi-Latn":"Step 6, chadhai: rate badh kar 53.0 hua aur momentum 0.822 hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[28,29,2,35],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[30,36],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"53.0","tone":"main"},{"label":"Momentum","value":"0.822","tone":"second"}]},{"caption":{"en":"The top, step 8: the rate is 60.0, its largest, and the momentum 0.80, its smallest.","hi-Latn":"Choti, step 8: rate 60.0 sabse bada hai aur momentum 0.80 sabse chhota."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[28,29,2,37],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[30,38],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"60.0","tone":"main"},{"label":"Momentum","value":"0.800","tone":"second"}]},{"caption":{"en":"Step 10, riding down: the rate is 56.0 and the momentum is back up to 0.810.","hi-Latn":"Step 10, dhalaan: rate 56.0 hai aur momentum wapas 0.810 tak aaya."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[28,29,2,39],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[30,40],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"56.0","tone":"main"},{"label":"Momentum","value":"0.810","tone":"second"}]},{"caption":{"en":"Step 12, riding down: the rate is 45.1 and the momentum is back up to 0.838.","hi-Latn":"Step 12, dhalaan: rate 45.1 hai aur momentum wapas 0.838 tak aaya."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[28,29,2,41],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[30,42],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"45.1","tone":"main"},{"label":"Momentum","value":"0.838","tone":"second"}]},{"caption":{"en":"Step 14, riding down: the rate is 30.3 and the momentum is back up to 0.875.","hi-Latn":"Step 14, dhalaan: rate 30.3 hai aur momentum wapas 0.875 tak aaya."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[28,29,2,43],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[30,44],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"30.3","tone":"main"},{"label":"Momentum","value":"0.875","tone":"second"}]},{"caption":{"en":"Step 16, riding down: the rate is 15.5 and the momentum is back up to 0.912.","hi-Latn":"Step 16, dhalaan: rate 15.5 hai aur momentum wapas 0.912 tak aaya."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[28,29,2,45],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[30,46],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"15.5","tone":"main"},{"label":"Momentum","value":"0.912","tone":"second"}]},{"caption":{"en":"Step 18, riding down: the rate is 4.6 and the momentum is back up to 0.940.","hi-Latn":"Step 18, dhalaan: rate 4.6 hai aur momentum wapas 0.940 tak aaya."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[28,29,2,47],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[30,48],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"4.6","tone":"main"},{"label":"Momentum","value":"0.940","tone":"second"}]},{"caption":{"en":"Step 20, the last: the rate is only 0.6, far below the 12.0 it began with.","hi-Latn":"Step 20, aakhri: rate sirf 0.6 hai, shuruaat ke 12.0 se bahut neeche."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[28,29,2,26],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[30,27],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"0.6","tone":"main"},{"label":"Momentum","value":"0.950","tone":"second"}]}]},{"frames":[{"caption":{"en":"Step 0: the ride starts at rate 12.0 with the momentum 0.95.","hi-Latn":"Step 0: safar rate 12.0 aur momentum 0.95 se shuru hota hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[49,50,2,3],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[51,5],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"12.0","tone":"main"},{"label":"Momentum","value":"0.950","tone":"second"}]},{"caption":{"en":"Step 2, climbing: the rate has grown to 14.4 and the momentum is 0.943.","hi-Latn":"Step 2, chadhai: rate badh kar 14.4 hua aur momentum 0.943 hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[49,50,2,52],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[51,53],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"14.4","tone":"main"},{"label":"Momentum","value":"0.943","tone":"second"}]},{"caption":{"en":"Step 4, climbing: the rate has grown to 21.0 and the momentum is 0.922.","hi-Latn":"Step 4, chadhai: rate badh kar 21.0 hua aur momentum 0.922 hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[49,50,2,54],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[51,55],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"21.0","tone":"main"},{"label":"Momentum","value":"0.922","tone":"second"}]},{"caption":{"en":"Step 6, climbing: the rate has grown to 30.7 and the momentum is 0.892.","hi-Latn":"Step 6, chadhai: rate badh kar 30.7 hua aur momentum 0.892 hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[49,50,2,56],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[51,57],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"30.7","tone":"main"},{"label":"Momentum","value":"0.892","tone":"second"}]},{"caption":{"en":"Step 8, climbing: the rate has grown to 41.3 and the momentum is 0.858.","hi-Latn":"Step 8, chadhai: rate badh kar 41.3 hua aur momentum 0.858 hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[49,50,2,58],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[51,59],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"41.3","tone":"main"},{"label":"Momentum","value":"0.858","tone":"second"}]},{"caption":{"en":"Step 10, climbing: the rate has grown to 51.0 and the momentum is 0.828.","hi-Latn":"Step 10, chadhai: rate badh kar 51.0 hua aur momentum 0.828 hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[49,50,2,60],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[51,61],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"51.0","tone":"main"},{"label":"Momentum","value":"0.828","tone":"second"}]},{"caption":{"en":"Step 12, climbing: the rate has grown to 57.6 and the momentum is 0.807.","hi-Latn":"Step 12, chadhai: rate badh kar 57.6 hua aur momentum 0.807 hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[49,50,2,62],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[51,63],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"57.6","tone":"main"},{"label":"Momentum","value":"0.807","tone":"second"}]},{"caption":{"en":"The top, step 14: the rate is 60.0, its largest, and the momentum 0.80, its smallest.","hi-Latn":"Choti, step 14: rate 60.0 sabse bada hai aur momentum 0.80 sabse chhota."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[49,50,2,64],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[51,65],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"60.0","tone":"main"},{"label":"Momentum","value":"0.800","tone":"second"}]},{"caption":{"en":"Step 16, riding down: the rate is 45.1 and the momentum is back up to 0.838.","hi-Latn":"Step 16, dhalaan: rate 45.1 hai aur momentum wapas 0.838 tak aaya."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[49,50,2,66],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[51,67],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"45.1","tone":"main"},{"label":"Momentum","value":"0.838","tone":"second"}]},{"caption":{"en":"Step 18, riding down: the rate is 15.5 and the momentum is back up to 0.912.","hi-Latn":"Step 18, dhalaan: rate 15.5 hai aur momentum wapas 0.912 tak aaya."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[49,50,2,68],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[51,69],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"15.5","tone":"main"},{"label":"Momentum","value":"0.912","tone":"second"}]},{"caption":{"en":"Step 20, the last: the rate is only 0.6, far below the 12.0 it began with.","hi-Latn":"Step 20, aakhri: rate sirf 0.6 hai, shuruaat ke 12.0 se bahut neeche."},"panels":[{"type":"plot","x":[0,20],"y":[0,70],"marks":[49,50,2,26],"xLabel":"step","yLabel":"rate","title":{"en":"The hill: rate (dashed: its start)","hi-Latn":"Pahadi: rate (dashed: shuruaat)"}},{"type":"plot","x":[0,20],"y":[0.75,1],"marks":[51,27],"xLabel":"step","yLabel":"momentum","title":{"en":"The dip: momentum","hi-Latn":"Gaddha: momentum"}}],"readouts":[{"label":"Rate","value":"0.6","tone":"main"},{"label":"Momentum","value":"0.950","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In a one-cycle plan, how many moves lie between the top at step P and the last of T steps, and what does the momentum do there?",
+    "back": "T - 1 - P moves, because the last step is T - 1. The momentum goes against the rate: it climbs back from low to high while the rate falls far below its start."
+  },
+  "related": [
+    "ml-warm-up-then-glide",
+    "ml-restart-the-glide"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek chadhai, phir lambi dhalaan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `top`, `total`, `peak`, `start_div`, `end_div`; phir `high`, `low` aur `q`; phir `q` pooche gaye steps.",
+      "output_format": "Har pooche gaye step ke liye ek line: rate 9 decimals ke saath aur momentum 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ total ≤ 1000000000`\n- `1 ≤ peak ≤ total − 2`\n- `1 ≤ q, the sum of q over all cases ≤ 30000`\n- `0 ≤ asked step ≤ total − 1`\n- `0.01 ≤ top ≤ 10000`\n- `1 ≤ start_div ≤ 100, 1 ≤ end_div ≤ 10000`\n- `0 ≤ low ≤ high < 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step hamesha poocha jaata hai.",
+        "floating": "Rates aur momenta 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek bahut chhota safar lo, 5 steps aur choti step 2 par, aur haath se likho ki har step par kya hona chahiye. Phir program ke output se milao.",
+        "Aakhri step par $f$ ko dekho. Step $P$ aur step $T-1$ ke beech kitne kadam hain? Chhote safar ke liye ungliyon par gino.",
+        "Dhalaan par $f = 0$ dekho. Tab glide ko wahi value deni chahiye jahan se wo shuru hota hai. Rate aur momentum dono ke liye dekho ki wo value kaunsi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek step lo: dekho wo chadhai par hai ya dhalaan par, phir glide ka formula do baar lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sab steps ke liye ek saath nikalo ki raasta kitna ho chuka, chadhai par P kadam aur dhalaan par T - 1 - P kadam, aur har glide ko uski apni pehli aur aakhri value do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Start 40 / 4 = 10 hai aur end 10 / 10 = 1. Steps 2 aur 6 chadhai aur dhalaan ke beech mein hain, isliye beech ki values 25 aur 20.5 hain, aur momentum dono baar 0.9 hai."
+            },
+            {
+              "explanation": "Ek kadam upar aur ek kadam neeche. Step 2 aakhri hai: rate 3 / 3 = 1 aur momentum wapas 0.9."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "21 steps ke run ke rate se bani ek pahadi, jis par ek dot chalta hai, aur uske neeche unhi steps ka momentum, jo wahan jhukta hai jahan pahadi oonchi hai. Control se choti ki jagah badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "One-cycle plan mein step P ki choti aur T steps ke aakhri step ke beech kitne kadam hain, aur wahan momentum kya karta hai?",
+        "back": "T - 1 - P kadam, kyunki aakhri step T - 1 hai. Momentum rate ke ulta chalta hai: rate shuruaat se bhi neeche girta hai aur momentum low se wapas high tak chadhta hai."
+      }
+    }
+  }
+}

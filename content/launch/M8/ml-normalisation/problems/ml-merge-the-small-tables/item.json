@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-merge-the-small-tables",
+  "version": 1,
+  "title": "Many small tables, one true spread",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "normalisation",
+      "batch-statistics",
+      "variance"
+    ],
+    "patterns": [
+      "weighted-mean",
+      "variance-decomposition",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic merging of partial means and variances, as synchronised batch norm does across workers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Normalisation layers",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `K D`. Then comes a line with the `K` counts, then `K` lines with the `D` means of each worker, then `K` lines with the `D` variances of each worker.",
+  "output_format": "For every case first a line with `share`, then `D` lines, one a feature: `mean var plain`. All numbers have 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ K ≤ 5000, 1 ≤ D ≤ 200`\n- `the sum of K · D over all cases ≤ 50000`\n- `0 ≤ count ≤ 1000, at least one count is above 0`\n- `-1000000 ≤ mean ≤ 1000000, 0 ≤ variance ≤ 10000, at most 4 decimals`\n- `a count of 1 has variances 0; a count of 0 has means and variances 0`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of K · D over all cases is at most 50000"
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "mean",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "variance",
+      "type": "float",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one worker always has a row; workers with no rows are left out.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-gaps-between-tables.py"
+      },
+      "expect": "WA",
+      "why": "Averages the variances with the right weights but leaves out how far the workers' means are from each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-worker-counts-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Gives a worker with one row the same weight as a worker with a hundred."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-square-of-the-mean-taken-off.py"
+      },
+      "expect": "WA",
+      "why": "Right on paper, but it subtracts two squares of about 10 to the 12, and the small variance is lost in the rounding."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-workers-in-the-average.py"
+      },
+      "expect": "WA",
+      "why": "Divides the two plain averages by all workers, also those that had no rows."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2\n3 1\n2.0000 10.0000\n6.0000 10.0000\n4.0000 1.0000\n0.0000 0.0000\n1 1\n4\n5.0000\n2.0000\n",
+          "expected": "0.333333333\n3.000000000 6.000000000 2.000000000\n10.000000000 0.750000000 0.500000000\n0.750000000\n5.000000000 2.000000000 2.000000000\n",
+          "explanation": "In case 1 there are 4 rows. Feature 1 has mean 12 / 4 = 3; its variance is 6, while the plain average shows 2. The share is (2/3 + 0) / 2. In case 2 one worker has the whole batch."
+        },
+        {
+          "input": "1\n3 1\n2 2 4\n1.0000\n5.0000\n3.0000\n1.0000\n1.0000\n2.0000\n",
+          "expected": "0.583333333\n3.000000000 3.500000000 1.333333333\n",
+          "explanation": "Eight rows with mean 3. The two workers with 2 rows sit 2 away from it, which adds 2 to the weighted average 1.5 of the variances."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n7.5000\n0.0000\n",
+          "note": "one worker, one row"
+        },
+        {
+          "input": "1\n1 2\n2\n-3.0000 4.0000\n0.2500 9.0000\n",
+          "note": "one worker, two features"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n2 3 4\n1000000.0000 -1000000.0000\n999999.5000 -999999.0000\n999999.0000 -999998.7500\n0.2500 0.5000\n0.1250 0.0100\n0.0400 0.0000\n",
+          "note": "the largest means with a small variance"
+        },
+        {
+          "input": "1\n3 1\n1000 1 1000\n1.0000\n500.0000\n1.0000\n10000.0000\n0.0000\n0.0000\n",
+          "note": "the largest counts and the smallest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n1 1 1 1\n1.0000 5.0000\n2.0000 5.0000\n3.0000 5.0000\n6.0000 5.0000\n0.0000 0.0000\n0.0000 0.0000\n0.0000 0.0000\n0.0000 0.0000\n",
+          "note": "every worker has one row: no worker sees any spread"
+        },
+        {
+          "input": "1\n5 1\n0 3 0 5 0\n0.0000\n2.0000\n0.0000\n-2.0000\n0.0000\n0.0000\n1.0000\n0.0000\n3.0000\n0.0000\n",
+          "note": "empty workers first, in the middle and last"
+        },
+        {
+          "input": "1\n2 2\n4 4\n3.0000 -1.0000\n3.0000 -1.0000\n2.0000 6.0000\n4.0000 0.0000\n",
+          "note": "equal means and equal counts: the plain average is right"
+        },
+        {
+          "input": "1\n2 1\n1 9\n0.0000\n10.0000\n0.0000\n0.0000\n",
+          "note": "no spread inside, all of it between"
+        },
+        {
+          "input": "1\n3 3\n1 2 6\n1.0000 2.0000 3.0000\n4.0000 -5.0000 6.0000\n7.0000 8.0000 -9.0000\n0.0000 0.0000 0.0000\n1.0000 2.0000 3.0000\n4.0000 5.0000 6.0000\n",
+          "note": "as many workers as features, so a wrong axis still runs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          4,
+          "holes"
+        ],
+        [
+          13,
+          30,
+          5,
+          3,
+          "far"
+        ],
+        [
+          14,
+          30,
+          6,
+          3,
+          "ones"
+        ],
+        [
+          15,
+          30,
+          5,
+          4,
+          "same"
+        ],
+        [
+          16,
+          60,
+          8,
+          5,
+          "holes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          50,
+          "full"
+        ],
+        [
+          22,
+          1,
+          5000,
+          10,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          10,
+          "far"
+        ],
+        [
+          32,
+          60,
+          40,
+          10,
+          "holes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The sum of all rows of a worker is easy to get back from its count and its mean. What does that give for the mean of the batch?",
+    "Take one worker's rows and measure them from the mean of the whole batch, not from their own. How much larger is their average squared distance? Try two rows, 1 and 3, seen from 5.",
+    "The average squared distance from any point is the worker's own variance plus the squared gap between the worker's mean and that point. Weigh these by the counts. Work with the gaps, not with squares of the large means."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N · D)",
+      "space": "O(N)",
+      "summary": "Make up rows for each worker that have exactly its count, mean and variance, put them all in one list and use the definition of the variance."
+    },
+    {
+      "name": "optimal",
+      "time": "O(K · D)",
+      "space": "O(K · D)",
+      "summary": "Weigh the means by the counts, then add to each worker's variance the squared gap between its mean and the merged mean, and weigh those sums by the counts too."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three workers hold a few rows each, drawn as dots on three lines, with a bar for the spread each one sees. A slider pulls the workers apart: the average of the small spreads does not move, the spread of the whole batch grows.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pull","kind":"slider","label":{"en":"Pull the workers apart","hi-Latn":"Workers ko door kheencho"},"values":["0","0.8","1.6","2.4","3.2"],"start":2}],"marks":[{"type":"segments","pairs":[[-4,3,7,3]],"tone":"mute"},{"type":"dots","points":[[-1,3],[0.4,3],[1.2,3],[0.2,3]],"tone":"mute","big":true},{"type":"segments","pairs":[[-4,2,7,2]],"tone":"mute"},{"type":"dots","points":[[-0.6,2],[0.8,2]],"tone":"mute","big":true},{"type":"segments","pairs":[[-4,1,7,1]],"tone":"mute"},{"type":"dots","points":[[-1.1,1],[0.1,1],[0.7,1]],"tone":"mute","big":true},{"type":"dots","points":[[-1,3],[0.4,3],[1.2,3],[0.2,3]],"tone":"second","big":true},{"type":"rects","boxes":[[-0.5874,2.78,0.9874,3.22]],"tone":"second"},{"type":"dots","points":[[-0.6,2],[0.8,2]],"tone":"third","big":true},{"type":"rects","boxes":[[-0.6,1.78,0.8,2.22]],"tone":"third"},{"type":"dots","points":[[-1.1,1],[0.1,1],[0.7,1]],"tone":"main","big":true},{"type":"rects","boxes":[[-0.8483,0.78,0.6483,1.22]],"tone":"main"},{"type":"dots","points":[[-1,0],[0.4,0],[1.2,0],[0.2,0],[-0.6,0],[0.8,0],[-1.1,0],[0.1,0],[0.7,0]],"tone":"good"},{"type":"rects","boxes":[[-0.6893,-0.22,0.8448,0.22]],"tone":"good"},{"type":"dots","points":[[-1.8,3],[-0.4,3],[0.4,3],[-0.6,3]],"tone":"mute","big":true},{"type":"dots","points":[[0.18,1],[1.38,1],[1.98,1]],"tone":"mute","big":true},{"type":"dots","points":[[-1.8,3],[-0.4,3],[0.4,3],[-0.6,3]],"tone":"second","big":true},{"type":"rects","boxes":[[-1.387,2.78,0.1874,3.22]],"tone":"second"},{"type":"dots","points":[[0.18,1],[1.38,1],[1.98,1]],"tone":"main","big":true},{"type":"rects","boxes":[[0.4317,0.78,1.928,1.22]],"tone":"main"},{"type":"dots","points":[[-1.8,0],[-0.4,0],[0.4,0],[-0.6,0],[-0.6,0],[0.8,0],[0.18,0],[1.38,0],[1.98,0]],"tone":"good"},{"type":"rects","boxes":[[-0.9352,-0.22,1.233,0.22]],"tone":"good"},{"type":"dots","points":[[-2.6,3],[-1.2,3],[-0.4,3],[-1.4,3]],"tone":"mute","big":true},{"type":"dots","points":[[1.46,1],[2.66,1],[3.26,1]],"tone":"mute","big":true},{"type":"dots","points":[[-2.6,3],[-1.2,3],[-0.4,3],[-1.4,3]],"tone":"second","big":true},{"type":"rects","boxes":[[-2.187,2.78,-0.6126,3.22]],"tone":"second"},{"type":"dots","points":[[1.46,1],[2.66,1],[3.26,1]],"tone":"main","big":true},{"type":"rects","boxes":[[1.712,0.78,3.208,1.22]],"tone":"main"},{"type":"dots","points":[[-2.6,0],[-1.2,0],[-0.4,0],[-1.4,0],[-0.6,0],[0.8,0],[1.46,0],[2.66,0],[3.26,0]],"tone":"good"},{"type":"rects","boxes":[[-1.627,-0.22,2.067,0.22]],"tone":"good"},{"type":"dots","points":[[-3.4,3],[-2,3],[-1.2,3],[-2.2,3]],"tone":"mute","big":true},{"type":"dots","points":[[2.74,1],[3.94,1],[4.54,1]],"tone":"mute","big":true},{"type":"dots","points":[[-3.4,3],[-2,3],[-1.2,3],[-2.2,3]],"tone":"second","big":true},{"type":"rects","boxes":[[-2.987,2.78,-1.413,3.22]],"tone":"second"},{"type":"dots","points":[[2.74,1],[3.94,1],[4.54,1]],"tone":"main","big":true},{"type":"rects","boxes":[[2.992,0.78,4.488,1.22]],"tone":"main"},{"type":"dots","points":[[-3.4,0],[-2,0],[-1.2,0],[-2.2,0],[-0.6,0],[0.8,0],[2.74,0],[3.94,0],[4.54,0]],"tone":"good"},{"type":"rects","boxes":[[-2.411,-0.22,2.993,0.22]],"tone":"good"},{"type":"dots","points":[[-4.2,3],[-2.8,3],[-2,3],[-3,3]],"tone":"mute","big":true},{"type":"dots","points":[[4.02,1],[5.22,1],[5.82,1]],"tone":"mute","big":true},{"type":"dots","points":[[-4.2,3],[-2.8,3],[-2,3],[-3,3]],"tone":"second","big":true},{"type":"rects","boxes":[[-3.787,2.78,-2.213,3.22]],"tone":"second"},{"type":"dots","points":[[4.02,1],[5.22,1],[5.82,1]],"tone":"main","big":true},{"type":"rects","boxes":[[4.272,0.78,5.768,1.22]],"tone":"main"},{"type":"dots","points":[[-4.2,0],[-2.8,0],[-2,0],[-3,0],[-0.6,0],[0.8,0],[4.02,0],[5.22,0],[5.82,0]],"tone":"good"},{"type":"rects","boxes":[[-3.221,-0.22,3.946,0.22]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Nine rows sit with three workers. No worker sees the rows of the others.","hi-Latn":"Nau rows teen workers ke paas hain. Koi worker doosre ki rows nahi dekhta."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,1,2,3,4,5],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0,0,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"0.0"}]},{"caption":{"en":"Worker A has 4 rows: mean 0.20, variance 0.62.","hi-Latn":"Worker A ke paas 4 rows hain: mean 0.20, variance 0.62."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,6,7,2,3,4,5],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"0.0"}]},{"caption":{"en":"Worker B has 2 rows: mean 0.10, variance 0.49.","hi-Latn":"Worker B ke paas 2 rows hain: mean 0.10, variance 0.49."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,6,7,2,8,9,4,5],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0.49,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"0.0"}]},{"caption":{"en":"C shows 0.56. The average of the three is 0.56, but all nine rows together have 0.59.","hi-Latn":"C ka 0.56 hai. Teeno ka average 0.56 hai, par nau rows milakar 0.59 hai."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,6,7,2,8,9,4,10,11,12,13],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0.49,0.56,0.5567,0.5884],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Average","value":"0.56","tone":"bad"},{"label":"All rows","value":"0.59","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nine rows sit with three workers. No worker sees the rows of the others.","hi-Latn":"Nau rows teen workers ke paas hain. Koi worker doosre ki rows nahi dekhta."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,14,2,3,4,15],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0,0,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"0.8"}]},{"caption":{"en":"Worker A has 4 rows: mean -0.60, variance 0.62.","hi-Latn":"Worker A ke paas 4 rows hain: mean -0.60, variance 0.62."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,16,17,2,3,4,15],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"0.8"}]},{"caption":{"en":"Worker B has 2 rows: mean 0.10, variance 0.49.","hi-Latn":"Worker B ke paas 2 rows hain: mean 0.10, variance 0.49."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,16,17,2,8,9,4,15],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0.49,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"0.8"}]},{"caption":{"en":"C shows 0.56. The average of the three is 0.56, but all nine rows together have 1.18.","hi-Latn":"C ka 0.56 hai. Teeno ka average 0.56 hai, par nau rows milakar 1.18 hai."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,16,17,2,8,9,4,18,19,20,21],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0.49,0.56,0.5567,1.175],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Average","value":"0.56","tone":"bad"},{"label":"All rows","value":"1.18","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nine rows sit with three workers. No worker sees the rows of the others.","hi-Latn":"Nau rows teen workers ke paas hain. Koi worker doosre ki rows nahi dekhta."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,22,2,3,4,23],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0,0,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"1.6"}]},{"caption":{"en":"Worker A has 4 rows: mean -1.40, variance 0.62.","hi-Latn":"Worker A ke paas 4 rows hain: mean -1.40, variance 0.62."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,24,25,2,3,4,23],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"1.6"}]},{"caption":{"en":"Worker B has 2 rows: mean 0.10, variance 0.49.","hi-Latn":"Worker B ke paas 2 rows hain: mean 0.10, variance 0.49."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,24,25,2,8,9,4,23],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0.49,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"1.6"}]},{"caption":{"en":"C shows 0.56. The average of the three is 0.56, but all nine rows together have 3.41.","hi-Latn":"C ka 0.56 hai. Teeno ka average 0.56 hai, par nau rows milakar 3.41 hai."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,24,25,2,8,9,4,26,27,28,29],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0.49,0.56,0.5567,3.413],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Average","value":"0.56","tone":"bad"},{"label":"All rows","value":"3.41","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nine rows sit with three workers. No worker sees the rows of the others.","hi-Latn":"Nau rows teen workers ke paas hain. Koi worker doosre ki rows nahi dekhta."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,30,2,3,4,31],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0,0,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"2.4"}]},{"caption":{"en":"Worker A has 4 rows: mean -2.20, variance 0.62.","hi-Latn":"Worker A ke paas 4 rows hain: mean -2.20, variance 0.62."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,32,33,2,3,4,31],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"2.4"}]},{"caption":{"en":"Worker B has 2 rows: mean 0.10, variance 0.49.","hi-Latn":"Worker B ke paas 2 rows hain: mean 0.10, variance 0.49."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,32,33,2,8,9,4,31],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0.49,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"2.4"}]},{"caption":{"en":"C shows 0.56. The average of the three is 0.56, but all nine rows together have 7.30.","hi-Latn":"C ka 0.56 hai. Teeno ka average 0.56 hai, par nau rows milakar 7.30 hai."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,32,33,2,8,9,4,34,35,36,37],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0.49,0.56,0.5567,7.302],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Average","value":"0.56","tone":"bad"},{"label":"All rows","value":"7.30","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nine rows sit with three workers. No worker sees the rows of the others.","hi-Latn":"Nau rows teen workers ke paas hain. Koi worker doosre ki rows nahi dekhta."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,38,2,3,4,39],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0,0,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"3.2"}]},{"caption":{"en":"Worker A has 4 rows: mean -3.00, variance 0.62.","hi-Latn":"Worker A ke paas 4 rows hain: mean -3.00, variance 0.62."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,40,41,2,3,4,39],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"3.2"}]},{"caption":{"en":"Worker B has 2 rows: mean 0.10, variance 0.49.","hi-Latn":"Worker B ke paas 2 rows hain: mean 0.10, variance 0.49."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,40,41,2,8,9,4,39],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0.49,0,0,0],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Pull","value":"3.2"}]},{"caption":{"en":"C shows 0.56. The average of the three is 0.56, but all nine rows together have 12.84.","hi-Latn":"C ka 0.56 hai. Teeno ka average 0.56 hai, par nau rows milakar 12.84 hai."},"panels":[{"type":"plot","x":[-4,7],"y":[-0.6,3.6],"marks":[0,40,41,2,8,9,4,42,43,44,45],"xLabel":"value of the feature","yLabel":"C, B, A = 1, 2, 3","title":{"en":"Box: one spread each side of a mean","hi-Latn":"Box: mean ke dono taraf ek spread"}},{"type":"bars","names":["A","B","C","average","all rows"],"values":[0.62,0.49,0.56,0.5567,12.84],"range":[0,7],"tones":["second","third","main","bad","good"],"title":{"en":"Variance","hi-Latn":"Variance"}}],"readouts":[{"label":"Average","value":"0.56","tone":"bad"},{"label":"All rows","value":"12.84","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the variance of a whole batch from the counts, means and variances of its parts?",
+    "back": "Mean: weigh the part means by their counts. Variance: weigh by the counts each part's own variance plus the squared gap from its mean to the merged mean. A plain average of small variances is too small."
+  },
+  "related": [
+    "ml-level-every-column",
+    "ml-memory-of-past-batches",
+    "ml-share-the-mean-in-groups"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai chhoti tables, ek sahi spread",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ki pehli line `K D` hai. Phir ek line mein `K` counts, phir `K` lines mein har worker ke `D` means, phir `K` lines mein har worker ke `D` variances.",
+      "output_format": "Har case ke liye pehle `share` ki ek line, phir `D` lines, har feature ki ek: `mean var plain`. Sab numbers 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ K ≤ 5000, 1 ≤ D ≤ 200`\n- `the sum of K · D over all cases ≤ 50000`\n- `0 ≤ count ≤ 1000, at least one count is above 0`\n- `-1000000 ≤ mean ≤ 1000000, 0 ≤ variance ≤ 10000, at most 4 decimals`\n- `a count of 1 has variances 0; a count of 0 has means and variances 0`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek worker ke paas row hamesha hoti hai; bina rows wale workers chhod diye jaate hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Worker ki saari rows ka sum uski ginti aur mean se aasani se wapas mil jaata hai. Isse batch ka mean kaise milega?",
+        "Ek worker ki rows lo aur unhe unke apne mean se nahi, poore batch ke mean se naapo. Average squared doori kitni badh jaati hai? Do rows 1 aur 3 ko 5 se dekh kar try karo.",
+        "Kisi bhi point se average squared doori worker ka apna variance hai, plus worker ke mean aur us point ke gap ka square. Inhe counts se weigh karo. Gaps ke saath kaam karo, bade means ke squares ke saath nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har worker ke liye aisi rows banao jinki ginti, mean aur variance wahi ho, sab ko ek list mein daalo aur variance ki definition lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Means ko counts se weigh karo, phir har worker ke variance mein uske mean aur merged mean ke gap ka square jodo, aur in sums ko bhi counts se weigh karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein 4 rows hain. Feature 1 ka mean 12 / 4 = 3 hai; variance 6 hai, jabki seedha average 2 dikhata hai. Share (2/3 + 0) / 2 hai. Case 2 mein ek worker ke paas poora batch hai."
+            },
+            {
+              "explanation": "Aath rows, mean 3. Do rows wale dono workers isse 2 door hain, jo variances ke weighted average 1.5 mein 2 jodta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen workers ke paas kuch kuch rows hain, teen lines par dots ki tarah, aur har ek ka dekha hua spread ek bar hai. Slider workers ko door kheenchta hai: chhote spreads ka average nahi hilta, poore batch ka spread badhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Hisson ki ginti, mean aur variance se poore batch ka variance kaise milta hai?",
+        "back": "Mean: hisson ke means ko counts se weigh karo. Variance: har hisse ka apna variance plus uske mean se merged mean tak ke gap ka square, counts se weigh karo. Chhote variances ka seedha average chhota padta hai."
+      }
+    }
+  }
+}

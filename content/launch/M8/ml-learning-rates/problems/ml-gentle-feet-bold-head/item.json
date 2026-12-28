@@ -1,0 +1,487 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-gentle-feet-bold-head",
+  "version": 1,
+  "title": "Small steps below, bold steps above",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "learning-rate",
+      "fine-tuning",
+      "momentum"
+    ],
+    "patterns": [
+      "layer-wise-rates",
+      "trust-ratio"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the classic ideas are layer-wise rate decay for fine-tuning and the trust ratio of LARS (You, Gitman and Ginsburg).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Learning rates",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case begins with a line `m`, `steps`, `base`, `fade`, `decay`, `keep`, `cap`. Then every layer has three lines: the number of axes and the size of each axis; the weights; the goal. Entries are in row order (the last axis runs fastest).",
+  "output_format": "For every layer of every case one line with three numbers, 9 decimals each: the length of its final weights, the length of final weights minus goal, and the last entry of the weights. A difference up to `0.000001`, absolute or relative, is accepted. If an input array was changed, the program prints `input changed`.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ m ≤ 50`\n- `1 ≤ steps ≤ 1000, the sum of m · steps over all cases ≤ 20000`\n- `the number of weights over all cases ≤ 40000`\n- `−100 ≤ weight, goal ≤ 100`\n- `0 < base ≤ 1, 0 < fade ≤ 1, 0 ≤ decay ≤ 1, 0 ≤ keep ≤ 0.95, 0 < cap ≤ 10`\n- `base · cap · (1 + decay) ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of m * steps is at most 20000"
+    },
+    {
+      "name": "axes",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "at most 40000 weights in all"
+    },
+    {
+      "name": "base",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "above 0"
+    },
+    {
+      "name": "fade",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "above 0"
+    },
+    {
+      "name": "decay",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "keep",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.95"
+    },
+    {
+      "name": "cap",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "above 0"
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "goal",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one layer, and every layer has at least one weight.",
+    "no_answer": "A layer whose weights or push have the length 0 uses the trust 1 in that step.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fades-toward-the-output.py"
+      },
+      "expect": "WA",
+      "why": "Counts the fades from the input, so the layers that should stay almost still move the most."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-length-of-each-row.py"
+      },
+      "expect": "WA",
+      "why": "Measures along the last axis only, so every row gets its own trust and not the whole layer one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trust-from-the-bare-gradient.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the length of the gradient without the decay part, though the push that is really used has it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-layer-never-moves.py"
+      },
+      "expect": "WA",
+      "why": "Has no rule for a layer of zeros: its trust becomes 0 and it stays at 0 for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-updates-in-place.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts inside the given arrays, so the caller's weights are changed too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 0.4 0.5 0 0.9 2\n2 1 2\n3 4\n-3 -4\n1 2\n0 0\n0 1\n",
+          "expected": "4.000000000 9.000000000 3.200000000\n0.400000000 0.600000000 0.400000000\n",
+          "explanation": "Layer 0: the push is [6, 8], the trust 5 / 10 and the rate 0.4 · 0.5, so it moves by 0.1 of the push to [2.4, 3.2]. Layer 1 is all zeros, so its trust is 1: it moves by 0.4 of [0, −1]."
+        },
+        {
+          "input": "1\n1 2 0.2 0.9 0.5 0.5 3\n2 1 1\n2\n2\n",
+          "expected": "1.160000000 0.840000000 1.160000000\n",
+          "explanation": "The gradient is 0, but the decay pushes with 0.5 · 2 = 1. Trust 2 / 1 gives the velocity 0.4 and the weight 1.6. Then the push is 0.4, the trust 4 is cut to 3, and the velocity is 0.2 + 0.24."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.5 1 0 0 1\n1 1\n4\n2\n",
+          "note": "one weight, one step"
+        },
+        {
+          "input": "1\n1 3 0.5 1 0 0.9 1\n1 1\n4\n4\n",
+          "note": "one weight that is already at its goal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 0.05 0.5 1 0.95 10\n4 1 2 1 2\n100 -100 100 -100\n-100 100 -100 100\n1 3\n100 0 -100\n100 0 100\n",
+          "note": "the largest entries and four axes"
+        },
+        {
+          "input": "1\n2 5 1 1 0 0.5 1\n2 2 1\n0 0\n0 0\n1 1\n0\n0\n",
+          "note": "everything is zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 0.3 1 0.5 0.9 2\n2 2 3\n0 0 0 0 0 0\n1 2 3 -1 -2 -3\n",
+          "note": "a zero layer with decay and momentum starts to move"
+        },
+        {
+          "input": "1\n1 2 0.4 1 0 0 2\n2 2 2\n10 10 0.1 0.1\n11 9 5 -5\n",
+          "note": "rows of very different size share one trust"
+        },
+        {
+          "input": "1\n3 3 0.5 0.5 0.1 0.5 1\n1 2\n0.01 0.02\n50 -50\n1 2\n0.01 0.02\n50 -50\n1 2\n0.01 0.02\n50 -50\n",
+          "note": "the push is large next to small weights"
+        },
+        {
+          "input": "1\n1 2 0.5 1 1 0.5 1\n1 2\n3 -2\n6 -4\n",
+          "note": "the push is zero although the gradient is not"
+        },
+        {
+          "input": "1\n2 3 0.2 0.8 0.5 0 2\n1 3\n3 -2 1\n3 -2 1\n2 1 3\n3 -2 1\n3 -2 1\n",
+          "note": "the gradient is zero but the decay still pulls"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          4,
+          8,
+          "zero"
+        ],
+        [
+          13,
+          12,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          20,
+          3,
+          10,
+          "one"
+        ],
+        [
+          15,
+          12,
+          5,
+          12,
+          "zero"
+        ],
+        [
+          16,
+          15,
+          6,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          1000,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          60,
+          1000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          60,
+          40,
+          "zero"
+        ],
+        [
+          32,
+          1,
+          9000,
+          1000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Start with one layer and one step. Which numbers must be read from the old weights before anything is changed?",
+    "The layers never look at each other: only the rate depends on the place of a layer. How many times is `fade` applied to layer 0, and how many times to the last layer?",
+    "One length per layer, whatever its shape: square everything, add everything, take the root. Test for 0 before dividing, limit the trust, then update the velocity and then the weights, always with new arrays."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps · weights)",
+      "space": "O(weights)",
+      "summary": "Keep every layer as a flat list and do each step entry by entry, as the statement tells it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps · weights)",
+      "space": "O(weights)",
+      "summary": "Treat each layer on its own with whole-array operations: one power of fade for its rate, two lengths per step, and new arrays for velocity and weights."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with one row for each of five layers: the length of its weights, the length of its push, its trust, its rate and how far it moved in the step. Below it, bars show how much of the way to its goal every layer still has. A control sets how much smaller the rate gets toward the input.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"fade","kind":"choice","label":{"en":"Fade of the rate","hi-Latn":"Rate ka fade"},"values":["1","0.8","0.5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Before the first step. Layer 4 is new and all zeros. Its rate is 0.250; layer 0 has 0.250.","hi-Latn":"Pehle step se pehle. Layer 4 nayi hai aur poori zero. Uska rate 0.250 hai; layer 0 ka 0.250."},"panels":[{"type":"cells","rows":[["6.77","3.18",null,"0.250",null],["2.00","1.66",null,"0.250",null],["2.25","4.09",null,"0.250",null],["0.98","2.20",null,"0.250",null],["0.00","1.40",null,"0.250",null]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[100,100,100,100,100],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"0"},{"label":"Layer 0 left","value":"100%","tone":"main"},{"label":"Layer 4 left","value":"100%","tone":"main"}]},{"caption":{"en":"Step 1: layer 0 moved by 1.589 and has 50% of its way left; layer 4 moved by 0.350 and has 75% left.","hi-Latn":"Step 1: layer 0 1.589 hili aur uska 50% raasta baaki hai; layer 4 0.350 hili aur uska 75% baaki hai."},"panels":[{"type":"cells","rows":[["6.77","3.18","2.00","0.250","1.589"],["2.00","1.66","1.20","0.250","0.499"],["2.25","4.09","0.55","0.250","0.563"],["0.98","2.20","0.45","0.250","0.245"],["0.00","1.40","1.00","0.250","0.350"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[50,70.02,86.23,88.86,75],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Layer 0 left","value":"50%","tone":"main"},{"label":"Layer 4 left","value":"75%","tone":"main"}]},{"caption":{"en":"Step 2: layer 0 moved by 0.794 and has 25% of its way left; layer 4 moved by 0.087 and has 69% left.","hi-Latn":"Step 2: layer 0 0.794 hili aur uska 25% raasta baaki hai; layer 4 0.087 hili aur uska 69% baaki hai."},"panels":[{"type":"cells","rows":[["7.12","1.59","2.00","0.250","0.794"],["1.75","1.17","1.51","0.250","0.438"],["2.38","3.53","0.67","0.250","0.594"],["0.76","1.95","0.39","0.250","0.190"],["0.35","1.05","0.33","0.250","0.087"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[25,43.67,71.7,80.19,68.75],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Layer 0 left","value":"25%","tone":"main"},{"label":"Layer 4 left","value":"69%","tone":"main"}]},{"caption":{"en":"Step 3: layer 0 moved by 0.397 and has 12% of its way left; layer 4 moved by 0.109 and has 61% left.","hi-Latn":"Step 3: layer 0 0.397 hili aur uska 12% raasta baaki hai; layer 4 0.109 hili aur uska 61% baaki hai."},"panels":[{"type":"cells","rows":[["7.42","0.79","2.00","0.250","0.397"],["1.64","0.73","2.00","0.250","0.363"],["2.64","2.93","0.90","0.250","0.659"],["0.61","1.76","0.34","0.250","0.152"],["0.44","0.96","0.45","0.250","0.109"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[12.5,21.84,55.6,73.28,60.94],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"3"},{"label":"Layer 0 left","value":"12%","tone":"main"},{"label":"Layer 4 left","value":"61%","tone":"main"}]},{"caption":{"en":"Step 4: layer 0 moved by 0.199 and has 6% of its way left; layer 4 moved by 0.137 and has 51% left.","hi-Latn":"Step 4: layer 0 0.199 hili aur uska 6% raasta baaki hai; layer 4 0.137 hili aur uska 51% baaki hai."},"panels":[{"type":"cells","rows":[["7.59","0.40","2.00","0.250","0.199"],["1.63","0.36","2.00","0.250","0.182"],["3.03","2.27","1.33","0.250","0.758"],["0.50","1.61","0.31","0.250","0.126"],["0.55","0.85","0.64","0.250","0.137"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[6.25,10.92,37.06,67.55,51.17],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Layer 0 left","value":"6%","tone":"main"},{"label":"Layer 4 left","value":"51%","tone":"main"}]},{"caption":{"en":"Step 5: layer 0 moved by 0.099 and has 3% of its way left; layer 4 moved by 0.171 and has 39% left.","hi-Latn":"Step 5: layer 0 0.099 hili aur uska 3% raasta baaki hai; layer 4 0.171 hili aur uska 39% baaki hai."},"panels":[{"type":"cells","rows":[["7.69","0.20","2.00","0.250","0.099"],["1.66","0.18","2.00","0.250","0.091"],["3.59","1.52","2.00","0.250","0.758"],["0.44","1.48","0.29","0.250","0.109"],["0.68","0.72","0.95","0.250","0.171"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[3.125,5.459,18.53,62.57,38.96],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Layer 0 left","value":"3%","tone":"main"},{"label":"Layer 4 left","value":"39%","tone":"main"}]},{"caption":{"en":"Step 6: layer 0 moved by 0.050 and has 2% of its way left; layer 4 moved by 0.214 and has 24% left.","hi-Latn":"Step 6: layer 0 0.050 hili aur uska 2% raasta baaki hai; layer 4 0.214 hili aur uska 24% baaki hai."},"panels":[{"type":"cells","rows":[["7.74","0.10","2.00","0.250","0.050"],["1.68","0.09","2.00","0.250","0.045"],["4.21","0.76","2.00","0.250","0.379"],["0.40","1.37","0.29","0.250","0.101"],["0.85","0.55","1.57","0.250","0.214"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[1.562,2.73,9.265,57.96,23.71],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"6"},{"label":"Layer 0 left","value":"2%","tone":"main"},{"label":"Layer 4 left","value":"24%","tone":"main"}]},{"caption":{"en":"Step 7: layer 0 moved by 0.025 and has 1% of its way left; layer 4 moved by 0.166 and has 12% left.","hi-Latn":"Step 7: layer 0 0.025 hili aur uska 1% raasta baaki hai; layer 4 0.166 hili aur uska 12% baaki hai."},"panels":[{"type":"cells","rows":[["7.76","0.05","2.00","0.250","0.025"],["1.69","0.05","2.00","0.250","0.023"],["4.53","0.38","2.00","0.250","0.190"],["0.40","1.27","0.31","0.250","0.100"],["1.07","0.33","2.00","0.250","0.166"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[0.7812,1.365,4.633,53.42,11.85],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"7"},{"label":"Layer 0 left","value":"1%","tone":"main"},{"label":"Layer 4 left","value":"12%","tone":"main"}]},{"caption":{"en":"Step 8: layer 0 moved by 0.012 and has 0% of its way left; layer 4 moved by 0.083 and has 6% left.","hi-Latn":"Step 8: layer 0 0.012 hili aur uska 0% raasta baaki hai; layer 4 0.083 hili aur uska 6% baaki hai."},"panels":[{"type":"cells","rows":[["7.77","0.02","2.00","0.250","0.012"],["1.69","0.02","2.00","0.250","0.011"],["4.70","0.19","2.00","0.250","0.095"],["0.42","1.17","0.36","0.250","0.105"],["1.23","0.17","2.00","0.250","0.083"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[0.3906,0.6824,2.316,48.65,5.927],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Layer 0 left","value":"0%","tone":"main"},{"label":"Layer 4 left","value":"6%","tone":"main"}]}]},{"frames":[{"caption":{"en":"Before the first step. Layer 4 is new and all zeros. Its rate is 0.250; layer 0 has 0.102.","hi-Latn":"Pehle step se pehle. Layer 4 nayi hai aur poori zero. Uska rate 0.250 hai; layer 0 ka 0.102."},"panels":[{"type":"cells","rows":[["6.77","3.18",null,"0.102",null],["2.00","1.66",null,"0.128",null],["2.25","4.09",null,"0.160",null],["0.98","2.20",null,"0.200",null],["0.00","1.40",null,"0.250",null]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[100,100,100,100,100],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"0"},{"label":"Layer 0 left","value":"100%","tone":"main"},{"label":"Layer 4 left","value":"100%","tone":"main"}]},{"caption":{"en":"Step 1: layer 0 moved by 0.651 and has 80% of its way left; layer 4 moved by 0.350 and has 75% left.","hi-Latn":"Step 1: layer 0 0.651 hili aur uska 80% raasta baaki hai; layer 4 0.350 hili aur uska 75% baaki hai."},"panels":[{"type":"cells","rows":[["6.77","3.18","2.00","0.102","0.651"],["2.00","1.66","1.20","0.128","0.255"],["2.25","4.09","0.55","0.160","0.360"],["0.98","2.20","0.45","0.200","0.196"],["0.00","1.40","1.00","0.250","0.350"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[79.52,84.65,91.19,91.09,75],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Layer 0 left","value":"80%","tone":"main"},{"label":"Layer 4 left","value":"75%","tone":"main"}]},{"caption":{"en":"Step 2: layer 0 moved by 0.518 and has 63% of its way left; layer 4 moved by 0.087 and has 69% left.","hi-Latn":"Step 2: layer 0 0.518 hili aur uska 63% raasta baaki hai; layer 4 0.087 hili aur uska 69% baaki hai."},"panels":[{"type":"cells","rows":[["6.87","2.53","2.00","0.102","0.518"],["1.86","1.41","1.32","0.128","0.238"],["2.32","3.73","0.62","0.160","0.371"],["0.80","2.00","0.40","0.200","0.161"],["0.35","1.05","0.33","0.250","0.087"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[63.23,70.35,82.12,83.77,68.75],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Layer 0 left","value":"63%","tone":"main"},{"label":"Layer 4 left","value":"69%","tone":"main"}]},{"caption":{"en":"Step 3: layer 0 moved by 0.412 and has 50% of its way left; layer 4 moved by 0.109 and has 61% left.","hi-Latn":"Step 3: layer 0 0.412 hili aur uska 50% raasta baaki hai; layer 4 0.109 hili aur uska 61% baaki hai."},"panels":[{"type":"cells","rows":[["6.99","2.01","2.00","0.102","0.412"],["1.76","1.17","1.50","0.128","0.225"],["2.44","3.36","0.73","0.160","0.390"],["0.67","1.84","0.36","0.200","0.134"],["0.44","0.96","0.45","0.250","0.109"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[50.28,56.85,72.59,77.68,60.94],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"3"},{"label":"Layer 0 left","value":"50%","tone":"main"},{"label":"Layer 4 left","value":"61%","tone":"main"}]},{"caption":{"en":"Step 4: layer 0 moved by 0.327 and has 40% of its way left; layer 4 moved by 0.137 and has 51% left.","hi-Latn":"Step 4: layer 0 0.327 hili aur uska 40% raasta baaki hai; layer 4 0.137 hili aur uska 51% baaki hai."},"panels":[{"type":"cells","rows":[["7.12","1.60","2.00","0.102","0.327"],["1.68","0.95","1.78","0.128","0.215"],["2.62","2.97","0.88","0.160","0.419"],["0.57","1.71","0.33","0.200","0.113"],["0.55","0.85","0.64","0.250","0.137"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[39.99,43.9,62.36,72.52,51.17],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Layer 0 left","value":"40%","tone":"main"},{"label":"Layer 4 left","value":"51%","tone":"main"}]},{"caption":{"en":"Step 5: layer 0 moved by 0.260 and has 32% of its way left; layer 4 moved by 0.171 and has 39% left.","hi-Latn":"Step 5: layer 0 0.260 hili aur uska 32% raasta baaki hai; layer 4 0.171 hili aur uska 39% baaki hai."},"panels":[{"type":"cells","rows":[["7.23","1.27","2.00","0.102","0.260"],["1.64","0.73","2.00","0.128","0.187"],["2.85","2.55","1.12","0.160","0.457"],["0.49","1.59","0.31","0.200","0.099"],["0.68","0.72","0.95","0.250","0.171"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[31.8,32.66,51.19,68.03,38.96],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Layer 0 left","value":"32%","tone":"main"},{"label":"Layer 4 left","value":"39%","tone":"main"}]},{"caption":{"en":"Step 6: layer 0 moved by 0.207 and has 25% of its way left; layer 4 moved by 0.214 and has 24% left.","hi-Latn":"Step 6: layer 0 0.207 hili aur uska 25% raasta baaki hai; layer 4 0.214 hili aur uska 24% baaki hai."},"panels":[{"type":"cells","rows":[["7.33","1.01","2.00","0.102","0.207"],["1.63","0.54","2.00","0.128","0.139"],["3.16","2.09","1.51","0.160","0.505"],["0.44","1.49","0.30","0.200","0.088"],["0.85","0.55","1.57","0.250","0.214"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[25.28,24.3,38.84,64,23.71],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"6"},{"label":"Layer 0 left","value":"25%","tone":"main"},{"label":"Layer 4 left","value":"24%","tone":"main"}]},{"caption":{"en":"Step 7: layer 0 moved by 0.165 and has 20% of its way left; layer 4 moved by 0.166 and has 12% left.","hi-Latn":"Step 7: layer 0 0.165 hili aur uska 20% raasta baaki hai; layer 4 0.166 hili aur uska 12% baaki hai."},"panels":[{"type":"cells","rows":[["7.41","0.80","2.00","0.102","0.165"],["1.63","0.40","2.00","0.128","0.103"],["3.53","1.59","2.00","0.160","0.508"],["0.41","1.41","0.29","0.200","0.082"],["1.07","0.33","2.00","0.250","0.166"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[20.11,18.08,26.41,60.26,11.85],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"7"},{"label":"Layer 0 left","value":"20%","tone":"main"},{"label":"Layer 4 left","value":"12%","tone":"main"}]},{"caption":{"en":"Step 8: layer 0 moved by 0.131 and has 16% of its way left; layer 4 moved by 0.083 and has 6% left.","hi-Latn":"Step 8: layer 0 0.131 hili aur uska 16% raasta baaki hai; layer 4 0.083 hili aur uska 6% baaki hai."},"panels":[{"type":"cells","rows":[["7.49","0.64","2.00","0.102","0.131"],["1.64","0.30","2.00","0.128","0.077"],["3.94","1.08","2.00","0.160","0.346"],["0.40","1.32","0.30","0.200","0.080"],["1.23","0.17","2.00","0.250","0.083"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[15.99,13.45,17.96,56.62,5.927],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Layer 0 left","value":"16%","tone":"main"},{"label":"Layer 4 left","value":"6%","tone":"main"}]}]},{"frames":[{"caption":{"en":"Before the first step. Layer 4 is new and all zeros. Its rate is 0.250; layer 0 has 0.016.","hi-Latn":"Pehle step se pehle. Layer 4 nayi hai aur poori zero. Uska rate 0.250 hai; layer 0 ka 0.016."},"panels":[{"type":"cells","rows":[["6.77","3.18",null,"0.016",null],["2.00","1.66",null,"0.031",null],["2.25","4.09",null,"0.062",null],["0.98","2.20",null,"0.125",null],["0.00","1.40",null,"0.250",null]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[100,100,100,100,100],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"0"},{"label":"Layer 0 left","value":"100%","tone":"main"},{"label":"Layer 4 left","value":"100%","tone":"main"}]},{"caption":{"en":"Step 1: layer 0 moved by 0.099 and has 97% of its way left; layer 4 moved by 0.350 and has 75% left.","hi-Latn":"Step 1: layer 0 0.099 hili aur uska 97% raasta baaki hai; layer 4 0.350 hili aur uska 75% baaki hai."},"panels":[{"type":"cells","rows":[["6.77","3.18","2.00","0.016","0.099"],["2.00","1.66","1.20","0.031","0.062"],["2.25","4.09","0.55","0.062","0.141"],["0.98","2.20","0.45","0.125","0.122"],["0.00","1.40","1.00","0.250","0.350"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[96.88,96.25,96.56,94.43,75],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Layer 0 left","value":"97%","tone":"main"},{"label":"Layer 4 left","value":"75%","tone":"main"}]},{"caption":{"en":"Step 2: layer 0 moved by 0.096 and has 94% of its way left; layer 4 moved by 0.087 and has 69% left.","hi-Latn":"Step 2: layer 0 0.096 hili aur uska 94% raasta baaki hai; layer 4 0.087 hili aur uska 69% baaki hai."},"panels":[{"type":"cells","rows":[["6.78","3.08","2.00","0.016","0.096"],["1.96","1.60","1.22","0.031","0.061"],["2.27","3.95","0.58","0.062","0.142"],["0.87","2.07","0.42","0.125","0.109"],["0.35","1.05","0.33","0.250","0.087"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[93.85,92.57,93.09,89.49,68.75],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Layer 0 left","value":"94%","tone":"main"},{"label":"Layer 4 left","value":"69%","tone":"main"}]},{"caption":{"en":"Step 3: layer 0 moved by 0.093 and has 91% of its way left; layer 4 moved by 0.109 and has 61% left.","hi-Latn":"Step 3: layer 0 0.093 hili aur uska 91% raasta baaki hai; layer 4 0.109 hili aur uska 61% baaki hai."},"panels":[{"type":"cells","rows":[["6.79","2.98","2.00","0.016","0.093"],["1.93","1.54","1.25","0.031","0.060"],["2.30","3.81","0.60","0.062","0.144"],["0.77","1.97","0.39","0.125","0.097"],["0.44","0.96","0.45","0.250","0.109"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[90.91,88.95,89.57,85.09,60.94],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"3"},{"label":"Layer 0 left","value":"91%","tone":"main"},{"label":"Layer 4 left","value":"61%","tone":"main"}]},{"caption":{"en":"Step 4: layer 0 moved by 0.090 and has 88% of its way left; layer 4 moved by 0.137 and has 51% left.","hi-Latn":"Step 4: layer 0 0.090 hili aur uska 88% raasta baaki hai; layer 4 0.137 hili aur uska 51% baaki hai."},"panels":[{"type":"cells","rows":[["6.80","2.89","2.00","0.016","0.090"],["1.89","1.48","1.28","0.031","0.059"],["2.33","3.66","0.64","0.062","0.146"],["0.69","1.87","0.37","0.125","0.087"],["0.55","0.85","0.64","0.250","0.137"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[88.07,85.4,86.01,81.15,51.17],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Layer 0 left","value":"88%","tone":"main"},{"label":"Layer 4 left","value":"51%","tone":"main"}]},{"caption":{"en":"Step 5: layer 0 moved by 0.087 and has 85% of its way left; layer 4 moved by 0.171 and has 39% left.","hi-Latn":"Step 5: layer 0 0.087 hili aur uska 85% raasta baaki hai; layer 4 0.171 hili aur uska 39% baaki hai."},"panels":[{"type":"cells","rows":[["6.82","2.80","2.00","0.016","0.087"],["1.86","1.42","1.31","0.031","0.058"],["2.38","3.52","0.68","0.062","0.149"],["0.62","1.78","0.35","0.125","0.078"],["0.68","0.72","0.95","0.250","0.171"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[85.32,81.89,82.37,77.6,38.96],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Layer 0 left","value":"85%","tone":"main"},{"label":"Layer 4 left","value":"39%","tone":"main"}]},{"caption":{"en":"Step 6: layer 0 moved by 0.085 and has 83% of its way left; layer 4 moved by 0.214 and has 24% left.","hi-Latn":"Step 6: layer 0 0.085 hili aur uska 83% raasta baaki hai; layer 4 0.214 hili aur uska 24% baaki hai."},"panels":[{"type":"cells","rows":[["6.83","2.71","2.00","0.016","0.085"],["1.84","1.36","1.35","0.031","0.057"],["2.43","3.37","0.72","0.062","0.152"],["0.57","1.70","0.33","0.125","0.071"],["0.85","0.55","1.57","0.250","0.214"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[82.66,78.44,78.65,74.38,23.71],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"6"},{"label":"Layer 0 left","value":"83%","tone":"main"},{"label":"Layer 4 left","value":"24%","tone":"main"}]},{"caption":{"en":"Step 7: layer 0 moved by 0.082 and has 80% of its way left; layer 4 moved by 0.166 and has 12% left.","hi-Latn":"Step 7: layer 0 0.082 hili aur uska 80% raasta baaki hai; layer 4 0.166 hili aur uska 12% baaki hai."},"panels":[{"type":"cells","rows":[["6.85","2.63","2.00","0.016","0.082"],["1.81","1.31","1.39","0.031","0.057"],["2.50","3.22","0.78","0.062","0.156"],["0.52","1.63","0.32","0.125","0.065"],["1.07","0.33","2.00","0.250","0.166"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[80.07,75.04,74.84,71.43,11.85],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"7"},{"label":"Layer 0 left","value":"80%","tone":"main"},{"label":"Layer 4 left","value":"12%","tone":"main"}]},{"caption":{"en":"Step 8: layer 0 moved by 0.080 and has 78% of its way left; layer 4 moved by 0.083 and has 6% left.","hi-Latn":"Step 8: layer 0 0.080 hili aur uska 78% raasta baaki hai; layer 4 0.083 hili aur uska 6% baaki hai."},"panels":[{"type":"cells","rows":[["6.87","2.54","2.00","0.016","0.080"],["1.79","1.25","1.43","0.031","0.056"],["2.57","3.06","0.84","0.062","0.161"],["0.48","1.57","0.31","0.125","0.060"],["1.23","0.17","2.00","0.250","0.083"]],"tones":[[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"],[null,null,"second","third","main"]],"rowNames":["layer 0","layer 1","layer 2","layer 3","layer 4"],"colNames":["weights","push","trust","rate","moved"],"title":{"en":"This step, layer by layer","hi-Latn":"Ye step, layer by layer"}},{"type":"bars","names":["layer 0","layer 1","layer 2","layer 3","layer 4"],"values":[77.57,71.69,70.91,68.7,5.927],"range":[0,100],"tones":["main","main","main","main","main"],"title":{"en":"Part of the way still left, in %","hi-Latn":"Kitna raasta baaki, % mein"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Layer 0 left","value":"78%","tone":"main"},{"label":"Layer 4 left","value":"6%","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do layer-wise rate decay and a trust ratio each do in a training step?",
+    "back": "The decay sets the rate by the place of the layer: base · fade^(layers after it). The trust, length of weights over length of push for the whole layer, keeps a step in proportion to the weights. A layer of zeros needs its own rule."
+  },
+  "related": [
+    "ml-cap-the-loud-gradient",
+    "ml-sweep-to-find-a-rate"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Neeche chhote kadam, upar bade kadam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ki pehli line mein `m`, `steps`, `base`, `fade`, `decay`, `keep`, `cap` hain. Phir har layer ki teen lines hain: axes ki ginti aur har axis ka size; weights; goal. Entries row order mein hain (aakhri axis sabse tez chalta hai).",
+      "output_format": "Har case ki har layer ke liye ek line mein teen numbers, 9 decimals ke saath: aakhri weights ki length, aakhri weights minus goal ki length, aur weights ki aakhri entry. `0.000001` tak ka farq, absolute ya relative, chalega. Koi input array badla ho to program `input changed` print karta hai.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ m ≤ 50`\n- `1 ≤ steps ≤ 1000, the sum of m · steps over all cases ≤ 20000`\n- `the number of weights over all cases ≤ 40000`\n- `−100 ≤ weight, goal ≤ 100`\n- `0 < base ≤ 1, 0 < fade ≤ 1, 0 ≤ decay ≤ 1, 0 ≤ keep ≤ 0.95, 0 < cap ≤ 10`\n- `base · cap · (1 + decay) ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek layer hamesha hoti hai, aur har layer mein kam se kam ek weight.",
+        "no_answer": "Jis layer ke weights ya push ki length 0 ho, wo us step mein trust 1 leti hai.",
+        "floating": "Numbers 0.000001 ki absolute ya relative chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek layer aur ek step se shuru karo. Kuch bhi badalne se pehle purane weights se kaunse numbers nikalne hain?",
+        "Layers ek doosre ko kabhi nahi dekhti: sirf rate layer ki jagah par nirbhar hai. Layer 0 par `fade` kitni baar lagta hai, aur aakhri layer par kitni baar?",
+        "Shape jo bhi ho, har layer ki ek hi length hai: sabka square, sabka sum, phir root. Divide karne se pehle 0 dekho, trust ko limit karo, phir velocity aur uske baad weights badlo, hamesha naye arrays ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har layer ko ek seedhi list rakho aur har step statement ke hisaab se entry by entry karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har layer ko alag se poore array ke operations se chalao: rate ke liye fade ki ek power, har step mein do lengths, aur velocity aur weights ke liye naye arrays."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Layer 0: push [6, 8] hai, trust 5 / 10 aur rate 0.4 · 0.5, isliye wo push ka 0.1 hissa chal kar [2.4, 3.2] ho jaati hai. Layer 1 poori zero hai, isliye trust 1 hai: wo [0, −1] ka 0.4 hissa chalti hai."
+            },
+            {
+              "explanation": "Gradient 0 hai, par decay 0.5 · 2 = 1 ka push deta hai. Trust 2 / 1 se velocity 0.4 aur weight 1.6 bante hain. Phir push 0.4 hai, trust 4 cut hokar 3 hota hai, aur velocity 0.2 + 0.24 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch layers ki table, har layer ki ek row: weights ki length, push ki length, trust, rate aur is step mein kitna hili. Neeche bars dikhate hain ki har layer ka apne goal tak kitna raasta baaki hai. Control se tay hota hai ki input ki taraf rate kitna ghatta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Layer-wise rate decay aur trust ratio training step mein kya kya karte hain?",
+        "back": "Decay layer ki jagah se rate tay karta hai: base · fade^(baad ki layers). Trust, yaani poori layer ke weights ki length divided by push ki length, step ko weights ke hisaab mein rakhta hai. Zero layer ke liye alag rule chahiye."
+      }
+    }
+  }
+}

@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tired-knobs-smaller-turns",
+  "version": 1,
+  "title": "Knobs that get tired of turning",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimizers",
+      "learning-rate"
+    ],
+    "patterns": [
+      "running-sum",
+      "per-coordinate-scaling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is AdaGrad (Duchi, Hazan and Singer, 2011).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Optimizers",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line of `T`, `d`, `lr` and `eps`. Then comes a line with the `d` values of `start`, then `T` lines with `d` gradients each.",
+  "output_format": "For every case two lines: the final weights, then the last effective rates, `d` numbers each with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T, d ≤ 20000`\n- `the sum of T * d over all cases ≤ 40000`\n- `-100 ≤ start, gradient ≤ 100`\n- `0.001 ≤ lr ≤ 1`\n- `0.0001 ≤ eps ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of T * d is at most 40000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.001"
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.0001"
+    },
+    {
+      "name": "start",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "gradient",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step and one weight.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-sum-for-all-knobs.py"
+      },
+      "expect": "WA",
+      "why": "Adds the squares of the whole row into one shared sum, so a loud weight also tires the quiet ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-eps-under-the-root.py"
+      },
+      "expect": "WA",
+      "why": "Puts eps inside the root, which changes the rate a lot when the gradients are small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moves-with-the-old-sum.py"
+      },
+      "expect": "WA",
+      "why": "Takes the step before the new square is in the sum, so the first step is divided by eps alone and is huge."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 0.5 0.1\n1.0 1.0 1.0\n3.0 0.0 0.3\n4.0 0.0 -0.4\n",
+          "expected": "0.12397217 1.00000000 0.95833333\n0.09803922 5.00000000 0.83333333\n",
+          "explanation": "Weight 1: the sum is 9 and then 25, so the rates are 0.5/3.1 and 0.5/5.1. Weight 2 never had a gradient: it stays and keeps the rate 0.5/0.1 = 5. Weight 3 has gradients ten times smaller but moves by similar amounts."
+        },
+        {
+          "input": "2\n1 2 0.1 0.01\n0.0 5.0\n2.0 -50.0\n3 1 1 0.5\n-2.0\n1.0\n1.0\n1.0\n",
+          "expected": "-0.09950249 5.09998000\n0.04975124 0.00199960\n-3.63709289\n0.44801848\n",
+          "explanation": "In case 1 the gradients 2 and -50 both give a first step of almost exactly `lr`. In case 2 the same gradient comes three times and the rate falls: 1/1.5, 1/1.914, 1/2.232."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.1 0.001\n0.0\n1.0\n",
+          "note": "one step, one weight"
+        },
+        {
+          "input": "1\n1 1 0.1 0.0001\n4.5\n0.0\n",
+          "note": "one gradient of zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 0.0001\n100.0 -100.0\n100.0 0.001\n-100.0 0.001\n100.0 -0.001\n",
+          "note": "largest and smallest gradients side by side"
+        },
+        {
+          "input": "1\n2 3 1 1\n0.0 1.0 -1.0\n0.1 -0.2 5.0\n0.1 0.2 5.0\n",
+          "note": "largest eps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1 0.5 0.1\n3.0\n1.0\n-1.0\n2.0\n-2.0\n0.5\n0.0\n",
+          "note": "many steps, one column"
+        },
+        {
+          "input": "1\n1 6 0.5 0.1\n1.0 2.0 3.0 4.0 5.0 6.0\n0.1 -0.1 10.0 -10.0 0.0 1.0\n",
+          "note": "one step, many columns"
+        },
+        {
+          "input": "1\n3 3 0.1 0.01\n0.0 0.0 0.0\n5.0 0.1 1.0\n4.0 0.2 0.0\n3.0 0.3 2.0\n",
+          "note": "square table: summing along the wrong axis still fits"
+        },
+        {
+          "input": "1\n4 2 0.5 0.1\n1.0 1.0\n2.0 0.0\n2.0 0.0\n2.0 0.0\n2.0 0.5\n",
+          "note": "a weight that wakes up in the last step"
+        },
+        {
+          "input": "1\n3 2 0.1 0.1\n0.0 0.0\n0.01 -0.02\n0.02 0.01\n0.01 0.03\n",
+          "note": "tiny gradients, where eps matters most"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          5,
+          "eps"
+        ],
+        [
+          13,
+          30,
+          6,
+          6,
+          "square"
+        ],
+        [
+          14,
+          30,
+          8,
+          4,
+          "quiet"
+        ],
+        [
+          15,
+          30,
+          10,
+          4,
+          "sparse"
+        ],
+        [
+          16,
+          40,
+          12,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          20,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          20,
+          30,
+          "eps"
+        ],
+        [
+          32,
+          60,
+          30,
+          20,
+          "quiet"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out one column by hand first. What has to be remembered from one step to the next besides the weight?",
+    "Keep an array of `d` sums. A step adds the squares of one row to it, and only then looks at the rate.",
+    "Divide `lr` by the root of the sums plus `eps` to get `d` rates, and multiply them with the row, entry by entry. The rates of the last row are the second answer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T^2 * d)",
+      "space": "O(T * d)",
+      "summary": "For every weight and every step, add up the squares of all gradients so far again from the first step."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T * d)",
+      "space": "O(d)",
+      "summary": "Carry one running sum of squares per weight; each step adds a row of squares and moves every weight with its own rate."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of gradients for four knobs, one row a step, and beside it a bar with the present rate of each knob. The marked row moves down and the bars shrink, each at its own speed. The control makes knob A louder.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"loud","kind":"choice","label":{"en":"Loudness of knob A","hi-Latn":"Knob A kitna loud hai"},"values":["0.5","2","8"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Nothing has been pushed yet: all four knobs start with the same rate, 1.00.","hi-Latn":"Abhi koi knob nahi ghooma: chaaron ka rate ek jaisa hai, 1.00."},"panels":[{"type":"cells","rows":[["0.5","0.4","0.0","0.1"],["-0.4","0.5","0.0","0.1"],["0.6","-0.3","0.0","-0.1"],["0.5","0.4","0.0","0.2"],["-0.5","0.6","3.0","0.1"],["0.6","-0.5","0.0","0.1"],["0.3","0.3","0.0","-0.2"],["-0.5","0.4","0.0","0.1"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[1,1,1,1],"range":[0,1],"tones":["second","second","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"1.000","tone":"second"},{"label":"B","value":"1.000","tone":"second"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"1.000","tone":"second"}]},{"caption":{"en":"Step 1: knob A got the gradient 0.5 and lost the most, its rate went from 1.00 to 0.50.","hi-Latn":"Step 1: knob A ko gradient 0.5 mila aur uska rate sabse zyada gira, 1.00 se 0.50."},"panels":[{"type":"cells","rows":[["0.5","0.4","0.0","0.1"],["-0.4","0.5","0.0","0.1"],["0.6","-0.3","0.0","-0.1"],["0.5","0.4","0.0","0.2"],["-0.5","0.6","3.0","0.1"],["0.6","-0.5","0.0","0.1"],["0.3","0.3","0.0","-0.2"],["-0.5","0.4","0.0","0.1"]],"tones":[["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.5,0.5556,1,0.8333],"range":[0,1],"tones":["bad","second","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.500","tone":"bad"},{"label":"B","value":"0.556","tone":"second"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"0.833","tone":"second"}]},{"caption":{"en":"Step 2: knob B got the gradient 0.5 and lost the most, its rate went from 0.56 to 0.44.","hi-Latn":"Step 2: knob B ko gradient 0.5 mila aur uska rate sabse zyada gira, 0.56 se 0.44."},"panels":[{"type":"cells","rows":[["0.5","0.4","0.0","0.1"],["-0.4","0.5","0.0","0.1"],["0.6","-0.3","0.0","-0.1"],["0.5","0.4","0.0","0.2"],["-0.5","0.6","3.0","0.1"],["0.6","-0.5","0.0","0.1"],["0.3","0.3","0.0","-0.2"],["-0.5","0.4","0.0","0.1"]],"tones":[[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.4385,0.4385,1,0.7795],"range":[0,1],"tones":["second","bad","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.438","tone":"second"},{"label":"B","value":"0.438","tone":"bad"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"0.780","tone":"second"}]},{"caption":{"en":"Step 3: knob A got the gradient 0.6 and lost the most, its rate went from 0.44 to 0.37.","hi-Latn":"Step 3: knob A ko gradient 0.6 mila aur uska rate sabse zyada gira, 0.44 se 0.37."},"panels":[{"type":"cells","rows":[["0.5","0.4","0.0","0.1"],["-0.4","0.5","0.0","0.1"],["0.6","-0.3","0.0","-0.1"],["0.5","0.4","0.0","0.2"],["-0.5","0.6","3.0","0.1"],["0.6","-0.5","0.0","0.1"],["0.3","0.3","0.0","-0.2"],["-0.5","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.372,0.4142,1,0.7427],"range":[0,1],"tones":["bad","second","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.372","tone":"bad"},{"label":"B","value":"0.414","tone":"second"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"0.743","tone":"second"}]},{"caption":{"en":"Step 4: knob D got the gradient 0.2 and lost the most, its rate went from 0.74 to 0.65.","hi-Latn":"Step 4: knob D ko gradient 0.2 mila aur uska rate sabse zyada gira, 0.74 se 0.65."},"panels":[{"type":"cells","rows":[["0.5","0.4","0.0","0.1"],["-0.4","0.5","0.0","0.1"],["0.6","-0.3","0.0","-0.1"],["0.5","0.4","0.0","0.2"],["-0.5","0.6","3.0","0.1"],["0.6","-0.5","0.0","0.1"],["0.3","0.3","0.0","-0.2"],["-0.5","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.3433,0.381,1,0.654],"range":[0,1],"tones":["second","second","second","bad"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.343","tone":"second"},{"label":"B","value":"0.381","tone":"second"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"0.654","tone":"bad"}]},{"caption":{"en":"Step 5: knob C got the gradient 3.0 and lost the most, its rate went from 1.00 to 0.14.","hi-Latn":"Step 5: knob C ko gradient 3.0 mila aur uska rate sabse zyada gira, 1.00 se 0.14."},"panels":[{"type":"cells","rows":[["0.5","0.4","0.0","0.1"],["-0.4","0.5","0.0","0.1"],["0.6","-0.3","0.0","-0.1"],["0.5","0.4","0.0","0.2"],["-0.5","0.6","3.0","0.1"],["0.6","-0.5","0.0","0.1"],["0.3","0.3","0.0","-0.2"],["-0.5","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.3166,0.3311,0.1429,0.6387],"range":[0,1],"tones":["second","second","bad","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.317","tone":"second"},{"label":"B","value":"0.331","tone":"second"},{"label":"C","value":"0.143","tone":"bad"},{"label":"D","value":"0.639","tone":"second"}]},{"caption":{"en":"Step 6: knob A got the gradient 0.6 and lost the most, its rate went from 0.32 to 0.29.","hi-Latn":"Step 6: knob A ko gradient 0.6 mila aur uska rate sabse zyada gira, 0.32 se 0.29."},"panels":[{"type":"cells","rows":[["0.5","0.4","0.0","0.1"],["-0.4","0.5","0.0","0.1"],["0.6","-0.3","0.0","-0.1"],["0.5","0.4","0.0","0.2"],["-0.5","0.6","3.0","0.1"],["0.6","-0.5","0.0","0.1"],["0.3","0.3","0.0","-0.2"],["-0.5","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.2882,0.3073,0.1429,0.625],"range":[0,1],"tones":["bad","second","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.288","tone":"bad"},{"label":"B","value":"0.307","tone":"second"},{"label":"C","value":"0.143","tone":"second"},{"label":"D","value":"0.625","tone":"second"}]},{"caption":{"en":"Step 7: knob D got the gradient -0.2 and lost the most, its rate went from 0.62 to 0.58.","hi-Latn":"Step 7: knob D ko gradient -0.2 mila aur uska rate sabse zyada gira, 0.62 se 0.58."},"panels":[{"type":"cells","rows":[["0.5","0.4","0.0","0.1"],["-0.4","0.5","0.0","0.1"],["0.6","-0.3","0.0","-0.1"],["0.5","0.4","0.0","0.2"],["-0.5","0.6","3.0","0.1"],["0.6","-0.5","0.0","0.1"],["0.3","0.3","0.0","-0.2"],["-0.5","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.2803,0.3001,0.1429,0.581],"range":[0,1],"tones":["second","second","second","bad"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.280","tone":"second"},{"label":"B","value":"0.300","tone":"second"},{"label":"C","value":"0.143","tone":"second"},{"label":"D","value":"0.581","tone":"bad"}]},{"caption":{"en":"Step 8: knob B got the gradient 0.4 and lost the most, its rate went from 0.30 to 0.29.","hi-Latn":"Step 8: knob B ko gradient 0.4 mila aur uska rate sabse zyada gira, 0.30 se 0.29."},"panels":[{"type":"cells","rows":[["0.5","0.4","0.0","0.1"],["-0.4","0.5","0.0","0.1"],["0.6","-0.3","0.0","-0.1"],["0.5","0.4","0.0","0.2"],["-0.5","0.6","3.0","0.1"],["0.6","-0.5","0.0","0.1"],["0.3","0.3","0.0","-0.2"],["-0.5","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.2688,0.2885,0.1429,0.572],"range":[0,1],"tones":["second","bad","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.269","tone":"second"},{"label":"B","value":"0.289","tone":"bad"},{"label":"C","value":"0.143","tone":"second"},{"label":"D","value":"0.572","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing has been pushed yet: all four knobs start with the same rate, 1.00.","hi-Latn":"Abhi koi knob nahi ghooma: chaaron ka rate ek jaisa hai, 1.00."},"panels":[{"type":"cells","rows":[["2.0","0.4","0.0","0.1"],["-1.6","0.5","0.0","0.1"],["2.2","-0.3","0.0","-0.1"],["1.8","0.4","0.0","0.2"],["-2.0","0.6","3.0","0.1"],["2.4","-0.5","0.0","0.1"],["1.4","0.3","0.0","-0.2"],["-1.8","0.4","0.0","0.1"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[1,1,1,1],"range":[0,1],"tones":["second","second","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"1.000","tone":"second"},{"label":"B","value":"1.000","tone":"second"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"1.000","tone":"second"}]},{"caption":{"en":"Step 1: knob A got the gradient 2.0 and lost the most, its rate went from 1.00 to 0.20.","hi-Latn":"Step 1: knob A ko gradient 2.0 mila aur uska rate sabse zyada gira, 1.00 se 0.20."},"panels":[{"type":"cells","rows":[["2.0","0.4","0.0","0.1"],["-1.6","0.5","0.0","0.1"],["2.2","-0.3","0.0","-0.1"],["1.8","0.4","0.0","0.2"],["-2.0","0.6","3.0","0.1"],["2.4","-0.5","0.0","0.1"],["1.4","0.3","0.0","-0.2"],["-1.8","0.4","0.0","0.1"]],"tones":[["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.2,0.5556,1,0.8333],"range":[0,1],"tones":["bad","second","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.200","tone":"bad"},{"label":"B","value":"0.556","tone":"second"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"0.833","tone":"second"}]},{"caption":{"en":"Step 2: knob B got the gradient 0.5 and lost the most, its rate went from 0.56 to 0.44.","hi-Latn":"Step 2: knob B ko gradient 0.5 mila aur uska rate sabse zyada gira, 0.56 se 0.44."},"panels":[{"type":"cells","rows":[["2.0","0.4","0.0","0.1"],["-1.6","0.5","0.0","0.1"],["2.2","-0.3","0.0","-0.1"],["1.8","0.4","0.0","0.2"],["-2.0","0.6","3.0","0.1"],["2.4","-0.5","0.0","0.1"],["1.4","0.3","0.0","-0.2"],["-1.8","0.4","0.0","0.1"]],"tones":[[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.1633,0.4385,1,0.7795],"range":[0,1],"tones":["second","bad","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.163","tone":"second"},{"label":"B","value":"0.438","tone":"bad"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"0.780","tone":"second"}]},{"caption":{"en":"Step 3: knob D got the gradient -0.1 and lost the most, its rate went from 0.78 to 0.74.","hi-Latn":"Step 3: knob D ko gradient -0.1 mila aur uska rate sabse zyada gira, 0.78 se 0.74."},"panels":[{"type":"cells","rows":[["2.0","0.4","0.0","0.1"],["-1.6","0.5","0.0","0.1"],["2.2","-0.3","0.0","-0.1"],["1.8","0.4","0.0","0.2"],["-2.0","0.6","3.0","0.1"],["2.4","-0.5","0.0","0.1"],["1.4","0.3","0.0","-0.2"],["-1.8","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.129,0.4142,1,0.7427],"range":[0,1],"tones":["second","second","second","bad"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.129","tone":"second"},{"label":"B","value":"0.414","tone":"second"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"0.743","tone":"bad"}]},{"caption":{"en":"Step 4: knob D got the gradient 0.2 and lost the most, its rate went from 0.74 to 0.65.","hi-Latn":"Step 4: knob D ko gradient 0.2 mila aur uska rate sabse zyada gira, 0.74 se 0.65."},"panels":[{"type":"cells","rows":[["2.0","0.4","0.0","0.1"],["-1.6","0.5","0.0","0.1"],["2.2","-0.3","0.0","-0.1"],["1.8","0.4","0.0","0.2"],["-2.0","0.6","3.0","0.1"],["2.4","-0.5","0.0","0.1"],["1.4","0.3","0.0","-0.2"],["-1.8","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.1156,0.381,1,0.654],"range":[0,1],"tones":["second","second","second","bad"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.116","tone":"second"},{"label":"B","value":"0.381","tone":"second"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"0.654","tone":"bad"}]},{"caption":{"en":"Step 5: knob C got the gradient 3.0 and lost the most, its rate went from 1.00 to 0.14.","hi-Latn":"Step 5: knob C ko gradient 3.0 mila aur uska rate sabse zyada gira, 1.00 se 0.14."},"panels":[{"type":"cells","rows":[["2.0","0.4","0.0","0.1"],["-1.6","0.5","0.0","0.1"],["2.2","-0.3","0.0","-0.1"],["1.8","0.4","0.0","0.2"],["-2.0","0.6","3.0","0.1"],["2.4","-0.5","0.0","0.1"],["1.4","0.3","0.0","-0.2"],["-1.8","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.1038,0.3311,0.1429,0.6387],"range":[0,1],"tones":["second","second","bad","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.104","tone":"second"},{"label":"B","value":"0.331","tone":"second"},{"label":"C","value":"0.143","tone":"bad"},{"label":"D","value":"0.639","tone":"second"}]},{"caption":{"en":"Step 6: knob B got the gradient -0.5 and lost the most, its rate went from 0.33 to 0.31.","hi-Latn":"Step 6: knob B ko gradient -0.5 mila aur uska rate sabse zyada gira, 0.33 se 0.31."},"panels":[{"type":"cells","rows":[["2.0","0.4","0.0","0.1"],["-1.6","0.5","0.0","0.1"],["2.2","-0.3","0.0","-0.1"],["1.8","0.4","0.0","0.2"],["-2.0","0.6","3.0","0.1"],["2.4","-0.5","0.0","0.1"],["1.4","0.3","0.0","-0.2"],["-1.8","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.09192,0.3073,0.1429,0.625],"range":[0,1],"tones":["second","bad","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.092","tone":"second"},{"label":"B","value":"0.307","tone":"bad"},{"label":"C","value":"0.143","tone":"second"},{"label":"D","value":"0.625","tone":"second"}]},{"caption":{"en":"Step 7: knob D got the gradient -0.2 and lost the most, its rate went from 0.62 to 0.58.","hi-Latn":"Step 7: knob D ko gradient -0.2 mila aur uska rate sabse zyada gira, 0.62 se 0.58."},"panels":[{"type":"cells","rows":[["2.0","0.4","0.0","0.1"],["-1.6","0.5","0.0","0.1"],["2.2","-0.3","0.0","-0.1"],["1.8","0.4","0.0","0.2"],["-2.0","0.6","3.0","0.1"],["2.4","-0.5","0.0","0.1"],["1.4","0.3","0.0","-0.2"],["-1.8","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.08874,0.3001,0.1429,0.581],"range":[0,1],"tones":["second","second","second","bad"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.089","tone":"second"},{"label":"B","value":"0.300","tone":"second"},{"label":"C","value":"0.143","tone":"second"},{"label":"D","value":"0.581","tone":"bad"}]},{"caption":{"en":"Step 8: knob B got the gradient 0.4 and lost the most, its rate went from 0.30 to 0.29.","hi-Latn":"Step 8: knob B ko gradient 0.4 mila aur uska rate sabse zyada gira, 0.30 se 0.29."},"panels":[{"type":"cells","rows":[["2.0","0.4","0.0","0.1"],["-1.6","0.5","0.0","0.1"],["2.2","-0.3","0.0","-0.1"],["1.8","0.4","0.0","0.2"],["-2.0","0.6","3.0","0.1"],["2.4","-0.5","0.0","0.1"],["1.4","0.3","0.0","-0.2"],["-1.8","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.08417,0.2885,0.1429,0.572],"range":[0,1],"tones":["second","bad","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.084","tone":"second"},{"label":"B","value":"0.289","tone":"bad"},{"label":"C","value":"0.143","tone":"second"},{"label":"D","value":"0.572","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing has been pushed yet: all four knobs start with the same rate, 1.00.","hi-Latn":"Abhi koi knob nahi ghooma: chaaron ka rate ek jaisa hai, 1.00."},"panels":[{"type":"cells","rows":[["8.0","0.4","0.0","0.1"],["-6.4","0.5","0.0","0.1"],["8.8","-0.3","0.0","-0.1"],["7.2","0.4","0.0","0.2"],["-8.0","0.6","3.0","0.1"],["9.6","-0.5","0.0","0.1"],["5.6","0.3","0.0","-0.2"],["-7.2","0.4","0.0","0.1"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[1,1,1,1],"range":[0,1],"tones":["second","second","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"1.000","tone":"second"},{"label":"B","value":"1.000","tone":"second"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"1.000","tone":"second"}]},{"caption":{"en":"Step 1: knob A got the gradient 8.0 and lost the most, its rate went from 1.00 to 0.06.","hi-Latn":"Step 1: knob A ko gradient 8.0 mila aur uska rate sabse zyada gira, 1.00 se 0.06."},"panels":[{"type":"cells","rows":[["8.0","0.4","0.0","0.1"],["-6.4","0.5","0.0","0.1"],["8.8","-0.3","0.0","-0.1"],["7.2","0.4","0.0","0.2"],["-8.0","0.6","3.0","0.1"],["9.6","-0.5","0.0","0.1"],["5.6","0.3","0.0","-0.2"],["-7.2","0.4","0.0","0.1"]],"tones":[["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.05882,0.5556,1,0.8333],"range":[0,1],"tones":["bad","second","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.059","tone":"bad"},{"label":"B","value":"0.556","tone":"second"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"0.833","tone":"second"}]},{"caption":{"en":"Step 2: knob B got the gradient 0.5 and lost the most, its rate went from 0.56 to 0.44.","hi-Latn":"Step 2: knob B ko gradient 0.5 mila aur uska rate sabse zyada gira, 0.56 se 0.44."},"panels":[{"type":"cells","rows":[["8.0","0.4","0.0","0.1"],["-6.4","0.5","0.0","0.1"],["8.8","-0.3","0.0","-0.1"],["7.2","0.4","0.0","0.2"],["-8.0","0.6","3.0","0.1"],["9.6","-0.5","0.0","0.1"],["5.6","0.3","0.0","-0.2"],["-7.2","0.4","0.0","0.1"]],"tones":[[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.04653,0.4385,1,0.7795],"range":[0,1],"tones":["second","bad","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.047","tone":"second"},{"label":"B","value":"0.438","tone":"bad"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"0.780","tone":"second"}]},{"caption":{"en":"Step 3: knob D got the gradient -0.1 and lost the most, its rate went from 0.78 to 0.74.","hi-Latn":"Step 3: knob D ko gradient -0.1 mila aur uska rate sabse zyada gira, 0.78 se 0.74."},"panels":[{"type":"cells","rows":[["8.0","0.4","0.0","0.1"],["-6.4","0.5","0.0","0.1"],["8.8","-0.3","0.0","-0.1"],["7.2","0.4","0.0","0.2"],["-8.0","0.6","3.0","0.1"],["9.6","-0.5","0.0","0.1"],["5.6","0.3","0.0","-0.2"],["-7.2","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.0357,0.4142,1,0.7427],"range":[0,1],"tones":["second","second","second","bad"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.036","tone":"second"},{"label":"B","value":"0.414","tone":"second"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"0.743","tone":"bad"}]},{"caption":{"en":"Step 4: knob D got the gradient 0.2 and lost the most, its rate went from 0.74 to 0.65.","hi-Latn":"Step 4: knob D ko gradient 0.2 mila aur uska rate sabse zyada gira, 0.74 se 0.65."},"panels":[{"type":"cells","rows":[["8.0","0.4","0.0","0.1"],["-6.4","0.5","0.0","0.1"],["8.8","-0.3","0.0","-0.1"],["7.2","0.4","0.0","0.2"],["-8.0","0.6","3.0","0.1"],["9.6","-0.5","0.0","0.1"],["5.6","0.3","0.0","-0.2"],["-7.2","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.03164,0.381,1,0.654],"range":[0,1],"tones":["second","second","second","bad"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.032","tone":"second"},{"label":"B","value":"0.381","tone":"second"},{"label":"C","value":"1.000","tone":"second"},{"label":"D","value":"0.654","tone":"bad"}]},{"caption":{"en":"Step 5: knob C got the gradient 3.0 and lost the most, its rate went from 1.00 to 0.14.","hi-Latn":"Step 5: knob C ko gradient 3.0 mila aur uska rate sabse zyada gira, 1.00 se 0.14."},"panels":[{"type":"cells","rows":[["8.0","0.4","0.0","0.1"],["-6.4","0.5","0.0","0.1"],["8.8","-0.3","0.0","-0.1"],["7.2","0.4","0.0","0.2"],["-8.0","0.6","3.0","0.1"],["9.6","-0.5","0.0","0.1"],["5.6","0.3","0.0","-0.2"],["-7.2","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.02814,0.3311,0.1429,0.6387],"range":[0,1],"tones":["second","second","bad","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.028","tone":"second"},{"label":"B","value":"0.331","tone":"second"},{"label":"C","value":"0.143","tone":"bad"},{"label":"D","value":"0.639","tone":"second"}]},{"caption":{"en":"Step 6: knob B got the gradient -0.5 and lost the most, its rate went from 0.33 to 0.31.","hi-Latn":"Step 6: knob B ko gradient -0.5 mila aur uska rate sabse zyada gira, 0.33 se 0.31."},"panels":[{"type":"cells","rows":[["8.0","0.4","0.0","0.1"],["-6.4","0.5","0.0","0.1"],["8.8","-0.3","0.0","-0.1"],["7.2","0.4","0.0","0.2"],["-8.0","0.6","3.0","0.1"],["9.6","-0.5","0.0","0.1"],["5.6","0.3","0.0","-0.2"],["-7.2","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.02468,0.3073,0.1429,0.625],"range":[0,1],"tones":["second","bad","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.025","tone":"second"},{"label":"B","value":"0.307","tone":"bad"},{"label":"C","value":"0.143","tone":"second"},{"label":"D","value":"0.625","tone":"second"}]},{"caption":{"en":"Step 7: knob D got the gradient -0.2 and lost the most, its rate went from 0.62 to 0.58.","hi-Latn":"Step 7: knob D ko gradient -0.2 mila aur uska rate sabse zyada gira, 0.62 se 0.58."},"panels":[{"type":"cells","rows":[["8.0","0.4","0.0","0.1"],["-6.4","0.5","0.0","0.1"],["8.8","-0.3","0.0","-0.1"],["7.2","0.4","0.0","0.2"],["-8.0","0.6","3.0","0.1"],["9.6","-0.5","0.0","0.1"],["5.6","0.3","0.0","-0.2"],["-7.2","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.02377,0.3001,0.1429,0.581],"range":[0,1],"tones":["second","second","second","bad"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.024","tone":"second"},{"label":"B","value":"0.300","tone":"second"},{"label":"C","value":"0.143","tone":"second"},{"label":"D","value":"0.581","tone":"bad"}]},{"caption":{"en":"Step 8: knob B got the gradient 0.4 and lost the most, its rate went from 0.30 to 0.29.","hi-Latn":"Step 8: knob B ko gradient 0.4 mila aur uska rate sabse zyada gira, 0.30 se 0.29."},"panels":[{"type":"cells","rows":[["8.0","0.4","0.0","0.1"],["-6.4","0.5","0.0","0.1"],["8.8","-0.3","0.0","-0.1"],["7.2","0.4","0.0","0.2"],["-8.0","0.6","3.0","0.1"],["9.6","-0.5","0.0","0.1"],["5.6","0.3","0.0","-0.2"],["-7.2","0.4","0.0","0.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"rowNames":["1","2","3","4","5","6","7","8"],"colNames":["A","B","C","D"],"title":{"en":"Gradients, step by step","hi-Latn":"Gradients, step by step"}},{"type":"bars","names":["A","B","C","D"],"values":[0.02246,0.2885,0.1429,0.572],"range":[0,1],"tones":["second","bad","second","second"],"title":{"en":"Rate of each knob now","hi-Latn":"Har knob ka abhi ka rate"}}],"readouts":[{"label":"A","value":"0.022","tone":"second"},{"label":"B","value":"0.289","tone":"bad"},{"label":"C","value":"0.143","tone":"second"},{"label":"D","value":"0.572","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does each weight get a rate of its own from its past gradients?",
+    "back": "Keep the sum of its squared gradients and divide: rate = lr / (sqrt(sum) + eps). Loud weights slow down, rare ones keep big steps. The sum only grows, so the rate never comes back up."
+  },
+  "related": [
+    "ml-cycle-downhill-with-speed",
+    "ml-forget-the-old-steep-road",
+    "ml-steps-without-a-rate"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ghoomte ghoomte thakne wale knob",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `T`, `d`, `lr` aur `eps` hain. Phir ek line mein `start` ki `d` values, phir `T` lines jinme `d` gradients hain.",
+      "output_format": "Har case ke liye do lines: aakhri weights, phir aakhri effective rates, dono mein `d` numbers, 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T, d ≤ 20000`\n- `the sum of T * d over all cases ≤ 40000`\n- `-100 ≤ start, gradient ≤ 100`\n- `0.001 ≤ lr ≤ 1`\n- `0.0001 ≤ eps ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step aur ek weight hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle ek column haath se nikalo. Weight ke alawa ek step se agle step tak kya yaad rakhna padta hai?",
+        "`d` sums ka ek array rakho. Har step pehle ek row ke squares usme jodta hai, uske baad hi rate dekhta hai.",
+        "`lr` ko sums ke root plus `eps` se divide karo to `d` rates milte hain, unhe row se entry by entry multiply karo. Aakhri row ke rates hi doosra jawab hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har weight aur har step ke liye ab tak ke saare gradients ke squares pehle step se dobara jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har weight ke liye squares ka ek running sum saath rakho; har step squares ki ek row jodta hai aur har weight ko uske apne rate se chalata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Weight 1: sum pehle 9 aur phir 25 hai, isliye rates 0.5/3.1 aur 0.5/5.1 hain. Weight 2 ko kabhi gradient nahi mila: wo wahin rehta hai aur uska rate 0.5/0.1 = 5 hai. Weight 3 ke gradients das guna chhote hain, par wo bhi lagbhag utna hi chalta hai."
+            },
+            {
+              "explanation": "Case 1 mein gradients 2 aur -50 dono ka pehla step lagbhag `lr` jitna hi hai. Case 2 mein wahi gradient teen baar aata hai aur rate girta hai: 1/1.5, 1/1.914, 1/2.232."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar knobs ke gradients ki table, har row ek step, aur saath mein har knob ke abhi ke rate ka bar. Nishaan wali row neeche chalti hai aur bars apni apni speed se chhote hote hain. Control knob A ko aur loud banata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Har weight ko apne purane gradients se apna rate kaise milta hai?",
+        "back": "Uske squared gradients ka sum rakho aur divide karo: rate = lr / (sqrt(sum) + eps). Loud weights dheeme hote hain, kabhi kabhi wale bade steps rakhte hain. Sum sirf badhta hai, isliye rate kabhi wapas nahi badhta."
+      }
+    }
+  }
+}
