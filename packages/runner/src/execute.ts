@@ -708,7 +708,14 @@ const DIRECTORY_MB = 128;
  */
 export async function runDirectory(workRoot: string, prefix: string, slot: Slot | null, megabytes: number = DIRECTORY_MB): Promise<{ readonly dir: string; readonly remove: () => Promise<void> }> {
   const dir = await mkdtemp(join(workRoot, prefix));
-  if (slot === null) return { dir, remove: () => rm(dir, { recursive: true, force: true, maxRetries: 3 }) };
+  if (slot === null)
+    return {
+      dir,
+      remove: async () => {
+        await emptied(dir).catch(() => undefined);
+        await rm(dir, { recursive: true, force: true, maxRetries: 3 });
+      },
+    };
   // Traversable but not listable: a slot uid can reach its own run directory by name, but cannot discover anyone else's.
   await chmod(workRoot, 0o711);
   const made = spawnSync("mount", ["-t", "tmpfs", "-o", `size=${megabytes}m,nr_inodes=${megabytes * 256},mode=0700,uid=${slot.uid},gid=${slot.gid},nosuid,nodev`, "tmpfs", dir], { encoding: "utf8" });
@@ -724,6 +731,25 @@ export async function runDirectory(workRoot: string, prefix: string, slot: Slot 
       await rm(dir, { recursive: true, force: true, maxRetries: 3 });
     },
   };
+}
+
+/**
+ * Takes away all that is in a run's directory. Not by node's own rm, which works by whole paths: folders in folders can be
+ * deeper than a path may be long. Without root (development, and CI's first pass) a folder the program shut to its owner
+ * is opened first, each before what is in it is looked at.
+ */
+async function emptied(dir: string): Promise<void> {
+  const find = (...args: string[]) =>
+    new Promise<void>((done, failed) =>
+      spawn("find", [dir, ...args], { stdio: "ignore" })
+        .on("error", failed)
+        .on("close", (code) => (code === 0 ? done() : failed(new Error("the run's directory cannot be cleared")))),
+    );
+  if (process.getuid?.() !== 0) {
+    await chmod(dir, 0o700);
+    await find("-mindepth", "1", "-type", "d", "!", "-perm", "-u=rwx", "-execdir", "chmod", "u+rwx", "{}", ";");
+  }
+  await find("-mindepth", "1", "-delete");
 }
 
 /**
@@ -769,13 +795,7 @@ export async function keepBuilt(dir: string): Promise<() => Promise<void>> {
       // Something new, or shut to us (without root): put back.
     }
     if (now === before) return;
-    if (!root) await chmod(dir, 0o700);
-    // Not node's own rm, which works by whole paths: folders in folders can be deeper than a path may be long.
-    await new Promise<void>((done, failed) =>
-      spawn("find", [dir, "-mindepth", "1", "-delete"], { stdio: "ignore" })
-        .on("error", failed)
-        .on("close", (code) => (code === 0 ? done() : failed(new Error("the run's directory cannot be cleared")))),
-    );
+    await emptied(dir);
     for (const [path, entry] of built) {
       const at = join(dir, path);
       if (path !== "" && entry.folder) await mkdir(at);
