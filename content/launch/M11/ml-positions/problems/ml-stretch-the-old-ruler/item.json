@@ -1,0 +1,496 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stretch-the-old-ruler",
+  "version": 1,
+  "title": "Stretch the old ruler",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "positions",
+      "attention"
+    ],
+    "patterns": [
+      "rotary-positions",
+      "frequency-scaling",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rule, statement, numbers and tests; the classic idea is scaling rotary frequencies one by one so that a model reads longer text (YaRN and its relatives).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Position",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `B nq nk d old_len base slow fast`. Then each text has `1 + nq + nk` lines: its length `N`; for each query its position and its `d` numbers; for each key its position and its `d` numbers.",
+  "output_format": "For every case `2 · B` lines: first the `d/2` factors of each text, then the `nq` changes of each text, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40, 1 ≤ B ≤ 8, 1 ≤ nq, nk ≤ 1000`\n- `2 ≤ d ≤ 32, d mod 2 = 0`\n- `1 ≤ old_len, N ≤ 100000, N ≤ 64 · old_len`\n- `2 ≤ base ≤ 100000`\n- `0.01 ≤ slow < fast ≤ 1000, fast ≥ 1.5 · slow`\n- `0 ≤ position < N`\n- `-10 ≤ q, k ≤ 10`\n- `the sum of B · (nq + nk) · d over all cases ≤ 60000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "nq",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "nk",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 2,
+      "max": 32
+    },
+    {
+      "name": "old_len",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "base",
+      "type": "int",
+      "min": 2,
+      "max": 100000
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "slow",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "fast",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 1.5 times slow"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one text, one query and one key.",
+    "floating": "Every number is compared with a tolerance of 0.000001. All logarithms cancel their base, so any base gives the same share."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blends-in-a-straight-line.py"
+      },
+      "expect": "WA",
+      "why": "Measures the share by the turns themselves and not by their logarithm, so every pair between the two limits gets a wrong factor."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slows-the-fast-pairs.py"
+      },
+      "expect": "WA",
+      "why": "Swaps the two ends: the fast pairs are slowed and the slow ones kept."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-squeezes-short-texts.py"
+      },
+      "expect": "WA",
+      "why": "Uses N / old_len even below 1, so a short text gets faster turns although nothing had to change."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-stretch-for-the-batch.py"
+      },
+      "expect": "WA",
+      "why": "Takes the longest text's stretch for the whole batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-sign.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest signed difference, so a big fall of a score is not seen."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 2 4 100 100 1 8\n400\n0 1 0 1 0\n2 1 0 1 0\n30 1 0 1 0\n",
+          "expected": "1.000000 2.934359\n0.755669\n",
+          "explanation": "The pairs made 15.9 and 1.59 turns in training. The first is above 8 and is kept, the second has share 0.223, so its factor is 4 to the power 0.777. For the key at 30 the slow pair's cosine goes from -0.990 to 0.521; the gap of 1.511 over the root of 4 is 0.756."
+        },
+        {
+          "input": "1\n2 2 1 2 10 10 2 4\n5\n0 1 2\n4 -1 1\n3 2 0\n20\n0 1 2\n19 -1 1\n3 2 0\n",
+          "expected": "1.000000\n2.000000\n0.000000 0.000000\n3.922293 2.954888\n",
+          "explanation": "The one pair made 1.59 turns, under the limit 2, so it takes the full stretch. The first text (5 tokens) is shorter than the training text and does not change; the second is twice as long, so its factor is 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2 10 10 1 2\n10\n0 1 1\n9 1 -1\n",
+          "note": "the text is as long as the training text: nothing changes"
+        },
+        {
+          "input": "1\n1 1 1 2 1 10 1 2\n2\n0 1 0\n1 1 0\n",
+          "note": "twice as long, one slow pair, full stretch"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 6 100000 100000 1 32\n100000\n99999 1 2 3 4 5 6\n0 -1 -2 -3 -4 -5 -6\n50000 1 1 1 1 1 1\n",
+          "note": "the longest text and the largest base"
+        },
+        {
+          "input": "1\n1 1 3 4 1000 100 0.01 1000\n64000\n63999 10 10 -10 10\n0 10 -10 10 10\n100 -10 10 10 10\n63998 10 10 10 10\n",
+          "note": "stretch 64 with the widest limits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 2 4 16 100 0.5 2\n4\n1 1 2 3 4\n0 1 1 1 1\n3 2 0 1 0\n16\n1 1 2 3 4\n0 1 1 1 1\n15 2 0 1 0\n64\n1 1 2 3 4\n0 1 1 1 1\n63 2 0 1 0\n",
+          "note": "one short, one equal and one long text in the same batch"
+        },
+        {
+          "input": "1\n1 2 1 4 8 50 0.25 1\n80\n7 1 2 3 4\n7 -4 3 2 1\n7 1 1 2 2\n",
+          "note": "same positions for query and key: scores cannot change"
+        },
+        {
+          "input": "1\n1 1 1 4 20 10000 0.01 0.02\n200\n0 1 0 1 0\n3 -1 0 -1 0\n",
+          "note": "a score that only falls"
+        },
+        {
+          "input": "1\n2 2 1 2 5 10 1 8\n50\n0 0 0\n49 1 1\n20 0 0\n50\n0 0 0\n49 1 1\n20 1 0\n",
+          "note": "zero vectors"
+        },
+        {
+          "input": "1\n1 1 2 6 100000 2 1 10\n100000\n0 1 2 3 4 5 6\n99999 6 5 4 3 2 1\n7 1 1 1 1 1 1\n",
+          "note": "every pair is fast: all kept"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          3,
+          4,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          2,
+          3,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          4,
+          2,
+          3,
+          10,
+          "blend"
+        ],
+        [
+          14,
+          30,
+          3,
+          4,
+          2,
+          6,
+          "short"
+        ],
+        [
+          15,
+          40,
+          2,
+          5,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          5,
+          2,
+          2,
+          12,
+          "blend"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2,
+          1000,
+          850,
+          16,
+          "full"
+        ],
+        [
+          22,
+          1,
+          8,
+          100,
+          130,
+          32,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1,
+          1000,
+          1000,
+          30,
+          "full"
+        ],
+        [
+          32,
+          40,
+          4,
+          20,
+          6,
+          14,
+          "blend"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "The share $t_j$ depends on the pair only, the stretch $s$ on the text only. What shape does a table with one row a text and one column a pair have?",
+    "Compute `t` with shape `(d/2,)` and `s` with shape `(B, 1)`. Then `s ** (1 - t)` is the whole table of factors. A text shorter than the training length has `s = 1`.",
+    "The angles have shape `(B, n, d/2)`: positions with a new last axis times speeds with a new middle axis. Write one function that turns and scores for any table of speeds, and call it twice."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B nq nk d)",
+      "space": "O(B (nq + nk) d)",
+      "summary": "For every text, query, key and pair, turn both vectors with plain sines and cosines and compare the two scores."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B nq nk d)",
+      "space": "O(B nq nk)",
+      "summary": "Make the table of factors by broadcasting texts against pairs, turn all queries and keys at once with the old and the new speeds, and subtract the two score tables."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight pairs from fast to slow, each with the number of tokens it needs for one full turn, on a doubling scale. Two dashed lines are the limits of keep and of full stretch. Step by step each pair is kept, partly stretched or fully stretched; the slider makes the text longer.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"len","kind":"slider","label":{"en":"Length of the new text","hi-Latn":"Naye text ki lambai"},"values":["256","512","1024","4096","8192"],"start":2}],"marks":[{"type":"segments","pairs":[[-0.5,4,7.5,4],[-0.5,8,7.5,8]],"tone":"third","dashed":true},{"type":"line","points":[[0,2.651],[1,4.022],[2,5.393],[3,6.764],[4,8.134],[5,9.505],[6,10.88],[7,12.25]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,2.651]],"tone":"second"},{"type":"dots","points":[[0,2.651]],"tone":"main","big":true},{"type":"words","at":[5.6,3.2],"text":{"en":"below: keep","hi-Latn":"neeche: rakho"},"tone":"third"},{"type":"words","at":[1.2,8.8],"text":{"en":"above: full stretch","hi-Latn":"upar: poora kheencho"},"tone":"third"},{"type":"dots","points":[[1,4.022]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.022]],"tone":"main","big":true},{"type":"dots","points":[[2,5.393]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.022],[2,5.393]],"tone":"main","big":true},{"type":"dots","points":[[3,6.764]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.022],[2,5.393],[3,6.764]],"tone":"main","big":true},{"type":"dots","points":[[4,8.134]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.022],[2,5.393],[3,6.764],[4,8.134]],"tone":"main","big":true},{"type":"dots","points":[[5,9.505]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.022],[2,5.393],[3,6.764],[4,8.134],[5,9.505]],"tone":"main","big":true},{"type":"dots","points":[[6,10.88]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.022],[2,5.393],[3,6.764],[4,8.134],[5,9.505],[6,10.88]],"tone":"main","big":true},{"type":"dots","points":[[7,12.25]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.022],[2,5.393],[3,6.764],[4,8.134],[5,9.505],[6,10.88],[7,12.25]],"tone":"main","big":true},{"type":"dots","points":[[0,2.651],[1,4.028]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,5.741]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.028],[2,5.741]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,5.741],[3,6.764,3,7.455]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.028],[2,5.741],[3,7.455]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,5.741],[3,6.764,3,7.455],[4,8.134,4,9.134]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.028],[2,5.741],[3,7.455],[4,9.134]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,5.741],[3,6.764,3,7.455],[4,8.134,4,9.134],[5,9.505,5,10.51]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.028],[2,5.741],[3,7.455],[4,9.134],[5,10.51]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,5.741],[3,6.764,3,7.455],[4,8.134,4,9.134],[5,9.505,5,10.51],[6,10.88,6,11.88]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.028],[2,5.741],[3,7.455],[4,9.134],[5,10.51],[6,11.88]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,5.741],[3,6.764,3,7.455],[4,8.134,4,9.134],[5,9.505,5,10.51],[6,10.88,6,11.88],[7,12.25,7,13.25]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.028],[2,5.741],[3,7.455],[4,9.134],[5,10.51],[6,11.88],[7,13.25]],"tone":"main","big":true},{"type":"dots","points":[[0,2.651],[1,4.033]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,6.089]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.033],[2,6.089]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,6.089],[3,6.764,3,8.145]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.033],[2,6.089],[3,8.145]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,6.089],[3,6.764,3,8.145],[4,8.134,4,10.13]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.033],[2,6.089],[3,8.145],[4,10.13]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,6.089],[3,6.764,3,8.145],[4,8.134,4,10.13],[5,9.505,5,11.51]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.033],[2,6.089],[3,8.145],[4,10.13],[5,11.51]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,6.089],[3,6.764,3,8.145],[4,8.134,4,10.13],[5,9.505,5,11.51],[6,10.88,6,12.88]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.033],[2,6.089],[3,8.145],[4,10.13],[5,11.51],[6,12.88]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,6.089],[3,6.764,3,8.145],[4,8.134,4,10.13],[5,9.505,5,11.51],[6,10.88,6,12.88],[7,12.25,7,14.25]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.033],[2,6.089],[3,8.145],[4,10.13],[5,11.51],[6,12.88],[7,14.25]],"tone":"main","big":true},{"type":"dots","points":[[0,2.651],[1,4.044]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,6.786]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.044],[2,6.786]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,6.786],[3,6.764,3,9.527]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.044],[2,6.786],[3,9.527]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,6.786],[3,6.764,3,9.527],[4,8.134,4,12.13]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.044],[2,6.786],[3,9.527],[4,12.13]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,6.786],[3,6.764,3,9.527],[4,8.134,4,12.13],[5,9.505,5,13.51]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.044],[2,6.786],[3,9.527],[4,12.13],[5,13.51]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,6.786],[3,6.764,3,9.527],[4,8.134,4,12.13],[5,9.505,5,13.51],[6,10.88,6,14.88]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.044],[2,6.786],[3,9.527],[4,12.13],[5,13.51],[6,14.88]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,6.786],[3,6.764,3,9.527],[4,8.134,4,12.13],[5,9.505,5,13.51],[6,10.88,6,14.88],[7,12.25,7,16.25]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.044],[2,6.786],[3,9.527],[4,12.13],[5,13.51],[6,14.88],[7,16.25]],"tone":"main","big":true},{"type":"dots","points":[[0,2.651],[1,4.05]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,7.134]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.05],[2,7.134]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,7.134],[3,6.764,3,10.22]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.05],[2,7.134],[3,10.22]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,7.134],[3,6.764,3,10.22],[4,8.134,4,13.13]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.05],[2,7.134],[3,10.22],[4,13.13]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,7.134],[3,6.764,3,10.22],[4,8.134,4,13.13],[5,9.505,5,14.51]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.05],[2,7.134],[3,10.22],[4,13.13],[5,14.51]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,7.134],[3,6.764,3,10.22],[4,8.134,4,13.13],[5,9.505,5,14.51],[6,10.88,6,15.88]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.05],[2,7.134],[3,10.22],[4,13.13],[5,14.51],[6,15.88]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,5.393,2,7.134],[3,6.764,3,10.22],[4,8.134,4,13.13],[5,9.505,5,14.51],[6,10.88,6,15.88],[7,12.25,7,17.25]],"tone":"second"},{"type":"dots","points":[[0,2.651],[1,4.05],[2,7.134],[3,10.22],[4,13.13],[5,14.51],[6,15.88],[7,17.25]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Pair 0: 6.28 tokens a turn, 40.7 turns in training. It is kept: now 6.28 tokens a turn.","hi-Latn":"Pair 0: ek chakkar mein 6.28 tokens, training mein 40.7 chakkar. Ye waisa hi: ab ek chakkar mein 6.28 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,2,3,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"1","tone":"third"},{"label":"Factor","value":"1.00","tone":"main"},{"label":"Share kept","value":"1.00","tone":"second"}]},{"caption":{"en":"Pair 1: 16.2 tokens a turn, 15.8 turns in training. It is stretched partly: now 16.2 tokens a turn.","hi-Latn":"Pair 1: ek chakkar mein 16.2 tokens, training mein 15.8 chakkar. Ye thoda khincha: ab ek chakkar mein 16.2 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,6,7,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"1","tone":"third"},{"label":"Factor","value":"1.00","tone":"main"},{"label":"Share kept","value":"0.99","tone":"second"}]},{"caption":{"en":"Pair 2: 42 tokens a turn, 6.09 turns in training. It is stretched partly: now 42 tokens a turn.","hi-Latn":"Pair 2: ek chakkar mein 42 tokens, training mein 6.09 chakkar. Ye thoda khincha: ab ek chakkar mein 42 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,8,9,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"1","tone":"third"},{"label":"Factor","value":"1.00","tone":"main"},{"label":"Share kept","value":"0.65","tone":"second"}]},{"caption":{"en":"Pair 3: 109 tokens a turn, 2.36 turns in training. It is stretched partly: now 109 tokens a turn.","hi-Latn":"Pair 3: ek chakkar mein 109 tokens, training mein 2.36 chakkar. Ye thoda khincha: ab ek chakkar mein 109 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,10,11,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"1","tone":"third"},{"label":"Factor","value":"1.00","tone":"main"},{"label":"Share kept","value":"0.31","tone":"second"}]},{"caption":{"en":"Pair 4: 281 tokens a turn, 0.911 turns in training. It is stretched fully: now 281 tokens a turn.","hi-Latn":"Pair 4: ek chakkar mein 281 tokens, training mein 0.911 chakkar. Ye poora khincha: ab ek chakkar mein 281 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,12,13,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"1","tone":"third"},{"label":"Factor","value":"1.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 5: 727 tokens a turn, 0.352 turns in training. It is stretched fully: now 727 tokens a turn.","hi-Latn":"Pair 5: ek chakkar mein 727 tokens, training mein 0.352 chakkar. Ye poora khincha: ab ek chakkar mein 727 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,14,15,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"1","tone":"third"},{"label":"Factor","value":"1.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 6: 1879 tokens a turn, 0.136 turns in training. It is stretched fully: now 1879 tokens a turn.","hi-Latn":"Pair 6: ek chakkar mein 1879 tokens, training mein 0.136 chakkar. Ye poora khincha: ab ek chakkar mein 1879 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,16,17,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"1","tone":"third"},{"label":"Factor","value":"1.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 7: 4859 tokens a turn, 0.0527 turns in training. It is stretched fully: now 4859 tokens a turn.","hi-Latn":"Pair 7: ek chakkar mein 4859 tokens, training mein 0.0527 chakkar. Ye poora khincha: ab ek chakkar mein 4859 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,18,19,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"1","tone":"third"},{"label":"Factor","value":"1.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"Pair 0: 6.28 tokens a turn, 40.7 turns in training. It is kept: now 6.28 tokens a turn.","hi-Latn":"Pair 0: ek chakkar mein 6.28 tokens, training mein 40.7 chakkar. Ye waisa hi: ab ek chakkar mein 6.28 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,2,3,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"2","tone":"third"},{"label":"Factor","value":"1.00","tone":"main"},{"label":"Share kept","value":"1.00","tone":"second"}]},{"caption":{"en":"Pair 1: 16.2 tokens a turn, 15.8 turns in training. It is stretched partly: now 16.3 tokens a turn.","hi-Latn":"Pair 1: ek chakkar mein 16.2 tokens, training mein 15.8 chakkar. Ye thoda khincha: ab ek chakkar mein 16.3 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,6,20,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"2","tone":"third"},{"label":"Factor","value":"1.00","tone":"main"},{"label":"Share kept","value":"0.99","tone":"second"}]},{"caption":{"en":"Pair 2: 42 tokens a turn, 6.09 turns in training. It is stretched partly: now 53.5 tokens a turn.","hi-Latn":"Pair 2: ek chakkar mein 42 tokens, training mein 6.09 chakkar. Ye thoda khincha: ab ek chakkar mein 53.5 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,21,22,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"2","tone":"third"},{"label":"Factor","value":"1.27","tone":"main"},{"label":"Share kept","value":"0.65","tone":"second"}]},{"caption":{"en":"Pair 3: 109 tokens a turn, 2.36 turns in training. It is stretched partly: now 175 tokens a turn.","hi-Latn":"Pair 3: ek chakkar mein 109 tokens, training mein 2.36 chakkar. Ye thoda khincha: ab ek chakkar mein 175 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,23,24,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"2","tone":"third"},{"label":"Factor","value":"1.61","tone":"main"},{"label":"Share kept","value":"0.31","tone":"second"}]},{"caption":{"en":"Pair 4: 281 tokens a turn, 0.911 turns in training. It is stretched fully: now 562 tokens a turn.","hi-Latn":"Pair 4: ek chakkar mein 281 tokens, training mein 0.911 chakkar. Ye poora khincha: ab ek chakkar mein 562 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,25,26,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"2","tone":"third"},{"label":"Factor","value":"2.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 5: 727 tokens a turn, 0.352 turns in training. It is stretched fully: now 1453 tokens a turn.","hi-Latn":"Pair 5: ek chakkar mein 727 tokens, training mein 0.352 chakkar. Ye poora khincha: ab ek chakkar mein 1453 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,27,28,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"2","tone":"third"},{"label":"Factor","value":"2.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 6: 1879 tokens a turn, 0.136 turns in training. It is stretched fully: now 3758 tokens a turn.","hi-Latn":"Pair 6: ek chakkar mein 1879 tokens, training mein 0.136 chakkar. Ye poora khincha: ab ek chakkar mein 3758 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,29,30,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"2","tone":"third"},{"label":"Factor","value":"2.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 7: 4859 tokens a turn, 0.0527 turns in training. It is stretched fully: now 9719 tokens a turn.","hi-Latn":"Pair 7: ek chakkar mein 4859 tokens, training mein 0.0527 chakkar. Ye poora khincha: ab ek chakkar mein 9719 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,31,32,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"2","tone":"third"},{"label":"Factor","value":"2.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"Pair 0: 6.28 tokens a turn, 40.7 turns in training. It is kept: now 6.28 tokens a turn.","hi-Latn":"Pair 0: ek chakkar mein 6.28 tokens, training mein 40.7 chakkar. Ye waisa hi: ab ek chakkar mein 6.28 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,2,3,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"4","tone":"third"},{"label":"Factor","value":"1.00","tone":"main"},{"label":"Share kept","value":"1.00","tone":"second"}]},{"caption":{"en":"Pair 1: 16.2 tokens a turn, 15.8 turns in training. It is stretched partly: now 16.4 tokens a turn.","hi-Latn":"Pair 1: ek chakkar mein 16.2 tokens, training mein 15.8 chakkar. Ye thoda khincha: ab ek chakkar mein 16.4 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,6,33,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"4","tone":"third"},{"label":"Factor","value":"1.01","tone":"main"},{"label":"Share kept","value":"0.99","tone":"second"}]},{"caption":{"en":"Pair 2: 42 tokens a turn, 6.09 turns in training. It is stretched partly: now 68.1 tokens a turn.","hi-Latn":"Pair 2: ek chakkar mein 42 tokens, training mein 6.09 chakkar. Ye thoda khincha: ab ek chakkar mein 68.1 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,34,35,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"4","tone":"third"},{"label":"Factor","value":"1.62","tone":"main"},{"label":"Share kept","value":"0.65","tone":"second"}]},{"caption":{"en":"Pair 3: 109 tokens a turn, 2.36 turns in training. It is stretched partly: now 283 tokens a turn.","hi-Latn":"Pair 3: ek chakkar mein 109 tokens, training mein 2.36 chakkar. Ye thoda khincha: ab ek chakkar mein 283 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,36,37,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"4","tone":"third"},{"label":"Factor","value":"2.61","tone":"main"},{"label":"Share kept","value":"0.31","tone":"second"}]},{"caption":{"en":"Pair 4: 281 tokens a turn, 0.911 turns in training. It is stretched fully: now 1124 tokens a turn.","hi-Latn":"Pair 4: ek chakkar mein 281 tokens, training mein 0.911 chakkar. Ye poora khincha: ab ek chakkar mein 1124 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,38,39,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"4","tone":"third"},{"label":"Factor","value":"4.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 5: 727 tokens a turn, 0.352 turns in training. It is stretched fully: now 2907 tokens a turn.","hi-Latn":"Pair 5: ek chakkar mein 727 tokens, training mein 0.352 chakkar. Ye poora khincha: ab ek chakkar mein 2907 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,40,41,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"4","tone":"third"},{"label":"Factor","value":"4.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 6: 1879 tokens a turn, 0.136 turns in training. It is stretched fully: now 7516 tokens a turn.","hi-Latn":"Pair 6: ek chakkar mein 1879 tokens, training mein 0.136 chakkar. Ye poora khincha: ab ek chakkar mein 7516 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,42,43,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"4","tone":"third"},{"label":"Factor","value":"4.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 7: 4859 tokens a turn, 0.0527 turns in training. It is stretched fully: now 19438 tokens a turn.","hi-Latn":"Pair 7: ek chakkar mein 4859 tokens, training mein 0.0527 chakkar. Ye poora khincha: ab ek chakkar mein 19438 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,44,45,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"4","tone":"third"},{"label":"Factor","value":"4.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"Pair 0: 6.28 tokens a turn, 40.7 turns in training. It is kept: now 6.28 tokens a turn.","hi-Latn":"Pair 0: ek chakkar mein 6.28 tokens, training mein 40.7 chakkar. Ye waisa hi: ab ek chakkar mein 6.28 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,2,3,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"16","tone":"third"},{"label":"Factor","value":"1.00","tone":"main"},{"label":"Share kept","value":"1.00","tone":"second"}]},{"caption":{"en":"Pair 1: 16.2 tokens a turn, 15.8 turns in training. It is stretched partly: now 16.5 tokens a turn.","hi-Latn":"Pair 1: ek chakkar mein 16.2 tokens, training mein 15.8 chakkar. Ye thoda khincha: ab ek chakkar mein 16.5 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,6,46,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"16","tone":"third"},{"label":"Factor","value":"1.02","tone":"main"},{"label":"Share kept","value":"0.99","tone":"second"}]},{"caption":{"en":"Pair 2: 42 tokens a turn, 6.09 turns in training. It is stretched partly: now 110 tokens a turn.","hi-Latn":"Pair 2: ek chakkar mein 42 tokens, training mein 6.09 chakkar. Ye thoda khincha: ab ek chakkar mein 110 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,47,48,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"16","tone":"third"},{"label":"Factor","value":"2.63","tone":"main"},{"label":"Share kept","value":"0.65","tone":"second"}]},{"caption":{"en":"Pair 3: 109 tokens a turn, 2.36 turns in training. It is stretched partly: now 738 tokens a turn.","hi-Latn":"Pair 3: ek chakkar mein 109 tokens, training mein 2.36 chakkar. Ye thoda khincha: ab ek chakkar mein 738 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,49,50,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"16","tone":"third"},{"label":"Factor","value":"6.79","tone":"main"},{"label":"Share kept","value":"0.31","tone":"second"}]},{"caption":{"en":"Pair 4: 281 tokens a turn, 0.911 turns in training. It is stretched fully: now 4496 tokens a turn.","hi-Latn":"Pair 4: ek chakkar mein 281 tokens, training mein 0.911 chakkar. Ye poora khincha: ab ek chakkar mein 4496 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,51,52,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"16","tone":"third"},{"label":"Factor","value":"16.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 5: 727 tokens a turn, 0.352 turns in training. It is stretched fully: now 11626 tokens a turn.","hi-Latn":"Pair 5: ek chakkar mein 727 tokens, training mein 0.352 chakkar. Ye poora khincha: ab ek chakkar mein 11626 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,53,54,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"16","tone":"third"},{"label":"Factor","value":"16.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 6: 1879 tokens a turn, 0.136 turns in training. It is stretched fully: now 30066 tokens a turn.","hi-Latn":"Pair 6: ek chakkar mein 1879 tokens, training mein 0.136 chakkar. Ye poora khincha: ab ek chakkar mein 30066 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,55,56,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"16","tone":"third"},{"label":"Factor","value":"16.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 7: 4859 tokens a turn, 0.0527 turns in training. It is stretched fully: now 77750 tokens a turn.","hi-Latn":"Pair 7: ek chakkar mein 4859 tokens, training mein 0.0527 chakkar. Ye poora khincha: ab ek chakkar mein 77750 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,57,58,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"16","tone":"third"},{"label":"Factor","value":"16.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"Pair 0: 6.28 tokens a turn, 40.7 turns in training. It is kept: now 6.28 tokens a turn.","hi-Latn":"Pair 0: ek chakkar mein 6.28 tokens, training mein 40.7 chakkar. Ye waisa hi: ab ek chakkar mein 6.28 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,2,3,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"32","tone":"third"},{"label":"Factor","value":"1.00","tone":"main"},{"label":"Share kept","value":"1.00","tone":"second"}]},{"caption":{"en":"Pair 1: 16.2 tokens a turn, 15.8 turns in training. It is stretched partly: now 16.6 tokens a turn.","hi-Latn":"Pair 1: ek chakkar mein 16.2 tokens, training mein 15.8 chakkar. Ye thoda khincha: ab ek chakkar mein 16.6 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,6,59,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"32","tone":"third"},{"label":"Factor","value":"1.02","tone":"main"},{"label":"Share kept","value":"0.99","tone":"second"}]},{"caption":{"en":"Pair 2: 42 tokens a turn, 6.09 turns in training. It is stretched partly: now 140 tokens a turn.","hi-Latn":"Pair 2: ek chakkar mein 42 tokens, training mein 6.09 chakkar. Ye thoda khincha: ab ek chakkar mein 140 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,60,61,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"32","tone":"third"},{"label":"Factor","value":"3.34","tone":"main"},{"label":"Share kept","value":"0.65","tone":"second"}]},{"caption":{"en":"Pair 3: 109 tokens a turn, 2.36 turns in training. It is stretched partly: now 1191 tokens a turn.","hi-Latn":"Pair 3: ek chakkar mein 109 tokens, training mein 2.36 chakkar. Ye thoda khincha: ab ek chakkar mein 1191 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,62,63,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"32","tone":"third"},{"label":"Factor","value":"10.96","tone":"main"},{"label":"Share kept","value":"0.31","tone":"second"}]},{"caption":{"en":"Pair 4: 281 tokens a turn, 0.911 turns in training. It is stretched fully: now 8992 tokens a turn.","hi-Latn":"Pair 4: ek chakkar mein 281 tokens, training mein 0.911 chakkar. Ye poora khincha: ab ek chakkar mein 8992 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,64,65,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"32","tone":"third"},{"label":"Factor","value":"32.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 5: 727 tokens a turn, 0.352 turns in training. It is stretched fully: now 23253 tokens a turn.","hi-Latn":"Pair 5: ek chakkar mein 727 tokens, training mein 0.352 chakkar. Ye poora khincha: ab ek chakkar mein 23253 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,66,67,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"32","tone":"third"},{"label":"Factor","value":"32.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 6: 1879 tokens a turn, 0.136 turns in training. It is stretched fully: now 60132 tokens a turn.","hi-Latn":"Pair 6: ek chakkar mein 1879 tokens, training mein 0.136 chakkar. Ye poora khincha: ab ek chakkar mein 60132 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,68,69,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"32","tone":"third"},{"label":"Factor","value":"32.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]},{"caption":{"en":"Pair 7: 4859 tokens a turn, 0.0527 turns in training. It is stretched fully: now 155500 tokens a turn.","hi-Latn":"Pair 7: ek chakkar mein 4859 tokens, training mein 0.0527 chakkar. Ye poora khincha: ab ek chakkar mein 155500 tokens."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[2,18],"marks":[0,1,70,71,4,5],"xLabel":"pair, fast to slow","yLabel":"log2 of tokens per turn"}],"readouts":[{"label":"Stretch s","value":"32","tone":"third"},{"label":"Factor","value":"32.00","tone":"main"},{"label":"Share kept","value":"0.00","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A model with rotary positions must read text longer than it was trained on. Which pairs are slowed, and why not all?",
+    "back": "Pairs that made few turns in training are slowed by the full stretch, so they meet no new angles. Fast pairs are kept, since they separate neighbours. Those between get a share, measured on a log scale."
+  },
+  "related": [
+    "ml-turning-pairs-of-numbers",
+    "ml-next-seat-after-the-memory",
+    "ml-photo-tiles-row-column"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane scale ko kheencho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `B nq nk d old_len base slow fast` line se shuru hota hai. Phir har text ki `1 + nq + nk` lines hain: uski lambai `N`; har query ke liye uski position aur `d` numbers; har key ke liye uski position aur `d` numbers.",
+      "output_format": "Har case ke liye `2 · B` lines: pehle har text ke `d/2` factors, phir har text ke `nq` changes, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40, 1 ≤ B ≤ 8, 1 ≤ nq, nk ≤ 1000`\n- `2 ≤ d ≤ 32, d mod 2 = 0`\n- `1 ≤ old_len, N ≤ 100000, N ≤ 64 · old_len`\n- `2 ≤ base ≤ 100000`\n- `0.01 ≤ slow < fast ≤ 1000, fast ≥ 1.5 · slow`\n- `0 ≤ position < N`\n- `-10 ≤ q, k ≤ 10`\n- `the sum of B · (nq + nk) · d over all cases ≤ 60000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek text, ek query aur ek key hamesha hote hain.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai. Logarithm ka base kat jaata hai, isliye koi bhi base wahi hissa deta hai."
+      },
+      "hints": [
+        "Hissa $t_j$ sirf pair par tika hai, stretch $s$ sirf text par. Jis table mein har text ki ek row aur har pair ka ek column ho, uski shape kya hogi?",
+        "`t` ko shape `(d/2,)` mein aur `s` ko shape `(B, 1)` mein nikaalo. Tab `s ** (1 - t)` hi factors ki poori table hai. Training ki lambai se chhote text ka `s = 1` hai.",
+        "Angles ki shape `(B, n, d/2)` hai: positions mein naya aakhri axis, speeds mein naya beech ka axis, phir guna. Ek function likho jo kisi bhi speeds table ke liye ghumaye aur score nikaale, aur use do baar call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har text, query, key aur pair ke liye dono vectors ko seedhe sin aur cos se ghumao aur dono scores ki tulna karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Texts aur pairs ko broadcast karke factors ki table banao, saari queries aur keys ko purani aur nayi speeds se ek saath ghumao, aur dono score tables ghatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pairs ne training mein 15.9 aur 1.59 chakkar lagaye. Pehla 8 se upar hai, isliye waisa hi rehta hai; doosre ka hissa 0.223 hai, isliye uska factor 4 ki power 0.777 hai. Position 30 wali key par dheeme pair ka cosine -0.990 se 0.521 ho jaata hai; 1.511 ka farq 4 ke root se divide hokar 0.756 hai."
+            },
+            {
+              "explanation": "Eklauta pair 1.59 chakkar lagata hai, limit 2 se kam, isliye poora stretch leta hai. Pehla text (5 tokens) training se chhota hai aur nahi badalta; doosra dugna lamba hai, isliye uska factor 2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath pairs, tez se dheeme tak, aur har ek ko ek poore chakkar ke liye kitne tokens chahiye, doubling scale par. Do dashed lines rakhne aur poora kheenchne ki seemayein hain. Ek ek karke har pair waisa hi rehta hai, thoda khinchta hai ya poora; slider text ko lamba karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Rotary positions wale model ko training se lamba text padhna hai. Kaunse pairs dheeme kiye jaate hain, aur saare kyun nahi?",
+        "back": "Jin pairs ne training mein kam chakkar lagaye, wo poore stretch se dheeme hote hain, taaki naye angles na aayein. Tez pairs waise hi rehte hain, kyunki wo padosi alag karte hain. Beech walon ka hissa log scale par naapa jaata hai."
+      }
+    }
+  }
+}
