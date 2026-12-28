@@ -132,7 +132,7 @@ export function publishedTracks(practice: PracticeStore, prep: PrepStore, now?: 
         prep.lessonTitles(scope),
         prep.lessonQuizCounts(scope),
       ]);
-      // The web problems' track goes with them: while their switch is off no learner's scope reads one (migration 0121),
+      // The web problems' track goes with them: while their switch is off no learner's scope reads one (migration 0123),
       // and the track alone would be an empty course.
       const tracks = briefs.some((p) => p.languages.includes(WEB_LANGUAGE)) ? allTracks : allTracks.filter((t) => t.slug !== WEB_TRACK);
       const named = new Set(tracks.flatMap((t) => t.modules.flatMap((m) => m.items.flatMap((i) => (i.problemId === null ? [] : [i.problemId])))));

@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-empty-seats-in-the-batch",
+  "version": 1,
+  "title": "Empty seats in the batch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "batching",
+      "padding"
+    ],
+    "patterns": [
+      "group-by-blocks",
+      "sort-first"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic idea of measuring padding waste with and without sorting by length.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Batching and scheduling",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n` and `b`; then the `n` lengths.",
+  "output_format": "For every case one line: the share in the given order and the share after sorting, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- `the sum of n over all cases ≤ 100000`\n- `1 ≤ b ≤ 100000`\n- `1 ≤ length ≤ 8192`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 8192
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request, and every request has at least one token.",
+    "floating": "Both shares are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-batch-has-all-rows.py"
+      },
+      "expect": "WA",
+      "why": "Gives the last batch b rows even when fewer requests are left, so rows nobody uses are counted as empty slots."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-the-other-way.py"
+      },
+      "expect": "WA",
+      "why": "Sorts from longest to shortest, which puts other requests in the short last batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-batch-shares.py"
+      },
+      "expect": "WA",
+      "why": "Works out a share for each batch and takes the plain mean, so a small table counts as much as a big one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2\n2 6 3 5\n",
+          "expected": "0.272727 0.111111\n",
+          "explanation": "As given, the tables have 2·6 + 2·5 = 22 slots for 16 tokens: 6/22. Sorted 2 3 5 6 they have 2·3 + 2·6 = 18 slots: 2/18."
+        },
+        {
+          "input": "2\n3 3\n4 4 4\n4 1\n9 1 5 2\n",
+          "expected": "0.000000 0.000000\n0.000000 0.000000\n",
+          "explanation": "Equal requests leave no slot empty, and a batch of one request never has any padding."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n",
+          "note": "one request"
+        },
+        {
+          "input": "1\n1 4\n7\n",
+          "note": "one request, wide batch"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 100000\n8192 1 1\n",
+          "note": "batch size far above the number of requests"
+        },
+        {
+          "input": "1\n5 4\n3 8 2 6 5\n",
+          "note": "one request more than a full batch"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2\n9 1 1 1 1\n",
+          "note": "last batch holds the longest after sorting"
+        },
+        {
+          "input": "1\n7 3\n10 10 9 4 8 2 1\n",
+          "note": "last batch holds one short request as given"
+        },
+        {
+          "input": "1\n4 2\n1 2 8000 8192\n",
+          "note": "tables of very different size"
+        },
+        {
+          "input": "1\n7 2\n9 8 7 6 5 4 3\n",
+          "note": "given from longest to shortest"
+        },
+        {
+          "input": "2\n5 3\n6 6 6 6 6\n6 4\n1 1 1 1 1 1\n",
+          "note": "all the same with a short last batch"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          "wide"
+        ],
+        [
+          13,
+          40,
+          15,
+          "spike"
+        ],
+        [
+          14,
+          40,
+          15,
+          "same"
+        ],
+        [
+          15,
+          40,
+          12,
+          "sorted"
+        ],
+        [
+          16,
+          40,
+          30,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          10000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1600,
+          "spike"
+        ],
+        [
+          32,
+          60,
+          1600,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one batch only. How many slots does its table have, and how many of them hold a real token?",
+    "The table of a batch has (its number of rows) times (its longest length) slots. Add this up over all batches first, and divide only once at the end.",
+    "The real tokens are the same in both orders: the sum of all lengths. So empty slots = all slots − that sum. Write one small helper and call it twice, the second time with a sorted copy."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Build each batch as a list, walk over its rows and count the empty slots row by row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Find the longest length of every block of b with one call, multiply by the rows of each block, and compare the sum with the real tokens; do it again on a sorted copy."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with ten requests as rows. Batch by batch, zeros fill up the short rows, and bars count real and empty slots. The controls change the batch size and whether requests are sorted first.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"order","kind":"choice","label":{"en":"Order","hi-Latn":"Kram"},"values":["as they came","short to long"],"start":0},{"id":"size","kind":"choice","label":{"en":"Batch size","hi-Latn":"Batch size"},"values":["2","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Batch 1: longest request 7, 2 rows, so 14 slots. Empty slots (0): 5.","hi-Latn":"Batch 1: sabse lambi request 7, 2 rows, to 14 slots. Unmein 5 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1","1","1","1","1","1",null,null,null],["1","1","0","0","0","0","0",null,null,null],["1","1","1","1","1","1","1","1","1",null],["1","1","1",null,null,null,null,null,null,null],["1","1","1","1","1","1","1","1","1","1"],["1","1","1","1",null,null,null,null,null,null],["1","1","1","1","1","1","1","1",null,null],["1","1",null,null,null,null,null,null,null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1",null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main",null,null,null],["main","main","bad","bad","bad","bad","bad",null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[9,5],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"35.7%","tone":"bad"}]},{"caption":{"en":"Batch 2: longest request 9, 2 rows, so 18 slots. Empty slots (0): 6.","hi-Latn":"Batch 2: sabse lambi request 9, 2 rows, to 18 slots. Unmein 6 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1","1","1","1","1","1",null,null,null],["1","1","0","0","0","0","0",null,null,null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","0","0","0","0","0","0",null],["1","1","1","1","1","1","1","1","1","1"],["1","1","1","1",null,null,null,null,null,null],["1","1","1","1","1","1","1","1",null,null],["1","1",null,null,null,null,null,null,null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1",null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute",null,null,null],["mute","mute","bad","bad","bad","bad","bad",null,null,null],["main","main","main","main","main","main","main","main","main",null],["main","main","main","bad","bad","bad","bad","bad","bad",null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[21,11],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"34.4%","tone":"bad"}]},{"caption":{"en":"Batch 3: longest request 10, 2 rows, so 20 slots. Empty slots (0): 6.","hi-Latn":"Batch 3: sabse lambi request 10, 2 rows, to 20 slots. Unmein 6 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1","1","1","1","1","1",null,null,null],["1","1","0","0","0","0","0",null,null,null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","0","0","0","0","0","0",null],["1","1","1","1","1","1","1","1","1","1"],["1","1","1","1","0","0","0","0","0","0"],["1","1","1","1","1","1","1","1",null,null],["1","1",null,null,null,null,null,null,null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1",null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute",null,null,null],["mute","mute","bad","bad","bad","bad","bad",null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null],["mute","mute","mute","bad","bad","bad","bad","bad","bad",null],["main","main","main","main","main","main","main","main","main","main"],["main","main","main","main","bad","bad","bad","bad","bad","bad"],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[35,17],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"32.7%","tone":"bad"}]},{"caption":{"en":"Batch 4: longest request 8, 2 rows, so 16 slots. Empty slots (0): 6.","hi-Latn":"Batch 4: sabse lambi request 8, 2 rows, to 16 slots. Unmein 6 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1","1","1","1","1","1",null,null,null],["1","1","0","0","0","0","0",null,null,null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","0","0","0","0","0","0",null],["1","1","1","1","1","1","1","1","1","1"],["1","1","1","1","0","0","0","0","0","0"],["1","1","1","1","1","1","1","1",null,null],["1","1","0","0","0","0","0","0",null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1",null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute",null,null,null],["mute","mute","bad","bad","bad","bad","bad",null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null],["mute","mute","mute","bad","bad","bad","bad","bad","bad",null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","bad","bad","bad","bad","bad","bad"],["main","main","main","main","main","main","main","main",null,null],["main","main","bad","bad","bad","bad","bad","bad",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[45,23],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"33.8%","tone":"bad"}]},{"caption":{"en":"Batch 5: longest request 6, 2 rows, so 12 slots. Empty slots (0): 3.","hi-Latn":"Batch 5: sabse lambi request 6, 2 rows, to 12 slots. Unmein 3 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1","1","1","1","1","1",null,null,null],["1","1","0","0","0","0","0",null,null,null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","0","0","0","0","0","0",null],["1","1","1","1","1","1","1","1","1","1"],["1","1","1","1","0","0","0","0","0","0"],["1","1","1","1","1","1","1","1",null,null],["1","1","0","0","0","0","0","0",null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1","0","0","0",null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute",null,null,null],["mute","mute","bad","bad","bad","bad","bad",null,null,null],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null],["mute","mute","mute","bad","bad","bad","bad","bad","bad",null],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","bad","bad","bad","bad","bad","bad"],["mute","mute","mute","mute","mute","mute","mute","mute",null,null],["mute","mute","bad","bad","bad","bad","bad","bad",null,null],["main","main","main","main","main","main",null,null,null,null],["main","main","main","bad","bad","bad",null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[54,26],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"32.5%","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Batch 1: longest request 9, 3 rows, so 27 slots. Empty slots (0): 9.","hi-Latn":"Batch 1: sabse lambi request 9, 3 rows, to 27 slots. Unmein 9 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1","1","1","1","1","1","0","0",null],["1","1","0","0","0","0","0","0","0",null],["1","1","1","1","1","1","1","1","1",null],["1","1","1",null,null,null,null,null,null,null],["1","1","1","1","1","1","1","1","1","1"],["1","1","1","1",null,null,null,null,null,null],["1","1","1","1","1","1","1","1",null,null],["1","1",null,null,null,null,null,null,null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1",null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main","bad","bad",null],["main","main","bad","bad","bad","bad","bad","bad","bad",null],["main","main","main","main","main","main","main","main","main",null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[18,9],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"33.3%","tone":"bad"}]},{"caption":{"en":"Batch 2: longest request 10, 3 rows, so 30 slots. Empty slots (0): 13.","hi-Latn":"Batch 2: sabse lambi request 10, 3 rows, to 30 slots. Unmein 13 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1","1","1","1","1","1","0","0",null],["1","1","0","0","0","0","0","0","0",null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","0","0","0","0","0","0","0"],["1","1","1","1","1","1","1","1","1","1"],["1","1","1","1","0","0","0","0","0","0"],["1","1","1","1","1","1","1","1",null,null],["1","1",null,null,null,null,null,null,null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1",null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","bad","bad",null],["mute","mute","bad","bad","bad","bad","bad","bad","bad",null],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null],["main","main","main","bad","bad","bad","bad","bad","bad","bad"],["main","main","main","main","main","main","main","main","main","main"],["main","main","main","main","bad","bad","bad","bad","bad","bad"],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[35,22],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"38.6%","tone":"bad"}]},{"caption":{"en":"Batch 3: longest request 8, 3 rows, so 24 slots. Empty slots (0): 8.","hi-Latn":"Batch 3: sabse lambi request 8, 3 rows, to 24 slots. Unmein 8 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1","1","1","1","1","1","0","0",null],["1","1","0","0","0","0","0","0","0",null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","0","0","0","0","0","0","0"],["1","1","1","1","1","1","1","1","1","1"],["1","1","1","1","0","0","0","0","0","0"],["1","1","1","1","1","1","1","1",null,null],["1","1","0","0","0","0","0","0",null,null],["1","1","1","1","1","1","0","0",null,null],["1","1","1",null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","bad","bad",null],["mute","mute","bad","bad","bad","bad","bad","bad","bad",null],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null],["mute","mute","mute","bad","bad","bad","bad","bad","bad","bad"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","bad","bad","bad","bad","bad","bad"],["main","main","main","main","main","main","main","main",null,null],["main","main","bad","bad","bad","bad","bad","bad",null,null],["main","main","main","main","main","main","bad","bad",null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[51,30],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"37.0%","tone":"bad"}]},{"caption":{"en":"Batch 4: longest request 3, 1 row, so 3 slots. Empty slots (0): 0.","hi-Latn":"Batch 4: sabse lambi request 3, 1 rows, to 3 slots. Unmein 0 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1","1","1","1","1","1","0","0",null],["1","1","0","0","0","0","0","0","0",null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","0","0","0","0","0","0","0"],["1","1","1","1","1","1","1","1","1","1"],["1","1","1","1","0","0","0","0","0","0"],["1","1","1","1","1","1","1","1",null,null],["1","1","0","0","0","0","0","0",null,null],["1","1","1","1","1","1","0","0",null,null],["1","1","1",null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","bad","bad",null],["mute","mute","bad","bad","bad","bad","bad","bad","bad",null],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null],["mute","mute","mute","bad","bad","bad","bad","bad","bad","bad"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","bad","bad","bad","bad","bad","bad"],["mute","mute","mute","mute","mute","mute","mute","mute",null,null],["mute","mute","bad","bad","bad","bad","bad","bad",null,null],["mute","mute","mute","mute","mute","mute","bad","bad",null,null],["main","main","main",null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[54,30],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"35.7%","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Batch 1: longest request 2, 2 rows, so 4 slots. Empty slots (0): 0.","hi-Latn":"Batch 1: sabse lambi request 2, 2 rows, to 4 slots. Unmein 0 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1",null,null,null,null,null,null,null,null],["1","1",null,null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1","1",null,null,null,null,null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1","1","1","1","1",null,null,null],["1","1","1","1","1","1","1","1",null,null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","1","1","1","1","1","1","1"]],"tones":[["main","main",null,null,null,null,null,null,null,null],["main","main",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[4,0],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"0.0%","tone":"bad"}]},{"caption":{"en":"Batch 2: longest request 3, 2 rows, so 6 slots. Empty slots (0): 0.","hi-Latn":"Batch 2: sabse lambi request 3, 2 rows, to 6 slots. Unmein 0 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1",null,null,null,null,null,null,null,null],["1","1",null,null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1","1",null,null,null,null,null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1","1","1","1","1",null,null,null],["1","1","1","1","1","1","1","1",null,null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","1","1","1","1","1","1","1"]],"tones":[["mute","mute",null,null,null,null,null,null,null,null],["mute","mute",null,null,null,null,null,null,null,null],["main","main","main",null,null,null,null,null,null,null],["main","main","main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[10,0],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"0.0%","tone":"bad"}]},{"caption":{"en":"Batch 3: longest request 6, 2 rows, so 12 slots. Empty slots (0): 2.","hi-Latn":"Batch 3: sabse lambi request 6, 2 rows, to 12 slots. Unmein 2 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1",null,null,null,null,null,null,null,null],["1","1",null,null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1","1","0","0",null,null,null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1","1","1","1","1",null,null,null],["1","1","1","1","1","1","1","1",null,null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","1","1","1","1","1","1","1"]],"tones":[["mute","mute",null,null,null,null,null,null,null,null],["mute","mute",null,null,null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null,null,null],["main","main","main","main","bad","bad",null,null,null,null],["main","main","main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[20,2],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"9.1%","tone":"bad"}]},{"caption":{"en":"Batch 4: longest request 8, 2 rows, so 16 slots. Empty slots (0): 1.","hi-Latn":"Batch 4: sabse lambi request 8, 2 rows, to 16 slots. Unmein 1 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1",null,null,null,null,null,null,null,null],["1","1",null,null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1","1","0","0",null,null,null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1","1","1","1","1","0",null,null],["1","1","1","1","1","1","1","1",null,null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","1","1","1","1","1","1","1"]],"tones":[["mute","mute",null,null,null,null,null,null,null,null],["mute","mute",null,null,null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null,null,null],["mute","mute","mute","mute","bad","bad",null,null,null,null],["mute","mute","mute","mute","mute","mute",null,null,null,null],["main","main","main","main","main","main","main","bad",null,null],["main","main","main","main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[35,3],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"7.9%","tone":"bad"}]},{"caption":{"en":"Batch 5: longest request 10, 2 rows, so 20 slots. Empty slots (0): 1.","hi-Latn":"Batch 5: sabse lambi request 10, 2 rows, to 20 slots. Unmein 1 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1",null,null,null,null,null,null,null,null],["1","1",null,null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1","1","0","0",null,null,null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1","1","1","1","1","0",null,null],["1","1","1","1","1","1","1","1",null,null],["1","1","1","1","1","1","1","1","1","0"],["1","1","1","1","1","1","1","1","1","1"]],"tones":[["mute","mute",null,null,null,null,null,null,null,null],["mute","mute",null,null,null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null,null,null],["mute","mute","mute","mute","bad","bad",null,null,null,null],["mute","mute","mute","mute","mute","mute",null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","bad",null,null],["mute","mute","mute","mute","mute","mute","mute","mute",null,null],["main","main","main","main","main","main","main","main","main","bad"],["main","main","main","main","main","main","main","main","main","main"]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[54,4],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"6.9%","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Batch 1: longest request 3, 3 rows, so 9 slots. Empty slots (0): 2.","hi-Latn":"Batch 1: sabse lambi request 3, 3 rows, to 9 slots. Unmein 2 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1","0",null,null,null,null,null,null,null],["1","1","0",null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1","1",null,null,null,null,null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1","1","1","1","1",null,null,null],["1","1","1","1","1","1","1","1",null,null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","1","1","1","1","1","1","1"]],"tones":[["main","main","bad",null,null,null,null,null,null,null],["main","main","bad",null,null,null,null,null,null,null],["main","main","main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[7,2],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"22.2%","tone":"bad"}]},{"caption":{"en":"Batch 2: longest request 6, 3 rows, so 18 slots. Empty slots (0): 5.","hi-Latn":"Batch 2: sabse lambi request 6, 3 rows, to 18 slots. Unmein 5 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1","0",null,null,null,null,null,null,null],["1","1","0",null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1","0","0","0",null,null,null,null],["1","1","1","1","0","0",null,null,null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1","1","1","1","1",null,null,null],["1","1","1","1","1","1","1","1",null,null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","1","1","1","1","1","1","1"]],"tones":[["mute","mute","bad",null,null,null,null,null,null,null],["mute","mute","bad",null,null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null,null,null],["main","main","main","bad","bad","bad",null,null,null,null],["main","main","main","main","bad","bad",null,null,null,null],["main","main","main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[20,7],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"25.9%","tone":"bad"}]},{"caption":{"en":"Batch 3: longest request 9, 3 rows, so 27 slots. Empty slots (0): 3.","hi-Latn":"Batch 3: sabse lambi request 9, 3 rows, to 27 slots. Unmein 3 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1","0",null,null,null,null,null,null,null],["1","1","0",null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1","0","0","0",null,null,null,null],["1","1","1","1","0","0",null,null,null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1","1","1","1","1","0","0",null],["1","1","1","1","1","1","1","1","0",null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","1","1","1","1","1","1","1"]],"tones":[["mute","mute","bad",null,null,null,null,null,null,null],["mute","mute","bad",null,null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null,null,null],["mute","mute","mute","bad","bad","bad",null,null,null,null],["mute","mute","mute","mute","bad","bad",null,null,null,null],["mute","mute","mute","mute","mute","mute",null,null,null,null],["main","main","main","main","main","main","main","bad","bad",null],["main","main","main","main","main","main","main","main","bad",null],["main","main","main","main","main","main","main","main","main",null],[null,null,null,null,null,null,null,null,null,null]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[44,10],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"18.5%","tone":"bad"}]},{"caption":{"en":"Batch 4: longest request 10, 1 row, so 10 slots. Empty slots (0): 0.","hi-Latn":"Batch 4: sabse lambi request 10, 1 rows, to 10 slots. Unmein 0 khaali (0) hain."},"panels":[{"type":"cells","rows":[["1","1","0",null,null,null,null,null,null,null],["1","1","0",null,null,null,null,null,null,null],["1","1","1",null,null,null,null,null,null,null],["1","1","1","0","0","0",null,null,null,null],["1","1","1","1","0","0",null,null,null,null],["1","1","1","1","1","1",null,null,null,null],["1","1","1","1","1","1","1","0","0",null],["1","1","1","1","1","1","1","1","0",null],["1","1","1","1","1","1","1","1","1",null],["1","1","1","1","1","1","1","1","1","1"]],"tones":[["mute","mute","bad",null,null,null,null,null,null,null],["mute","mute","bad",null,null,null,null,null,null,null],["mute","mute","mute",null,null,null,null,null,null,null],["mute","mute","mute","bad","bad","bad",null,null,null,null],["mute","mute","mute","mute","bad","bad",null,null,null,null],["mute","mute","mute","mute","mute","mute",null,null,null,null],["mute","mute","mute","mute","mute","mute","mute","bad","bad",null],["mute","mute","mute","mute","mute","mute","mute","mute","bad",null],["mute","mute","mute","mute","mute","mute","mute","mute","mute",null],["main","main","main","main","main","main","main","main","main","main"]],"rowNames":["R1","R2","R3","R4","R5","R6","R7","R8","R9","R10"],"title":{"en":"1 = token, 0 = empty slot","hi-Latn":"1 = token, 0 = khaali slot"}},{"type":"bars","names":["real","empty"],"values":[54,10],"range":[0,60],"tones":["main","bad"],"title":{"en":"Slots so far","hi-Latn":"Ab tak ke slots"}}],"readouts":[{"label":"Empty share so far","value":"15.6%","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How is padding waste in a batch counted, and what makes it small?",
+    "back": "Slots of a batch = rows × longest request. Waste = (all slots − real tokens) / all slots. Requests of similar length in one batch, for example after sorting, keep it small."
+  },
+  "related": [
+    "ml-first-word-and-speed",
+    "ml-seat-freed-seat-filled",
+    "ml-cache-shelf-in-megabytes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Batch ki khaali seats",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n` aur `b`; phir `n` lengths.",
+      "output_format": "Har case ke liye ek line: diye hue kram ka share aur sort ke baad ka share, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- `the sum of n over all cases ≤ 100000`\n- `1 ≤ b ≤ 100000`\n- `1 ≤ length ≤ 8192`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai, aur har request mein kam se kam ek token hota hai.",
+        "floating": "Dono share 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Sirf ek batch lo. Uski table mein kitne slots hain, aur unmein se kitnon mein asli token hai?",
+        "Ek batch ki table mein (rows ki ginti) guna (sabse badi length) slots hote hain. Pehle ise saare batches par jodo, aur divide sirf ek baar, ant mein karo.",
+        "Asli tokens dono kram mein ek jaise hain: saari lengths ka sum. Isliye khaali slots = saare slots − wo sum. Ek chhota helper likho aur use do baar bulao, doosri baar sort ki hui copy ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har batch ko list ki tarah banao, uski rows par chalo aur khaali slots row by row gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har b ke block ki sabse badi length ek hi call se nikalo, block ki rows se guna karo, aur sum ko asli tokens se milao; sort ki hui copy par yahi dobara karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Diye hue kram mein tables mein 2·6 + 2·5 = 22 slots hain aur 16 tokens: 6/22. Sort karke 2 3 5 6 par 2·3 + 2·6 = 18 slots hain: 2/18."
+            },
+            {
+              "explanation": "Barabar requests mein koi slot khaali nahi rehta, aur ek request wale batch mein kabhi padding nahi hoti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek table jisme das requests rows hain. Batch dar batch, chhoti rows zeros se bharti hain, aur bars asli aur khaali slots ginte hain. Controls batch size aur pehle sort karna ya nahi badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Batch mein padding ka nuksaan kaise ginte hain, aur wo kam kaise hota hai?",
+        "back": "Batch ke slots = rows × sabse lambi request. Nuksaan = (saare slots − asli tokens) / saare slots. Ek batch mein milti-julti length wali requests, jaise sort karne ke baad, ise kam rakhti hain."
+      }
+    }
+  }
+}

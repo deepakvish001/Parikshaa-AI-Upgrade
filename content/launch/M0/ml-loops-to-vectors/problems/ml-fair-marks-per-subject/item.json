@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-fair-marks-per-subject",
+  "version": 1,
+  "title": "Was it the child or the hard paper?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "broadcasting",
+      "scaling"
+    ],
+    "patterns": [
+      "broadcasting",
+      "axis-reduction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school story, numbers and tests; the classic idea of centring each column and dividing by its range.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "From loops to vectors",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `d`. Then come `n` lines, one for each child, with `d` marks each.",
+  "output_format": "For every case `n` lines, one for each child, with the `d` fair marks, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 20000`\n- `the sum of n · d over all cases ≤ 60000`\n- `0 ≤ mark ≤ 1000, at most 1 decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of n * d over all cases is at most 60000"
+    },
+    {
+      "name": "mark",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one child and one subject.",
+    "ties": "If all marks of a subject are the same, its fair marks are all 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-average-for-the-whole-table.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the axis, so one average of all subjects together is taken from every mark."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-a-zero-range.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the range without a check, so a subject with equal marks gives \"not a number\"."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-a-child-with-himself.py"
+      },
+      "expect": "WA",
+      "why": "Works along the rows, so each child is compared with their own other subjects and not with the class."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2\n80 20\n60 20\n40 26\n2 3\n50 8 10\n50 4 30\n",
+          "expected": "0.500000 -0.333333\n0.000000 -0.333333\n-0.500000 0.666667\n0.000000 0.500000 -0.500000\n0.000000 -0.500000 0.500000\n",
+          "explanation": "In case 1 the averages are 60 and 22 and the ranges 40 and 6, so 80 becomes 20 / 40 = 0.5. In case 2 both children have 50 in the first subject, so its fair marks are 0."
+        },
+        {
+          "input": "1\n4 1\n10\n20\n30\n60\n",
+          "expected": "-0.400000\n-0.200000\n0.000000\n0.600000\n",
+          "explanation": "The average is 30 and the range is 60 - 10 = 50. So 60 becomes 30 / 50 = 0.6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n73\n",
+          "note": "one child, one subject: the range is 0"
+        },
+        {
+          "input": "1\n2 1\n0\n0.1\n",
+          "note": "two children, one subject"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n0 1000\n1000 0\n1000 1000\n",
+          "note": "the lowest and the highest marks"
+        },
+        {
+          "input": "1\n3 2\n999.9 0\n1000 1000\n1000 500\n",
+          "note": "the smallest range beside the largest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5\n10 20 30 40 50\n",
+          "note": "one child, many subjects: all fair marks are 0"
+        },
+        {
+          "input": "1\n3 3\n0.1 0.7 33.3\n0.1 0.7 33.3\n0.1 0.7 33.3\n",
+          "note": "every subject has equal marks that are not whole"
+        },
+        {
+          "input": "1\n3 3\n10 50 90\n20 70 95\n60 60 100\n",
+          "note": "a square table, where a wrong axis still fits"
+        },
+        {
+          "input": "1\n4 3\n1 100 1000\n2 300 990\n3 200 985\n4 600 1000\n",
+          "note": "very different scales side by side"
+        },
+        {
+          "input": "1\n5 2\n7 0\n7 0\n9 0\n7 0\n7 4\n",
+          "note": "only one child is different"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          6,
+          4,
+          "some"
+        ],
+        [
+          13,
+          30,
+          5,
+          5,
+          "square"
+        ],
+        [
+          14,
+          40,
+          5,
+          4,
+          "some"
+        ],
+        [
+          15,
+          40,
+          7,
+          3,
+          "scales"
+        ],
+        [
+          16,
+          60,
+          6,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          200,
+          "full"
+        ],
+        [
+          22,
+          10,
+          100,
+          60,
+          "scales"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          100,
+          300,
+          "flat"
+        ],
+        [
+          32,
+          1,
+          20000,
+          3,
+          "scales"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For every subject you need three numbers: average, highest and lowest. Which axis has to go away for that?",
+    "The averages have shape `(d,)` and the table `(n, d)`. Their last axes fit, so you can take one from the other directly, with no loop.",
+    "A range of 0 cannot be a divisor. Put 1 in its place before you divide: the top of that fraction is already 0, so the answer is 0 too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * d)",
+      "space": "O(n * d)",
+      "summary": "Take one subject at a time, collect its marks in a list, and change each mark with plain Python."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * d)",
+      "space": "O(n * d)",
+      "summary": "Find the average and the range along axis 0, both of shape (d,), and let broadcasting use them for every row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A marks table on top and, below it, the one row of subject averages, which is copied to each child in turn; then the ranges divide. The slider makes the Maths paper harder for everyone.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"hard","kind":"slider","label":{"en":"Marks lost in Maths","hi-Latn":"Maths mein kate marks"},"values":["0","10","20","30"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The marks. Everyone lost 0 in Maths because of the paper.","hi-Latn":"Ye marks hain. Paper ki wajah se Maths mein sabke 0 marks kate."},"panels":[{"type":"cells","rows":[["70","80","60"],["50","95","60"],["90","75","60"],["62","90","60"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Marks","hi-Latn":"Marks"}}]},{"caption":{"en":"One average for each subject: 68, 85 and 60. That is just one row.","hi-Latn":"Har subject ka ek average: 68, 85 aur 60. Ye sirf ek row hai."},"panels":[{"type":"cells","rows":[["70","80","60"],["50","95","60"],["90","75","60"],["62","90","60"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["68","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"68","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Kabir: Maths 70 - 68 = 2.","hi-Latn":"Averages ki wahi row Kabir ke liye use hui: Maths 70 - 68 = 2."},"panels":[{"type":"cells","rows":[["2","-5","0"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["68","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"68","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Lata: Maths 50 - 68 = -18.","hi-Latn":"Averages ki wahi row Lata ke liye use hui: Maths 50 - 68 = -18."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["68","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"68","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Meera: Maths 90 - 68 = 22.","hi-Latn":"Averages ki wahi row Meera ke liye use hui: Maths 90 - 68 = 22."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],["22","-10","0"],[null,null,null]],"tones":[["good","good","good"],["good","good","good"],["main","main","main"],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["68","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"68","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Nikhil: Maths 62 - 68 = -6.","hi-Latn":"Averages ki wahi row Nikhil ke liye use hui: Maths 62 - 68 = -6."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],["22","-10","0"],["-6","5","0"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["main","main","main"]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["68","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"68","tone":"second"}]},{"caption":{"en":"The ranges are 40, 20 and 0. In Music all marks are equal, so its range is 0.","hi-Latn":"Ranges 40, 20 aur 0 hain. Music mein sabke marks same hain, isliye range 0 hai."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],["22","-10","0"],["-6","5","0"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["40","20","0"]],"tones":[["third","third","bad"]],"rowNames":["range"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of ranges","hi-Latn":"Ranges ki ek row"}}],"readouts":[{"label":"Maths average","value":"68","tone":"second"}]},{"caption":{"en":"Fair marks. In Maths Meera has 0.55, whatever the paper took from everyone. Music is 0 for all.","hi-Latn":"Fair marks. Maths mein Meera ka 0.55 hai, paper ne sabse kitna bhi kaata ho. Music sabka 0 hai."},"panels":[{"type":"cells","rows":[["0.05","-0.25","0.00"],["-0.45","0.50","0.00"],["0.55","-0.50","0.00"],["-0.15","0.25","0.00"]],"tones":[["good",null,null],[null,"good",null],["good",null,null],[null,"good",null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Fair marks","hi-Latn":"Fair marks"}},{"type":"cells","rows":[["40","20","0"]],"tones":[["third","third","bad"]],"rowNames":["range"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of ranges","hi-Latn":"Ranges ki ek row"}}],"readouts":[{"label":"Maths average","value":"68","tone":"second"}]}]},{"frames":[{"caption":{"en":"The marks. Everyone lost 10 in Maths because of the paper.","hi-Latn":"Ye marks hain. Paper ki wajah se Maths mein sabke 10 marks kate."},"panels":[{"type":"cells","rows":[["60","80","60"],["40","95","60"],["80","75","60"],["52","90","60"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Marks","hi-Latn":"Marks"}}]},{"caption":{"en":"One average for each subject: 58, 85 and 60. That is just one row.","hi-Latn":"Har subject ka ek average: 58, 85 aur 60. Ye sirf ek row hai."},"panels":[{"type":"cells","rows":[["60","80","60"],["40","95","60"],["80","75","60"],["52","90","60"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["58","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"58","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Kabir: Maths 60 - 58 = 2.","hi-Latn":"Averages ki wahi row Kabir ke liye use hui: Maths 60 - 58 = 2."},"panels":[{"type":"cells","rows":[["2","-5","0"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["58","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"58","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Lata: Maths 40 - 58 = -18.","hi-Latn":"Averages ki wahi row Lata ke liye use hui: Maths 40 - 58 = -18."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["58","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"58","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Meera: Maths 80 - 58 = 22.","hi-Latn":"Averages ki wahi row Meera ke liye use hui: Maths 80 - 58 = 22."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],["22","-10","0"],[null,null,null]],"tones":[["good","good","good"],["good","good","good"],["main","main","main"],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["58","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"58","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Nikhil: Maths 52 - 58 = -6.","hi-Latn":"Averages ki wahi row Nikhil ke liye use hui: Maths 52 - 58 = -6."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],["22","-10","0"],["-6","5","0"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["main","main","main"]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["58","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"58","tone":"second"}]},{"caption":{"en":"The ranges are 40, 20 and 0. In Music all marks are equal, so its range is 0.","hi-Latn":"Ranges 40, 20 aur 0 hain. Music mein sabke marks same hain, isliye range 0 hai."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],["22","-10","0"],["-6","5","0"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["40","20","0"]],"tones":[["third","third","bad"]],"rowNames":["range"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of ranges","hi-Latn":"Ranges ki ek row"}}],"readouts":[{"label":"Maths average","value":"58","tone":"second"}]},{"caption":{"en":"Fair marks. In Maths Meera has 0.55, whatever the paper took from everyone. Music is 0 for all.","hi-Latn":"Fair marks. Maths mein Meera ka 0.55 hai, paper ne sabse kitna bhi kaata ho. Music sabka 0 hai."},"panels":[{"type":"cells","rows":[["0.05","-0.25","0.00"],["-0.45","0.50","0.00"],["0.55","-0.50","0.00"],["-0.15","0.25","0.00"]],"tones":[["good",null,null],[null,"good",null],["good",null,null],[null,"good",null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Fair marks","hi-Latn":"Fair marks"}},{"type":"cells","rows":[["40","20","0"]],"tones":[["third","third","bad"]],"rowNames":["range"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of ranges","hi-Latn":"Ranges ki ek row"}}],"readouts":[{"label":"Maths average","value":"58","tone":"second"}]}]},{"frames":[{"caption":{"en":"The marks. Everyone lost 20 in Maths because of the paper.","hi-Latn":"Ye marks hain. Paper ki wajah se Maths mein sabke 20 marks kate."},"panels":[{"type":"cells","rows":[["50","80","60"],["30","95","60"],["70","75","60"],["42","90","60"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Marks","hi-Latn":"Marks"}}]},{"caption":{"en":"One average for each subject: 48, 85 and 60. That is just one row.","hi-Latn":"Har subject ka ek average: 48, 85 aur 60. Ye sirf ek row hai."},"panels":[{"type":"cells","rows":[["50","80","60"],["30","95","60"],["70","75","60"],["42","90","60"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["48","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"48","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Kabir: Maths 50 - 48 = 2.","hi-Latn":"Averages ki wahi row Kabir ke liye use hui: Maths 50 - 48 = 2."},"panels":[{"type":"cells","rows":[["2","-5","0"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["48","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"48","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Lata: Maths 30 - 48 = -18.","hi-Latn":"Averages ki wahi row Lata ke liye use hui: Maths 30 - 48 = -18."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["48","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"48","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Meera: Maths 70 - 48 = 22.","hi-Latn":"Averages ki wahi row Meera ke liye use hui: Maths 70 - 48 = 22."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],["22","-10","0"],[null,null,null]],"tones":[["good","good","good"],["good","good","good"],["main","main","main"],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["48","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"48","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Nikhil: Maths 42 - 48 = -6.","hi-Latn":"Averages ki wahi row Nikhil ke liye use hui: Maths 42 - 48 = -6."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],["22","-10","0"],["-6","5","0"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["main","main","main"]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["48","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"48","tone":"second"}]},{"caption":{"en":"The ranges are 40, 20 and 0. In Music all marks are equal, so its range is 0.","hi-Latn":"Ranges 40, 20 aur 0 hain. Music mein sabke marks same hain, isliye range 0 hai."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],["22","-10","0"],["-6","5","0"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["40","20","0"]],"tones":[["third","third","bad"]],"rowNames":["range"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of ranges","hi-Latn":"Ranges ki ek row"}}],"readouts":[{"label":"Maths average","value":"48","tone":"second"}]},{"caption":{"en":"Fair marks. In Maths Meera has 0.55, whatever the paper took from everyone. Music is 0 for all.","hi-Latn":"Fair marks. Maths mein Meera ka 0.55 hai, paper ne sabse kitna bhi kaata ho. Music sabka 0 hai."},"panels":[{"type":"cells","rows":[["0.05","-0.25","0.00"],["-0.45","0.50","0.00"],["0.55","-0.50","0.00"],["-0.15","0.25","0.00"]],"tones":[["good",null,null],[null,"good",null],["good",null,null],[null,"good",null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Fair marks","hi-Latn":"Fair marks"}},{"type":"cells","rows":[["40","20","0"]],"tones":[["third","third","bad"]],"rowNames":["range"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of ranges","hi-Latn":"Ranges ki ek row"}}],"readouts":[{"label":"Maths average","value":"48","tone":"second"}]}]},{"frames":[{"caption":{"en":"The marks. Everyone lost 30 in Maths because of the paper.","hi-Latn":"Ye marks hain. Paper ki wajah se Maths mein sabke 30 marks kate."},"panels":[{"type":"cells","rows":[["40","80","60"],["20","95","60"],["60","75","60"],["32","90","60"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Marks","hi-Latn":"Marks"}}]},{"caption":{"en":"One average for each subject: 38, 85 and 60. That is just one row.","hi-Latn":"Har subject ka ek average: 38, 85 aur 60. Ye sirf ek row hai."},"panels":[{"type":"cells","rows":[["40","80","60"],["20","95","60"],["60","75","60"],["32","90","60"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Marks","hi-Latn":"Marks"}},{"type":"cells","rows":[["38","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"38","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Kabir: Maths 40 - 38 = 2.","hi-Latn":"Averages ki wahi row Kabir ke liye use hui: Maths 40 - 38 = 2."},"panels":[{"type":"cells","rows":[["2","-5","0"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["38","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"38","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Lata: Maths 20 - 38 = -18.","hi-Latn":"Averages ki wahi row Lata ke liye use hui: Maths 20 - 38 = -18."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["38","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"38","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Meera: Maths 60 - 38 = 22.","hi-Latn":"Averages ki wahi row Meera ke liye use hui: Maths 60 - 38 = 22."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],["22","-10","0"],[null,null,null]],"tones":[["good","good","good"],["good","good","good"],["main","main","main"],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["38","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"38","tone":"second"}]},{"caption":{"en":"The same row of averages is used for Nikhil: Maths 32 - 38 = -6.","hi-Latn":"Averages ki wahi row Nikhil ke liye use hui: Maths 32 - 38 = -6."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],["22","-10","0"],["-6","5","0"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["main","main","main"]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["38","85","60"]],"tones":[["second","second","second"]],"rowNames":["average"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of averages","hi-Latn":"Averages ki ek row"}}],"readouts":[{"label":"Maths average","value":"38","tone":"second"}]},{"caption":{"en":"The ranges are 40, 20 and 0. In Music all marks are equal, so its range is 0.","hi-Latn":"Ranges 40, 20 aur 0 hain. Music mein sabke marks same hain, isliye range 0 hai."},"panels":[{"type":"cells","rows":[["2","-5","0"],["-18","10","0"],["22","-10","0"],["-6","5","0"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Mark minus average","hi-Latn":"Mark minus average"}},{"type":"cells","rows":[["40","20","0"]],"tones":[["third","third","bad"]],"rowNames":["range"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of ranges","hi-Latn":"Ranges ki ek row"}}],"readouts":[{"label":"Maths average","value":"38","tone":"second"}]},{"caption":{"en":"Fair marks. In Maths Meera has 0.55, whatever the paper took from everyone. Music is 0 for all.","hi-Latn":"Fair marks. Maths mein Meera ka 0.55 hai, paper ne sabse kitna bhi kaata ho. Music sabka 0 hai."},"panels":[{"type":"cells","rows":[["0.05","-0.25","0.00"],["-0.45","0.50","0.00"],["0.55","-0.50","0.00"],["-0.15","0.25","0.00"]],"tones":[["good",null,null],[null,"good",null],["good",null,null],[null,"good",null]],"rowNames":["Kabir","Lata","Meera","Nikhil"],"colNames":["Maths","Drawing","Music"],"title":{"en":"Fair marks","hi-Latn":"Fair marks"}},{"type":"cells","rows":[["40","20","0"]],"tones":[["third","third","bad"]],"rowNames":["range"],"colNames":["Maths","Drawing","Music"],"title":{"en":"One row of ranges","hi-Latn":"Ranges ki ek row"}}],"readouts":[{"label":"Maths average","value":"38","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why can a table of shape `(n, d)` and an array of shape `(d,)` be subtracted?",
+    "back": "NumPy compares shapes from the right. `d` meets `d`, so they fit, and the one row is used again for each of the `n` rows. This is broadcasting."
+  },
+  "related": [
+    "ml-child-totals-subject-averages",
+    "ml-error-that-grows-with-class",
+    "ml-home-to-stop-distance-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bachcha kamzor tha ya paper mushkil?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki shuruaat `n` aur `d` wali line se hoti hai. Phir `n` lines hain, har bachche ki ek, aur har line mein `d` marks.",
+      "output_format": "Har case ke liye `n` lines, har bachche ki ek, jisme `d` fair marks hain, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 20000`\n- `the sum of n · d over all cases ≤ 60000`\n- `0 ≤ mark ≤ 1000, at most 1 decimal`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek bachcha aur ek subject hamesha hota hai.",
+        "ties": "Kisi subject ke saare marks same hon to uske saare fair marks 0 hain.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Har subject ke liye teen numbers chahiye: average, sabse bada aur sabse chhota. Iske liye kaunsa axis gayab hona chahiye?",
+        "Averages ka shape `(d,)` hai aur table ka `(n, d)`. Dono ke aakhri axis fit hain, isliye ek ko doosre mein se seedha ghata sakte ho, bina loop ke.",
+        "Range 0 se divide nahi kar sakte. Divide karne se pehle uski jagah 1 rakh do: us fraction ka upar wala hissa pehle se 0 hai, isliye jawab bhi 0 hoga."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek subject lo, uske marks list mein rakho, aur har mark ko seedhe Python se badlo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Axis 0 par average aur range nikalo, dono ka shape (d,) hai, aur broadcasting unhe har row ke liye use kar leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein averages 60 aur 22 hain aur ranges 40 aur 6, isliye 80 banta hai 20 / 40 = 0.5. Case 2 mein pehle subject mein dono ke 50 hain, isliye uske fair marks 0 hain."
+            },
+            {
+              "explanation": "Average 30 hai aur range 60 - 10 = 50. Isliye 60 banta hai 30 / 50 = 0.6."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar marks ki table hai aur neeche subject averages ki ek row, jo baari baari har bachche tak pahunchti hai; phir ranges divide karti hain. Slider se Maths ka paper sabke liye mushkil hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Shape `(n, d)` ki table mein se shape `(d,)` ka array kaise ghat jaata hai?",
+        "back": "NumPy shapes ko daayein se milata hai. `d` ke saamne `d` hai, isliye fit hai, aur wahi ek row `n` rows mein se har ek ke liye dobara use hoti hai. Yahi broadcasting hai."
+      }
+    }
+  }
+}

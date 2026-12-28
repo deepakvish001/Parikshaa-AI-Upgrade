@@ -783,7 +783,7 @@ export class PracticeStore {
       await tx.query(`DELETE FROM learn_announcement_dismissals WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       // What they liked and disliked (0100); their likes of posts go with learn-social-store.ts, which counts them too.
       await tx.query(`DELETE FROM learn_reactions WHERE org_id = $1 AND learner_id = $2 AND kind <> 'comment'`, [orgId, learnerId]);
-      // The code they had open on a problem (0121).
+      // The code they had open on a problem (0123).
       await tx.query(`DELETE FROM learn_code_drafts WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       await tx.query(`DELETE FROM prep_profiles WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       // Their study itself goes too (plan row 47; migration 0054): plan, cards,
@@ -1000,7 +1000,7 @@ export class PracticeStore {
     return scoped(this.#sql, scope, (tx) => readCourseOrder(tx, scope.orgId, track, chapters, titled));
   }
 
-  /** The code a learner has open on a problem, as last kept with their account (0121); null for none. */
+  /** The code a learner has open on a problem, as last kept with their account (0123); null for none. */
   async codeDraft(scope: Extract<PracticeScope, { readonly actor: "learner" }>, problemId: string): Promise<{ readonly source: string; readonly updatedAt: string } | null> {
     const [row] = await scoped(this.#sql, scope, (tx) =>
       tx.query<{ source: string; updated_at: string | Date }>(`SELECT source, updated_at FROM learn_code_drafts WHERE org_id = $1 AND learner_id = $2 AND problem_id = $3`, [scope.orgId, scope.learnerId ?? null, problemId]),

@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-doors-differ-network",
+  "version": 1,
+  "title": "Do these two doors differ?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1160,
+  "tags": {
+    "topics": [
+      "numpy",
+      "neural-networks",
+      "step-neuron"
+    ],
+    "patterns": [
+      "network-by-hand",
+      "two-layer-network"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is that two layers of step neurons can compute exclusive or.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The forward pass",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `k`, `m` and `n`. Then come `m` lines, each with a pair `p` and `q`, then `n` lines with the `k` sensor values of one moment.",
+  "output_format": "For every case `n` lines, each with the `m` answers of that moment. If the shapes are not as asked, the program prints `wrong shapes` for the case.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 200`\n- `1 ≤ m ≤ 100`\n- `1 ≤ n ≤ 2000`\n- `0 ≤ p, q < k`\n- `the sum of n · (k + m) over all cases ≤ 200000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 199
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 199
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pair and one row.",
+    "multiple_answers": "Only the answers of the network are compared, never the weights.",
+    "ties": "A sum of exactly 0 gives 1."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-at-least-one-open.py"
+      },
+      "expect": "WA",
+      "why": "The hidden neurons only ask whether each door is open, so two open doors are reported as different."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-bias.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the hidden bias at 0, so a sum of exactly 0 also fires and two equal doors look different."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-door-overwritten.py"
+      },
+      "expect": "WA",
+      "why": "Writes the weights in place instead of adding them, so for a pair with the same door twice only the last weight is left."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 1 4\n0 1\n0 0\n0 1\n1 0\n1 1\n3 2 2\n0 2\n1 2\n1 0 1\n0 0 1\n",
+          "expected": "0\n1\n1\n0\n0 1\n1 1\n",
+          "explanation": "Case 1 goes through all four patterns of two doors: only the middle two differ. In case 2, row 1 has doors 0 and 2 both open, while door 1 is shut and door 2 is open."
+        },
+        {
+          "input": "1\n2 2 2\n1 1\n1 0\n0 1\n1 1\n",
+          "expected": "0 1\n0 0\n",
+          "explanation": "The first pair names door 1 twice, so its column is always 0. The second pair differs only in the first row."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0 0\n1\n",
+          "note": "one door against itself, open"
+        },
+        {
+          "input": "1\n1 1 1\n0 0\n0\n",
+          "note": "one door against itself, shut"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 2\n0 2\n2 0\n0 0\n1 1 0\n0 1 1\n",
+          "note": "the first and the last door, in both orders"
+        },
+        {
+          "input": "1\n3 3 8\n0 1\n0 2\n1 2\n0 0 0\n0 0 1\n0 1 0\n0 1 1\n1 0 0\n1 0 1\n1 1 0\n1 1 1\n",
+          "note": "all patterns of three doors, every pair"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 1\n0 1\n2 3\n0 3\n1 1 1 1\n",
+          "note": "all doors open"
+        },
+        {
+          "input": "1\n4 3 1\n0 1\n2 3\n0 3\n0 0 0 0\n",
+          "note": "all doors shut"
+        },
+        {
+          "input": "1\n2 3 3\n0 1\n0 1\n1 0\n0 1\n1 0\n1 1\n",
+          "note": "the same pair twice and once turned round"
+        },
+        {
+          "input": "1\n3 3 2\n0 1\n2 2\n1 2\n0 1 1\n1 0 1\n",
+          "note": "a door against itself between two normal pairs"
+        },
+        {
+          "input": "1\n4 4 2\n1 0\n1 1\n1 2\n1 3\n0 1 0 1\n1 0 0 1\n",
+          "note": "one door is in every pair"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          2,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          4,
+          4,
+          5,
+          "same"
+        ],
+        [
+          14,
+          40,
+          5,
+          5,
+          5,
+          "open"
+        ],
+        [
+          15,
+          40,
+          5,
+          5,
+          5,
+          "shut"
+        ],
+        [
+          16,
+          30,
+          8,
+          9,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          100,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          200,
+          100,
+          600,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          12,
+          12,
+          100,
+          "same"
+        ],
+        [
+          32,
+          50,
+          12,
+          12,
+          100,
+          "open"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One step neuron cannot do it. Which two different situations both mean \"they differ\"?",
+    "Give each pair two hidden neurons. One should say \"`p` is open and `q` is shut\", the other the opposite. The output then asks whether at least one of them is on.",
+    "With weights 1 and -1 the sum of a hidden neuron is 1, 0 or -1. Choose a bias that lets only the 1 pass. If `p` and `q` are the same column, both weights land on the same place and must be added."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(k)",
+      "summary": "Without any network, look at the two sensor values of every pair in every row and compare them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k · m + n · k · m)",
+      "space": "O(k · m)",
+      "summary": "Two hidden neurons for each pair, one for each way to differ, and an output neuron that is on when at least one of them is on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A network of three door sensors, two hidden neurons and one output that answers another question: is A open, or are B and C both open? A control picks one of the eight sensor patterns, and the steps carry it through the two layers.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"doors","kind":"slider","label":{"en":"Sensors A, B, C","hi-Latn":"Sensors A, B, C"},"values":["000","001","010","011","100","101","110","111"],"start":3}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The sensors say A = 0, B = 0, C = 0. The question: is A open, or are B and C both open?","hi-Latn":"Sensors kehte hain A = 0, B = 0, C = 0. Sawaal: kya A khula hai, ya B aur C dono khule hain?"},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"H1","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Sums of the hidden layer: H1 has 0 - 0.5 = -0.5. H2 has 0 + 0 - 1.5 = -1.5.","hi-Latn":"Hidden layer ke sums: H1 ka 0 - 0.5 = -0.5. H2 ka 0 + 0 - 1.5 = -1.5."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"z = -0.5","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"z = -1.5","tone":"main"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"main"},{"from":"B","to":"H2","text":"1","tone":"main"},{"from":"C","to":"H2","text":"1","tone":"main"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Step: a sum of at least 0 gives 1. H1 = 0 and H2 = 0.","hi-Latn":"Step: kam se kam 0 ka sum 1 deta hai. H1 = 0 aur H2 = 0."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 0","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 0","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"0","tone":"main"},{"label":"H2","value":"0","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"The output neuron: 0 + 0 - 0.5 = -0.5, so the answer is 0, no.","hi-Latn":"Output neuron: 0 + 0 - 0.5 = -0.5, isliye jawab 0 hai, na."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 0","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 0","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y = 0","tone":"bad"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"main"},{"from":"H2","to":"Y","text":"1","tone":"main"}]}],"readouts":[{"label":"H1","value":"0","tone":"main"},{"label":"H2","value":"0","tone":"main"},{"label":"Answer","value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The sensors say A = 0, B = 0, C = 1. The question: is A open, or are B and C both open?","hi-Latn":"Sensors kehte hain A = 0, B = 0, C = 1. Sawaal: kya A khula hai, ya B aur C dono khule hain?"},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"H1","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Sums of the hidden layer: H1 has 0 - 0.5 = -0.5. H2 has 0 + 1 - 1.5 = -0.5.","hi-Latn":"Hidden layer ke sums: H1 ka 0 - 0.5 = -0.5. H2 ka 0 + 1 - 1.5 = -0.5."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"z = -0.5","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"z = -0.5","tone":"main"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"main"},{"from":"B","to":"H2","text":"1","tone":"main"},{"from":"C","to":"H2","text":"1","tone":"main"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Step: a sum of at least 0 gives 1. H1 = 0 and H2 = 0.","hi-Latn":"Step: kam se kam 0 ka sum 1 deta hai. H1 = 0 aur H2 = 0."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 0","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 0","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"0","tone":"main"},{"label":"H2","value":"0","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"The output neuron: 0 + 0 - 0.5 = -0.5, so the answer is 0, no.","hi-Latn":"Output neuron: 0 + 0 - 0.5 = -0.5, isliye jawab 0 hai, na."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 0","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 0","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y = 0","tone":"bad"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"main"},{"from":"H2","to":"Y","text":"1","tone":"main"}]}],"readouts":[{"label":"H1","value":"0","tone":"main"},{"label":"H2","value":"0","tone":"main"},{"label":"Answer","value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The sensors say A = 0, B = 1, C = 0. The question: is A open, or are B and C both open?","hi-Latn":"Sensors kehte hain A = 0, B = 1, C = 0. Sawaal: kya A khula hai, ya B aur C dono khule hain?"},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"H1","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Sums of the hidden layer: H1 has 0 - 0.5 = -0.5. H2 has 1 + 0 - 1.5 = -0.5.","hi-Latn":"Hidden layer ke sums: H1 ka 0 - 0.5 = -0.5. H2 ka 1 + 0 - 1.5 = -0.5."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"z = -0.5","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"z = -0.5","tone":"main"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"main"},{"from":"B","to":"H2","text":"1","tone":"main"},{"from":"C","to":"H2","text":"1","tone":"main"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Step: a sum of at least 0 gives 1. H1 = 0 and H2 = 0.","hi-Latn":"Step: kam se kam 0 ka sum 1 deta hai. H1 = 0 aur H2 = 0."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 0","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 0","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"0","tone":"main"},{"label":"H2","value":"0","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"The output neuron: 0 + 0 - 0.5 = -0.5, so the answer is 0, no.","hi-Latn":"Output neuron: 0 + 0 - 0.5 = -0.5, isliye jawab 0 hai, na."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 0","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 0","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y = 0","tone":"bad"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"main"},{"from":"H2","to":"Y","text":"1","tone":"main"}]}],"readouts":[{"label":"H1","value":"0","tone":"main"},{"label":"H2","value":"0","tone":"main"},{"label":"Answer","value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The sensors say A = 0, B = 1, C = 1. The question: is A open, or are B and C both open?","hi-Latn":"Sensors kehte hain A = 0, B = 1, C = 1. Sawaal: kya A khula hai, ya B aur C dono khule hain?"},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"H1","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Sums of the hidden layer: H1 has 0 - 0.5 = -0.5. H2 has 1 + 1 - 1.5 = 0.5.","hi-Latn":"Hidden layer ke sums: H1 ka 0 - 0.5 = -0.5. H2 ka 1 + 1 - 1.5 = 0.5."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"z = -0.5","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"z = 0.5","tone":"main"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"main"},{"from":"B","to":"H2","text":"1","tone":"main"},{"from":"C","to":"H2","text":"1","tone":"main"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Step: a sum of at least 0 gives 1. H1 = 0 and H2 = 1.","hi-Latn":"Step: kam se kam 0 ka sum 1 deta hai. H1 = 0 aur H2 = 1."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 0","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 1","tone":"main"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"0","tone":"main"},{"label":"H2","value":"1","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"The output neuron: 0 + 1 - 0.5 = 0.5, so the answer is 1, yes.","hi-Latn":"Output neuron: 0 + 1 - 0.5 = 0.5, isliye jawab 1 hai, haan."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 0","tone":"mute"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 0","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 1","tone":"main"},{"id":"Y","x":0.9,"y":0.41,"text":"Y = 1","tone":"good"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"main"},{"from":"H2","to":"Y","text":"1","tone":"main"}]}],"readouts":[{"label":"H1","value":"0","tone":"main"},{"label":"H2","value":"1","tone":"main"},{"label":"Answer","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The sensors say A = 1, B = 0, C = 0. The question: is A open, or are B and C both open?","hi-Latn":"Sensors kehte hain A = 1, B = 0, C = 0. Sawaal: kya A khula hai, ya B aur C dono khule hain?"},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"H1","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Sums of the hidden layer: H1 has 1 - 0.5 = 0.5. H2 has 0 + 0 - 1.5 = -1.5.","hi-Latn":"Hidden layer ke sums: H1 ka 1 - 0.5 = 0.5. H2 ka 0 + 0 - 1.5 = -1.5."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"z = 0.5","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"z = -1.5","tone":"main"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"main"},{"from":"B","to":"H2","text":"1","tone":"main"},{"from":"C","to":"H2","text":"1","tone":"main"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Step: a sum of at least 0 gives 1. H1 = 1 and H2 = 0.","hi-Latn":"Step: kam se kam 0 ka sum 1 deta hai. H1 = 1 aur H2 = 0."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 1","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 0","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"1","tone":"main"},{"label":"H2","value":"0","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"The output neuron: 1 + 0 - 0.5 = 0.5, so the answer is 1, yes.","hi-Latn":"Output neuron: 1 + 0 - 0.5 = 0.5, isliye jawab 1 hai, haan."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 1","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 0","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y = 1","tone":"good"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"main"},{"from":"H2","to":"Y","text":"1","tone":"main"}]}],"readouts":[{"label":"H1","value":"1","tone":"main"},{"label":"H2","value":"0","tone":"main"},{"label":"Answer","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The sensors say A = 1, B = 0, C = 1. The question: is A open, or are B and C both open?","hi-Latn":"Sensors kehte hain A = 1, B = 0, C = 1. Sawaal: kya A khula hai, ya B aur C dono khule hain?"},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"H1","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Sums of the hidden layer: H1 has 1 - 0.5 = 0.5. H2 has 0 + 1 - 1.5 = -0.5.","hi-Latn":"Hidden layer ke sums: H1 ka 1 - 0.5 = 0.5. H2 ka 0 + 1 - 1.5 = -0.5."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"z = 0.5","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"z = -0.5","tone":"main"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"main"},{"from":"B","to":"H2","text":"1","tone":"main"},{"from":"C","to":"H2","text":"1","tone":"main"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Step: a sum of at least 0 gives 1. H1 = 1 and H2 = 0.","hi-Latn":"Step: kam se kam 0 ka sum 1 deta hai. H1 = 1 aur H2 = 0."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 1","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 0","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"1","tone":"main"},{"label":"H2","value":"0","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"The output neuron: 1 + 0 - 0.5 = 0.5, so the answer is 1, yes.","hi-Latn":"Output neuron: 1 + 0 - 0.5 = 0.5, isliye jawab 1 hai, haan."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 0","tone":"mute"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 1","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 0","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y = 1","tone":"good"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"main"},{"from":"H2","to":"Y","text":"1","tone":"main"}]}],"readouts":[{"label":"H1","value":"1","tone":"main"},{"label":"H2","value":"0","tone":"main"},{"label":"Answer","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The sensors say A = 1, B = 1, C = 0. The question: is A open, or are B and C both open?","hi-Latn":"Sensors kehte hain A = 1, B = 1, C = 0. Sawaal: kya A khula hai, ya B aur C dono khule hain?"},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"H1","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Sums of the hidden layer: H1 has 1 - 0.5 = 0.5. H2 has 1 + 0 - 1.5 = -0.5.","hi-Latn":"Hidden layer ke sums: H1 ka 1 - 0.5 = 0.5. H2 ka 1 + 0 - 1.5 = -0.5."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"z = 0.5","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"z = -0.5","tone":"main"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"main"},{"from":"B","to":"H2","text":"1","tone":"main"},{"from":"C","to":"H2","text":"1","tone":"main"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Step: a sum of at least 0 gives 1. H1 = 1 and H2 = 0.","hi-Latn":"Step: kam se kam 0 ka sum 1 deta hai. H1 = 1 aur H2 = 0."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 1","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 0","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"1","tone":"main"},{"label":"H2","value":"0","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"The output neuron: 1 + 0 - 0.5 = 0.5, so the answer is 1, yes.","hi-Latn":"Output neuron: 1 + 0 - 0.5 = 0.5, isliye jawab 1 hai, haan."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 0","tone":"mute"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 1","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 0","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y = 1","tone":"good"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"main"},{"from":"H2","to":"Y","text":"1","tone":"main"}]}],"readouts":[{"label":"H1","value":"1","tone":"main"},{"label":"H2","value":"0","tone":"main"},{"label":"Answer","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The sensors say A = 1, B = 1, C = 1. The question: is A open, or are B and C both open?","hi-Latn":"Sensors kehte hain A = 1, B = 1, C = 1. Sawaal: kya A khula hai, ya B aur C dono khule hain?"},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"H1","tone":"mute"},{"id":"H2","x":0.5,"y":0.675,"text":"H2","tone":"mute"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Sums of the hidden layer: H1 has 1 - 0.5 = 0.5. H2 has 1 + 1 - 1.5 = 0.5.","hi-Latn":"Hidden layer ke sums: H1 ka 1 - 0.5 = 0.5. H2 ka 1 + 1 - 1.5 = 0.5."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"z = 0.5","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"z = 0.5","tone":"main"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"main"},{"from":"B","to":"H2","text":"1","tone":"main"},{"from":"C","to":"H2","text":"1","tone":"main"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"?","tone":"main"},{"label":"H2","value":"?","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"Step: a sum of at least 0 gives 1. H1 = 1 and H2 = 1.","hi-Latn":"Step: kam se kam 0 ka sum 1 deta hai. H1 = 1 aur H2 = 1."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 1","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 1","tone":"main"},{"id":"Y","x":0.9,"y":0.41,"text":"Y","tone":"mute"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"mute"},{"from":"H2","to":"Y","text":"1","tone":"mute"}]}],"readouts":[{"label":"H1","value":"1","tone":"main"},{"label":"H2","value":"1","tone":"main"},{"label":"Answer","value":"?","tone":"mute"}]},{"caption":{"en":"The output neuron: 1 + 1 - 0.5 = 1.5, so the answer is 1, yes.","hi-Latn":"Output neuron: 1 + 1 - 0.5 = 1.5, isliye jawab 1 hai, haan."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.15,"text":"A = 1","tone":"second"},{"id":"B","x":0.1,"y":0.5,"text":"B = 1","tone":"second"},{"id":"C","x":0.1,"y":0.85,"text":"C = 1","tone":"second"},{"id":"H1","x":0.5,"y":0.15,"text":"H1 = 1","tone":"main"},{"id":"H2","x":0.5,"y":0.675,"text":"H2 = 1","tone":"main"},{"id":"Y","x":0.9,"y":0.41,"text":"Y = 1","tone":"good"}],"edges":[{"from":"A","to":"H1","text":"1","tone":"mute"},{"from":"B","to":"H2","text":"1","tone":"mute"},{"from":"C","to":"H2","text":"1","tone":"mute"},{"from":"H1","to":"Y","text":"1","tone":"main"},{"from":"H2","to":"Y","text":"1","tone":"main"}]}],"readouts":[{"label":"H1","value":"1","tone":"main"},{"label":"H2","value":"1","tone":"main"},{"label":"Answer","value":"1","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does \"the two inputs differ\" need a hidden layer, and what do the hidden neurons do?",
+    "back": "One step neuron cuts with a single line and cannot do it. Two hidden neurons watch for the two ways to differ, p without q and q without p; the output is on when either is on."
+  },
+  "related": [
+    "ml-whole-batch-one-layer",
+    "ml-shapes-through-the-layers",
+    "ml-wake-the-saved-network"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya ye do darwaze alag haal mein hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `k`, `m` aur `n` hain. Phir `m` lines hain, har ek mein ek pair `p` aur `q`, phir `n` lines, har ek mein ek pal ki `k` sensor values.",
+      "output_format": "Har case ke liye `n` lines, har ek mein us pal ke `m` jawab. Agar shapes waise nahi hain jaise maange gaye, to program us case ke liye `wrong shapes` print karta hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 200`\n- `1 ≤ m ≤ 100`\n- `1 ≤ n ≤ 2000`\n- `0 ≤ p, q < k`\n- `the sum of n · (k + m) over all cases ≤ 200000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pair aur ek row hamesha hoti hai.",
+        "multiple_answers": "Sirf network ke jawab dekhe jaate hain, weights kabhi nahi.",
+        "ties": "Theek 0 ka sum 1 deta hai."
+      },
+      "hints": [
+        "Ek step neuron ye nahi kar sakta. Kaunsi do alag sthitiyan hain jinka matlab \"alag hain\" hota hai?",
+        "Har pair ko do hidden neurons do. Ek kahe \"`p` khula hai aur `q` band\", doosra iska ulta. Output phir poochta hai ki unmein se kam se kam ek on hai ya nahi.",
+        "Weights 1 aur -1 se hidden neuron ka sum 1, 0 ya -1 hota hai. Aisa bias chuno jo sirf 1 ko paar hone de. Agar `p` aur `q` ek hi column hain to dono weights ek hi jagah girte hain aur unhe jodna padta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina kisi network ke, har row mein har pair ki do sensor values dekho aur milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har pair ke liye do hidden neurons, alag hone ke har tareeke ka ek, aur ek output neuron jo tab on hota hai jab unmein se kam se kam ek on ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 do darwazon ke chaaron patterns dekhta hai: sirf beech ke do alag hain. Case 2 ki row 1 mein darwaze 0 aur 2 dono khule hain, jabki darwaza 1 band hai aur 2 khula."
+            },
+            {
+              "explanation": "Pehle pair mein darwaza 1 do baar hai, isliye uska column hamesha 0 hai. Doosra pair sirf pehli row mein alag hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen door sensors, do hidden neurons aur ek output ka network jo ek doosra sawaal poochta hai: kya A khula hai, ya B aur C dono khule hain? Ek control aath sensor patterns mein se ek chunta hai, aur steps use do layers se guzaarte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "\"Dono inputs alag hain\" ke liye hidden layer kyun chahiye, aur hidden neurons kya karte hain?",
+        "back": "Ek step neuron ek hi line se kaat-ta hai aur ye nahi kar sakta. Do hidden neurons alag hone ke do tareeke dekhte hain, p bina q ke aur q bina p ke; dono mein se koi on ho to output on."
+      }
+    }
+  }
+}

@@ -17,7 +17,7 @@ export interface LearnCounts {
   readonly plans: number;
   /** Distinct (learner, code problem) pairs with a passed submission (an MCQ answered right is not a problem solved). */
   readonly problemsSolved: number;
-  /** Published code problems, web problems (0121: a switch of their own) apart: an MCQ is a quiz, not a problem (owner, 17 Dec 2026). */
+  /** Published code problems, web problems (0123: a switch of their own) apart: an MCQ is a quiz, not a problem (owner, 17 Dec 2026). */
   readonly problems: number;
   readonly lessons: number;
 }

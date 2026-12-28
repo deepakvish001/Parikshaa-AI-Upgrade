@@ -1,0 +1,481 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-guess-unseen-film-stars",
+  "version": 1,
+  "title": "Stars for films not seen yet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "baseline-biases",
+      "recommenders"
+    ],
+    "patterns": [
+      "alternating-averages",
+      "damped-mean"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data and marking; the classic idea of a baseline predictor with a bias for each user and each item.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Recommenders",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `code`, `members`, `films`, `n`, `q` and `bar`. `code` is the number of the data set; only the marking needs it. Then come `n` lines, each a filled card: member, film, stars. Then `q` lines, each a pair to guess: member, film. Members and films are counted from 0.",
+  "output_format": "`q` lines, one guess each, with 4 decimals, in the order of the questions. Any guesses with an RMSE of at most `bar` are accepted.",
+  "constraints": "- `1 ≤ members ≤ 2000, 1 ≤ films ≤ 500`\n- `1 ≤ n ≤ 50000, 1 ≤ q ≤ 4000`\n- `1 ≤ stars ≤ 5, in steps of 0.5`\n- `no pair (member, film) comes twice; an asked pair has no card`\n- `0 < bar ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "code",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "members",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "films",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "bar",
+      "type": "float",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one card. An asked member or film may have none.",
+    "multiple_answers": "Every list of q numbers with an RMSE of at most bar is accepted.",
+    "floating": "The RMSE is compared with the bar; single guesses are not compared."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-number-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Guesses the average of all stars for everybody and forgets both the member and the film."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-film.py"
+      },
+      "expect": "WA",
+      "why": "Guesses the film's own average and forgets that the member may be strict or generous."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-two-raw-averages.py"
+      },
+      "expect": "WA",
+      "why": "Measures members and films each on the raw stars, so a good film seen by strict members is taken for a middling one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1041 4 4 10 3 0.518\n3 2 3\n1 3 3\n1 2 4.5\n0 0 2.5\n1 0 3.5\n0 2 3\n3 0 3\n1 1 1.5\n2 3 4\n2 1 1.5\n3 1\n0 1\n2 0\n",
+          "expected": "1.2887\n1.0887\n3.4486\n",
+          "explanation": "One good answer. The average is 2.95. Film 1 has a part of about −1.36 and member 3 is a little strict, about −0.30, so the first guess is 1.2887. Member 2 (+0.29) and film 0 (+0.21) give 3.4486. The real stars stay hidden; the RMSE here is under 0.518."
+        },
+        {
+          "input": "1053 4 3 6 2 0.310\n2 2 3.5\n0 0 4.5\n1 0 4.5\n1 2 3\n2 0 3\n0 2 3.5\n3 1\n3 2\n",
+          "expected": "3.6667\n3.3810\n",
+          "explanation": "Member 3 and film 1 have no card. For film 1 only the average 3.6667 is left. For film 2 its own part of about −0.29 is added."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          1,
+          1,
+          "plain"
+        ],
+        [
+          2,
+          2,
+          2,
+          3,
+          1,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          3,
+          1,
+          40,
+          25,
+          15,
+          "plain"
+        ],
+        [
+          4,
+          50,
+          1,
+          30,
+          20,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          5,
+          30,
+          24,
+          260,
+          150,
+          "ghosts"
+        ],
+        [
+          6,
+          60,
+          40,
+          700,
+          400,
+          "popular"
+        ],
+        [
+          7,
+          40,
+          30,
+          420,
+          300,
+          "cross"
+        ],
+        [
+          8,
+          25,
+          60,
+          200,
+          300,
+          "plain"
+        ],
+        [
+          9,
+          80,
+          12,
+          500,
+          300,
+          "ghosts"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          14,
+          10,
+          80,
+          40,
+          "plain"
+        ],
+        [
+          12,
+          16,
+          12,
+          90,
+          60,
+          "cross"
+        ],
+        [
+          13,
+          12,
+          14,
+          70,
+          50,
+          "ghosts"
+        ],
+        [
+          14,
+          18,
+          9,
+          85,
+          60,
+          "popular"
+        ],
+        [
+          15,
+          10,
+          16,
+          60,
+          60,
+          "plain"
+        ],
+        [
+          16,
+          20,
+          15,
+          150,
+          100,
+          "cross"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          500,
+          50000,
+          4000,
+          "plain"
+        ],
+        [
+          22,
+          1500,
+          400,
+          50000,
+          4000,
+          "popular"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          300,
+          200,
+          12000,
+          4000,
+          "cross"
+        ],
+        [
+          32,
+          1200,
+          300,
+          50000,
+          4000,
+          "cross"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think of a rating as three parts added up: the overall average, how generous the member is, and how good the film is. Two of these parts are unknown for each pair.",
+    "A film seen only by strict members looks worse than it is. So measure a film on what is left after the members' habits are taken away, and measure a member on what is left after the films' quality is taken away.",
+    "Each of the two needs the other, so go round: films, members, films, members, some tens of times. Divide each sum of leftovers by its count plus about half a vote, so that few cards do not say too much and no cards give 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((members + films)^3)",
+      "space": "O((members + films)^2)",
+      "summary": "Write one equation for every member's and every film's part and solve them all together by elimination."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds · (n + members + films))",
+      "space": "O(n + members + films)",
+      "summary": "Start with all habits at 0 and go round: each film's part is the damped average of what the members' parts leave over, then the other way round, until nothing moves."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small table of stars. The overall average is taken away, then each film's part and each member's part, and what is left gets small. Beside it a guess for one empty cell is built from the three parts.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cell","kind":"choice","label":{"en":"Cell to guess","hi-Latn":"Kaunsa cell"},"values":["Gopal, C","Hina, A","Irfan, E","Kiran, D"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"What would Gopal give to Film C? The cell is empty; the other cards must tell.","hi-Latn":"Gopal Film C ko kya deta? Cell khaali hai; baaki cards bataenge."},"panels":[{"type":"cells","rows":[[4.5,3.5,"?",5,3],[null,2,3,3.5,1],[3,null,2.5,4,null],[4,3,4.5,null,2.5],[2.5,1.5,2.5,null,null]],"tones":[[null,null,"main",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"Stars","hi-Latn":"Stars"}}],"readouts":[{"label":"Cards","value":"18"}]},{"caption":{"en":"Take the overall average 3.08 away. Typical size of what is left: 1.03.","hi-Latn":"Sabka average 3.08 hatao. Jo bacha uska aam size: 1.03."},"panels":[{"type":"cells","rows":[["1.42","0.42","?","1.92","-0.08"],[null,"-1.08","-0.08","0.42","-2.08"],["-0.08",null,"-0.58","0.92",null],["0.92","-0.08","1.42",null,"-0.58"],["-0.58","-1.58","-0.58",null,null]],"tones":[["bad",null,"main","bad",null],[null,"bad",null,null,"bad"],[null,null,null,"bad",null],["bad",null,"bad",null,null],[null,"bad",null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"What is left; far from 0 is marked","hi-Latn":"Jo bacha; 0 se door par nishaan"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,0,0,3.083],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"3.08","tone":"good"},{"label":"Left over","value":"1.03","tone":"bad"}]},{"caption":{"en":"Now the films: Film C has part +0.04. Typical size of what is left: 0.79.","hi-Latn":"Ab films: Film C ka hissa +0.04. Jo bacha uska aam size: 0.79."},"panels":[{"type":"cells","rows":[["1.05","0.94","?","0.99","0.70"],[null,"-0.56","-0.12","-0.51","-1.30"],["-0.45",null,"-0.62","-0.01",null],["0.55","0.44","1.38",null,"0.20"],["-0.95","-1.06","-0.62",null,null]],"tones":[["bad","bad","main","bad",null],[null,null,null,null,"bad"],[null,null,null,null,null],[null,null,"bad",null,null],["bad","bad",null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"What is left; far from 0 is marked","hi-Latn":"Jo bacha; 0 se door par nishaan"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,0.03704,0,3.12],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"3.12","tone":"good"},{"label":"Left over","value":"0.79","tone":"bad"}]},{"caption":{"en":"Now the members: Gopal has part +0.82. Typical size of what is left: 0.33.","hi-Latn":"Ab members: Gopal ka hissa +0.82. Jo bacha uska aam size: 0.33."},"panels":[{"type":"cells","rows":[["0.23","0.12","?","0.17","-0.11"],[null,"-0.01","0.43","0.04","-0.74"],["-0.14",null,"-0.31","0.30",null],["-0.02","-0.13","0.81",null,"-0.37"],["-0.20","-0.31","0.13",null,null]],"tones":[[null,null,"main",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"bad",null,null],[null,null,null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"What is left; far from 0 is marked","hi-Latn":"Jo bacha; 0 se door par nishaan"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,0.03704,0.816,3.936],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"3.94","tone":"good"},{"label":"Left over","value":"0.33","tone":"bad"}]},{"caption":{"en":"The three parts together: 3.08 +0.04 +0.82 = 3.94. A first guess; can the parts be measured more fairly?","hi-Latn":"Teen hisse saath mein: 3.08 +0.04 +0.82 = 3.94. Pehla andaza; kya hisse aur sahi naape ja sakte hain?"},"panels":[{"type":"cells","rows":[[4.5,3.5,"?",5,3],[null,2,3,3.5,1],[3,null,2.5,4,null],[4,3,4.5,null,2.5],[2.5,1.5,2.5,null,null]],"tones":[[null,null,"main",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"Stars","hi-Latn":"Stars"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,0.03704,0.816,3.936],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"3.94","tone":"good"}]}]},{"frames":[{"caption":{"en":"What would Hina give to Film A? The cell is empty; the other cards must tell.","hi-Latn":"Hina Film A ko kya deta? Cell khaali hai; baaki cards bataenge."},"panels":[{"type":"cells","rows":[[4.5,3.5,null,5,3],["?",2,3,3.5,1],[3,null,2.5,4,null],[4,3,4.5,null,2.5],[2.5,1.5,2.5,null,null]],"tones":[[null,null,null,null,null],["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"Stars","hi-Latn":"Stars"}}],"readouts":[{"label":"Cards","value":"18"}]},{"caption":{"en":"Take the overall average 3.08 away. Typical size of what is left: 1.03.","hi-Latn":"Sabka average 3.08 hatao. Jo bacha uska aam size: 1.03."},"panels":[{"type":"cells","rows":[["1.42","0.42",null,"1.92","-0.08"],["?","-1.08","-0.08","0.42","-2.08"],["-0.08",null,"-0.58","0.92",null],["0.92","-0.08","1.42",null,"-0.58"],["-0.58","-1.58","-0.58",null,null]],"tones":[["bad",null,null,"bad",null],["main","bad",null,null,"bad"],[null,null,null,"bad",null],["bad",null,"bad",null,null],[null,"bad",null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"What is left; far from 0 is marked","hi-Latn":"Jo bacha; 0 se door par nishaan"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,0,0,3.083],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"3.08","tone":"good"},{"label":"Left over","value":"1.03","tone":"bad"}]},{"caption":{"en":"Now the films: Film A has part +0.37. Typical size of what is left: 0.79.","hi-Latn":"Ab films: Film A ka hissa +0.37. Jo bacha uska aam size: 0.79."},"panels":[{"type":"cells","rows":[["1.05","0.94",null,"0.99","0.70"],["?","-0.56","-0.12","-0.51","-1.30"],["-0.45",null,"-0.62","-0.01",null],["0.55","0.44","1.38",null,"0.20"],["-0.95","-1.06","-0.62",null,null]],"tones":[["bad","bad",null,"bad",null],["main",null,null,null,"bad"],[null,null,null,null,null],[null,null,"bad",null,null],["bad","bad",null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"What is left; far from 0 is marked","hi-Latn":"Jo bacha; 0 se door par nishaan"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,0.3704,0,3.454],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"3.45","tone":"good"},{"label":"Left over","value":"0.79","tone":"bad"}]},{"caption":{"en":"Now the members: Hina has part -0.55. Typical size of what is left: 0.33.","hi-Latn":"Ab members: Hina ka hissa -0.55. Jo bacha uska aam size: 0.33."},"panels":[{"type":"cells","rows":[["0.23","0.12",null,"0.17","-0.11"],["?","-0.01","0.43","0.04","-0.74"],["-0.14",null,"-0.31","0.30",null],["-0.02","-0.13","0.81",null,"-0.37"],["-0.20","-0.31","0.13",null,null]],"tones":[[null,null,null,null,null],["main",null,null,null,null],[null,null,null,null,null],[null,null,"bad",null,null],[null,null,null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"What is left; far from 0 is marked","hi-Latn":"Jo bacha; 0 se door par nishaan"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,0.3704,-0.5544,2.899],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"2.90","tone":"good"},{"label":"Left over","value":"0.33","tone":"bad"}]},{"caption":{"en":"The three parts together: 3.08 +0.37 -0.55 = 2.90. A first guess; can the parts be measured more fairly?","hi-Latn":"Teen hisse saath mein: 3.08 +0.37 -0.55 = 2.90. Pehla andaza; kya hisse aur sahi naape ja sakte hain?"},"panels":[{"type":"cells","rows":[[4.5,3.5,null,5,3],["?",2,3,3.5,1],[3,null,2.5,4,null],[4,3,4.5,null,2.5],[2.5,1.5,2.5,null,null]],"tones":[[null,null,null,null,null],["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"Stars","hi-Latn":"Stars"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,0.3704,-0.5544,2.899],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"2.90","tone":"good"}]}]},{"frames":[{"caption":{"en":"What would Irfan give to Film E? The cell is empty; the other cards must tell.","hi-Latn":"Irfan Film E ko kya deta? Cell khaali hai; baaki cards bataenge."},"panels":[{"type":"cells","rows":[[4.5,3.5,null,5,3],[null,2,3,3.5,1],[3,null,2.5,4,"?"],[4,3,4.5,null,2.5],[2.5,1.5,2.5,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"Stars","hi-Latn":"Stars"}}],"readouts":[{"label":"Cards","value":"18"}]},{"caption":{"en":"Take the overall average 3.08 away. Typical size of what is left: 1.03.","hi-Latn":"Sabka average 3.08 hatao. Jo bacha uska aam size: 1.03."},"panels":[{"type":"cells","rows":[["1.42","0.42",null,"1.92","-0.08"],[null,"-1.08","-0.08","0.42","-2.08"],["-0.08",null,"-0.58","0.92","?"],["0.92","-0.08","1.42",null,"-0.58"],["-0.58","-1.58","-0.58",null,null]],"tones":[["bad",null,null,"bad",null],[null,"bad",null,null,"bad"],[null,null,null,"bad","main"],["bad",null,"bad",null,null],[null,"bad",null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"What is left; far from 0 is marked","hi-Latn":"Jo bacha; 0 se door par nishaan"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,0,0,3.083],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"3.08","tone":"good"},{"label":"Left over","value":"1.03","tone":"bad"}]},{"caption":{"en":"Now the films: Film E has part -0.79. Typical size of what is left: 0.79.","hi-Latn":"Ab films: Film E ka hissa -0.79. Jo bacha uska aam size: 0.79."},"panels":[{"type":"cells","rows":[["1.05","0.94",null,"0.99","0.70"],[null,"-0.56","-0.12","-0.51","-1.30"],["-0.45",null,"-0.62","-0.01","?"],["0.55","0.44","1.38",null,"0.20"],["-0.95","-1.06","-0.62",null,null]],"tones":[["bad","bad",null,"bad",null],[null,null,null,null,"bad"],[null,null,null,null,"main"],[null,null,"bad",null,null],["bad","bad",null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"What is left; far from 0 is marked","hi-Latn":"Jo bacha; 0 se door par nishaan"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,-0.7857,0,2.298],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"2.30","tone":"good"},{"label":"Left over","value":"0.79","tone":"bad"}]},{"caption":{"en":"Now the members: Irfan has part -0.31. Typical size of what is left: 0.33.","hi-Latn":"Ab members: Irfan ka hissa -0.31. Jo bacha uska aam size: 0.33."},"panels":[{"type":"cells","rows":[["0.23","0.12",null,"0.17","-0.11"],[null,"-0.01","0.43","0.04","-0.74"],["-0.14",null,"-0.31","0.30","?"],["-0.02","-0.13","0.81",null,"-0.37"],["-0.20","-0.31","0.13",null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,"bad",null,null],[null,null,null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"What is left; far from 0 is marked","hi-Latn":"Jo bacha; 0 se door par nishaan"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,-0.7857,-0.3103,1.987],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"1.99","tone":"good"},{"label":"Left over","value":"0.33","tone":"bad"}]},{"caption":{"en":"The three parts together: 3.08 -0.79 -0.31 = 1.99. A first guess; can the parts be measured more fairly?","hi-Latn":"Teen hisse saath mein: 3.08 -0.79 -0.31 = 1.99. Pehla andaza; kya hisse aur sahi naape ja sakte hain?"},"panels":[{"type":"cells","rows":[[4.5,3.5,null,5,3],[null,2,3,3.5,1],[3,null,2.5,4,"?"],[4,3,4.5,null,2.5],[2.5,1.5,2.5,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"Stars","hi-Latn":"Stars"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,-0.7857,-0.3103,1.987],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"1.99","tone":"good"}]}]},{"frames":[{"caption":{"en":"What would Kiran give to Film D? The cell is empty; the other cards must tell.","hi-Latn":"Kiran Film D ko kya deta? Cell khaali hai; baaki cards bataenge."},"panels":[{"type":"cells","rows":[[4.5,3.5,null,5,3],[null,2,3,3.5,1],[3,null,2.5,4,null],[4,3,4.5,null,2.5],[2.5,1.5,2.5,"?",null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"main",null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"Stars","hi-Latn":"Stars"}}],"readouts":[{"label":"Cards","value":"18"}]},{"caption":{"en":"Take the overall average 3.08 away. Typical size of what is left: 1.03.","hi-Latn":"Sabka average 3.08 hatao. Jo bacha uska aam size: 1.03."},"panels":[{"type":"cells","rows":[["1.42","0.42",null,"1.92","-0.08"],[null,"-1.08","-0.08","0.42","-2.08"],["-0.08",null,"-0.58","0.92",null],["0.92","-0.08","1.42",null,"-0.58"],["-0.58","-1.58","-0.58","?",null]],"tones":[["bad",null,null,"bad",null],[null,"bad",null,null,"bad"],[null,null,null,"bad",null],["bad",null,"bad",null,null],[null,"bad",null,"main",null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"What is left; far from 0 is marked","hi-Latn":"Jo bacha; 0 se door par nishaan"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,0,0,3.083],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"3.08","tone":"good"},{"label":"Left over","value":"1.03","tone":"bad"}]},{"caption":{"en":"Now the films: Film D has part +0.93. Typical size of what is left: 0.79.","hi-Latn":"Ab films: Film D ka hissa +0.93. Jo bacha uska aam size: 0.79."},"panels":[{"type":"cells","rows":[["1.05","0.94",null,"0.99","0.70"],[null,"-0.56","-0.12","-0.51","-1.30"],["-0.45",null,"-0.62","-0.01",null],["0.55","0.44","1.38",null,"0.20"],["-0.95","-1.06","-0.62","?",null]],"tones":[["bad","bad",null,"bad",null],[null,null,null,null,"bad"],[null,null,null,null,null],[null,null,"bad",null,null],["bad","bad",null,"main",null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"What is left; far from 0 is marked","hi-Latn":"Jo bacha; 0 se door par nishaan"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,0.9286,0,4.012],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"4.01","tone":"good"},{"label":"Left over","value":"0.79","tone":"bad"}]},{"caption":{"en":"Now the members: Kiran has part -0.75. Typical size of what is left: 0.33.","hi-Latn":"Ab members: Kiran ka hissa -0.75. Jo bacha uska aam size: 0.33."},"panels":[{"type":"cells","rows":[["0.23","0.12",null,"0.17","-0.11"],[null,"-0.01","0.43","0.04","-0.74"],["-0.14",null,"-0.31","0.30",null],["-0.02","-0.13","0.81",null,"-0.37"],["-0.20","-0.31","0.13","?",null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"bad",null,null],[null,null,null,"main",null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"What is left; far from 0 is marked","hi-Latn":"Jo bacha; 0 se door par nishaan"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,0.9286,-0.754,3.258],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"3.26","tone":"good"},{"label":"Left over","value":"0.33","tone":"bad"}]},{"caption":{"en":"The three parts together: 3.08 +0.93 -0.75 = 3.26. A first guess; can the parts be measured more fairly?","hi-Latn":"Teen hisse saath mein: 3.08 +0.93 -0.75 = 3.26. Pehla andaza; kya hisse aur sahi naape ja sakte hain?"},"panels":[{"type":"cells","rows":[[4.5,3.5,null,5,3],[null,2,3,3.5,1],[3,null,2.5,4,null],[4,3,4.5,null,2.5],[2.5,1.5,2.5,"?",null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"main",null]],"rowNames":["Gopal","Hina","Irfan","Jaya","Kiran"],"colNames":["Film A","Film B","Film C","Film D","Film E"],"title":{"en":"Stars","hi-Latn":"Stars"}},{"type":"bars","names":["average","film part","member part","guess"],"values":[3.083,0.9286,-0.754,3.258],"range":[-1.5,5],"tones":["mute","second","third","good"],"title":{"en":"The guess is a sum","hi-Latn":"Andaza ek jod hai"}}],"readouts":[{"label":"Guess","value":"3.26","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the simplest strong guess for a missing rating, and how are its parts found?",
+    "back": "Overall average + member's habit + film's quality. Find films on what the members' habits leave over, members on what the films leave over, and go round; divide by count + damping."
+  },
+  "related": [
+    "ml-strict-and-kind-critics",
+    "ml-new-reader-first-shelf",
+    "ml-taste-numbers-learning-wrong"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo film dekhi nahi, uske stars",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `code`, `members`, `films`, `n`, `q` aur `bar` hain. `code` data set ka number hai; uski zaroorat sirf jaanch ko hai. Phir `n` lines, har ek bhara hua card: member, film, stars. Phir `q` lines, har ek ek pair jiska andaza lagana hai: member, film. Members aur films ki ginti 0 se hai.",
+      "output_format": "`q` lines, har ek mein ek andaza, 4 decimals ke saath, sawaalon ke kram mein. Jin andazon ka RMSE `bar` se zyada nahi, wo sab chalenge.",
+      "constraints": "- `1 ≤ members ≤ 2000, 1 ≤ films ≤ 500`\n- `1 ≤ n ≤ 50000, 1 ≤ q ≤ 4000`\n- `1 ≤ stars ≤ 5, in steps of 0.5`\n- `no pair (member, film) comes twice; an asked pair has no card`\n- `0 < bar ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek card hamesha hota hai. Poochhe gaye member ya film ka ek bhi card na ho, ye ho sakta hai.",
+        "multiple_answers": "q numbers ki har wo list chalegi jiska RMSE bar se zyada nahi.",
+        "floating": "RMSE ko bar se compare kiya jaata hai; akele andaze compare nahi hote."
+      },
+      "hints": [
+        "Rating ko teen hisson ka jod samjho: sabka average, member kitna dildaar hai, aur film kitni achhi hai. Har pair ke liye inmein se do hisse pata nahi hain.",
+        "Jo film sirf sakht members ne dekhi wo asal se kharab dikhti hai. Isliye film ko us par naapo jo members ki aadat hatane ke baad bachta hai, aur member ko us par jo films ki quality hatane ke baad bachta hai.",
+        "Dono ko ek doosre ki zaroorat hai, isliye chakkar lagao: films, members, films, members, kuch das baar. Bache hue ke har sum ko ginti plus lagbhag aadhe vote se divide karo, taaki kam cards zyada na bolein aur zero cards par 0 mile."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har member aur har film ke hisse ki ek equation likho aur sabko ek saath elimination se solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari aadatein 0 se shuru karo aur chakkar lagao: har film ka hissa us bache hue ka damped average hai jo members ke hisse chhodte hain, phir ulta, jab tak kuch na hile."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek achha jawab. Average 2.95 hai. Film 1 ka hissa lagbhag −1.36 hai aur member 3 thoda sakht hai, lagbhag −0.30, isliye pehla andaza 1.2887 hai. Member 2 (+0.29) aur film 0 (+0.21) se 3.4486 banta hai. Asli stars chhupe rehte hain; yahan RMSE 0.518 se kam hai."
+            },
+            {
+              "explanation": "Member 3 aur film 1 ka koi card nahi hai. Film 1 ke liye sirf average 3.6667 bachta hai. Film 2 ke liye uska apna hissa, lagbhag −0.29, judta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Stars ka chhota table. Pehle sabka average hataya jaata hai, phir har film ka hissa aur har member ka hissa, aur jo bachta hai wo chhota hota jaata hai. Saath mein ek khaali cell ka andaza teen hisson se banta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Khaali rating ka sabse saral par mazboot andaza kya hai, aur uske hisse kaise milte hain?",
+        "back": "Sabka average + member ki aadat + film ki quality. Films ko members ki aadat hatane ke baad naapo, members ko films hatane ke baad, aur chakkar lagao; ginti + damping se divide karo."
+      }
+    }
+  }
+}

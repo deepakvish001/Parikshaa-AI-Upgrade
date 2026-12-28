@@ -34,7 +34,7 @@ The form is COMPACT-PROBLEM.md with these differences.
 - **One language**, Python with NumPy: `=== py` with marks (it begins `import numpy as np`), and `brute` with its `code:` in **plain Python without NumPy**, written on its own from
   the statement. No `dry` part, no `[[visual]]` marker. The learner writes one function (or a small class); the driver around it reads `t` cases and prints.
 - **Folders and names:** slugs start with `ml-`, 3 to 6 plain words more; `topics`: 1 to 3 plain topics of the chapter (`attention`, `linear-algebra`, `metrics`).
-- **Numbers.** `checker: 0.000001` (or a tolerance the statement gives) and `rules` with `floating:`. Print with a fixed form, never an array's `repr`. Make
+- **Numbers.** `checker: 0.000002` beside `%.6f` (two steps of the last decimal printed, never one: two right answers may round a step apart; the builder widens a narrower one) and `rules` with `floating:`. Print with a fixed form, never an array's `repr`. Make
   sure a wrong formula lands outside the tolerance: large enough values, no answer near 0 only. Say what `ddof`, log base, tie, axis order, and empty case are.
 - **Formulas** in `$...$` and, on a line of their own, `$$...$$`: fractions, roots, powers, indices, Greek, sums, `\text{}`, `\cdot`, `\le`, `\hat`, `\top`, `\mathbb{E}`, `\log`, `\exp`, `\in`,
   `\|x\|`, `\partial`, `\nabla`, `\odot`. No `aligned`, no `cases`. Every symbol is named in words. The backslash in the `.txt` is a plain one.

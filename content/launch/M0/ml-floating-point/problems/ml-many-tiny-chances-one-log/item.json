@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-many-tiny-chances-one-log",
+  "version": 1,
+  "title": "Adding chances too small to write",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "floating-point",
+      "logarithms"
+    ],
+    "patterns": [
+      "log-sum-exp",
+      "row-maximum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic log-sum-exp idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "Floating point traps",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `d`; then come `n` lines with `d` values each. A value may be written `-inf`.",
+  "output_format": "For every case one line with the `n` answers, each with 9 decimals, or `-inf`. A difference up to `0.000000001`, or that share of the number, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 60000`\n- `the sum of n · d over all cases ≤ 60000`\n- `-10000 ≤ value ≤ 10000, at most 3 decimals, or -inf`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum of n * d over all cases is at most 60000"
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -10000,
+      "max": 10000,
+      "note": "or -inf"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A row with only -inf gives -inf, printed as -inf.",
+    "floating": "Values are compared with a tolerance of 0.000000001, absolute or relative. nan is always wrong."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-back-to-tiny-chances.py"
+      },
+      "expect": "WA",
+      "why": "Uses the formula as it stands, so every exp of a very negative log becomes 0 and the log of 0 is -inf."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-largest-for-all-rows.py"
+      },
+      "expect": "WA",
+      "why": "Takes off the largest value of the whole table, so a row far below it still becomes 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-impossible-row-gives-nan.py"
+      },
+      "expect": "WA",
+      "why": "Takes -inf off -inf in a row where every way is impossible, and that is nan."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n-5000.000 -5000.000\n0.000 -inf\n-inf -inf\n",
+          "expected": "-4999.306852819 0.000000000 -inf\n",
+          "explanation": "Row 1 has two equal chances, so the total is twice one of them: -5000 + log 2 = -4999.306852819. Row 2 has one certain way and one impossible one: log 1 = 0. Row 3 has no possible way."
+        },
+        {
+          "input": "2\n1 3\n1000.000 1000.000 1000.000\n2 1\n-7000.500\n3.250\n",
+          "expected": "1001.098612289\n-7000.500000000 3.250000000\n",
+          "explanation": "Three equal terms add log 3 = 1.098612289. With only one way the total is that way itself."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0.000\n",
+          "note": "one certain way"
+        },
+        {
+          "input": "1\n1 1\n-inf\n",
+          "note": "one impossible way"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n-10000.000 -10000.000 -10000.000\n10000.000 10000.000 10000.000\n",
+          "note": "the smallest and the largest logs"
+        },
+        {
+          "input": "1\n1 2\n-10000.000 10000.000\n",
+          "note": "the smallest and the largest in one row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n5000.000 4999.000 4998.000\n-5000.000 -4999.000 -4998.000\n0.100 0.200 0.300\n",
+          "note": "rows of very different size"
+        },
+        {
+          "input": "1\n2 4\n-inf -3000.000 -inf -3001.000\n-inf -inf -inf 2.500\n",
+          "note": "impossible ways between possible ones"
+        },
+        {
+          "input": "1\n4 2\n-inf -inf\n-900.000 -900.000\n-inf -inf\n900.000 900.000\n",
+          "note": "impossible rows between others"
+        },
+        {
+          "input": "1\n1 10\n-750.000 -750.000 -750.000 -750.000 -750.000 -750.000 -750.000 -750.000 -750.000 -750.000\n",
+          "note": "one row, many equal ways"
+        },
+        {
+          "input": "1\n4 1\n-9999.999\n-746.000\n710.000\n-inf\n",
+          "note": "many rows, one way"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "near"
+        ],
+        [
+          13,
+          40,
+          6,
+          "dead"
+        ],
+        [
+          14,
+          40,
+          6,
+          "low"
+        ],
+        [
+          15,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          8,
+          "dead"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12000,
+          "tall"
+        ],
+        [
+          22,
+          1,
+          12000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          38,
+          "low"
+        ],
+        [
+          32,
+          40,
+          38,
+          "dead"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 2e-9
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If you add the same number c to every log of a row, how does the log of the sum change? Try it with two small logs.",
+    "So you may move a row to where $\\exp$ behaves well and move the answer back at the end. Which c makes sure that nothing is too large and that at least one term does not become 0?",
+    "Take off each row's own largest value, so the largest term becomes $\\exp(0) = 1$, and add it back after the log. A row whose largest value is `-inf` cannot be moved: treat it on its own."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d)",
+      "space": "O(d)",
+      "summary": "Use decimal numbers with a huge range, turn every log back into a chance, add them, and take the log."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d)",
+      "space": "O(n · d)",
+      "summary": "Take each row's largest value off the row, so the largest term is 1, add the exps, take the log and put the largest value back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four logs near -1000 on a line with the zone where exp works. Move the number c that is added to all of them: below, the exps go from 0 to useful numbers to overflow, and the answer after moving back is shown.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"c","kind":"slider","label":{"en":"c, added to every log","hi-Latn":"Har log mein juda c"},"values":["0","150","257","300","600","990","1000","1300","1600","1711","1800"],"start":0}],"marks":[{"type":"rects","boxes":[[-745.1,-0.6,709.8,0.6]],"tone":"second"},{"type":"segments","pairs":[[-1100,0,1100,0]],"tone":"mute"},{"type":"dots","points":[[-1000,0],[-1001,0],[-1002,0],[-1003,0]],"tone":"bad","big":true},{"type":"words","at":[0,0.8],"text":{"en":"exp works in this zone","hi-Latn":"is zone mein exp chalta hai"},"tone":"second"},{"type":"dots","points":[[-850,0],[-851,0],[-852,0],[-853,0]],"tone":"bad","big":true},{"type":"dots","points":[[-743,0],[-744,0],[-745,0],[-746,0]],"tone":"bad","big":true},{"type":"dots","points":[[-700,0],[-701,0],[-702,0],[-703,0]],"tone":"good","big":true},{"type":"dots","points":[[-400,0],[-401,0],[-402,0],[-403,0]],"tone":"good","big":true},{"type":"dots","points":[[-10,0],[-11,0],[-12,0],[-13,0]],"tone":"good","big":true},{"type":"dots","points":[[0,0],[-1,0],[-2,0],[-3,0]],"tone":"good","big":true},{"type":"dots","points":[[300,0],[299,0],[298,0],[297,0]],"tone":"good","big":true},{"type":"dots","points":[[600,0],[599,0],[598,0],[597,0]],"tone":"good","big":true},{"type":"dots","points":[[711,0],[710,0],[709,0],[708,0]],"tone":"bad","big":true},{"type":"dots","points":[[800,0],[799,0],[798,0],[797,0]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"c = 0: exps that become 0: 4 of 4, so nothing is left to add.","hi-Latn":"c = 0: 4 mein se 4 exp 0 hain, isliye jodne ko kuch nahi bacha."},"panels":[{"type":"plot","x":[-1100,1100],"y":[-1,1],"marks":[0,1,2,3],"xLabel":"log + c"},{"type":"cells","rows":[["-1000","-1001","-1002","-1003"],["-1000","-1001","-1002","-1003"],["0","0","0","0"]],"tones":[[null,null,null,null],["main","main","main","main"],["bad","bad","bad","bad"]],"rowNames":["log","log + c","exp"],"colNames":["way 1","way 2","way 3","way 4"]}],"readouts":[{"label":"c","value":"0"},{"label":"Log of sum, minus c","value":"-inf","tone":"bad"},{"label":"True answer","value":"-999.5598"}]}]},{"frames":[{"caption":{"en":"c = 150: exps that become 0: 4 of 4, so nothing is left to add.","hi-Latn":"c = 150: 4 mein se 4 exp 0 hain, isliye jodne ko kuch nahi bacha."},"panels":[{"type":"plot","x":[-1100,1100],"y":[-1,1],"marks":[0,1,4,3],"xLabel":"log + c"},{"type":"cells","rows":[["-1000","-1001","-1002","-1003"],["-850","-851","-852","-853"],["0","0","0","0"]],"tones":[[null,null,null,null],["main","main","main","main"],["bad","bad","bad","bad"]],"rowNames":["log","log + c","exp"],"colNames":["way 1","way 2","way 3","way 4"]}],"readouts":[{"label":"c","value":"150"},{"label":"Log of sum, minus c","value":"-inf","tone":"bad"},{"label":"True answer","value":"-999.5598"}]}]},{"frames":[{"caption":{"en":"c = 257: exps that become 0: 1 of 4, so part of the sum is lost.","hi-Latn":"c = 257: 4 mein se 1 exp 0 hain, isliye jod ka hissa kho gaya."},"panels":[{"type":"plot","x":[-1100,1100],"y":[-1,1],"marks":[0,1,5,3],"xLabel":"log + c"},{"type":"cells","rows":[["-1000","-1001","-1002","-1003"],["-743","-744","-745","-746"],["1.98e-323","9.88e-324","4.94e-324","0"]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,"bad"]],"rowNames":["log","log + c","exp"],"colNames":["way 1","way 2","way 3","way 4"]}],"readouts":[{"label":"c","value":"257"},{"label":"Log of sum, minus c","value":"-999.4942","tone":"bad"},{"label":"True answer","value":"-999.5598"}]}]},{"frames":[{"caption":{"en":"c = 300: all 4 exps are real numbers. The log of their sum, minus c, is -999.5598.","hi-Latn":"c = 300: chaaron exp asli numbers hain. Unke jod ka log, minus c, -999.5598 hai."},"panels":[{"type":"plot","x":[-1100,1100],"y":[-1,1],"marks":[0,1,6,3],"xLabel":"log + c"},{"type":"cells","rows":[["-1000","-1001","-1002","-1003"],["-700","-701","-702","-703"],["9.86e-305","3.63e-305","1.33e-305","4.91e-306"]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["log","log + c","exp"],"colNames":["way 1","way 2","way 3","way 4"]}],"readouts":[{"label":"c","value":"300"},{"label":"Log of sum, minus c","value":"-999.5598","tone":"good"},{"label":"True answer","value":"-999.5598"}]}]},{"frames":[{"caption":{"en":"c = 600: all 4 exps are real numbers. The log of their sum, minus c, is -999.5598.","hi-Latn":"c = 600: chaaron exp asli numbers hain. Unke jod ka log, minus c, -999.5598 hai."},"panels":[{"type":"plot","x":[-1100,1100],"y":[-1,1],"marks":[0,1,7,3],"xLabel":"log + c"},{"type":"cells","rows":[["-1000","-1001","-1002","-1003"],["-400","-401","-402","-403"],["1.92e-174","7.05e-175","2.59e-175","9.54e-176"]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["log","log + c","exp"],"colNames":["way 1","way 2","way 3","way 4"]}],"readouts":[{"label":"c","value":"600"},{"label":"Log of sum, minus c","value":"-999.5598","tone":"good"},{"label":"True answer","value":"-999.5598"}]}]},{"frames":[{"caption":{"en":"c = 990: all 4 exps are real numbers. The log of their sum, minus c, is -999.5598.","hi-Latn":"c = 990: chaaron exp asli numbers hain. Unke jod ka log, minus c, -999.5598 hai."},"panels":[{"type":"plot","x":[-1100,1100],"y":[-1,1],"marks":[0,1,8,3],"xLabel":"log + c"},{"type":"cells","rows":[["-1000","-1001","-1002","-1003"],["-10","-11","-12","-13"],["4.54e-05","1.67e-05","6.14e-06","2.26e-06"]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["log","log + c","exp"],"colNames":["way 1","way 2","way 3","way 4"]}],"readouts":[{"label":"c","value":"990"},{"label":"Log of sum, minus c","value":"-999.5598","tone":"good"},{"label":"True answer","value":"-999.5598"}]}]},{"frames":[{"caption":{"en":"c = 1000: all 4 exps are real numbers. The log of their sum, minus c, is -999.5598.","hi-Latn":"c = 1000: chaaron exp asli numbers hain. Unke jod ka log, minus c, -999.5598 hai."},"panels":[{"type":"plot","x":[-1100,1100],"y":[-1,1],"marks":[0,1,9,3],"xLabel":"log + c"},{"type":"cells","rows":[["-1000","-1001","-1002","-1003"],["0","-1","-2","-3"],["1","0.368","0.135","0.0498"]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["log","log + c","exp"],"colNames":["way 1","way 2","way 3","way 4"]}],"readouts":[{"label":"c","value":"1000"},{"label":"Log of sum, minus c","value":"-999.5598","tone":"good"},{"label":"True answer","value":"-999.5598"}]}]},{"frames":[{"caption":{"en":"c = 1300: all 4 exps are real numbers. The log of their sum, minus c, is -999.5598.","hi-Latn":"c = 1300: chaaron exp asli numbers hain. Unke jod ka log, minus c, -999.5598 hai."},"panels":[{"type":"plot","x":[-1100,1100],"y":[-1,1],"marks":[0,1,10,3],"xLabel":"log + c"},{"type":"cells","rows":[["-1000","-1001","-1002","-1003"],["300","299","298","297"],["1.94e+130","7.15e+129","2.63e+129","9.67e+128"]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["log","log + c","exp"],"colNames":["way 1","way 2","way 3","way 4"]}],"readouts":[{"label":"c","value":"1300"},{"label":"Log of sum, minus c","value":"-999.5598","tone":"good"},{"label":"True answer","value":"-999.5598"}]}]},{"frames":[{"caption":{"en":"c = 1600: all 4 exps are real numbers. The log of their sum, minus c, is -999.5598.","hi-Latn":"c = 1600: chaaron exp asli numbers hain. Unke jod ka log, minus c, -999.5598 hai."},"panels":[{"type":"plot","x":[-1100,1100],"y":[-1,1],"marks":[0,1,11,3],"xLabel":"log + c"},{"type":"cells","rows":[["-1000","-1001","-1002","-1003"],["600","599","598","597"],["3.77e+260","1.39e+260","5.11e+259","1.88e+259"]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["log","log + c","exp"],"colNames":["way 1","way 2","way 3","way 4"]}],"readouts":[{"label":"c","value":"1600"},{"label":"Log of sum, minus c","value":"-999.5598","tone":"good"},{"label":"True answer","value":"-999.5598"}]}]},{"frames":[{"caption":{"en":"c = 1711: exps that overflow to inf: 2 of 4, so the sum is lost.","hi-Latn":"c = 1711: 4 mein se 2 exp overflow hokar inf ban gaye, isliye jod kho gaya."},"panels":[{"type":"plot","x":[-1100,1100],"y":[-1,1],"marks":[0,1,12,3],"xLabel":"log + c"},{"type":"cells","rows":[["-1000","-1001","-1002","-1003"],["711","710","709","708"],["inf","inf","8.22e+307","3.02e+307"]],"tones":[[null,null,null,null],["main","main","main","main"],["bad","bad",null,null]],"rowNames":["log","log + c","exp"],"colNames":["way 1","way 2","way 3","way 4"]}],"readouts":[{"label":"c","value":"1711"},{"label":"Log of sum, minus c","value":"inf","tone":"bad"},{"label":"True answer","value":"-999.5598"}]}]},{"frames":[{"caption":{"en":"c = 1800: exps that overflow to inf: 4 of 4, so the sum is lost.","hi-Latn":"c = 1800: 4 mein se 4 exp overflow hokar inf ban gaye, isliye jod kho gaya."},"panels":[{"type":"plot","x":[-1100,1100],"y":[-1,1],"marks":[0,1,13,3],"xLabel":"log + c"},{"type":"cells","rows":[["-1000","-1001","-1002","-1003"],["800","799","798","797"],["inf","inf","inf","inf"]],"tones":[[null,null,null,null],["main","main","main","main"],["bad","bad","bad","bad"]],"rowNames":["log","log + c","exp"],"colNames":["way 1","way 2","way 3","way 4"]}],"readouts":[{"label":"c","value":"1800"},{"label":"Log of sum, minus c","value":"inf","tone":"bad"},{"label":"True answer","value":"-999.5598"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find $\\log(\\exp(a) + \\exp(b))$ when a and b are near -5000?",
+    "back": "Take the larger one, m, off both. The log of the sum is $m + \\log(\\exp(a - m) + \\exp(b - m))$. The largest term is now 1, so nothing overflows and the sum is never 0."
+  },
+  "related": [
+    "ml-s-curve-without-overflow",
+    "ml-at-least-one-finishes-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Itne chhote chances jodna ki likhe na jaayein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `d` wali line se shuru hota hai; phir `n` lines, har ek mein `d` values. Koi value `-inf` bhi likhi ho sakti hai.",
+      "output_format": "Har case ke liye ek line, `n` jawab, har ek 9 decimals ke saath, ya `-inf`. `0.000000001` tak ka farq, ya number ka itna hissa, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 60000`\n- `the sum of n · d over all cases ≤ 60000`\n- `-10000 ≤ value ≤ 10000, at most 3 decimals, or -inf`",
+      "statement_rules": {
+        "output_when_empty": "Sirf -inf wali row ka jawab -inf hai, aur -inf hi print hota hai.",
+        "floating": "Values 0.000000001 ki chhoot (seedhi ya relative) ke saath dekhi jaati hain. nan hamesha galat hai."
+      },
+      "hints": [
+        "Agar row ke har log mein wahi number c jodo, to jod ka log kaise badalta hai? Do chhote logs par karke dekho.",
+        "Yaani row ko wahan le jaa sakte ho jahan $\\exp$ theek chalta hai, aur ant mein jawab wapas laa sakte ho. Kaunsa c pakka karta hai ki kuch bahut bada na ho aur kam se kam ek term 0 na bane?",
+        "Har row ki apni sabse badi value ghatao, taaki sabse bada term $\\exp(0) = 1$ ho jaaye, aur log ke baad use wapas jodo. Jis row ki sabse badi value `-inf` hai use khiska nahi sakte: use alag se dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bahut badi range wale decimal numbers lo, har log ko wapas chance banao, jodo, aur log lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row se uski sabse badi value ghatao, taaki sabse bada term 1 ho, exp jodo, log lo aur sabse badi value wapas jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1 mein do barabar chances hain, isliye total ek ka dugna hai: -5000 + log 2 = -4999.306852819. Row 2 mein ek pakka tareeka hai aur ek namumkin: log 1 = 0. Row 3 mein koi mumkin tareeka nahi."
+            },
+            {
+              "explanation": "Teen barabar terms se log 3 = 1.098612289 judta hai. Ek hi tareeka ho to total wahi tareeka hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "-1000 ke paas ke chaar logs ek line par, saath mein wo zone jahan exp chalta hai. Sab mein judne wala number c hilao: neeche exp 0 se kaam ke numbers aur phir overflow tak jaate hain, aur wapas laane ke baad ka jawab dikhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab a aur b -5000 ke paas hon to $\\log(\\exp(a) + \\exp(b))$ kaise nikaalte hain?",
+        "back": "Dono mein se bada wala, m, dono se ghatao. Jod ka log $m + \\log(\\exp(a - m) + \\exp(b - m))$ hai. Ab sabse bada term 1 hai, isliye overflow nahi hota aur jod kabhi 0 nahi hota."
+      }
+    }
+  }
+}

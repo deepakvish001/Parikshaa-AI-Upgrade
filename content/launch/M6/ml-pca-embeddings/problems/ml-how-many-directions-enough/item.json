@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-how-many-directions-enough",
+  "version": 1,
+  "title": "How many patterns are worth keeping",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "pca"
+    ],
+    "patterns": [
+      "explained-variance",
+      "cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic explained variance rule for choosing the number of principal components.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "PCA and 2-D maps",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `d` and `percent`; then the `r` singular values, where `r` is the smaller of `n` and `d`.",
+  "output_format": "For every case three lines: the `r` variances, the `r` shares, and then `k` with the count of stored numbers. Variances and shares have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 100000`\n- `1 ≤ d ≤ 100000`\n- `1 ≤ r ≤ 300, where r = min(n, d)`\n- `1 ≤ percent ≤ 100, a whole number`\n- `0 ≤ s ≤ 1000, whole numbers, never rising`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 100000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "s",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If all singular values are 0, the variances and shares are 0, k is 0 and only the d averages are stored.",
+    "floating": "Variances and shares are compared with a tolerance of 0.000001; k and the count must be exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-of-plain-strengths.py"
+      },
+      "expect": "WA",
+      "why": "Takes shares of the singular values themselves and not of their squares, so weak patterns look important."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-room-for-rounding.py"
+      },
+      "expect": "WA",
+      "why": "Compares without the small slack, so a sum like 0.9999999999 never reaches 100 percent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-averages.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the numbers for days and meters; without the averages the table cannot be rebuilt."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n5 4 80\n8 4 4 2\n3 9 90\n0 0 0\n",
+          "expected": "16.000000 4.000000 4.000000 1.000000\n0.640000 0.160000 0.160000 0.040000\n2 22\n0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000\n0 9\n",
+          "explanation": "The squares are 64, 16, 16 and 4, together 100. Two patterns hold exactly 80 percent. Stored: 5 · 2 + 4 · 2 + 4 = 22. In case 2 nothing varies, so only the 9 averages are stored."
+        },
+        {
+          "input": "1\n101 3 91\n30 10 0\n",
+          "expected": "9.000000 1.000000 0.000000\n0.900000 0.100000 0.000000\n2 211\n",
+          "explanation": "The first pattern holds 90 percent, a little less than 91, so two are needed. Stored: 101 · 2 + 3 · 2 + 3 = 211, against 303 in the full table."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 100\n5\n",
+          "note": "two days, one meter"
+        },
+        {
+          "input": "1\n2 2 1\n1 1\n",
+          "note": "the smallest percent"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 100000 100\n1000 1\n",
+          "note": "many meters and few days"
+        },
+        {
+          "input": "1\n100000 2 99\n1000 1000\n",
+          "note": "many days and few meters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 6 1\n0 0 0 0\n",
+          "note": "all zeros"
+        },
+        {
+          "input": "2\n9 4 25\n7 7 7 7\n9 4 26\n7 7 7 7\n",
+          "note": "equal strengths, a quarter each, met exactly"
+        },
+        {
+          "input": "1\n6 6 100\n1000 900 800 700 600 1\n",
+          "note": "only the last tiny pattern completes 100 percent"
+        },
+        {
+          "input": "1\n8 5 100\n3 3 3 0 0\n",
+          "note": "zeros at the end are never needed for 100 percent"
+        },
+        {
+          "input": "3\n50 10 30\n3 3 3 3 3 3 3 3 3 3\n50 10 80\n3 3 3 3 3 3 3 3 3 3\n50 10 100\n3 3 3 3 3 3 3 3 3 3\n",
+          "note": "ten equal shares, whose sum is not exact in floating point"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          "zero"
+        ],
+        [
+          13,
+          40,
+          8,
+          "equal"
+        ],
+        [
+          14,
+          40,
+          8,
+          "exact"
+        ],
+        [
+          15,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          8,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          300,
+          "full"
+        ],
+        [
+          22,
+          60,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "equal"
+        ],
+        [
+          32,
+          60,
+          8,
+          "exact"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A pattern's weight is not its singular value but the square of it. Do the squares first.",
+    "A running sum of the shares tells how much the first 1, 2, 3, ... patterns hold. Look for the first place where it is high enough.",
+    "The place in the array starts at 0 but the number of patterns starts at 1. For the storage, count days times k, meters times k, and the averages one by one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r^2)",
+      "space": "O(r)",
+      "summary": "Try 1 pattern, then 2, and so on, adding up the shares again from the start each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r)",
+      "space": "O(r)",
+      "summary": "Square the singular values, turn them into shares, and find the first place where their running sum reaches the wanted part."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six bars, one for each pattern of a table, are taken one after the other from the strongest. A line beside them climbs with the share kept until it crosses the wanted level.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"want","kind":"choice","label":{"en":"Wanted share, %","hi-Latn":"Chahiye share, %"},"values":["50","75","90","98"],"start":1}],"marks":[{"type":"segments","pairs":[[0,50,6,50]],"tone":"bad","dashed":true},{"type":"dots","points":[[0,0]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,55.1]],"tone":"good"},{"type":"dots","points":[[1,55.1]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,55.1],[2,79.59]],"tone":"good"},{"type":"dots","points":[[2,79.59]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,55.1],[2,79.59],[3,90.48]],"tone":"good"},{"type":"dots","points":[[3,90.48]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,55.1],[2,79.59],[3,90.48],[4,96.6]],"tone":"good"},{"type":"dots","points":[[4,96.6]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,55.1],[2,79.59],[3,90.48],[4,96.6],[5,99.32]],"tone":"good"},{"type":"dots","points":[[5,99.32]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,55.1],[2,79.59],[3,90.48],[4,96.6],[5,99.32],[6,100]],"tone":"good"},{"type":"dots","points":[[6,100]],"tone":"good","big":true},{"type":"segments","pairs":[[0,75,6,75]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,55.1]],"tone":"main"},{"type":"dots","points":[[1,55.1]],"tone":"main","big":true},{"type":"segments","pairs":[[0,90,6,90]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,55.1],[2,79.59]],"tone":"main"},{"type":"dots","points":[[2,79.59]],"tone":"main","big":true},{"type":"segments","pairs":[[0,98,6,98]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,55.1],[2,79.59],[3,90.48]],"tone":"main"},{"type":"dots","points":[[3,90.48]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,55.1],[2,79.59],[3,90.48],[4,96.6]],"tone":"main"},{"type":"dots","points":[[4,96.6]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Nothing is kept yet. The dashed line is the wanted 50%.","hi-Latn":"Abhi kuch nahi rakha. Dashed line chahe gaye 50% par hai."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[0,1,2],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"0","tone":"main"},{"label":"Share","value":"0.0%","tone":"main"},{"label":"Wanted","value":"50%","tone":"bad"}]},{"caption":{"en":"Pattern 1 adds 55.1%. Together 55.1%: the wanted 50% is reached.","hi-Latn":"Pattern 1 ne 55.1% joda. Milkar 55.1%: chahe gaye 50% tak pahunch gaye."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[0,3,4],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"1","tone":"good"},{"label":"Share","value":"55.1%","tone":"good"},{"label":"Wanted","value":"50%","tone":"bad"}]},{"caption":{"en":"Pattern 2 adds only 24.5%. 1 patterns were already enough.","hi-Latn":"Pattern 2 ne sirf 24.5% joda. 1 patterns pehle hi kaafi the."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","mute","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[0,5,6],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"2","tone":"good"},{"label":"Share","value":"79.6%","tone":"good"},{"label":"Wanted","value":"50%","tone":"bad"}]},{"caption":{"en":"Pattern 3 adds only 10.9%. 1 patterns were already enough.","hi-Latn":"Pattern 3 ne sirf 10.9% joda. 1 patterns pehle hi kaafi the."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[0,7,8],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"3","tone":"good"},{"label":"Share","value":"90.5%","tone":"good"},{"label":"Wanted","value":"50%","tone":"bad"}]},{"caption":{"en":"Pattern 4 adds only 6.1%. 1 patterns were already enough.","hi-Latn":"Pattern 4 ne sirf 6.1% joda. 1 patterns pehle hi kaafi the."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","good","good","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[0,9,10],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"4","tone":"good"},{"label":"Share","value":"96.6%","tone":"good"},{"label":"Wanted","value":"50%","tone":"bad"}]},{"caption":{"en":"Pattern 5 adds only 2.7%. 1 patterns were already enough.","hi-Latn":"Pattern 5 ne sirf 2.7% joda. 1 patterns pehle hi kaafi the."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","good","good","good","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[0,11,12],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"5","tone":"good"},{"label":"Share","value":"99.3%","tone":"good"},{"label":"Wanted","value":"50%","tone":"bad"}]},{"caption":{"en":"Pattern 6 adds only 0.7%. 1 patterns were already enough.","hi-Latn":"Pattern 6 ne sirf 0.7% joda. 1 patterns pehle hi kaafi the."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","good","good","good","good"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[0,13,14],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"6","tone":"good"},{"label":"Share","value":"100.0%","tone":"good"},{"label":"Wanted","value":"50%","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Nothing is kept yet. The dashed line is the wanted 75%.","hi-Latn":"Abhi kuch nahi rakha. Dashed line chahe gaye 75% par hai."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[15,1,2],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"0","tone":"main"},{"label":"Share","value":"0.0%","tone":"main"},{"label":"Wanted","value":"75%","tone":"bad"}]},{"caption":{"en":"Pattern 1 adds 55.1%. Together 55.1%: still under 75%.","hi-Latn":"Pattern 1 ne 55.1% joda. Milkar 55.1%: abhi 75% se kam."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[15,16,17],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"1","tone":"main"},{"label":"Share","value":"55.1%","tone":"main"},{"label":"Wanted","value":"75%","tone":"bad"}]},{"caption":{"en":"Pattern 2 adds 24.5%. Together 79.6%: the wanted 75% is reached.","hi-Latn":"Pattern 2 ne 24.5% joda. Milkar 79.6%: chahe gaye 75% tak pahunch gaye."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","mute","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[15,5,6],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"2","tone":"good"},{"label":"Share","value":"79.6%","tone":"good"},{"label":"Wanted","value":"75%","tone":"bad"}]},{"caption":{"en":"Pattern 3 adds only 10.9%. 2 patterns were already enough.","hi-Latn":"Pattern 3 ne sirf 10.9% joda. 2 patterns pehle hi kaafi the."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[15,7,8],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"3","tone":"good"},{"label":"Share","value":"90.5%","tone":"good"},{"label":"Wanted","value":"75%","tone":"bad"}]},{"caption":{"en":"Pattern 4 adds only 6.1%. 2 patterns were already enough.","hi-Latn":"Pattern 4 ne sirf 6.1% joda. 2 patterns pehle hi kaafi the."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","good","good","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[15,9,10],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"4","tone":"good"},{"label":"Share","value":"96.6%","tone":"good"},{"label":"Wanted","value":"75%","tone":"bad"}]},{"caption":{"en":"Pattern 5 adds only 2.7%. 2 patterns were already enough.","hi-Latn":"Pattern 5 ne sirf 2.7% joda. 2 patterns pehle hi kaafi the."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","good","good","good","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[15,11,12],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"5","tone":"good"},{"label":"Share","value":"99.3%","tone":"good"},{"label":"Wanted","value":"75%","tone":"bad"}]},{"caption":{"en":"Pattern 6 adds only 0.7%. 2 patterns were already enough.","hi-Latn":"Pattern 6 ne sirf 0.7% joda. 2 patterns pehle hi kaafi the."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","good","good","good","good"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[15,13,14],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"6","tone":"good"},{"label":"Share","value":"100.0%","tone":"good"},{"label":"Wanted","value":"75%","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Nothing is kept yet. The dashed line is the wanted 90%.","hi-Latn":"Abhi kuch nahi rakha. Dashed line chahe gaye 90% par hai."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[18,1,2],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"0","tone":"main"},{"label":"Share","value":"0.0%","tone":"main"},{"label":"Wanted","value":"90%","tone":"bad"}]},{"caption":{"en":"Pattern 1 adds 55.1%. Together 55.1%: still under 90%.","hi-Latn":"Pattern 1 ne 55.1% joda. Milkar 55.1%: abhi 90% se kam."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[18,16,17],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"1","tone":"main"},{"label":"Share","value":"55.1%","tone":"main"},{"label":"Wanted","value":"90%","tone":"bad"}]},{"caption":{"en":"Pattern 2 adds 24.5%. Together 79.6%: still under 90%.","hi-Latn":"Pattern 2 ne 24.5% joda. Milkar 79.6%: abhi 90% se kam."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["main","main","mute","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[18,19,20],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"2","tone":"main"},{"label":"Share","value":"79.6%","tone":"main"},{"label":"Wanted","value":"90%","tone":"bad"}]},{"caption":{"en":"Pattern 3 adds 10.9%. Together 90.5%: the wanted 90% is reached.","hi-Latn":"Pattern 3 ne 10.9% joda. Milkar 90.5%: chahe gaye 90% tak pahunch gaye."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[18,7,8],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"3","tone":"good"},{"label":"Share","value":"90.5%","tone":"good"},{"label":"Wanted","value":"90%","tone":"bad"}]},{"caption":{"en":"Pattern 4 adds only 6.1%. 3 patterns were already enough.","hi-Latn":"Pattern 4 ne sirf 6.1% joda. 3 patterns pehle hi kaafi the."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","good","good","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[18,9,10],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"4","tone":"good"},{"label":"Share","value":"96.6%","tone":"good"},{"label":"Wanted","value":"90%","tone":"bad"}]},{"caption":{"en":"Pattern 5 adds only 2.7%. 3 patterns were already enough.","hi-Latn":"Pattern 5 ne sirf 2.7% joda. 3 patterns pehle hi kaafi the."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","good","good","good","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[18,11,12],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"5","tone":"good"},{"label":"Share","value":"99.3%","tone":"good"},{"label":"Wanted","value":"90%","tone":"bad"}]},{"caption":{"en":"Pattern 6 adds only 0.7%. 3 patterns were already enough.","hi-Latn":"Pattern 6 ne sirf 0.7% joda. 3 patterns pehle hi kaafi the."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","good","good","good","good"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[18,13,14],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"6","tone":"good"},{"label":"Share","value":"100.0%","tone":"good"},{"label":"Wanted","value":"90%","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Nothing is kept yet. The dashed line is the wanted 98%.","hi-Latn":"Abhi kuch nahi rakha. Dashed line chahe gaye 98% par hai."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[21,1,2],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"0","tone":"main"},{"label":"Share","value":"0.0%","tone":"main"},{"label":"Wanted","value":"98%","tone":"bad"}]},{"caption":{"en":"Pattern 1 adds 55.1%. Together 55.1%: still under 98%.","hi-Latn":"Pattern 1 ne 55.1% joda. Milkar 55.1%: abhi 98% se kam."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[21,16,17],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"1","tone":"main"},{"label":"Share","value":"55.1%","tone":"main"},{"label":"Wanted","value":"98%","tone":"bad"}]},{"caption":{"en":"Pattern 2 adds 24.5%. Together 79.6%: still under 98%.","hi-Latn":"Pattern 2 ne 24.5% joda. Milkar 79.6%: abhi 98% se kam."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["main","main","mute","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[21,19,20],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"2","tone":"main"},{"label":"Share","value":"79.6%","tone":"main"},{"label":"Wanted","value":"98%","tone":"bad"}]},{"caption":{"en":"Pattern 3 adds 10.9%. Together 90.5%: still under 98%.","hi-Latn":"Pattern 3 ne 10.9% joda. Milkar 90.5%: abhi 98% se kam."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["main","main","main","mute","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[21,22,23],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"3","tone":"main"},{"label":"Share","value":"90.5%","tone":"main"},{"label":"Wanted","value":"98%","tone":"bad"}]},{"caption":{"en":"Pattern 4 adds 6.1%. Together 96.6%: still under 98%.","hi-Latn":"Pattern 4 ne 6.1% joda. Milkar 96.6%: abhi 98% se kam."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["main","main","main","main","mute","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[21,24,25],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"4","tone":"main"},{"label":"Share","value":"96.6%","tone":"main"},{"label":"Wanted","value":"98%","tone":"bad"}]},{"caption":{"en":"Pattern 5 adds 2.7%. Together 99.3%: the wanted 98% is reached.","hi-Latn":"Pattern 5 ne 2.7% joda. Milkar 99.3%: chahe gaye 98% tak pahunch gaye."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","good","good","good","mute"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[21,11,12],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"5","tone":"good"},{"label":"Share","value":"99.3%","tone":"good"},{"label":"Wanted","value":"98%","tone":"bad"}]},{"caption":{"en":"Pattern 6 adds only 0.7%. 5 patterns were already enough.","hi-Latn":"Pattern 6 ne sirf 0.7% joda. 5 patterns pehle hi kaafi the."},"panels":[{"type":"bars","names":["s=9","s=6","s=4","s=3","s=2","s=1"],"values":[55.1,24.49,10.88,6.122,2.721,0.6803],"range":[0,60],"tones":["good","good","good","good","good","good"],"title":{"en":"Share of each pattern, %","hi-Latn":"Har pattern ka share, %"}},{"type":"plot","x":[0,6],"y":[0,105],"marks":[21,13,14],"xLabel":"patterns kept","yLabel":"share kept, %"}],"readouts":[{"label":"Kept","value":"6","tone":"good"},{"label":"Share","value":"100.0%","tone":"good"},{"label":"Wanted","value":"98%","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Given the singular values of a centred table with n rows, how do you choose how many components to keep?",
+    "back": "Variance is s² / (n - 1). Divide by the total to get shares, take the running sum, and keep up to the first place that reaches the wanted share. Storage is k(n + d) + d."
+  },
+  "related": [
+    "ml-film-scores-around-average",
+    "ml-library-main-directions",
+    "ml-ferry-table-rebuilt-badly"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitne patterns rakhna kaafi hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `d` aur `percent`; phir `r` singular values, jahan `r`, `n` aur `d` mein se chhota wala hai.",
+      "output_format": "Har case ke liye teen lines: `r` variances, `r` shares, aur phir `k` ke saath store hue numbers ki ginti. Variances aur shares 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 100000`\n- `1 ≤ d ≤ 100000`\n- `1 ≤ r ≤ 300, where r = min(n, d)`\n- `1 ≤ percent ≤ 100, a whole number`\n- `0 ≤ s ≤ 1000, whole numbers, never rising`",
+      "statement_rules": {
+        "output_when_empty": "Agar saari singular values 0 hon, to variances aur shares 0 hain, k 0 hai aur sirf d averages store hote hain.",
+        "floating": "Variances aur shares 0.000001 ki chhoot ke saath dekhe jaate hain; k aur ginti bilkul sahi honi chahiye."
+      },
+      "hints": [
+        "Pattern ka wazan uski singular value nahi, uska square hai. Pehle squares nikalo.",
+        "Shares ka running sum batata hai ki pehle 1, 2, 3, ... patterns mein kitna hai. Wo pehli jagah dhoondho jahan ye kaafi ho.",
+        "Array mein jagah 0 se shuru hoti hai, par patterns ki ginti 1 se. Storage ke liye din guna k, meters guna k, aur averages ko alag alag gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "1 pattern try karo, phir 2, aur aage, har baar shares ko shuru se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Singular values ka square lo, unhe shares mein badlo, aur wo pehli jagah dhoondho jahan running sum chahe gaye hisse tak pahunchta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Squares 64, 16, 16 aur 4 hain, milkar 100. Do patterns mein theek 80 percent hai. Store hua: 5 · 2 + 4 · 2 + 4 = 22. Case 2 mein kuch nahi badalta, isliye sirf 9 averages store hote hain."
+            },
+            {
+              "explanation": "Pehle pattern mein 90 percent hai, 91 se thoda kam, isliye do chahiye. Store hua: 101 · 2 + 3 · 2 + 3 = 211, jabki poori table mein 303 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe bars, table ke har pattern ka ek, sabse mazboot se shuru hokar ek ek karke liye jaate hain. Paas ki line rakhe gaye share ke saath chadhti hai jab tak wo chahe gaye level ko paar na kare."
+        }
+      ],
+      "revision_card": {
+        "front": "n rows wali centred table ki singular values di hon, to kitne components rakhne hain ye kaise chunte hain?",
+        "back": "Variance s² / (n - 1) hai. Total se divide karke shares lo, running sum banao, aur jahan pehli baar chaha gaya share mile wahan tak rakho. Storage k(n + d) + d hai."
+      }
+    }
+  }
+}

@@ -69,6 +69,7 @@ import {
   storeHandsOn,
   trackSpecs,
   trackTexts,
+  sceneVisual,
   visualsOf,
   type ItemMedia,
   type ProblemProjection,
@@ -1268,6 +1269,7 @@ export class ContentUploads {
       if (projection.kind === "none") result.warnings.push(`not published to Learn: ${projection.reason}`);
       // A lesson's hand-written dry run that Learn shows as text, and why (a DSA problem's are #traced's).
       if (type === "lesson") result.warnings.push(...visualsOf(type, claim.item, result.built).asText);
+      if (type === "dsa-problem") result.warnings.push(...sceneVisual(claim.item).asText);
     }
     if (result.problems.length === 0) {
       // A set over 64 KiB goes to storage before any row is written; the draft keeps its reference. A lesson's

@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ferry-season-keeps-growing",
+  "version": 1,
+  "title": "The ferry season that keeps growing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "trend",
+      "seasonality",
+      "forecasting"
+    ],
+    "patterns": [
+      "running-state",
+      "axis-wise-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic Holt-Winters method with a multiplicative season and a start rule stated here.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Time series",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `routes`, `n`, `m`, `steps` and a line `alpha`, `beta`, `gamma`. Then come `routes` lines with `n` counts each.",
+  "output_format": "For every route one line: its `steps` guesses, then its miss. All numbers have 7 decimals; a difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ routes ≤ 2000`\n- `1 ≤ m ≤ 60`\n- `2 * m ≤ n ≤ 5000`\n- `1 ≤ steps ≤ 200`\n- `the sum of routes * (n + steps) over all cases ≤ 60000`\n- `0 ≤ alpha, beta, gamma ≤ 1, at most 2 decimals`\n- `1 ≤ count ≤ 10000, whole numbers`\n- `l + b ≥ 1 before every update`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "routes",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 5000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one route with two full seasons, so there is always a month to score.",
+    "floating": "Every number is compared with a tolerance of 0.00001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-level-overwritten-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Stores the new level before the trend is updated, so the step it learns from is always 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-guesses-start-at-place-zero.py"
+      },
+      "expect": "WA",
+      "why": "Starts the guesses at the first place of the season, which is right only when the series ends with a full season."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-season-is-added.py"
+      },
+      "expect": "WA",
+      "why": "Treats the season as a fixed number of passengers that is added, so it does not grow with the level."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trend-counted-once.py"
+      },
+      "expect": "WA",
+      "why": "Adds the trend a single time for every month ahead, so the later guesses do not keep growing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 4 2 3\n0.50 0.50 0.50\n10 30 20 60\n",
+          "expected": "29.1294643 93.3214286 40.5133929 8.1250000\n",
+          "explanation": "Start: level 20, trend 10, factors 0.5 and 1.5. Month 2 guesses 15 and is 5 off; the level becomes 35. Month 3 guesses 71.25 and is 11.25 off. The next month is 54.375 times the new factor 0.535714."
+        },
+        {
+          "input": "1\n2 5 2 2\n1.00 0.00 0.00\n10 30 12 36 14\n100 100 100 100 80\n",
+          "expected": "45.0000000 16.0000000 1.6666667\n80.0000000 80.0000000 6.6666667\n",
+          "explanation": "With alpha 1 and the other two 0, each new level is the count divided by its factor. Route 0 ends at level 14 / 0.5 = 28 with trend 2, so the next guess is 30 times 1.5 = 45. Route 1 never sees route 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 1\n0.30 0.20 0.10\n5 7\n",
+          "note": "two months, a season of one"
+        },
+        {
+          "input": "1\n1 6 3 4\n0.40 0.40 0.40\n10 20 30 14 22 45\n",
+          "note": "exactly two seasons"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 7 3 5\n0.00 0.00 0.00\n12 30 18 15 33 24 90\n50 40 60 50 40 60 50\n",
+          "note": "nothing learns: all three are 0"
+        },
+        {
+          "input": "1\n2 6 2 3\n1.00 1.00 1.00\n5000 10000 6000 9000 7000 10000\n9000 10000 9500 10000 9000 9900\n",
+          "note": "everything is replaced: all three are 1, large counts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 8 3 4\n0.50 0.50 0.50\n70 70 70 70 70 70 70 70\n",
+          "note": "constant counts: the guess is the same number and the miss is 0"
+        },
+        {
+          "input": "1\n1 9 4 6\n0.20 0.10 0.30\n40 80 120 60 50 90 140 70 55\n",
+          "note": "the series ends in the middle of a season"
+        },
+        {
+          "input": "1\n1 6 2 12\n0.50 0.50 0.20\n100 140 80 110 60 85\n",
+          "note": "a falling route: far guesses go below 0"
+        },
+        {
+          "input": "1\n6 4 2 2\n0.60 0.20 0.70\n1 3 2 4\n1000 3000 1500 4000\n10 10 10 10\n9000 500 9500 600\n7 9 8 12\n300 100 320 90\n",
+          "note": "more routes than months, very different sizes"
+        },
+        {
+          "input": "1\n3 12 4 5\n0.30 0.30 0.30\n100 200 300 200 150 300 450 300 200 400 600 400\n200 300 200 100 300 450 300 150 400 600 400 200\n400 200 100 200 440 220 110 220 480 240 120 240\n",
+          "note": "a growing season with no noise, routes in different phases"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          14,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          3,
+          18,
+          "ends"
+        ],
+        [
+          13,
+          20,
+          3,
+          16,
+          "fall"
+        ],
+        [
+          14,
+          25,
+          4,
+          12,
+          "two"
+        ],
+        [
+          15,
+          20,
+          2,
+          30,
+          "mix"
+        ],
+        [
+          16,
+          25,
+          5,
+          13,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          830,
+          60,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          11,
+          5000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1600,
+          24,
+          "wide"
+        ],
+        [
+          32,
+          40,
+          6,
+          100,
+          "fall"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one route and one month and do the four lines on paper. Which old values are still needed after the new level is known?",
+    "Months depend on each other, routes do not. So loop over the months only, and let the level, the trend and each column of the factors hold one value for every route.",
+    "Keep the new level in its own name until the trend is updated. For the guesses, take the places $(n - 1 + h) \\bmod m$ for all $h$ at once and pick those columns of the factors."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(routes · (n + steps))",
+      "space": "O(n)",
+      "summary": "Take one route at a time and write down the whole history of its level, its trend and its factors, month after month, exactly as the four lines say."
+    },
+    {
+      "name": "optimal",
+      "time": "O(routes · (n + steps))",
+      "space": "O(routes · (m + steps))",
+      "summary": "Loop over the months only; the level and the trend are arrays with one entry a route and the factors a table of routes by places, so one month updates all routes in a few array operations."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Passengers of twelve months with a season of four, and the guess made before each month. As the months pass, the level line climbs and four bars for the season factors shift; then four new months are drawn ahead.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"alpha","kind":"choice","label":{"en":"Speed of the level","hi-Latn":"Level ki raftaar"},"values":["0.1","0.4","0.8"],"start":1}],"marks":[{"type":"dots","points":[[0,40]],"tone":"mute","big":true},{"type":"dots","points":[[1,62]],"tone":"mute","big":true},{"type":"dots","points":[[2,90]],"tone":"mute","big":true},{"type":"dots","points":[[3,48]],"tone":"mute","big":true},{"type":"dots","points":[[4,52]],"tone":"mute","big":true},{"type":"dots","points":[[5,80]],"tone":"mute","big":true},{"type":"dots","points":[[6,125]],"tone":"mute","big":true},{"type":"dots","points":[[7,60]],"tone":"mute","big":true},{"type":"dots","points":[[8,63]],"tone":"mute","big":true},{"type":"dots","points":[[9,104]],"tone":"mute","big":true},{"type":"dots","points":[[10,150]],"tone":"mute","big":true},{"type":"dots","points":[[11,77]],"tone":"mute","big":true},{"type":"segments","pairs":[[-0.4,60,3.4,60]],"tone":"main"},{"type":"line","points":[[0,40],[1,62],[2,90],[3,48]],"tone":"mute"},{"type":"segments","pairs":[[3,60,4,66.13]],"tone":"main"},{"type":"segments","pairs":[[4,43.21,4,52]],"tone":"bad"},{"type":"dots","points":[[4,43.21]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,40],[1,62],[2,90],[3,48],[4,52]],"tone":"mute"},{"type":"segments","pairs":[[4,66.13,5,71.95]],"tone":"main"},{"type":"segments","pairs":[[5,73.72,5,80]],"tone":"bad"},{"type":"dots","points":[[5,73.72]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,40],[1,62],[2,90],[3,48],[4,52],[5,80]],"tone":"mute"},{"type":"segments","pairs":[[5,71.95,6,77.94]],"tone":"main"},{"type":"segments","pairs":[[6,116,6,125]],"tone":"bad"},{"type":"dots","points":[[6,116]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,40],[1,62],[2,90],[3,48],[4,52],[5,80],[6,125]],"tone":"mute"},{"type":"segments","pairs":[[6,77.94,7,82.66]],"tone":"main"},{"type":"segments","pairs":[[7,66.81,7,60]],"tone":"bad"},{"type":"dots","points":[[7,66.81]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,40],[1,62],[2,90],[3,48],[4,52],[5,80],[6,125],[7,60]],"tone":"mute"},{"type":"segments","pairs":[[7,82.66,8,87.99]],"tone":"main"},{"type":"segments","pairs":[[8,62.86,8,63]],"tone":"bad"},{"type":"dots","points":[[8,62.86]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,40],[1,62],[2,90],[3,48],[4,52],[5,80],[6,125],[7,60],[8,63]],"tone":"mute"},{"type":"segments","pairs":[[8,87.99,9,93.75]],"tone":"main"},{"type":"segments","pairs":[[9,99.36,9,104]],"tone":"bad"},{"type":"dots","points":[[9,99.36]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,40],[1,62],[2,90],[3,48],[4,52],[5,80],[6,125],[7,60],[8,63],[9,104]],"tone":"mute"},{"type":"segments","pairs":[[9,93.75,10,99.01]],"tone":"main"},{"type":"segments","pairs":[[10,152.9,10,150]],"tone":"bad"},{"type":"dots","points":[[10,152.9]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,40],[1,62],[2,90],[3,48],[4,52],[5,80],[6,125],[7,60],[8,63],[9,104],[10,150]],"tone":"mute"},{"type":"segments","pairs":[[10,99.01,11,104]],"tone":"main"},{"type":"segments","pairs":[[11,80.43,11,77]],"tone":"bad"},{"type":"dots","points":[[11,80.43]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,40],[1,62],[2,90],[3,48],[4,52],[5,80],[6,125],[7,60],[8,63],[9,104],[10,150],[11,77]],"tone":"mute"},{"type":"line","points":[[11,104],[15,125]],"tone":"main","dashed":true},{"type":"dots","points":[[12,78.11],[13,123.9],[14,183.3],[15,94.82]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[12,78.11],[13,123.9],[14,183.3],[15,94.82]],"tone":"good","dashed":true},{"type":"segments","pairs":[[3,60,4,70.09]],"tone":"main"},{"type":"segments","pairs":[[4,70.09,5,76.86]],"tone":"main"},{"type":"segments","pairs":[[5,79.03,5,80]],"tone":"bad"},{"type":"dots","points":[[5,79.03]],"tone":"second","shape":"cross","big":true},{"type":"segments","pairs":[[5,76.86,6,83.35]],"tone":"main"},{"type":"segments","pairs":[[6,125,6,125]],"tone":"bad"},{"type":"dots","points":[[6,125]],"tone":"second","shape":"cross","big":true},{"type":"segments","pairs":[[6,83.35,7,83.91]],"tone":"main"},{"type":"segments","pairs":[[7,71.88,7,60]],"tone":"bad"},{"type":"dots","points":[[7,71.88]],"tone":"second","shape":"cross","big":true},{"type":"segments","pairs":[[7,83.91,8,89.35]],"tone":"main"},{"type":"segments","pairs":[[8,61.76,8,63]],"tone":"bad"},{"type":"dots","points":[[8,61.76]],"tone":"second","shape":"cross","big":true},{"type":"segments","pairs":[[8,89.35,9,96.71]],"tone":"main"},{"type":"segments","pairs":[[9,97.71,9,104]],"tone":"bad"},{"type":"dots","points":[[9,97.71]],"tone":"second","shape":"cross","big":true},{"type":"segments","pairs":[[9,96.71,10,101.4]],"tone":"main"},{"type":"segments","pairs":[[10,153.5,10,150]],"tone":"bad"},{"type":"dots","points":[[10,153.5]],"tone":"second","shape":"cross","big":true},{"type":"segments","pairs":[[10,101.4,11,104.3]],"tone":"main"},{"type":"segments","pairs":[[11,81.82,11,77]],"tone":"bad"},{"type":"dots","points":[[11,81.82]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[11,104.3],[15,122.8]],"tone":"main","dashed":true},{"type":"dots","points":[[12,76.25],[13,119.4],[14,176.2],[15,92.7]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[12,76.25],[13,119.4],[14,176.2],[15,92.7]],"tone":"good","dashed":true},{"type":"segments","pairs":[[3,60,4,75.36]],"tone":"main"},{"type":"segments","pairs":[[4,75.36,5,78.6]],"tone":"main"},{"type":"segments","pairs":[[5,86.12,5,80]],"tone":"bad"},{"type":"dots","points":[[5,86.12]],"tone":"second","shape":"cross","big":true},{"type":"segments","pairs":[[5,78.6,6,83.7]],"tone":"main"},{"type":"segments","pairs":[[6,127.7,6,125]],"tone":"bad"},{"type":"dots","points":[[6,127.7]],"tone":"second","shape":"cross","big":true},{"type":"segments","pairs":[[6,83.7,7,77.96]],"tone":"main"},{"type":"segments","pairs":[[7,71.85,7,60]],"tone":"bad"},{"type":"dots","points":[[7,71.85]],"tone":"second","shape":"cross","big":true},{"type":"segments","pairs":[[7,77.96,8,90.66]],"tone":"main"},{"type":"segments","pairs":[[8,54.44,8,63]],"tone":"bad"},{"type":"dots","points":[[8,54.44]],"tone":"second","shape":"cross","big":true},{"type":"segments","pairs":[[8,90.66,9,100.3]],"tone":"main"},{"type":"segments","pairs":[[9,98.87,9,104]],"tone":"bad"},{"type":"dots","points":[[9,98.87]],"tone":"second","shape":"cross","big":true},{"type":"segments","pairs":[[9,100.3,10,101.6]],"tone":"main"},{"type":"segments","pairs":[[10,160.3,10,150]],"tone":"bad"},{"type":"dots","points":[[10,160.3]],"tone":"second","shape":"cross","big":true},{"type":"segments","pairs":[[10,101.6,11,99.53]],"tone":"main"},{"type":"segments","pairs":[[11,84.06,11,77]],"tone":"bad"},{"type":"dots","points":[[11,84.06]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[11,99.53],[15,111.5]],"tone":"main","dashed":true},{"type":"dots","points":[[12,70.08],[13,108.8],[14,161.6],[15,87.23]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[12,70.08],[13,108.8],[14,161.6],[15,87.23]],"tone":"good","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Start: the first season has the mean 60.0, the next one is higher, so the trend is +4.81 a month.","hi-Latn":"Shuruaat: pehle season ka mean 60.0 hai, agla usse upar hai, isliye trend har mahine +4.81 hai."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[13,0,1,2,3,12],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.6667,1.033,1.5,0.8],"range":[0,1.8],"tones":["mute","mute","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"60.0","tone":"main"},{"label":"Trend","value":"+4.81","tone":"second"}]},{"caption":{"en":"Month 4: the guess (cross) was 43.2, the count is 52. Level 66.1, trend +5.21, factor of place 0 now 0.71.","hi-Latn":"Mahina 4: andaza (cross) 43.2 tha, ginti 52 hai. Level 66.1, trend +5.21, jagah 0 ka factor ab 0.71."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[17,0,1,2,3,4,14,15,16],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.7145,1.033,1.5,0.8],"range":[0,1.8],"tones":["third","mute","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"66.1","tone":"main"},{"label":"Trend","value":"+5.21","tone":"second"}]},{"caption":{"en":"Month 5: the guess (cross) was 73.7, the count is 80. Level 71.9, trend +5.39, factor of place 1 now 1.06.","hi-Latn":"Mahina 5: andaza (cross) 73.7 tha, ginti 80 hai. Level 71.9, trend +5.39, jagah 1 ka factor ab 1.06."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[21,0,1,2,3,4,5,14,18,19,20],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.7145,1.065,1.5,0.8],"range":[0,1.8],"tones":["mute","third","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"71.9","tone":"main"},{"label":"Trend","value":"+5.39","tone":"second"}]},{"caption":{"en":"Month 6: the guess (cross) was 116.0, the count is 125. Level 77.9, trend +5.57, factor of place 2 now 1.54.","hi-Latn":"Mahina 6: andaza (cross) 116.0 tha, ginti 125 hai. Level 77.9, trend +5.57, jagah 2 ka factor ab 1.54."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[25,0,1,2,3,4,5,6,14,18,22,23,24],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.7145,1.065,1.542,0.8],"range":[0,1.8],"tones":["mute","mute","third","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"77.9","tone":"main"},{"label":"Trend","value":"+5.57","tone":"second"}]},{"caption":{"en":"Month 7: the guess (cross) was 66.8, the count is 60. Level 82.7, trend +5.32, factor of place 3 now 0.77.","hi-Latn":"Mahina 7: andaza (cross) 66.8 tha, ginti 60 hai. Level 82.7, trend +5.32, jagah 3 ka factor ab 0.77."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[29,0,1,2,3,4,5,6,7,14,18,22,26,27,28],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.7145,1.065,1.542,0.7704],"range":[0,1.8],"tones":["mute","mute","mute","third"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"82.7","tone":"main"},{"label":"Trend","value":"+5.32","tone":"second"}]},{"caption":{"en":"Month 8: the guess (cross) was 62.9, the count is 63. Level 88.0, trend +5.32, factor of place 0 now 0.72.","hi-Latn":"Mahina 8: andaza (cross) 62.9 tha, ginti 63 hai. Level 88.0, trend +5.32, jagah 0 ka factor ab 0.72."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[33,0,1,2,3,4,5,6,7,8,14,18,22,26,30,31,32],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.7151,1.065,1.542,0.7704],"range":[0,1.8],"tones":["third","mute","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"88.0","tone":"main"},{"label":"Trend","value":"+5.32","tone":"second"}]},{"caption":{"en":"Month 9: the guess (cross) was 99.4, the count is 104. Level 93.7, trend +5.45, factor of place 1 now 1.08.","hi-Latn":"Mahina 9: andaza (cross) 99.4 tha, ginti 104 hai. Level 93.7, trend +5.45, jagah 1 ka factor ab 1.08."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[37,0,1,2,3,4,5,6,7,8,9,14,18,22,26,30,34,35,36],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.7151,1.083,1.542,0.7704],"range":[0,1.8],"tones":["mute","third","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"93.7","tone":"main"},{"label":"Trend","value":"+5.45","tone":"second"}]},{"caption":{"en":"Month 10: the guess (cross) was 152.9, the count is 150. Level 99.0, trend +5.40, factor of place 2 now 1.53.","hi-Latn":"Mahina 10: andaza (cross) 152.9 tha, ginti 150 hai. Level 99.0, trend +5.40, jagah 2 ka factor ab 1.53."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[41,0,1,2,3,4,5,6,7,8,9,10,14,18,22,26,30,34,38,39,40],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.7151,1.083,1.531,0.7704],"range":[0,1.8],"tones":["mute","mute","third","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"99.0","tone":"main"},{"label":"Trend","value":"+5.40","tone":"second"}]},{"caption":{"en":"Month 11: the guess (cross) was 80.4, the count is 77. Level 104.0, trend +5.26, factor of place 3 now 0.76.","hi-Latn":"Mahina 11: andaza (cross) 80.4 tha, ginti 77 hai. Level 104.0, trend +5.26, jagah 3 ka factor ab 0.76."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[45,0,1,2,3,4,5,6,7,8,9,10,11,14,18,22,26,30,34,38,42,43,44],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.7151,1.083,1.531,0.7585],"range":[0,1.8],"tones":["mute","mute","mute","third"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"104.0","tone":"main"},{"label":"Trend","value":"+5.26","tone":"second"}]},{"caption":{"en":"Four months ahead (squares): 78, 124, 183, 95. The level goes on by the trend, the factors give the shape.","hi-Latn":"Chaar mahine aage (chaukor): 78, 124, 183, 95. Level trend ke saath badhta hai, factors shakal dete hain."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[45,0,1,2,3,4,5,6,7,8,9,10,11,14,18,22,26,30,34,38,42,46,47,48],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.7151,1.083,1.531,0.7585],"range":[0,1.8],"tones":["mute","mute","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"104.0","tone":"main"},{"label":"Trend","value":"+5.26","tone":"second"}]}]},{"frames":[{"caption":{"en":"Start: the first season has the mean 60.0, the next one is higher, so the trend is +4.81 a month.","hi-Latn":"Shuruaat: pehle season ka mean 60.0 hai, agla usse upar hai, isliye trend har mahine +4.81 hai."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[13,0,1,2,3,12],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.6667,1.033,1.5,0.8],"range":[0,1.8],"tones":["mute","mute","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"60.0","tone":"main"},{"label":"Trend","value":"+4.81","tone":"second"}]},{"caption":{"en":"Month 4: the guess (cross) was 43.2, the count is 52. Level 70.1, trend +6.40, factor of place 0 now 0.70.","hi-Latn":"Mahina 4: andaza (cross) 43.2 tha, ginti 52 hai. Level 70.1, trend +6.40, jagah 0 ka factor ab 0.70."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[17,0,1,2,3,4,49,15,16],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.6968,1.033,1.5,0.8],"range":[0,1.8],"tones":["third","mute","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"70.1","tone":"main"},{"label":"Trend","value":"+6.40","tone":"second"}]},{"caption":{"en":"Month 5: the guess (cross) was 79.0, the count is 80. Level 76.9, trend +6.51, factor of place 1 now 1.04.","hi-Latn":"Mahina 5: andaza (cross) 79.0 tha, ginti 80 hai. Level 76.9, trend +6.51, jagah 1 ka factor ab 1.04."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[21,0,1,2,3,4,5,49,50,51,52],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.6968,1.036,1.5,0.8],"range":[0,1.8],"tones":["mute","third","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"76.9","tone":"main"},{"label":"Trend","value":"+6.51","tone":"second"}]},{"caption":{"en":"Month 6: the guess (cross) was 125.0, the count is 125. Level 83.4, trend +6.50, factor of place 2 now 1.50.","hi-Latn":"Mahina 6: andaza (cross) 125.0 tha, ginti 125 hai. Level 83.4, trend +6.50, jagah 2 ka factor ab 1.50."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[25,0,1,2,3,4,5,6,49,50,53,54,55],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.6968,1.036,1.5,0.8],"range":[0,1.8],"tones":["mute","mute","third","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"83.4","tone":"main"},{"label":"Trend","value":"+6.50","tone":"second"}]},{"caption":{"en":"Month 7: the guess (cross) was 71.9, the count is 60. Level 83.9, trend +4.72, factor of place 3 now 0.77.","hi-Latn":"Mahina 7: andaza (cross) 71.9 tha, ginti 60 hai. Level 83.9, trend +4.72, jagah 3 ka factor ab 0.77."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[29,0,1,2,3,4,5,6,7,49,50,53,56,57,58],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.6968,1.036,1.5,0.766],"range":[0,1.8],"tones":["mute","mute","mute","third"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"83.9","tone":"main"},{"label":"Trend","value":"+4.72","tone":"second"}]},{"caption":{"en":"Month 8: the guess (cross) was 61.8, the count is 63. Level 89.3, trend +4.93, factor of place 0 now 0.70.","hi-Latn":"Mahina 8: andaza (cross) 61.8 tha, ginti 63 hai. Level 89.3, trend +4.93, jagah 0 ka factor ab 0.70."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[33,0,1,2,3,4,5,6,7,8,49,50,53,56,59,60,61],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.7001,1.036,1.5,0.766],"range":[0,1.8],"tones":["third","mute","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"89.3","tone":"main"},{"label":"Trend","value":"+4.93","tone":"second"}]},{"caption":{"en":"Month 9: the guess (cross) was 97.7, the count is 104. Level 96.7, trend +5.66, factor of place 1 now 1.05.","hi-Latn":"Mahina 9: andaza (cross) 97.7 tha, ginti 104 hai. Level 96.7, trend +5.66, jagah 1 ka factor ab 1.05."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[37,0,1,2,3,4,5,6,7,8,9,49,50,53,56,59,62,63,64],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.7001,1.052,1.5,0.766],"range":[0,1.8],"tones":["mute","third","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"96.7","tone":"main"},{"label":"Trend","value":"+5.66","tone":"second"}]},{"caption":{"en":"Month 10: the guess (cross) was 153.5, the count is 150. Level 101.4, trend +5.38, factor of place 2 now 1.49.","hi-Latn":"Mahina 10: andaza (cross) 153.5 tha, ginti 150 hai. Level 101.4, trend +5.38, jagah 2 ka factor ab 1.49."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[41,0,1,2,3,4,5,6,7,8,9,10,49,50,53,56,59,62,65,66,67],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.7001,1.052,1.491,0.766],"range":[0,1.8],"tones":["mute","mute","third","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"101.4","tone":"main"},{"label":"Trend","value":"+5.38","tone":"second"}]},{"caption":{"en":"Month 11: the guess (cross) was 81.8, the count is 77. Level 104.3, trend +4.63, factor of place 3 now 0.75.","hi-Latn":"Mahina 11: andaza (cross) 81.8 tha, ginti 77 hai. Level 104.3, trend +4.63, jagah 3 ka factor ab 0.75."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[45,0,1,2,3,4,5,6,7,8,9,10,11,49,50,53,56,59,62,65,68,69,70],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.7001,1.052,1.491,0.7549],"range":[0,1.8],"tones":["mute","mute","mute","third"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"104.3","tone":"main"},{"label":"Trend","value":"+4.63","tone":"second"}]},{"caption":{"en":"Four months ahead (squares): 76, 119, 176, 93. The level goes on by the trend, the factors give the shape.","hi-Latn":"Chaar mahine aage (chaukor): 76, 119, 176, 93. Level trend ke saath badhta hai, factors shakal dete hain."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[45,0,1,2,3,4,5,6,7,8,9,10,11,49,50,53,56,59,62,65,68,71,72,73],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.7001,1.052,1.491,0.7549],"range":[0,1.8],"tones":["mute","mute","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"104.3","tone":"main"},{"label":"Trend","value":"+4.63","tone":"second"}]}]},{"frames":[{"caption":{"en":"Start: the first season has the mean 60.0, the next one is higher, so the trend is +4.81 a month.","hi-Latn":"Shuruaat: pehle season ka mean 60.0 hai, agla usse upar hai, isliye trend har mahine +4.81 hai."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[13,0,1,2,3,12],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.6667,1.033,1.5,0.8],"range":[0,1.8],"tones":["mute","mute","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"60.0","tone":"main"},{"label":"Trend","value":"+4.81","tone":"second"}]},{"caption":{"en":"Month 4: the guess (cross) was 43.2, the count is 52. Level 75.4, trend +7.98, factor of place 0 now 0.68.","hi-Latn":"Mahina 4: andaza (cross) 43.2 tha, ginti 52 hai. Level 75.4, trend +7.98, jagah 0 ka factor ab 0.68."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[17,0,1,2,3,4,74,15,16],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.676,1.033,1.5,0.8],"range":[0,1.8],"tones":["third","mute","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"75.4","tone":"main"},{"label":"Trend","value":"+7.98","tone":"second"}]},{"caption":{"en":"Month 5: the guess (cross) was 86.1, the count is 80. Level 78.6, trend +6.56, factor of place 1 now 1.03.","hi-Latn":"Mahina 5: andaza (cross) 86.1 tha, ginti 80 hai. Level 78.6, trend +6.56, jagah 1 ka factor ab 1.03."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[21,0,1,2,3,4,5,74,75,76,77],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.676,1.027,1.5,0.8],"range":[0,1.8],"tones":["mute","third","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"78.6","tone":"main"},{"label":"Trend","value":"+6.56","tone":"second"}]},{"caption":{"en":"Month 6: the guess (cross) was 127.7, the count is 125. Level 83.7, trend +6.12, factor of place 2 now 1.50.","hi-Latn":"Mahina 6: andaza (cross) 127.7 tha, ginti 125 hai. Level 83.7, trend +6.12, jagah 2 ka factor ab 1.50."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[25,0,1,2,3,4,5,6,74,75,78,79,80],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.676,1.027,1.497,0.8],"range":[0,1.8],"tones":["mute","mute","third","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"83.7","tone":"main"},{"label":"Trend","value":"+6.12","tone":"second"}]},{"caption":{"en":"Month 7: the guess (cross) was 71.9, the count is 60. Level 78.0, trend +2.56, factor of place 3 now 0.79.","hi-Latn":"Mahina 7: andaza (cross) 71.9 tha, ginti 60 hai. Level 78.0, trend +2.56, jagah 3 ka factor ab 0.79."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[29,0,1,2,3,4,5,6,7,74,75,78,81,82,83],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.676,1.027,1.497,0.7878],"range":[0,1.8],"tones":["mute","mute","mute","third"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"78.0","tone":"main"},{"label":"Trend","value":"+2.56","tone":"second"}]},{"caption":{"en":"Month 8: the guess (cross) was 54.4, the count is 63. Level 90.7, trend +5.60, factor of place 0 now 0.68.","hi-Latn":"Mahina 8: andaza (cross) 54.4 tha, ginti 63 hai. Level 90.7, trend +5.60, jagah 0 ka factor ab 0.68."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[33,0,1,2,3,4,5,6,7,8,74,75,78,81,84,85,86],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.6836,1.027,1.497,0.7878],"range":[0,1.8],"tones":["third","mute","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"90.7","tone":"main"},{"label":"Trend","value":"+5.60","tone":"second"}]},{"caption":{"en":"Month 9: the guess (cross) was 98.9, the count is 104. Level 100.3, trend +6.80, factor of place 1 now 1.03.","hi-Latn":"Mahina 9: andaza (cross) 98.9 tha, ginti 104 hai. Level 100.3, trend +6.80, jagah 1 ka factor ab 1.03."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[37,0,1,2,3,4,5,6,7,8,9,74,75,78,81,84,87,88,89],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.6836,1.031,1.497,0.7878],"range":[0,1.8],"tones":["mute","third","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"100.3","tone":"main"},{"label":"Trend","value":"+6.80","tone":"second"}]},{"caption":{"en":"Month 10: the guess (cross) was 160.3, the count is 150. Level 101.6, trend +5.15, factor of place 2 now 1.49.","hi-Latn":"Mahina 10: andaza (cross) 160.3 tha, ginti 150 hai. Level 101.6, trend +5.15, jagah 2 ka factor ab 1.49."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[41,0,1,2,3,4,5,6,7,8,9,10,74,75,78,81,84,87,90,91,92],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.6836,1.031,1.489,0.7878],"range":[0,1.8],"tones":["mute","mute","third","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"101.6","tone":"main"},{"label":"Trend","value":"+5.15","tone":"second"}]},{"caption":{"en":"Month 11: the guess (cross) was 84.1, the count is 77. Level 99.5, trend +3.00, factor of place 3 now 0.78.","hi-Latn":"Mahina 11: andaza (cross) 84.1 tha, ginti 77 hai. Level 99.5, trend +3.00, jagah 3 ka factor ab 0.78."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[45,0,1,2,3,4,5,6,7,8,9,10,11,74,75,78,81,84,87,90,93,94,95],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.6836,1.031,1.489,0.7822],"range":[0,1.8],"tones":["mute","mute","mute","third"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"99.5","tone":"main"},{"label":"Trend","value":"+3.00","tone":"second"}]},{"caption":{"en":"Four months ahead (squares): 70, 109, 162, 87. The level goes on by the trend, the factors give the shape.","hi-Latn":"Chaar mahine aage (chaukor): 70, 109, 162, 87. Level trend ke saath badhta hai, factors shakal dete hain."},"panels":[{"type":"plot","x":[-0.5,15.5],"y":[0,230],"marks":[45,0,1,2,3,4,5,6,7,8,9,10,11,74,75,78,81,84,87,90,93,96,97,98],"xLabel":"month","yLabel":"passengers"},{"type":"bars","names":["place 0","place 1","place 2","place 3"],"values":[0.6836,1.031,1.489,0.7822],"range":[0,1.8],"tones":["mute","mute","mute","mute"],"title":{"en":"Season factors","hi-Latn":"Season factors"}}],"readouts":[{"label":"Level","value":"99.5","tone":"main"},{"label":"Trend","value":"+3.00","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does Holt-Winters keep, and how is the forecast made?",
+    "back": "A level, a trend and one factor for each place of the season. Each reading moves all three a little: level by alpha, trend by beta, factor by gamma. The forecast h steps ahead is (level + h * trend) times the factor of that place."
+  },
+  "related": [
+    "ml-calmer-ferry-line",
+    "ml-demand-trend-and-weekday",
+    "ml-honest-test-in-time"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ferry ka season jo badhta hi jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ek line `routes`, `n`, `m`, `steps` aur ek line `alpha`, `beta`, `gamma` se shuru hota hai. Phir `routes` lines aati hain, har ek mein `n` counts.",
+      "output_format": "Har route ke liye ek line: uske `steps` andaze, phir uska miss. Saare numbers 7 decimals ke saath; `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ routes ≤ 2000`\n- `1 ≤ m ≤ 60`\n- `2 * m ≤ n ≤ 5000`\n- `1 ≤ steps ≤ 200`\n- `the sum of routes * (n + steps) over all cases ≤ 60000`\n- `0 ≤ alpha, beta, gamma ≤ 1, at most 2 decimals`\n- `1 ≤ count ≤ 10000, whole numbers`\n- `l + b ≥ 1 before every update`",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam ek route hota hai jiske do poore season hain, isliye jaanchne ko ek mahina hamesha hai.",
+        "floating": "Har number 0.00001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek route aur ek mahina lo aur chaaron lines kaagaz par karo. Naya level mil jaane ke baad kaunsi purani values abhi bhi chahiye?",
+        "Mahine ek doosre par tike hain, routes nahi. Isliye loop sirf mahinon par chalao, aur level, trend aur factors ke har column mein har route ki ek value rakho.",
+        "Trend badalne tak naye level ko alag naam mein rakho. Andazon ke liye saare $h$ ki jagah $(n - 1 + h) \\bmod m$ ek saath lo aur factors ke wahi columns uthao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek route lo aur uske level, trend aur factors ki poori history mahine dar mahine likho, theek jaise chaaron lines kehti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Loop sirf mahinon par chalta hai; level aur trend arrays hain jinme har route ki ek entry hai aur factors routes aur jagahon ki table hai, isliye ek mahina kuch array operations mein saare routes badal deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuruaat: level 20, trend 10, factors 0.5 aur 1.5. Mahina 2 ka andaza 15 hai, 5 ka farq; level 35 ho jaata hai. Mahina 3 ka andaza 71.25 hai, 11.25 ka farq. Agla mahina 54.375 guna naya factor 0.535714 hai."
+            },
+            {
+              "explanation": "Alpha 1 aur baaki do 0 hon to naya level ginti ko uske factor se divide karne par milta hai. Route 0 level 14 / 0.5 = 28 aur trend 2 par rukta hai, isliye agla andaza 30 guna 1.5 = 45 hai. Route 1 ko route 0 ka pata nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar mahine ke season wale barah mahinon ke passengers, aur har mahine se pehle ka andaza. Mahine beetne par level ki line chadhti hai aur season factors ke chaar bars khisakte hain; phir aage ke chaar mahine bante hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Holt-Winters kya yaad rakhta hai, aur forecast kaise banta hai?",
+        "back": "Ek level, ek trend aur season ki har jagah ka ek factor. Har reading teeno ko thoda khiskati hai: level alpha se, trend beta se, factor gamma se. h step aage ka forecast (level + h * trend) guna us jagah ka factor hai."
+      }
+    }
+  }
+}

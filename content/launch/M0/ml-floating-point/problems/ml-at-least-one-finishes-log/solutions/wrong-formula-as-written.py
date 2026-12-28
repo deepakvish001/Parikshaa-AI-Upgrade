@@ -1,0 +1,31 @@
+import sys
+import numpy as np
+
+
+def log_one_minus_exp(x):
+    near = x > -np.log(2)
+    out = np.empty(x.shape)
+    out[near] = np.log(-np.expm1(x[near]))
+    out[~near] = np.log1p(-np.exp(x[~near]))
+    return out
+
+
+def log_any_finishes(logs):
+    top = logs.max()
+    if top == -np.inf:
+        return top
+    with np.errstate(divide="ignore", under="ignore"):
+        return np.log(1 - np.prod(1 - np.exp(logs)))
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        n = int(data[at])
+        logs = np.array(data[at + 1:at + 1 + n], dtype=np.float64)
+        at += 1 + n
+        print("%.12e" % (log_any_finishes(logs) + 0.0))
+
+
+main()

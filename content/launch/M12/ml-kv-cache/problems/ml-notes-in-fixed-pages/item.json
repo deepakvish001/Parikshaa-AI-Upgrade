@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-notes-in-fixed-pages",
+  "version": 1,
+  "title": "Notes kept in pages of one size",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "kv-cache",
+      "memory"
+    ],
+    "patterns": [
+      "simulation",
+      "reference-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, numbers and tests; the classic idea is a paged key-value cache with shared blocks and copy on write.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "The KV cache",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `P B e`, where `e` is the number of events. Then come `e` lines with three numbers each: `kind`, `who` and `arg`.",
+  "output_format": "For every case three lines: the `e` numbers of used blocks, the `e` numbers of wasted slots, and the number of refused events.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ P ≤ 10000`\n- `1 ≤ B ≤ 64`\n- `1 ≤ e ≤ 5000`\n- `the sum of e over all cases ≤ 5000`\n- `1 ≤ id, new ≤ 1000000`\n- `1 ≤ n ≤ 1000000 for add and grow`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "P",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one event. When no chat exists, used blocks and wasted slots are 0.",
+    "no_answer": "A refused event changes nothing; the counts after it are those before it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-into-a-shared-page.py"
+      },
+      "expect": "WA",
+      "why": "Never copies: a chat writes into the half-empty block that another chat still reads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-a-full-page-too.py"
+      },
+      "expect": "WA",
+      "why": "Copies the shared last block even when it is full, which costs a block for nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-copy-needs-room.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the blocks for the new tokens and not the one for the copy, so a grow passes that had to be refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-grows-as-far-as-it-fits.py"
+      },
+      "expect": "WA",
+      "why": "Puts in as many tokens as the free blocks can hold, though a refused event must change nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 4 6\n0 1 6\n1 1 2\n2 2 1\n2 1 3\n0 3 2\n3 2 0\n",
+          "expected": "2 2 3 4 4 3\n2 2 3 4 4 3\n1\n",
+          "explanation": "Chat 2 copies the half-full block before it writes. Then chat 1 is its only user, so it fills the 2 empty slots and takes one fresh block. Now 4 of 4 blocks are used, so the add is refused. Freeing chat 2 gives back only its own copy."
+        },
+        {
+          "input": "1\n3 2 6\n0 5 2\n1 5 6\n2 6 1\n2 5 2\n2 6 1\n3 7 0\n",
+          "expected": "1 1 2 3 3 3\n0 0 1 1 0 0\n1\n",
+          "explanation": "The shared block is full, so nobody copies it: chats 6 and 5 go on in fresh blocks. The last token of chat 6 fits into its own half-empty block. Chat 7 does not exist, so freeing it is refused."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0 1 1\n",
+          "note": "one block, one token"
+        },
+        {
+          "input": "1\n1 64 1\n3 9 0\n",
+          "note": "one event that is refused"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10000 64 3\n0 1000000 640000\n2 1000000 1\n0 1 1000000\n",
+          "note": "more tokens than the pool can ever hold"
+        },
+        {
+          "input": "1\n5 1 6\n0 1 2\n1 1 2\n2 2 1\n2 1 2\n2 1 3\n3 1 0\n",
+          "note": "one slot a block: nothing is ever wasted or copied"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 5\n0 1 6\n1 1 2\n2 2 1\n2 1 2\n3 1 0\n",
+          "note": "the copy needs the very last block, and there is none"
+        },
+        {
+          "input": "1\n4 3 7\n0 1 4\n0 1 2\n3 1 0\n0 1 2\n1 1 1\n1 1 2\n3 1 0\n",
+          "note": "a chat number is used again after its end"
+        },
+        {
+          "input": "1\n4 4 8\n0 1 3\n1 1 2\n1 2 3\n2 1 1\n2 2 1\n2 3 1\n3 1 0\n3 2 0\n",
+          "note": "three chats share one block and leave one by one"
+        },
+        {
+          "input": "1\n3 4 5\n0 1 6\n1 1 2\n2 2 4\n2 2 2\n2 1 2\n",
+          "note": "the copy fits, the rest of the tokens does not"
+        },
+        {
+          "input": "1\n2 5 4\n0 1 3\n2 1 8\n2 1 7\n2 1 1\n",
+          "note": "a grow that is too large leaves the last block as it was"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          14,
+          "tight"
+        ],
+        [
+          13,
+          40,
+          16,
+          "roomy"
+        ],
+        [
+          14,
+          30,
+          12,
+          "single"
+        ],
+        [
+          15,
+          20,
+          30,
+          "mix"
+        ],
+        [
+          16,
+          12,
+          60,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          5000,
+          "forks"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          25,
+          "roomy"
+        ],
+        [
+          32,
+          60,
+          25,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each block, what is the one number that tells whether you may write into it, and whether it may go back to the pool?",
+    "Keep for every block how many chats use it. Fork adds 1 to all blocks of a chat, free takes 1 off. Work out how many fresh blocks a grow needs before you change anything.",
+    "Wasted slots are used blocks times `B`, minus the tokens stored. Keep that count of stored tokens as you go: a copy adds the copied tokens again, and only a block that nobody uses any more takes its tokens away."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e * total blocks of all chats)",
+      "space": "O(total blocks of all chats)",
+      "summary": "Make every block a small list object, let chats hold references to these objects, and count the different objects again after every event."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e * P) in fast array steps",
+      "space": "O(P + total blocks of all chats)",
+      "summary": "Keep a use count for every block, a list of free blocks and the number of stored tokens; every event changes only the blocks of one chat."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A pool of 24 slots cut into blocks, one row a block. Three chats A, B and C fill slots with their letter; a shared block carries both letters. Eight events run one by one, and empty slots inside used blocks are marked as waste.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"choice","label":{"en":"Slots in a block","hi-Latn":"Ek block ke slots"},"values":["2","3","4","6"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"All 12 blocks of 2 slots are free.","hi-Latn":"2 slots wale saare 12 blocks free hain."},"panels":[{"type":"cells","rows":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8","block 9","block 10","block 11","block 12"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"0 of 12","tone":"main"},{"label":"Wasted slots","value":"0","tone":"bad"},{"label":"Tokens stored","value":"0"}]},{"caption":{"en":"Chat A starts with 5 tokens. Fresh blocks used: 3.","hi-Latn":"Chat A 5 tokens ke saath 3 naye blocks mein shuru hoti hai."},"panels":[{"type":"cells","rows":[["A","A"],["A","A"],["A","."],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["main","main"],["main","main"],["main","bad"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8","block 9","block 10","block 11","block 12"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"3 of 12","tone":"main"},{"label":"Wasted slots","value":"1","tone":"bad"},{"label":"Tokens stored","value":"5"}]},{"caption":{"en":"Chat B forks from A: it shares every block (3), no new one is used.","hi-Latn":"Chat B, A se fork hoti hai: saare 3 blocks shared, koi naya block nahi."},"panels":[{"type":"cells","rows":[["AB","AB"],["AB","AB"],["AB","."],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["good","good"],["good","good"],["good","bad"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8","block 9","block 10","block 11","block 12"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"3 of 12","tone":"main"},{"label":"Wasted slots","value":"1","tone":"bad"},{"label":"Tokens stored","value":"5"}]},{"caption":{"en":"Chat B adds 2 tokens. Its last block is shared, so it is copied first.","hi-Latn":"Chat B 2 tokens jodti hai. Aakhri block shared hai, isliye pehle uski copy banti hai."},"panels":[{"type":"cells","rows":[["AB","AB"],["AB","AB"],["A","."],["B","B"],["B","."],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["good","good"],["good","good"],["main","bad"],["second","second"],["second","bad"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8","block 9","block 10","block 11","block 12"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"5 of 12","tone":"main"},{"label":"Wasted slots","value":"2","tone":"bad"},{"label":"Tokens stored","value":"8"}]},{"caption":{"en":"Chat C starts with 7 tokens. Fresh blocks used: 4.","hi-Latn":"Chat C 7 tokens ke saath 4 naye blocks mein shuru hoti hai."},"panels":[{"type":"cells","rows":[["AB","AB"],["AB","AB"],["A","."],["B","B"],["B","."],["C","C"],["C","C"],["C","C"],["C","."],[null,null],[null,null],[null,null]],"tones":[["good","good"],["good","good"],["main","bad"],["second","second"],["second","bad"],["third","third"],["third","third"],["third","third"],["third","bad"],[null,null],[null,null],[null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8","block 9","block 10","block 11","block 12"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"9 of 12","tone":"main"},{"label":"Wasted slots","value":"3","tone":"bad"},{"label":"Tokens stored","value":"15"}]},{"caption":{"en":"Chat A adds 4 tokens. No copy is needed. Fresh blocks used: 2.","hi-Latn":"Chat A 4 tokens jodti hai. Copy ki zaroorat nahi; 2 naye blocks."},"panels":[{"type":"cells","rows":[["AB","AB"],["AB","AB"],["A","A"],["B","B"],["B","."],["C","C"],["C","C"],["C","C"],["C","."],["A","A"],["A","."],[null,null]],"tones":[["good","good"],["good","good"],["main","main"],["second","second"],["second","bad"],["third","third"],["third","third"],["third","third"],["third","bad"],["main","main"],["main","bad"],[null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8","block 9","block 10","block 11","block 12"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"11 of 12","tone":"main"},{"label":"Wasted slots","value":"3","tone":"bad"},{"label":"Tokens stored","value":"19"}]},{"caption":{"en":"Chat B ends. Blocks with no other user go back to the pool: 2.","hi-Latn":"Chat B khatam. 2 blocks ka koi aur user nahi tha, wo pool mein wapas jaate hain."},"panels":[{"type":"cells","rows":[["A","A"],["A","A"],["A","A"],[null,null],[null,null],["C","C"],["C","C"],["C","C"],["C","."],["A","A"],["A","."],[null,null]],"tones":[["main","main"],["main","main"],["main","main"],[null,null],[null,null],["third","third"],["third","third"],["third","third"],["third","bad"],["main","main"],["main","bad"],[null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8","block 9","block 10","block 11","block 12"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"9 of 12","tone":"main"},{"label":"Wasted slots","value":"2","tone":"bad"},{"label":"Tokens stored","value":"16"}]},{"caption":{"en":"Chat C adds 3 tokens. No copy is needed. Fresh blocks used: 1.","hi-Latn":"Chat C 3 tokens jodti hai. Copy ki zaroorat nahi; 1 naye blocks."},"panels":[{"type":"cells","rows":[["A","A"],["A","A"],["A","A"],["C","C"],[null,null],["C","C"],["C","C"],["C","C"],["C","C"],["A","A"],["A","."],[null,null]],"tones":[["main","main"],["main","main"],["main","main"],["third","third"],[null,null],["third","third"],["third","third"],["third","third"],["third","third"],["main","main"],["main","bad"],[null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8","block 9","block 10","block 11","block 12"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"10 of 12","tone":"main"},{"label":"Wasted slots","value":"1","tone":"bad"},{"label":"Tokens stored","value":"19"}]},{"caption":{"en":"Chat A ends. Blocks with no other user go back to the pool: 5.","hi-Latn":"Chat A khatam. 5 blocks ka koi aur user nahi tha, wo pool mein wapas jaate hain."},"panels":[{"type":"cells","rows":[[null,null],[null,null],[null,null],["C","C"],[null,null],["C","C"],["C","C"],["C","C"],["C","C"],[null,null],[null,null],[null,null]],"tones":[[null,null],[null,null],[null,null],["third","third"],[null,null],["third","third"],["third","third"],["third","third"],["third","third"],[null,null],[null,null],[null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8","block 9","block 10","block 11","block 12"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"5 of 12","tone":"main"},{"label":"Wasted slots","value":"0","tone":"bad"},{"label":"Tokens stored","value":"10"}]}]},{"frames":[{"caption":{"en":"All 8 blocks of 3 slots are free.","hi-Latn":"3 slots wale saare 8 blocks free hain."},"panels":[{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"0 of 8","tone":"main"},{"label":"Wasted slots","value":"0","tone":"bad"},{"label":"Tokens stored","value":"0"}]},{"caption":{"en":"Chat A starts with 5 tokens. Fresh blocks used: 2.","hi-Latn":"Chat A 5 tokens ke saath 2 naye blocks mein shuru hoti hai."},"panels":[{"type":"cells","rows":[["A","A","A"],["A","A","."],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main","main","main"],["main","main","bad"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"2 of 8","tone":"main"},{"label":"Wasted slots","value":"1","tone":"bad"},{"label":"Tokens stored","value":"5"}]},{"caption":{"en":"Chat B forks from A: it shares every block (2), no new one is used.","hi-Latn":"Chat B, A se fork hoti hai: saare 2 blocks shared, koi naya block nahi."},"panels":[{"type":"cells","rows":[["AB","AB","AB"],["AB","AB","."],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["good","good","bad"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"2 of 8","tone":"main"},{"label":"Wasted slots","value":"1","tone":"bad"},{"label":"Tokens stored","value":"5"}]},{"caption":{"en":"Chat B adds 2 tokens. Its last block is shared, so it is copied first.","hi-Latn":"Chat B 2 tokens jodti hai. Aakhri block shared hai, isliye pehle uski copy banti hai."},"panels":[{"type":"cells","rows":[["AB","AB","AB"],["A","A","."],["B","B","B"],["B",".","."],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["main","main","bad"],["second","second","second"],["second","bad","bad"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"4 of 8","tone":"main"},{"label":"Wasted slots","value":"3","tone":"bad"},{"label":"Tokens stored","value":"9"}]},{"caption":{"en":"Chat C starts with 7 tokens. Fresh blocks used: 3.","hi-Latn":"Chat C 7 tokens ke saath 3 naye blocks mein shuru hoti hai."},"panels":[{"type":"cells","rows":[["AB","AB","AB"],["A","A","."],["B","B","B"],["B",".","."],["C","C","C"],["C","C","C"],["C",".","."],[null,null,null]],"tones":[["good","good","good"],["main","main","bad"],["second","second","second"],["second","bad","bad"],["third","third","third"],["third","third","third"],["third","bad","bad"],[null,null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"7 of 8","tone":"main"},{"label":"Wasted slots","value":"5","tone":"bad"},{"label":"Tokens stored","value":"16"}]},{"caption":{"en":"Chat A adds 4 tokens. No copy is needed. Fresh blocks used: 1.","hi-Latn":"Chat A 4 tokens jodti hai. Copy ki zaroorat nahi; 1 naye blocks."},"panels":[{"type":"cells","rows":[["AB","AB","AB"],["A","A","A"],["B","B","B"],["B",".","."],["C","C","C"],["C","C","C"],["C",".","."],["A","A","A"]],"tones":[["good","good","good"],["main","main","main"],["second","second","second"],["second","bad","bad"],["third","third","third"],["third","third","third"],["third","bad","bad"],["main","main","main"]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"8 of 8","tone":"main"},{"label":"Wasted slots","value":"4","tone":"bad"},{"label":"Tokens stored","value":"20"}]},{"caption":{"en":"Chat B ends. Blocks with no other user go back to the pool: 2.","hi-Latn":"Chat B khatam. 2 blocks ka koi aur user nahi tha, wo pool mein wapas jaate hain."},"panels":[{"type":"cells","rows":[["A","A","A"],["A","A","A"],[null,null,null],[null,null,null],["C","C","C"],["C","C","C"],["C",".","."],["A","A","A"]],"tones":[["main","main","main"],["main","main","main"],[null,null,null],[null,null,null],["third","third","third"],["third","third","third"],["third","bad","bad"],["main","main","main"]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"6 of 8","tone":"main"},{"label":"Wasted slots","value":"2","tone":"bad"},{"label":"Tokens stored","value":"16"}]},{"caption":{"en":"Chat C adds 3 tokens. No copy is needed. Fresh blocks used: 1.","hi-Latn":"Chat C 3 tokens jodti hai. Copy ki zaroorat nahi; 1 naye blocks."},"panels":[{"type":"cells","rows":[["A","A","A"],["A","A","A"],["C",".","."],[null,null,null],["C","C","C"],["C","C","C"],["C","C","C"],["A","A","A"]],"tones":[["main","main","main"],["main","main","main"],["third","bad","bad"],[null,null,null],["third","third","third"],["third","third","third"],["third","third","third"],["main","main","main"]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"7 of 8","tone":"main"},{"label":"Wasted slots","value":"2","tone":"bad"},{"label":"Tokens stored","value":"19"}]},{"caption":{"en":"Chat A ends. Blocks with no other user go back to the pool: 3.","hi-Latn":"Chat A khatam. 3 blocks ka koi aur user nahi tha, wo pool mein wapas jaate hain."},"panels":[{"type":"cells","rows":[[null,null,null],[null,null,null],["C",".","."],[null,null,null],["C","C","C"],["C","C","C"],["C","C","C"],[null,null,null]],"tones":[[null,null,null],[null,null,null],["third","bad","bad"],[null,null,null],["third","third","third"],["third","third","third"],["third","third","third"],[null,null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"4 of 8","tone":"main"},{"label":"Wasted slots","value":"2","tone":"bad"},{"label":"Tokens stored","value":"10"}]}]},{"frames":[{"caption":{"en":"All 6 blocks of 4 slots are free.","hi-Latn":"4 slots wale saare 6 blocks free hain."},"panels":[{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"0 of 6","tone":"main"},{"label":"Wasted slots","value":"0","tone":"bad"},{"label":"Tokens stored","value":"0"}]},{"caption":{"en":"Chat A starts with 5 tokens. Fresh blocks used: 2.","hi-Latn":"Chat A 5 tokens ke saath 2 naye blocks mein shuru hoti hai."},"panels":[{"type":"cells","rows":[["A","A","A","A"],["A",".",".","."],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","main","main","main"],["main","bad","bad","bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"2 of 6","tone":"main"},{"label":"Wasted slots","value":"3","tone":"bad"},{"label":"Tokens stored","value":"5"}]},{"caption":{"en":"Chat B forks from A: it shares every block (2), no new one is used.","hi-Latn":"Chat B, A se fork hoti hai: saare 2 blocks shared, koi naya block nahi."},"panels":[{"type":"cells","rows":[["AB","AB","AB","AB"],["AB",".",".","."],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["good","good","good","good"],["good","bad","bad","bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"2 of 6","tone":"main"},{"label":"Wasted slots","value":"3","tone":"bad"},{"label":"Tokens stored","value":"5"}]},{"caption":{"en":"Chat B adds 2 tokens. Its last block is shared, so it is copied first.","hi-Latn":"Chat B 2 tokens jodti hai. Aakhri block shared hai, isliye pehle uski copy banti hai."},"panels":[{"type":"cells","rows":[["AB","AB","AB","AB"],["A",".",".","."],["B","B","B","."],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["good","good","good","good"],["main","bad","bad","bad"],["second","second","second","bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"3 of 6","tone":"main"},{"label":"Wasted slots","value":"4","tone":"bad"},{"label":"Tokens stored","value":"8"}]},{"caption":{"en":"Chat C starts with 7 tokens. Fresh blocks used: 2.","hi-Latn":"Chat C 7 tokens ke saath 2 naye blocks mein shuru hoti hai."},"panels":[{"type":"cells","rows":[["AB","AB","AB","AB"],["A",".",".","."],["B","B","B","."],["C","C","C","C"],["C","C","C","."],[null,null,null,null]],"tones":[["good","good","good","good"],["main","bad","bad","bad"],["second","second","second","bad"],["third","third","third","third"],["third","third","third","bad"],[null,null,null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"5 of 6","tone":"main"},{"label":"Wasted slots","value":"5","tone":"bad"},{"label":"Tokens stored","value":"15"}]},{"caption":{"en":"Chat A adds 4 tokens. No copy is needed. Fresh blocks used: 1.","hi-Latn":"Chat A 4 tokens jodti hai. Copy ki zaroorat nahi; 1 naye blocks."},"panels":[{"type":"cells","rows":[["AB","AB","AB","AB"],["A","A","A","A"],["B","B","B","."],["C","C","C","C"],["C","C","C","."],["A",".",".","."]],"tones":[["good","good","good","good"],["main","main","main","main"],["second","second","second","bad"],["third","third","third","third"],["third","third","third","bad"],["main","bad","bad","bad"]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"6 of 6","tone":"main"},{"label":"Wasted slots","value":"5","tone":"bad"},{"label":"Tokens stored","value":"19"}]},{"caption":{"en":"Chat B ends. Blocks with no other user go back to the pool: 1.","hi-Latn":"Chat B khatam. 1 blocks ka koi aur user nahi tha, wo pool mein wapas jaate hain."},"panels":[{"type":"cells","rows":[["A","A","A","A"],["A","A","A","A"],[null,null,null,null],["C","C","C","C"],["C","C","C","."],["A",".",".","."]],"tones":[["main","main","main","main"],["main","main","main","main"],[null,null,null,null],["third","third","third","third"],["third","third","third","bad"],["main","bad","bad","bad"]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"5 of 6","tone":"main"},{"label":"Wasted slots","value":"4","tone":"bad"},{"label":"Tokens stored","value":"16"}]},{"caption":{"en":"Chat C adds 3 tokens. No copy is needed. Fresh blocks used: 1.","hi-Latn":"Chat C 3 tokens jodti hai. Copy ki zaroorat nahi; 1 naye blocks."},"panels":[{"type":"cells","rows":[["A","A","A","A"],["A","A","A","A"],["C","C",".","."],["C","C","C","C"],["C","C","C","C"],["A",".",".","."]],"tones":[["main","main","main","main"],["main","main","main","main"],["third","third","bad","bad"],["third","third","third","third"],["third","third","third","third"],["main","bad","bad","bad"]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"6 of 6","tone":"main"},{"label":"Wasted slots","value":"5","tone":"bad"},{"label":"Tokens stored","value":"19"}]},{"caption":{"en":"Chat A ends. Blocks with no other user go back to the pool: 3.","hi-Latn":"Chat A khatam. 3 blocks ka koi aur user nahi tha, wo pool mein wapas jaate hain."},"panels":[{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],["C","C",".","."],["C","C","C","C"],["C","C","C","C"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["third","third","bad","bad"],["third","third","third","third"],["third","third","third","third"],[null,null,null,null]],"rowNames":["block 1","block 2","block 3","block 4","block 5","block 6"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"3 of 6","tone":"main"},{"label":"Wasted slots","value":"2","tone":"bad"},{"label":"Tokens stored","value":"10"}]}]},{"frames":[{"caption":{"en":"All 4 blocks of 6 slots are free.","hi-Latn":"6 slots wale saare 4 blocks free hain."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["block 1","block 2","block 3","block 4"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"0 of 4","tone":"main"},{"label":"Wasted slots","value":"0","tone":"bad"},{"label":"Tokens stored","value":"0"}]},{"caption":{"en":"Chat A starts with 5 tokens. Fresh blocks used: 1.","hi-Latn":"Chat A 5 tokens ke saath 1 naye blocks mein shuru hoti hai."},"panels":[{"type":"cells","rows":[["A","A","A","A","A","."],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["main","main","main","main","main","bad"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["block 1","block 2","block 3","block 4"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"1 of 4","tone":"main"},{"label":"Wasted slots","value":"1","tone":"bad"},{"label":"Tokens stored","value":"5"}]},{"caption":{"en":"Chat B forks from A: it shares every block (1), no new one is used.","hi-Latn":"Chat B, A se fork hoti hai: saare 1 blocks shared, koi naya block nahi."},"panels":[{"type":"cells","rows":[["AB","AB","AB","AB","AB","."],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["good","good","good","good","good","bad"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["block 1","block 2","block 3","block 4"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"1 of 4","tone":"main"},{"label":"Wasted slots","value":"1","tone":"bad"},{"label":"Tokens stored","value":"5"}]},{"caption":{"en":"Chat B adds 2 tokens. Its last block is shared, so it is copied first.","hi-Latn":"Chat B 2 tokens jodti hai. Aakhri block shared hai, isliye pehle uski copy banti hai."},"panels":[{"type":"cells","rows":[["A","A","A","A","A","."],["B","B","B","B","B","B"],["B",".",".",".",".","."],[null,null,null,null,null,null]],"tones":[["main","main","main","main","main","bad"],["second","second","second","second","second","second"],["second","bad","bad","bad","bad","bad"],[null,null,null,null,null,null]],"rowNames":["block 1","block 2","block 3","block 4"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"3 of 4","tone":"main"},{"label":"Wasted slots","value":"6","tone":"bad"},{"label":"Tokens stored","value":"12"}]},{"caption":{"en":"Add C with 7 tokens needs 2 blocks, only 1 free: refused.","hi-Latn":"C ko 7 tokens ke saath jodne mein 2 blocks chahiye, free sirf 1: refuse."},"panels":[{"type":"cells","rows":[["A","A","A","A","A","."],["B","B","B","B","B","B"],["B",".",".",".",".","."],[null,null,null,null,null,null]],"tones":[["main","main","main","main","main","bad"],["second","second","second","second","second","second"],["second","bad","bad","bad","bad","bad"],[null,null,null,null,null,null]],"rowNames":["block 1","block 2","block 3","block 4"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"3 of 4","tone":"main"},{"label":"Wasted slots","value":"6","tone":"bad"},{"label":"Tokens stored","value":"12"}]},{"caption":{"en":"Chat A adds 4 tokens. No copy is needed. Fresh blocks used: 1.","hi-Latn":"Chat A 4 tokens jodti hai. Copy ki zaroorat nahi; 1 naye blocks."},"panels":[{"type":"cells","rows":[["A","A","A","A","A","A"],["B","B","B","B","B","B"],["B",".",".",".",".","."],["A","A","A",".",".","."]],"tones":[["main","main","main","main","main","main"],["second","second","second","second","second","second"],["second","bad","bad","bad","bad","bad"],["main","main","main","bad","bad","bad"]],"rowNames":["block 1","block 2","block 3","block 4"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"4 of 4","tone":"main"},{"label":"Wasted slots","value":"8","tone":"bad"},{"label":"Tokens stored","value":"16"}]},{"caption":{"en":"Chat B ends. Blocks with no other user go back to the pool: 2.","hi-Latn":"Chat B khatam. 2 blocks ka koi aur user nahi tha, wo pool mein wapas jaate hain."},"panels":[{"type":"cells","rows":[["A","A","A","A","A","A"],[null,null,null,null,null,null],[null,null,null,null,null,null],["A","A","A",".",".","."]],"tones":[["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","bad","bad","bad"]],"rowNames":["block 1","block 2","block 3","block 4"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"2 of 4","tone":"main"},{"label":"Wasted slots","value":"3","tone":"bad"},{"label":"Tokens stored","value":"9"}]},{"caption":{"en":"Chat C does not exist, so the event is refused.","hi-Latn":"Chat C maujood nahi hai, isliye event refuse hota hai."},"panels":[{"type":"cells","rows":[["A","A","A","A","A","A"],[null,null,null,null,null,null],[null,null,null,null,null,null],["A","A","A",".",".","."]],"tones":[["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","main","bad","bad","bad"]],"rowNames":["block 1","block 2","block 3","block 4"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"2 of 4","tone":"main"},{"label":"Wasted slots","value":"3","tone":"bad"},{"label":"Tokens stored","value":"9"}]},{"caption":{"en":"Chat A ends. Blocks with no other user go back to the pool: 2.","hi-Latn":"Chat A khatam. 2 blocks ka koi aur user nahi tha, wo pool mein wapas jaate hain."},"panels":[{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["block 1","block 2","block 3","block 4"],"title":{"en":"The pool: a dot is a wasted slot","hi-Latn":"Pool: dot matlab wasted slot"}}],"readouts":[{"label":"Used blocks","value":"0 of 4","tone":"main"},{"label":"Wasted slots","value":"0","tone":"bad"},{"label":"Tokens stored","value":"0"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When must a paged key-value cache copy a block before a chat may write into it?",
+    "back": "When the block still has empty slots and its use count is above 1. A full shared block is never written again, so it is never copied. A block is free again when its count reaches 0."
+  },
+  "related": [
+    "ml-cache-shelf-in-megabytes",
+    "ml-keep-opening-and-latest",
+    "ml-shared-openings-tree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi size ke pages mein rakhe notes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `P B e` hai, jahan `e` events ki ginti hai. Phir `e` lines hain, har ek mein teen numbers: `kind`, `who` aur `arg`.",
+      "output_format": "Har case ke liye teen lines: used blocks ke `e` numbers, wasted slots ke `e` numbers, aur refuse hue events ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ P ≤ 10000`\n- `1 ≤ B ≤ 64`\n- `1 ≤ e ≤ 5000`\n- `the sum of e over all cases ≤ 5000`\n- `1 ≤ id, new ≤ 1000000`\n- `1 ≤ n ≤ 1000000 for add and grow`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek event hamesha hota hai. Jab koi chat maujood nahi, used blocks aur wasted slots 0 hain.",
+        "no_answer": "Refuse hua event kuch nahi badalta; uske baad ki ginti wahi hai jo pehle thi."
+      },
+      "hints": [
+        "Har block ke liye wo ek number kaunsa hai jo bataye ki usmein likh sakte ho ya nahi, aur wo pool mein wapas ja sakta hai ya nahi?",
+        "Har block ke liye rakho ki kitni chats use use karti hain. Fork ek chat ke saare blocks mein 1 jodta hai, free 1 ghatata hai. Kuch bhi badalne se pehle nikalo ki grow ko kitne naye blocks chahiye.",
+        "Wasted slots = used blocks guna `B`, minus stored tokens. Stored tokens ki ginti saath saath rakho: copy hue tokens phir se judte hain, aur tokens tabhi ghatte hain jab unke block ko koi use nahi karta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har block ko ek chhoti list object banao, chats in objects ke references rakhein, aur har event ke baad alag alag objects phir se gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har block ka use count, free blocks ki list aur stored tokens ki ginti rakho; har event sirf ek chat ke blocks badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chat 2 likhne se pehle aadhe bhare block ki copy banati hai. Phir us block ki user sirf chat 1 hai, isliye wo 2 khaali slots bharti hai aur ek naya block leti hai. Ab 4 mein se 4 blocks used hain, isliye add refuse hota hai. Chat 2 ke khatam hone par sirf uski apni copy wapas aati hai."
+            },
+            {
+              "explanation": "Shared block bhara hua hai, isliye koi uski copy nahi banata: chats 6 aur 5 naye blocks mein aage badhti hain. Chat 6 ka aakhri token uske apne aadhe khaali block mein aa jaata hai. Chat 7 maujood nahi, isliye uska free refuse hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "24 slots ka pool blocks mein kata hua hai, ek row ek block. Teen chats A, B aur C apne letter se slots bharti hain; shared block par dono letters hote hain. Aath events ek ek karke chalte hain, aur used blocks ke khaali slots waste dikhte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Paged key-value cache mein chat ke likhne se pehle block ki copy kab banani padti hai?",
+        "back": "Jab block mein khaali slots hon aur uska use count 1 se zyada ho. Bhare shared block mein dobara likha nahi jaata, isliye uski copy nahi banti. Count 0 hone par block phir free hai."
+      }
+    }
+  }
+}

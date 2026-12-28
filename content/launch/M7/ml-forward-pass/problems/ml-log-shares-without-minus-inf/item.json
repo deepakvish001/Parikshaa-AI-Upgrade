@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-log-shares-without-minus-inf",
+  "version": 1,
+  "title": "Log shares for very far scores",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "softmax",
+      "numerical-stability",
+      "loss"
+    ],
+    "patterns": [
+      "log-sum-exp",
+      "vectorisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the classic idea is a log-softmax that stays finite for far-apart scores.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The forward pass",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `c`. Then come `n` lines with the `c` scores of a row, and one line with the `n` values of `y`.",
+  "output_format": "For every case first a line with the mean loss, then `n` lines with the `c` log shares of a row, all with 6 decimals. A class that is not allowed is printed as `-inf`. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ c ≤ 1000`\n- The sum of `n * c` over all cases: `≤ 40000`\n- `-10000 ≤ score ≤ 10000` with at most 3 decimals, or `-inf`\n- `0 ≤ y < c`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of n * c over all cases is at most 40000"
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -10000,
+      "max": 10000,
+      "note": "or -inf for a class that is not allowed"
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row, and its right class is always allowed.",
+    "floating": "All finite numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-logs-the-finished-share.py"
+      },
+      "expect": "WA",
+      "why": "Computes a safe softmax and then takes its log, but a share below about 1e-323 is already stored as 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-a-tiny-number.py"
+      },
+      "expect": "WA",
+      "why": "Adds 1e-12 to the share before the log, so no log share can go below about -27.6."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-largest-for-the-table.py"
+      },
+      "expect": "WA",
+      "why": "Takes away the largest score of the whole table, so a row that lies far below it has a sum of 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\n1 1 -inf\n1000 0 0\n0 1\n",
+          "expected": "500.346574\n-0.693147 -0.693147 -inf\n0.000000 -1000.000000 -1000.000000\n",
+          "explanation": "Row 0 shares equally between two allowed classes: each log share is `log(1/2)`. In row 1 class 0 takes almost everything and the others are 1000 below. The loss is the mean of 0.693147 and 1000."
+        },
+        {
+          "input": "1\n1 3\n-5000 -5000 -5001\n2\n",
+          "expected": "1.861995\n-0.861995 -0.861995 -1.861995\n",
+          "explanation": "Only the gaps count: 0, 0 and 1. The sum is `2 + 1/e`, its log is 0.861995, and class 2 lies 1 lower."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n-7.5\n0\n",
+          "note": "one class: its share is 1"
+        },
+        {
+          "input": "1\n1 2\n-inf 3\n1\n",
+          "note": "two classes, one of them not allowed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\n10000 -10000\n1\n",
+          "note": "the largest and the smallest score in one row"
+        },
+        {
+          "input": "1\n2 4\n10000 10000 10000 10000\n-10000 -10000 -10000 -10000\n0 3\n",
+          "note": "all scores at one end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n-inf 5 -inf\n-10000 -inf -inf\n1 0\n",
+          "note": "only one class is allowed in each row"
+        },
+        {
+          "input": "1\n3 2\n9000 9001\n-9000 -9001\n0 1\n0 0 1\n",
+          "note": "rows at very different levels"
+        },
+        {
+          "input": "1\n2 2\n0 745\n0 746\n0 0\n",
+          "note": "a gap just past what a stored share can hold"
+        },
+        {
+          "input": "1\n1 3\n0 -30 -60\n2\n",
+          "note": "the smaller share is far below 1e-12"
+        },
+        {
+          "input": "1\n2 3\n50 1 2\n1 2 60\n0 2\n",
+          "note": "the right class is the largest everywhere"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          5,
+          "near"
+        ],
+        [
+          12,
+          40,
+          5,
+          5,
+          "far"
+        ],
+        [
+          13,
+          40,
+          5,
+          5,
+          "mask"
+        ],
+        [
+          14,
+          40,
+          5,
+          5,
+          "ties"
+        ],
+        [
+          15,
+          40,
+          6,
+          4,
+          "levels"
+        ],
+        [
+          16,
+          40,
+          6,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          5000,
+          8,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          100,
+          40,
+          "levels"
+        ],
+        [
+          32,
+          40,
+          20,
+          30,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the computer store for `exp(1000)` and for `exp(-1000)`? After that, can a log bring the number back?",
+    "Use the rule for the log of a fraction: the top of the fraction becomes just the score, so no `exp` is needed there. Only the log of the sum is left.",
+    "Adding one number to all scores of a row does not change its shares. Take away the row's own largest score first: then every `exp` is at most 1 and the sum is at least 1, so its log is safe."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n c)",
+      "space": "O(c)",
+      "summary": "Work with long decimal numbers whose powers of ten can be huge, and follow the formula as it is written."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n c)",
+      "space": "O(n c)",
+      "summary": "Take each row's largest score away, then subtract the log of the row's sum of exp values; the log is never taken of a share."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two classes whose scores move apart. A table shows the smaller share as the computer stores it, and a plot compares the log of that stored share with the true log share as the gap grows.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bits","kind":"choice","label":{"en":"Kind of stored number","hi-Latn":"Store hone wala number"},"values":["32-bit","64-bit"],"start":1}],"marks":[{"type":"line","points":[[0,-0.6931],[15,-15],[30,-30],[45,-45],[60,-60],[75,-75],[90,-90],[105,-105],[120,-120],[135,-135],[150,-150]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,-0.6931]],"tone":"good","big":true},{"type":"dots","points":[[0,-0.6931]],"tone":"main","shape":"square"},{"type":"dots","points":[[15,-15]],"tone":"good","big":true},{"type":"dots","points":[[0,-0.6931],[15,-15]],"tone":"main","shape":"square"},{"type":"dots","points":[[30,-30]],"tone":"good","big":true},{"type":"dots","points":[[0,-0.6931],[15,-15],[30,-30]],"tone":"main","shape":"square"},{"type":"dots","points":[[45,-45]],"tone":"good","big":true},{"type":"dots","points":[[0,-0.6931],[15,-15],[30,-30],[45,-45]],"tone":"main","shape":"square"},{"type":"dots","points":[[60,-60]],"tone":"good","big":true},{"type":"dots","points":[[0,-0.6931],[15,-15],[30,-30],[45,-45],[60,-60]],"tone":"main","shape":"square"},{"type":"dots","points":[[75,-75]],"tone":"good","big":true},{"type":"dots","points":[[0,-0.6931],[15,-15],[30,-30],[45,-45],[60,-60],[75,-75]],"tone":"main","shape":"square"},{"type":"dots","points":[[90,-90]],"tone":"good","big":true},{"type":"dots","points":[[0,-0.6931],[15,-15],[30,-30],[45,-45],[60,-60],[75,-75],[90,-90]],"tone":"main","shape":"square"},{"type":"dots","points":[[105,-105]],"tone":"good","big":true},{"type":"segments","pairs":[[105,-162,105,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[120,-120]],"tone":"good","big":true},{"type":"segments","pairs":[[120,-162,120,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[135,-135]],"tone":"good","big":true},{"type":"segments","pairs":[[135,-162,135,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[150,-150]],"tone":"good","big":true},{"type":"segments","pairs":[[150,-162,150,0]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-0.6931],[100,-100],[200,-200],[300,-300],[400,-400],[500,-500],[600,-600],[700,-700],[800,-800],[900,-900],[1000,-1000]],"tone":"mute","dashed":true},{"type":"dots","points":[[100,-100]],"tone":"good","big":true},{"type":"dots","points":[[0,-0.6931],[100,-100]],"tone":"main","shape":"square"},{"type":"dots","points":[[200,-200]],"tone":"good","big":true},{"type":"dots","points":[[0,-0.6931],[100,-100],[200,-200]],"tone":"main","shape":"square"},{"type":"dots","points":[[300,-300]],"tone":"good","big":true},{"type":"dots","points":[[0,-0.6931],[100,-100],[200,-200],[300,-300]],"tone":"main","shape":"square"},{"type":"dots","points":[[400,-400]],"tone":"good","big":true},{"type":"dots","points":[[0,-0.6931],[100,-100],[200,-200],[300,-300],[400,-400]],"tone":"main","shape":"square"},{"type":"dots","points":[[500,-500]],"tone":"good","big":true},{"type":"dots","points":[[0,-0.6931],[100,-100],[200,-200],[300,-300],[400,-400],[500,-500]],"tone":"main","shape":"square"},{"type":"dots","points":[[600,-600]],"tone":"good","big":true},{"type":"dots","points":[[0,-0.6931],[100,-100],[200,-200],[300,-300],[400,-400],[500,-500],[600,-600]],"tone":"main","shape":"square"},{"type":"dots","points":[[700,-700]],"tone":"good","big":true},{"type":"dots","points":[[0,-0.6931],[100,-100],[200,-200],[300,-300],[400,-400],[500,-500],[600,-600],[700,-700]],"tone":"main","shape":"square"},{"type":"dots","points":[[800,-800]],"tone":"good","big":true},{"type":"segments","pairs":[[800,-1080,800,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[900,-900]],"tone":"good","big":true},{"type":"segments","pairs":[[900,-1080,900,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[1000,-1000]],"tone":"good","big":true},{"type":"segments","pairs":[[1000,-1080,1000,0]],"tone":"bad","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Gap 0: the share of class 1 is stored as 0.5. Its log is -0.69, the true value is -0.69.","hi-Latn":"Gap 0: class 1 ka share 0.5 store hota hai. Uska log -0.69 hai, sachchi value -0.69."},"panels":[{"type":"cells","rows":[["0","-0"],["0.5","0.5"],["-0.69","-0.69"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,157.5],"y":[-162,7.5],"marks":[0,1,2],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-0.69","tone":"main"},{"label":"True log share","value":"-0.69","tone":"good"}]},{"caption":{"en":"Gap 15: the share of class 1 is stored as 3.06e-07. Its log is -15.00, the true value is -15.00.","hi-Latn":"Gap 15: class 1 ka share 3.06e-07 store hota hai. Uska log -15.00 hai, sachchi value -15.00."},"panels":[{"type":"cells","rows":[["0","-15"],["1","3.06e-07"],["-0.00","-15.00"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,157.5],"y":[-162,7.5],"marks":[0,3,4],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-15.00","tone":"main"},{"label":"True log share","value":"-15.00","tone":"good"}]},{"caption":{"en":"Gap 30: the share of class 1 is stored as 9.36e-14. Its log is -30.00, the true value is -30.00.","hi-Latn":"Gap 30: class 1 ka share 9.36e-14 store hota hai. Uska log -30.00 hai, sachchi value -30.00."},"panels":[{"type":"cells","rows":[["0","-30"],["1","9.36e-14"],["-0.00","-30.00"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,157.5],"y":[-162,7.5],"marks":[0,5,6],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-30.00","tone":"main"},{"label":"True log share","value":"-30.00","tone":"good"}]},{"caption":{"en":"Gap 45: the share of class 1 is stored as 2.86e-20. Its log is -45.00, the true value is -45.00.","hi-Latn":"Gap 45: class 1 ka share 2.86e-20 store hota hai. Uska log -45.00 hai, sachchi value -45.00."},"panels":[{"type":"cells","rows":[["0","-45"],["1","2.86e-20"],["0.00","-45.00"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,157.5],"y":[-162,7.5],"marks":[0,7,8],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-45.00","tone":"main"},{"label":"True log share","value":"-45.00","tone":"good"}]},{"caption":{"en":"Gap 60: the share of class 1 is stored as 8.76e-27. Its log is -60.00, the true value is -60.00.","hi-Latn":"Gap 60: class 1 ka share 8.76e-27 store hota hai. Uska log -60.00 hai, sachchi value -60.00."},"panels":[{"type":"cells","rows":[["0","-60"],["1","8.76e-27"],["0.00","-60.00"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,157.5],"y":[-162,7.5],"marks":[0,9,10],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-60.00","tone":"main"},{"label":"True log share","value":"-60.00","tone":"good"}]},{"caption":{"en":"Gap 75: the share of class 1 is stored as 2.68e-33. Its log is -75.00, the true value is -75.00.","hi-Latn":"Gap 75: class 1 ka share 2.68e-33 store hota hai. Uska log -75.00 hai, sachchi value -75.00."},"panels":[{"type":"cells","rows":[["0","-75"],["1","2.68e-33"],["0.00","-75.00"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,157.5],"y":[-162,7.5],"marks":[0,11,12],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-75.00","tone":"main"},{"label":"True log share","value":"-75.00","tone":"good"}]},{"caption":{"en":"Gap 90: the share of class 1 is stored as 8.19e-40. Its log is -90.00, the true value is -90.00.","hi-Latn":"Gap 90: class 1 ka share 8.19e-40 store hota hai. Uska log -90.00 hai, sachchi value -90.00."},"panels":[{"type":"cells","rows":[["0","-90"],["1","8.19e-40"],["0.00","-90.00"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,157.5],"y":[-162,7.5],"marks":[0,13,14],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-90.00","tone":"main"},{"label":"True log share","value":"-90.00","tone":"good"}]},{"caption":{"en":"Gap 105: the share of class 1 is stored as 0, and 0 has no log. The true log share is -105.00.","hi-Latn":"Gap 105: class 1 ka share 0 store hota hai, aur 0 ka log nahi hota. Sachcha log share -105.00 hai."},"panels":[{"type":"cells","rows":[["0","-105"],["1","0"],["0.00","-105.00"]],"tones":[[null,null],[null,"bad"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,157.5],"y":[-162,7.5],"marks":[0,15,14,16],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"none","tone":"bad"},{"label":"True log share","value":"-105.00","tone":"good"}]},{"caption":{"en":"Gap 120: the share of class 1 is stored as 0, and 0 has no log. The true log share is -120.00.","hi-Latn":"Gap 120: class 1 ka share 0 store hota hai, aur 0 ka log nahi hota. Sachcha log share -120.00 hai."},"panels":[{"type":"cells","rows":[["0","-120"],["1","0"],["0.00","-120.00"]],"tones":[[null,null],[null,"bad"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,157.5],"y":[-162,7.5],"marks":[0,17,14,18],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"none","tone":"bad"},{"label":"True log share","value":"-120.00","tone":"good"}]},{"caption":{"en":"Gap 135: the share of class 1 is stored as 0, and 0 has no log. The true log share is -135.00.","hi-Latn":"Gap 135: class 1 ka share 0 store hota hai, aur 0 ka log nahi hota. Sachcha log share -135.00 hai."},"panels":[{"type":"cells","rows":[["0","-135"],["1","0"],["0.00","-135.00"]],"tones":[[null,null],[null,"bad"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,157.5],"y":[-162,7.5],"marks":[0,19,14,20],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"none","tone":"bad"},{"label":"True log share","value":"-135.00","tone":"good"}]},{"caption":{"en":"Gap 150: the share of class 1 is stored as 0, and 0 has no log. The true log share is -150.00.","hi-Latn":"Gap 150: class 1 ka share 0 store hota hai, aur 0 ka log nahi hota. Sachcha log share -150.00 hai."},"panels":[{"type":"cells","rows":[["0","-150"],["1","0"],["0.00","-150.00"]],"tones":[[null,null],[null,"bad"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,157.5],"y":[-162,7.5],"marks":[0,21,14,22],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"none","tone":"bad"},{"label":"True log share","value":"-150.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Gap 0: the share of class 1 is stored as 0.5. Its log is -0.69, the true value is -0.69.","hi-Latn":"Gap 0: class 1 ka share 0.5 store hota hai. Uska log -0.69 hai, sachchi value -0.69."},"panels":[{"type":"cells","rows":[["0","-0"],["0.5","0.5"],["-0.69","-0.69"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,1050],"y":[-1080,50],"marks":[23,1,2],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-0.69","tone":"main"},{"label":"True log share","value":"-0.69","tone":"good"}]},{"caption":{"en":"Gap 100: the share of class 1 is stored as 3.72e-44. Its log is -100.00, the true value is -100.00.","hi-Latn":"Gap 100: class 1 ka share 3.72e-44 store hota hai. Uska log -100.00 hai, sachchi value -100.00."},"panels":[{"type":"cells","rows":[["0","-100"],["1","3.72e-44"],["0.00","-100.00"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,1050],"y":[-1080,50],"marks":[23,24,25],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-100.00","tone":"main"},{"label":"True log share","value":"-100.00","tone":"good"}]},{"caption":{"en":"Gap 200: the share of class 1 is stored as 1.38e-87. Its log is -200.00, the true value is -200.00.","hi-Latn":"Gap 200: class 1 ka share 1.38e-87 store hota hai. Uska log -200.00 hai, sachchi value -200.00."},"panels":[{"type":"cells","rows":[["0","-200"],["1","1.38e-87"],["0.00","-200.00"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,1050],"y":[-1080,50],"marks":[23,26,27],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-200.00","tone":"main"},{"label":"True log share","value":"-200.00","tone":"good"}]},{"caption":{"en":"Gap 300: the share of class 1 is stored as 5.15e-131. Its log is -300.00, the true value is -300.00.","hi-Latn":"Gap 300: class 1 ka share 5.15e-131 store hota hai. Uska log -300.00 hai, sachchi value -300.00."},"panels":[{"type":"cells","rows":[["0","-300"],["1","5.15e-131"],["0.00","-300.00"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,1050],"y":[-1080,50],"marks":[23,28,29],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-300.00","tone":"main"},{"label":"True log share","value":"-300.00","tone":"good"}]},{"caption":{"en":"Gap 400: the share of class 1 is stored as 1.92e-174. Its log is -400.00, the true value is -400.00.","hi-Latn":"Gap 400: class 1 ka share 1.92e-174 store hota hai. Uska log -400.00 hai, sachchi value -400.00."},"panels":[{"type":"cells","rows":[["0","-400"],["1","1.92e-174"],["0.00","-400.00"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,1050],"y":[-1080,50],"marks":[23,30,31],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-400.00","tone":"main"},{"label":"True log share","value":"-400.00","tone":"good"}]},{"caption":{"en":"Gap 500: the share of class 1 is stored as 7.12e-218. Its log is -500.00, the true value is -500.00.","hi-Latn":"Gap 500: class 1 ka share 7.12e-218 store hota hai. Uska log -500.00 hai, sachchi value -500.00."},"panels":[{"type":"cells","rows":[["0","-500"],["1","7.12e-218"],["0.00","-500.00"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,1050],"y":[-1080,50],"marks":[23,32,33],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-500.00","tone":"main"},{"label":"True log share","value":"-500.00","tone":"good"}]},{"caption":{"en":"Gap 600: the share of class 1 is stored as 2.65e-261. Its log is -600.00, the true value is -600.00.","hi-Latn":"Gap 600: class 1 ka share 2.65e-261 store hota hai. Uska log -600.00 hai, sachchi value -600.00."},"panels":[{"type":"cells","rows":[["0","-600"],["1","2.65e-261"],["0.00","-600.00"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,1050],"y":[-1080,50],"marks":[23,34,35],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-600.00","tone":"main"},{"label":"True log share","value":"-600.00","tone":"good"}]},{"caption":{"en":"Gap 700: the share of class 1 is stored as 9.86e-305. Its log is -700.00, the true value is -700.00.","hi-Latn":"Gap 700: class 1 ka share 9.86e-305 store hota hai. Uska log -700.00 hai, sachchi value -700.00."},"panels":[{"type":"cells","rows":[["0","-700"],["1","9.86e-305"],["0.00","-700.00"]],"tones":[[null,null],[null,"main"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,1050],"y":[-1080,50],"marks":[23,36,37],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"-700.00","tone":"main"},{"label":"True log share","value":"-700.00","tone":"good"}]},{"caption":{"en":"Gap 800: the share of class 1 is stored as 0, and 0 has no log. The true log share is -800.00.","hi-Latn":"Gap 800: class 1 ka share 0 store hota hai, aur 0 ka log nahi hota. Sachcha log share -800.00 hai."},"panels":[{"type":"cells","rows":[["0","-800"],["1","0"],["0.00","-800.00"]],"tones":[[null,null],[null,"bad"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,1050],"y":[-1080,50],"marks":[23,38,37,39],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"none","tone":"bad"},{"label":"True log share","value":"-800.00","tone":"good"}]},{"caption":{"en":"Gap 900: the share of class 1 is stored as 0, and 0 has no log. The true log share is -900.00.","hi-Latn":"Gap 900: class 1 ka share 0 store hota hai, aur 0 ka log nahi hota. Sachcha log share -900.00 hai."},"panels":[{"type":"cells","rows":[["0","-900"],["1","0"],["0.00","-900.00"]],"tones":[[null,null],[null,"bad"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,1050],"y":[-1080,50],"marks":[23,40,37,41],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"none","tone":"bad"},{"label":"True log share","value":"-900.00","tone":"good"}]},{"caption":{"en":"Gap 1000: the share of class 1 is stored as 0, and 0 has no log. The true log share is -1000.00.","hi-Latn":"Gap 1000: class 1 ka share 0 store hota hai, aur 0 ka log nahi hota. Sachcha log share -1000.00 hai."},"panels":[{"type":"cells","rows":[["0","-1000"],["1","0"],["0.00","-1000.00"]],"tones":[[null,null],[null,"bad"],[null,"good"]],"rowNames":["score","stored share","true log share"],"colNames":["class 0","class 1"]},{"type":"plot","x":[0,1050],"y":[-1080,50],"marks":[23,42,37,43],"xLabel":"gap","yLabel":"log share"}],"readouts":[{"label":"Log of stored share","value":"none","tone":"bad"},{"label":"True log share","value":"-1000.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why not compute the softmax first and then take its log?",
+    "back": "A share below about 1e-323 is stored as 0 and its log is lost. Use log share = (score - row's largest) - log(sum of exp(score - row's largest)): the sum is at least 1, so its log is safe."
+  },
+  "related": [
+    "ml-judge-scores-to-shares",
+    "ml-hidden-layer-wrong-answers",
+    "ml-whole-batch-one-layer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bahut door ke scores ke log shares",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n` aur `c` hain. Phir `n` lines mein ek row ke `c` scores, aur ek line mein `y` ki `n` values aati hain.",
+      "output_format": "Har case ke liye pehle ek line mein mean loss, phir `n` lines mein ek row ke `c` log shares, sab 6 decimals ke saath. Jo class allowed nahi hai wo `-inf` print hoti hai. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ c ≤ 1000`\n- Saare cases mein `n * c` ka jod: `≤ 40000`\n- `-10000 ≤ score ≤ 10000`, zyada se zyada 3 decimals, ya `-inf`\n- `0 ≤ y < c`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row hamesha hoti hai, aur uski sahi class hamesha allowed hoti hai.",
+        "floating": "Saare finite numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Computer `exp(1000)` aur `exp(-1000)` ke liye kya store karta hai? Uske baad kya log us number ko wapas la sakta hai?",
+        "Fraction ke log ka niyam lagao: fraction ka upar wala hissa seedha score ban jaata hai, wahan `exp` ki zaroorat nahi. Sirf sum ka log bachta hai.",
+        "Row ke saare scores mein ek hi number jodne se shares nahi badalte. Pehle row ka apna sabse bada score ghatao: phir har `exp` zyada se zyada 1 hai aur sum kam se kam 1, isliye uska log surakshit hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lambe decimal numbers lo jinki ten ki power bahut badi ho sakti hai, aur formula ko waise hi chalao jaise likha hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ka sabse bada score ghatao, phir row ke exp values ke sum ka log ghatao; share ka log kabhi liya hi nahi jaata."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 0 mein do allowed classes barabar baantti hain: har log share `log(1/2)` hai. Row 1 mein class 0 lagbhag sab le jaati hai aur baaki 1000 neeche hain. Loss 0.693147 aur 1000 ka mean hai."
+            },
+            {
+              "explanation": "Sirf gaps maayne rakhte hain: 0, 0 aur 1. Sum `2 + 1/e` hai, uska log 0.861995, aur class 2 usse 1 neeche hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do classes jinke scores door hote jaate hain. Table chhote share ko waise dikhati hai jaise computer store karta hai, aur plot us share ke log ko sachche log share se milata hai jab gap badhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Pehle softmax nikaal kar phir uska log kyun nahi lete?",
+        "back": "Lagbhag 1e-323 se chhota share 0 store hota hai aur uska log kho jaata hai. Log share = (score - row ka sabse bada) - log(exp(score - row ka sabse bada) ka sum) lo: sum kam se kam 1 hai, isliye uska log surakshit hai."
+      }
+    }
+  }
+}

@@ -69,6 +69,11 @@ describe("Learn's chunks (vite manifest)", () => {
     const figure = manifest[keyOf("../brand/src/figure.tsx")]!;
     expect(figure.isDynamicEntry).toBe(true);
     expect(figure.file).toMatch(/^assets\/figure-[\w-]+\.js$/);
+    // The interactive picture of an ML problem (scene.tsx), and its box in the workspace: a chunk each.
+    const scene = manifest[keyOf("../brand/src/scene.tsx")]!;
+    expect(scene.isDynamicEntry).toBe(true);
+    expect(scene.file).toMatch(/^assets\/scene-[\w-]+\.js$/);
+    expect(manifest[keyOf("src/learn/problem-scene.tsx")]!.isDynamicEntry).toBe(true);
     const css = Object.values(manifest).map((c) => c.file);
     expect(css.some((f) => /^assets\/dryrun-[\w-]+\.css$/.test(f))).toBe(true);
     expect(css.some((f) => /^assets\/figure-[\w-]+\.css$/.test(f))).toBe(true);
@@ -79,9 +84,9 @@ describe("Learn's chunks (vite manifest)", () => {
   it.each(["LearnWorkspace", "LearnLesson", "LearnEditorial", "LearnAptitude", "LearnApp", "LearnStageTests"])("%s loads neither statically: only on demand", (screen) => {
     const key = keyOf(`src/learn/${screen}.tsx`);
     const files = filesOf(staticFiles(key));
-    expect(files.filter((f) => /\/(dryrun|figure)-/.test(f))).toEqual([]);
+    expect(files.filter((f) => /\/(dryrun|figure|scene|problem-scene)-/.test(f))).toEqual([]);
     // The index (every page's first load) holds neither.
-    expect(filesOf(staticFiles(keyOf("index.html"))).some((f) => /\/(dryrun|figure)-/.test(f))).toBe(false);
+    expect(filesOf(staticFiles(keyOf("index.html"))).some((f) => /\/(dryrun|figure|scene|problem-scene)-/.test(f))).toBe(false);
   });
 
   it("the player is reached from Learn's content through a dynamic import, and the core it needs comes with it", () => {
@@ -89,6 +94,16 @@ describe("Learn's chunks (vite manifest)", () => {
     expect(visuals.dynamicImports).toEqual(expect.arrayContaining([keyOf("../brand/src/dryrun.tsx"), keyOf("../brand/src/figure.tsx")]));
     // The visual core (guard, layout) comes in the player's own chunk: no chunk of its own that a page loads.
     expect(Object.values(manifest).some((c) => /\/(visual|visuals)-[\w-]+\.js$/.test(c.file) && c.name !== "visuals")).toBe(false);
+  });
+
+  it("what draws a formula is a chunk of its own with its styles, fetched by a text that has one", () => {
+    // Aptitude's pages import it outright, so the build shares the one chunk between them and the dynamic import.
+    const maths = keyOf("maths");
+    expect(manifest[maths]!.css?.some((f) => /\/maths-/.test(f))).toBe(true);
+    expect(manifest[keyOf("visuals")]!.dynamicImports).toContain(maths);
+    for (const screen of ["LearnWorkspace", "LearnLesson", "LearnEditorial", "LearnApp"]) {
+      expect(filesOf(staticFiles(keyOf(`src/learn/${screen}.tsx`))).filter((f) => /\/maths-/.test(f))).toEqual([]);
+    }
   });
 
   it("the web entry stays whole: no Learn module splits it (the content markers come from @parikshaa/core/markers)", () => {

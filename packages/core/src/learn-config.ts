@@ -117,7 +117,7 @@ export const LEARN_FEATURE_IDS = [
   "planPage",
   // ---- The timed tests at the end of a stage ----
   "stageTests",
-  // ---- Code Studio: web problems (migration 0121 reads this id too: a learner sees none while it is off) ----
+  // ---- Code Studio: web problems (migration 0123 reads this id too: a learner sees none while it is off) ----
   "webStudio",
   // ---- Lane H ----
   "landing",

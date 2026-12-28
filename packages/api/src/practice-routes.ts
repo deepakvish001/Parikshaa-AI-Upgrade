@@ -97,7 +97,7 @@ export const problemView = z.object({
   question: S.candidateQuestion.describe("The question as a candidate sees it: no answer key, no hidden test."),
   editorial: z.string().nullable().describe("Markdown; null until solved, or tried enough times, and never during a contest. Its markers as `embeds` says."),
   editorialLocked: z.boolean(),
-  visuals: visualListSchema.describe("The editorial's dry runs and other visuals ([[visual:<key>]] in it), each a doc at …/visuals/<key>: listed only while the editorial is open, as it is."),
+  visuals: visualListSchema.describe("Each a doc at …/visuals/<key>. Its `scene`, the interactive picture under the statement, whenever the problem is readable (signed out and during a contest too); the editorial's dry runs and other visuals ([[visual:<key>]] in it) only while the editorial is open."),
   media: mediaListSchema,
   seo: pageSeo,
   acceptance: z.number().nullable(),
@@ -454,9 +454,9 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     {
       schema: {
         tags: PRACTICE,
-        summary: "A dry run of the problem's editorial: the player's doc",
+        summary: "The problem's scene, or a dry run of its editorial: the player's doc",
         description:
-          "Behind the editorial's lock: 403 `editorial_locked` until the learner has solved the problem or tried it 3 times, and while a contest it was opened from (`contest`) runs. 404 for a visual staff took down. `ETag` is the doc's hash (`If-None-Match` → 304); kept privately for 5 minutes. 120 a minute from one address.",
+          "The statement's `scene`: to whoever may read the problem. The editorial's: behind its lock, 403 `editorial_locked` until the learner has solved the problem or tried it 3 times, and while a contest it was opened from (`contest`) runs. 404 for a visual staff took down. `ETag` is the doc's hash (`If-None-Match` → 304); kept privately for 5 minutes. 120 a minute from one address.",
         security: OPEN,
         params: problemParams.extend({ visual: z.string().regex(/^[a-z0-9-]{1,40}$/) }),
         querystring: contestQuery,

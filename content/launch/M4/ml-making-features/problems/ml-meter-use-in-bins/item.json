@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-meter-use-in-bins",
+  "version": 1,
+  "title": "Light, middle and heavy users of electricity",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "binning",
+      "quantiles"
+    ],
+    "patterns": [
+      "quantile-binning",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of cutting a feature into bins at quantiles learnt on the training rows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Making features",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `m` and `q`; then the `n` old values; then the `m` new values.",
+  "output_format": "For every case two lines: the borders with 6 decimals, then the `m` groups as whole numbers. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 50000`\n- `the sum of n + m over all cases ≤ 100000`\n- `1 ≤ q ≤ 20`\n- `0 ≤ value ≤ 100000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum of n + m over all cases is at most 100000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one old and one new value.",
+    "ties": "A value on an inner border belongs to the upper group; equal borders are kept once.",
+    "no_answer": "With one border left, every value is in group 0.",
+    "floating": "Borders are rounded to 6 decimals and compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-border-home-goes-down.py"
+      },
+      "expect": "WA",
+      "why": "Puts a home that sits exactly on a border into the lower group."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-equal-borders.py"
+      },
+      "expect": "WA",
+      "why": "Keeps equal borders, so there are empty groups and the numbers of the later groups jump."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-width-not-equal-count.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the range into parts of the same width, so nearly all homes may fall into one group."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-top-home-in-a-group-of-its-own.py"
+      },
+      "expect": "WA",
+      "why": "Counts the last border too, so a value at or above it lands in a group that does not exist."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n9 6 4\n50 10 90 30 70 20 60 40 80\n30 29 95 5 70 90\n",
+          "expected": "10.000000 30.000000 50.000000 70.000000 90.000000\n1 0 3 0 3 3\n",
+          "explanation": "The places are 0, 2, 4, 6, 8, so the borders are 10, 30, 50, 70, 90. The home with 30 sits on a border and goes up to group 1. 95 and 5 lie outside and go to the end groups."
+        },
+        {
+          "input": "2\n5 3 4\n5 9 5 5 5\n5 7 9\n4 3 2\n80 10 40 20\n30 29 100\n",
+          "expected": "5.000000 9.000000\n0 0 0\n10.000000 30.000000 80.000000\n1 0 1\n",
+          "explanation": "In case 1 four borders are 5 and only one stays, so there is one group. In case 2 the middle place is 1.5, halfway between 20 and 40, so the border is 30."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 3\n40\n10 40 90\n",
+          "note": "one old home: one border, one group"
+        },
+        {
+          "input": "1\n3 3 1\n7 1 4\n0 4 9\n",
+          "note": "one group asked"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 20\n0 100000\n0 5000 4999 99999 100000\n",
+          "note": "the largest number of groups with few homes"
+        },
+        {
+          "input": "1\n4 2 20\n0 0 0 0\n0 100000\n",
+          "note": "all at 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 4 3\n90 90 90 90 10 50\n90 89 10 95\n",
+          "note": "many homes at the top value"
+        },
+        {
+          "input": "1\n7 5 5\n50 50 50 50 50 20 80\n20 50 49 51 80\n",
+          "note": "many homes in the middle"
+        },
+        {
+          "input": "1\n5 5 4\n10 20 30 40 50\n50 40 30 20 10\n",
+          "note": "new values on every border"
+        },
+        {
+          "input": "1\n5 6 3\n1 2 4 8 16\n2 3 4 6 5 16\n",
+          "note": "borders with long decimals"
+        },
+        {
+          "input": "1\n8 5 4\n10 12 11 13 14 12 15 90000\n12 14 1000 90000 11\n",
+          "note": "one very big user"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          8,
+          "same"
+        ],
+        [
+          13,
+          40,
+          14,
+          9,
+          "zero"
+        ],
+        [
+          14,
+          40,
+          12,
+          5,
+          "tail"
+        ],
+        [
+          15,
+          60,
+          25,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          4,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          20,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          19,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          20,
+          "zero"
+        ],
+        [
+          32,
+          60,
+          800,
+          20,
+          "tail"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only `old` may decide the borders. Work out the places by hand for 9 old values and 4 groups: where do they fall?",
+    "After the equal borders are gone, think only of the inner ones. How does the number of inner borders that a home has reached tell its group?",
+    "The group is the count of inner borders that are smaller than or equal to the value. The first and the last border are not needed for this, so values outside them cause no trouble."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n + m · q)",
+      "space": "O(n + q)",
+      "summary": "Sort the old values, work out each border from the two values around its place with whole-number arithmetic, and walk over the inner borders for each new value."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + m log q)",
+      "space": "O(n + m)",
+      "summary": "Take the quantiles of the old values, round them and keep the different ones, then search each new value among the inner borders, going right on a tie."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Above, 24 homes as stacked dots by their units, with the borders as upright lines. Below, how many of these homes each group holds. The slider changes the number of groups, the choice switches to a street with many locked homes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"groups","kind":"slider","label":{"en":"Groups asked","hi-Latn":"Maange hue groups"},"values":["2","3","4","5","6","7","8","9"],"start":2},{"id":"street","kind":"choice","label":{"en":"The street","hi-Latn":"Gali"},"values":["lived in","many locked"],"start":0}],"marks":[{"type":"segments","pairs":[[20,0,20,11],[80,0,80,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[20,1],[30,1],[40,1],[40,2],[50,1],[50,2],[60,1],[60,2],[60,3],[70,1],[70,2]],"tone":"second"},{"type":"dots","points":[[80,1],[80,2],[90,1],[100,1],[110,1],[120,1],[140,1],[160,1],[190,1],[220,1],[260,1],[310,1],[380,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[0,0,0,11],[35,0,35,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[20,1],[30,1]],"tone":"second"},{"type":"dots","points":[[40,1],[50,1],[60,1],[70,1],[80,1],[90,1],[110,1],[140,1],[170,1],[220,1],[280,1],[380,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[20,0,20,11],[60,0,60,11],[113.3,0,113.3,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[20,1],[30,1],[40,1],[40,2],[50,1],[50,2],[120,1],[140,1],[160,1],[190,1],[220,1],[260,1],[310,1],[380,1]],"tone":"second"},{"type":"dots","points":[[60,1],[60,2],[60,3],[70,1],[70,2],[80,1],[80,2],[90,1],[100,1],[110,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[0,0,0,11],[73.33,0,73.33,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[20,1],[30,1],[40,1],[50,1],[60,1],[70,1]],"tone":"second"},{"type":"dots","points":[[80,1],[90,1],[110,1],[140,1],[170,1],[220,1],[280,1],[380,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[20,0,20,11],[57.5,0,57.5,11],[80,0,80,11],[145,0,145,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[20,1],[30,1],[40,1],[40,2],[50,1],[50,2],[80,1],[80,2],[90,1],[100,1],[110,1],[120,1],[140,1]],"tone":"second"},{"type":"dots","points":[[60,1],[60,2],[60,3],[70,1],[70,2],[160,1],[190,1],[220,1],[260,1],[310,1],[380,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[0,0,0,11],[35,0,35,11],[95,0,95,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[20,1],[30,1],[110,1],[140,1],[170,1],[220,1],[280,1],[380,1]],"tone":"second"},{"type":"dots","points":[[40,1],[50,1],[60,1],[70,1],[80,1],[90,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[20,0,20,11],[50,0,50,11],[70,0,70,11],[98,0,98,11],[172,0,172,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[20,1],[30,1],[40,1],[40,2],[70,1],[70,2],[80,1],[80,2],[90,1],[190,1],[220,1],[260,1],[310,1],[380,1]],"tone":"second"},{"type":"dots","points":[[50,1],[50,2],[60,1],[60,2],[60,3],[100,1],[110,1],[120,1],[140,1],[160,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[0,0,0,11],[4,0,4,11],[58,0,58,11],[122,0,122,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[60,1],[70,1],[80,1],[90,1],[110,1]],"tone":"second"},{"type":"dots","points":[[20,1],[30,1],[40,1],[50,1],[140,1],[170,1],[220,1],[280,1],[380,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[20,0,20,11],[48.33,0,48.33,11],[60,0,60,11],[80,0,80,11],[113.3,0,113.3,11],[195,0,195,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[20,1],[30,1],[40,1],[40,2],[60,1],[60,2],[60,3],[70,1],[70,2],[120,1],[140,1],[160,1],[190,1]],"tone":"second"},{"type":"dots","points":[[50,1],[50,2],[80,1],[80,2],[90,1],[100,1],[110,1],[220,1],[260,1],[310,1],[380,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[0,0,0,11],[35,0,35,11],[73.33,0,73.33,11],[145,0,145,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[20,1],[30,1],[80,1],[90,1],[110,1],[140,1]],"tone":"second"},{"type":"dots","points":[[40,1],[50,1],[60,1],[70,1],[170,1],[220,1],[280,1],[380,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[20,0,20,11],[42.86,0,42.86,11],[60,0,60,11],[70,0,70,11],[91.43,0,91.43,11],[128.6,0,128.6,11],[211.4,0,211.4,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[20,1],[30,1],[40,1],[40,2],[60,1],[60,2],[60,3],[100,1],[110,1],[120,1],[220,1],[260,1],[310,1],[380,1]],"tone":"second"},{"type":"dots","points":[[50,1],[50,2],[70,1],[70,2],[80,1],[80,2],[90,1],[140,1],[160,1],[190,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[0,0,0,11],[17.14,0,17.14,11],[51.43,0,51.43,11],[84.29,0,84.29,11],[161.4,0,161.4,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[60,1],[70,1],[80,1],[170,1],[220,1],[280,1],[380,1]],"tone":"second"},{"type":"dots","points":[[20,1],[30,1],[40,1],[50,1],[90,1],[110,1],[140,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[20,0,20,11],[40,0,40,11],[57.5,0,57.5,11],[66.25,0,66.25,11],[80,0,80,11],[103.8,0,103.8,11],[145,0,145,11],[225,0,225,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[20,1],[30,1],[60,1],[60,2],[60,3],[80,1],[80,2],[90,1],[100,1],[160,1],[190,1],[220,1]],"tone":"second"},{"type":"dots","points":[[40,1],[40,2],[50,1],[50,2],[70,1],[70,2],[110,1],[120,1],[140,1],[260,1],[310,1],[380,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[0,0,0,11],[35,0,35,11],[63.75,0,63.75,11],[95,0,95,11],[176.2,0,176.2,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[20,1],[30,1],[70,1],[80,1],[90,1],[220,1],[280,1],[380,1]],"tone":"second"},{"type":"dots","points":[[40,1],[50,1],[60,1],[110,1],[140,1],[170,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[20,0,20,11],[40,0,40,11],[51.11,0,51.11,11],[60,0,60,11],[72.22,0,72.22,11],[87.78,0,87.78,11],[113.3,0,113.3,11],[157.8,0,157.8,11],[237.8,0,237.8,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[20,1],[30,1],[80,1],[80,2],[120,1],[140,1],[260,1],[310,1],[380,1]],"tone":"second"},{"type":"dots","points":[[40,1],[40,2],[50,1],[50,2],[60,1],[60,2],[60,3],[70,1],[70,2],[90,1],[100,1],[110,1],[160,1],[190,1],[220,1]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[0,0,0,11],[22.22,0,22.22,11],[47.78,0,47.78,11],[73.33,0,73.33,11],[107.8,0,107.8,11],[192.2,0,192.2,11],[380,0,380,11]],"tone":"main"},{"type":"dots","points":[[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[20,1],[50,1],[60,1],[70,1],[110,1],[140,1],[170,1]],"tone":"second"},{"type":"dots","points":[[30,1],[40,1],[80,1],[90,1],[220,1],[280,1],[380,1]],"tone":"third","shape":"square"}],"scenes":[{"frames":[{"caption":{"en":"2 groups asked, 2 made. Each holds 11 to 13 homes.","hi-Latn":"2 groups maange, 2 bane. Har ek mein 11 se 13 ghar hain."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[0,1,2],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1"],"values":[11,13],"range":[0,18],"tones":["second","third"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"2"},{"label":"Groups made","value":"2","tone":"good"},{"label":"Widest group","value":"80 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"2 groups asked, 2 made. Each holds 12 to 12 homes.","hi-Latn":"2 groups maange, 2 bane. Har ek mein 12 se 12 ghar hain."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[3,4,5],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1"],"values":[12,12],"range":[0,18],"tones":["second","third"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"2"},{"label":"Groups made","value":"2","tone":"good"},{"label":"Widest group","value":"35 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"3 groups asked, 3 made. Each holds 6 to 10 homes.","hi-Latn":"3 groups maange, 3 bane. Har ek mein 6 se 10 ghar hain."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[6,7,8],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1","2"],"values":[6,10,8],"range":[0,18],"tones":["second","third","second"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"3"},{"label":"Groups made","value":"3","tone":"good"},{"label":"Widest group","value":"113 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"3 groups asked, 2 made. Each holds 8 to 16 homes. 1 border fell on another one at 0 units.","hi-Latn":"3 groups maange, 2 bane. Har ek mein 8 se 16 ghar hain. 1 border doosre border par 0 units par hi gira."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[9,10,11],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1"],"values":[16,8],"range":[0,18],"tones":["second","third"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"3"},{"label":"Groups made","value":"2","tone":"bad"},{"label":"Widest group","value":"73 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"4 groups asked, 4 made. Each holds 5 to 7 homes.","hi-Latn":"4 groups maange, 4 bane. Har ek mein 5 se 7 ghar hain."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[12,13,14],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1","2","3"],"values":[6,5,7,6],"range":[0,18],"tones":["second","third","second","third"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"4"},{"label":"Groups made","value":"4","tone":"good"},{"label":"Widest group","value":"145 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"4 groups asked, 3 made. Each holds 6 to 12 homes. 1 border fell on another one at 0 units.","hi-Latn":"4 groups maange, 3 bane. Har ek mein 6 se 12 ghar hain. 1 border doosre border par 0 units par hi gira."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[15,16,17],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1","2"],"values":[12,6,6],"range":[0,18],"tones":["second","third","second"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"4"},{"label":"Groups made","value":"3","tone":"bad"},{"label":"Widest group","value":"95 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"5 groups asked, 5 made. Each holds 4 to 5 homes.","hi-Latn":"5 groups maange, 5 bane. Har ek mein 4 se 5 ghar hain."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[18,19,20],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1","2","3","4"],"values":[4,5,5,5,5],"range":[0,18],"tones":["second","third","second","third","second"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"5"},{"label":"Groups made","value":"5","tone":"good"},{"label":"Widest group","value":"172 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"5 groups asked, 4 made. Each holds 4 to 10 homes. 1 border fell on another one at 0 units.","hi-Latn":"5 groups maange, 4 bane. Har ek mein 4 se 10 ghar hain. 1 border doosre border par 0 units par hi gira."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[21,22,23],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1","2","3"],"values":[10,4,5,5],"range":[0,18],"tones":["second","third","second","third"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"5"},{"label":"Groups made","value":"4","tone":"bad"},{"label":"Widest group","value":"122 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"6 groups asked, 6 made. Each holds 2 to 5 homes.","hi-Latn":"6 groups maange, 6 bane. Har ek mein 2 se 5 ghar hain."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[24,25,26],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,2,5,5,4,4],"range":[0,18],"tones":["second","third","second","third","second","third"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"6"},{"label":"Groups made","value":"6","tone":"good"},{"label":"Widest group","value":"195 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"6 groups asked, 4 made. Each holds 4 to 12 homes. 2 borders fell on another one at 0 units.","hi-Latn":"6 groups maange, 4 bane. Har ek mein 4 se 12 ghar hain. 2 border doosre border par 0 units par hi gire."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[27,28,29],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1","2","3"],"values":[12,4,4,4],"range":[0,18],"tones":["second","third","second","third"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"6"},{"label":"Groups made","value":"4","tone":"bad"},{"label":"Widest group","value":"145 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"7 groups asked, 7 made. Each holds 2 to 5 homes.","hi-Latn":"7 groups maange, 7 bane. Har ek mein 2 se 5 ghar hain."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[30,31,32],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1","2","3","4","5","6"],"values":[4,2,3,5,3,3,4],"range":[0,18],"tones":["second","third","second","third","second","third","second"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"7"},{"label":"Groups made","value":"7","tone":"good"},{"label":"Widest group","value":"211 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"7 groups asked, 5 made. Each holds 3 to 10 homes. 2 borders fell on another one at 0 units.","hi-Latn":"7 groups maange, 5 bane. Har ek mein 3 se 10 ghar hain. 2 border doosre border par 0 units par hi gire."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[33,34,35],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1","2","3","4"],"values":[10,4,3,3,4],"range":[0,18],"tones":["second","third","second","third","second"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"7"},{"label":"Groups made","value":"5","tone":"bad"},{"label":"Widest group","value":"161 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"8 groups asked, 8 made. Each holds 2 to 4 homes.","hi-Latn":"8 groups maange, 8 bane. Har ek mein 2 se 4 ghar hain."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[36,37,38],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,4,3,2,4,3,3,3],"range":[0,18],"tones":["second","third","second","third","second","third","second","third"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"8"},{"label":"Groups made","value":"8","tone":"good"},{"label":"Widest group","value":"225 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"8 groups asked, 5 made. Each holds 3 to 12 homes. 3 borders fell on another one at 0 units.","hi-Latn":"8 groups maange, 5 bane. Har ek mein 3 se 12 ghar hain. 3 border doosre border par 0 units par hi gire."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[39,40,41],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1","2","3","4"],"values":[12,3,3,3,3],"range":[0,18],"tones":["second","third","second","third","second"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"8"},{"label":"Groups made","value":"5","tone":"bad"},{"label":"Widest group","value":"176 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"9 groups asked, 9 made. Each holds 0 to 5 homes.","hi-Latn":"9 groups maange, 9 bane. Har ek mein 0 se 5 ghar hain."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[42,43,44],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8"],"values":[2,4,0,5,2,3,2,3,3],"range":[0,18],"tones":["second","third","second","third","second","third","second","third","second"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"9"},{"label":"Groups made","value":"9","tone":"good"},{"label":"Widest group","value":"238 to 380 units","tone":"main"}]}]},{"frames":[{"caption":{"en":"9 groups asked, 6 made. Each holds 2 to 11 homes. 3 borders fell on another one at 0 units.","hi-Latn":"9 groups maange, 6 bane. Har ek mein 2 se 11 ghar hain. 3 border doosre border par 0 units par hi gire."},"panels":[{"type":"plot","x":[-10,400],"y":[0,11],"marks":[45,46,47],"xLabel":"units in a month","yLabel":"homes","title":{"en":"Homes and borders","hi-Latn":"Ghar aur borders"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[11,2,3,2,3,3],"range":[0,18],"tones":["second","third","second","third","second","third"],"title":{"en":"Homes in each group","hi-Latn":"Har group mein ghar"}}],"readouts":[{"label":"Groups asked","value":"9"},{"label":"Groups made","value":"6","tone":"bad"},{"label":"Widest group","value":"192 to 380 units","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you cut a feature into groups of about the same size?",
+    "back": "Take the quantiles of the training rows as borders, drop repeated ones, and count the inner borders each value has reached. Values outside fall into the end groups by themselves."
+  },
+  "related": [
+    "ml-shelf-prices-zero-to-one",
+    "ml-rank-seat-for-new-shops",
+    "ml-store-scaler-learnt-on-old-rows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bijli ke kam, beech ke aur zyada users",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `m` aur `q`; phir `n` purani values; phir `m` nayi values.",
+      "output_format": "Har case ke liye do lines: borders 6 decimals ke saath, phir `m` groups whole numbers mein. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 50000`\n- `the sum of n + m over all cases ≤ 100000`\n- `1 ≤ q ≤ 20`\n- `0 ≤ value ≤ 100000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek purani aur ek nayi value hamesha hoti hai.",
+        "ties": "Beech ke border par wali value upar wale group ki hai; barabar borders ek hi baar rakhe jaate hain.",
+        "no_answer": "Ek hi border bache to har value group 0 mein hai.",
+        "floating": "Borders 6 decimals tak round hote hain aur 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Borders sirf `old` tay kar sakta hai. 9 purani values aur 4 groups ke liye jagah haath se nikaalo: wo kahan padti hain?",
+        "Barabar borders hatne ke baad sirf beech wale borders socho. Ghar beech ke kitne borders tak pahunch gaya, isse uska group kaise pata chalta hai?",
+        "Group un beech ke borders ki ginti hai jo value se chhote ya barabar hain. Pehla aur aakhri border iske liye chahiye hi nahi, isliye unke bahar ki values koi dikkat nahi karti."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Purani values sort karo, har border ko uski jagah ke aas paas ki do values se whole-number hisaab se nikaalo, aur har nayi value ke liye beech ke borders par chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Purani values ke quantiles lo, unhe round karo aur alag alag wale rakho, phir har nayi value ko beech ke borders mein search karo, barabar hone par daayein jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jagah 0, 2, 4, 6, 8 hain, isliye borders 10, 30, 50, 70, 90 hain. 30 wala ghar border par hai aur upar group 1 mein jaata hai. 95 aur 5 bahar hain aur sire wale groups mein jaate hain."
+            },
+            {
+              "explanation": "Case 1 mein chaar borders 5 hain aur ek hi bachta hai, isliye ek hi group hai. Case 2 mein beech ki jagah 1.5 hai, 20 aur 40 ke theek beech, isliye border 30 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar 24 ghar apne units ke hisaab se dots mein, aur borders khadi lines hain. Neeche har group mein kitne ghar hain. Slider groups ki ginti badalta hai, choice us gali par le jaati hai jahan kai ghar band hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi feature ko lagbhag barabar ginti wale groups mein kaise kaatte hain?",
+        "back": "Training rows ke quantiles ko borders lo, dohraaye hue hata do, aur gino ki har value beech ke kitne borders tak pahunchi. Bahar ki values khud sire wale groups mein aati hain."
+      }
+    }
+  }
+}
