@@ -486,7 +486,7 @@ C="docker compose --env-file /etc/parikshaa.env -f docker-compose.yml -f deploy/
 
 1. `sudo ./scripts/setup-server.sh --check-runner`: "The code runner answers" (deploy bhi yahi jaanchta hai).
 2. `sudo $C logs runner | head`: `sandbox self-test passed: a program ran from uid 61000's own directory under
-   /tmp/parikshaa-runs, in fresh namespaces, with no capabilities, no_new_privs, and no way to make a user namespace`.
+   /tmp/parikshaa-runs, in fresh namespaces, with no capabilities, no_new_privs, no way to make a user namespace, and nowhere to write but its own places`.
 3. Ek asli run, API ke container se:
    ```bash
    sudo $C exec -T api node -e 'fetch(process.env.RUNNER_URL + "/run", { method: "POST", headers: { authorization: "Bearer " + process.env.RUNNER_TOKEN, "content-type": "application/json" }, body: JSON.stringify({ language: "python", source: "print(input())", tests: [{ id: "t", input: "hi\n", expected: "hi" }] }) }).then((r) => r.json()).then((j) => console.log(JSON.stringify(j)))'

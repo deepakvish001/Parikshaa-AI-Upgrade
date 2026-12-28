@@ -517,8 +517,8 @@ const headerOf = (a: ServerAnswer, name: string): string | undefined => {
   return all.length === 0 ? undefined : all.join(", ");
 };
 
-/** The value of a cookie an answer sets. */
-const cookieOf = (a: ServerAnswer, name: string): string | undefined => a.headers.find(([n, v]) => n === "set-cookie" && v.startsWith(`${name}=`))?.[1].slice(name.length + 1).split(";")[0];
+/** The value of a cookie an answer sets: the last, as a browser keeps it (one path's may be cleared before another's is set). */
+const cookieOf = (a: ServerAnswer, name: string): string | undefined => a.headers.filter(([n, v]) => n === "set-cookie" && v.startsWith(`${name}=`)).at(-1)?.[1].slice(name.length + 1).split(";")[0];
 
 /** The cookies of a check, as a browser keeps them for one site: by name and path, gone when they expire. */
 class Jar {

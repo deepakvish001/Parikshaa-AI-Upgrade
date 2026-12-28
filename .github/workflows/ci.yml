@@ -252,9 +252,16 @@ jobs:
   # Each half has 45 minutes and should need under 30, with the browsers
   # from the Actions cache (the e2e-setup action) rather than downloaded,
   # which took anything from 0.6 to 22.8 minutes in November 2026.
+  # Since 28 Dec 2026 each browser has a machine of its own: the three
+  # together, 591 tests, no longer fitted into 45 minutes on one.
   e2e-browsers:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      # One browser's failure says nothing of the others: let each finish.
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     services:
       postgres:
         image: postgres:16
@@ -269,15 +276,26 @@ jobs:
 
       - uses: ./.github/actions/e2e-setup
         with:
-          browsers: chromium firefox webkit
+          browsers: ${{ matrix.browser }}
 
-      - run: npx playwright test
+      # The web judge in the e2e server takes the program production has (Dockerfile.webjudge), Playwright's
+      # headless shell. The runner image's own /usr/bin/chromium, read from a cold disk, once took over 20 s to start.
+      - name: The web judge's Chromium
+        if: matrix.browser == 'chromium'
+        run: |
+          shell="$(find ~/.cache/ms-playwright -path '*chromium_headless_shell*' -type f \( -name chrome-headless-shell -o -name headless_shell \) | head -1)"
+          test -x "$shell"
+          echo "CHROMIUM_PATH=$shell" >>"$GITHUB_ENV"
+
+      - run: npx playwright test --project="$BROWSER"
         working-directory: packages/e2e
+        env:
+          BROWSER: ${{ matrix.browser }}
 
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: failure() || cancelled()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: |
             packages/e2e/playwright-report
             packages/e2e/test-results
