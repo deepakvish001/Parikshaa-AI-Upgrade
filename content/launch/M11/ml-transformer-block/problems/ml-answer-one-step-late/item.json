@@ -1,0 +1,451 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-answer-one-step-late",
+  "version": 1,
+  "title": "The model that learnt too fast",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "transformer",
+      "loss"
+    ],
+    "patterns": [
+      "shifted-targets",
+      "masked-mean",
+      "log-softmax"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own broken program, symptoms, numbers and tests; the classic next-token cross-entropy loss with padding.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "The transformer block",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `B T V pad`. Then come `B` lines of `T` word numbers, and then `B * T` lines of `V` scores: all places of letter 0 first, then letter 1, and so on.",
+  "output_format": "For every case one line: the loss with 6 decimals and the number of places that count. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B, T ≤ 200`\n- `2 ≤ V ≤ 500`\n- `the sum of B * T * V over all cases ≤ 100000`\n- `0 ≤ pad, ids < V; in a row, pad stands only at the end`\n- `-1000 ≤ score ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 2,
+      "max": 500
+    },
+    {
+      "name": "pad",
+      "type": "int",
+      "min": 0,
+      "max": 499
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 0,
+      "max": 499
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no place counts, the loss is 0.0 and the count is 0.",
+    "floating": "The loss is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-letter-means.py"
+      },
+      "expect": "WA",
+      "why": "Averages inside each letter first, so a word of a short letter weighs more than a word of a long one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-a-broken-softmax.py"
+      },
+      "expect": "WA",
+      "why": "Builds the chances first, so a score near 1000 overflows and a tiny chance becomes log of 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-every-place.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the filler out of the sum but still divides by all places, so short letters make the loss look small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-the-word-it-read.py"
+      },
+      "expect": "WA",
+      "why": "Tests the word that was read instead of the word to guess, so the first filler after each letter is counted as a target."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 3 3 0\n1 2 1\n0 4 0\n0 0 4\n0 4 0\n",
+          "expected": "4.035976 2\n",
+          "explanation": "The model loves the word it has just read. At place 0 the true next word is 2 with score 0, against 4 for word 1: the loss there is log(2 + e^4) = 4.035976. Place 1 is the same with the words swapped. Place 2 has no next word."
+        },
+        {
+          "input": "2\n2 4 3 2\n0 1 1 2\n1 0 1 2\n1 2 0\n0 1 0\n3 0 1\n0 0 0\n0.5 0 0\n0 1 1\n2 2 2\n1 0 0\n1 3 2 0\n1 0 0\n0 0\n1 5\n2 2\n",
+          "expected": "0.653856 4\n0.000000 0\n",
+          "explanation": "In case 1 the filler is 2. Each letter has two places that count, 0 and 1, so the mean runs over 4 places. In case 2 the only letter has one real word and nothing real after it: no place counts."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 0\n1\n3 4\n",
+          "note": "one place: there is no next word"
+        },
+        {
+          "input": "1\n1 2 2 0\n1 1\n2 5\n1 0\n",
+          "note": "two places, one next word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 2 3 2\n0 1\n1000 -1000 1000\n0 0 0\n1 3 2 1\n0 0 0\n-1000 -1000\n1000 -1000\n5 5\n",
+          "note": "scores at both limits"
+        },
+        {
+          "input": "1\n2 3 2 0\n0 0 0\n1 1 1\n3 3\n2 1\n0 1\n1 0\n0 2\n4 4\n",
+          "note": "a letter that is only filler beside a full one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 5 4 1\n0 2 3 3 0\n2 1 1 1 1\n3 0 1 1 1\n1 0 2 0\n0 1 0 3\n2 2 0 1\n1 0 0 0\n0 0 1 0\n3 0 0 1\n0 4 0 0\n0 0 0 0\n1 1 1 1\n2 0 2 0\n0 0 1 2\n1 5 0 0\n0 1 2 3\n1 0 0 1\n0 2 0 0\n",
+          "note": "filler number in the middle of the word list, letters of very different length"
+        },
+        {
+          "input": "1\n2 3 5 4\n0 1 2\n3 2 1\n7 7 7 7 7\n7 7 7 7 7\n7 7 7 7 7\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n",
+          "note": "whole-number scores that are all equal: the loss is log V"
+        },
+        {
+          "input": "1\n1 3 3 2\n0 1 0\n-900 -901 -902\n-800 -800 -800.5\n-1000 -1000 -1000\n",
+          "note": "far below zero: every exponential alone would be 0"
+        },
+        {
+          "input": "1\n1 3 2 1\n0 0 0\n-500 500\n0 800\n1 1\n",
+          "note": "the true next word is nearly impossible"
+        },
+        {
+          "input": "1\n3 3 3 0\n1 2 1\n2 2 0\n1 0 0\n0.1 0.2 0.9\n1.5 -0.5 0.3\n0 0 1\n2 1 0\n0 1 2\n1 1 0\n0.3 0.6 0.1\n3 1 2\n0 5 0\n",
+          "note": "as many letters as places as words"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          5,
+          6,
+          "copy"
+        ],
+        [
+          13,
+          40,
+          3,
+          8,
+          4,
+          "huge"
+        ],
+        [
+          14,
+          40,
+          6,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          4,
+          7,
+          7,
+          "long"
+        ],
+        [
+          16,
+          60,
+          5,
+          6,
+          4,
+          "copy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20,
+          25,
+          200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          200,
+          10,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          10,
+          100,
+          100,
+          "copyfull"
+        ],
+        [
+          32,
+          30,
+          12,
+          16,
+          12,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one letter of three words and write next to each place which word its scores are compared with. Could a model win that game just by copying?",
+    "The scores of places 0 to T - 2 belong with the words of places 1 to T - 1. The last place has nothing to be compared with. Then ask which of these pairs have a real word on the right side.",
+    "Never build the chance itself: subtract the largest score of the row first, then log p is the score minus the log of the sum of the exponentials. Add up only the pairs that count and divide by how many they are, in the whole batch."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B T V)",
+      "space": "O(1)",
+      "summary": "Walk over the letters word by word and add one term for each next word that is not the filler."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B T V)",
+      "space": "O(B T V)",
+      "summary": "Pair the scores of every place but the last with the word one place later, take a safe log softmax, and average over the pairs whose word is not the filler."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A letter of five words and two empty filler places. At each step one place is lit, its scores become chances for five words, and the chance of the true next word gives its loss. The choice switches between a model that copies and one that has learnt the letter.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"model","kind":"choice","label":{"en":"The model","hi-Latn":"Model"},"values":["copies","has learnt"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"After \"dear\" the true next word \"aunt\" gets the chance 0.020, so this place costs 3.93.","hi-Latn":"\"dear\" ke baad sahi agle shabd \"aunt\" ko chance 0.020 mila, isliye is jagah ka loss 3.93 hai."},"panels":[{"type":"cells","rows":[["dear","aunt","send","more","mangoes","-","-"],["aunt","send","more","mangoes","-","-",""],["3.93","","","","","",""]],"tones":[["main",null,null,null,null,null,null],["good",null,null,null,null,null,null],["bad","mute","mute","mute","mute","mute","mute"]],"rowNames":["reads","must guess","loss"],"title":{"en":"One letter, place by place","hi-Latn":"Ek chitthi, jagah dar jagah"}},{"type":"bars","names":["dear","aunt","send","more","mangoes"],"values":[0.8953,0.01966,0.0387,0.02975,0.01657],"range":[0,1],"tones":["second","good","second","second","second"],"title":{"en":"Chances at this place","hi-Latn":"Is jagah par chances"}}],"readouts":[{"label":"Counted","value":"1","tone":"main"},{"label":"Mean loss","value":"3.93","tone":"bad"}]},{"caption":{"en":"After \"aunt\" the true next word \"send\" gets the chance 0.012, so this place costs 4.45.","hi-Latn":"\"aunt\" ke baad sahi agle shabd \"send\" ko chance 0.012 mila, isliye is jagah ka loss 4.45 hai."},"panels":[{"type":"cells","rows":[["dear","aunt","send","more","mangoes","-","-"],["aunt","send","more","mangoes","-","-",""],["3.93","4.45","","","","",""]],"tones":[[null,"main",null,null,null,null,null],[null,"good",null,null,null,null,null],["bad","bad","mute","mute","mute","mute","mute"]],"rowNames":["reads","must guess","loss"],"title":{"en":"One letter, place by place","hi-Latn":"Ek chitthi, jagah dar jagah"}},{"type":"bars","names":["dear","aunt","send","more","mangoes"],"values":[0.01625,0.9376,0.01171,0.02334,0.01108],"range":[0,1],"tones":["second","second","good","second","second"],"title":{"en":"Chances at this place","hi-Latn":"Is jagah par chances"}}],"readouts":[{"label":"Counted","value":"2","tone":"main"},{"label":"Mean loss","value":"4.19","tone":"bad"}]},{"caption":{"en":"After \"send\" the true next word \"more\" gets the chance 0.020, so this place costs 3.90.","hi-Latn":"\"send\" ke baad sahi agle shabd \"more\" ko chance 0.020 mila, isliye is jagah ka loss 3.90 hai."},"panels":[{"type":"cells","rows":[["dear","aunt","send","more","mangoes","-","-"],["aunt","send","more","mangoes","-","-",""],["3.93","4.45","3.90","","","",""]],"tones":[[null,null,"main",null,null,null,null],[null,null,"good",null,null,null,null],["bad","bad","bad","mute","mute","mute","mute"]],"rowNames":["reads","must guess","loss"],"title":{"en":"One letter, place by place","hi-Latn":"Ek chitthi, jagah dar jagah"}},{"type":"bars","names":["dear","aunt","send","more","mangoes"],"values":[0.01608,0.0187,0.9205,0.02033,0.02438],"range":[0,1],"tones":["second","second","second","good","second"],"title":{"en":"Chances at this place","hi-Latn":"Is jagah par chances"}}],"readouts":[{"label":"Counted","value":"3","tone":"main"},{"label":"Mean loss","value":"4.09","tone":"bad"}]},{"caption":{"en":"After \"more\" the true next word \"mangoes\" gets the chance 0.011, so this place costs 4.55.","hi-Latn":"\"more\" ke baad sahi agle shabd \"mangoes\" ko chance 0.011 mila, isliye is jagah ka loss 4.55 hai."},"panels":[{"type":"cells","rows":[["dear","aunt","send","more","mangoes","-","-"],["aunt","send","more","mangoes","-","-",""],["3.93","4.45","3.90","4.55","","",""]],"tones":[[null,null,null,"main",null,null,null],[null,null,null,"good",null,null,null],["bad","bad","bad","bad","mute","mute","mute"]],"rowNames":["reads","must guess","loss"],"title":{"en":"One letter, place by place","hi-Latn":"Ek chitthi, jagah dar jagah"}},{"type":"bars","names":["dear","aunt","send","more","mangoes"],"values":[0.0235,0.01049,0.01625,0.9392,0.0106],"range":[0,1],"tones":["second","second","second","second","good"],"title":{"en":"Chances at this place","hi-Latn":"Is jagah par chances"}}],"readouts":[{"label":"Counted","value":"4","tone":"main"},{"label":"Mean loss","value":"4.20","tone":"bad"}]},{"caption":{"en":"Place 4 has no real word after it: it is left out. The mean stays 4.20 over 4 places.","hi-Latn":"Jagah 4 ke baad koi asli shabd nahi: ye bahar hai. Mean 4 jagahon par 4.20 hi rehta hai."},"panels":[{"type":"cells","rows":[["dear","aunt","send","more","mangoes","-","-"],["aunt","send","more","mangoes","-","-",""],["3.93","4.45","3.90","4.55","out","",""]],"tones":[[null,null,null,null,"main",null,null],[null,null,null,null,"mute",null,null],["bad","bad","bad","bad","mute","mute","mute"]],"rowNames":["reads","must guess","loss"],"title":{"en":"One letter, place by place","hi-Latn":"Ek chitthi, jagah dar jagah"}},{"type":"bars","names":["dear","aunt","send","more","mangoes"],"values":[0.006024,0.01934,0.008603,0.008765,0.9573],"range":[0,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Not used","hi-Latn":"Kaam nahi aata"}}],"readouts":[{"label":"Counted","value":"4","tone":"main"},{"label":"Mean loss","value":"4.20","tone":"bad"}]},{"caption":{"en":"Place 5 has no real word after it: it is left out. The mean stays 4.20 over 4 places.","hi-Latn":"Jagah 5 ke baad koi asli shabd nahi: ye bahar hai. Mean 4 jagahon par 4.20 hi rehta hai."},"panels":[{"type":"cells","rows":[["dear","aunt","send","more","mangoes","-","-"],["aunt","send","more","mangoes","-","-",""],["3.93","4.45","3.90","4.55","out","out",""]],"tones":[[null,null,null,null,null,"main",null],[null,null,null,null,null,"mute",null],["bad","bad","bad","bad","mute","mute","mute"]],"rowNames":["reads","must guess","loss"],"title":{"en":"One letter, place by place","hi-Latn":"Ek chitthi, jagah dar jagah"}},{"type":"bars","names":["dear","aunt","send","more","mangoes"],"values":[0.2085,0.1818,0.2613,0.1071,0.2413],"range":[0,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Not used","hi-Latn":"Kaam nahi aata"}}],"readouts":[{"label":"Counted","value":"4","tone":"main"},{"label":"Mean loss","value":"4.20","tone":"bad"}]},{"caption":{"en":"Place 6 has no real word after it: it is left out. The mean stays 4.20 over 4 places.","hi-Latn":"Jagah 6 ke baad koi asli shabd nahi: ye bahar hai. Mean 4 jagahon par 4.20 hi rehta hai."},"panels":[{"type":"cells","rows":[["dear","aunt","send","more","mangoes","-","-"],["aunt","send","more","mangoes","-","-",""],["3.93","4.45","3.90","4.55","out","out","out"]],"tones":[[null,null,null,null,null,null,"main"],[null,null,null,null,null,null,"mute"],["bad","bad","bad","bad","mute","mute","mute"]],"rowNames":["reads","must guess","loss"],"title":{"en":"One letter, place by place","hi-Latn":"Ek chitthi, jagah dar jagah"}},{"type":"bars","names":["dear","aunt","send","more","mangoes"],"values":[0.1697,0.1208,0.2393,0.3313,0.1389],"range":[0,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Not used","hi-Latn":"Kaam nahi aata"}}],"readouts":[{"label":"Counted","value":"4","tone":"main"},{"label":"Mean loss","value":"4.20","tone":"bad"}]}]},{"frames":[{"caption":{"en":"After \"dear\" the true next word \"aunt\" gets the chance 0.703, so this place costs 0.35.","hi-Latn":"\"dear\" ke baad sahi agle shabd \"aunt\" ko chance 0.703 mila, isliye is jagah ka loss 0.35 hai."},"panels":[{"type":"cells","rows":[["dear","aunt","send","more","mangoes","-","-"],["aunt","send","more","mangoes","-","-",""],["0.35","","","","","",""]],"tones":[["main",null,null,null,null,null,null],["good",null,null,null,null,null,null],["bad","mute","mute","mute","mute","mute","mute"]],"rowNames":["reads","must guess","loss"],"title":{"en":"One letter, place by place","hi-Latn":"Ek chitthi, jagah dar jagah"}},{"type":"bars","names":["dear","aunt","send","more","mangoes"],"values":[0.0481,0.7025,0.1135,0.08728,0.04859],"range":[0,1],"tones":["second","good","second","second","second"],"title":{"en":"Chances at this place","hi-Latn":"Is jagah par chances"}}],"readouts":[{"label":"Counted","value":"1","tone":"main"},{"label":"Mean loss","value":"0.35","tone":"bad"}]},{"caption":{"en":"After \"aunt\" the true next word \"send\" gets the chance 0.678, so this place costs 0.39.","hi-Latn":"\"aunt\" ke baad sahi agle shabd \"send\" ko chance 0.678 mila, isliye is jagah ka loss 0.39 hai."},"panels":[{"type":"cells","rows":[["dear","aunt","send","more","mangoes","-","-"],["aunt","send","more","mangoes","-","-",""],["0.35","0.39","","","","",""]],"tones":[[null,"main",null,null,null,null,null],[null,"good",null,null,null,null,null],["bad","bad","mute","mute","mute","mute","mute"]],"rowNames":["reads","must guess","loss"],"title":{"en":"One letter, place by place","hi-Latn":"Ek chitthi, jagah dar jagah"}},{"type":"bars","names":["dear","aunt","send","more","mangoes"],"values":[0.07722,0.0816,0.6777,0.1109,0.05263],"range":[0,1],"tones":["second","second","good","second","second"],"title":{"en":"Chances at this place","hi-Latn":"Is jagah par chances"}}],"readouts":[{"label":"Counted","value":"2","tone":"main"},{"label":"Mean loss","value":"0.37","tone":"bad"}]},{"caption":{"en":"After \"send\" the true next word \"more\" gets the chance 0.765, so this place costs 0.27.","hi-Latn":"\"send\" ke baad sahi agle shabd \"more\" ko chance 0.765 mila, isliye is jagah ka loss 0.27 hai."},"panels":[{"type":"cells","rows":[["dear","aunt","send","more","mangoes","-","-"],["aunt","send","more","mangoes","-","-",""],["0.35","0.39","0.27","","","",""]],"tones":[[null,null,"main",null,null,null,null],[null,null,"good",null,null,null,null],["bad","bad","bad","mute","mute","mute","mute"]],"rowNames":["reads","must guess","loss"],"title":{"en":"One letter, place by place","hi-Latn":"Ek chitthi, jagah dar jagah"}},{"type":"bars","names":["dear","aunt","send","more","mangoes"],"values":[0.04967,0.05775,0.05208,0.7652,0.07529],"range":[0,1],"tones":["second","second","second","good","second"],"title":{"en":"Chances at this place","hi-Latn":"Is jagah par chances"}}],"readouts":[{"label":"Counted","value":"3","tone":"main"},{"label":"Mean loss","value":"0.34","tone":"bad"}]},{"caption":{"en":"After \"more\" the true next word \"mangoes\" gets the chance 0.657, so this place costs 0.42.","hi-Latn":"\"more\" ke baad sahi agle shabd \"mangoes\" ko chance 0.657 mila, isliye is jagah ka loss 0.42 hai."},"panels":[{"type":"cells","rows":[["dear","aunt","send","more","mangoes","-","-"],["aunt","send","more","mangoes","-","-",""],["0.35","0.39","0.27","0.42","","",""]],"tones":[[null,null,null,"main",null,null,null],[null,null,null,"good",null,null,null],["bad","bad","bad","bad","mute","mute","mute"]],"rowNames":["reads","must guess","loss"],"title":{"en":"One letter, place by place","hi-Latn":"Ek chitthi, jagah dar jagah"}},{"type":"bars","names":["dear","aunt","send","more","mangoes"],"values":[0.1196,0.05337,0.08264,0.08751,0.6569],"range":[0,1],"tones":["second","second","second","second","good"],"title":{"en":"Chances at this place","hi-Latn":"Is jagah par chances"}}],"readouts":[{"label":"Counted","value":"4","tone":"main"},{"label":"Mean loss","value":"0.36","tone":"bad"}]},{"caption":{"en":"Place 4 has no real word after it: it is left out. The mean stays 0.36 over 4 places.","hi-Latn":"Jagah 4 ke baad koi asli shabd nahi: ye bahar hai. Mean 4 jagahon par 0.36 hi rehta hai."},"panels":[{"type":"cells","rows":[["dear","aunt","send","more","mangoes","-","-"],["aunt","send","more","mangoes","-","-",""],["0.35","0.39","0.27","0.42","out","",""]],"tones":[[null,null,null,null,"main",null,null],[null,null,null,null,"mute",null,null],["bad","bad","bad","bad","mute","mute","mute"]],"rowNames":["reads","must guess","loss"],"title":{"en":"One letter, place by place","hi-Latn":"Ek chitthi, jagah dar jagah"}},{"type":"bars","names":["dear","aunt","send","more","mangoes"],"values":[0.09996,0.3209,0.1428,0.1454,0.2909],"range":[0,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Not used","hi-Latn":"Kaam nahi aata"}}],"readouts":[{"label":"Counted","value":"4","tone":"main"},{"label":"Mean loss","value":"0.36","tone":"bad"}]},{"caption":{"en":"Place 5 has no real word after it: it is left out. The mean stays 0.36 over 4 places.","hi-Latn":"Jagah 5 ke baad koi asli shabd nahi: ye bahar hai. Mean 4 jagahon par 0.36 hi rehta hai."},"panels":[{"type":"cells","rows":[["dear","aunt","send","more","mangoes","-","-"],["aunt","send","more","mangoes","-","-",""],["0.35","0.39","0.27","0.42","out","out",""]],"tones":[[null,null,null,null,null,"main",null],[null,null,null,null,null,"mute",null],["bad","bad","bad","bad","mute","mute","mute"]],"rowNames":["reads","must guess","loss"],"title":{"en":"One letter, place by place","hi-Latn":"Ek chitthi, jagah dar jagah"}},{"type":"bars","names":["dear","aunt","send","more","mangoes"],"values":[0.2085,0.1818,0.2613,0.1071,0.2413],"range":[0,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Not used","hi-Latn":"Kaam nahi aata"}}],"readouts":[{"label":"Counted","value":"4","tone":"main"},{"label":"Mean loss","value":"0.36","tone":"bad"}]},{"caption":{"en":"Place 6 has no real word after it: it is left out. The mean stays 0.36 over 4 places.","hi-Latn":"Jagah 6 ke baad koi asli shabd nahi: ye bahar hai. Mean 4 jagahon par 0.36 hi rehta hai."},"panels":[{"type":"cells","rows":[["dear","aunt","send","more","mangoes","-","-"],["aunt","send","more","mangoes","-","-",""],["0.35","0.39","0.27","0.42","out","out","out"]],"tones":[[null,null,null,null,null,null,"main"],[null,null,null,null,null,null,"mute"],["bad","bad","bad","bad","mute","mute","mute"]],"rowNames":["reads","must guess","loss"],"title":{"en":"One letter, place by place","hi-Latn":"Ek chitthi, jagah dar jagah"}},{"type":"bars","names":["dear","aunt","send","more","mangoes"],"values":[0.1697,0.1208,0.2393,0.3313,0.1389],"range":[0,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Not used","hi-Latn":"Kaam nahi aata"}}],"readouts":[{"label":"Counted","value":"4","tone":"main"},{"label":"Mean loss","value":"0.36","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A language model's loss drops to almost 0 in a few steps, yet it only repeats its last word. What do you check first?",
+    "back": "Which word each place is compared with. The scores of place t belong with the word at t + 1. Drop the last place, leave out targets that are filler, and divide by the places that are left."
+  },
+  "related": [
+    "ml-one-table-two-jobs",
+    "ml-tiny-writer-next-word",
+    "ml-when-did-it-decide"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Model jo zaroorat se jaldi seekh gaya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `B T V pad` hai. Phir `T` shabd numbers ki `B` lines, aur phir `V` scores ki `B * T` lines: pehle chitthi 0 ki saari jagah, phir chitthi 1, aur aage aise hi.",
+      "output_format": "Har case ke liye ek line: loss 6 decimals ke saath aur gini gayi jagahon ki sankhya. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B, T ≤ 200`\n- `2 ≤ V ≤ 500`\n- `the sum of B * T * V over all cases ≤ 100000`\n- `0 ≤ pad, ids < V; in a row, pad stands only at the end`\n- `-1000 ≤ score ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Koi jagah na gini jaaye to loss 0.0 hai aur ginti 0.",
+        "floating": "Loss 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Teen shabdon ki ek chitthi lo aur har jagah ke saamne likho ki uske scores kis shabd se milaye jaate hain. Kya model sirf nakal karke ye khel jeet sakta hai?",
+        "Jagah 0 se T - 2 ke scores ka jod jagah 1 se T - 1 ke shabdon ke saath hai. Aakhri jagah ke paas milane ko kuch nahi. Phir dekho ki kin jodon ke daayein taraf asli shabd hai.",
+        "Chance ko khud mat banao: pehle row ka sabse bada score ghatao, phir log p yaani score minus exponentials ke sum ka log. Sirf gine jaane wale jod jodo aur poore batch mein unki ginti se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har chitthi par shabd dar shabd chalo aur har agle asli shabd ke liye ek term jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri ko chhod kar har jagah ke scores ko ek jagah baad ke shabd se jodo, safe log softmax lo, aur un jodon ka mean lo jinka shabd filler nahi hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Model ko wahi shabd pasand hai jo usne abhi padha. Jagah 0 par sahi agla shabd 2 hai, score 0, jabki shabd 1 ka score 4 hai: wahan loss log(2 + e^4) = 4.035976 hai. Jagah 1 par bhi yahi, shabd ulte. Jagah 2 ke baad koi shabd nahi."
+            },
+            {
+              "explanation": "Case 1 mein filler 2 hai. Har chitthi mein do jagah gini jaati hain, 0 aur 1, isliye mean 4 jagahon par hai. Case 2 ki akeli chitthi mein ek hi asli shabd hai aur uske baad kuch asli nahi: koi jagah nahi gini jaati."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch shabdon ki ek chitthi aur do khaali filler jagah. Har step par ek jagah chamakti hai, uske scores paanch shabdon ke chance bante hain, aur sahi agle shabd ka chance uska loss deta hai. Choice se nakalchi model aur seekha hua model badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Language model ka loss kuch hi steps mein lagbhag 0 ho jaaye, par wo sirf aakhri shabd dohraye. Sabse pehle kya dekhoge?",
+        "back": "Har jagah kis shabd se milayi jaati hai. Jagah t ke scores ka jod t + 1 wale shabd se hai. Aakhri jagah hatao, filler wale targets chhodo, aur bachi hui jagahon ki ginti se divide karo."
+      }
+    }
+  }
+}

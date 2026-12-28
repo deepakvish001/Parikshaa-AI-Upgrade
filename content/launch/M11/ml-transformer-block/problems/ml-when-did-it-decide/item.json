@@ -1,0 +1,469 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-when-did-it-decide",
+  "version": 1,
+  "title": "At which desk was it decided?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "transformer",
+      "interpretability"
+    ],
+    "patterns": [
+      "logit-lens",
+      "residual-stream",
+      "linear-attribution"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the idea is the logit lens with direct logit attribution.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "The transformer block",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `L n d V`. Then come rows of `d` numbers, one a line: the `n` rows of `R[0]`, the `n` rows of `R[1]`, and so on to `R[L]`; then `g`; then `b`; then the `V` rows of `U`.",
+  "output_format": "For every place, in order, three lines: the desk of the decision; the `L + 1` chances; the `L + 2` shares. Chances and shares have 6 decimals. A difference up to `0.000001` is accepted, or that part of the number when it is larger than 1.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ L ≤ 12`\n- `1 ≤ n ≤ 60`\n- `1 ≤ d ≤ 48`\n- `2 ≤ V ≤ 1000`\n- `the sum of ((L + 1) * n + V) * d over all cases ≤ 90000`\n- `-100 ≤ every number of R ≤ 100, -10 ≤ every number of g, b and U ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 48
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 2,
+      "max": 1000
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one desk, one place and two answers.",
+    "ties": "Of equal scores, the smaller answer number wins, for the first and for the second answer. In the tests two leading scores are either exactly equal or clearly different.",
+    "floating": "Every number is compared with a tolerance of 0.000001, relative for numbers larger than 1."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-time-it-was-right.py"
+      },
+      "expect": "WA",
+      "why": "Reports the first desk with the final answer, even if a later desk changed its mind for a while."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-desk-its-own-scale.py"
+      },
+      "expect": "WA",
+      "why": "Divides each desk's row by the scale of that desk's table, so the shares no longer add up to the gap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raw-exponentials.py"
+      },
+      "expect": "WA",
+      "why": "Takes the exponential of the raw scores, which overflows when a score passes 710."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shift-left-out.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the shift of the norm also prefers one answer, and gives it no share."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 2 3\n2 0\n0 1\n3 1\n1 1\n0.5 0\n1 0\n0 1\n-1 -1\n",
+          "expected": "2\n0.821408 0.154286 0.821408\n0.999995 -1.499993 1.499993 1.000000\n",
+          "explanation": "The readings are 0, then 1, then 0 again. So the decision falls at desk 2. The final scores are about 1.5, -1 and -0.5. So A is 0, B is 2 and the gap is 2. The first row and the 2 desks give 1, -1.5 and 1.5, and the shift gives 1. The tiny differences come from the 0.00001 under the root."
+        },
+        {
+          "input": "1\n3 2 3 3\n1 0 0\n0 0 3\n0 2 0\n0 1 2\n1 2 0\n3 1 2\n4 2 0\n3 1 5\n1 2 1\n0 0.5 0\n1 0 0\n0 1 0\n0 0 1\n",
+          "expected": "3\n0.821467 0.017073 0.049044 0.636623\n0.816495 -2.857733 0.816495 2.449485 -0.500000\n3\n0.821474 0.636622 0.219992 0.748694\n1.837114 -0.612371 -1.837114 1.837114 0.000000\n",
+          "explanation": "Place 0 reads 0, 1, 1, 0 and place 1 reads 2, 2, 0, 2. Both were right at the start, but both changed their mind later, so both are decided only at desk 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2\n5\n-3\n2\n1\n1\n-1\n",
+          "note": "one number a row: the norm leaves only the shift"
+        },
+        {
+          "input": "1\n1 1 2 2\n1 3\n1 3\n1 1\n0 0\n1 0\n0 1\n",
+          "note": "one desk that adds nothing: its share is 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 4 3\n100 -100 100 -100\n-100 100 0 0\n0 0 100 -100\n50 50 -50 -50\n-100 -100 100 100\n100 0 0 -100\n10 10 10 10\n10 -10 10 -10\n10 -10 10 -10\n-10 10 10 -10\n10 10 -10 -10\n",
+          "note": "largest gain and table: scores in the hundreds"
+        },
+        {
+          "input": "1\n2 1 2 2\n0 0\n0.001 0\n0.001 0.002\n1 1\n0 0\n3 0\n0 4\n",
+          "note": "numbers far below the 0.00001 under the root"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 3 4\n2 2 2\n5 5 5\n-1 -1 -1\n0 0 0\n1 2 3\n1 0 -1\n1 0 0\n0 1 0\n0 0 1\n2 0 0\n",
+          "note": "all rows constant: only the shift decides, all chances stay"
+        },
+        {
+          "input": "1\n2 2 2 4\n1 0\n0 1\n2 0\n0 2\n0 3\n3 0\n1 1\n0 0\n0 1\n1 0\n1 0\n0 1\n",
+          "note": "equal rows in the output table: the best two are tied, all shares are 0"
+        },
+        {
+          "input": "1\n4 1 2 2\n1 0\n0 1\n2 0\n0 3\n4 1\n1 1\n0 0\n1 0\n0 1\n",
+          "note": "right at the start, wrong in the middle, right at the end"
+        },
+        {
+          "input": "1\n3 1 2 2\n0 1\n0 2\n0 3\n5 3\n1 2\n0 0\n1 0\n0 1\n",
+          "note": "decided only by the last desk"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          6,
+          8,
+          5,
+          4,
+          5,
+          "flip"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          4,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          3,
+          3,
+          4,
+          "flip"
+        ],
+        [
+          13,
+          25,
+          6,
+          3,
+          5,
+          6,
+          "still"
+        ],
+        [
+          14,
+          20,
+          5,
+          4,
+          6,
+          8,
+          "loud"
+        ],
+        [
+          15,
+          30,
+          10,
+          2,
+          4,
+          3,
+          "flip"
+        ],
+        [
+          16,
+          25,
+          3,
+          6,
+          8,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12,
+          60,
+          48,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          12,
+          30,
+          16,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          12,
+          40,
+          12,
+          40,
+          "flip"
+        ],
+        [
+          32,
+          12,
+          10,
+          30,
+          16,
+          80,
+          "loud"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The reading works on any row of d numbers, so all L + 1 tables can be read in one go. You get scores of shape (L + 1, n, V). Which axis holds the answers?",
+    "For the desk, walk from the end: the last j where the reading differs from the final answer is one before the decision. For the shares, write the final row as R[0] plus all the differences R[j] - R[j - 1]; taking off the mean respects sums.",
+    "With the scale fixed, every step from an added row to a score is linear. So a part's share is the sum over the d columns of (part - its mean) / s times g times (U[A] - U[B]). The shift is no part of any desk: it gives the sum of b times (U[A] - U[B])."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L^2 n + L n V d)",
+      "space": "O(L V)",
+      "summary": "Take one place at a time, read it at every desk with plain loops, test each desk against all later ones, and push each added row through the frozen norm."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L n V d)",
+      "space": "O(L n V)",
+      "summary": "Read all tables at once; the last wrong reading gives the desk; the differences of neighbouring tables, sent through the frozen norm onto U[A] - U[B], give the shares."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of answers read early: one row for each desk, one column for each of four words, filled from the top. Beside it bars show what each desk gives to the gap between the best two answers. The slider picks the word whose bars are shown.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"place","kind":"slider","label":{"en":"Word number","hi-Latn":"Shabd number"},"values":["1","2","3","4"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Before the desks the reading is \"mangoes\". The final answer \"mangoes\" has chance 0.56; this part gives +0.23 to the gap.","hi-Latn":"Desks se pehle padhai \"mangoes\" hai. Final jawab \"mangoes\" ka chance 0.56 hai; ye hissa gap mein +0.23 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[0.235,0,0,0,0,0,0],"range":[-1.659,1.659],"tones":["main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the gap, mangoes - soon","hi-Latn":"Gap ka hissa, mangoes - soon"}}],"readouts":[{"label":"Chance of mangoes","value":"0.56","tone":"good"},{"label":"Sum of shares so far","value":"0.23","tone":"main"}]},{"caption":{"en":"After desk 1 the reading is \"mangoes\". The final answer \"mangoes\" has chance 0.59; this part gives +0.20 to the gap.","hi-Latn":"Desk 1 ke baad padhai \"mangoes\" hai. Final jawab \"mangoes\" ka chance 0.59 hai; ye hissa gap mein +0.20 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["good",null,null,null],["good",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[0.235,0.1957,0,0,0,0,0],"range":[-1.659,1.659],"tones":["main","main","mute","mute","mute","mute","mute"],"title":{"en":"Share of the gap, mangoes - soon","hi-Latn":"Gap ka hissa, mangoes - soon"}}],"readouts":[{"label":"Chance of mangoes","value":"0.59","tone":"good"},{"label":"Sum of shares so far","value":"0.43","tone":"main"}]},{"caption":{"en":"After desk 2 the reading is \"mangoes\". The final answer \"mangoes\" has chance 0.71; this part gives +0.35 to the gap.","hi-Latn":"Desk 2 ke baad padhai \"mangoes\" hai. Final jawab \"mangoes\" ka chance 0.71 hai; ye hissa gap mein +0.35 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["good",null,null,null],["good",null,null,null],["good",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[0.235,0.1957,0.3497,0,0,0,0],"range":[-1.659,1.659],"tones":["main","main","main","mute","mute","mute","mute"],"title":{"en":"Share of the gap, mangoes - soon","hi-Latn":"Gap ka hissa, mangoes - soon"}}],"readouts":[{"label":"Chance of mangoes","value":"0.71","tone":"good"},{"label":"Sum of shares so far","value":"0.78","tone":"main"}]},{"caption":{"en":"After desk 3 the reading is \"mangoes\". The final answer \"mangoes\" has chance 0.76; this part gives +0.42 to the gap.","hi-Latn":"Desk 3 ke baad padhai \"mangoes\" hai. Final jawab \"mangoes\" ka chance 0.76 hai; ye hissa gap mein +0.42 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],[null,null,null,null],[null,null,null,null]],"tones":[["good",null,null,null],["good",null,null,null],["good",null,null,null],["good",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[0.235,0.1957,0.3497,0.4169,0,0,0],"range":[-1.659,1.659],"tones":["main","main","main","main","mute","mute","mute"],"title":{"en":"Share of the gap, mangoes - soon","hi-Latn":"Gap ka hissa, mangoes - soon"}}],"readouts":[{"label":"Chance of mangoes","value":"0.76","tone":"good"},{"label":"Sum of shares so far","value":"1.20","tone":"main"}]},{"caption":{"en":"After desk 4 the reading is \"soon\". The final answer \"mangoes\" has chance 0.39; this part gives -1.25 to the gap.","hi-Latn":"Desk 4 ke baad padhai \"soon\" hai. Final jawab \"mangoes\" ka chance 0.39 hai; ye hissa gap mein -1.25 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["soon","ripe","chacha","soon"],[null,null,null,null]],"tones":[["good",null,null,null],["good",null,null,null],["good",null,null,null],["good",null,null,null],["bad",null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[0.235,0.1957,0.3497,0.4169,-1.254,0,0],"range":[-1.659,1.659],"tones":["main","main","main","main","bad","mute","mute"],"title":{"en":"Share of the gap, mangoes - soon","hi-Latn":"Gap ka hissa, mangoes - soon"}}],"readouts":[{"label":"Chance of mangoes","value":"0.39","tone":"good"},{"label":"Sum of shares so far","value":"-0.06","tone":"main"}]},{"caption":{"en":"After desk 5 the reading is \"mangoes\". The final answer \"mangoes\" has chance 0.72; this part gives +1.51 to the gap.","hi-Latn":"Desk 5 ke baad padhai \"mangoes\" hai. Final jawab \"mangoes\" ka chance 0.72 hai; ye hissa gap mein +1.51 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["soon","ripe","chacha","soon"],["mangoes","ripe","chacha","soon"]],"tones":[["good",null,null,null],["good",null,null,null],["good",null,null,null],["good",null,null,null],["bad",null,null,null],["good",null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[0.235,0.1957,0.3497,0.4169,-1.254,1.509,0],"range":[-1.659,1.659],"tones":["main","main","main","main","bad","main","mute"],"title":{"en":"Share of the gap, mangoes - soon","hi-Latn":"Gap ka hissa, mangoes - soon"}}],"readouts":[{"label":"Chance of mangoes","value":"0.72","tone":"good"},{"label":"Sum of shares so far","value":"1.45","tone":"main"}]},{"caption":{"en":"The shift gives -0.35. All parts add up to the gap 1.10. From row \"desk 5\" on the answer stays.","hi-Latn":"Shift -0.35 deta hai. Saare hisse judkar gap 1.10 bante hain. Row \"desk 5\" se aage jawab wahi rehta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["soon","ripe","chacha","soon"],["mangoes","ripe","chacha","soon"]],"tones":[["good",null,null,null],["good",null,null,null],["good",null,null,null],["good",null,null,null],["bad",null,null,null],["good",null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[0.235,0.1957,0.3497,0.4169,-1.254,1.509,-0.352],"range":[-1.659,1.659],"tones":["main","main","main","main","bad","main","bad"],"title":{"en":"Share of the gap, mangoes - soon","hi-Latn":"Gap ka hissa, mangoes - soon"}}],"readouts":[{"label":"Chance of mangoes","value":"0.72","tone":"good"},{"label":"Sum of shares so far","value":"1.10","tone":"main"}]}]},{"frames":[{"caption":{"en":"Before the desks the reading is \"soon\". The final answer \"ripe\" has chance 0.00; this part gives -1.06 to the gap.","hi-Latn":"Desks se pehle padhai \"soon\" hai. Final jawab \"ripe\" ka chance 0.00 hai; ye hissa gap mein -1.06 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,"bad",null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[-1.059,0,0,0,0,0,0],"range":[-2.791,2.791],"tones":["bad","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the gap, ripe - soon","hi-Latn":"Gap ka hissa, ripe - soon"}}],"readouts":[{"label":"Chance of ripe","value":"0.00","tone":"good"},{"label":"Sum of shares so far","value":"-1.06","tone":"main"}]},{"caption":{"en":"After desk 1 the reading is \"ripe\". The final answer \"ripe\" has chance 0.93; this part gives +2.54 to the gap.","hi-Latn":"Desk 1 ke baad padhai \"ripe\" hai. Final jawab \"ripe\" ka chance 0.93 hai; ye hissa gap mein +2.54 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,"bad",null,null],[null,"good",null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[-1.059,2.537,0,0,0,0,0],"range":[-2.791,2.791],"tones":["bad","main","mute","mute","mute","mute","mute"],"title":{"en":"Share of the gap, ripe - soon","hi-Latn":"Gap ka hissa, ripe - soon"}}],"readouts":[{"label":"Chance of ripe","value":"0.93","tone":"good"},{"label":"Sum of shares so far","value":"1.48","tone":"main"}]},{"caption":{"en":"After desk 2 the reading is \"ripe\". The final answer \"ripe\" has chance 0.92; this part gives -0.21 to the gap.","hi-Latn":"Desk 2 ke baad padhai \"ripe\" hai. Final jawab \"ripe\" ka chance 0.92 hai; ye hissa gap mein -0.21 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,"bad",null,null],[null,"good",null,null],[null,"good",null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[-1.059,2.537,-0.2134,0,0,0,0],"range":[-2.791,2.791],"tones":["bad","main","bad","mute","mute","mute","mute"],"title":{"en":"Share of the gap, ripe - soon","hi-Latn":"Gap ka hissa, ripe - soon"}}],"readouts":[{"label":"Chance of ripe","value":"0.92","tone":"good"},{"label":"Sum of shares so far","value":"1.26","tone":"main"}]},{"caption":{"en":"After desk 3 the reading is \"ripe\". The final answer \"ripe\" has chance 0.94; this part gives +1.67 to the gap.","hi-Latn":"Desk 3 ke baad padhai \"ripe\" hai. Final jawab \"ripe\" ka chance 0.94 hai; ye hissa gap mein +1.67 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],[null,null,null,null],[null,null,null,null]],"tones":[[null,"bad",null,null],[null,"good",null,null],[null,"good",null,null],[null,"good",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[-1.059,2.537,-0.2134,1.669,0,0,0],"range":[-2.791,2.791],"tones":["bad","main","bad","main","mute","mute","mute"],"title":{"en":"Share of the gap, ripe - soon","hi-Latn":"Gap ka hissa, ripe - soon"}}],"readouts":[{"label":"Chance of ripe","value":"0.94","tone":"good"},{"label":"Sum of shares so far","value":"2.93","tone":"main"}]},{"caption":{"en":"After desk 4 the reading is \"ripe\". The final answer \"ripe\" has chance 0.74; this part gives -1.77 to the gap.","hi-Latn":"Desk 4 ke baad padhai \"ripe\" hai. Final jawab \"ripe\" ka chance 0.74 hai; ye hissa gap mein -1.77 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["soon","ripe","chacha","soon"],[null,null,null,null]],"tones":[[null,"bad",null,null],[null,"good",null,null],[null,"good",null,null],[null,"good",null,null],[null,"good",null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[-1.059,2.537,-0.2134,1.669,-1.774,0,0],"range":[-2.791,2.791],"tones":["bad","main","bad","main","bad","mute","mute"],"title":{"en":"Share of the gap, ripe - soon","hi-Latn":"Gap ka hissa, ripe - soon"}}],"readouts":[{"label":"Chance of ripe","value":"0.74","tone":"good"},{"label":"Sum of shares so far","value":"1.16","tone":"main"}]},{"caption":{"en":"After desk 5 the reading is \"ripe\". The final answer \"ripe\" has chance 0.67; this part gives -0.25 to the gap.","hi-Latn":"Desk 5 ke baad padhai \"ripe\" hai. Final jawab \"ripe\" ka chance 0.67 hai; ye hissa gap mein -0.25 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["soon","ripe","chacha","soon"],["mangoes","ripe","chacha","soon"]],"tones":[[null,"bad",null,null],[null,"good",null,null],[null,"good",null,null],[null,"good",null,null],[null,"good",null,null],[null,"good",null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[-1.059,2.537,-0.2134,1.669,-1.774,-0.254,0],"range":[-2.791,2.791],"tones":["bad","main","bad","main","bad","bad","mute"],"title":{"en":"Share of the gap, ripe - soon","hi-Latn":"Gap ka hissa, ripe - soon"}}],"readouts":[{"label":"Chance of ripe","value":"0.67","tone":"good"},{"label":"Sum of shares so far","value":"0.91","tone":"main"}]},{"caption":{"en":"The shift gives +0.21. All parts add up to the gap 1.12. From row \"desk 1\" on the answer stays.","hi-Latn":"Shift +0.21 deta hai. Saare hisse judkar gap 1.12 bante hain. Row \"desk 1\" se aage jawab wahi rehta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["soon","ripe","chacha","soon"],["mangoes","ripe","chacha","soon"]],"tones":[[null,"bad",null,null],[null,"good",null,null],[null,"good",null,null],[null,"good",null,null],[null,"good",null,null],[null,"good",null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[-1.059,2.537,-0.2134,1.669,-1.774,-0.254,0.2123],"range":[-2.791,2.791],"tones":["bad","main","bad","main","bad","bad","main"],"title":{"en":"Share of the gap, ripe - soon","hi-Latn":"Gap ka hissa, ripe - soon"}}],"readouts":[{"label":"Chance of ripe","value":"0.67","tone":"good"},{"label":"Sum of shares so far","value":"1.12","tone":"main"}]}]},{"frames":[{"caption":{"en":"Before the desks the reading is \"mangoes\". The final answer \"chacha\" has chance 0.00; this part gives -2.84 to the gap.","hi-Latn":"Desks se pehle padhai \"mangoes\" hai. Final jawab \"chacha\" ka chance 0.00 hai; ye hissa gap mein -2.84 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,"bad",null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[-2.845,0,0,0,0,0,0],"range":[-3.129,3.129],"tones":["bad","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the gap, chacha - ripe","hi-Latn":"Gap ka hissa, chacha - ripe"}}],"readouts":[{"label":"Chance of chacha","value":"0.00","tone":"good"},{"label":"Sum of shares so far","value":"-2.84","tone":"main"}]},{"caption":{"en":"After desk 1 the reading is \"ripe\". The final answer \"chacha\" has chance 0.00; this part gives +1.98 to the gap.","hi-Latn":"Desk 1 ke baad padhai \"ripe\" hai. Final jawab \"chacha\" ka chance 0.00 hai; ye hissa gap mein +1.98 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,"bad",null],[null,null,"bad",null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[-2.845,1.985,0,0,0,0,0],"range":[-3.129,3.129],"tones":["bad","main","mute","mute","mute","mute","mute"],"title":{"en":"Share of the gap, chacha - ripe","hi-Latn":"Gap ka hissa, chacha - ripe"}}],"readouts":[{"label":"Chance of chacha","value":"0.00","tone":"good"},{"label":"Sum of shares so far","value":"-0.86","tone":"main"}]},{"caption":{"en":"After desk 2 the reading is \"ripe\". The final answer \"chacha\" has chance 0.01; this part gives -0.71 to the gap.","hi-Latn":"Desk 2 ke baad padhai \"ripe\" hai. Final jawab \"chacha\" ka chance 0.01 hai; ye hissa gap mein -0.71 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,"bad",null],[null,null,"bad",null],[null,null,"bad",null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[-2.845,1.985,-0.709,0,0,0,0],"range":[-3.129,3.129],"tones":["bad","main","bad","mute","mute","mute","mute"],"title":{"en":"Share of the gap, chacha - ripe","hi-Latn":"Gap ka hissa, chacha - ripe"}}],"readouts":[{"label":"Chance of chacha","value":"0.01","tone":"good"},{"label":"Sum of shares so far","value":"-1.57","tone":"main"}]},{"caption":{"en":"After desk 3 the reading is \"ripe\". The final answer \"chacha\" has chance 0.03; this part gives +0.31 to the gap.","hi-Latn":"Desk 3 ke baad padhai \"ripe\" hai. Final jawab \"chacha\" ka chance 0.03 hai; ye hissa gap mein +0.31 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,"bad",null],[null,null,"bad",null],[null,null,"bad",null],[null,null,"bad",null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[-2.845,1.985,-0.709,0.3068,0,0,0],"range":[-3.129,3.129],"tones":["bad","main","bad","main","mute","mute","mute"],"title":{"en":"Share of the gap, chacha - ripe","hi-Latn":"Gap ka hissa, chacha - ripe"}}],"readouts":[{"label":"Chance of chacha","value":"0.03","tone":"good"},{"label":"Sum of shares so far","value":"-1.26","tone":"main"}]},{"caption":{"en":"After desk 4 the reading is \"chacha\". The final answer \"chacha\" has chance 0.54; this part gives +2.28 to the gap.","hi-Latn":"Desk 4 ke baad padhai \"chacha\" hai. Final jawab \"chacha\" ka chance 0.54 hai; ye hissa gap mein +2.28 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["soon","ripe","chacha","soon"],[null,null,null,null]],"tones":[[null,null,"bad",null],[null,null,"bad",null],[null,null,"bad",null],[null,null,"bad",null],[null,null,"good",null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[-2.845,1.985,-0.709,0.3068,2.285,0,0],"range":[-3.129,3.129],"tones":["bad","main","bad","main","main","mute","mute"],"title":{"en":"Share of the gap, chacha - ripe","hi-Latn":"Gap ka hissa, chacha - ripe"}}],"readouts":[{"label":"Chance of chacha","value":"0.54","tone":"good"},{"label":"Sum of shares so far","value":"1.02","tone":"main"}]},{"caption":{"en":"After desk 5 the reading is \"chacha\". The final answer \"chacha\" has chance 0.52; this part gives -0.10 to the gap.","hi-Latn":"Desk 5 ke baad padhai \"chacha\" hai. Final jawab \"chacha\" ka chance 0.52 hai; ye hissa gap mein -0.10 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["soon","ripe","chacha","soon"],["mangoes","ripe","chacha","soon"]],"tones":[[null,null,"bad",null],[null,null,"bad",null],[null,null,"bad",null],[null,null,"bad",null],[null,null,"good",null],[null,null,"good",null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[-2.845,1.985,-0.709,0.3068,2.285,-0.09804,0],"range":[-3.129,3.129],"tones":["bad","main","bad","main","main","bad","mute"],"title":{"en":"Share of the gap, chacha - ripe","hi-Latn":"Gap ka hissa, chacha - ripe"}}],"readouts":[{"label":"Chance of chacha","value":"0.52","tone":"good"},{"label":"Sum of shares so far","value":"0.92","tone":"main"}]},{"caption":{"en":"The shift gives -0.65. All parts add up to the gap 0.27. From row \"desk 4\" on the answer stays.","hi-Latn":"Shift -0.65 deta hai. Saare hisse judkar gap 0.27 bante hain. Row \"desk 4\" se aage jawab wahi rehta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["soon","ripe","chacha","soon"],["mangoes","ripe","chacha","soon"]],"tones":[[null,null,"bad",null],[null,null,"bad",null],[null,null,"bad",null],[null,null,"bad",null],[null,null,"good",null],[null,null,"good",null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[-2.845,1.985,-0.709,0.3068,2.285,-0.09804,-0.6503],"range":[-3.129,3.129],"tones":["bad","main","bad","main","main","bad","bad"],"title":{"en":"Share of the gap, chacha - ripe","hi-Latn":"Gap ka hissa, chacha - ripe"}}],"readouts":[{"label":"Chance of chacha","value":"0.52","tone":"good"},{"label":"Sum of shares so far","value":"0.27","tone":"main"}]}]},{"frames":[{"caption":{"en":"Before the desks the reading is \"soon\". The final answer \"soon\" has chance 0.98; this part gives +1.92 to the gap.","hi-Latn":"Desks se pehle padhai \"soon\" hai. Final jawab \"soon\" ka chance 0.98 hai; ye hissa gap mein +1.92 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[1.92,0,0,0,0,0,0],"range":[-2.431,2.431],"tones":["main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share of the gap, soon - aunt","hi-Latn":"Gap ka hissa, soon - aunt"}}],"readouts":[{"label":"Chance of soon","value":"0.98","tone":"good"},{"label":"Sum of shares so far","value":"1.92","tone":"main"}]},{"caption":{"en":"After desk 1 the reading is \"soon\". The final answer \"soon\" has chance 0.95; this part gives -0.16 to the gap.","hi-Latn":"Desk 1 ke baad padhai \"soon\" hai. Final jawab \"soon\" ka chance 0.95 hai; ye hissa gap mein -0.16 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[1.92,-0.1637,0,0,0,0,0],"range":[-2.431,2.431],"tones":["main","bad","mute","mute","mute","mute","mute"],"title":{"en":"Share of the gap, soon - aunt","hi-Latn":"Gap ka hissa, soon - aunt"}}],"readouts":[{"label":"Chance of soon","value":"0.95","tone":"good"},{"label":"Sum of shares so far","value":"1.76","tone":"main"}]},{"caption":{"en":"After desk 2 the reading is \"soon\". The final answer \"soon\" has chance 0.98; this part gives +2.21 to the gap.","hi-Latn":"Desk 2 ke baad padhai \"soon\" hai. Final jawab \"soon\" ka chance 0.98 hai; ye hissa gap mein +2.21 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[1.92,-0.1637,2.21,0,0,0,0],"range":[-2.431,2.431],"tones":["main","bad","main","mute","mute","mute","mute"],"title":{"en":"Share of the gap, soon - aunt","hi-Latn":"Gap ka hissa, soon - aunt"}}],"readouts":[{"label":"Chance of soon","value":"0.98","tone":"good"},{"label":"Sum of shares so far","value":"3.97","tone":"main"}]},{"caption":{"en":"After desk 3 the reading is \"soon\". The final answer \"soon\" has chance 0.97; this part gives -0.62 to the gap.","hi-Latn":"Desk 3 ke baad padhai \"soon\" hai. Final jawab \"soon\" ka chance 0.97 hai; ye hissa gap mein -0.62 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,null],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[1.92,-0.1637,2.21,-0.616,0,0,0],"range":[-2.431,2.431],"tones":["main","bad","main","bad","mute","mute","mute"],"title":{"en":"Share of the gap, soon - aunt","hi-Latn":"Gap ka hissa, soon - aunt"}}],"readouts":[{"label":"Chance of soon","value":"0.97","tone":"good"},{"label":"Sum of shares so far","value":"3.35","tone":"main"}]},{"caption":{"en":"After desk 4 the reading is \"soon\". The final answer \"soon\" has chance 0.97; this part gives -0.50 to the gap.","hi-Latn":"Desk 4 ke baad padhai \"soon\" hai. Final jawab \"soon\" ka chance 0.97 hai; ye hissa gap mein -0.50 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["soon","ripe","chacha","soon"],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,null]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[1.92,-0.1637,2.21,-0.616,-0.5031,0,0],"range":[-2.431,2.431],"tones":["main","bad","main","bad","bad","mute","mute"],"title":{"en":"Share of the gap, soon - aunt","hi-Latn":"Gap ka hissa, soon - aunt"}}],"readouts":[{"label":"Chance of soon","value":"0.97","tone":"good"},{"label":"Sum of shares so far","value":"2.85","tone":"main"}]},{"caption":{"en":"After desk 5 the reading is \"soon\". The final answer \"soon\" has chance 0.97; this part gives +0.63 to the gap.","hi-Latn":"Desk 5 ke baad padhai \"soon\" hai. Final jawab \"soon\" ka chance 0.97 hai; ye hissa gap mein +0.63 deta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["soon","ripe","chacha","soon"],["mangoes","ripe","chacha","soon"]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[1.92,-0.1637,2.21,-0.616,-0.5031,0.629,0],"range":[-2.431,2.431],"tones":["main","bad","main","bad","bad","main","mute"],"title":{"en":"Share of the gap, soon - aunt","hi-Latn":"Gap ka hissa, soon - aunt"}}],"readouts":[{"label":"Chance of soon","value":"0.97","tone":"good"},{"label":"Sum of shares so far","value":"3.48","tone":"main"}]},{"caption":{"en":"The shift gives +0.34. All parts add up to the gap 3.82. From row \"start\" on the answer stays.","hi-Latn":"Shift +0.34 deta hai. Saare hisse judkar gap 3.82 bante hain. Row \"start\" se aage jawab wahi rehta hai."},"panels":[{"type":"cells","rows":[["mangoes","soon","mangoes","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["mangoes","ripe","ripe","soon"],["soon","ripe","chacha","soon"],["mangoes","ripe","chacha","soon"]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"good"]],"rowNames":["start","desk 1","desk 2","desk 3","desk 4","desk 5"],"colNames":["send","ripe","mangoes","to"],"title":{"en":"Best answer, read early","hi-Latn":"Sabse achha jawab, pehle padha"}},{"type":"bars","names":["start","desk 1","desk 2","desk 3","desk 4","desk 5","shift"],"values":[1.92,-0.1637,2.21,-0.616,-0.5031,0.629,0.3393],"range":[-2.431,2.431],"tones":["main","bad","main","bad","bad","main","main"],"title":{"en":"Share of the gap, soon - aunt","hi-Latn":"Gap ka hissa, soon - aunt"}}],"readouts":[{"label":"Chance of soon","value":"0.97","tone":"good"},{"label":"Sum of shares so far","value":"3.82","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the logit lens do, and how do you split the final gap between two answers among the blocks?",
+    "back": "It sends the row after each block through the last norm and the output table, as if the model ended there. With the norm's scale frozen, scores are linear in the row, so each block's added row has its own exact share, plus one for the shift."
+  },
+  "related": [
+    "ml-keep-the-original-letter",
+    "ml-clean-before-or-after",
+    "ml-tiny-writer-next-word"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Faisla kis desk par hua?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `L n d V` hai. Phir `d` numbers ki rows hain, har line mein ek: `R[0]` ki `n` rows, `R[1]` ki `n` rows, aur aise hi `R[L]` tak; phir `g`; phir `b`; phir `U` ki `V` rows.",
+      "output_format": "Har jagah ke liye, kram se, teen lines: faisle ki desk; `L + 1` chances; `L + 2` hisse. Chances aur hisse 6 decimals ke saath. `0.000001` tak ka farq chalega, ya number 1 se bada ho to uske itne hisse ka.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ L ≤ 12`\n- `1 ≤ n ≤ 60`\n- `1 ≤ d ≤ 48`\n- `2 ≤ V ≤ 1000`\n- `the sum of ((L + 1) * n + V) * d over all cases ≤ 90000`\n- `-100 ≤ every number of R ≤ 100, -10 ≤ every number of g, b and U ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek desk, ek jagah aur do jawab hamesha hote hain.",
+        "ties": "Barabar scores mein chhota jawab number jeetta hai, pehle aur doosre dono jawab ke liye. Tests mein aage ke do scores ya to bilkul barabar hain ya saaf alag.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, 1 se bade numbers mein relative."
+      },
+      "hints": [
+        "Padhai d numbers ki kisi bhi row par chalti hai, isliye saari L + 1 tables ek saath padhi ja sakti hain. Scores ka shape (L + 1, n, V) milta hai. Jawab kis axis par hain?",
+        "Desk ke liye ant se chalo: aakhri j jahan padhai final jawab se alag ho, faisle se theek ek pehle hai. Hisson ke liye final row ko R[0] plus saare farq R[j] - R[j - 1] likho; mean ghatana jod ko nahi todta.",
+        "Scale fix ho to jodi hui row se score tak har step linear hai. Isliye ek hisse ka share d columns par (hissa - uska mean) / s guna g guna (U[A] - U[B]) ka sum hai. Shift kisi desk ka hissa nahi: wo b guna (U[A] - U[B]) ka sum deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek jagah lo, use har desk par seedhe loops se padho, har desk ko baad wali sab desks se jaancho, aur har jodi hui row ko jame hue norm se guzaro."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari tables ek saath padho; aakhri galat padhai se desk milti hai; paas paas ki tables ke farq, jame hue norm se U[A] - U[B] par bheje jaayein to hisse milte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Padhaiyan 0, phir 1, phir se 0 hain. Isliye faisla desk 2 par hota hai. Final scores lagbhag 1.5, -1 aur -0.5 hain. Isliye A 0 hai, B 2 hai aur gap 2 hai. Shuru ki row aur 2 desks 1, -1.5 aur 1.5 dete hain, aur shift 1 deta hai. Chhota sa farq root ke andar wale 0.00001 se aata hai."
+            },
+            {
+              "explanation": "Jagah 0 par padhai 0, 1, 1, 0 hai aur jagah 1 par 2, 2, 0, 2. Dono shuru mein sahi thi, par dono ne baad mein mann badla, isliye dono ka faisla desk 3 par hi hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Pehle hi padhe gaye jawabon ki table: har desk ki ek row, chaar shabdon ke chaar columns, upar se bharti hui. Saath mein bars dikhate hain ki har desk sabse achhe do jawabon ke gap mein kya deti hai. Slider se wo shabd chuno jiske bars dikhne hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Logit lens kya karta hai, aur do jawabon ka final gap blocks mein kaise baanta jaata hai?",
+        "back": "Wo har block ke baad ki row ko aakhri norm aur output table se guzarta hai, jaise model wahin khatam ho. Norm ka scale jama ho to scores row mein linear hain, isliye har block ki jodi row ka apna theek hissa hota hai, aur ek hissa shift ka."
+      }
+    }
+  }
+}

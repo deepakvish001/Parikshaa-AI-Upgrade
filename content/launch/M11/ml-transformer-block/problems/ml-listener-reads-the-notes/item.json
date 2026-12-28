@@ -1,0 +1,509 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-listener-reads-the-notes",
+  "version": 1,
+  "title": "The writer who looks at the notes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1640,
+  "tags": {
+    "topics": [
+      "numpy",
+      "encoder-decoder",
+      "attention",
+      "transformer"
+    ],
+    "patterns": [
+      "cross-attention",
+      "causal-mask",
+      "pre-norm"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own office, numbers and tests; the classic decoder block of the encoder-decoder transformer, in its pre-norm form.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "The transformer block",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `B T S d heads m` and a line with the `B` values of `lens`. Then come rows of numbers, one row a line: `B * T` rows of `Y` (letter 0 first), `B * S` rows of `notes`, and the matrices `sq, sk, sv, so, cq, ck, cv, co, f1, f2` in this order.",
+  "output_format": "For every case `B * T` lines with `d` numbers each, letter 0 first, with 6 decimals. A difference up to `0.000001` is accepted, or that part of the number when it is larger than 1.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ B ≤ 8`\n- `1 ≤ T, S ≤ 150`\n- `1 ≤ d ≤ 32, heads divides d`\n- `1 ≤ m ≤ 64`\n- `the sum of B * (T + S) * d over all cases ≤ 70000`\n- `1 ≤ lens[b] ≤ S`\n- `-100 ≤ every number of Y and notes ≤ 100, -5 ≤ every number of the matrices ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "heads",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "lens",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every letter has at least one written word and one real note.",
+    "floating": "Every number is compared with a tolerance of 0.000001, relative for numbers larger than 1."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-letter-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Cuts all notes at the longest letter of the batch, so shorter letters still read their filler."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-notes-read-in-order-too.py"
+      },
+      "expect": "WA",
+      "why": "Uses the triangle on the notes as well, so the first word written cannot see the end of the source."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raw-exponentials.py"
+      },
+      "expect": "WA",
+      "why": "Skips taking off the largest score, so large scores overflow and very low ones all become 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cleans-the-notes-again.py"
+      },
+      "expect": "WA",
+      "why": "Normalises the notes a second time although the block must use them as they are."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 3 2 1 2\n3\n3 1\n0 4\n1 0\n0 1\n2 2\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n",
+          "expected": "6.143960 0.708025\n-0.180363 7.032349\n",
+          "explanation": "Word 0 sees only itself: its cleaned row is (1, -1) up to the 0.00001, so it becomes (4, 0). For the notes its weights are 0.575975, 0.140029 and 0.283996, which adds (1.143966, 0.708020). The last part adds (1, 0), because the negative number is cut to 0."
+        },
+        {
+          "input": "1\n1 2 3 4 2 1\n2\n1 0 2 -1\n0 1 1 0\n1 0 0 1\n0 2 1 0\n50 50 50 50\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n0 1 0 0\n1 0 0 0\n0 0 0 1\n0 0 1 0\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 1 0 0\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1\n-1\n0.5\n0\n1 0 0.5 -1\n",
+          "expected": "5.692781 -1.115826 4.489705 -3.721731\n4.343350 0.133730 3.280086 -2.452613\n",
+          "explanation": "Two heads of 2 columns each. Only the first 2 of the 3 notes are real, so the row of 50s must not change anything."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1\n1\n3\n2\n1\n1\n1\n1\n1\n1\n2\n1\n1\n1\n",
+          "note": "one word, one note, one number: norm gives 0"
+        },
+        {
+          "input": "1\n1 1 2 2 1 1\n2\n1 -1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1\n1\n1 1\n",
+          "note": "one word written, two notes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 3 2 2 1\n1 3\n1 2\n1 2\n4 1\n90 -90\n-90 90\n4 1\n1 3\n2 2\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1\n0\n1 -1\n",
+          "note": "two letters with 1 and 3 real notes"
+        },
+        {
+          "input": "1\n1 2 3 2 1 1\n3\n100 -100\n-100 100\n100 100\n-100 100\n100 -100\n5 5\n-5 5\n5 -5\n5 5\n1 0\n0 1\n1 0\n0 1\n5 -5\n5 5\n5 5\n-5 5\n1 0\n0 1\n0.1 0\n0 0.1\n1\n-1\n1 1\n",
+          "note": "notes and matrices at their limits: scores in the thousands"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 2 2 1 2\n2\n4 4\n4 4\n-1 -1\n1 2\n3 -1\n1 2\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n2 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 -1\n0 1\n1 0\n0 1\n",
+          "note": "rows with equal numbers: the variance is 0"
+        },
+        {
+          "input": "1\n1 4 2 2 2 1\n1\n1 0\n0 1\n2 -1\n-1 3\n1 1\n-70 70\n1 0\n0 1\n0 1\n1 0\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n2 0\n0 1\n1 0\n0 1\n1\n2\n0.5 -0.5\n",
+          "note": "more written words than notes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          10,
+          3,
+          4,
+          6,
+          4,
+          5,
+          "single"
+        ],
+        [
+          42,
+          10,
+          2,
+          6,
+          3,
+          4,
+          3,
+          "all"
+        ],
+        [
+          43,
+          12,
+          4,
+          3,
+          5,
+          6,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          3,
+          5,
+          5,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          3,
+          3,
+          7,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          15,
+          2,
+          6,
+          4,
+          4,
+          6,
+          "loud"
+        ],
+        [
+          14,
+          20,
+          4,
+          4,
+          4,
+          4,
+          4,
+          "all"
+        ],
+        [
+          15,
+          12,
+          3,
+          5,
+          6,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          3,
+          4,
+          6,
+          4,
+          3,
+          "single"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          8,
+          110,
+          150,
+          32,
+          64,
+          "full"
+        ],
+        [
+          22,
+          12,
+          6,
+          30,
+          40,
+          16,
+          32,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          8,
+          150,
+          80,
+          32,
+          64,
+          "full"
+        ],
+        [
+          32,
+          30,
+          6,
+          12,
+          20,
+          8,
+          8,
+          "loud"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Both attentions are the same machine. What differs is only who asks, who answers, and which rows may be seen. Write one helper that takes a table of allowed pairs.",
+    "The first table of allowed pairs has shape (T, T) and is the same for every letter: the column is not larger than the row. The second has no order in it: a column is allowed when it is smaller than the length of that letter, whatever the row.",
+    "Shape the scores as (B, heads, T, S) and the lengths as (B, 1, 1, S). Put minus infinity where a pair is not allowed, take off the largest score of each row, then use the exponential. Clean Y again before each part, because it has changed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B T (T + S) d + B (T + S) d^2 + B T d m)",
+      "space": "O((T + S) d)",
+      "summary": "Take one letter at a time, cut it to its real notes, and write every word with plain loops over the rows it may see."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B T (T + S) d + B (T + S) d^2 + B T d m)",
+      "space": "O(B heads T (T + S))",
+      "summary": "One attention helper with a table of allowed pairs, used twice: a triangle for the written words, a length test for the notes; then the feed-forward part."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two heat maps of attention weights, one row for each written word. The left one, over the written words, fills only a triangle. The right one, over the notes, fills whole rows up to the last real note. The slider sets how many notes are real.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"real","kind":"slider","label":{"en":"Real notes","hi-Latn":"Asli notes"},"values":["1","2","3","4","5"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"\"chachi\" sees 1 of 4 written words, and each real note (1 of 5). It looks most at \"please\" (1.00). x = not allowed.","hi-Latn":"\"chachi\" ko 4 mein se 1 likhe shabd dikhte hain, aur har asli note (5 mein se 1). Sabse zyada \"please\" ko dekhta hai (1.00). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","bad","bad","bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[1,"x","x","x","x"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["second","bad","bad","bad","bad"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"1","tone":"main"},{"label":"Notes seen","value":"1","tone":"second"},{"label":"Filler notes","value":"4","tone":"bad"}]},{"caption":{"en":"\"ko\" sees 2 of 4 written words, and each real note (1 of 5). It looks most at \"please\" (1.00). x = not allowed.","hi-Latn":"\"ko\" ko 4 mein se 2 likhe shabd dikhte hain, aur har asli note (5 mein se 1). Sabse zyada \"please\" ko dekhta hai (1.00). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main","main","bad","bad"],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[1,"x","x","x","x"],[1,"x","x","x","x"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["second","bad","bad","bad","bad"],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"2","tone":"main"},{"label":"Notes seen","value":"1","tone":"second"},{"label":"Filler notes","value":"4","tone":"bad"}]},{"caption":{"en":"\"aam\" sees 3 of 4 written words, and each real note (1 of 5). It looks most at \"please\" (1.00). x = not allowed.","hi-Latn":"\"aam\" ko 4 mein se 3 likhe shabd dikhte hain, aur har asli note (5 mein se 1). Sabse zyada \"please\" ko dekhta hai (1.00). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[0.15,0.48,0.37,"x"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","bad"],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[1,"x","x","x","x"],[1,"x","x","x","x"],[1,"x","x","x","x"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["second","bad","bad","bad","bad"],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"3","tone":"main"},{"label":"Notes seen","value":"1","tone":"second"},{"label":"Filler notes","value":"4","tone":"bad"}]},{"caption":{"en":"\"bhejo\" sees 4 of 4 written words, and each real note (1 of 5). It looks most at \"please\" (1.00). x = not allowed.","hi-Latn":"\"bhejo\" ko 4 mein se 4 likhe shabd dikhte hain, aur har asli note (5 mein se 1). Sabse zyada \"please\" ko dekhta hai (1.00). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[0.15,0.48,0.37,"x"],[0.02,0.02,0.63,0.33]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[1,"x","x","x","x"],[1,"x","x","x","x"],[1,"x","x","x","x"],[1,"x","x","x","x"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["second","bad","bad","bad","bad"]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"4","tone":"main"},{"label":"Notes seen","value":"1","tone":"second"},{"label":"Filler notes","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"\"chachi\" sees 1 of 4 written words, and each real note (2 of 5). It looks most at \"please\" (0.69). x = not allowed.","hi-Latn":"\"chachi\" ko 4 mein se 1 likhe shabd dikhte hain, aur har asli note (5 mein se 2). Sabse zyada \"please\" ko dekhta hai (0.69). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","bad","bad","bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.69,0.31,"x","x","x"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["second","second","bad","bad","bad"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"1","tone":"main"},{"label":"Notes seen","value":"2","tone":"second"},{"label":"Filler notes","value":"3","tone":"bad"}]},{"caption":{"en":"\"ko\" sees 2 of 4 written words, and each real note (2 of 5). It looks most at \"please\" (0.70). x = not allowed.","hi-Latn":"\"ko\" ko 4 mein se 2 likhe shabd dikhte hain, aur har asli note (5 mein se 2). Sabse zyada \"please\" ko dekhta hai (0.70). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main","main","bad","bad"],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.69,0.31,"x","x","x"],[0.7,0.3,"x","x","x"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["second","second","bad","bad","bad"],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"2","tone":"main"},{"label":"Notes seen","value":"2","tone":"second"},{"label":"Filler notes","value":"3","tone":"bad"}]},{"caption":{"en":"\"aam\" sees 3 of 4 written words, and each real note (2 of 5). It looks most at \"send\" (0.76). x = not allowed.","hi-Latn":"\"aam\" ko 4 mein se 3 likhe shabd dikhte hain, aur har asli note (5 mein se 2). Sabse zyada \"send\" ko dekhta hai (0.76). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[0.15,0.48,0.37,"x"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","bad"],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.69,0.31,"x","x","x"],[0.7,0.3,"x","x","x"],[0.24,0.76,"x","x","x"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["second","second","bad","bad","bad"],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"3","tone":"main"},{"label":"Notes seen","value":"2","tone":"second"},{"label":"Filler notes","value":"3","tone":"bad"}]},{"caption":{"en":"\"bhejo\" sees 4 of 4 written words, and each real note (2 of 5). It looks most at \"send\" (0.88). x = not allowed.","hi-Latn":"\"bhejo\" ko 4 mein se 4 likhe shabd dikhte hain, aur har asli note (5 mein se 2). Sabse zyada \"send\" ko dekhta hai (0.88). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[0.15,0.48,0.37,"x"],[0.02,0.02,0.63,0.33]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.69,0.31,"x","x","x"],[0.7,0.3,"x","x","x"],[0.24,0.76,"x","x","x"],[0.12,0.88,"x","x","x"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["second","second","bad","bad","bad"]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"4","tone":"main"},{"label":"Notes seen","value":"2","tone":"second"},{"label":"Filler notes","value":"3","tone":"bad"}]}]},{"frames":[{"caption":{"en":"\"chachi\" sees 1 of 4 written words, and each real note (3 of 5). It looks most at \"please\" (0.65). x = not allowed.","hi-Latn":"\"chachi\" ko 4 mein se 1 likhe shabd dikhte hain, aur har asli note (5 mein se 3). Sabse zyada \"please\" ko dekhta hai (0.65). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","bad","bad","bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.65,0.3,0.05,"x","x"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["second","second","second","bad","bad"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"1","tone":"main"},{"label":"Notes seen","value":"3","tone":"second"},{"label":"Filler notes","value":"2","tone":"bad"}]},{"caption":{"en":"\"ko\" sees 2 of 4 written words, and each real note (3 of 5). It looks most at \"please\" (0.44). x = not allowed.","hi-Latn":"\"ko\" ko 4 mein se 2 likhe shabd dikhte hain, aur har asli note (5 mein se 3). Sabse zyada \"please\" ko dekhta hai (0.44). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main","main","bad","bad"],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.65,0.3,0.05,"x","x"],[0.44,0.19,0.37,"x","x"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["second","second","second","bad","bad"],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"2","tone":"main"},{"label":"Notes seen","value":"3","tone":"second"},{"label":"Filler notes","value":"2","tone":"bad"}]},{"caption":{"en":"\"aam\" sees 3 of 4 written words, and each real note (3 of 5). It looks most at \"mangoes\" (0.51). x = not allowed.","hi-Latn":"\"aam\" ko 4 mein se 3 likhe shabd dikhte hain, aur har asli note (5 mein se 3). Sabse zyada \"mangoes\" ko dekhta hai (0.51). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[0.15,0.48,0.37,"x"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","bad"],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.65,0.3,0.05,"x","x"],[0.44,0.19,0.37,"x","x"],[0.12,0.37,0.51,"x","x"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["second","second","second","bad","bad"],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"3","tone":"main"},{"label":"Notes seen","value":"3","tone":"second"},{"label":"Filler notes","value":"2","tone":"bad"}]},{"caption":{"en":"\"bhejo\" sees 4 of 4 written words, and each real note (3 of 5). It looks most at \"send\" (0.56). x = not allowed.","hi-Latn":"\"bhejo\" ko 4 mein se 4 likhe shabd dikhte hain, aur har asli note (5 mein se 3). Sabse zyada \"send\" ko dekhta hai (0.56). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[0.15,0.48,0.37,"x"],[0.02,0.02,0.63,0.33]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.65,0.3,0.05,"x","x"],[0.44,0.19,0.37,"x","x"],[0.12,0.37,0.51,"x","x"],[0.08,0.56,0.36,"x","x"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["second","second","second","bad","bad"]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"4","tone":"main"},{"label":"Notes seen","value":"3","tone":"second"},{"label":"Filler notes","value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"\"chachi\" sees 1 of 4 written words, and each real note (4 of 5). It looks most at \"please\" (0.49). x = not allowed.","hi-Latn":"\"chachi\" ko 4 mein se 1 likhe shabd dikhte hain, aur har asli note (5 mein se 4). Sabse zyada \"please\" ko dekhta hai (0.49). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","bad","bad","bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.49,0.23,0.04,0.24,"x"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["second","second","second","second","bad"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"1","tone":"main"},{"label":"Notes seen","value":"4","tone":"second"},{"label":"Filler notes","value":"1","tone":"bad"}]},{"caption":{"en":"\"ko\" sees 2 of 4 written words, and each real note (4 of 5). It looks most at \"to\" (0.75). x = not allowed.","hi-Latn":"\"ko\" ko 4 mein se 2 likhe shabd dikhte hain, aur har asli note (5 mein se 4). Sabse zyada \"to\" ko dekhta hai (0.75). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main","main","bad","bad"],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.49,0.23,0.04,0.24,"x"],[0.11,0.05,0.09,0.75,"x"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["second","second","second","second","bad"],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"2","tone":"main"},{"label":"Notes seen","value":"4","tone":"second"},{"label":"Filler notes","value":"1","tone":"bad"}]},{"caption":{"en":"\"aam\" sees 3 of 4 written words, and each real note (4 of 5). It looks most at \"mangoes\" (0.44). x = not allowed.","hi-Latn":"\"aam\" ko 4 mein se 3 likhe shabd dikhte hain, aur har asli note (5 mein se 4). Sabse zyada \"mangoes\" ko dekhta hai (0.44). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[0.15,0.48,0.37,"x"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","bad"],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.49,0.23,0.04,0.24,"x"],[0.11,0.05,0.09,0.75,"x"],[0.1,0.32,0.44,0.13,"x"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["second","second","second","second","bad"],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"3","tone":"main"},{"label":"Notes seen","value":"4","tone":"second"},{"label":"Filler notes","value":"1","tone":"bad"}]},{"caption":{"en":"\"bhejo\" sees 4 of 4 written words, and each real note (4 of 5). It looks most at \"send\" (0.45). x = not allowed.","hi-Latn":"\"bhejo\" ko 4 mein se 4 likhe shabd dikhte hain, aur har asli note (5 mein se 4). Sabse zyada \"send\" ko dekhta hai (0.45). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[0.15,0.48,0.37,"x"],[0.02,0.02,0.63,0.33]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.49,0.23,0.04,0.24,"x"],[0.11,0.05,0.09,0.75,"x"],[0.1,0.32,0.44,0.13,"x"],[0.06,0.45,0.29,0.19,"x"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["second","second","second","second","bad"]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"4","tone":"main"},{"label":"Notes seen","value":"4","tone":"second"},{"label":"Filler notes","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"\"chachi\" sees 1 of 4 written words, and each real note (5 of 5). It looks most at \"aunt\" (0.56). x = not allowed.","hi-Latn":"\"chachi\" ko 4 mein se 1 likhe shabd dikhte hain, aur har asli note (5 mein se 5). Sabse zyada \"aunt\" ko dekhta hai (0.56). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","bad","bad","bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.22,0.1,0.02,0.11,0.56],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["second","second","second","second","second"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"1","tone":"main"},{"label":"Notes seen","value":"5","tone":"second"},{"label":"Filler notes","value":"0","tone":"bad"}]},{"caption":{"en":"\"ko\" sees 2 of 4 written words, and each real note (5 of 5). It looks most at \"to\" (0.63). x = not allowed.","hi-Latn":"\"ko\" ko 4 mein se 2 likhe shabd dikhte hain, aur har asli note (5 mein se 5). Sabse zyada \"to\" ko dekhta hai (0.63). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main","main","bad","bad"],[null,null,null,null],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.22,0.1,0.02,0.11,0.56],[0.09,0.04,0.08,0.63,0.16],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["second","second","second","second","second"],[null,null,null,null,null],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"2","tone":"main"},{"label":"Notes seen","value":"5","tone":"second"},{"label":"Filler notes","value":"0","tone":"bad"}]},{"caption":{"en":"\"aam\" sees 3 of 4 written words, and each real note (5 of 5). It looks most at \"mangoes\" (0.39). x = not allowed.","hi-Latn":"\"aam\" ko 4 mein se 3 likhe shabd dikhte hain, aur har asli note (5 mein se 5). Sabse zyada \"mangoes\" ko dekhta hai (0.39). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[0.15,0.48,0.37,"x"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","bad"],[null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.22,0.1,0.02,0.11,0.56],[0.09,0.04,0.08,0.63,0.16],[0.09,0.29,0.39,0.12,0.12],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["second","second","second","second","second"],[null,null,null,null,null]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"3","tone":"main"},{"label":"Notes seen","value":"5","tone":"second"},{"label":"Filler notes","value":"0","tone":"bad"}]},{"caption":{"en":"\"bhejo\" sees 4 of 4 written words, and each real note (5 of 5). It looks most at \"send\" (0.41). x = not allowed.","hi-Latn":"\"bhejo\" ko 4 mein se 4 likhe shabd dikhte hain, aur har asli note (5 mein se 5). Sabse zyada \"send\" ko dekhta hai (0.41). x = mana hai."},"panels":[{"type":"cells","rows":[[1,"x","x","x"],[0.7,0.3,"x","x"],[0.15,0.48,0.37,"x"],[0.02,0.02,0.63,0.33]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["chachi","ko","aam","bhejo"],"title":{"en":"Looks at written words","hi-Latn":"Likhe shabd dekhta hai"}},{"type":"cells","rows":[[0.22,0.1,0.02,0.11,0.56],[0.09,0.04,0.08,0.63,0.16],[0.09,0.29,0.39,0.12,0.12],[0.06,0.41,0.26,0.17,0.1]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["second","second","second","second","second"]],"heat":[0,1],"rowNames":["chachi","ko","aam","bhejo"],"colNames":["please","send","mangoes","to","aunt"],"title":{"en":"Looks at the notes","hi-Latn":"Notes dekhta hai"}}],"readouts":[{"label":"Written words seen","value":"4","tone":"main"},{"label":"Notes seen","value":"5","tone":"second"},{"label":"Filler notes","value":"0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A decoder block has two attentions. How do their masks differ?",
+    "back": "Over its own words the mask is a triangle: word t sees words 0 to t. Over the encoder's notes there is no order: every word sees all real source rows of its own letter, and never the filler."
+  },
+  "related": [
+    "ml-clean-before-or-after",
+    "ml-same-desk-every-word",
+    "ml-tiny-writer-next-word"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Likhne wala jo notes dekhta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein pehle line `B T S d heads m` hai aur phir `lens` ki `B` values ki line. Uske baad numbers ki rows hain, har line mein ek row: `Y` ki `B * T` rows (pehle chitthi 0), `notes` ki `B * S` rows, aur matrices `sq, sk, sv, so, cq, ck, cv, co, f1, f2` isi kram mein.",
+      "output_format": "Har case ke liye `B * T` lines, har ek mein `d` numbers, pehle chitthi 0, 6 decimals ke saath. `0.000001` tak ka farq chalega, ya number 1 se bada ho to uske itne hisse ka.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ B ≤ 8`\n- `1 ≤ T, S ≤ 150`\n- `1 ≤ d ≤ 32, heads divides d`\n- `1 ≤ m ≤ 64`\n- `the sum of B * (T + S) * d over all cases ≤ 70000`\n- `1 ≤ lens[b] ≤ S`\n- `-100 ≤ every number of Y and notes ≤ 100, -5 ≤ every number of the matrices ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Har chitthi mein kam se kam ek likha shabd aur ek asli note hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, 1 se bade numbers mein relative."
+      },
+      "hints": [
+        "Dono attention ek hi machine hain. Farq bas itna hai ki kaun poochta hai, kaun jawab deta hai, aur kaunsi rows dikh sakti hain. Ek helper likho jo allowed jodon ki table leta ho.",
+        "Allowed jodon ki pehli table ka shape (T, T) hai aur har chitthi ke liye ek jaisi hai: column row se bada nahi. Doosri mein koi kram nahi: column tab allowed hai jab wo us chitthi ki length se chhota ho, row koi bhi ho.",
+        "Scores ka shape (B, heads, T, S) rakho aur lengths ka (B, 1, 1, S). Jo jod allowed nahi wahan minus infinity rakho, har row ka sabse bada score ghatao, phir exponential lo. Har hisse se pehle Y ko phir saaf karo, kyunki wo badal chuka hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek chitthi lo, uske sirf asli notes rakho, aur har shabd ke liye un rows par seedhe loop chalao jo use dikh sakti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Allowed jodon ki table lene wala ek attention helper, do baar: likhe shabdon ke liye triangle, notes ke liye length ki jaanch; phir feed-forward hissa."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shabd 0 sirf khud ko dekhta hai: uski saaf row 0.00001 ke farq tak (1, -1) hai, isliye wo (4, 0) ban jaata hai. Notes ke liye uske weights 0.575975, 0.140029 aur 0.283996 hain, jisse (1.143966, 0.708020) judta hai. Aakhri hissa (1, 0) jodta hai, kyunki negative number 0 ho jaata hai."
+            },
+            {
+              "explanation": "2 columns wale do heads. 3 mein se sirf pehle 2 notes asli hain, isliye 50 wali row se kuch nahi badalna chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Attention weights ke do heat maps, har likhe shabd ki ek row. Baayan, likhe shabdon par, sirf ek triangle bharta hai. Daayan, notes par, aakhri asli note tak poori rows bharta hai. Slider batata hai ki kitne notes asli hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Decoder block mein do attention hote hain. Unke masks mein kya farq hai?",
+        "back": "Apne shabdon par mask triangle hai: shabd t ko 0 se t tak dikhta hai. Encoder ke notes par koi kram nahi: har shabd apni chitthi ki saari asli source rows dekhta hai, filler kabhi nahi."
+      }
+    }
+  }
+}
