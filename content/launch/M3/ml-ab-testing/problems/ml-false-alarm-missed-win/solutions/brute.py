@@ -29,7 +29,7 @@ def main():
         at += n
         real = [int(x) for x in data[at:at + n]]
         at += n
-        print("%.6f %.6f %.6f" % error_rates(p_values, real, alpha))
+        print("%.9f %.9f %.9f" % error_rates(p_values, real, alpha))
 
 
 main()

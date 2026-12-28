@@ -20,7 +20,7 @@ def main():
         minutes = [float(x) for x in data[at:at + n]]
         at += n
         z, p = off_claim(minutes, claim, sigma)
-        print("%.6f %.6f" % (z, p))
+        print("%.9f %.9f" % (z, p))
 
 
 main()

@@ -22,7 +22,7 @@ def main():
         old_counts = np.array(data[at + 1 + k:at + 1 + 2 * k], dtype=np.int64)
         at += 1 + 2 * k
         old, wasted = old_book_cost(new_counts, old_counts)
-        print("%.6f %.6f" % (old, wasted))
+        print("%.9f %.9f" % (old, wasted))
 
 
 main()

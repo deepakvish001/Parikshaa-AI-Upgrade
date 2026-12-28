@@ -19,7 +19,7 @@ def main():
         at += n * k
         first, second = two_gaps(A, B)
         for x, y in zip(first, second):
-            out.append("%.6f %.6f" % (x, y))
+            out.append("%.9f %.9f" % (x, y))
     print("\n".join(out))
 
 

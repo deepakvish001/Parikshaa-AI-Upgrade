@@ -25,8 +25,8 @@ def main():
         b = np.array(data[at:at + n2 * k], dtype=np.float64).reshape(n2, k)
         at += n2 * k
         t, df = gap_per_metric(a, b)
-        print(" ".join("%.6f" % x for x in t))
-        print(" ".join("%.6f" % x for x in df))
+        print(" ".join("%.9f" % x for x in t))
+        print(" ".join("%.9f" % x for x in df))
 
 
 main()

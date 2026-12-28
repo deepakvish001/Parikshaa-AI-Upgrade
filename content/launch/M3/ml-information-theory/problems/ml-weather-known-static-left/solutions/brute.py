@@ -28,7 +28,7 @@ def main():
             cells = [x for row in rows for x in row]
             n = sum(cells)
             five = [entropy(cells), entropy([sum(x) for x in rows]), entropy([sum(x) for x in cols]), inside(rows, n), inside(cols, n)]
-            print(" ".join("%.6f" % x for x in five))
+            print(" ".join("%.9f" % x for x in five))
 
 
 main()

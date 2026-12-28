@@ -24,7 +24,7 @@ def main():
         T = data[at:at + s * r * c].reshape(s, r, c).copy()
         at += s * r * c
         for row in five_entropies(T):
-            out.append(" ".join("%.6f" % x for x in row))
+            out.append(" ".join("%.9f" % x for x in row))
     print("\n".join(out))
 
 

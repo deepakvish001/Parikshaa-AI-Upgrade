@@ -19,7 +19,7 @@ def main():
     data = [int(x) for x in sys.stdin.read().split()]
     for i in range(data[0]):
         z, p = compare_rates(*data[1 + 4 * i:5 + 4 * i])
-        print("%.6f %.6f" % (z, p))
+        print("%.9f %.9f" % (z, p))
 
 
 main()

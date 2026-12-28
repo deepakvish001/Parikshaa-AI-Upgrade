@@ -23,7 +23,7 @@ def main():
         rows = [shares(data[at + i * k:at + (i + 1) * k]) for i in range(2 * n)]
         at += 2 * n * k
         for i in range(n):
-            print("%.6f %.6f" % (gap(rows[i], rows[n + i]), gap(rows[n + i], rows[i])))
+            print("%.9f %.9f" % (gap(rows[i], rows[n + i]), gap(rows[n + i], rows[i])))
 
 
 main()

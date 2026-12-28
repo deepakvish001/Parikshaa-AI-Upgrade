@@ -29,7 +29,7 @@ def main():
         at += 2
         table = data[at:at + r * c].reshape(r, c)
         at += r * c
-        print("%.6f %d %d %d %.6f" % tuple(link_in_table(table)))
+        print("%.9f %d %d %d %.9f" % tuple(link_in_table(table)))
 
 
 main()

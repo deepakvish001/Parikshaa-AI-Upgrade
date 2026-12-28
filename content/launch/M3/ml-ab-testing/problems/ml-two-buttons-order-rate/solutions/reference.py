@@ -21,7 +21,7 @@ def main():
     out = []
     for i in range(data[0]):
         z, p = compare_rates(*data[1 + 4 * i:5 + 4 * i])
-        out.append("%.6f %.6f" % (z, p))
+        out.append("%.9f %.9f" % (z, p))
     print("\n".join(out))
 
 

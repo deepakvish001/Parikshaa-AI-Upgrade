@@ -20,7 +20,7 @@ def main():
         minutes = np.array(data[at:at + n], dtype=np.float64)
         at += n
         z, p = off_claim(minutes, claim, sigma)
-        print("%.6f %.6f" % (z, p))
+        print("%.9f %.9f" % (z, p))
 
 
 main()

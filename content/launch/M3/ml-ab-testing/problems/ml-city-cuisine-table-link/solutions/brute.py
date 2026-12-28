@@ -31,7 +31,7 @@ def main():
         at += 2
         table = [data[at + i * c:at + (i + 1) * c] for i in range(r)]
         at += r * c
-        print("%.6f %d %d %d %.6f" % link_in_table(table))
+        print("%.9f %d %d %d %.9f" % link_in_table(table))
 
 
 main()

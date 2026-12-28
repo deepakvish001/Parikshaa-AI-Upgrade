@@ -25,7 +25,7 @@ def main():
         new = [int(x) for x in data[at + 1:at + 1 + k]]
         old = [int(x) for x in data[at + 1 + k:at + 1 + 2 * k]]
         at += 1 + 2 * k
-        print("%.6f %.6f" % old_book_cost(new, old))
+        print("%.9f %.9f" % old_book_cost(new, old))
 
 
 main()

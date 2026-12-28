@@ -29,8 +29,8 @@ def main():
             rows.append([float(x) for x in data[at:at + k]])
             at += k
         answers = [one_metric([r[j] for r in rows[:n1]], [r[j] for r in rows[n1:]]) for j in range(k)]
-        print(" ".join("%.6f" % x[0] for x in answers))
-        print(" ".join("%.6f" % x[1] for x in answers))
+        print(" ".join("%.9f" % x[0] for x in answers))
+        print(" ".join("%.9f" % x[1] for x in answers))
 
 
 main()

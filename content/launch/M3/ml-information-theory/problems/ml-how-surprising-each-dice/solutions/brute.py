@@ -24,8 +24,8 @@ def main():
         counts = [int(x) for x in data[at + 1:at + 1 + k]]
         at += 1 + k
         s, h = face_surprise(counts)
-        print(" ".join("%.6f" % x for x in s))
-        print("%.6f" % h)
+        print(" ".join("%.9f" % x for x in s))
+        print("%.9f" % h)
 
 
 main()

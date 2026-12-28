@@ -29,8 +29,8 @@ def main():
         chances = [float(x) for x in data[at:at + sum(lengths)]]
         at += len(chances)
         each, whole = guess_sizes(chances, lengths)
-        print(" ".join("%.6f" % x for x in each))
-        print("%.6f" % whole)
+        print(" ".join("%.9f" % x for x in each))
+        print("%.9f" % whole)
 
 
 main()

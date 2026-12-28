@@ -17,7 +17,7 @@ def main():
         real = np.array(data[at:at + n], dtype=np.int64)
         at += n
         one, two, power = error_rates(p_values, real, alpha)
-        print("%.6f %.6f %.6f" % (one, two, power))
+        print("%.9f %.9f %.9f" % (one, two, power))
 
 
 main()

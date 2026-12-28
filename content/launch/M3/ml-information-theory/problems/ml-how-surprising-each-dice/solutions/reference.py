@@ -19,8 +19,8 @@ def main():
         counts = np.array(data[at + 1:at + 1 + k], dtype=np.int64)
         at += 1 + k
         surprise, average = face_surprise(counts)
-        print(" ".join("%.6f" % x for x in surprise))
-        print("%.6f" % average)
+        print(" ".join("%.9f" % x for x in surprise))
+        print("%.9f" % average)
 
 
 main()

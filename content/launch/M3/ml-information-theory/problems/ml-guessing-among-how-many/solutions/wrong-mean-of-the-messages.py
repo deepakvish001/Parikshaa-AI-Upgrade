@@ -22,8 +22,8 @@ def main():
         chances = np.array(data[at:at + n], dtype=np.float64)
         at += n
         each, whole = guess_sizes(chances, lengths)
-        print(" ".join("%.6f" % x for x in each))
-        print("%.6f" % whole)
+        print(" ".join("%.9f" % x for x in each))
+        print("%.9f" % whole)
 
 
 main()
