@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-best-of-many-tweaks-by-luck",
+  "version": 1,
+  "title": "The best of many tweaks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "wrong-claims",
+      "seeds",
+      "many-comparisons"
+    ],
+    "patterns": [
+      "sign-flip-test",
+      "max-statistic",
+      "step-down",
+      "suffix-maximum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Sign-flip tests with the largest total and a step-down walk are known statistics; the story, the scores and the tests are invented by us.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "A researcher's eye",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m`. The next line holds the `n` scores of the base, one for each seed. Then come `m` lines, one for each tweak, with its `n` scores in the same order of seeds.",
+  "output_format": "Four lines for every case: luck and best with 6 decimals; the `m` own counts; the `m` full counts; the `m` step counts. Luck and best may differ by up to `0.000002`, relative to the value when it is over 1. The counts are whole numbers and must be exact.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 16`\n- `1 ≤ m ≤ 200`\n- the sum of $2^n \\cdot m$ over all cases is at most `4000000`\n- `0 ≤ score ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "the sum over all cases of 2^n times m is at most 4000000"
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one seed and one tweak.",
+    "ties": "A total equal to the real one counts. Tweaks with equal real totals get equal step counts.",
+    "floating": "Luck and best are compared with a tolerance of 0.000002, relative to the value when it is over 1; counts are exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-totals-do-not-count.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the worlds with a strictly larger total, so even the real world is left out and a p-value can be 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-multiplies-by-the-number-of-tweaks.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the own count by the number of tweaks for the full count. That is only an upper limit: tweaks that rise and fall together share their luck."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-may-fall-again.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the last step, so a tweak with a smaller total can look surer than the one above it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-weaker-tweaks.py"
+      },
+      "expect": "WA",
+      "why": "Compares the tweak at place i with places 1 to i instead of places i to m, so the clear winners stay in the comparison and the weak tweaks leave it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-both-sides-count.py"
+      },
+      "expect": "WA",
+      "why": "Uses the size of the totals without their sign, so a world where a tweak is much worse counts as evidence too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-world-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Adds up every total of every world with plain loops."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n50 52 47\n54 55 49\n55 51 48\n",
+          "expected": "0.666667 3.000000\n1 3\n1 4\n1 3\n",
+          "explanation": "The differences are 4, 3, 2 and 5, -1, 1, so the real totals are 9 and 5. Only the real world gives tweak 1 a total of 9. Four of the 8 worlds have some total of 5 or more: that is the full count of tweak 2."
+        },
+        {
+          "input": "2\n4 3\n600 610 590 605\n604 613 595 607\n609 604 601 603\n601 611 591 606\n2 2\n70 80\n73 81\n72 78\n",
+          "expected": "1.718750 3.500000\n1 4 1\n4 4 9\n4 4 4\n0.750000 2.000000\n1 3\n2 3\n2 3\n",
+          "explanation": "In case 1 the real totals are 14, 12 and 4. Tweak 3 gains exactly 1 with every seed, so alone it is matched by one world; its step count is lifted to the 4 of the tweak at the place before it. In case 2 there are only four worlds."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n10\n12\n",
+          "note": "one seed, one tweak"
+        },
+        {
+          "input": "1\n1 1\n7\n7\n",
+          "note": "one seed, the tweak changes nothing: both worlds are equal to the real one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n0 100000 0\n100000 0 100000\n100000 100000 100000\n0 0 0\n",
+          "note": "the lowest and the highest scores"
+        },
+        {
+          "input": "1\n16 1\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16\n2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17\n",
+          "note": "sixteen seeds, one tweak, always better by one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3\n50 50 50 50\n48 47 49 50\n40 41 42 43\n49 49 49 48\n",
+          "note": "every tweak is worse than the base"
+        },
+        {
+          "input": "1\n4 4\n20 20 20 20\n24 20 20 20\n21 21 21 21\n30 14 22 18\n19 25 18 22\n",
+          "note": "equal real totals from different differences"
+        },
+        {
+          "input": "1\n5 3\n80 82 79 85 81\n84 83 85 86 80\n84 83 85 86 80\n84 83 85 86 80\n",
+          "note": "the same tweak entered three times"
+        },
+        {
+          "input": "1\n5 3\n500 500 500 500 500\n540 470 530 480 520\n502 502 502 502 502\n495 507 498 503 499\n",
+          "note": "a small steady tweak under a large noisy one"
+        },
+        {
+          "input": "1\n4 2\n60 60 60 60\n65 62 59 64\n55 58 61 56\n",
+          "note": "two tweaks that are mirror images"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          "mix",
+          8,
+          6,
+          6
+        ],
+        [
+          12,
+          "tie",
+          12,
+          5,
+          6
+        ],
+        [
+          13,
+          "together",
+          8,
+          6,
+          5
+        ],
+        [
+          14,
+          "none",
+          8,
+          7,
+          5
+        ],
+        [
+          15,
+          "worse",
+          8,
+          6,
+          5
+        ],
+        [
+          16,
+          "steady",
+          8,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "full",
+          1,
+          16,
+          60
+        ],
+        [
+          22,
+          "full",
+          4,
+          12,
+          200
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "wide",
+          1,
+          14,
+          200
+        ],
+        [
+          32,
+          "steady",
+          30,
+          9,
+          100
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the largest total in a world where nothing works? The best of many needs to beat that, not one tweak's own luck.",
+    "Write the worlds as a table of signs, one row a world and one column a seed. All totals are then one matrix product with the differences. The full count needs only the largest value of each row.",
+    "Order the columns by falling real total and take the running largest value from the last column to the first. Count each column against its own real total, then take the running largest count from the first place to the last, and put the results back in input order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n m (n + m))",
+      "space": "O(m)",
+      "summary": "Build each world on its own, add up every total, and for each tweak look for the largest total among the tweaks it is compared with."
+    },
+    {
+      "name": "optimal",
+      "time": "O(2^n m n)",
+      "space": "O(2^n m)",
+      "summary": "One matrix product gives all totals. A running maximum over the columns in rising order of real total gives every step-down comparison, and a running maximum of the counts finishes it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four seeds and one or four tweaks. The signs of the seeds change from world to world; a table shows the flipped differences and totals, and each world drops one dot at its largest total beside a line for the real best.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"tweaks","kind":"choice","label":{"en":"Tweaks tried","hi-Latn":"Kitne tweak"},"values":["1","4"],"start":0}],"marks":[{"type":"segments","pairs":[[10,0,10,2.8]],"tone":"second","dashed":true},{"type":"dots","points":[[10,1]],"tone":"good","shape":"square"},{"type":"dots","points":[[-4,1]],"tone":"main"},{"type":"dots","points":[[-4,1],[-8,1]],"tone":"main"},{"type":"dots","points":[[10,1],[12,1]],"tone":"good","shape":"square"},{"type":"dots","points":[[-4,1],[-8,1],[0,1]],"tone":"main"},{"type":"dots","points":[[-4,1],[-8,1],[0,1],[0,2]],"tone":"main"},{"type":"dots","points":[[-4,1],[-8,1],[0,1],[0,2],[-12,1]],"tone":"main"},{"type":"dots","points":[[-4,1],[-8,1],[0,1],[0,2],[-12,1],[2,1]],"tone":"main"},{"type":"dots","points":[[-4,1],[-8,1],[0,1],[0,2],[-12,1],[2,1],[4,1]],"tone":"main"},{"type":"dots","points":[[-4,1],[-8,1],[0,1],[0,2],[-12,1],[2,1],[4,1],[6,1]],"tone":"main"},{"type":"dots","points":[[-4,1],[-8,1],[0,1],[0,2],[-12,1],[2,1],[4,1],[6,1],[-2,1]],"tone":"main"},{"type":"dots","points":[[-4,1],[-8,1],[0,1],[0,2],[-12,1],[2,1],[4,1],[6,1],[-2,1],[-2,2]],"tone":"main"},{"type":"dots","points":[[-4,1],[-8,1],[0,1],[0,2],[-12,1],[2,1],[4,1],[6,1],[-2,1],[-2,2],[2,2]],"tone":"main"},{"type":"dots","points":[[-4,1],[-8,1],[0,1],[0,2],[-12,1],[2,1],[4,1],[6,1],[-2,1],[-2,2],[2,2],[-6,1]],"tone":"main"},{"type":"dots","points":[[-4,1],[-8,1],[0,1],[0,2],[-12,1],[2,1],[4,1],[6,1],[-2,1],[-2,2],[2,2],[-6,1],[8,1]],"tone":"main"},{"type":"dots","points":[[-4,1],[-8,1],[0,1],[0,2],[-12,1],[2,1],[4,1],[6,1],[-2,1],[-2,2],[2,2],[-6,1],[8,1],[-10,1]],"tone":"main"},{"type":"dots","points":[[9,1]],"tone":"main"},{"type":"dots","points":[[10,1],[11,1]],"tone":"good","shape":"square"},{"type":"dots","points":[[10,1],[11,1],[12,1]],"tone":"good","shape":"square"},{"type":"dots","points":[[10,1],[11,1],[12,1],[14,1]],"tone":"good","shape":"square"},{"type":"dots","points":[[9,1],[5,1]],"tone":"main"},{"type":"dots","points":[[9,1],[5,1],[5,2]],"tone":"main"},{"type":"dots","points":[[9,1],[5,1],[5,2],[3,1]],"tone":"main"},{"type":"dots","points":[[10,1],[11,1],[12,1],[14,1],[16,1]],"tone":"good","shape":"square"},{"type":"dots","points":[[10,1],[11,1],[12,1],[14,1],[16,1],[15,1]],"tone":"good","shape":"square"},{"type":"dots","points":[[10,1],[11,1],[12,1],[14,1],[16,1],[15,1],[11,2]],"tone":"good","shape":"square"},{"type":"dots","points":[[9,1],[5,1],[5,2],[3,1],[-2,1]],"tone":"main"},{"type":"dots","points":[[9,1],[5,1],[5,2],[3,1],[-2,1],[7,1]],"tone":"main"},{"type":"dots","points":[[9,1],[5,1],[5,2],[3,1],[-2,1],[7,1],[9,2]],"tone":"main"},{"type":"dots","points":[[9,1],[5,1],[5,2],[3,1],[-2,1],[7,1],[9,2],[8,1]],"tone":"main"},{"type":"dots","points":[[9,1],[5,1],[5,2],[3,1],[-2,1],[7,1],[9,2],[8,1],[6,1]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"The real world: with 1 tried, the best total is 10. It counts as the first dot.","hi-Latn":"Asli world: 1 try hue, sabse achha total 10 hai. Ye pehla dot gina jaata hai."},"panels":[{"type":"cells","rows":[["+","+","+","+",""],[5,2,4,-1,10]],"tones":[["mute","mute","mute","mute",null],[null,null,null,null,"good"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,1],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"1 of 1","tone":"good"}]},{"caption":{"en":"World 2: the largest total is -4 and stays under 10. So far 1 of 2 worlds reach it.","hi-Latn":"World 2: sabse bada total -4 hai, 10 se neeche rehta hai. Ab tak 2 mein se 1 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","-","+","+",""],[-5,-2,4,-1,-4]],"tones":[["bad","bad","mute","mute",null],[null,null,null,null,"main"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,2,1],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"1 of 2","tone":"good"}]},{"caption":{"en":"World 3: the largest total is -8 and stays under 10. So far 1 of 3 worlds reach it.","hi-Latn":"World 3: sabse bada total -8 hai, 10 se neeche rehta hai. Ab tak 3 mein se 1 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","+","-","+",""],[-5,2,-4,-1,-8]],"tones":[["bad","mute","bad","mute",null],[null,null,null,null,"main"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,3,1],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"1 of 3","tone":"good"}]},{"caption":{"en":"World 4: the largest total is 12 and reaches 10. So far 2 of 4 worlds reach it.","hi-Latn":"World 4: sabse bada total 12 hai, 10 tak pahunchta hai. Ab tak 4 mein se 2 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["+","+","+","-",""],[5,2,4,1,12]],"tones":[["mute","mute","mute","bad",null],[null,null,null,null,"good"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,3,4],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"2 of 4","tone":"good"}]},{"caption":{"en":"World 5: the largest total is 0 and stays under 10. So far 2 of 5 worlds reach it.","hi-Latn":"World 5: sabse bada total 0 hai, 10 se neeche rehta hai. Ab tak 5 mein se 2 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["+","-","-","-",""],[5,-2,-4,1,0]],"tones":[["mute","bad","bad","bad",null],[null,null,null,null,"main"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,5,4],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"2 of 5","tone":"good"}]},{"caption":{"en":"World 6: the largest total is 0 and stays under 10. So far 2 of 6 worlds reach it.","hi-Latn":"World 6: sabse bada total 0 hai, 10 se neeche rehta hai. Ab tak 6 mein se 2 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","+","+","+",""],[-5,2,4,-1,0]],"tones":[["bad","mute","mute","mute",null],[null,null,null,null,"main"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,6,4],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"2 of 6","tone":"good"}]},{"caption":{"en":"World 7: the largest total is -12 and stays under 10. So far 2 of 7 worlds reach it.","hi-Latn":"World 7: sabse bada total -12 hai, 10 se neeche rehta hai. Ab tak 7 mein se 2 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","-","-","+",""],[-5,-2,-4,-1,-12]],"tones":[["bad","bad","bad","mute",null],[null,null,null,null,"main"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,7,4],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"2 of 7","tone":"good"}]},{"caption":{"en":"World 8: the largest total is 2 and stays under 10. So far 2 of 8 worlds reach it.","hi-Latn":"World 8: sabse bada total 2 hai, 10 se neeche rehta hai. Ab tak 8 mein se 2 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","+","+","-",""],[-5,2,4,1,2]],"tones":[["bad","mute","mute","bad",null],[null,null,null,null,"main"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,8,4],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"2 of 8","tone":"good"}]},{"caption":{"en":"World 9: the largest total is 4 and stays under 10. So far 2 of 9 worlds reach it.","hi-Latn":"World 9: sabse bada total 4 hai, 10 se neeche rehta hai. Ab tak 9 mein se 2 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["+","+","-","-",""],[5,2,-4,1,4]],"tones":[["mute","mute","bad","bad",null],[null,null,null,null,"main"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,9,4],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"2 of 9","tone":"good"}]},{"caption":{"en":"World 10: the largest total is 6 and stays under 10. So far 2 of 10 worlds reach it.","hi-Latn":"World 10: sabse bada total 6 hai, 10 se neeche rehta hai. Ab tak 10 mein se 2 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["+","-","+","+",""],[5,-2,4,-1,6]],"tones":[["mute","bad","mute","mute",null],[null,null,null,null,"main"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,10,4],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"2 of 10","tone":"good"}]},{"caption":{"en":"World 11: the largest total is -2 and stays under 10. So far 2 of 11 worlds reach it.","hi-Latn":"World 11: sabse bada total -2 hai, 10 se neeche rehta hai. Ab tak 11 mein se 2 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["+","-","-","+",""],[5,-2,-4,-1,-2]],"tones":[["mute","bad","bad","mute",null],[null,null,null,null,"main"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,11,4],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"2 of 11","tone":"good"}]},{"caption":{"en":"World 12: the largest total is -2 and stays under 10. So far 2 of 12 worlds reach it.","hi-Latn":"World 12: sabse bada total -2 hai, 10 se neeche rehta hai. Ab tak 12 mein se 2 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","-","+","-",""],[-5,-2,4,1,-2]],"tones":[["bad","bad","mute","bad",null],[null,null,null,null,"main"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,12,4],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"2 of 12","tone":"good"}]},{"caption":{"en":"World 13: the largest total is 2 and stays under 10. So far 2 of 13 worlds reach it.","hi-Latn":"World 13: sabse bada total 2 hai, 10 se neeche rehta hai. Ab tak 13 mein se 2 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["+","+","-","+",""],[5,2,-4,-1,2]],"tones":[["mute","mute","bad","mute",null],[null,null,null,null,"main"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,13,4],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"2 of 13","tone":"good"}]},{"caption":{"en":"World 14: the largest total is -6 and stays under 10. So far 2 of 14 worlds reach it.","hi-Latn":"World 14: sabse bada total -6 hai, 10 se neeche rehta hai. Ab tak 14 mein se 2 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","+","-","-",""],[-5,2,-4,1,-6]],"tones":[["bad","mute","bad","bad",null],[null,null,null,null,"main"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,14,4],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"2 of 14","tone":"good"}]},{"caption":{"en":"World 15: the largest total is 8 and stays under 10. So far 2 of 15 worlds reach it.","hi-Latn":"World 15: sabse bada total 8 hai, 10 se neeche rehta hai. Ab tak 15 mein se 2 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["+","-","+","-",""],[5,-2,4,1,8]],"tones":[["mute","bad","mute","bad",null],[null,null,null,null,"main"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,15,4],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"2 of 15","tone":"good"}]},{"caption":{"en":"World 16: the largest total is -10 and stays under 10. So far 2 of 16 worlds reach it.","hi-Latn":"World 16: sabse bada total -10 hai, 10 se neeche rehta hai. Ab tak 16 mein se 2 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","-","-","-",""],[-5,-2,-4,1,-10]],"tones":[["bad","bad","bad","bad",null],[null,null,null,null,"main"]],"rowNames":["sign","T1"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,16,4],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"2 of 16","tone":"good"}]}]},{"frames":[{"caption":{"en":"The real world: with 4 tried, the best total is 10. It counts as the first dot.","hi-Latn":"Asli world: 4 try hue, sabse achha total 10 hai. Ye pehla dot gina jaata hai."},"panels":[{"type":"cells","rows":[["+","+","+","+",""],[5,2,4,-1,10],[3,-4,2,6,7],[-2,5,-3,1,1],[4,1,-6,-5,-6]],"tones":[["mute","mute","mute","mute",null],[null,null,null,null,"good"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,1],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"1 of 1","tone":"good"}]},{"caption":{"en":"World 2: the largest total is 9 and stays under 10. So far 1 of 2 worlds reach it.","hi-Latn":"World 2: sabse bada total 9 hai, 10 se neeche rehta hai. Ab tak 2 mein se 1 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","-","+","+",""],[-5,-2,4,-1,-4],[-3,4,2,6,9],[2,-5,-3,1,-5],[-4,-1,-6,-5,-16]],"tones":[["bad","bad","mute","mute",null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,17,1],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"1 of 2","tone":"good"}]},{"caption":{"en":"World 3: the largest total is 11 and reaches 10. So far 2 of 3 worlds reach it.","hi-Latn":"World 3: sabse bada total 11 hai, 10 tak pahunchta hai. Ab tak 3 mein se 2 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","+","-","+",""],[-5,2,-4,-1,-8],[-3,-4,-2,6,-3],[2,5,3,1,11],[-4,1,6,-5,-2]],"tones":[["bad","mute","bad","mute",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"good"],[null,null,null,null,null]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,17,18],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"2 of 3","tone":"good"}]},{"caption":{"en":"World 4: the largest total is 12 and reaches 10. So far 3 of 4 worlds reach it.","hi-Latn":"World 4: sabse bada total 12 hai, 10 tak pahunchta hai. Ab tak 4 mein se 3 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["+","+","+","-",""],[5,2,4,1,12],[3,-4,2,-6,-5],[-2,5,-3,-1,-1],[4,1,-6,5,4]],"tones":[["mute","mute","mute","bad",null],[null,null,null,null,"good"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,17,19],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"3 of 4","tone":"good"}]},{"caption":{"en":"World 5: the largest total is 14 and reaches 10. So far 4 of 5 worlds reach it.","hi-Latn":"World 5: sabse bada total 14 hai, 10 tak pahunchta hai. Ab tak 5 mein se 4 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["+","-","-","-",""],[5,-2,-4,1,0],[3,4,-2,-6,-1],[-2,-5,3,-1,-5],[4,-1,6,5,14]],"tones":[["mute","bad","bad","bad",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"good"]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,17,20],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"4 of 5","tone":"good"}]},{"caption":{"en":"World 6: the largest total is 5 and stays under 10. So far 4 of 6 worlds reach it.","hi-Latn":"World 6: sabse bada total 5 hai, 10 se neeche rehta hai. Ab tak 6 mein se 4 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","+","+","+",""],[-5,2,4,-1,0],[-3,-4,2,6,1],[2,5,-3,1,5],[-4,1,-6,-5,-14]],"tones":[["bad","mute","mute","mute",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,21,20],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"4 of 6","tone":"good"}]},{"caption":{"en":"World 7: the largest total is 5 and stays under 10. So far 4 of 7 worlds reach it.","hi-Latn":"World 7: sabse bada total 5 hai, 10 se neeche rehta hai. Ab tak 7 mein se 4 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","-","-","+",""],[-5,-2,-4,-1,-12],[-3,4,-2,6,5],[2,-5,3,1,1],[-4,-1,6,-5,-4]],"tones":[["bad","bad","bad","mute",null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,22,20],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"4 of 7","tone":"good"}]},{"caption":{"en":"World 8: the largest total is 3 and stays under 10. So far 4 of 8 worlds reach it.","hi-Latn":"World 8: sabse bada total 3 hai, 10 se neeche rehta hai. Ab tak 8 mein se 4 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","+","+","-",""],[-5,2,4,1,2],[-3,-4,2,-6,-11],[2,5,-3,-1,3],[-4,1,-6,5,-4]],"tones":[["bad","mute","mute","bad",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,23,20],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"4 of 8","tone":"good"}]},{"caption":{"en":"World 9: the largest total is 16 and reaches 10. So far 5 of 9 worlds reach it.","hi-Latn":"World 9: sabse bada total 16 hai, 10 tak pahunchta hai. Ab tak 9 mein se 5 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["+","+","-","-",""],[5,2,-4,1,4],[3,-4,-2,-6,-9],[-2,5,3,-1,5],[4,1,6,5,16]],"tones":[["mute","mute","bad","bad",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"good"]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,23,24],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"5 of 9","tone":"good"}]},{"caption":{"en":"World 10: the largest total is 15 and reaches 10. So far 6 of 10 worlds reach it.","hi-Latn":"World 10: sabse bada total 15 hai, 10 tak pahunchta hai. Ab tak 10 mein se 6 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["+","-","+","+",""],[5,-2,4,-1,6],[3,4,2,6,15],[-2,-5,-3,1,-9],[4,-1,-6,-5,-8]],"tones":[["mute","bad","mute","mute",null],[null,null,null,null,null],[null,null,null,null,"good"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,23,25],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"6 of 10","tone":"good"}]},{"caption":{"en":"World 11: the largest total is 11 and reaches 10. So far 7 of 11 worlds reach it.","hi-Latn":"World 11: sabse bada total 11 hai, 10 tak pahunchta hai. Ab tak 11 mein se 7 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["+","-","-","+",""],[5,-2,-4,-1,-2],[3,4,-2,6,11],[-2,-5,3,1,-3],[4,-1,6,-5,4]],"tones":[["mute","bad","bad","mute",null],[null,null,null,null,null],[null,null,null,null,"good"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,23,26],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"7 of 11","tone":"good"}]},{"caption":{"en":"World 12: the largest total is -2 and stays under 10. So far 7 of 12 worlds reach it.","hi-Latn":"World 12: sabse bada total -2 hai, 10 se neeche rehta hai. Ab tak 12 mein se 7 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","-","+","-",""],[-5,-2,4,1,-2],[-3,4,2,-6,-3],[2,-5,-3,-1,-7],[-4,-1,-6,5,-6]],"tones":[["bad","bad","mute","bad",null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,27,26],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"7 of 12","tone":"good"}]},{"caption":{"en":"World 13: the largest total is 7 and stays under 10. So far 7 of 13 worlds reach it.","hi-Latn":"World 13: sabse bada total 7 hai, 10 se neeche rehta hai. Ab tak 13 mein se 7 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["+","+","-","+",""],[5,2,-4,-1,2],[3,-4,-2,6,3],[-2,5,3,1,7],[4,1,6,-5,6]],"tones":[["mute","mute","bad","mute",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,28,26],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"7 of 13","tone":"good"}]},{"caption":{"en":"World 14: the largest total is 9 and stays under 10. So far 7 of 14 worlds reach it.","hi-Latn":"World 14: sabse bada total 9 hai, 10 se neeche rehta hai. Ab tak 14 mein se 7 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","+","-","-",""],[-5,2,-4,1,-6],[-3,-4,-2,-6,-15],[2,5,3,-1,9],[-4,1,6,5,8]],"tones":[["bad","mute","bad","bad",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,29,26],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"7 of 14","tone":"good"}]},{"caption":{"en":"World 15: the largest total is 8 and stays under 10. So far 7 of 15 worlds reach it.","hi-Latn":"World 15: sabse bada total 8 hai, 10 se neeche rehta hai. Ab tak 15 mein se 7 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["+","-","+","-",""],[5,-2,4,1,8],[3,4,2,-6,3],[-2,-5,-3,-1,-11],[4,-1,-6,5,2]],"tones":[["mute","bad","mute","bad",null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,30,26],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"7 of 15","tone":"good"}]},{"caption":{"en":"World 16: the largest total is 6 and stays under 10. So far 7 of 16 worlds reach it.","hi-Latn":"World 16: sabse bada total 6 hai, 10 se neeche rehta hai. Ab tak 16 mein se 7 worlds wahan pahunchi."},"panels":[{"type":"cells","rows":[["-","-","-","-",""],[-5,-2,-4,1,-10],[-3,4,-2,-6,-7],[2,-5,3,-1,-1],[-4,-1,6,5,6]],"tones":[["bad","bad","bad","bad",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"]],"rowNames":["sign","T1","T2","T3","T4"],"colNames":["s1","s2","s3","s4","total"],"title":{"en":"Differences in this world","hi-Latn":"Is world ke differences"}},{"type":"plot","x":[-15,17],"y":[0,3],"marks":[0,31,26],"xLabel":"largest total","yLabel":"worlds","title":{"en":"One dot for each world","hi-Latn":"Har world ka ek dot"}}],"readouts":[{"label":"Real best","value":"10","tone":"second"},{"label":"Worlds that reach it","value":"7 of 16","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Many tweaks were tried and the best is shown. How do you give it an honest p-value without assuming the tweaks are independent?",
+    "back": "Flip the sign of each seed's differences for all tweaks together, and compare the real total with the largest total of each world. After the clear winner, compare the next one only with the tweaks not yet placed, and never let a count fall."
+  },
+  "related": [
+    "ml-twenty-metrics-one-lucky",
+    "ml-seedlings-lucky-split",
+    "ml-disputed-clips-to-prove-it"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai badlaavon mein sabse achha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n m` wali line se shuru hota hai. Agli line mein base ke `n` scores hain, har seed ka ek. Phir `m` lines hain, har tweak ki ek, uske `n` scores ke saath, seeds ke usi kram mein.",
+      "output_format": "Har case ke liye chaar lines: luck aur best 6 decimals ke saath; `m` own counts; `m` full counts; `m` step counts. Luck aur best mein `0.000002` tak ka farq chalega, value 1 se badi ho to uske anupaat mein. Counts poore numbers hain aur bilkul sahi hone chahiye.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 16`\n- `1 ≤ m ≤ 200`\n- saare cases mein $2^n \\cdot m$ ka jod zyada se zyada `4000000`\n- `0 ≤ score ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek seed aur ek tweak hamesha hota hai.",
+        "ties": "Asli total ke barabar total bhi gina jaata hai. Barabar asli total wale tweaks ke step counts barabar hote hain.",
+        "floating": "Luck aur best 0.000002 ki chhoot ke saath dekhe jaate hain, value 1 se badi ho to uske anupaat mein; counts exact hain."
+      },
+      "hints": [
+        "Jis world mein kuch kaam nahi karta, wahan sabse bada total kitna hota hai? Kai mein se sabse achhe ko usse jeetna hai, sirf ek tweak ki apni kismat se nahi.",
+        "Worlds ko signs ki table ki tarah likho, har row ek world aur har column ek seed. Phir saare totals differences ke saath ek matrix product hain. Full count ke liye har row ki sirf sabse badi value chahiye.",
+        "Columns ko ghatte asli total mein rakho aur aakhri column se pehle tak chalti hui sabse badi value lo. Har column ko uske apne asli total ke saamne gino, phir pehli jagah se aakhri tak chalta hua sabse bada count lo, aur result ko input ke kram mein wapas rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har world alag banao, har total jodo, aur har tweak ke liye un tweaks mein sabse bada total dhoondo jinse uski tulna hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix product saare totals de deta hai. Badhte asli total ke kram mein columns par chalta maximum har step wali tulna deta hai, aur counts ka chalta maximum kaam poora karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Differences 4, 3, 2 aur 5, -1, 1 hain, isliye asli total 9 aur 5 hain. Tweak 1 ko 9 ka total sirf asli world deti hai. 8 mein se chaar worlds mein koi total 5 ya zyada hai: yahi tweak 2 ka full count hai."
+            },
+            {
+              "explanation": "Case 1 mein asli total 14, 12 aur 4 hain. Tweak 3 har seed par theek 1 behtar hai, isliye akele use sirf ek world pakadti hai; uska step count theek pehle wali jagah ke tweak ke 4 tak uthta hai. Case 2 mein sirf chaar worlds hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar seeds aur ek ya chaar tweak. Har world mein seeds ke sign badalte hain; table palte hue differences aur total dikhati hai, aur har world apne sabse bade total par ek dot girati hai, asli best ki line ke paas."
+        }
+      ],
+      "revision_card": {
+        "front": "Kai tweak try hue aur sabse achha dikhaya gaya. Tweaks ko independent maane bina imaandaar p-value kaise doge?",
+        "back": "Har seed ke differences ka sign saare tweaks ke liye ek saath palto, aur asli total ko har world ke sabse bade total se milao. Saaf jeetne wale ke baad agle ko sirf bache hue tweaks se milao, aur count ko kabhi girne mat do."
+      }
+    }
+  }
+}

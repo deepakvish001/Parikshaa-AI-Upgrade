@@ -1,0 +1,477 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-learner-trusts-late-actors",
+  "version": 1,
+  "title": "Learning from actors that are behind",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "reinforcement-learning",
+      "paper-to-code"
+    ],
+    "patterns": [
+      "importance-weights",
+      "backward-recursion",
+      "off-policy-correction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "The method is V-trace from the IMPALA paper (Lasse Espeholt and others, 2018), told in our own words with our own numbers and tests.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with the line `T B K gamma rho_bar c_bar`, where `K` is the number of actions. Then come blocks of `T` lines, one step a line: the learner's logits (`B · K` numbers, actor after actor), the actor's logits in the same way, the actions (`B` whole numbers from 0), the rewards, the flags `done`, the values. The last line of the case has the `B` numbers of `boot`.",
+  "output_format": "For every case `T` lines with the `B` targets, `T` lines with the `B` advantages, then `T` lines with the `B · K` numbers of the gradient, in the order of the logits. All numbers have 8 decimals. An absolute or relative difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ T ≤ 1500`, `1 ≤ B ≤ 50` and `2 ≤ K ≤ 20`\n- the sum of `T · B · K` over all cases is at most `20000`\n- `0 ≤ gamma ≤ 1`\n- `0.1 ≤ rho_bar ≤ 5` and `0 ≤ c_bar ≤ rho_bar`\n- logits are from `-1000` to `1000`, rewards and values from `-100` to `100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 1500
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 2,
+      "max": 20
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "rho_bar",
+      "type": "float",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "c_bar",
+      "type": "float",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "logit",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "reward",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step and one actor.",
+    "floating": "Numbers are compared with an absolute or relative tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-advantage-from-the-old-value.py"
+      },
+      "expect": "WA",
+      "why": "Builds the advantage from the old estimate of the next state and not from its new target."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trace-runs-through-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the next value at the end of an episode but still carries the corrections of the new episode back into the old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-read-one-step-late.py"
+      },
+      "expect": "WA",
+      "why": "Takes the flag as the mark of the first step of a new episode, so the cut falls one step too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weight-of-the-next-step.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the carried part by the weight of the step it comes from, so the product runs one step too far to the right."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-advantage-without-the-cut.py"
+      },
+      "expect": "WA",
+      "why": "Uses the full ratio in the advantage, while the text uses the cut weight there too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 2 0.5 1 1\n0 0\n1.0986 0\n0 0\n0 0\n0 0\n0 0\n0\n1\n0\n1\n2\n0\n0\n0\n0\n2\n4\n1\n8\n",
+          "expected": "3.00000000\n4.00000000\n4.00000000\n1.00000000\n0.00000000\n3.00000000\n-0.50000000 0.50000000\n0.00000000 -0.00000000\n-1.50000000 1.50000000\n",
+          "explanation": "The actor chose evenly, and the learner gives action 0 a chance of 3/4 at step 1, so the ratios are 1, (1/4) / (1/2) = 0.5 and 1. The deltas are 1 + 0.5 · 4 - 2 = 1, then 0.5 · (2 + 0.5 · 1 - 4) = -0.75, then 0 + 0.5 · 8 - 1 = 3. From the back: the last target is 1 + 3 = 4, the middle one 4 - 0.75 + 0.5 · 0.5 · 3 = 4, and the first 2 + 1 + 0.5 · 1 · 0 = 3."
+        },
+        {
+          "input": "1\n3 2 2 0.9 1.5 1\n0 1 1 0\n1 0 0 2\n0 0 1 1\n0 0 0 0\n0 0 0 0\n0 0 0 0\n0 0\n0 1\n1 0\n1 0\n0 2\n1 -1\n0 0\n1 0\n0 0\n1 2\n0 1\n2 1\n1 3\n",
+          "expected": "1.00000000 3.52367113\n0.00000000 4.48000000\n1.90000000 1.70000000\n0.00000000 2.97102206\n0.00000000 3.79500000\n-0.10000000 0.70000000\n-0.00000000 0.00000000 -0.79903090 0.79903090\n-0.00000000 0.00000000 0.45237509 -0.45237509\n-0.05000000 0.05000000 -0.35000000 0.35000000\n",
+          "explanation": "Actor 0 ends its episode at step 1. The target of step 1 is therefore the old value 0 plus 1.5 · (0 + 0 - 0) = 0: the correction of step 2, which is -0.1 and belongs to the next episode, is not passed back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 0.9 1 1\n1 0\n0 0\n0\n3\n1\n1\n50\n",
+          "note": "one step that ends the episode"
+        },
+        {
+          "input": "1\n1 1 3 0.9 1 1\n1 0 -1\n0 0 0\n2\n3\n0\n1\n50\n",
+          "note": "one step that goes on"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 0.9 2 1\n1000 -1000\n-1000 1000\n-1000 1000\n999 1000\n1\n1\n1\n-1\n0\n0\n0.5\n2\n3\n",
+          "note": "logits of 1000: the plain exponential overflows"
+        },
+        {
+          "input": "2\n2 1 2 1 0.1 0.1\n0 1\n1 0\n1 0\n0 1\n1\n0\n1\n1\n0\n0\n2\n3\n4\n2 1 2 1 5 5\n0 1\n1 0\n1 0\n0 1\n1\n0\n1\n1\n0\n0\n2\n3\n4\n",
+          "note": "both caps at 0.1 and at 5"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 0.99 1 1\n0 1 1 0\n1 1 0 2\n0 0 1 0\n0 0 0 0\n0 0 0 0\n0 0 0 0\n0 1\n1 1\n0 0\n1 2\n3 4\n5 6\n1 1\n1 1\n1 1\n9 9\n8 8\n7 7\n90 90\n",
+          "note": "every step ends an episode"
+        },
+        {
+          "input": "1\n3 1 2 0.9 1 1\n0 1\n0 0\n1 0\n0 0\n0 1\n1 0\n1\n0\n1\n1\n1\n1\n0\n0\n1\n2\n2\n2\n100\n",
+          "note": "the last step ends the episode: the boot value must not count"
+        },
+        {
+          "input": "1\n4 1 2 0.5 1 1\n1 0\n0 1\n2 0\n0 0\n1 0\n0 1\n2 0\n0 0\n0\n1\n1\n0\n1\n2\n4\n8\n0\n0\n0\n0\n5\n-5\n7\n3\n16\n",
+          "note": "the actor is up to date and nothing ends: the plain return of the steps"
+        },
+        {
+          "input": "1\n3 1 2 0.9 1 0\n0 1\n1 0\n0 0\n0 0\n0 0\n1 0\n1\n1\n0\n1\n0\n2\n0\n0\n0\n1\n2\n3\n4\n",
+          "note": "c_bar is 0: nothing is carried"
+        },
+        {
+          "input": "1\n3 2 3 0 2 1\n1 0 0 0 2 0\n0 0 1 1 1 0\n0 0 0 0 0 3\n0 0 0 0 0 0\n0 0 0 0 0 0\n0 0 0 0 0 0\n0 1\n2 2\n1 2\n1 1\n-1 2\n3 0\n1 0\n0 0\n0 1\n0 1\n2 3\n4 5\n6 7\n",
+          "note": "gamma is 0 and the first step ends an episode"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          "mix",
+          6,
+          3,
+          4
+        ],
+        [
+          12,
+          12,
+          "mix",
+          8,
+          3,
+          3
+        ],
+        [
+          13,
+          10,
+          "ends",
+          10,
+          3,
+          3
+        ],
+        [
+          14,
+          10,
+          "same",
+          8,
+          2,
+          4
+        ],
+        [
+          15,
+          10,
+          "huge",
+          6,
+          3,
+          4
+        ],
+        [
+          16,
+          10,
+          "caps",
+          9,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "long",
+          1500,
+          4,
+          3
+        ],
+        [
+          22,
+          1,
+          "wide",
+          20,
+          50,
+          20
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          12,
+          "far",
+          20,
+          4,
+          3
+        ],
+        [
+          32,
+          6,
+          "ends",
+          60,
+          3,
+          3
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write out the sum for the last step and for the one before it. Which part of the second already stands in the first?",
+    "Let the loop run from the last step to the first and carry only the difference between target and value. Ask at each step what an ended episode does to the thing you carry.",
+    "The carried difference of step s is its own delta plus gamma_s times c_s times the carried difference of step s + 1. Add the values when the loop is over, shift the targets by one step with the boot value at the end, and use the same gamma_s in the advantage."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T^2 · B + T · B · K)",
+      "space": "O(T · B · K)",
+      "summary": "For every step add up the whole sum of the definition, building the product again from the start, and take the gradient action by action."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T · B · K)",
+      "space": "O(T · B · K)",
+      "summary": "One pass from the last step to the first carries the difference between target and value for all actors at once; the advantage then uses the targets shifted by one step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Nine steps of one actor on a time line, with an episode that ends after step 4. The old values are squares and the new targets circles that appear from the last step back to the first. Bars in a second plot show how much each step adds and how much comes from later steps.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cap","kind":"choice","label":{"en":"Cap of the trace","hi-Latn":"Trace ki seema"},"values":["0","0.5","1"],"start":2}],"marks":[{"type":"segments","pairs":[[4.5,0,4.5,3]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[4.5,-1.2,4.5,1.6],[-0.5,0,11.5,0]],"tone":"mute"},{"type":"words","at":[6.4,2.75],"text":{"en":"episode ends","hi-Latn":"episode khatam"},"tone":"bad"},{"type":"dots","points":[[0,1],[1,1.4],[2,0.8],[3,1.6],[4,0.6],[5,0.9],[6,1.2],[7,0.7],[8,1.1],[9,1]],"tone":"mute","shape":"square"},{"type":"arrows","pairs":[[8,1.1,8,1.28]],"tone":"good"},{"type":"dots","points":[[8,1.28]],"tone":"good","big":true},{"type":"rects","boxes":[[7.64,0,8,0.18]],"tone":"second"},{"type":"dots","points":[[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[7,0.7,7,1.89]],"tone":"good"},{"type":"dots","points":[[7,1.89]],"tone":"good","big":true},{"type":"rects","boxes":[[6.64,0,7,1.19],[7.64,0,8,0.18]],"tone":"second"},{"type":"dots","points":[[7,1.89],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[6,1.2,6,0.858]],"tone":"good"},{"type":"dots","points":[[6,0.858]],"tone":"good","big":true},{"type":"rects","boxes":[[5.64,-0.342,6,0],[6.64,0,7,1.19],[7.64,0,8,0.18]],"tone":"second"},{"type":"dots","points":[[6,0.858],[7,1.89],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[5,0.9,5,1.18]],"tone":"good"},{"type":"dots","points":[[5,1.18]],"tone":"good","big":true},{"type":"rects","boxes":[[4.64,0,5,0.28],[5.64,-0.342,6,0],[6.64,0,7,1.19],[7.64,0,8,0.18]],"tone":"second"},{"type":"dots","points":[[5,1.18],[6,0.858],[7,1.89],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[4,0.6,4,1.56]],"tone":"good"},{"type":"dots","points":[[4,1.56]],"tone":"good","big":true},{"type":"rects","boxes":[[3.64,0,4,0.96],[4.64,0,5,0.28],[5.64,-0.342,6,0],[6.64,0,7,1.19],[7.64,0,8,0.18]],"tone":"second"},{"type":"dots","points":[[4,1.56],[5,1.18],[6,0.858],[7,1.89],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[3,1.6,3,0.54]],"tone":"good"},{"type":"dots","points":[[3,0.54]],"tone":"good","big":true},{"type":"rects","boxes":[[2.64,-1.06,3,0],[3.64,0,4,0.96],[4.64,0,5,0.28],[5.64,-0.342,6,0],[6.64,0,7,1.19],[7.64,0,8,0.18]],"tone":"second"},{"type":"dots","points":[[3,0.54],[4,1.56],[5,1.18],[6,0.858],[7,1.89],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[2,0.8,2,1.598]],"tone":"good"},{"type":"dots","points":[[2,1.598]],"tone":"good","big":true},{"type":"rects","boxes":[[1.64,0,2,0.798],[2.64,-1.06,3,0],[3.64,0,4,0.96],[4.64,0,5,0.28],[5.64,-0.342,6,0],[6.64,0,7,1.19],[7.64,0,8,0.18]],"tone":"second"},{"type":"dots","points":[[2,1.598],[3,0.54],[4,1.56],[5,1.18],[6,0.858],[7,1.89],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[1,1.4,1,0.72]],"tone":"good"},{"type":"dots","points":[[1,0.72]],"tone":"good","big":true},{"type":"rects","boxes":[[0.64,-0.68,1,0],[1.64,0,2,0.798],[2.64,-1.06,3,0],[3.64,0,4,0.96],[4.64,0,5,0.28],[5.64,-0.342,6,0],[6.64,0,7,1.19],[7.64,0,8,0.18]],"tone":"second"},{"type":"dots","points":[[1,0.72],[2,1.598],[3,0.54],[4,1.56],[5,1.18],[6,0.858],[7,1.89],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[0,1,0,1.414]],"tone":"good"},{"type":"dots","points":[[0,1.414]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.36,0,0,0.414],[0.64,-0.68,1,0],[1.64,0,2,0.798],[2.64,-1.06,3,0],[3.64,0,4,0.96],[4.64,0,5,0.28],[5.64,-0.342,6,0],[6.64,0,7,1.19],[7.64,0,8,0.18]],"tone":"second"},{"type":"arrows","pairs":[[7,0.7,7,1.971]],"tone":"good"},{"type":"dots","points":[[7,1.971]],"tone":"good","big":true},{"type":"rects","boxes":[[7,0,7.36,0.081]],"tone":"third"},{"type":"dots","points":[[7,1.971],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[6,1.2,6,1.43]],"tone":"good"},{"type":"dots","points":[[6,1.43]],"tone":"good","big":true},{"type":"rects","boxes":[[6,0,6.36,0.572],[7,0,7.36,0.081]],"tone":"third"},{"type":"dots","points":[[6,1.43],[7,1.971],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[5,0.9,5,1.283]],"tone":"good"},{"type":"dots","points":[[5,1.283]],"tone":"good","big":true},{"type":"rects","boxes":[[5,0,5.36,0.1035],[6,0,6.36,0.572],[7,0,7.36,0.081]],"tone":"third"},{"type":"dots","points":[[5,1.283],[6,1.43],[7,1.971],[8,1.28]],"tone":"main"},{"type":"dots","points":[[4,1.56],[5,1.283],[6,1.43],[7,1.971],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[3,1.6,3,0.972]],"tone":"good"},{"type":"dots","points":[[3,0.972]],"tone":"good","big":true},{"type":"rects","boxes":[[3,0,3.36,0.432],[5,0,5.36,0.1035],[6,0,6.36,0.572],[7,0,7.36,0.081]],"tone":"third"},{"type":"dots","points":[[3,0.972],[4,1.56],[5,1.283],[6,1.43],[7,1.971],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[2,0.8,2,1.315]],"tone":"good"},{"type":"dots","points":[[2,1.315]],"tone":"good","big":true},{"type":"rects","boxes":[[2,-0.2826,2.36,0],[3,0,3.36,0.432],[5,0,5.36,0.1035],[6,0,6.36,0.572],[7,0,7.36,0.081]],"tone":"third"},{"type":"dots","points":[[2,1.315],[3,0.972],[4,1.56],[5,1.283],[6,1.43],[7,1.971],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[1,1.4,1,0.9519]],"tone":"good"},{"type":"dots","points":[[1,0.9519]],"tone":"good","big":true},{"type":"rects","boxes":[[1,0,1.36,0.2319],[2,-0.2826,2.36,0],[3,0,3.36,0.432],[5,0,5.36,0.1035],[6,0,6.36,0.572],[7,0,7.36,0.081]],"tone":"third"},{"type":"dots","points":[[1,0.9519],[2,1.315],[3,0.972],[4,1.56],[5,1.283],[6,1.43],[7,1.971],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[0,1,0,1.212]],"tone":"good"},{"type":"dots","points":[[0,1.212]],"tone":"good","big":true},{"type":"rects","boxes":[[0,-0.2016,0.36,0],[1,0,1.36,0.2319],[2,-0.2826,2.36,0],[3,0,3.36,0.432],[5,0,5.36,0.1035],[6,0,6.36,0.572],[7,0,7.36,0.081]],"tone":"third"},{"type":"arrows","pairs":[[7,0.7,7,2.052]],"tone":"good"},{"type":"dots","points":[[7,2.052]],"tone":"good","big":true},{"type":"rects","boxes":[[7,0,7.36,0.162]],"tone":"third"},{"type":"dots","points":[[7,2.052],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[6,1.2,6,1.588]],"tone":"good"},{"type":"dots","points":[[6,1.588]],"tone":"good","big":true},{"type":"rects","boxes":[[6,0,6.36,0.7301],[7,0,7.36,0.162]],"tone":"third"},{"type":"dots","points":[[6,1.588],[7,2.052],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[5,0.9,5,1.529]],"tone":"good"},{"type":"dots","points":[[5,1.529]],"tone":"good","big":true},{"type":"rects","boxes":[[5,0,5.36,0.3493],[6,0,6.36,0.7301],[7,0,7.36,0.162]],"tone":"third"},{"type":"dots","points":[[5,1.529],[6,1.588],[7,2.052],[8,1.28]],"tone":"main"},{"type":"dots","points":[[4,1.56],[5,1.529],[6,1.588],[7,2.052],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[3,1.6,3,1.404]],"tone":"good"},{"type":"dots","points":[[3,1.404]],"tone":"good","big":true},{"type":"rects","boxes":[[3,0,3.36,0.864],[5,0,5.36,0.3493],[6,0,6.36,0.7301],[7,0,7.36,0.162]],"tone":"third"},{"type":"dots","points":[[3,1.404],[4,1.56],[5,1.529],[6,1.588],[7,2.052],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[2,0.8,2,1.475]],"tone":"good"},{"type":"dots","points":[[2,1.475]],"tone":"good","big":true},{"type":"rects","boxes":[[2,-0.1235,2.36,0],[3,0,3.36,0.864],[5,0,5.36,0.3493],[6,0,6.36,0.7301],[7,0,7.36,0.162]],"tone":"third"},{"type":"dots","points":[[2,1.475],[3,1.404],[4,1.56],[5,1.529],[6,1.588],[7,2.052],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[1,1.4,1,1.327]],"tone":"good"},{"type":"dots","points":[[1,1.327]],"tone":"good","big":true},{"type":"rects","boxes":[[1,0,1.36,0.6071],[2,-0.1235,2.36,0],[3,0,3.36,0.864],[5,0,5.36,0.3493],[6,0,6.36,0.7301],[7,0,7.36,0.162]],"tone":"third"},{"type":"dots","points":[[1,1.327],[2,1.475],[3,1.404],[4,1.56],[5,1.529],[6,1.588],[7,2.052],[8,1.28]],"tone":"main"},{"type":"arrows","pairs":[[0,1,0,1.355]],"tone":"good"},{"type":"dots","points":[[0,1.355]],"tone":"good","big":true},{"type":"rects","boxes":[[0,-0.05907,0.36,0],[1,0,1.36,0.6071],[2,-0.1235,2.36,0],[3,0,3.36,0.864],[5,0,5.36,0.3493],[6,0,6.36,0.7301],[7,0,7.36,0.162]],"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"Start at the last step: only its own error, +0.18. Its target is 1.28.","hi-Latn":"Aakhri step se shuru: sirf uska apna error, +0.18. Uska target 1.28 hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,4,5],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,6],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.18","tone":"second"},{"label":"From later","value":"+0.00","tone":"third"},{"label":"Target","value":"1.28","tone":"good"}]},{"caption":{"en":"Step 7: own error +1.19, and +0.00 comes back from later steps. The value 0.70 gets the target 1.89.","hi-Latn":"Step 7: apna error +1.19, aur baad ke steps se +0.00 aata hai. Value 0.70 ka target 1.89 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,7,8,9],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,10],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+1.19","tone":"second"},{"label":"From later","value":"+0.00","tone":"third"},{"label":"Target","value":"1.89","tone":"good"}]},{"caption":{"en":"Step 6: own error -0.34, and +0.00 comes back from later steps. The value 1.20 gets the target 0.86.","hi-Latn":"Step 6: apna error -0.34, aur baad ke steps se +0.00 aata hai. Value 1.20 ka target 0.86 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,11,12,13],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,14],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"-0.34","tone":"second"},{"label":"From later","value":"+0.00","tone":"third"},{"label":"Target","value":"0.86","tone":"good"}]},{"caption":{"en":"Step 5: own error +0.28, and +0.00 comes back from later steps. The value 0.90 gets the target 1.18.","hi-Latn":"Step 5: apna error +0.28, aur baad ke steps se +0.00 aata hai. Value 0.90 ka target 1.18 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,15,16,17],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,18],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.28","tone":"second"},{"label":"From later","value":"+0.00","tone":"third"},{"label":"Target","value":"1.18","tone":"good"}]},{"caption":{"en":"Step 4 ended an episode. Its own error is +0.96, and nothing comes back over the wall from step 5.","hi-Latn":"Step 4 par episode khatam hua. Uska apna error +0.96 hai, aur step 5 se deewar ke paar kuch nahi aata."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,19,20,21],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,22],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.96","tone":"second"},{"label":"From later","value":"+0.00","tone":"third"},{"label":"Target","value":"1.56","tone":"good"}]},{"caption":{"en":"Step 3: own error -1.06, and +0.00 comes back from later steps. The value 1.60 gets the target 0.54.","hi-Latn":"Step 3: apna error -1.06, aur baad ke steps se +0.00 aata hai. Value 1.60 ka target 0.54 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,23,24,25],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,26],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"-1.06","tone":"second"},{"label":"From later","value":"+0.00","tone":"third"},{"label":"Target","value":"0.54","tone":"good"}]},{"caption":{"en":"Step 2: own error +0.80, and +0.00 comes back from later steps. The value 0.80 gets the target 1.60.","hi-Latn":"Step 2: apna error +0.80, aur baad ke steps se +0.00 aata hai. Value 0.80 ka target 1.60 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,27,28,29],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,30],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.80","tone":"second"},{"label":"From later","value":"+0.00","tone":"third"},{"label":"Target","value":"1.60","tone":"good"}]},{"caption":{"en":"Step 1: own error -0.68, and +0.00 comes back from later steps. The value 1.40 gets the target 0.72.","hi-Latn":"Step 1: apna error -0.68, aur baad ke steps se +0.00 aata hai. Value 1.40 ka target 0.72 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,31,32,33],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,34],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"-0.68","tone":"second"},{"label":"From later","value":"+0.00","tone":"third"},{"label":"Target","value":"0.72","tone":"good"}]},{"caption":{"en":"Step 0: own error +0.41, and +0.00 comes back from later steps. The value 1.00 gets the target 1.41.","hi-Latn":"Step 0: apna error +0.41, aur baad ke steps se +0.00 aata hai. Value 1.00 ka target 1.41 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,35,36,37],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,38],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.41","tone":"second"},{"label":"From later","value":"+0.00","tone":"third"},{"label":"Target","value":"1.41","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start at the last step: only its own error, +0.18. Its target is 1.28.","hi-Latn":"Aakhri step se shuru: sirf uska apna error, +0.18. Uska target 1.28 hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,4,5],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,6],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.18","tone":"second"},{"label":"From later","value":"+0.00","tone":"third"},{"label":"Target","value":"1.28","tone":"good"}]},{"caption":{"en":"Step 7: own error +1.19, and +0.08 comes back from later steps. The value 0.70 gets the target 1.97.","hi-Latn":"Step 7: apna error +1.19, aur baad ke steps se +0.08 aata hai. Value 0.70 ka target 1.97 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,7,39,40],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,10,41],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+1.19","tone":"second"},{"label":"From later","value":"+0.08","tone":"third"},{"label":"Target","value":"1.97","tone":"good"}]},{"caption":{"en":"Step 6: own error -0.34, and +0.57 comes back from later steps. The value 1.20 gets the target 1.43.","hi-Latn":"Step 6: apna error -0.34, aur baad ke steps se +0.57 aata hai. Value 1.20 ka target 1.43 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,42,43,44],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,14,45],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"-0.34","tone":"second"},{"label":"From later","value":"+0.57","tone":"third"},{"label":"Target","value":"1.43","tone":"good"}]},{"caption":{"en":"Step 5: own error +0.28, and +0.10 comes back from later steps. The value 0.90 gets the target 1.28.","hi-Latn":"Step 5: apna error +0.28, aur baad ke steps se +0.10 aata hai. Value 0.90 ka target 1.28 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,46,47,48],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,18,49],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.28","tone":"second"},{"label":"From later","value":"+0.10","tone":"third"},{"label":"Target","value":"1.28","tone":"good"}]},{"caption":{"en":"Step 4 ended an episode. Its own error is +0.96, and nothing comes back over the wall from step 5.","hi-Latn":"Step 4 par episode khatam hua. Uska apna error +0.96 hai, aur step 5 se deewar ke paar kuch nahi aata."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,50,20,21],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,22,49],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.96","tone":"second"},{"label":"From later","value":"+0.00","tone":"third"},{"label":"Target","value":"1.56","tone":"good"}]},{"caption":{"en":"Step 3: own error -1.06, and +0.43 comes back from later steps. The value 1.60 gets the target 0.97.","hi-Latn":"Step 3: apna error -1.06, aur baad ke steps se +0.43 aata hai. Value 1.60 ka target 0.97 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,51,52,53],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,26,54],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"-1.06","tone":"second"},{"label":"From later","value":"+0.43","tone":"third"},{"label":"Target","value":"0.97","tone":"good"}]},{"caption":{"en":"Step 2: own error +0.80, and -0.28 comes back from later steps. The value 0.80 gets the target 1.32.","hi-Latn":"Step 2: apna error +0.80, aur baad ke steps se -0.28 aata hai. Value 0.80 ka target 1.32 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,55,56,57],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,30,58],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.80","tone":"second"},{"label":"From later","value":"-0.28","tone":"third"},{"label":"Target","value":"1.32","tone":"good"}]},{"caption":{"en":"Step 1: own error -0.68, and +0.23 comes back from later steps. The value 1.40 gets the target 0.95.","hi-Latn":"Step 1: apna error -0.68, aur baad ke steps se +0.23 aata hai. Value 1.40 ka target 0.95 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,59,60,61],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,34,62],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"-0.68","tone":"second"},{"label":"From later","value":"+0.23","tone":"third"},{"label":"Target","value":"0.95","tone":"good"}]},{"caption":{"en":"Step 0: own error +0.41, and -0.20 comes back from later steps. The value 1.00 gets the target 1.21.","hi-Latn":"Step 0: apna error +0.41, aur baad ke steps se -0.20 aata hai. Value 1.00 ka target 1.21 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,63,64,65],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,38,66],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.41","tone":"second"},{"label":"From later","value":"-0.20","tone":"third"},{"label":"Target","value":"1.21","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start at the last step: only its own error, +0.18. Its target is 1.28.","hi-Latn":"Aakhri step se shuru: sirf uska apna error, +0.18. Uska target 1.28 hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,4,5],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,6],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.18","tone":"second"},{"label":"From later","value":"+0.00","tone":"third"},{"label":"Target","value":"1.28","tone":"good"}]},{"caption":{"en":"Step 7: own error +1.19, and +0.16 comes back from later steps. The value 0.70 gets the target 2.05.","hi-Latn":"Step 7: apna error +1.19, aur baad ke steps se +0.16 aata hai. Value 0.70 ka target 2.05 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,7,67,68],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,10,69],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+1.19","tone":"second"},{"label":"From later","value":"+0.16","tone":"third"},{"label":"Target","value":"2.05","tone":"good"}]},{"caption":{"en":"Step 6: own error -0.34, and +0.73 comes back from later steps. The value 1.20 gets the target 1.59.","hi-Latn":"Step 6: apna error -0.34, aur baad ke steps se +0.73 aata hai. Value 1.20 ka target 1.59 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,70,71,72],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,14,73],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"-0.34","tone":"second"},{"label":"From later","value":"+0.73","tone":"third"},{"label":"Target","value":"1.59","tone":"good"}]},{"caption":{"en":"Step 5: own error +0.28, and +0.35 comes back from later steps. The value 0.90 gets the target 1.53.","hi-Latn":"Step 5: apna error +0.28, aur baad ke steps se +0.35 aata hai. Value 0.90 ka target 1.53 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,74,75,76],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,18,77],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.28","tone":"second"},{"label":"From later","value":"+0.35","tone":"third"},{"label":"Target","value":"1.53","tone":"good"}]},{"caption":{"en":"Step 4 ended an episode. Its own error is +0.96, and nothing comes back over the wall from step 5.","hi-Latn":"Step 4 par episode khatam hua. Uska apna error +0.96 hai, aur step 5 se deewar ke paar kuch nahi aata."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,78,20,21],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,22,77],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.96","tone":"second"},{"label":"From later","value":"+0.00","tone":"third"},{"label":"Target","value":"1.56","tone":"good"}]},{"caption":{"en":"Step 3: own error -1.06, and +0.86 comes back from later steps. The value 1.60 gets the target 1.40.","hi-Latn":"Step 3: apna error -1.06, aur baad ke steps se +0.86 aata hai. Value 1.60 ka target 1.40 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,79,80,81],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,26,82],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"-1.06","tone":"second"},{"label":"From later","value":"+0.86","tone":"third"},{"label":"Target","value":"1.40","tone":"good"}]},{"caption":{"en":"Step 2: own error +0.80, and -0.12 comes back from later steps. The value 0.80 gets the target 1.47.","hi-Latn":"Step 2: apna error +0.80, aur baad ke steps se -0.12 aata hai. Value 0.80 ka target 1.47 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,83,84,85],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,30,86],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.80","tone":"second"},{"label":"From later","value":"-0.12","tone":"third"},{"label":"Target","value":"1.47","tone":"good"}]},{"caption":{"en":"Step 1: own error -0.68, and +0.61 comes back from later steps. The value 1.40 gets the target 1.33.","hi-Latn":"Step 1: apna error -0.68, aur baad ke steps se +0.61 aata hai. Value 1.40 ka target 1.33 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,87,88,89],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,34,90],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"-0.68","tone":"second"},{"label":"From later","value":"+0.61","tone":"third"},{"label":"Target","value":"1.33","tone":"good"}]},{"caption":{"en":"Step 0: own error +0.41, and -0.06 comes back from later steps. The value 1.00 gets the target 1.35.","hi-Latn":"Step 0: apna error +0.41, aur baad ke steps se -0.06 aata hai. Value 1.00 ka target 1.35 banta hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[0,3],"marks":[0,2,3,91,92,93],"xLabel":"step","yLabel":"value","title":{"en":"Old value (square), new target (circle)","hi-Latn":"Purani value (square), naya target (gol)"}},{"type":"plot","x":[-0.5,11.5],"y":[-1.2,1.6],"marks":[1,38,94],"xLabel":"step","yLabel":"change","title":{"en":"Left bar: own error, right: from later","hi-Latn":"Baayin bar: apna error, daayin: baad se"}}],"readouts":[{"label":"Own error","value":"+0.41","tone":"second"},{"label":"From later","value":"-0.06","tone":"third"},{"label":"Target","value":"1.35","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does V-trace turn steps of an old policy into value targets, and what does the end of an episode do?",
+    "back": "Go backwards. Carried gap = clipped delta + discount · clipped ratio · gap of the next step; target = value + gap. A step that ends an episode has discount 0, which cuts the next value and the carried gap. The advantage uses the next target."
+  },
+  "related": [
+    "ml-look-back-guess-again",
+    "ml-value-plus-advantage-target",
+    "ml-push-towards-the-words"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Peeche chal rahe actors se seekhna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `T B K gamma rho_bar c_bar` se shuru hota hai, jahan `K` actions ki ginti hai. Phir `T` lines ke blocks aate hain, har step ki ek line: learner ke logits (`B · K` numbers, ek actor ke baad doosra), actor ke logits waise hi, actions (0 se shuru `B` poore numbers), rewards, `done` flags, values. Case ki aakhri line mein `boot` ke `B` numbers hain.",
+      "output_format": "Har case ke liye `T` lines mein `B` targets, `T` lines mein `B` advantages, phir `T` lines mein gradient ke `B · K` numbers, logits wale order mein. Sab numbers 8 decimals ke saath. `0.000001` tak ka absolute ya relative farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ T ≤ 1500`, `1 ≤ B ≤ 50` aur `2 ≤ K ≤ 20`\n- saare cases mein `T · B · K` ka jod zyada se zyada `20000`\n- `0 ≤ gamma ≤ 1`\n- `0.1 ≤ rho_bar ≤ 5` aur `0 ≤ c_bar ≤ rho_bar`\n- logits `-1000` se `1000` tak hain, rewards aur values `-100` se `100` tak",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step aur ek actor hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki absolute ya relative chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Aakhri step ka sum likho, phir usse pehle wale ka. Doosre ka kaunsa hissa pehle mein pehle se maujood hai?",
+        "Loop ko aakhri step se pehle step tak chalao aur sirf target aur value ka farq saath le jao. Har step par socho ki khatam hua episode us saath laayi cheez ke saath kya karta hai.",
+        "Step s ka farq hai uska apna delta, plus gamma_s guna c_s guna step s + 1 ka farq. Loop ke baad values jodo, targets ko ek step khiskao aur ant mein boot value rakho, aur advantage mein wahi gamma_s lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step ke liye definition ka poora sum jodo, product shuru se banate hue, aur gradient ek ek action par nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri step se pehle tak ek pass sab actors ke liye target aur value ka farq saath le jaata hai; phir advantage ek step khiske hue targets se banta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Actor ne barabar chance se chuna, aur learner step 1 par action 0 ko 3/4 chance deta hai, isliye ratios 1, (1/4) / (1/2) = 0.5 aur 1 hain. Deltas hain 1 + 0.5 · 4 - 2 = 1, phir 0.5 · (2 + 0.5 · 1 - 4) = -0.75, phir 0 + 0.5 · 8 - 1 = 3. Peeche se: aakhri target 1 + 3 = 4, beech wala 4 - 0.75 + 0.5 · 0.5 · 3 = 4, aur pehla 2 + 1 + 0.5 · 1 · 0 = 3."
+            },
+            {
+              "explanation": "Actor 0 ka episode step 1 par khatam hota hai. Isliye step 1 ka target purani value 0 plus 1.5 · (0 + 0 - 0) = 0 hai: step 2 ka sudhaar, jo -0.1 hai aur agle episode ka hai, peeche nahi jaata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek actor ke nau steps time line par, jisme ek episode step 4 ke baad khatam hota hai. Purani values square hain aur naye targets gol, jo aakhri step se pehle step tak aate hain. Doosre plot ke bars dikhate hain ki har step khud kitna jodta hai aur baad ke steps se kitna aata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "V-trace purani policy ke steps se value targets kaise banata hai, aur episode ka ant kya karta hai?",
+        "back": "Peeche se chalo. Farq = kata hua delta + discount · kata hua ratio · agle step ka farq; target = value + farq. Jis step par episode khatam ho uska discount 0 hai, jo agli value aur saath laaya farq dono kaat deta hai. Advantage agle target se banta hai."
+      }
+    }
+  }
+}

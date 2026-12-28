@@ -1,0 +1,463 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-quizzes-seeds-or-more-questions",
+  "version": 1,
+  "title": "More quizzes, more seeds or more questions?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "experiments",
+      "variance",
+      "error-bars"
+    ],
+    "patterns": [
+      "variance-components",
+      "expected-mean-squares",
+      "integer-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Known ideas from the design of experiments, variance components of a balanced table by the method of moments and the split of a budget between levels. The setting, numbers and tests are our own.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "A researcher's eye",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `D`, `S`, `I`, and a line with `quiz`, `seed`, `question`, `answer`, `budget`. Then come `D · S` lines with `I` scores each: first the seeds of quiz 1, then the seeds of quiz 2, and so on.",
+  "output_format": "For every case two lines: the five estimates; then the error and the split `D'`, `S'`, `I'`. The estimates and the error have 12 decimals. A difference up to `0.000001` is accepted in them (of the value itself where it is above 1). The split must fit the budget and reach the smallest error to `0.000005`.",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `2 ≤ D, S ≤ 12` and `2 ≤ I ≤ 200`\n- `0 ≤ score ≤ 100`, at most 2 decimals\n- All prices are whole numbers, `1 ≤ quiz, seed, question, answer ≤ 100000`\n- `budget ≤ 100000000`, enough for one quiz, one seed and one question\n- `budget / quiz ≤ 5000` and `budget / seed ≤ 5000`\n- The sum of `(budget / quiz) · (budget / seed)` over all cases is at most `40000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 2,
+      "max": 12
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 2,
+      "max": 12
+    },
+    {
+      "name": "I",
+      "type": "int",
+      "min": 2,
+      "max": 200
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "quiz",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "seed",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "question",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "answer",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 4,
+      "max": 100000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "One quiz, one seed and one question always fit the budget.",
+    "ties": "Any split that reaches the smallest error is accepted.",
+    "floating": "Estimates and error are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-questions-counted-twice.py"
+      },
+      "expect": "WA",
+      "why": "Takes both the seed-by-quiz part and the question part out of the quiz spread, and forgets that the rest was then taken out twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-with-the-rest.py"
+      },
+      "expect": "WA",
+      "why": "Takes only the rest out of the seed spread, though luck of a seed on single quizzes is in it too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plans-with-negative-parts.py"
+      },
+      "expect": "WA",
+      "why": "Plans with a negative estimate as it is, so more spread seems to make the error smaller."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-scores-independent.py"
+      },
+      "expect": "WA",
+      "why": "Divides every part by the number of all scores, as if no two scores shared a quiz, a seed or a question."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-question-count.py"
+      },
+      "expect": "TLE",
+      "why": "Also tries every number of questions, though only the largest one that fits can be best."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2 2\n10 10 1 1 60\n70 74\n72 72\n60 58\n58 60\n2 2 3\n20 5 2 1 100\n50 60 70\n52 63 71\n54 58 66\n51 57 63\n",
+          "expected": "85.000000000000 0.000000000000 -2.000000000000 -1.000000000000 4.000000000000\n4.716990566028 4 1 1\n-20.166666666667 -2.333333333333 4.500000000000 65.500000000000 0.583333333333\n2.433371384786 2 1 9\n",
+          "explanation": "In case 1 the quizzes differ by 13 and everything else by little, so the money goes into as many quizzes as possible. The questions and the pairs differ even less than the rest alone would make them, so two parts are negative and count as 0. In case 2 questions differ most, so many of them are bought."
+        },
+        {
+          "input": "1\n3 2 2\n30 40 5 5 400\n61 65\n64 70\n55 52\n60 55\n70 71\n71 78\n",
+          "expected": "68.750000000000 8.000000000000 -1.833333333333 7.666666666667 3.666666666667\n3.895968612370 7 2 1\n",
+          "explanation": "The second seed is better on every quiz, and quizzes differ too, so both are bought before many questions."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n1 1 1 1 4\n50 51\n52 50\n49 53\n51 50\n",
+          "note": "the smallest table and the smallest budget"
+        },
+        {
+          "input": "1\n2 2 2\n5 5 1 1 40\n40 40\n40 40\n60 60\n60 60\n",
+          "note": "only the quizzes differ"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2\n3 4 1 1 50\n70 70\n70 70\n70 70\n70 70\n70 70\n70 70\n",
+          "note": "all scores equal: every part is 0"
+        },
+        {
+          "input": "1\n2 2 2\n100000 100000 100000 100000 1000000\n0 100\n100 0\n0 0\n100 100\n",
+          "note": "scores at both ends of the range, dear prices"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n5 5 1 1 60\n40.5 40.5\n60.25 60.25\n40.5 40.5\n60.25 60.25\n40.5 40.5\n60.25 60.25\n",
+          "note": "only the seeds differ"
+        },
+        {
+          "input": "1\n2 2 3\n7 9 2 1 120\n40 40 40\n60 60 60\n60 60 60\n40 40 40\n",
+          "note": "seeds and quizzes trade places: only the pair of them matters"
+        },
+        {
+          "input": "1\n2 3 3\n10 10 3 1 200\n20 50 90\n20 50 90\n20 50 90\n35 45 80\n35 45 80\n35 45 80\n",
+          "note": "only the questions differ"
+        },
+        {
+          "input": "1\n3 2 3\n12 8 1 1 150\n30 50 70\n32 49 72\n71 29 50\n69 31 52\n50 70 31\n48 71 30\n",
+          "note": "quizzes closer to each other than their questions allow: a negative part"
+        },
+        {
+          "input": "1\n3 3 2\n1 200 1 1 700\n61 62\n55 57\n68 66\n60 58\n54 53\n66 69\n63 65\n58 55\n70 68\n",
+          "note": "a dear seed, a cheap quiz"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          "noise"
+        ],
+        [
+          13,
+          15,
+          6,
+          "quiz"
+        ],
+        [
+          14,
+          15,
+          6,
+          "seed"
+        ],
+        [
+          15,
+          15,
+          6,
+          "twist"
+        ],
+        [
+          16,
+          15,
+          6,
+          "question"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4,
+          200,
+          "full"
+        ],
+        [
+          22,
+          4,
+          50,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4,
+          6,
+          "wide"
+        ],
+        [
+          32,
+          30,
+          3,
+          "noise"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one term at a time. If only the questions differed and all other variances were 0, which of the five sums would still not be 0?",
+    "Start with the fifth sum: only one variance is left in it. Divide each sum by the count of free differences in it; then each expected value is a short sum of variances, each times the number of scores that share the term. In the real study, how many independent copies of each term does the mean average over?",
+    "The divisors are D−1, S−1, (D−1)(S−1), D(I−1) and D(S−1)(I−1). The quotients are, for quizzes, V5 + S·V4 + I·V3 + S·I·V1; for seeds, V5 + I·V3 + D·I·V2; then V5 + I·V3; V5 + S·V4; V5. For the plan, every pair D', S' has one best I': the largest one the rest of the budget pays for."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(D S I) for the table and one step for every split that fits the budget",
+      "space": "O(D S I)",
+      "summary": "Work out the five sums with plain loops, solve for the parts, and try every number of quizzes, seeds and questions that the budget allows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(D S I + (budget / quiz) · (budget / seed))",
+      "space": "O(D S I + budget / seed)",
+      "summary": "Divide each sum by its degrees of freedom and undo the expected values from the last to the first; then test all pairs of quizzes and seeds at once, each with the most questions its rest pays for."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A budget is split between quizzes, seeds and questions. The number of quizzes grows step by step. Bars show what each of the five sources adds to the squared error, and a curve shows the error. The source that varies most can be chosen.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"most","kind":"choice","label":{"en":"What varies most","hi-Latn":"Sabse zyada kya badalta"},"values":["quizzes","seeds","questions"],"start":0}],"marks":[{"type":"line","points":[[1,5.6],[2,4.033],[3,3.357],[4,2.97],[5,2.712],[6,2.531],[7,2.4],[8,2.291],[9,2.236],[10,2.177],[11,2.146],[12,2.125],[13,2.112],[14,2.144],[15,2.201],[16,2.243],[17,2.425],[18,2.677]],"tone":"mute"},{"type":"dots","points":[[1,5.6]],"tone":"main","big":true},{"type":"dots","points":[[3,3.357]],"tone":"main","big":true},{"type":"dots","points":[[5,2.712]],"tone":"main","big":true},{"type":"dots","points":[[7,2.4]],"tone":"main","big":true},{"type":"dots","points":[[9,2.236]],"tone":"main","big":true},{"type":"dots","points":[[11,2.146]],"tone":"main","big":true},{"type":"dots","points":[[13,2.112]],"tone":"good","big":true},{"type":"dots","points":[[15,2.201]],"tone":"main","big":true},{"type":"dots","points":[[17,2.425]],"tone":"main","big":true},{"type":"line","points":[[1,2.692],[2,2.303],[3,2.17],[4,2.134],[5,2.127],[6,2.128],[7,2.151],[8,2.216],[9,2.281],[10,2.396],[11,2.363],[12,2.554],[13,2.732],[14,2.699],[15,2.996],[16,2.972],[17,3.515],[18,4.661]],"tone":"mute"},{"type":"dots","points":[[1,2.692]],"tone":"main","big":true},{"type":"dots","points":[[3,2.17]],"tone":"main","big":true},{"type":"dots","points":[[5,2.127]],"tone":"good","big":true},{"type":"dots","points":[[7,2.151]],"tone":"main","big":true},{"type":"dots","points":[[9,2.281]],"tone":"main","big":true},{"type":"dots","points":[[11,2.363]],"tone":"main","big":true},{"type":"dots","points":[[13,2.732]],"tone":"main","big":true},{"type":"dots","points":[[15,2.996]],"tone":"main","big":true},{"type":"dots","points":[[17,3.515]],"tone":"main","big":true},{"type":"line","points":[[1,2.402],[2,1.922],[3,1.74],[4,1.653],[5,1.623],[6,1.592],[7,1.611],[8,1.607],[9,1.636],[10,1.668],[11,1.723],[12,1.744],[13,1.787],[14,2.035],[15,1.992],[16,2.158],[17,2.288],[18,2.539]],"tone":"mute"},{"type":"dots","points":[[2,1.922]],"tone":"main","big":true},{"type":"dots","points":[[4,1.653]],"tone":"main","big":true},{"type":"dots","points":[[6,1.592]],"tone":"good","big":true},{"type":"dots","points":[[8,1.607]],"tone":"main","big":true},{"type":"dots","points":[[10,1.668]],"tone":"main","big":true},{"type":"dots","points":[[12,1.744]],"tone":"main","big":true},{"type":"dots","points":[[14,2.035]],"tone":"main","big":true},{"type":"dots","points":[[16,2.158]],"tone":"main","big":true},{"type":"dots","points":[[18,2.539]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Quizzes: 1, seeds: 7, questions in each: 48. The error is 5.60.","hi-Latn":"Quiz: 1, seeds: 7, har ek mein questions: 48. Error 5.60 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[30,0.5714,0.2857,0.4167,0.08929],"range":[0,30],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,6.16],"marks":[0,1],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"5.60","tone":"main"},{"label":"Split","value":"1 x 7 x 48","tone":"mute"}]},{"caption":{"en":"Quizzes: 3, seeds: 6, questions in each: 17. The error is 3.36.","hi-Latn":"Quiz: 3, seeds: 6, har ek mein questions: 17. Error 3.36 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[10,0.6667,0.1111,0.3922,0.09804],"range":[0,30],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,6.16],"marks":[0,2],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"3.36","tone":"main"},{"label":"Split","value":"3 x 6 x 17","tone":"mute"}]},{"caption":{"en":"Quizzes: 5, seeds: 5, questions in each: 11. The error is 2.71.","hi-Latn":"Quiz: 5, seeds: 5, har ek mein questions: 11. Error 2.71 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[6,0.8,0.08,0.3636,0.1091],"range":[0,30],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,6.16],"marks":[0,3],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.71","tone":"main"},{"label":"Split","value":"5 x 5 x 11","tone":"mute"}]},{"caption":{"en":"Quizzes: 7, seeds: 5, questions in each: 6. The error is 2.40.","hi-Latn":"Quiz: 7, seeds: 5, har ek mein questions: 6. Error 2.40 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[4.286,0.8,0.05714,0.4762,0.1429],"range":[0,30],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,6.16],"marks":[0,4],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.40","tone":"main"},{"label":"Split","value":"7 x 5 x 6","tone":"mute"}]},{"caption":{"en":"Quizzes: 9, seeds: 4, questions in each: 5. The error is 2.24.","hi-Latn":"Quiz: 9, seeds: 4, har ek mein questions: 5. Error 2.24 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[3.333,1,0.05556,0.4444,0.1667],"range":[0,30],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,6.16],"marks":[0,5],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.24","tone":"main"},{"label":"Split","value":"9 x 4 x 5","tone":"mute"}]},{"caption":{"en":"Quizzes: 11, seeds: 4, questions in each: 3. The error is 2.15.","hi-Latn":"Quiz: 11, seeds: 4, har ek mein questions: 3. Error 2.15 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[2.727,1,0.04545,0.6061,0.2273],"range":[0,30],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,6.16],"marks":[0,6],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.15","tone":"main"},{"label":"Split","value":"11 x 4 x 3","tone":"mute"}]},{"caption":{"en":"Quizzes: 13, seeds: 3, questions in each: 3. The error is 2.11, the smallest for this budget.","hi-Latn":"Quiz: 13, seeds: 3, har ek mein questions: 3. Error 2.11 hai, is budget mein sabse chhota."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[2.308,1.333,0.05128,0.5128,0.2564],"range":[0,30],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,6.16],"marks":[0,7],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.11","tone":"good"},{"label":"Split","value":"13 x 3 x 3","tone":"mute"}]},{"caption":{"en":"Quizzes: 15, seeds: 2, questions in each: 3. The error is 2.20.","hi-Latn":"Quiz: 15, seeds: 2, har ek mein questions: 3. Error 2.20 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[2,2,0.06667,0.4444,0.3333],"range":[0,30],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,6.16],"marks":[0,8],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.20","tone":"main"},{"label":"Split","value":"15 x 2 x 3","tone":"mute"}]},{"caption":{"en":"Quizzes: 17, seeds: 2, questions in each: 1. The error is 2.43.","hi-Latn":"Quiz: 17, seeds: 2, har ek mein questions: 1. Error 2.43 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[1.765,2,0.05882,1.176,0.8824],"range":[0,30],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,6.16],"marks":[0,9],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.43","tone":"main"},{"label":"Split","value":"17 x 2 x 1","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Quizzes: 1, seeds: 9, questions in each: 29. The error is 2.69.","hi-Latn":"Quiz: 1, seeds: 9, har ek mein questions: 29. Error 2.69 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[4,2.222,0.2222,0.6897,0.1149],"range":[0,20],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,5.127],"marks":[10,11],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.69","tone":"main"},{"label":"Split","value":"1 x 9 x 29","tone":"mute"}]},{"caption":{"en":"Quizzes: 3, seeds: 8, questions in each: 10. The error is 2.17.","hi-Latn":"Quiz: 3, seeds: 8, har ek mein questions: 10. Error 2.17 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[1.333,2.5,0.08333,0.6667,0.125],"range":[0,20],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,5.127],"marks":[10,12],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.17","tone":"main"},{"label":"Split","value":"3 x 8 x 10","tone":"mute"}]},{"caption":{"en":"Quizzes: 5, seeds: 7, questions in each: 6. The error is 2.13, the smallest for this budget.","hi-Latn":"Quiz: 5, seeds: 7, har ek mein questions: 6. Error 2.13 hai, is budget mein sabse chhota."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[0.8,2.857,0.05714,0.6667,0.1429],"range":[0,20],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,5.127],"marks":[10,13],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.13","tone":"good"},{"label":"Split","value":"5 x 7 x 6","tone":"mute"}]},{"caption":{"en":"Quizzes: 7, seeds: 7, questions in each: 3. The error is 2.15.","hi-Latn":"Quiz: 7, seeds: 7, har ek mein questions: 3. Error 2.15 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[0.5714,2.857,0.04082,0.9524,0.2041],"range":[0,20],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,5.127],"marks":[10,14],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.15","tone":"main"},{"label":"Split","value":"7 x 7 x 3","tone":"mute"}]},{"caption":{"en":"Quizzes: 9, seeds: 6, questions in each: 2. The error is 2.28.","hi-Latn":"Quiz: 9, seeds: 6, har ek mein questions: 2. Error 2.28 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[0.4444,3.333,0.03704,1.111,0.2778],"range":[0,20],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,5.127],"marks":[10,15],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.28","tone":"main"},{"label":"Split","value":"9 x 6 x 2","tone":"mute"}]},{"caption":{"en":"Quizzes: 11, seeds: 5, questions in each: 2. The error is 2.36.","hi-Latn":"Quiz: 11, seeds: 5, har ek mein questions: 2. Error 2.36 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[0.3636,4,0.03636,0.9091,0.2727],"range":[0,20],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,5.127],"marks":[10,16],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.36","tone":"main"},{"label":"Split","value":"11 x 5 x 2","tone":"mute"}]},{"caption":{"en":"Quizzes: 13, seeds: 4, questions in each: 1. The error is 2.73.","hi-Latn":"Quiz: 13, seeds: 4, har ek mein questions: 1. Error 2.73 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[0.3077,5,0.03846,1.538,0.5769],"range":[0,20],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,5.127],"marks":[10,17],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.73","tone":"main"},{"label":"Split","value":"13 x 4 x 1","tone":"mute"}]},{"caption":{"en":"Quizzes: 15, seeds: 3, questions in each: 1. The error is 3.00.","hi-Latn":"Quiz: 15, seeds: 3, har ek mein questions: 1. Error 3.00 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[0.2667,6.667,0.04444,1.333,0.6667],"range":[0,20],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,5.127],"marks":[10,18],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"3.00","tone":"main"},{"label":"Split","value":"15 x 3 x 1","tone":"mute"}]},{"caption":{"en":"Quizzes: 17, seeds: 2, questions in each: 1. The error is 3.51.","hi-Latn":"Quiz: 17, seeds: 2, har ek mein questions: 1. Error 3.51 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[0.2353,10,0.05882,1.176,0.8824],"range":[0,20],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,5.127],"marks":[10,19],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"3.51","tone":"main"},{"label":"Split","value":"17 x 2 x 1","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Quizzes: 2, seeds: 3, questions in each: 64. The error is 1.92.","hi-Latn":"Quiz: 2, seeds: 3, har ek mein questions: 64. Error 1.92 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[2,0.6667,0.1667,0.7031,0.1562],"range":[0,4],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,2.792],"marks":[20,21],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"1.92","tone":"main"},{"label":"Split","value":"2 x 3 x 64","tone":"mute"}]},{"caption":{"en":"Quizzes: 4, seeds: 3, questions in each: 28. The error is 1.65.","hi-Latn":"Quiz: 4, seeds: 3, har ek mein questions: 28. Error 1.65 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[1,0.6667,0.08333,0.8036,0.1786],"range":[0,4],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,2.792],"marks":[20,22],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"1.65","tone":"main"},{"label":"Split","value":"4 x 3 x 28","tone":"mute"}]},{"caption":{"en":"Quizzes: 6, seeds: 3, questions in each: 16. The error is 1.59, the smallest for this budget.","hi-Latn":"Quiz: 6, seeds: 3, har ek mein questions: 16. Error 1.59 hai, is budget mein sabse chhota."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[0.6667,0.6667,0.05556,0.9375,0.2083],"range":[0,4],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,2.792],"marks":[20,23],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"1.59","tone":"good"},{"label":"Split","value":"6 x 3 x 16","tone":"mute"}]},{"caption":{"en":"Quizzes: 8, seeds: 3, questions in each: 10. The error is 1.61.","hi-Latn":"Quiz: 8, seeds: 3, har ek mein questions: 10. Error 1.61 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[0.5,0.6667,0.04167,1.125,0.25],"range":[0,4],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,2.792],"marks":[20,24],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"1.61","tone":"main"},{"label":"Split","value":"8 x 3 x 10","tone":"mute"}]},{"caption":{"en":"Quizzes: 10, seeds: 2, questions in each: 9. The error is 1.67.","hi-Latn":"Quiz: 10, seeds: 2, har ek mein questions: 9. Error 1.67 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[0.4,1,0.05,1,0.3333],"range":[0,4],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,2.792],"marks":[20,25],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"1.67","tone":"main"},{"label":"Split","value":"10 x 2 x 9","tone":"mute"}]},{"caption":{"en":"Quizzes: 12, seeds: 2, questions in each: 6. The error is 1.74.","hi-Latn":"Quiz: 12, seeds: 2, har ek mein questions: 6. Error 1.74 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[0.3333,1,0.04167,1.25,0.4167],"range":[0,4],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,2.792],"marks":[20,26],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"1.74","tone":"main"},{"label":"Split","value":"12 x 2 x 6","tone":"mute"}]},{"caption":{"en":"Quizzes: 14, seeds: 1, questions in each: 6. The error is 2.04.","hi-Latn":"Quiz: 14, seeds: 1, har ek mein questions: 6. Error 2.04 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[0.2857,2,0.07143,1.071,0.7143],"range":[0,4],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,2.792],"marks":[20,27],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.04","tone":"main"},{"label":"Split","value":"14 x 1 x 6","tone":"mute"}]},{"caption":{"en":"Quizzes: 16, seeds: 1, questions in each: 4. The error is 2.16.","hi-Latn":"Quiz: 16, seeds: 1, har ek mein questions: 4. Error 2.16 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[0.25,2,0.0625,1.406,0.9375],"range":[0,4],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,2.792],"marks":[20,28],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.16","tone":"main"},{"label":"Split","value":"16 x 1 x 4","tone":"mute"}]},{"caption":{"en":"Quizzes: 18, seeds: 1, questions in each: 2. The error is 2.54.","hi-Latn":"Quiz: 18, seeds: 1, har ek mein questions: 2. Error 2.54 hai."},"panels":[{"type":"bars","names":["quiz","seed","both","question","rest"],"values":[0.2222,2,0.05556,2.5,1.667],"range":[0,4],"tones":["main","second","third","second","mute"],"title":{"en":"Squared error from each source","hi-Latn":"Har wajah se squared error"}},{"type":"plot","x":[0,19],"y":[0,2.792],"marks":[20,29],"xLabel":"quizzes","yLabel":"error","title":{"en":"Error of the mean","hi-Latn":"Mean ka error"}}],"readouts":[{"label":"Error","value":"2.54","tone":"main"},{"label":"Split","value":"18 x 1 x 2","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A balanced table has quizzes, seeds and questions. Where does the spread come from, and how do you split a budget?",
+    "back": "Divide each sum of squares by its degrees of freedom; the expected value is each variance times the number of scores sharing that term. Solve from the last. In the plan divide each variance by the number of independent copies: D, S, DS, DI, DSI."
+  },
+  "related": [
+    "ml-claimed-wins-over-few-seeds",
+    "ml-plants-own-or-shared-spread",
+    "ml-size-and-data-for-one-budget"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Zyada quiz, zyada seeds ya zyada questions?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `D`, `S`, `I` ki line se shuru hota hai, phir `quiz`, `seed`, `question`, `answer`, `budget` ki line. Phir `D · S` lines hain, har ek mein `I` scores: pehle quiz 1 ke seeds, phir quiz 2 ke seeds, aur aage aise hi.",
+      "output_format": "Har case ke liye do lines: paanch estimates; phir error aur split `D'`, `S'`, `I'`. Estimates aur error 12 decimals ke saath hain. Inmein `0.000001` tak ka farq chalega (jahan value 1 se badi hai wahan value ka itna hissa). Split budget mein hona chahiye aur `0.000005` tak sabse chhote error par pahunchna chahiye.",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `2 ≤ D, S ≤ 12` aur `2 ≤ I ≤ 200`\n- `0 ≤ score ≤ 100`, zyada se zyada 2 decimals\n- Saare daam whole numbers hain, `1 ≤ quiz, seed, question, answer ≤ 100000`\n- `budget ≤ 100000000`, ek quiz, ek seed aur ek question ke liye kaafi\n- `budget / quiz ≤ 5000` aur `budget / seed ≤ 5000`\n- Saare cases me `(budget / quiz) · (budget / seed)` ka jod zyada se zyada `40000000`",
+      "statement_rules": {
+        "output_when_empty": "Ek quiz, ek seed aur ek question hamesha budget mein aate hain.",
+        "ties": "Sabse chhote error par pahunchne wala koi bhi split chalega.",
+        "floating": "Estimates aur error 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek baar mein ek term dekho. Agar sirf questions alag hote aur baaki saare variances 0 hote, to paanch sums mein se kaunse phir bhi 0 nahi hote?",
+        "Paanchve sum se shuru karo: usme sirf ek variance bachta hai. Har sum ko uske azaad farqon ki ginti se bhaag do; tab har expected value variances ka chhota sum hai, har ek guna un scores ki ginti jinmein wo term saajha hai. Asli study mein mean har term ki kitni independent copies ka average leta hai?",
+        "Divisors D−1, S−1, (D−1)(S−1), D(I−1) aur D(S−1)(I−1) hain. Quotients hain: quiz ke liye V5 + S·V4 + I·V3 + S·I·V1; seeds ke liye V5 + I·V3 + D·I·V2; phir V5 + I·V3; V5 + S·V4; V5. Plan ke liye har jodi D', S' ka ek hi sabse achha I' hai: bache budget mein aane wala sabse bada."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Paanch sums ko seedhe loops se nikalo, parts ke liye solve karo, aur budget mein aane wale quiz, seeds aur questions ki har ginti aazmao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har sum ko uski degrees of freedom se bhaag do aur expected values ko aakhri se pehle ki taraf kholo; phir quiz aur seeds ki saari jodiyan ek saath jaancho, har ek bache paise mein aane wale sabse zyada questions ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein quiz 13 se alag hain aur baaki sab thoda, isliye paisa zyada se zyada quiz mein jaata hai. Questions aur jodiyan utna bhi nahi badalti jitna baaki akela badal deta, isliye do parts negative hain aur 0 gine jaate hain. Case 2 mein questions sabse zyada alag hain, isliye wo bahut se khareede jaate hain."
+            },
+            {
+              "explanation": "Doosra seed har quiz par behtar hai, aur quiz bhi alag hain, isliye bahut se questions se pehle dono khareede jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek budget quiz, seeds aur questions mein baanta jaata hai. Quiz ki ginti step by step badhti hai. Bars dikhate hain ki paanch wajahon mein se har ek squared error mein kitna jodti hai, aur ek curve error dikhata hai. Sabse zyada badalne wali wajah chuni ja sakti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Balanced table mein quiz, seeds aur questions hain. Phailaav kahan se aata hai, aur budget kaise baanten?",
+        "back": "Har sum of squares ko uski degrees of freedom se bhaag do; expected value har variance guna us term ko baantne wale scores ki ginti hai. Aakhri se solve karo. Plan mein har variance ko independent copies ki ginti se bhaag do: D, S, DS, DI, DSI."
+      }
+    }
+  }
+}

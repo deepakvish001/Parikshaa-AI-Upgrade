@@ -1,0 +1,487 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-few-steps-from-noise",
+  "version": 1,
+  "title": "Out of the noise in a few steps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "diffusion",
+      "numerical-methods"
+    ],
+    "patterns": [
+      "multistep-solver",
+      "change-of-variable"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own method section, toy noise model and tests, about the two-step multistep solver of DPM-Solver++ (Cheng Lu and others, \"DPM-Solver++: Fast Solver for Guided Sampling of Diffusion Probabilistic Models\", 2022). The rule that spaces the times and the exactly known noise model are our simplification.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 16
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `B K d M b0 b1 t_end rho s`: the number of points, of groups, of numbers in a point, the `M` of the text, the two betas, the end time, the power and the spread. Then come `K` lines with `d + 1` numbers, the weight and the centre of a group, and `B` lines with `d` numbers, the starting noise.",
+  "output_format": "For every case four lines: the `M + 1` times; the `M + 1` means of squares; the final first point; the final last point. All numbers have 8 decimals. A difference up to `0.000001` is accepted (relative for values above 1).",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ B ≤ 2000`, `1 ≤ K ≤ 60`, `1 ≤ d ≤ 8`, `1 ≤ M ≤ 40`\n- the sum of `B · K · d · (M + 1)` over all cases is at most `40000000`\n- `0.1 ≤ b0 ≤ b1 ≤ 20`\n- `0.001 ≤ t_end ≤ 0.5`, `0.5 ≤ rho ≤ 3`, `0 ≤ s ≤ 2`\n- every weight is from `0.01` to `100`\n- every number of a centre or a starting point is from `-20` to `20`, with at most `4` decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "b0",
+      "type": "float",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "b1",
+      "type": "float",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "t_end",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.5"
+    },
+    {
+      "name": "rho",
+      "type": "float",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "s",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one point, one group and one step before the last one.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, relative for values above 1."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ratio-upside-down.py"
+      },
+      "expect": "WA",
+      "why": "Divides the step of now by the step of before, which only agrees when all steps are equally long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-extrapolates-the-noise.py"
+      },
+      "expect": "WA",
+      "why": "Carries the predicted noise forward instead of the predicted clean point, as an older solver does."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-history-in-the-last-step.py"
+      },
+      "expect": "WA",
+      "why": "Uses the older prediction in the step to time 0 too, with the ratio of the step before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-before-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the step to time 0, so the reported points still carry the last bit of noise."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-point-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Right, but it calls the noise model point by point and centre by centre in plain loops."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 0.5 1 0\n1 2\n1\n",
+          "expected": "1.00000000 0.50000000\n1.93072279 4.00000000\n2.00000000\n2.00000000\n",
+          "explanation": "With one group and no spread the predicted clean point is always 2. The noise in the start is (1 - 0.606531 · 2) / 0.795060 = -0.267984, so at t = 0.5 the point is 0.778801 · 2 - 0.627271 · 0.267984 = 1.389503, and its square is 1.9307. The last step gives 2."
+        },
+        {
+          "input": "1\n2 2 2 3 0.1 10 0.01 2 0.5\n1 -1 0\n3 2 1\n0.5 -0.2\n-1.5 0.3\n",
+          "expected": "1.00000000 0.86421504 0.35230012 0.01000000\n0.62318149 0.68492544 2.77079756 2.76530452\n2.38281540 0.97336948\n-2.10516363 -0.06516751\n",
+          "explanation": "Three steps whose lengths in lambda are as 1 to 3 to 5, then the last one. Each final point ends on the side of one centre."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0.1 20 0.001 1 1\n1 0.5\n-0.7\n",
+          "note": "one step before the last, spread 1"
+        },
+        {
+          "input": "1\n1 1 2 2 1 3 0.1 1 0.5\n2 1 -1\n0.3 0.8\n",
+          "note": "two steps, one group"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 5 20 20 0.001 0.5 0\n1 -1\n1 1\n0.4\n-1.2\n",
+          "note": "largest betas, smallest end time and power, no spread"
+        },
+        {
+          "input": "1\n2 2 1 5 0.1 0.1 0.5 3 2\n100 -3\n0.01 3\n0.4\n-1.2\n",
+          "note": "smallest betas, latest end time, largest power and spread"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 6 4 4 0.02 1.5 0.2\n1 1 1\n2 -1 0\n1 0 -2\n0.1 0.2\n-0.9 1.1\n",
+          "note": "equal betas: the quadratic becomes a line"
+        },
+        {
+          "input": "1\n2 3 2 4 0.1 0.5 0.001 2 0\n1 20 20\n1 -20 18\n1 -19 -20\n3 -20\n-15 -15\n",
+          "note": "centres very far away: plain exp gives 0 for every group"
+        },
+        {
+          "input": "1\n3 2 1 8 0.1 20 0.001 1 0.3\n1 -2\n1 1\n0.6\n-0.4\n1.9\n",
+          "note": "equally long steps"
+        },
+        {
+          "input": "1\n1 3 2 5 0.5 8 0.01 0.7 0.4\n1 1 0\n2 1 0\n1 -1 0.5\n-0.3 0.9\n",
+          "note": "the same centre twice is one centre"
+        },
+        {
+          "input": "2\n2 1 3 7 0.1 12 0.01 3 0\n5 1 -2 3\n0 0 0\n1 1 1\n1 1 3 1 0.1 12 0.01 3 0\n5 1 -2 3\n-1 0 2\n",
+          "note": "one group and no spread: every M must end on the centre"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          4,
+          4,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          4,
+          4,
+          3,
+          6,
+          "sharp"
+        ],
+        [
+          13,
+          12,
+          3,
+          5,
+          2,
+          8,
+          "flatbeta"
+        ],
+        [
+          14,
+          12,
+          4,
+          3,
+          4,
+          6,
+          "even"
+        ],
+        [
+          15,
+          10,
+          3,
+          4,
+          2,
+          5,
+          "far"
+        ],
+        [
+          16,
+          8,
+          5,
+          6,
+          4,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          60,
+          8,
+          40,
+          "full"
+        ],
+        [
+          22,
+          5,
+          800,
+          40,
+          6,
+          39,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2000,
+          60,
+          8,
+          39,
+          "full"
+        ],
+        [
+          32,
+          30,
+          100,
+          40,
+          8,
+          39,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Test with one group and spread 0 first. The data prediction is then the centre at every point, so what must the final point be, for any `M`?",
+    "From a value of lambda you get alpha squared as `1 / (1 + exp(-2 lambda))`. Then the time is the positive root of a quadratic; write it so that equal betas do not divide by zero.",
+    "Keep the last two predictions and the last length `h`. The history weight is `h` of now divided by twice the `h` of before. In the last step the sigma ratio is 0 and `exp(-h)` is 0, so only the newest prediction is left. Shift the exponents by their largest before `exp`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B K d M)",
+      "space": "O(B d)",
+      "summary": "Walk one point at a time in plain loops, find every time by halving an interval, and write each rule as the text has it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B K d M)",
+      "space": "O(B (K + d))",
+      "summary": "Move all points together: one matrix product gives the squared distances to all centres, and the solver keeps only the newest and the older prediction."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left, a grey curve is the exact way of one point out of the noise, over lambda; the method's few steps follow it closely while first-order steps drift off. On the right, the clean point predicted at each stop, and the straight line that carries the last two predictions half a step forward.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"M","kind":"choice","label":{"en":"Steps before the last","hi-Latn":"Aakhri se pehle steps"},"values":["4","8"],"start":0}],"marks":[{"type":"line","points":[[-3.024,0.35],[-2.88,0.3507],[-2.737,0.3515],[-2.593,0.3525],[-2.45,0.3537],[-2.307,0.3551],[-2.163,0.3568],[-2.02,0.3589],[-1.876,0.3614],[-1.733,0.3646],[-1.589,0.3685],[-1.446,0.3734],[-1.302,0.3796],[-1.159,0.3876],[-1.015,0.3978],[-0.872,0.4111],[-0.7286,0.4285],[-0.5851,0.4512],[-0.4417,0.4808],[-0.2982,0.5188],[-0.1548,0.5661],[-0.01133,0.6219],[0.1321,0.6832],[0.2756,0.7456],[0.419,0.8045],[0.5625,0.8574],[0.7059,0.9029],[0.8494,0.9412],[0.9928,0.9728],[1.136,0.9983],[1.28,1.019],[1.423,1.035],[1.567,1.047],[1.71,1.057],[1.854,1.065],[1.997,1.07],[2.14,1.075],[2.284,1.078],[2.427,1.081],[2.571,1.083],[2.714,1.084]],"tone":"mute"},{"type":"line","points":[[-3.024,0.1077],[-2.88,0.1129],[-2.737,0.119],[-2.593,0.1261],[-2.45,0.1344],[-2.307,0.1441],[-2.163,0.1555],[-2.02,0.169],[-1.876,0.1849],[-1.733,0.2038],[-1.589,0.2263],[-1.446,0.2533],[-1.302,0.2859],[-1.159,0.3253],[-1.015,0.3734],[-0.872,0.4322],[-0.7286,0.5039],[-0.5851,0.5906],[-0.4417,0.6929],[-0.2982,0.8073],[-0.1548,0.9236],[-0.01133,1.025],[0.1321,1.095],[0.2756,1.13],[0.419,1.141],[0.5625,1.14],[0.7059,1.135],[0.8494,1.129],[0.9928,1.123],[1.136,1.118],[1.28,1.113],[1.423,1.108],[1.567,1.104],[1.71,1.101],[1.854,1.098],[1.997,1.096],[2.14,1.094],[2.284,1.093],[2.427,1.092],[2.571,1.091],[2.714,1.09]],"tone":"mute"},{"type":"dots","points":[[3.514,1.09]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[-3.024,0.35],[-1.131,0.3616]],"tone":"second","dashed":true},{"type":"dots","points":[[-3.024,0.35],[-1.131,0.3616]],"tone":"second","shape":"square"},{"type":"line","points":[[-3.024,0.35],[-1.131,0.3616]],"tone":"main"},{"type":"dots","points":[[-3.024,0.35],[-1.131,0.3616]],"tone":"main"},{"type":"dots","points":[[-3.024,0.1077]],"tone":"main"},{"type":"line","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4211]],"tone":"second","dashed":true},{"type":"dots","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4211]],"tone":"second","shape":"square"},{"type":"line","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4678]],"tone":"main"},{"type":"dots","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4678]],"tone":"main"},{"type":"dots","points":[[-3.024,0.1077],[-1.131,0.3181]],"tone":"main"},{"type":"line","points":[[-3.024,0.1077],[-0.4296,0.396]],"tone":"third","dashed":true},{"type":"dots","points":[[-0.4296,0.396]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4211],[1.535,0.8276]],"tone":"second","dashed":true},{"type":"dots","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4211],[1.535,0.8276]],"tone":"second","shape":"square"},{"type":"line","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4678],[1.535,1.082]],"tone":"main"},{"type":"dots","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4678],[1.535,1.082]],"tone":"main"},{"type":"dots","points":[[-3.024,0.1077],[-1.131,0.3181],[0.2718,1.004]],"tone":"main"},{"type":"line","points":[[-1.131,0.3181],[0.9032,1.312]],"tone":"third","dashed":true},{"type":"dots","points":[[0.9032,1.312]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4211],[1.535,0.8276],[2.714,0.9119]],"tone":"second","dashed":true},{"type":"dots","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4211],[1.535,0.8276],[2.714,0.9119]],"tone":"second","shape":"square"},{"type":"line","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4678],[1.535,1.082],[2.714,1.164]],"tone":"main"},{"type":"dots","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4678],[1.535,1.082],[2.714,1.164]],"tone":"main"},{"type":"dots","points":[[-3.024,0.1077],[-1.131,0.3181],[0.2718,1.004],[1.535,1.133]],"tone":"main"},{"type":"line","points":[[0.2718,1.004],[2.124,1.193]],"tone":"third","dashed":true},{"type":"dots","points":[[2.124,1.193]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4211],[1.535,0.8276],[2.714,0.9119],[3.514,0.9238]],"tone":"second","dashed":true},{"type":"dots","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4211],[1.535,0.8276],[2.714,0.9119],[3.514,0.9238]],"tone":"second","shape":"square"},{"type":"line","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4678],[1.535,1.082],[2.714,1.164],[3.514,1.168]],"tone":"main"},{"type":"dots","points":[[-3.024,0.35],[-1.131,0.3616],[0.2718,0.4678],[1.535,1.082],[2.714,1.164],[3.514,1.168]],"tone":"main"},{"type":"dots","points":[[-3.024,0.1077],[-1.131,0.3181],[0.2718,1.004],[1.535,1.133],[2.714,1.168]],"tone":"main"},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357]],"tone":"second","dashed":true},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357]],"tone":"second","shape":"square"},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357]],"tone":"main"},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357]],"tone":"main"},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733]],"tone":"second","dashed":true},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733]],"tone":"second","shape":"square"},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777]],"tone":"main"},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777]],"tone":"main"},{"type":"dots","points":[[-3.024,0.1077],[-1.937,0.177]],"tone":"main"},{"type":"line","points":[[-3.024,0.1077],[-1.534,0.2026]],"tone":"third","dashed":true},{"type":"dots","points":[[-1.534,0.2026]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733],[-0.4057,0.4194]],"tone":"second","dashed":true},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733],[-0.4057,0.4194]],"tone":"second","shape":"square"},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777],[-0.4057,0.4432]],"tone":"main"},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777],[-0.4057,0.4432]],"tone":"main"},{"type":"dots","points":[[-3.024,0.1077],[-1.937,0.177],[-1.131,0.3273]],"tone":"main"},{"type":"line","points":[[-1.937,0.177],[-0.7683,0.395]],"tone":"third","dashed":true},{"type":"dots","points":[[-0.7683,0.395]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733],[-0.4057,0.4194],[0.2718,0.5627]],"tone":"second","dashed":true},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733],[-0.4057,0.4194],[0.2718,0.5627]],"tone":"second","shape":"square"},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777],[-0.4057,0.4432],[0.2718,0.6531]],"tone":"main"},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777],[-0.4057,0.4432],[0.2718,0.6531]],"tone":"main"},{"type":"dots","points":[[-3.024,0.1077],[-1.937,0.177],[-1.131,0.3273],[-0.4057,0.6793]],"tone":"main"},{"type":"line","points":[[-1.131,0.3273],[-0.06692,0.8438]],"tone":"third","dashed":true},{"type":"dots","points":[[-0.06692,0.8438]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733],[-0.4057,0.4194],[0.2718,0.5627],[0.9159,0.8107]],"tone":"second","dashed":true},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733],[-0.4057,0.4194],[0.2718,0.5627],[0.9159,0.8107]],"tone":"second","shape":"square"},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777],[-0.4057,0.4432],[0.2718,0.6531],[0.9159,0.9711]],"tone":"main"},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777],[-0.4057,0.4432],[0.2718,0.6531],[0.9159,0.9711]],"tone":"main"},{"type":"dots","points":[[-3.024,0.1077],[-1.937,0.177],[-1.131,0.3273],[-0.4057,0.6793],[0.2718,1.096]],"tone":"main"},{"type":"line","points":[[-0.4057,0.6793],[0.5939,1.295]],"tone":"third","dashed":true},{"type":"dots","points":[[0.5939,1.295]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733],[-0.4057,0.4194],[0.2718,0.5627],[0.9159,0.8107],[1.535,0.9371]],"tone":"second","dashed":true},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733],[-0.4057,0.4194],[0.2718,0.5627],[0.9159,0.8107],[1.535,0.9371]],"tone":"second","shape":"square"},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777],[-0.4057,0.4432],[0.2718,0.6531],[0.9159,0.9711],[1.535,1.07]],"tone":"main"},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777],[-0.4057,0.4432],[0.2718,0.6531],[0.9159,0.9711],[1.535,1.07]],"tone":"main"},{"type":"dots","points":[[-3.024,0.1077],[-1.937,0.177],[-1.131,0.3273],[-0.4057,0.6793],[0.2718,1.096],[0.9159,1.133]],"tone":"main"},{"type":"line","points":[[0.2718,1.096],[1.225,1.151]],"tone":"third","dashed":true},{"type":"dots","points":[[1.225,1.151]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733],[-0.4057,0.4194],[0.2718,0.5627],[0.9159,0.8107],[1.535,0.9371],[2.133,0.9816]],"tone":"second","dashed":true},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733],[-0.4057,0.4194],[0.2718,0.5627],[0.9159,0.8107],[1.535,0.9371],[2.133,0.9816]],"tone":"second","shape":"square"},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777],[-0.4057,0.4432],[0.2718,0.6531],[0.9159,0.9711],[1.535,1.07],[2.133,1.098]],"tone":"main"},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777],[-0.4057,0.4432],[0.2718,0.6531],[0.9159,0.9711],[1.535,1.07],[2.133,1.098]],"tone":"main"},{"type":"dots","points":[[-3.024,0.1077],[-1.937,0.177],[-1.131,0.3273],[-0.4057,0.6793],[0.2718,1.096],[0.9159,1.133],[1.535,1.123]],"tone":"main"},{"type":"line","points":[[0.9159,1.133],[1.834,1.119]],"tone":"third","dashed":true},{"type":"dots","points":[[1.834,1.119]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733],[-0.4057,0.4194],[0.2718,0.5627],[0.9159,0.8107],[1.535,0.9371],[2.133,0.9816],[2.714,0.9959]],"tone":"second","dashed":true},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733],[-0.4057,0.4194],[0.2718,0.5627],[0.9159,0.8107],[1.535,0.9371],[2.133,0.9816],[2.714,0.9959]],"tone":"second","shape":"square"},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777],[-0.4057,0.4432],[0.2718,0.6531],[0.9159,0.9711],[1.535,1.07],[2.133,1.098],[2.714,1.105]],"tone":"main"},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777],[-0.4057,0.4432],[0.2718,0.6531],[0.9159,0.9711],[1.535,1.07],[2.133,1.098],[2.714,1.105]],"tone":"main"},{"type":"dots","points":[[-3.024,0.1077],[-1.937,0.177],[-1.131,0.3273],[-0.4057,0.6793],[0.2718,1.096],[0.9159,1.133],[1.535,1.123],[2.133,1.115]],"tone":"main"},{"type":"line","points":[[1.535,1.123],[2.424,1.111]],"tone":"third","dashed":true},{"type":"dots","points":[[2.424,1.111]],"tone":"third","shape":"cross","big":true},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733],[-0.4057,0.4194],[0.2718,0.5627],[0.9159,0.8107],[1.535,0.9371],[2.133,0.9816],[2.714,0.9959],[3.514,1.005]],"tone":"second","dashed":true},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3733],[-0.4057,0.4194],[0.2718,0.5627],[0.9159,0.8107],[1.535,0.9371],[2.133,0.9816],[2.714,0.9959],[3.514,1.005]],"tone":"second","shape":"square"},{"type":"line","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777],[-0.4057,0.4432],[0.2718,0.6531],[0.9159,0.9711],[1.535,1.07],[2.133,1.098],[2.714,1.105],[3.514,1.111]],"tone":"main"},{"type":"dots","points":[[-3.024,0.35],[-1.937,0.357],[-1.131,0.3777],[-0.4057,0.4432],[0.2718,0.6531],[0.9159,0.9711],[1.535,1.07],[2.133,1.098],[2.714,1.105],[3.514,1.111]],"tone":"main"},{"type":"dots","points":[[-3.024,0.1077],[-1.937,0.177],[-1.131,0.3273],[-0.4057,0.6793],[0.2718,1.096],[0.9159,1.133],[1.535,1.123],[2.133,1.115],[2.714,1.111]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Step 1 has only one prediction, 0.108, and uses it as it is.","hi-Latn":"Step 1 ke paas ek hi prediction hai, 0.108, aur wo use waise hi lagata hai."},"panels":[{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[0,2,3,4,5,6],"xLabel":"lambda (clean on the right)","yLabel":"x","title":{"en":"The walk","hi-Latn":"Safar"}},{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[1,7],"xLabel":"lambda","yLabel":"predicted clean x","title":{"en":"The predictions","hi-Latn":"Predictions"}}],"readouts":[{"label":"x, method","value":"0.3616","tone":"main"},{"label":"x, first order","value":"0.3616","tone":"second"}]},{"caption":{"en":"Step 2: predictions 0.108 and 0.318 are carried on to 0.396, half way into the step.","hi-Latn":"Step 2: predictions 0.108 aur 0.318 ko step ke beech tak badhaya, 0.396."},"panels":[{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[0,2,8,9,10,11],"xLabel":"lambda (clean on the right)","yLabel":"x","title":{"en":"The walk","hi-Latn":"Safar"}},{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[1,12,13,14],"xLabel":"lambda","yLabel":"predicted clean x","title":{"en":"The predictions","hi-Latn":"Predictions"}}],"readouts":[{"label":"x, method","value":"0.4678","tone":"main"},{"label":"x, first order","value":"0.4211","tone":"second"}]},{"caption":{"en":"Step 3: predictions 0.318 and 1.004 are carried on to 1.312, half way into the step.","hi-Latn":"Step 3: predictions 0.318 aur 1.004 ko step ke beech tak badhaya, 1.312."},"panels":[{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[0,2,15,16,17,18],"xLabel":"lambda (clean on the right)","yLabel":"x","title":{"en":"The walk","hi-Latn":"Safar"}},{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[1,19,20,21],"xLabel":"lambda","yLabel":"predicted clean x","title":{"en":"The predictions","hi-Latn":"Predictions"}}],"readouts":[{"label":"x, method","value":"1.082","tone":"main"},{"label":"x, first order","value":"0.8276","tone":"second"}]},{"caption":{"en":"Step 4: predictions 1.004 and 1.133 are carried on to 1.193, half way into the step.","hi-Latn":"Step 4: predictions 1.004 aur 1.133 ko step ke beech tak badhaya, 1.193."},"panels":[{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[0,2,22,23,24,25],"xLabel":"lambda (clean on the right)","yLabel":"x","title":{"en":"The walk","hi-Latn":"Safar"}},{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[1,26,27,28],"xLabel":"lambda","yLabel":"predicted clean x","title":{"en":"The predictions","hi-Latn":"Predictions"}}],"readouts":[{"label":"x, method","value":"1.164","tone":"main"},{"label":"x, first order","value":"0.9119","tone":"second"}]},{"caption":{"en":"Last step, to time 0: the point becomes the newest prediction, 1.168. The exact way ends at 1.090.","hi-Latn":"Aakhri step, time 0 tak: point sabse nayi prediction ban jaata hai, 1.168. Sahi raasta 1.090 par khatam hota hai."},"panels":[{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[0,2,29,30,31,32],"xLabel":"lambda (clean on the right)","yLabel":"x","title":{"en":"The walk","hi-Latn":"Safar"}},{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[1,33],"xLabel":"lambda","yLabel":"predicted clean x","title":{"en":"The predictions","hi-Latn":"Predictions"}}],"readouts":[{"label":"x, method","value":"1.168","tone":"main"},{"label":"x, first order","value":"0.9238","tone":"second"}]}]},{"frames":[{"caption":{"en":"Step 1 has only one prediction, 0.108, and uses it as it is.","hi-Latn":"Step 1 ke paas ek hi prediction hai, 0.108, aur wo use waise hi lagata hai."},"panels":[{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[0,2,34,35,36,37],"xLabel":"lambda (clean on the right)","yLabel":"x","title":{"en":"The walk","hi-Latn":"Safar"}},{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[1,7],"xLabel":"lambda","yLabel":"predicted clean x","title":{"en":"The predictions","hi-Latn":"Predictions"}}],"readouts":[{"label":"x, method","value":"0.357","tone":"main"},{"label":"x, first order","value":"0.357","tone":"second"}]},{"caption":{"en":"Step 2: predictions 0.108 and 0.177 are carried on to 0.203, half way into the step.","hi-Latn":"Step 2: predictions 0.108 aur 0.177 ko step ke beech tak badhaya, 0.203."},"panels":[{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[0,2,38,39,40,41],"xLabel":"lambda (clean on the right)","yLabel":"x","title":{"en":"The walk","hi-Latn":"Safar"}},{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[1,42,43,44],"xLabel":"lambda","yLabel":"predicted clean x","title":{"en":"The predictions","hi-Latn":"Predictions"}}],"readouts":[{"label":"x, method","value":"0.3777","tone":"main"},{"label":"x, first order","value":"0.3733","tone":"second"}]},{"caption":{"en":"Step 3: predictions 0.177 and 0.327 are carried on to 0.395, half way into the step.","hi-Latn":"Step 3: predictions 0.177 aur 0.327 ko step ke beech tak badhaya, 0.395."},"panels":[{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[0,2,45,46,47,48],"xLabel":"lambda (clean on the right)","yLabel":"x","title":{"en":"The walk","hi-Latn":"Safar"}},{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[1,49,50,51],"xLabel":"lambda","yLabel":"predicted clean x","title":{"en":"The predictions","hi-Latn":"Predictions"}}],"readouts":[{"label":"x, method","value":"0.4432","tone":"main"},{"label":"x, first order","value":"0.4194","tone":"second"}]},{"caption":{"en":"Step 4: predictions 0.327 and 0.679 are carried on to 0.844, half way into the step.","hi-Latn":"Step 4: predictions 0.327 aur 0.679 ko step ke beech tak badhaya, 0.844."},"panels":[{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[0,2,52,53,54,55],"xLabel":"lambda (clean on the right)","yLabel":"x","title":{"en":"The walk","hi-Latn":"Safar"}},{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[1,56,57,58],"xLabel":"lambda","yLabel":"predicted clean x","title":{"en":"The predictions","hi-Latn":"Predictions"}}],"readouts":[{"label":"x, method","value":"0.6531","tone":"main"},{"label":"x, first order","value":"0.5627","tone":"second"}]},{"caption":{"en":"Step 5: predictions 0.679 and 1.096 are carried on to 1.295, half way into the step.","hi-Latn":"Step 5: predictions 0.679 aur 1.096 ko step ke beech tak badhaya, 1.295."},"panels":[{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[0,2,59,60,61,62],"xLabel":"lambda (clean on the right)","yLabel":"x","title":{"en":"The walk","hi-Latn":"Safar"}},{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[1,63,64,65],"xLabel":"lambda","yLabel":"predicted clean x","title":{"en":"The predictions","hi-Latn":"Predictions"}}],"readouts":[{"label":"x, method","value":"0.9711","tone":"main"},{"label":"x, first order","value":"0.8107","tone":"second"}]},{"caption":{"en":"Step 6: predictions 1.096 and 1.133 are carried on to 1.151, half way into the step.","hi-Latn":"Step 6: predictions 1.096 aur 1.133 ko step ke beech tak badhaya, 1.151."},"panels":[{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[0,2,66,67,68,69],"xLabel":"lambda (clean on the right)","yLabel":"x","title":{"en":"The walk","hi-Latn":"Safar"}},{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[1,70,71,72],"xLabel":"lambda","yLabel":"predicted clean x","title":{"en":"The predictions","hi-Latn":"Predictions"}}],"readouts":[{"label":"x, method","value":"1.07","tone":"main"},{"label":"x, first order","value":"0.9371","tone":"second"}]},{"caption":{"en":"Step 7: predictions 1.133 and 1.123 are carried on to 1.119, half way into the step.","hi-Latn":"Step 7: predictions 1.133 aur 1.123 ko step ke beech tak badhaya, 1.119."},"panels":[{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[0,2,73,74,75,76],"xLabel":"lambda (clean on the right)","yLabel":"x","title":{"en":"The walk","hi-Latn":"Safar"}},{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[1,77,78,79],"xLabel":"lambda","yLabel":"predicted clean x","title":{"en":"The predictions","hi-Latn":"Predictions"}}],"readouts":[{"label":"x, method","value":"1.098","tone":"main"},{"label":"x, first order","value":"0.9816","tone":"second"}]},{"caption":{"en":"Step 8: predictions 1.123 and 1.115 are carried on to 1.111, half way into the step.","hi-Latn":"Step 8: predictions 1.123 aur 1.115 ko step ke beech tak badhaya, 1.111."},"panels":[{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[0,2,80,81,82,83],"xLabel":"lambda (clean on the right)","yLabel":"x","title":{"en":"The walk","hi-Latn":"Safar"}},{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[1,84,85,86],"xLabel":"lambda","yLabel":"predicted clean x","title":{"en":"The predictions","hi-Latn":"Predictions"}}],"readouts":[{"label":"x, method","value":"1.105","tone":"main"},{"label":"x, first order","value":"0.9959","tone":"second"}]},{"caption":{"en":"Last step, to time 0: the point becomes the newest prediction, 1.111. The exact way ends at 1.090.","hi-Latn":"Aakhri step, time 0 tak: point sabse nayi prediction ban jaata hai, 1.111. Sahi raasta 1.090 par khatam hota hai."},"panels":[{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[0,2,87,88,89,90],"xLabel":"lambda (clean on the right)","yLabel":"x","title":{"en":"The walk","hi-Latn":"Safar"}},{"type":"plot","x":[-3.324,3.814],"y":[-0.5,2],"marks":[1,91],"xLabel":"lambda","yLabel":"predicted clean x","title":{"en":"The predictions","hi-Latn":"Predictions"}}],"readouts":[{"label":"x, method","value":"1.111","tone":"main"},{"label":"x, first order","value":"1.005","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A diffusion solver reuses its previous data prediction. How much of it, when steps differ in length?",
+    "back": "Carry the line through the last two predictions half a step forward in lambda. The weight of the difference is the step of now divided by twice the step of before."
+  },
+  "related": [
+    "ml-learn-arrow-from-noise",
+    "ml-which-noise-levels-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch hi steps mein noise se bahar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `B K d M b0 b1 t_end rho s` hai: points, groups, ek point ke numbers, text wala `M`, dono beta, end time, power aur spread. Phir `K` lines mein `d + 1` numbers, group ka weight aur centre, aur `B` lines mein `d` numbers, shuru ka noise.",
+      "output_format": "Har case ke liye chaar lines: `M + 1` times; `M + 1` means of squares; aakhri pehla point; aakhri last point. Saare numbers 8 decimals ke saath. `0.000001` tak ka farq chalega (1 se badi values ke liye relative).",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ B ≤ 2000`, `1 ≤ K ≤ 60`, `1 ≤ d ≤ 8`, `1 ≤ M ≤ 40`\n- saare cases mein `B · K · d · (M + 1)` ka jod zyada se zyada `40000000`\n- `0.1 ≤ b0 ≤ b1 ≤ 20`\n- `0.001 ≤ t_end ≤ 0.5`, `0.5 ≤ rho ≤ 3`, `0 ≤ s ≤ 2`\n- har weight `0.01` se `100` tak\n- centre ya shuru ke point ka har number `-20` se `20` tak, zyada se zyada `4` decimals ke saath",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek point, ek group aur aakhri se pehle ek step hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, 1 se badi values ke liye relative."
+      },
+      "hints": [
+        "Pehle ek group aur spread 0 ke saath test karo. Tab data prediction har point par wahi centre hai, to kisi bhi `M` ke liye aakhri point kya hona chahiye?",
+        "Lambda ki value se alpha ka square `1 / (1 + exp(-2 lambda))` milta hai. Phir time ek quadratic ka positive root hai; use aise likho ki barabar betas par zero se divide na ho.",
+        "Pichhli do predictions aur pichhli lambai `h` rakho. History ka weight abhi ka `h` divided by pichhle `h` ka double hai. Aakhri step mein sigma ka ratio 0 hai aur `exp(-h)` 0 hai, isliye sirf sabse nayi prediction bachti hai. `exp` se pehle exponents mein se sabse bada ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek point ko plain loops se chalao, har time interval ko aadha karte hue dhoondo, aur har rule text jaisa hi likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare points ko ek saath chalao: ek matrix product se saare centres tak ki squared distances milti hain, aur solver sirf nayi aur purani prediction rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek group aur bina spread ke predict kiya saaf point hamesha 2 hai. Shuru mein noise (1 - 0.606531 · 2) / 0.795060 = -0.267984 hai, isliye t = 0.5 par point 0.778801 · 2 - 0.627271 · 0.267984 = 1.389503 hai, aur uska square 1.9307. Aakhri step 2 deta hai."
+            },
+            {
+              "explanation": "Teen steps jinki lambda mein lambai 1, 3 aur 5 ke ratio mein hai, phir aakhri step. Har aakhri point ek centre ki taraf pahunchta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein grey curve ek point ka noise se bahar aane ka sahi raasta hai, lambda ke upar; method ke kuch hi steps uske paas rehte hain jabki first-order steps hat jaate hain. Daayein har stop par predict kiya gaya saaf point, aur wo seedhi line jo pichhli do predictions ko aadha step aage le jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Diffusion solver apni pichhli data prediction dobara lagata hai. Steps alag lambai ke hon to kitni?",
+        "back": "Pichhli do predictions ki line ko lambda mein aadha step aage le jao. Farq ka weight abhi ka step divided by pichhle step ka double hai."
+      }
+    }
+  }
+}

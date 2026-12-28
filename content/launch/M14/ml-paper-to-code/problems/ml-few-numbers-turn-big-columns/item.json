@@ -1,0 +1,449 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-few-numbers-turn-big-columns",
+  "version": 1,
+  "title": "A few numbers turn big columns",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2260,
+  "tags": {
+    "topics": [
+      "numpy",
+      "language-models",
+      "fine-tuning",
+      "gradients"
+    ],
+    "patterns": [
+      "weight-decomposition",
+      "low-rank-update",
+      "projected-gradient"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Built on DoRA (Shih-Yang Liu and others, 2024, \"DoRA: Weight-Decomposed Low-Rank Adaptation\"); the method section, the numbers and the tests are our own.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 14
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `d k r N alpha lr mode`, where `lr` is $\\eta$ and `mode` is `full` or `frozen`. Then come, row by row: `d` lines with $W_0$, `r` lines with $A$, `d` lines with $B$, one line with $m$, `N` lines with the inputs (`k` numbers each) and `N` lines with the targets (`d` numbers each).",
+  "output_format": "For every case: a line with the loss before and the loss after the step; a line with the gradient of $m$; `r` lines with the gradient of $A$; `d` lines with the gradient of $B$. All numbers have 8 decimals; a difference up to `0.000001` is accepted, relative to the value when it is over 1.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ d, k, N ≤ 200`\n- `1 ≤ r ≤ 16`\n- `0.5 ≤ alpha ≤ 32, 0.001 ≤ lr ≤ 0.1`\n- every number of the matrices is from -20 to 20\n- every column of `V` is at least 0.2 long, before and after the step",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 32
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every size is at least 1 and no column of V has length 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, relative to the value when it is over 1."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-frozen.py"
+      },
+      "expect": "WA",
+      "why": "Treats the column lengths as constants in both modes, so the true gradient keeps a part along the column that has no effect."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lengths-of-the-rows.py"
+      },
+      "expect": "WA",
+      "why": "Measures the length of each row of V, one for each output, although the section gives one magnitude to each column."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-magnitude-gradient-from-v.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the gradient by V itself and not by its unit column, so the slope of each magnitude is too large by the column's length."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scale-lost-on-the-way-back.py"
+      },
+      "expect": "WA",
+      "why": "Uses alpha over r in the forward pass but forgets it in the gradients of A and B."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-lengths-after-the-step.py"
+      },
+      "expect": "WA",
+      "why": "In frozen mode it keeps the old column lengths for the loss after the step, although only the gradient treats them as constant."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1 2 0.01 full\n1\n4\n1\n1\n0\n10\n1\n5 8\n",
+          "expected": "0.50000000 0.35051699\n0.60000000\n2.56000000\n2.56000000\n-1.92000000\n",
+          "explanation": "The scale is 2, so V = (3, 4) with length 5 and W = (6, 8). The error is (1, 0) and the loss 0.5. The gradient of m is 0.6; the one for V is (1.28, -0.96), and with the scale 2 both A and B get their values. After the step V is about (2.8989, 4.0374)."
+        },
+        {
+          "input": "2\n2 1 1 1 2 0.01 frozen\n1\n4\n1\n1\n0\n10\n1\n5 8\n3 2 1 2 1 0.05 full\n2 0\n1 -1\n0 2\n0.5 1\n1\n0\n-1\n2 3\n1 0\n-1 2\n2 1 0\n0 -3 1\n",
+          "expected": "0.50000000 0.32274880\n0.60000000\n4.00000000\n4.00000000\n0.00000000\n3.08797617 2.22942109\n-0.36691030 3.26896190\n0.79808312 -2.06268238\n-0.63987337\n1.41795009\n1.02376746\n",
+          "explanation": "Case 1 has the numbers of sample 1 in frozen mode: loss and gradient of m stay, but V now gets (2, 0), so A and B change. Case 2 has 3 outputs, 2 input features and 2 inputs in full mode."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 0.1 full\n2\n0.5\n0.5\n3\n1\n1\n",
+          "note": "everything of size 1: only the sign of V is left"
+        },
+        {
+          "input": "1\n1 1 1 1 1 0.1 frozen\n-2\n0.5\n0.5\n3\n1\n1\n",
+          "note": "size 1 in frozen mode"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 3 9 1 1 0.01 full\n0.69 1.64 0.66\n-0.65 0.45 0.22\n-0.27 0.29 0.18\n0.15 0.01 0.27\n-0.37 -0.08 -0.24\n0.3 0.02 -0.15\n-0.39 -0.13 0\n-0.14 0.65 0.5\n-1.36 -0.94 -0.09\n-0.21 0.11 0.11\n0.64 -0.33 -0.11 0.61 0.19 0.2 -0.15 -0.49 0.05\n0.96 2.48 0.89\n-0.07 -0.94 -0.1\n-1.5\n2 2 13 3 2 0.001 frozen\n0.07 -1.01\n1.19 1.78\n0.16 -0.41\n0.37 -0.25\n0.44 -0.54\n0.46 -0.01\n-0.62 -0.16\n0.03 0.14\n-0.49 -0.55\n0.1 -0.23\n0.12 0.38\n-0.82 0.13\n0.61 -0.15\n-0.41 0.38\n0.13 0.45\n-0.1 -0.44 -0.03 -0.13 0.23 0.06 -0.49 -0.36 0.27 0.2 -0.19 0 0.13\n0.14 0.26 0.08 -0.03 -0.08 0.32 -0.68 -0.04 0.01 -0.43 0.1 -0.2 0.26\n1.57 2.99\n1.22 0.38\n-0.88 -1.51\n1.75 -0.11\n-1.7 2.4\n1.1 -2\n0.3 1.9\n",
+          "note": "the largest rank with a tiny matrix"
+        },
+        {
+          "input": "2\n2 3 4 1 32 0.001 full\n1 2 3\n4 5 6\n0.1 0 0\n0 0.1 0\n0 0 0.1\n0.1 0.1 0.1\n0.1 0.2 0.3 0.4\n0 0 0.1 0.2\n2 3 4\n1 -1 0.5\n2 2\n1 3 2 2 0.5 0.1 frozen\n1 -2 3\n1 1 1\n0 1 0\n0.5 -0.5\n1 1 1\n1 2 3\n0 -1 1\n4\n-2\n",
+          "note": "more rank than rows or columns, largest alpha"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n2 5 1 5 4 0.05 full\n4.08 -5.11 0.84 -1.14 -0.91\n-0.43 -4.04 -0.46 -1.73 6.65\n0.11 -0.18 -0.14 -0.33 -0.53\n0\n0\n5.22 8.54 0.95 1.35 10.66\n0.55 -0.51 -0.18 0.54 1.94\n-0.27 -0.24 1 -0.89 -0.29\n0.88 0.58 0.09 0.67 -2.83\n1.02 -0.96 -1.67 0.28 0.7\n-0.44 -1.08 0.03 -0.05 1.41\n3.8 14.3\n4.5 -0.2\n0.7 -20\n7.9 7.9\n1 14.5\n4 5 3 1 1 0.01 frozen\n-4.99 1.38 0.98 -3.28 0.12\n-1.93 1.51 -4.07 -1.83 1.42\n2.31 -4.32 -1 0.66 -1.22\n3.18 -2.38 0.71 -2.1 2.81\n-0.01 -0.19 -0.86 0.84 0.38\n0.38 0.57 0.17 -0.32 -0.4\n-0.4 0.69 -0.73 -0.3 -0.16\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n9 5.38 4.38 6.67 3.45\n2.55 1.5 1.5 -2.04 -0.34\n-3.8 -4.4 -7.6 11.3\n3 5 1 2 8 0.05 full\n2.13 -2.6 -1.96 -1.6 0.09\n1.28 4.1 -0.39 1.54 0.31\n3.52 1.48 2.74 -2.16 -0.38\n-0.41 0.75 0.33 -0.15 -0.23\n0\n0\n0\n6.7 4.38 2.63 2.83 0.57\n-1.34 0.52 0.85 0.01 0.33\n0.12 0.14 -1.53 -0.46 0.11\n-7.4 -0.7 -3.4\n3 2.4 -3.4\n5 4 3 4 2 0.001 frozen\n-0.31 1.63 1.29 3.39\n-4.18 1.71 -0.96 0.27\n1.68 2.17 2.08 0.31\n3.22 -0.57 -0.28 1.6\n-1.1 4.32 2.04 4.35\n-0.01 -0.19 0.08 0.37\n-0.29 0.19 -0.01 0.81\n-0.33 0.52 -0.32 -0.48\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n8.93 4.08 2.49 8.7\n-0.56 -0.18 0.04 -0.13\n-0.19 -0.83 -0.19 -2.14\n-0.16 -1.2 1.12 1.27\n-1.95 0.14 -0.13 -1.05\n0.6 1 -4.8 -2.5 -0.9\n-8.6 -3.5 -1.9 -2 -15.4\n2.5 -2.3 -1.3 5.4 3.2\n-4.9 6.7 -3.7 -3.4 -2.4\n2 5 3 4 1 0.05 full\n0.25 1.03 -0.08 4.56 -1.06\n1.49 0.32 1.24 -2.35 3.54\n-0.06 0.02 -0.47 -0.36 0.28\n0.49 0.38 0.6 0.36 0.01\n0.42 0.3 -0.05 0.36 0.64\n0 0 0\n0 0 0\n1.78 1.64 1.77 3.51 3.1\n-0.81 1.49 0.54 -0.55 0.2\n-1.53 -0.57 1.83 -0.89 1.84\n-0.08 0.99 0.04 -2.24 -0.57\n0.19 -1.15 -1.35 0.37 -0.65\n-4.8 0.6\n-5.4 7.5\n-6.7 6.5\n1.4 -7.2\n3 4 3 5 8 0.05 frozen\n2.21 -1.55 -6.12 1.59\n-1.23 2.97 -1.3 -2.36\n3.1 -2.15 0.41 2.9\n0.06 -0.04 0.05 0.42\n-0.4 0.31 0.29 1.17\n-0.17 -0.46 0.37 -0.2\n0 0 0\n0 0 0\n0 0 0\n2.98 2.83 8.84 2.62\n-1.19 0.67 0.26 0.75\n-0.64 1.74 0.41 -0.12\n-0.52 -0.24 0.86 -0.27\n1.08 0.58 1.35 0.81\n-0.06 -1.91 0.3 0.79\n-3.7 2.5 -3.8\n-7.6 3.8 -3.2\n-6.2 -1.5 -4.2\n-5.8 -0.4 5.9\n0.8 -5 9.2\n4 4 2 5 2 0.01 full\n1.96 1.58 2.31 1.09\n1.55 -1.56 3 0.46\n4.05 -4.08 1.41 1.96\n-0.69 0.9 1.5 1.15\n-0.27 -0.07 0.51 0.64\n0.05 0.04 0.1 0.52\n0 0\n0 0\n0 0\n0 0\n5.71 3.35 6.18 3.21\n-1.27 0.64 -0.41 -0.8\n-0.44 0.47 -0.05 -0.03\n1.05 -0.72 -0.47 -0.52\n1.17 0.99 1.29 -0.03\n-0.16 0.85 -0.39 0.83\n-1.8 -6 -10.1 -0.3\n3.2 3.6 -4 0.6\n-5.3 1.5 5.5 -4.8\n8.4 1 2 2.3\n-1.5 -0.6 -0.9 -1.5\n1 1 2 2 2 0.01 frozen\n-2.82\n0.3\n-0.02\n0 0\n2.89\n-0.14\n0.83\n1.2\n1.2\n4 3 3 4 8 0.05 full\n2.75 1.36 2.15\n2.65 1.41 -2.45\n1.72 0.14 3.24\n0.19 1.05 0.66\n0.84 0.09 -0.13\n0.15 -0.22 0.08\n0 0.14 0.96\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n6.67 2.59 7.2\n0.44 -0.94 -0.31\n-0.27 0.3 -0.03\n-1.22 1.13 1.69\n-0.26 0.4 0.27\n0.8 -2.4 2.8 -2\n2.1 -0.1 -1.3 0\n3.6 -7.5 2.8 1.1\n-3 1.8 1.6 0.5\n3 5 2 5 16 0.001 frozen\n2.33 -1.91 -0.15 3.45 1.96\n-4.45 -6.66 -2.08 2.12 -0.94\n-0.44 1.22 -1.77 0.43 1.58\n0.23 0.2 -0.3 0.26 -0.21\n0.65 1.29 -0.37 -1.09 -0.21\n0 0\n0 0\n0 0\n4.8 7.61 2.18 4.92 1.83\n0.78 0.82 -0.99 0.3 0.01\n0.31 1.23 -0.27 -0.71 -0.73\n-0.31 0.75 -0.81 1.16 0.29\n-0.23 -1.33 0.24 0.69 -1.77\n1.19 1.65 0.34 0.49 2.41\n3.9 -8 2.5\n-5.8 -10.1 -4.3\n4.1 -1 3.8\n0.6 14.3 -5\n4.4 -17.2 7.7\n3 1 3 3 2 0.05 full\n-0.64\n2.74\n0.52\n-0.27\n0.76\n-0.41\n0 0 0\n0 0 0\n0 0 0\n4.46\n-1.4\n-1.12\n-0.16\n-0.8 -5.2 -0.9\n0.4 -3.5 2.7\n2.1 2 -0.1\n3 5 3 5 1 0.05 frozen\n-1.01 -2.91 -0.7 -4.17 -1.17\n1.53 3.24 1.93 -1.72 0.99\n-1.58 1.65 -0.22 1.72 5.15\n0.46 1.17 0.09 -0.16 0.67\n0.86 -0.28 0.04 -0.72 -0.1\n0.44 -0.04 -0.28 -0.7 0.18\n0 0 0\n0 0 0\n0 0 0\n1.87 4.16 1.65 5.95 4.92\n-1.83 -0.34 0.21 0.15 -1.28\n-1.66 0.55 0.34 -0.02 -1.73\n1.77 -2.9 -0.36 2.09 -0.16\n0.23 -1.18 1.36 -1.29 0.25\n0.13 -1.05 0.89 -1.42 -0.68\n3.5 -5.8 -3.1\n3.8 -2.4 -6.6\n-2.7 -11.9 -3.1\n6.9 2.4 -3.7\n7.3 2 -10.2\n",
+          "note": "the update starts at zero: B is all zeros"
+        },
+        {
+          "input": "12\n1 3 3 1 8 0.01 full\n-1.3 -0.35 3.33\n0.33 -0.82 0\n-0.31 0.07 -0.8\n0.12 0.12 0.79\n0.09 0.15 -0.45\n1.36 0.65 5.19\n-0.33 -0.88 -0.66\n-2.8\n1 1 1 1 8 0.05 frozen\n0.76\n-0.06\n0.44\n0.93\n0\n-1.8\n1 1 3 2 16 0.01 full\n1.55\n-1.06\n-0.17\n0.11\n-0.45 0.3 0.05\n2.47\n0.96\n-0.98\n-0.1\n-1.9\n1 2 2 1 2 0.001 frozen\n1.5 1.7\n-0.35 -0.3\n-0.4 -0.29\n-0.07 -0.04\n2.11 1.19\n-0.29 0.46\n-1.6\n1 1 2 5 8 0.05 full\n-0.27\n-0.59\n0.93\n-0.1 0.32\n0.29\n-0.25\n-1.69\n-1.91\n-0.98\n-0.08\n1.7\n5.3\n-1.5\n2.3\n-1.2\n1 2 2 2 4 0.001 frozen\n-0.31 -2.96\n-0.74 -0.39\n-0.6 0\n-0.21 0.38\n0.47 2.15\n0.17 1.14\n0.52 -0.04\n-3.6\n-0.3\n1 3 2 1 16 0.05 full\n2.15 1.57 0.73\n0.4 -0.27 0.26\n-0.71 0.67 0.05\n0.06 0.18\n2.47 2.45 0.8\n0.12 -0.92 0.44\n-4.3\n1 5 2 2 8 0.05 frozen\n3.31 -0.34 0.09 4.52 4.3\n0.06 0.31 0.55 0.84 -0.07\n0.07 0.61 0.13 0.38 0.3\n-0.34 -0.26\n2.85 0.49 0.23 7.28 5.71\n1 -0.05 -0.01 0.08 -0.86\n-0.28 -0.05 0.61 0.79 -0.74\n1.6\n-2\n1 1 1 1 8 0.05 full\n2.08\n-0.06\n-0.11\n1.63\n-1.28\n-2\n1 2 1 2 8 0.001 frozen\n1.64 1.88\n0.97 -0.03\n0.39\n1.48 1.86\n0.16 1.77\n0.65 -0.41\n4.8\n1.1\n1 3 2 2 8 0.05 full\n-0.54 -0.5 -1.8\n1.4 0.09 0.51\n-0.56 -0.52 -0.05\n-0.03 0.26\n0.88 0.74 1.63\n-0.86 0.96 -0.91\n0.4 0.41 1.79\n0.3\n-3.2\n1 3 1 5 4 0.001 frozen\n2.19 -2.24 0.08\n-0.41 -0.33 0.37\n0.23\n1.94 1.61 0.19\n-0.12 -0.25 0.19\n-2.23 1.7 -0.62\n-1.02 -0.41 0.92\n1.28 -0.34 0.47\n-0.02 -0.96 0.2\n0.4\n-11.8\n1\n0.5\n2.6\n",
+          "note": "one output: every column is a single number"
+        },
+        {
+          "input": "12\n5 1 2 6 16 0.001 full\n-1.6\n-2.65\n-0.5\n0.84\n2.27\n0.05\n-0.28\n-0.24 0.22\n0.49 0.08\n-0.37 -0.29\n0.48 0.06\n-0.52 -0.03\n4.43\n-0.63\n-0.49\n-0.71\n0.55\n-0.06\n-0.59\n1.8 3.3 -3 -1 -3.4\n0.4 -1.3 0.3 -0.5 -1.7\n-1 1.1 -1.8 -3.3 -1.2\n-3.1 0.9 1.2 -3.5 1.8\n-2.1 0.2 0.1 -4 -0.6\n0.4 3.5 -2.1 1 -3.5\n4 1 1 6 2 0.001 frozen\n-0.66\n-1.68\n2.9\n1.14\n1.22\n0.19\n0.25\n0.25\n-0.18\n4.57\n1.35\n-0.4\n0.19\n-0.02\n0.61\n-0.36\n-1.2 -1.8 4.1 -0.2\n2.1 -1.9 -3.6 -3\n1.8 -1 -1.4 -2.1\n0.9 -2.1 -2.6 1.2\n-2.8 -1.7 1.8 -0.2\n0.1 3.3 -2.1 -2.9\n3 1 2 2 16 0.001 full\n-3.67\n-0.41\n-0.7\n0.13\n-0.23\n-0.14 -0.22\n-0.16 0.05\n-0.11 0.03\n4.2\n0.48\n-1.58\n1.7 0.5 -2.2\n7.6 0.7 -0.1\n5 1 3 1 2 0.01 frozen\n-1.27\n-1.99\n0.1\n2.14\n-0.65\n0.21\n0.94\n-0.61\n0.08 -0.09 -0.32\n-0.31 0 0.13\n-0.16 0.02 0.22\n0.09 0.26 0.14\n0.15 0.55 0.19\n4.93\n0.71\n-2.7 -2.1 1.7 2.8 2.6\n3 1 1 4 1 0.001 full\n0.02\n-2.92\n3.89\n0.55\n-0.32\n0.41\n0.01\n6.55\n-0.42\n-0.51\n1.59\n-0.79\n-0.5 0.7 -2.4\n-1.8 1.9 0.2\n1.3 -6.5 3.9\n0.2 0.9 -4.3\n5 1 1 4 2 0.001 frozen\n-3.36\n3.9\n1.83\n-1.95\n1.82\n0.67\n-0.72\n-0.16\n-0.12\n0.19\n-0.04\n4.03\n-0.06\n1.85\n2.16\n-0.52\n-1.7 5.2 -2.1 -1 0\n-5.2 9.3 4.2 -5.4 4.4\n-6.8 12.2 3.9 -6.9 1.8\n4.6 -3.1 -5.2 -0.1 -0.9\n1 1 1 2 2 0.01 full\n2.38\n-0.51\n0.2\n2.96\n-0.7\n-0.19\n1.9\n3\n3 1 3 5 2 0.001 frozen\n1.71\n0.66\n2.28\n-0.07\n-0.05\n-0.43\n0 -0.02 0.83\n-0.06 0.38 0.4\n-0.06 0.35 -0.65\n4.43\n0.86\n-2.4\n-1.16\n1.06\n-0.26\n-0.7 -0.2 0.9\n-2.7 -0.7 -6\n-3.3 -0.9 0\n2.5 2 2.1\n-3 -1.6 0.7\n6 1 2 4 1 0.01 full\n0.21\n-1.81\n-3.24\n0.22\n-0.68\n-0.7\n-0.16\n0.14\n0.09 0.29\n0.28 0.4\n0.24 -0.1\n-0.02 0.15\n-0.09 0.16\n0.35 -0.24\n3.82\n1.19\n0.02\n0.71\n-1.33\n3.7 -0.7 -4.1 -0.4 -0.6 -1.2\n-0.6 -2.3 2.5 -0.1 0.1 0.2\n-4.6 -0.2 -3 -0.4 -0.3 -2.4\n1.4 1 2.5 -2 1.2 2.4\n4 1 2 2 1 0.01 frozen\n-1.19\n-3.02\n2.12\n-2.13\n0.6\n-0.03\n-0.21 -0.19\n0.14 0.27\n-0.06 0.28\n0.63 -0.06\n5.34\n-1.05\n-1.39\n0 1.7 -4.9 3.3\n-3.6 1.6 1.1 5\n3 1 1 5 16 0.05 full\n1.05\n0.91\n3.54\n0.27\n0.02\n-0.37\n-0.02\n2.64\n-0.71\n-0.71\n-0.04\n-0.33\n0.87\n-3.4 -1 1.2\n-0.7 1.8 -0.2\n2.6 1.4 -2.9\n-0.9 -1.1 -4.3\n0 -1.7 -0.3\n6 1 2 1 4 0.01 frozen\n0.42\n-0.09\n-1.38\n-1.9\n-1.08\n-0.79\n-0.2\n-0.03\n-0.13 0.12\n0.16 0.11\n-0.2 -0.18\n0.13 -0.06\n-0.01 -0.75\n-0.81 0.1\n3.03\n1.39\n2 0.3 -1.9 -5.5 0.3 -2.3\n",
+          "note": "one input feature"
+        },
+        {
+          "input": "12\n5 1 2 4 1 0.001 full\n2.11\n3.55\n-5.11\n-0.28\n2.03\n0.68\n0.33\n0.45 0.09\n0.17 0.05\n-0.32 -0.25\n0.11 -0.17\n0.38 0.39\n7.21\n1.38\n-0.91\n-0.82\n0.08\n3.5 1.7 -10.5 0.3 1.1\n0.5 -2.4 5.3 0.7 -0.1\n-2 -0.7 3.1 -0.2 -3\n1.4 0.4 -2.1 4 -0.6\n2 5 3 4 4 0.01 frozen\n-0.23 0.79 3.5 -0.3 1.41\n0.2 -2.93 1.58 2.04 -0.48\n-0.01 -0.75 -0.76 -0.2 0.31\n-0.23 0.15 0.48 0.05 0.29\n0.72 -0.62 0.37 -0.94 0.22\n0.06 -0.16 -0.32\n-0.02 -0.12 0.03\n0.34 -3.66 3.61 -2.95 2.23\n-0.41 1.18 -0.66 -1.24 0.28\n-0.29 0.83 -0.92 0.19 0.67\n1.04 -1.11 1.42 -0.9 -1.51\n-0.95 0.15 -0.32 0.44 0.5\n0.1 -7.8\n2 -8.3\n-1.5 3.6\n-2.7 -5.6\n1 3 1 4 8 0.05 full\n-1.59 -1.5 -4.9\n0.43 0.65 0.62\n-0.15\n1.47 2.31 -7.38\n-0.34 1.03 0.83\n1.24 -1.61 -1.82\n0.4 -0.58 0.4\n0.3 0.18 0.92\n-4\n10.3\n-3.5\n-1.8\n5 1 3 2 16 0.05 frozen\n0.25\n2.21\n0.65\n2.54\n0.31\n0.11\n0.07\n-0.35\n-0.17 -0.04 -0.04\n-0.29 0.71 -0.29\n-0.09 0.73 -0.2\n0.23 0.2 -0.06\n-0.43 -0.47 0\n3.97\n-2.16\n0.15\n-1.8 -3 -1.1 -7.1 -1.5\n0.1 3 6.2 1.1 0.3\n3 5 2 1 4 0.001 full\n1.43 0.09 1.42 0.94 0.17\n-1.41 0.5 1.99 0.34 3.22\n2.07 -0.07 3.67 -2.05 2.54\n0.98 -0.08 0 0.52 0.77\n0.28 0.18 0.52 0.19 -0.54\n-0.02 0.03\n-0.41 0.16\n-0.19 0.26\n-2.83 -0.73 7.09 3.63 4.52\n1.01 -1.58 0.45 -0.38 -0.2\n-0.7 0.8 4.7\n3 4 2 3 1 0.001 frozen\n-2.74 1.25 0.06 -1.89\n-0.43 -1.4 -4.47 -2.95\n1.09 0.75 0.58 -2.33\n-0.3 0.03 0.35 -0.42\n-0.53 0.57 0.03 -0.19\n-0.22 -0.2\n0.48 0.29\n-0.13 -0.38\n4.05 2.28 3.14 5.21\n0.56 -0.28 0.26 -0.53\n-0.66 0.55 -0.4 0\n0.26 0.23 1.16 1.37\n-3.6 0 0.5\n4 -0.8 1\n-1.5 -8.5 -4\n3 1 3 1 2 0.05 full\n-0.44\n-2.17\n0.79\n0.48\n-0.76\n-0.41\n-0.05 -0.16 0.45\n-0.04 0.07 -0.33\n0.46 0.05 0.23\n1.53\n-2.12\n-2.3 2 -0.7\n5 1 1 3 16 0.01 frozen\n-2.11\n-1.37\n-0.06\n1.15\n-0.64\n0.62\n0.12\n-0.28\n0.03\n-0.27\n-0.29\n4.2\n0.91\n-1.6\n1.11\n0 -2 1 5.5 0\n4.2 4.4 -2 -4.4 -1.8\n-2.5 0.2 -1.8 -1.5 -0.3\n3 3 1 5 1 0.05 full\n-0.7 1.26 -0.2\n-0.3 -0.09 0.15\n-1.84 -2.16 3.26\n1.57 0.58 -0.79\n0.02\n0.37\n-0.47\n2.1 3 2.26\n1.07 -0.4 -0.17\n1.77 -0.79 -1.86\n0.71 2.07 0.27\n0.36 -1.23 -0.88\n1.52 1.32 0.64\n-2.4 -2.6 -3.7\n-4.1 0.6 -9.1\n1.1 1.1 -3.5\n-1.5 0.9 -0.8\n-3.4 -0.6 -4.4\n5 2 3 1 4 0.01 frozen\n-0.7 0.49\n-1.13 2.45\n-0.34 0.34\n0.66 -0.34\n1.3 1.52\n0.32 -0.36\n-0.46 -0.31\n0 -0.95\n-0.26 -0.35 -0.21\n-0.28 0.24 0.13\n0.28 -0.3 -0.24\n-0.1 0.49 0.5\n-0.19 0.18 0.64\n2.71 3.19\n0.71 -1.01\n2 -1.3 0.8 -1.7 -1\n2 4 1 4 2 0.05 full\n2.63 0.97 1.59 -0.54\n3.02 -0.49 1.84 0.64\n-0.48 0.74 -0.63 -0.37\n0.04\n-0.42\n-4.75 1.71 2.83 0.84\n-0.43 2.44 0.23 -0.11\n-2.72 -1.55 0.24 0.53\n-0.86 0.27 0.87 -0.6\n-1.66 -1.02 -0.34 0.25\n3.1 -4.1\n-8.6 -7.3\n-0.3 0.6\n-3.5 -6\n2 5 1 1 2 0.001 frozen\n-1.29 -1.46 -1.13 -0.9 -0.41\n-1.08 -2.22 -2.41 0.04 4.82\n0.26 0.31 0.16 -0.1 0.99\n-0.1\n-0.3\n1.93 1.74 -2.35 -1.36 -7.05\n2.25 -2.8 -1.43 0.03 0.39\n1.9 9.6\n",
+          "note": "negative magnitudes turn a column around"
+        },
+        {
+          "input": "12\n3 2 3 4 1 0.001 full\n0 0.6\n-0.55 -1.78\n-0.91 -1.98\n0.03 0.67\n-0.25 -0.31\n0.24 0.18\n0.03 -0.28 -0.01\n0.21 -0.4 -0.14\n-0.57 -0.39 -0.55\n0 0\n0.16 -0.19\n-2.52 -0.54\n-0.05 0.11\n-1.53 -0.48\n-2.1 -1.4 2.4\n-1.9 2.3 5.1\n-1.1 -0.4 0\n-0.2 -0.8 2.5\n5 1 3 3 1 0.05 frozen\n2.72\n-3.09\n1.72\n0.24\n-1.28\n1\n0.38\n-0.6\n0.02 0.17 -0.06\n0.2 -0.02 0.2\n0.43 -0.2 0.06\n-0.14 0.04 -0.36\n-0.17 -0.06 0.27\n7.39\n-0.79\n0.65\n-1.99\n-3.1 2.2 1.2 1.2 0.4\n1 -2.5 4.2 -0.7 -1.4\n-4.7 5.9 -3.8 -2.7 2.5\n2 1 2 1 8 0.001 full\n-0.89\n2.33\n0.33\n-0.01\n0.2 -0.1\n0.32 0\n0\n-1.29\n1.8 -6.4\n2 1 2 5 1 0.05 frozen\n-4.07\n-0.61\n-0.45\n0.08\n0.67 -0.25\n-0.19 0.06\n4.03\n-0.21\n0.7\n0.52\n-1.03\n-0.08\n0.9 -2\n-2.3 -2.1\n-0.2 0.1\n4.4 -0.6\n0.1 -3.9\n1 2 1 5 16 0.05 full\n-2.26 0.73\n-1.06 0.42\n-0.52\n3.6 0.96\n0.13 -1.54\n1.25 1.44\n-0.07 -0.27\n-0.16 -0.98\n1.1 -0.54\n-1.5\n-3.4\n-1.3\n-2.9\n-0.4\n4 1 1 2 16 0.001 frozen\n-0.31\n1.93\n0.03\n-1.39\n-0.16\n-0.17\n0\n-0.11\n-0.09\n0\n-0.81\n1.65\n-1.1 -3.7 0.7 3.9\n-3.4 2.8 -1.2 -5.8\n3 4 3 2 1 0.05 full\n1.47 -0.05 0.14 -1.5\n0.91 -1.08 -0.29 -2.22\n-2.43 2.67 -1.01 0.58\n-0.02 -0.22 -0.25 0.32\n-0.15 -0.08 0.01 0.59\n0.34 0.19 -0.28 -0.69\n0.28 0.29 -0.04\n0.16 0.23 0.25\n0.28 -0.14 0.45\n0 3.48 0.78 3.94\n-1.15 -1.69 0.82 -1.02\n-0.01 0.84 -1.64 -2.11\n0.6 2.9 -3.6\n3 2.5 -0.3\n2 3 3 1 1 0.05 frozen\n-1.37 2.19 -2.54\n-0.28 -0.01 -2.65\n0.86 0.73 -0.23\n0.39 0.19 -1.31\n0.13 -0.03 0.04\n-0.32 -0.08 -0.05\n0.36 0.1 0\n0 0 4.67\n1.57 0.96 0.92\n-1 -2.7\n3 4 2 5 4 0.01 full\n0.64 -2.49 -2.21 2.56\n-1.81 2.16 3.05 0.52\n1.11 3.9 -0.39 -1.19\n-0.68 0.02 0.74 0.48\n-0.47 -0.43 -0.25 0.15\n-0.06 0.06\n0.09 -0.09\n-0.01 0.06\n2.31 0 0 0\n0.39 -1.95 -1.41 0.85\n0.71 -0.15 -1.71 -0.37\n-0.68 0.64 2.26 0.22\n-0.78 -1.17 -0.06 -0.18\n-1.15 0.12 -1.15 1.11\n12.5 -6.6 -8.6\n4.7 -7.3 0.5\n-7.1 7 -2.3\n3.7 -1.8 -4.8\n6.4 -4.1 -3.2\n2 2 1 2 16 0.01 frozen\n0.35 0.78\n-0.75 2.06\n0.11 -0.61\n-0.28\n0.24\n0 3.26\n0.6 1.34\n-0.38 -0.3\n-1 7.4\n-0.7 2.8\n5 4 3 3 8 0.01 full\n-1.29 0.33 -3.34 -0.77\n1.97 -2.5 2.14 0.67\n-2.09 -1 -0.92 -0.1\n-1.07 -1.65 -0.61 -2.05\n-2.58 -0.1 1.77 -3.06\n0 -0.32 -0.49 0.43\n-0.26 0.75 -0.39 0.19\n-0.11 -0.38 0.29 -0.08\n0.18 -0.01 -0.33\n-0.03 0.02 0.29\n-0.27 -0.01 -0.52\n0.2 -0.32 -0.54\n-0.02 0.33 -0.46\n0 0 0 0\n0.58 -0.76 0.43 -0.97\n-1.21 -1.84 1.86 -0.32\n0.24 -0.03 0.16 0.05\n2.1 1.2 -3.9 0.3 -0.4\n-3.5 7.6 0.8 1.1 6.9\n1.9 -4.7 0.4 -2.6 1.6\n5 1 3 1 8 0.001 frozen\n-2.16\n-0.57\n-3.01\n-1.95\n2.77\n0.41\n-0.2\n-0.44\n-0.57 -0.12 -0.01\n-0.03 -0.03 -0.34\n-0.02 -0.01 0.39\n0.56 -0.04 -0.23\n-0.02 -0.18 -0.22\n0\n-1.04\n3.5 0.4 3.6 1.7 -4.3\n",
+          "note": "some magnitudes are zero, so their columns pass nothing back to A and B"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          "mix",
+          16,
+          4,
+          2
+        ],
+        [
+          12,
+          "mix",
+          16,
+          6,
+          4
+        ],
+        [
+          13,
+          "mix",
+          12,
+          7,
+          3
+        ],
+        [
+          14,
+          "sameinput",
+          16,
+          5,
+          3
+        ],
+        [
+          15,
+          "zero",
+          16,
+          6,
+          4
+        ],
+        [
+          16,
+          "sign",
+          12,
+          6,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "big",
+          1,
+          200,
+          16
+        ],
+        [
+          22,
+          "big",
+          2,
+          150,
+          8
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "big",
+          2,
+          160,
+          5
+        ],
+        [
+          32,
+          "mix",
+          40,
+          24,
+          6
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go backwards one matrix at a time: first the gradient for $W$, then for $m$ and $V$, and only then for $A$ and $B$.",
+    "Take a single column. Moving $V$ along its own direction changes nothing in $W$, because the length is divided out. What does that say about the true gradient for that column?",
+    "In `full` mode, take the gradient for $W$, remove from each column its part along the direction of $V$, and multiply the column by $m_j / n_j$. In `frozen` mode skip the removal. The gradient of $m_j$ is the removed part's size, with its sign. $A$ and $B$ get theirs as in any product of two matrices, with the scale."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((k + r k + d r) * N * d * k)",
+      "space": "O(d * k)",
+      "summary": "Move every trained number a little up and down, measure the loss each time, and read the slope; in frozen mode the lengths stay at their first values."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N * d * k + r * d * k)",
+      "space": "O(d * k)",
+      "summary": "One backward pass by hand: the gradient for the adapted matrix, its split along and across each column, then the two low-rank factors."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One column of a weight matrix drawn as an arrow. A low-rank update, the dashed arrow, grows and turns it, while the adapted column stays on a circle whose radius is the magnitude. A second plot compares the two lengths.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"m","kind":"choice","label":{"en":"Magnitude m","hi-Latn":"Magnitude m"},"values":["2","3","4.5"],"start":1}],"marks":[{"type":"line","points":[[2,0],[1.983,0.2611],[1.932,0.5176],[1.848,0.7654],[1.732,1],[1.587,1.218],[1.414,1.414],[1.218,1.587],[1,1.732],[0.7654,1.848],[0.5176,1.932],[0.2611,1.983],[1.225e-16,2],[-0.2611,1.983],[-0.5176,1.932],[-0.7654,1.848],[-1,1.732],[-1.218,1.587],[-1.414,1.414],[-1.587,1.218],[-1.732,1],[-1.848,0.7654],[-1.932,0.5176],[-1.983,0.2611],[-2,2.449e-16],[-1.983,-0.2611],[-1.932,-0.5176],[-1.848,-0.7654],[-1.732,-1],[-1.587,-1.218],[-1.414,-1.414],[-1.218,-1.587],[-1,-1.732],[-0.7654,-1.848],[-0.5176,-1.932],[-0.2611,-1.983],[-3.674e-16,-2],[0.2611,-1.983],[0.5176,-1.932],[0.7654,-1.848],[1,-1.732],[1.218,-1.587],[1.414,-1.414],[1.587,-1.218],[1.732,-1],[1.848,-0.7654],[1.932,-0.5176],[1.983,-0.2611],[2,-4.899e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,3,1]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,3,1]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.897,0.6325]],"tone":"main"},{"type":"dots","points":[[1.897,0.6325]],"tone":"main","big":true},{"type":"line","points":[[0,2],[1,2]],"tone":"main"},{"type":"line","points":[[0,3.162],[0.125,3.008],[0.25,2.93],[0.375,2.935],[0.5,3.023],[0.625,3.187],[0.75,3.415],[0.875,3.697],[1,4.02]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,3.162]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[3,1,2.675,1.375]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,2.675,1.375]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.779,0.9143]],"tone":"main"},{"type":"dots","points":[[1.779,0.9143]],"tone":"main","big":true},{"type":"dots","points":[[0.125,3.008]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.125,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[3,1,2.35,1.75]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,2.35,1.75]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.604,1.195]],"tone":"main"},{"type":"dots","points":[[1.604,1.195]],"tone":"main","big":true},{"type":"dots","points":[[0.25,2.93]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.25,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[3,1,2.025,2.125]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,2.025,2.125]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.38,1.448]],"tone":"main"},{"type":"dots","points":[[1.38,1.448]],"tone":"main","big":true},{"type":"dots","points":[[0.375,2.935]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.375,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[3,1,1.7,2.5]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,1.7,2.5]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.125,1.654]],"tone":"main"},{"type":"dots","points":[[1.125,1.654]],"tone":"main","big":true},{"type":"dots","points":[[0.5,3.023]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.5,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[3,1,1.375,2.875]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,1.375,2.875]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.8629,1.804]],"tone":"main"},{"type":"dots","points":[[0.8629,1.804]],"tone":"main","big":true},{"type":"dots","points":[[0.625,3.187]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.625,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[3,1,1.05,3.25]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,1.05,3.25]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.6149,1.903]],"tone":"main"},{"type":"dots","points":[[0.6149,1.903]],"tone":"main","big":true},{"type":"dots","points":[[0.75,3.415]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.75,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[3,1,0.725,3.625]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,0.725,3.625]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.3922,1.961]],"tone":"main"},{"type":"dots","points":[[0.3922,1.961]],"tone":"main","big":true},{"type":"dots","points":[[0.875,3.697]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.875,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[3,1,0.4,4]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,0.4,4]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.199,1.99]],"tone":"main"},{"type":"dots","points":[[0.199,1.99]],"tone":"main","big":true},{"type":"dots","points":[[1,4.02]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1,2]],"tone":"main","big":true},{"type":"line","points":[[3,0],[2.974,0.3916],[2.898,0.7765],[2.772,1.148],[2.598,1.5],[2.38,1.826],[2.121,2.121],[1.826,2.38],[1.5,2.598],[1.148,2.772],[0.7765,2.898],[0.3916,2.974],[1.837e-16,3],[-0.3916,2.974],[-0.7765,2.898],[-1.148,2.772],[-1.5,2.598],[-1.826,2.38],[-2.121,2.121],[-2.38,1.826],[-2.598,1.5],[-2.772,1.148],[-2.898,0.7765],[-2.974,0.3916],[-3,3.674e-16],[-2.974,-0.3916],[-2.898,-0.7765],[-2.772,-1.148],[-2.598,-1.5],[-2.38,-1.826],[-2.121,-2.121],[-1.826,-2.38],[-1.5,-2.598],[-1.148,-2.772],[-0.7765,-2.898],[-0.3916,-2.974],[-5.511e-16,-3],[0.3916,-2.974],[0.7765,-2.898],[1.148,-2.772],[1.5,-2.598],[1.826,-2.38],[2.121,-2.121],[2.38,-1.826],[2.598,-1.5],[2.772,-1.148],[2.898,-0.7765],[2.974,-0.3916],[3,-7.348e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,2.846,0.9487]],"tone":"main"},{"type":"dots","points":[[2.846,0.9487]],"tone":"main","big":true},{"type":"line","points":[[0,3],[1,3]],"tone":"main"},{"type":"dots","points":[[0,3]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,2.668,1.371]],"tone":"main"},{"type":"dots","points":[[2.668,1.371]],"tone":"main","big":true},{"type":"dots","points":[[0.125,3]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,2.406,1.792]],"tone":"main"},{"type":"dots","points":[[2.406,1.792]],"tone":"main","big":true},{"type":"dots","points":[[0.25,3]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,2.07,2.172]],"tone":"main"},{"type":"dots","points":[[2.07,2.172]],"tone":"main","big":true},{"type":"dots","points":[[0.375,3]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.687,2.481]],"tone":"main"},{"type":"dots","points":[[1.687,2.481]],"tone":"main","big":true},{"type":"dots","points":[[0.5,3]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.294,2.706]],"tone":"main"},{"type":"dots","points":[[1.294,2.706]],"tone":"main","big":true},{"type":"dots","points":[[0.625,3]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.9223,2.855]],"tone":"main"},{"type":"dots","points":[[0.9223,2.855]],"tone":"main","big":true},{"type":"dots","points":[[0.75,3]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.5883,2.942]],"tone":"main"},{"type":"dots","points":[[0.5883,2.942]],"tone":"main","big":true},{"type":"dots","points":[[0.875,3]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.2985,2.985]],"tone":"main"},{"type":"dots","points":[[0.2985,2.985]],"tone":"main","big":true},{"type":"dots","points":[[1,3]],"tone":"main","big":true},{"type":"line","points":[[4.5,0],[4.462,0.5874],[4.347,1.165],[4.157,1.722],[3.897,2.25],[3.57,2.739],[3.182,3.182],[2.739,3.57],[2.25,3.897],[1.722,4.157],[1.165,4.347],[0.5874,4.462],[2.755e-16,4.5],[-0.5874,4.462],[-1.165,4.347],[-1.722,4.157],[-2.25,3.897],[-2.739,3.57],[-3.182,3.182],[-3.57,2.739],[-3.897,2.25],[-4.157,1.722],[-4.347,1.165],[-4.462,0.5874],[-4.5,5.511e-16],[-4.462,-0.5874],[-4.347,-1.165],[-4.157,-1.722],[-3.897,-2.25],[-3.57,-2.739],[-3.182,-3.182],[-2.739,-3.57],[-2.25,-3.897],[-1.722,-4.157],[-1.165,-4.347],[-0.5874,-4.462],[-8.266e-16,-4.5],[0.5874,-4.462],[1.165,-4.347],[1.722,-4.157],[2.25,-3.897],[2.739,-3.57],[3.182,-3.182],[3.57,-2.739],[3.897,-2.25],[4.157,-1.722],[4.347,-1.165],[4.462,-0.5874],[4.5,-1.102e-15]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,4.269,1.423]],"tone":"main"},{"type":"dots","points":[[4.269,1.423]],"tone":"main","big":true},{"type":"line","points":[[0,4.5],[1,4.5]],"tone":"main"},{"type":"dots","points":[[0,4.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,4.002,2.057]],"tone":"main"},{"type":"dots","points":[[4.002,2.057]],"tone":"main","big":true},{"type":"dots","points":[[0.125,4.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,3.609,2.688]],"tone":"main"},{"type":"dots","points":[[3.609,2.688]],"tone":"main","big":true},{"type":"dots","points":[[0.25,4.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,3.104,3.258]],"tone":"main"},{"type":"dots","points":[[3.104,3.258]],"tone":"main","big":true},{"type":"dots","points":[[0.375,4.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,2.53,3.721]],"tone":"main"},{"type":"dots","points":[[2.53,3.721]],"tone":"main","big":true},{"type":"dots","points":[[0.5,4.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.942,4.06]],"tone":"main"},{"type":"dots","points":[[1.942,4.06]],"tone":"main","big":true},{"type":"dots","points":[[0.625,4.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.383,4.282]],"tone":"main"},{"type":"dots","points":[[1.383,4.282]],"tone":"main","big":true},{"type":"dots","points":[[0.75,4.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.8825,4.413]],"tone":"main"},{"type":"dots","points":[[0.8825,4.413]],"tone":"main","big":true},{"type":"dots","points":[[0.875,4.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.4478,4.478]],"tone":"main"},{"type":"dots","points":[[0.4478,4.478]],"tone":"main","big":true},{"type":"dots","points":[[1,4.5]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Start: V is the frozen column, 3.16 long. W points the same way, but its length is the magnitude 2.0: it ends on the circle.","hi-Latn":"Shuruaat: V hi frozen column hai, 3.16 lamba. W usi taraf hai, par uski lambai magnitude 2.0 hai: wo gole par khatam hota hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[0,1,2,3,4],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[5,6,7,8],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.16","tone":"second"},{"label":"Length of W (circle)","value":"2.0","tone":"main"},{"label":"Turned","value":"0 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.12: V is 3.01 long and has turned by 9 degrees. W has the same direction and length 2.0.","hi-Latn":"Update (toota teer) 0.12 par: V 3.01 lamba hai aur 9 degree ghoom chuka hai. W ki disha wahi hai aur lambai 2.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[0,1,9,10,11,12],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[5,6,13,14],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.01","tone":"second"},{"label":"Length of W (circle)","value":"2.0","tone":"main"},{"label":"Turned","value":"9 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.25: V is 2.93 long and has turned by 18 degrees. W has the same direction and length 2.0.","hi-Latn":"Update (toota teer) 0.25 par: V 2.93 lamba hai aur 18 degree ghoom chuka hai. W ki disha wahi hai aur lambai 2.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[0,1,15,16,17,18],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[5,6,19,20],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"2.93","tone":"second"},{"label":"Length of W (circle)","value":"2.0","tone":"main"},{"label":"Turned","value":"18 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.38: V is 2.94 long and has turned by 28 degrees. W has the same direction and length 2.0.","hi-Latn":"Update (toota teer) 0.38 par: V 2.94 lamba hai aur 28 degree ghoom chuka hai. W ki disha wahi hai aur lambai 2.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[0,1,21,22,23,24],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[5,6,25,26],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"2.94","tone":"second"},{"label":"Length of W (circle)","value":"2.0","tone":"main"},{"label":"Turned","value":"28 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.50: V is 3.02 long and has turned by 37 degrees. W has the same direction and length 2.0.","hi-Latn":"Update (toota teer) 0.50 par: V 3.02 lamba hai aur 37 degree ghoom chuka hai. W ki disha wahi hai aur lambai 2.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[0,1,27,28,29,30],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[5,6,31,32],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.02","tone":"second"},{"label":"Length of W (circle)","value":"2.0","tone":"main"},{"label":"Turned","value":"37 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.62: V is 3.19 long and has turned by 46 degrees. W has the same direction and length 2.0.","hi-Latn":"Update (toota teer) 0.62 par: V 3.19 lamba hai aur 46 degree ghoom chuka hai. W ki disha wahi hai aur lambai 2.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[0,1,33,34,35,36],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[5,6,37,38],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.19","tone":"second"},{"label":"Length of W (circle)","value":"2.0","tone":"main"},{"label":"Turned","value":"46 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.75: V is 3.42 long and has turned by 54 degrees. W has the same direction and length 2.0.","hi-Latn":"Update (toota teer) 0.75 par: V 3.42 lamba hai aur 54 degree ghoom chuka hai. W ki disha wahi hai aur lambai 2.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[0,1,39,40,41,42],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[5,6,43,44],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.42","tone":"second"},{"label":"Length of W (circle)","value":"2.0","tone":"main"},{"label":"Turned","value":"54 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.88: V is 3.70 long and has turned by 60 degrees. W has the same direction and length 2.0.","hi-Latn":"Update (toota teer) 0.88 par: V 3.70 lamba hai aur 60 degree ghoom chuka hai. W ki disha wahi hai aur lambai 2.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[0,1,45,46,47,48],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[5,6,49,50],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.70","tone":"second"},{"label":"Length of W (circle)","value":"2.0","tone":"main"},{"label":"Turned","value":"60 deg"}]},{"caption":{"en":"Update (dashed arrow) at 1.00: V is 4.02 long and has turned by 66 degrees. W has the same direction and length 2.0.","hi-Latn":"Update (toota teer) 1.00 par: V 4.02 lamba hai aur 66 degree ghoom chuka hai. W ki disha wahi hai aur lambai 2.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[0,1,51,52,53,54],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[5,6,55,56],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"4.02","tone":"second"},{"label":"Length of W (circle)","value":"2.0","tone":"main"},{"label":"Turned","value":"66 deg"}]}]},{"frames":[{"caption":{"en":"Start: V is the frozen column, 3.16 long. W points the same way, but its length is the magnitude 3.0: it ends on the circle.","hi-Latn":"Shuruaat: V hi frozen column hai, 3.16 lamba. W usi taraf hai, par uski lambai magnitude 3.0 hai: wo gole par khatam hota hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[57,1,2,58,59],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[60,6,7,61],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.16","tone":"second"},{"label":"Length of W (circle)","value":"3.0","tone":"main"},{"label":"Turned","value":"0 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.12: V is 3.01 long and has turned by 9 degrees. W has the same direction and length 3.0.","hi-Latn":"Update (toota teer) 0.12 par: V 3.01 lamba hai aur 9 degree ghoom chuka hai. W ki disha wahi hai aur lambai 3.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[57,1,9,10,62,63],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[60,6,13,64],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.01","tone":"second"},{"label":"Length of W (circle)","value":"3.0","tone":"main"},{"label":"Turned","value":"9 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.25: V is 2.93 long and has turned by 18 degrees. W has the same direction and length 3.0.","hi-Latn":"Update (toota teer) 0.25 par: V 2.93 lamba hai aur 18 degree ghoom chuka hai. W ki disha wahi hai aur lambai 3.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[57,1,15,16,65,66],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[60,6,19,67],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"2.93","tone":"second"},{"label":"Length of W (circle)","value":"3.0","tone":"main"},{"label":"Turned","value":"18 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.38: V is 2.94 long and has turned by 28 degrees. W has the same direction and length 3.0.","hi-Latn":"Update (toota teer) 0.38 par: V 2.94 lamba hai aur 28 degree ghoom chuka hai. W ki disha wahi hai aur lambai 3.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[57,1,21,22,68,69],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[60,6,25,70],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"2.94","tone":"second"},{"label":"Length of W (circle)","value":"3.0","tone":"main"},{"label":"Turned","value":"28 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.50: V is 3.02 long and has turned by 37 degrees. W has the same direction and length 3.0.","hi-Latn":"Update (toota teer) 0.50 par: V 3.02 lamba hai aur 37 degree ghoom chuka hai. W ki disha wahi hai aur lambai 3.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[57,1,27,28,71,72],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[60,6,31,73],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.02","tone":"second"},{"label":"Length of W (circle)","value":"3.0","tone":"main"},{"label":"Turned","value":"37 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.62: V is 3.19 long and has turned by 46 degrees. W has the same direction and length 3.0.","hi-Latn":"Update (toota teer) 0.62 par: V 3.19 lamba hai aur 46 degree ghoom chuka hai. W ki disha wahi hai aur lambai 3.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[57,1,33,34,74,75],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[60,6,37,76],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.19","tone":"second"},{"label":"Length of W (circle)","value":"3.0","tone":"main"},{"label":"Turned","value":"46 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.75: V is 3.42 long and has turned by 54 degrees. W has the same direction and length 3.0.","hi-Latn":"Update (toota teer) 0.75 par: V 3.42 lamba hai aur 54 degree ghoom chuka hai. W ki disha wahi hai aur lambai 3.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[57,1,39,40,77,78],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[60,6,43,79],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.42","tone":"second"},{"label":"Length of W (circle)","value":"3.0","tone":"main"},{"label":"Turned","value":"54 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.88: V is 3.70 long and has turned by 60 degrees. W has the same direction and length 3.0.","hi-Latn":"Update (toota teer) 0.88 par: V 3.70 lamba hai aur 60 degree ghoom chuka hai. W ki disha wahi hai aur lambai 3.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[57,1,45,46,80,81],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[60,6,49,82],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.70","tone":"second"},{"label":"Length of W (circle)","value":"3.0","tone":"main"},{"label":"Turned","value":"60 deg"}]},{"caption":{"en":"Update (dashed arrow) at 1.00: V is 4.02 long and has turned by 66 degrees. W has the same direction and length 3.0.","hi-Latn":"Update (toota teer) 1.00 par: V 4.02 lamba hai aur 66 degree ghoom chuka hai. W ki disha wahi hai aur lambai 3.0."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[57,1,51,52,83,84],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[60,6,55,85],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"4.02","tone":"second"},{"label":"Length of W (circle)","value":"3.0","tone":"main"},{"label":"Turned","value":"66 deg"}]}]},{"frames":[{"caption":{"en":"Start: V is the frozen column, 3.16 long. W points the same way, but its length is the magnitude 4.5: it ends on the circle.","hi-Latn":"Shuruaat: V hi frozen column hai, 3.16 lamba. W usi taraf hai, par uski lambai magnitude 4.5 hai: wo gole par khatam hota hai."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[86,1,2,87,88],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[89,6,7,90],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.16","tone":"second"},{"label":"Length of W (circle)","value":"4.5","tone":"main"},{"label":"Turned","value":"0 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.12: V is 3.01 long and has turned by 9 degrees. W has the same direction and length 4.5.","hi-Latn":"Update (toota teer) 0.12 par: V 3.01 lamba hai aur 9 degree ghoom chuka hai. W ki disha wahi hai aur lambai 4.5."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[86,1,9,10,91,92],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[89,6,13,93],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.01","tone":"second"},{"label":"Length of W (circle)","value":"4.5","tone":"main"},{"label":"Turned","value":"9 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.25: V is 2.93 long and has turned by 18 degrees. W has the same direction and length 4.5.","hi-Latn":"Update (toota teer) 0.25 par: V 2.93 lamba hai aur 18 degree ghoom chuka hai. W ki disha wahi hai aur lambai 4.5."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[86,1,15,16,94,95],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[89,6,19,96],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"2.93","tone":"second"},{"label":"Length of W (circle)","value":"4.5","tone":"main"},{"label":"Turned","value":"18 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.38: V is 2.94 long and has turned by 28 degrees. W has the same direction and length 4.5.","hi-Latn":"Update (toota teer) 0.38 par: V 2.94 lamba hai aur 28 degree ghoom chuka hai. W ki disha wahi hai aur lambai 4.5."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[86,1,21,22,97,98],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[89,6,25,99],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"2.94","tone":"second"},{"label":"Length of W (circle)","value":"4.5","tone":"main"},{"label":"Turned","value":"28 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.50: V is 3.02 long and has turned by 37 degrees. W has the same direction and length 4.5.","hi-Latn":"Update (toota teer) 0.50 par: V 3.02 lamba hai aur 37 degree ghoom chuka hai. W ki disha wahi hai aur lambai 4.5."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[86,1,27,28,100,101],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[89,6,31,102],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.02","tone":"second"},{"label":"Length of W (circle)","value":"4.5","tone":"main"},{"label":"Turned","value":"37 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.62: V is 3.19 long and has turned by 46 degrees. W has the same direction and length 4.5.","hi-Latn":"Update (toota teer) 0.62 par: V 3.19 lamba hai aur 46 degree ghoom chuka hai. W ki disha wahi hai aur lambai 4.5."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[86,1,33,34,103,104],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[89,6,37,105],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.19","tone":"second"},{"label":"Length of W (circle)","value":"4.5","tone":"main"},{"label":"Turned","value":"46 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.75: V is 3.42 long and has turned by 54 degrees. W has the same direction and length 4.5.","hi-Latn":"Update (toota teer) 0.75 par: V 3.42 lamba hai aur 54 degree ghoom chuka hai. W ki disha wahi hai aur lambai 4.5."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[86,1,39,40,106,107],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[89,6,43,108],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.42","tone":"second"},{"label":"Length of W (circle)","value":"4.5","tone":"main"},{"label":"Turned","value":"54 deg"}]},{"caption":{"en":"Update (dashed arrow) at 0.88: V is 3.70 long and has turned by 60 degrees. W has the same direction and length 4.5.","hi-Latn":"Update (toota teer) 0.88 par: V 3.70 lamba hai aur 60 degree ghoom chuka hai. W ki disha wahi hai aur lambai 4.5."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[86,1,45,46,109,110],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[89,6,49,111],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"3.70","tone":"second"},{"label":"Length of W (circle)","value":"4.5","tone":"main"},{"label":"Turned","value":"60 deg"}]},{"caption":{"en":"Update (dashed arrow) at 1.00: V is 4.02 long and has turned by 66 degrees. W has the same direction and length 4.5.","hi-Latn":"Update (toota teer) 1.00 par: V 4.02 lamba hai aur 66 degree ghoom chuka hai. W ki disha wahi hai aur lambai 4.5."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[86,1,51,52,112,113],"xLabel":"output 1","yLabel":"output 2","equal":true,"title":{"en":"One column of the matrix","hi-Latn":"Matrix ka ek column"}},{"type":"plot","x":[0,1.05],"y":[0,5],"marks":[89,6,55,114],"xLabel":"strength of the update","yLabel":"length","title":{"en":"Lengths","hi-Latn":"Lambaiyan"}}],"readouts":[{"label":"Length of V (square)","value":"4.02","tone":"second"},{"label":"Length of W (circle)","value":"4.5","tone":"main"},{"label":"Turned","value":"66 deg"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In DoRA, how does the true gradient for V differ from the one for the adapted matrix W?",
+    "back": "Each column loses its part along V, since moving along V changes only a length that is divided out, and is multiplied by m over the column's length. The removed part's size is the gradient of m. Treating the length as constant skips the removal."
+  },
+  "related": [
+    "ml-small-fix-beside-big-matrix",
+    "ml-length-apart-from-direction",
+    "ml-best-small-rank-correction"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Thode se numbers bade columns ghumate hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `d k r N alpha lr mode` se shuru hota hai, jahan `lr` yaani $\\eta$, aur `mode` `full` ya `frozen` hai. Phir row by row aate hain: `d` lines mein $W_0$, `r` lines mein $A$, `d` lines mein $B$, ek line mein $m$, `N` lines mein inputs (har ek mein `k` numbers) aur `N` lines mein targets (har ek mein `d` numbers).",
+      "output_format": "Har case ke liye: ek line mein step se pehle ka loss aur baad ka loss; ek line mein $m$ ka gradient; `r` lines mein $A$ ka gradient; `d` lines mein $B$ ka gradient. Saare numbers 8 decimals ke saath; `0.000001` tak ka farq chalega, value 1 se badi ho to uske anupaat mein.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ d, k, N ≤ 200`\n- `1 ≤ r ≤ 16`\n- `0.5 ≤ alpha ≤ 32, 0.001 ≤ lr ≤ 0.1`\n- matrices ka har number -20 se 20 tak\n- `V` ka har column kam se kam 0.2 lamba, step se pehle aur baad",
+      "statement_rules": {
+        "output_when_empty": "Har size kam se kam 1 hai aur V ke kisi column ki lambai 0 nahi.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, value 1 se badi ho to uske anupaat mein."
+      },
+      "hints": [
+        "Ek ek matrix peeche jao: pehle $W$ ka gradient, phir $m$ aur $V$ ka, aur uske baad hi $A$ aur $B$ ka.",
+        "Ek hi column lo. $V$ ko uski apni disha mein hilane se $W$ mein kuch nahi badalta, kyunki lambai bhaag mein kat jaati hai. Isse us column ke asli gradient ke baare mein kya pata chalta hai?",
+        "`full` mode mein $W$ ka gradient lo, har column se $V$ ki disha wala hissa hatao, aur column ko $m_j / n_j$ se guna karo. `frozen` mode mein hatana chhod do. $m_j$ ka gradient usi hataye hisse ka size hai, sign ke saath. $A$ aur $B$ ko apna gradient do matrices ke kisi bhi product jaisa milta hai, scale ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har train hone wale number ko thoda upar aur neeche hilao, har baar loss naapo aur slope nikalo; frozen mode mein lambaiyan apni pehli value par rehti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Haath se ek backward pass: adapted matrix ka gradient, har column mein uska disha wala aur baaki hissa, phir low-rank ke do matrices."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Scale 2 hai, isliye V = (3, 4), lambai 5, aur W = (6, 8). Error (1, 0) hai aur loss 0.5. m ka gradient 0.6 hai; V ka (1.28, -0.96), aur scale 2 ke saath A aur B ko apni values milti hain. Step ke baad V lagbhag (2.8989, 4.0374) hai."
+            },
+            {
+              "explanation": "Case 1 mein sample 1 ke hi numbers frozen mode mein hain: loss aur m ka gradient wahi rehte hain, par V ko ab (2, 0) milta hai, isliye A aur B badal jaate hain. Case 2 mein full mode, 3 outputs, 2 input features aur 2 inputs hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Weight matrix ka ek column teer ki tarah bana hai. Low-rank update, yaani toota teer, badhta hai aur use ghumata hai, par adapted column us gole par rehta hai jiska radius magnitude hai. Doosra plot dono lambaiyan milata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "DoRA mein V ka asli gradient adapted matrix W ke gradient se kaise alag hai?",
+        "back": "Har column se V ki disha wala hissa hat jaata hai, kyunki us taraf hilne se sirf wo lambai badalti hai jo bhaag mein kat jaati hai, aur column m bata lambai se guna hota hai. Hataye hisse ka size m ka gradient hai. Lambai ko constant maano to hatana nahi padta."
+      }
+    }
+  }
+}
