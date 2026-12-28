@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-batters-against-weather",
+  "version": 1,
+  "title": "Every batter against every kind of weather",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1230,
+  "tags": {
+    "topics": [
+      "numpy",
+      "correlation",
+      "matrices"
+    ],
+    "patterns": [
+      "centre-and-scale",
+      "matrix-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of Pearson correlation between two sets of columns.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Many variables at once",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `p` and `q`; then come `n` lines with the `p` values of `X`, then `n` lines with the `q` values of `Y`.",
+  "output_format": "For every case print `p` lines with `q` numbers each, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 20000, 1 ≤ p, q ≤ 60`\n- The sum of `n · (p + q)` over all cases is at most `60000`\n- `-10000 ≤ value ≤ 10000`, at most 6 decimals\n- In a column whose values are not all equal, the largest and the smallest differ by at least `0.001`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000,
+      "note": "the sum of n * (p + q) over all cases is at most 60000"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two matches, one batter and one weather reading. A column of equal values gives 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-for-a-spread-of-exactly-zero.py"
+      },
+      "expect": "WA",
+      "why": "Calls a column constant only when its computed length is exactly 0, but the mean of equal decimals can be off by one rounding step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-number-under-the-line.py"
+      },
+      "expect": "WA",
+      "why": "Adds a small number to the length to avoid dividing by 0, which spoils the answer for columns that change only a little."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mixes-two-divisors.py"
+      },
+      "expect": "WA",
+      "why": "Averages the products over n - 1 but takes the spreads over n, so every answer is too large by n / (n - 1)."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 1\n1.00 5.00\n2.00 5.00\n3.00 5.00\n4.00 5.00\n2.00\n1.00\n4.00\n3.00\n",
+          "expected": "0.600000\n0.000000\n",
+          "explanation": "For batter 1 the products of the distances add up to 3 and both squared lengths are 5, so r = 3 / 5 = 0.6. Batter 2 always makes 5 runs, so r is 0."
+        },
+        {
+          "input": "1\n3 1 3\n0.00\n30.00\n60.00\n90.00 1.00 10.00\n60.00 4.00 10.00\n30.00 1.00 16.00\n",
+          "expected": "-1.000000 0.000000 0.866025\n",
+          "explanation": "The first reading falls on a perfect line. The second goes up and down evenly, so its products cancel. The third gives 180 / (sqrt(1800) · sqrt(24)) = 0.866025."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 3\n3\n8\n5 9 4\n6 2 4\n",
+          "note": "two matches: always 1, -1 or 0"
+        },
+        {
+          "input": "1\n2 1 1\n0\n0\n7\n7\n",
+          "note": "every column constant"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 2\n-10000\n10000\n0\n10000 -10000\n-10000 -10000\n0 10000\n",
+          "note": "values at both ends"
+        },
+        {
+          "input": "1\n4 1 1\n9999.999000\n10000.000000\n9999.999500\n9999.999250\n0.001000\n0.002000\n0.001250\n0.001750\n",
+          "note": "the smallest spread allowed, far from 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 2 2\n0.1 0.7\n0.1 0.7\n0.1 0.7\n0.1 1.1\n0.1 1.1\n0.1 1.1\n6 1 3\n0.1\n0.1\n0.1\n0.1\n0.1\n0.1\n0.7 1.1 33.3\n0.7 1.1 33.3\n0.7 1.1 33.3\n0.7 1.1 33.3\n0.7 1.1 33.3\n0.7 1.1 33.3\n",
+          "note": "constant decimals on both sides: the mean is off by a rounding step"
+        },
+        {
+          "input": "1\n3 3 3\n1 5 2\n4 4 9\n7 0 1\n2 2 8\n6 1 3\n5 9 4\n",
+          "note": "as many matches as columns"
+        },
+        {
+          "input": "1\n4 5 1\n1 9 3 3 0\n2 7 1 3 0\n4 5 4 3 1\n8 6 1 3 0\n10\n20\n15\n40\n",
+          "note": "many batters, one reading"
+        },
+        {
+          "input": "1\n5 1 2\n3.25\n1.50\n4.75\n2.00\n9.50\n3.25 -6.50\n1.50 -3.00\n4.75 -9.50\n2.00 -4.00\n9.50 -19.00\n",
+          "note": "a column compared with itself and with its opposite"
+        },
+        {
+          "input": "1\n4 2 2\n0.001 5.004\n0.003 5.001\n0.002 5.002\n0.004 5.003\n0.002 700\n0.001 100\n0.004 900\n0.003 300\n",
+          "note": "columns that change by thousandths"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          4,
+          3,
+          "plain"
+        ],
+        [
+          12,
+          30,
+          5,
+          3,
+          4,
+          "flat"
+        ],
+        [
+          13,
+          30,
+          8,
+          2,
+          5,
+          "tiny"
+        ],
+        [
+          14,
+          40,
+          3,
+          3,
+          3,
+          "flat"
+        ],
+        [
+          15,
+          30,
+          10,
+          3,
+          2,
+          "plain"
+        ],
+        [
+          16,
+          30,
+          4,
+          5,
+          2,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          1,
+          2,
+          "full"
+        ],
+        [
+          22,
+          1,
+          500,
+          60,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          6,
+          8,
+          "tiny"
+        ],
+        [
+          32,
+          60,
+          60,
+          8,
+          6,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The formula is a sum of products divided by two lengths. Which parts belong to one column alone?",
+    "Take away each column's mean and divide the column by its length once. Then every $r$ is only a sum of products of two ready columns.",
+    "Those sums for all pairs are one product, `p` by `n` times `n` by `q`. Find the columns of equal values by looking at the values themselves: after rounding, their distances from the mean may be tiny and not 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n p q)",
+      "space": "O(n (p + q))",
+      "summary": "For each pair of columns, work with exact fractions and the plain sums of x, y, xy, x^2 and y^2, and take one square root at the very end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n p q)",
+      "space": "O(n (p + q))",
+      "summary": "Centre every column and divide it by its length once, setting columns of equal values to 0; one matrix product then gives all p times q correlations."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three batters and four weather readings over eight matches. Each step lays one batter's line over one weather line, both measured from their means in their own spreads, and fills one cell of a colour table. A choice drops the odd last match.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"matches","kind":"choice","label":{"en":"Matches used","hi-Latn":"Kaunse matches"},"values":["all 8","without match 8"],"start":0}],"marks":[{"type":"segments","pairs":[[0.5,0,8.5,0]],"tone":"mute"},{"type":"line","points":[[1,-0.9869],[2,-0.4606],[3,-0.1974],[4,0.329],[5,0.5922],[6,1.119],[7,1.382],[8,-1.776]],"tone":"second","dashed":true},{"type":"dots","points":[[1,-0.9869],[2,-0.4606],[3,-0.1974],[4,0.329],[5,0.5922],[6,1.119],[7,1.382],[8,-1.776]],"tone":"second","shape":"square"},{"type":"line","points":[[1,-0.9909],[2,-0.2102],[3,-0.4504],[4,0.5705],[5,0.3303],[6,1.351],[7,1.171],[8,-1.772]],"tone":"main"},{"type":"dots","points":[[1,-0.9909],[2,-0.2102],[3,-0.4504],[4,0.5705],[5,0.3303],[6,1.351],[7,1.171],[8,-1.772]],"tone":"main"},{"type":"line","points":[[1,-0.41],[2,-0.9682],[3,0.6368],[4,-0.5495],[5,0.2879],[6,0.008723],[7,-1.178],[8,2.172]],"tone":"second","dashed":true},{"type":"dots","points":[[1,-0.41],[2,-0.9682],[3,0.6368],[4,-0.5495],[5,0.2879],[6,0.008723],[7,-1.178],[8,2.172]],"tone":"second","shape":"square"},{"type":"line","points":[[1,0.773],[2,-0.3313],[3,0.3313],[4,-0.1104],[5,-0.9939],[6,-0.5522],[7,-1.215],[8,2.098]],"tone":"second","dashed":true},{"type":"dots","points":[[1,0.773],[2,-0.3313],[3,0.3313],[4,-0.1104],[5,-0.9939],[6,-0.5522],[7,-1.215],[8,2.098]],"tone":"second","shape":"square"},{"type":"line","points":[[1,-0.0682],[2,1.023],[3,-0.6138],[4,0.4774],[5,-0.0682],[6,1.023],[7,0.4774],[8,-2.251]],"tone":"second","dashed":true},{"type":"dots","points":[[1,-0.0682],[2,1.023],[3,-0.6138],[4,0.4774],[5,-0.0682],[6,1.023],[7,0.4774],[8,-2.251]],"tone":"second","shape":"square"},{"type":"line","points":[[1,1.625],[2,0.6964],[3,1.212],[4,-0.4385],[5,-0.129],[6,-1.367],[7,-0.9544],[8,-0.6449]],"tone":"main"},{"type":"dots","points":[[1,1.625],[2,0.6964],[3,1.212],[4,-0.4385],[5,-0.129],[6,-1.367],[7,-0.9544],[8,-0.6449]],"tone":"main"},{"type":"line","points":[[1,-0.7855],[2,0.1813],[3,-0.4779],[4,-0.6097],[5,0.2252],[6,-0.2582],[7,-0.7415],[8,2.466]],"tone":"main"},{"type":"dots","points":[[1,-0.7855],[2,0.1813],[3,-0.4779],[4,-0.6097],[5,0.2252],[6,-0.2582],[7,-0.7415],[8,2.466]],"tone":"main"},{"type":"line","points":[[1,-1.566],[2,-0.9017],[3,-0.5695],[4,0.09492],[5,0.4271],[6,1.092],[7,1.424]],"tone":"second","dashed":true},{"type":"dots","points":[[1,-1.566],[2,-0.9017],[3,-0.5695],[4,0.09492],[5,0.4271],[6,1.092],[7,1.424]],"tone":"second","shape":"square"},{"type":"line","points":[[1,-1.567],[2,-0.5835],[3,-0.8861],[4,0.3998],[5,0.09725],[6,1.383],[7,1.156]],"tone":"main"},{"type":"dots","points":[[1,-1.567],[2,-0.5835],[3,-0.8861],[4,0.3998],[5,0.09725],[6,1.383],[7,1.156]],"tone":"main"},{"type":"line","points":[[1,-0.1633],[2,-1.078],[3,1.551],[4,-0.3919],[5,0.9798],[6,0.5226],[7,-1.421]],"tone":"second","dashed":true},{"type":"dots","points":[[1,-0.1633],[2,-1.078],[3,1.551],[4,-0.3919],[5,0.9798],[6,0.5226],[7,-1.421]],"tone":"second","shape":"square"},{"type":"line","points":[[1,1.647],[2,-0.04845],[3,0.969],[4,0.2907],[5,-1.066],[6,-0.3876],[7,-1.405]],"tone":"second","dashed":true},{"type":"dots","points":[[1,1.647],[2,-0.04845],[3,0.969],[4,0.2907],[5,-1.066],[6,-0.3876],[7,-1.405]],"tone":"second","shape":"square"},{"type":"line","points":[[1,-0.6934],[2,1.248],[3,-1.664],[4,0.2774],[5,-0.6934],[6,1.248],[7,0.2774]],"tone":"second","dashed":true},{"type":"dots","points":[[1,-0.6934],[2,1.248],[3,-1.664],[4,0.2774],[5,-0.6934],[6,1.248],[7,0.2774]],"tone":"second","shape":"square"},{"type":"line","points":[[1,1.478],[2,0.5829],[3,1.08],[4,-0.5118],[5,-0.2132],[6,-1.407],[7,-1.009]],"tone":"main"},{"type":"dots","points":[[1,1.478],[2,0.5829],[3,1.08],[4,-0.5118],[5,-0.2132],[6,-1.407],[7,-1.009]],"tone":"main"},{"type":"line","points":[[1,-1.119],[2,1.379],[3,-0.3244],[4,-0.6651],[5,1.492],[6,0.2433],[7,-1.006]],"tone":"main"},{"type":"dots","points":[[1,-1.119],[2,1.379],[3,-0.3244],[4,-0.6651],[5,1.492],[6,0.2433],[7,-1.006]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Asha and heat mostly rise and fall together: r = 0.98 over 8 matches.","hi-Latn":"Asha aur heat zyadatar saath chadhte girte hain: 8 matches par r = 0.98."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,1,2,3,4],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Asha: full line, heat: dashed","hi-Latn":"Asha: poori line, heat: dashed"}},{"type":"cells","rows":[[0.98,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"0.98","tone":"main"},{"label":"Matches","value":"8","tone":"second"}]},{"caption":{"en":"Asha and damp mostly move opposite ways: r = -0.64 over 8 matches.","hi-Latn":"Asha aur damp zyadatar ulti taraf chalte hain: 8 matches par r = -0.64."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,5,6,3,4],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Asha: full line, damp: dashed","hi-Latn":"Asha: poori line, damp: dashed"}},{"type":"cells","rows":[[0.98,-0.64,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"-0.64","tone":"main"},{"label":"Matches","value":"8","tone":"second"}]},{"caption":{"en":"Asha and wind mostly move opposite ways: r = -0.89 over 8 matches.","hi-Latn":"Asha aur wind zyadatar ulti taraf chalte hain: 8 matches par r = -0.89."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,7,8,3,4],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Asha: full line, wind: dashed","hi-Latn":"Asha: poori line, wind: dashed"}},{"type":"cells","rows":[[0.98,-0.64,-0.89,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,"main",null],[null,null,null,null],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"-0.89","tone":"main"},{"label":"Matches","value":"8","tone":"second"}]},{"caption":{"en":"Asha and light mostly rise and fall together: r = 0.79 over 8 matches.","hi-Latn":"Asha aur light zyadatar saath chadhte girte hain: 8 matches par r = 0.79."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,9,10,3,4],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Asha: full line, light: dashed","hi-Latn":"Asha: poori line, light: dashed"}},{"type":"cells","rows":[[0.98,-0.64,-0.89,0.79],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"0.79","tone":"main"},{"label":"Matches","value":"8","tone":"second"}]},{"caption":{"en":"Bela and heat mostly move opposite ways: r = -0.51 over 8 matches.","hi-Latn":"Bela aur heat zyadatar ulti taraf chalte hain: 8 matches par r = -0.51."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,1,2,11,12],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Bela: full line, heat: dashed","hi-Latn":"Bela: poori line, heat: dashed"}},{"type":"cells","rows":[[0.98,-0.64,-0.89,0.79],[-0.51,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main",null,null,null],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"-0.51","tone":"main"},{"label":"Matches","value":"8","tone":"second"}]},{"caption":{"en":"Bela and damp have only a weak link: r = -0.08 over 8 matches.","hi-Latn":"Bela aur damp ka rishta kamzor hai: 8 matches par r = -0.08."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,5,6,11,12],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Bela: full line, damp: dashed","hi-Latn":"Bela: poori line, damp: dashed"}},{"type":"cells","rows":[[0.98,-0.64,-0.89,0.79],[-0.51,-0.08,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,"main",null,null],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"-0.08","tone":"main"},{"label":"Matches","value":"8","tone":"second"}]},{"caption":{"en":"Bela and wind have only a weak link: r = 0.27 over 8 matches.","hi-Latn":"Bela aur wind ka rishta kamzor hai: 8 matches par r = 0.27."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,7,8,11,12],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Bela: full line, wind: dashed","hi-Latn":"Bela: poori line, wind: dashed"}},{"type":"cells","rows":[[0.98,-0.64,-0.89,0.79],[-0.51,-0.08,0.27,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,"main",null],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"0.27","tone":"main"},{"label":"Matches","value":"8","tone":"second"}]},{"caption":{"en":"Bela and light have only a weak link: r = -0.09 over 8 matches.","hi-Latn":"Bela aur light ka rishta kamzor hai: 8 matches par r = -0.09."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,9,10,11,12],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Bela: full line, light: dashed","hi-Latn":"Bela: poori line, light: dashed"}},{"type":"cells","rows":[[0.98,-0.64,-0.89,0.79],[-0.51,-0.08,0.27,-0.09],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"-0.09","tone":"main"},{"label":"Matches","value":"8","tone":"second"}]},{"caption":{"en":"Charu and heat mostly move opposite ways: r = -0.62 over 8 matches.","hi-Latn":"Charu aur heat zyadatar ulti taraf chalte hain: 8 matches par r = -0.62."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,1,2,13,14],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Charu: full line, heat: dashed","hi-Latn":"Charu: poori line, heat: dashed"}},{"type":"cells","rows":[[0.98,-0.64,-0.89,0.79],[-0.51,-0.08,0.27,-0.09],[-0.62,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main",null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"-0.62","tone":"main"},{"label":"Matches","value":"8","tone":"second"}]},{"caption":{"en":"Charu and damp mostly rise and fall together: r = 0.81 over 8 matches.","hi-Latn":"Charu aur damp zyadatar saath chadhte girte hain: 8 matches par r = 0.81."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,5,6,13,14],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Charu: full line, damp: dashed","hi-Latn":"Charu: poori line, damp: dashed"}},{"type":"cells","rows":[[0.98,-0.64,-0.89,0.79],[-0.51,-0.08,0.27,-0.09],[-0.62,0.81,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,"main",null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"0.81","tone":"main"},{"label":"Matches","value":"8","tone":"second"}]},{"caption":{"en":"Charu and wind mostly rise and fall together: r = 0.65 over 8 matches.","hi-Latn":"Charu aur wind zyadatar saath chadhte girte hain: 8 matches par r = 0.65."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,7,8,13,14],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Charu: full line, wind: dashed","hi-Latn":"Charu: poori line, wind: dashed"}},{"type":"cells","rows":[[0.98,-0.64,-0.89,0.79],[-0.51,-0.08,0.27,-0.09],[-0.62,0.81,0.65,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"0.65","tone":"main"},{"label":"Matches","value":"8","tone":"second"}]},{"caption":{"en":"Charu and light mostly move opposite ways: r = -0.74 over 8 matches.","hi-Latn":"Charu aur light zyadatar ulti taraf chalte hain: 8 matches par r = -0.74."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,9,10,13,14],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Charu: full line, light: dashed","hi-Latn":"Charu: poori line, light: dashed"}},{"type":"cells","rows":[[0.98,-0.64,-0.89,0.79],[-0.51,-0.08,0.27,-0.09],[-0.62,0.81,0.65,-0.74]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"main"]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"-0.74","tone":"main"},{"label":"Matches","value":"8","tone":"second"}]}]},{"frames":[{"caption":{"en":"Asha and heat mostly rise and fall together: r = 0.96 over 7 matches.","hi-Latn":"Asha aur heat zyadatar saath chadhte girte hain: 7 matches par r = 0.96."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,15,16,17,18],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Asha: full line, heat: dashed","hi-Latn":"Asha: poori line, heat: dashed"}},{"type":"cells","rows":[[0.96,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"0.96","tone":"main"},{"label":"Matches","value":"7","tone":"second"}]},{"caption":{"en":"Asha and damp have only a weak link: r = -0.21 over 7 matches.","hi-Latn":"Asha aur damp ka rishta kamzor hai: 7 matches par r = -0.21."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,19,20,17,18],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Asha: full line, damp: dashed","hi-Latn":"Asha: poori line, damp: dashed"}},{"type":"cells","rows":[[0.96,-0.21,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"-0.21","tone":"main"},{"label":"Matches","value":"7","tone":"second"}]},{"caption":{"en":"Asha and wind mostly move opposite ways: r = -0.79 over 7 matches.","hi-Latn":"Asha aur wind zyadatar ulti taraf chalte hain: 7 matches par r = -0.79."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,21,22,17,18],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Asha: full line, wind: dashed","hi-Latn":"Asha: poori line, wind: dashed"}},{"type":"cells","rows":[[0.96,-0.21,-0.79,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,"main",null],[null,null,null,null],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"-0.79","tone":"main"},{"label":"Matches","value":"7","tone":"second"}]},{"caption":{"en":"Asha and light mostly rise and fall together: r = 0.56 over 7 matches.","hi-Latn":"Asha aur light zyadatar saath chadhte girte hain: 7 matches par r = 0.56."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,23,24,17,18],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Asha: full line, light: dashed","hi-Latn":"Asha: poori line, light: dashed"}},{"type":"cells","rows":[[0.96,-0.21,-0.79,0.56],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"0.56","tone":"main"},{"label":"Matches","value":"7","tone":"second"}]},{"caption":{"en":"Bela and heat mostly move opposite ways: r = -0.94 over 7 matches.","hi-Latn":"Bela aur heat zyadatar ulti taraf chalte hain: 7 matches par r = -0.94."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,15,16,25,26],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Bela: full line, heat: dashed","hi-Latn":"Bela: poori line, heat: dashed"}},{"type":"cells","rows":[[0.96,-0.21,-0.79,0.56],[-0.94,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main",null,null,null],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"-0.94","tone":"main"},{"label":"Matches","value":"7","tone":"second"}]},{"caption":{"en":"Bela and damp have only a weak link: r = 0.21 over 7 matches.","hi-Latn":"Bela aur damp ka rishta kamzor hai: 7 matches par r = 0.21."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,19,20,25,26],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Bela: full line, damp: dashed","hi-Latn":"Bela: poori line, damp: dashed"}},{"type":"cells","rows":[[0.96,-0.21,-0.79,0.56],[-0.94,0.21,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,"main",null,null],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"0.21","tone":"main"},{"label":"Matches","value":"7","tone":"second"}]},{"caption":{"en":"Bela and wind mostly rise and fall together: r = 0.79 over 7 matches.","hi-Latn":"Bela aur wind zyadatar saath chadhte girte hain: 7 matches par r = 0.79."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,21,22,25,26],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Bela: full line, wind: dashed","hi-Latn":"Bela: poori line, wind: dashed"}},{"type":"cells","rows":[[0.96,-0.21,-0.79,0.56],[-0.94,0.21,0.79,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,"main",null],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"0.79","tone":"main"},{"label":"Matches","value":"7","tone":"second"}]},{"caption":{"en":"Bela and light mostly move opposite ways: r = -0.59 over 7 matches.","hi-Latn":"Bela aur light zyadatar ulti taraf chalte hain: 7 matches par r = -0.59."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,23,24,25,26],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Bela: full line, light: dashed","hi-Latn":"Bela: poori line, light: dashed"}},{"type":"cells","rows":[[0.96,-0.21,-0.79,0.56],[-0.94,0.21,0.79,-0.59],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"-0.59","tone":"main"},{"label":"Matches","value":"7","tone":"second"}]},{"caption":{"en":"Charu and heat have only a weak link: r = 0.01 over 7 matches.","hi-Latn":"Charu aur heat ka rishta kamzor hai: 7 matches par r = 0.01."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,15,16,27,28],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Charu: full line, heat: dashed","hi-Latn":"Charu: poori line, heat: dashed"}},{"type":"cells","rows":[[0.96,-0.21,-0.79,0.56],[-0.94,0.21,0.79,-0.59],[0.01,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main",null,null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"0.01","tone":"main"},{"label":"Matches","value":"7","tone":"second"}]},{"caption":{"en":"Charu and damp have only a weak link: r = 0.21 over 7 matches.","hi-Latn":"Charu aur damp ka rishta kamzor hai: 7 matches par r = 0.21."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,19,20,27,28],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Charu: full line, damp: dashed","hi-Latn":"Charu: poori line, damp: dashed"}},{"type":"cells","rows":[[0.96,-0.21,-0.79,0.56],[-0.94,0.21,0.79,-0.59],[0.01,0.21,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,"main",null,null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"0.21","tone":"main"},{"label":"Matches","value":"7","tone":"second"}]},{"caption":{"en":"Charu and wind have only a weak link: r = -0.38 over 7 matches.","hi-Latn":"Charu aur wind ka rishta kamzor hai: 7 matches par r = -0.38."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,21,22,27,28],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Charu: full line, wind: dashed","hi-Latn":"Charu: poori line, wind: dashed"}},{"type":"cells","rows":[[0.96,-0.21,-0.79,0.56],[-0.94,0.21,0.79,-0.59],[0.01,0.21,-0.38,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"-0.38","tone":"main"},{"label":"Matches","value":"7","tone":"second"}]},{"caption":{"en":"Charu and light have only a weak link: r = 0.26 over 7 matches.","hi-Latn":"Charu aur light ka rishta kamzor hai: 7 matches par r = 0.26."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[-3,3],"marks":[0,23,24,27,28],"xLabel":"match","yLabel":"spreads from mean","title":{"en":"Charu: full line, light: dashed","hi-Latn":"Charu: poori line, light: dashed"}},{"type":"cells","rows":[[0.96,-0.21,-0.79,0.56],[-0.94,0.21,0.79,-0.59],[0.01,0.21,-0.38,0.26]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"main"]],"heat":[-1,1],"rowNames":["Asha","Bela","Charu"],"colNames":["heat","damp","wind","light"],"title":{"en":"Correlation so far","hi-Latn":"Ab tak ka correlation"}}],"readouts":[{"label":"r","value":"0.26","tone":"main"},{"label":"Matches","value":"7","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the correlation of every column of X with every column of Y in one product?",
+    "back": "Centre each column and divide it by its length. Then the products of the two ready tables, p by n times n by q, are the correlations. Find constant columns by max equal to min."
+  },
+  "related": [
+    "ml-clinic-readings-spread-grid",
+    "ml-rank-rain-rank-delay",
+    "ml-link-left-after-the-rain"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har batter, har tarah ke mausam ke saamne",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `p` aur `q` hain; phir `n` lines mein `X` ki `p` values, phir `n` lines mein `Y` ki `q` values.",
+      "output_format": "Har case ke liye `p` lines print hoti hain, har ek mein `q` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 20000, 1 ≤ p, q ≤ 60`\n- Saare cases mein `n · (p + q)` ka sum zyada se zyada `60000` hai\n- `-10000 ≤ value ≤ 10000`, zyada se zyada 6 decimals\n- Jis column ki saari values barabar nahi, usmein sabse badi aur sabse chhoti ka farq kam se kam `0.001` hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do matches, ek batter aur ek mausam reading hamesha hote hain. Barabar values wala column 0 deta hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Formula products ka ek sum hai, do lengths se divide kiya hua. Kaunse hisse sirf ek column ke hain?",
+        "Har column ka mean hatao aur column ko uski length se ek hi baar divide karo. Phir har $r$ bas do taiyaar columns ke products ka sum hai.",
+        "Saare pairs ke ye sums ek product hain, `p` by `n` guna `n` by `q`. Barabar values wale columns ko values dekh kar pakdo: rounding ke baad mean se unki doori 0 nahi, bahut chhoti ho sakti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Columns ke har pair ke liye exact fractions aur x, y, xy, x^2, y^2 ke seedhe sums se kaam karo, aur sabse ant mein ek square root lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har column ko centre karke uski length se ek baar divide karo, barabar values wale columns ko 0 rakho; phir ek matrix product saare p guna q correlations de deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Batter 1 ke liye dooriyon ke products ka sum 3 hai aur dono squared lengths 5 hain, isliye r = 3 / 5 = 0.6. Batter 2 hamesha 5 run banata hai, isliye r 0 hai."
+            },
+            {
+              "explanation": "Pehli reading ek perfect line par girti hai. Doosri barabar upar neeche hoti hai, isliye uske products kat jaate hain. Teesri 180 / (sqrt(1800) · sqrt(24)) = 0.866025 deti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath matches mein teen batters aur chaar mausam readings. Har step ek batter ki line ko ek mausam line ke upar rakhta hai, dono apne mean se apne spread mein naapi hui, aur rang wali table ka ek cell bharta hai. Ek choice ajeeb aakhri match hata deti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "X ke har column ka Y ke har column se correlation ek product mein kaise milta hai?",
+        "back": "Har column ko centre karke uski length se divide karo. Phir dono taiyaar tables ka product, p by n guna n by q, hi correlations hain. Constant column ko max barabar min se pakdo."
+      }
+    }
+  }
+}

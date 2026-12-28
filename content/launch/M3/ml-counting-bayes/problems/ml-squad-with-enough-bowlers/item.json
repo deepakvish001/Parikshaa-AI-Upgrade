@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-squad-with-enough-bowlers",
+  "version": 1,
+  "title": "Does the lucky-draw squad have enough bowlers?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "combinations",
+      "probability"
+    ],
+    "patterns": [
+      "hypergeometric-tail",
+      "log-factorials"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cricket story, broken program and tests; the classic idea is a count of draws from a group with two kinds of members.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Counting and Bayes",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line with `n`, `bowlers`, `k` and `least`.",
+  "output_format": "For every case one line: the chance with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `the sum of n over all cases ≤ 20000`\n- `0 ≤ bowlers ≤ n`\n- `1 ≤ k ≤ n`\n- `0 ≤ least ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "bowlers",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The squad always has at least one player.",
+    "no_answer": "If the squad cannot have that many bowlers, the chance is 0.",
+    "floating": "The chance is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-name-goes-back-in-the-bag.py"
+      },
+      "expect": "WA",
+      "why": "Repairs only the crash and still treats every draw as if the names drawn before were back in the bag."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-out-of-others.py"
+      },
+      "expect": "WA",
+      "why": "Allows squads that need more non-bowlers than the camp has; the negative index then quietly reads the other end of the table."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-factorials.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the factorials themselves in floats, which are infinite from 171 on, so a larger camp gives nan."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n5 2 2 1\n6 3 1 1\n6 4 6 5\n",
+          "expected": "0.700000000\n0.500000000\n0.000000000\n",
+          "explanation": "Of the 10 pairs from 5 players, 3 have no bowler, so 7 of 10 are fine. A squad of one is a bowler with chance 3/6. The whole camp has only 4 bowlers, never 5."
+        },
+        {
+          "input": "2\n7 4 5 3\n10 4 3 0\n",
+          "expected": "0.714285714\n1.000000000\n",
+          "explanation": "Squads of 5 from 7: 12 have exactly 3 bowlers and 3 have all 4, so 15 of 21. In the second case nothing is asked, so the chance is 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 1 1\n1 0 1 1\n",
+          "note": "a camp of one, with and without a bowler"
+        },
+        {
+          "input": "2\n2 1 2 1\n2 1 2 2\n",
+          "note": "two players, both drawn"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n5000 2500 2500 1250\n5000 1 5000 1\n5000 5000 1 1\n",
+          "note": "the largest camp"
+        },
+        {
+          "input": "4\n9 0 4 0\n9 0 4 1\n9 9 4 4\n9 9 4 5\n",
+          "note": "nobody bowls, everybody bowls"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n8 3 8 3\n8 3 8 4\n12 7 12 7\n30 11 30 12\n",
+          "note": "the squad is the whole camp"
+        },
+        {
+          "input": "4\n10 8 6 3\n10 8 6 4\n10 8 6 5\n12 11 5 2\n",
+          "note": "too few others, so some bowlers are certain"
+        },
+        {
+          "input": "3\n9 6 3 4\n9 2 5 3\n20 20 20 20\n",
+          "note": "more bowlers wanted than the squad or the camp has"
+        },
+        {
+          "input": "3\n171 60 40 14\n172 100 90 52\n400 200 200 100\n",
+          "note": "just above the largest float factorial"
+        },
+        {
+          "input": "4\n6 3 5 3\n6 3 5 2\n15 4 14 4\n40 39 39 39\n",
+          "note": "all but one player drawn"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          "tight"
+        ],
+        [
+          13,
+          40,
+          12,
+          "mid"
+        ],
+        [
+          14,
+          40,
+          12,
+          "whole"
+        ],
+        [
+          15,
+          40,
+          25,
+          "tight"
+        ],
+        [
+          16,
+          30,
+          40,
+          "mid"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          500,
+          "tight"
+        ],
+        [
+          32,
+          20,
+          1000,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a camp of 2 players with 1 bowler and draw both. What must the answer be, and which draws does the starter's formula also allow?",
+    "After a name leaves the bag it cannot come again. Count groups instead: choose `got` bowlers from the bowlers and the other `k - got` players from the rest, and divide by all groups of `k`.",
+    "Only some values of `got` are possible: not more than `bowlers` or `k`, and not so few that the others run out. The counts are huge for a big camp, so use sums of logs of factorials, or exact whole numbers with one division at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * bowlers) exact fractions",
+      "space": "O(bowlers)",
+      "summary": "Draw the names one after another and carry the exact chance of every count of bowlers so far."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Count the groups with each possible number of bowlers using a table of log factorials, divide by all groups of k, and add the parts from least upwards."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars show how likely each number of bowlers is in a squad from a camp of 12 players with 5 bowlers. The squad grows from 1 player to all 12, and a second plot follows the chance of having enough bowlers.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"least","kind":"choice","label":{"en":"Bowlers wanted","hi-Latn":"Kitne bowlers chahiye"},"values":["2","3","4"],"start":1}],"marks":[{"type":"line","points":[[1,0],[2,0.1515],[3,0.3636],[4,0.5758],[5,0.7525],[6,0.8788],[7,0.9545],[8,0.9899],[9,1],[10,1],[11,1],[12,1]],"tone":"mute"},{"type":"dots","points":[[1,0]],"tone":"main"},{"type":"dots","points":[[1,0]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0.1515]],"tone":"main"},{"type":"dots","points":[[2,0.1515]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0.1515],[3,0.3636]],"tone":"main"},{"type":"dots","points":[[3,0.3636]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0.1515],[3,0.3636],[4,0.5758]],"tone":"main"},{"type":"dots","points":[[4,0.5758]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0.1515],[3,0.3636],[4,0.5758],[5,0.7525]],"tone":"main"},{"type":"dots","points":[[5,0.7525]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0.1515],[3,0.3636],[4,0.5758],[5,0.7525],[6,0.8788]],"tone":"main"},{"type":"dots","points":[[6,0.8788]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0.1515],[3,0.3636],[4,0.5758],[5,0.7525],[6,0.8788],[7,0.9545]],"tone":"main"},{"type":"dots","points":[[7,0.9545]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0.1515],[3,0.3636],[4,0.5758],[5,0.7525],[6,0.8788],[7,0.9545],[8,0.9899]],"tone":"main"},{"type":"dots","points":[[8,0.9899]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0.1515],[3,0.3636],[4,0.5758],[5,0.7525],[6,0.8788],[7,0.9545],[8,0.9899],[9,1]],"tone":"main"},{"type":"dots","points":[[9,1]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0.1515],[3,0.3636],[4,0.5758],[5,0.7525],[6,0.8788],[7,0.9545],[8,0.9899],[9,1],[10,1]],"tone":"main"},{"type":"dots","points":[[10,1]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0.1515],[3,0.3636],[4,0.5758],[5,0.7525],[6,0.8788],[7,0.9545],[8,0.9899],[9,1],[10,1],[11,1]],"tone":"main"},{"type":"dots","points":[[11,1]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0.1515],[3,0.3636],[4,0.5758],[5,0.7525],[6,0.8788],[7,0.9545],[8,0.9899],[9,1],[10,1],[11,1],[12,1]],"tone":"main"},{"type":"dots","points":[[12,1]],"tone":"good","big":true},{"type":"line","points":[[1,0],[2,0],[3,0.04545],[4,0.1515],[5,0.3106],[6,0.5],[7,0.6894],[8,0.8485],[9,0.9545],[10,1],[11,1],[12,1]],"tone":"mute"},{"type":"dots","points":[[1,0],[2,0]],"tone":"main"},{"type":"dots","points":[[2,0]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0.04545]],"tone":"main"},{"type":"dots","points":[[3,0.04545]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0.04545],[4,0.1515]],"tone":"main"},{"type":"dots","points":[[4,0.1515]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0.04545],[4,0.1515],[5,0.3106]],"tone":"main"},{"type":"dots","points":[[5,0.3106]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0.04545],[4,0.1515],[5,0.3106],[6,0.5]],"tone":"main"},{"type":"dots","points":[[6,0.5]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0.04545],[4,0.1515],[5,0.3106],[6,0.5],[7,0.6894]],"tone":"main"},{"type":"dots","points":[[7,0.6894]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0.04545],[4,0.1515],[5,0.3106],[6,0.5],[7,0.6894],[8,0.8485]],"tone":"main"},{"type":"dots","points":[[8,0.8485]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0.04545],[4,0.1515],[5,0.3106],[6,0.5],[7,0.6894],[8,0.8485],[9,0.9545]],"tone":"main"},{"type":"dots","points":[[9,0.9545]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0.04545],[4,0.1515],[5,0.3106],[6,0.5],[7,0.6894],[8,0.8485],[9,0.9545],[10,1]],"tone":"main"},{"type":"dots","points":[[1,0],[2,0],[3,0.04545],[4,0.1515],[5,0.3106],[6,0.5],[7,0.6894],[8,0.8485],[9,0.9545],[10,1],[11,1]],"tone":"main"},{"type":"dots","points":[[1,0],[2,0],[3,0.04545],[4,0.1515],[5,0.3106],[6,0.5],[7,0.6894],[8,0.8485],[9,0.9545],[10,1],[11,1],[12,1]],"tone":"main"},{"type":"line","points":[[1,0],[2,0],[3,0],[4,0.0101],[5,0.04545],[6,0.1212],[7,0.2475],[8,0.4242],[9,0.6364],[10,0.8485],[11,1],[12,1]],"tone":"mute"},{"type":"dots","points":[[1,0],[2,0],[3,0]],"tone":"main"},{"type":"dots","points":[[3,0]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0],[4,0.0101]],"tone":"main"},{"type":"dots","points":[[4,0.0101]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0],[4,0.0101],[5,0.04545]],"tone":"main"},{"type":"dots","points":[[5,0.04545]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0],[4,0.0101],[5,0.04545],[6,0.1212]],"tone":"main"},{"type":"dots","points":[[6,0.1212]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0],[4,0.0101],[5,0.04545],[6,0.1212],[7,0.2475]],"tone":"main"},{"type":"dots","points":[[7,0.2475]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0],[4,0.0101],[5,0.04545],[6,0.1212],[7,0.2475],[8,0.4242]],"tone":"main"},{"type":"dots","points":[[8,0.4242]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0],[4,0.0101],[5,0.04545],[6,0.1212],[7,0.2475],[8,0.4242],[9,0.6364]],"tone":"main"},{"type":"dots","points":[[9,0.6364]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0],[4,0.0101],[5,0.04545],[6,0.1212],[7,0.2475],[8,0.4242],[9,0.6364],[10,0.8485]],"tone":"main"},{"type":"dots","points":[[10,0.8485]],"tone":"good","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0],[4,0.0101],[5,0.04545],[6,0.1212],[7,0.2475],[8,0.4242],[9,0.6364],[10,0.8485],[11,1]],"tone":"main"},{"type":"dots","points":[[1,0],[2,0],[3,0],[4,0.0101],[5,0.04545],[6,0.1212],[7,0.2475],[8,0.4242],[9,0.6364],[10,0.8485],[11,1],[12,1]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Squad of 1: the likeliest number of bowlers is 0 (0.58). The green bars, 2 or more, add up to 0.000.","hi-Latn":"1 ki squad: sabse zyada chance 0 bowlers ka hai (0.58). Hare bars, 2 ya zyada, milkar 0.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.5833,0.4167,0,0,0,0],"range":[0,1],"tones":["mute","mute","good","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,1,2],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"1 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.000","tone":"good"}]},{"caption":{"en":"Squad of 2: the likeliest number of bowlers is 1 (0.53). The green bars, 2 or more, add up to 0.152.","hi-Latn":"2 ki squad: sabse zyada chance 1 bowlers ka hai (0.53). Hare bars, 2 ya zyada, milkar 0.152 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.3182,0.5303,0.1515,0,0,0],"range":[0,1],"tones":["mute","mute","good","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,3,4],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"2 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.152","tone":"good"}]},{"caption":{"en":"Squad of 3: the likeliest number of bowlers is 1 (0.48). The green bars, 2 or more, add up to 0.364.","hi-Latn":"3 ki squad: sabse zyada chance 1 bowlers ka hai (0.48). Hare bars, 2 ya zyada, milkar 0.364 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.1591,0.4773,0.3182,0.04545,0,0],"range":[0,1],"tones":["mute","mute","good","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,5,6],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"3 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.364","tone":"good"}]},{"caption":{"en":"Squad of 4: the likeliest number of bowlers is 2 (0.42). The green bars, 2 or more, add up to 0.576.","hi-Latn":"4 ki squad: sabse zyada chance 2 bowlers ka hai (0.42). Hare bars, 2 ya zyada, milkar 0.576 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.07071,0.3535,0.4242,0.1414,0.0101,0],"range":[0,1],"tones":["mute","mute","good","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,7,8],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"4 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.576","tone":"good"}]},{"caption":{"en":"Squad of 5: the likeliest number of bowlers is 2 (0.44). The green bars, 2 or more, add up to 0.753.","hi-Latn":"5 ki squad: sabse zyada chance 2 bowlers ka hai (0.44). Hare bars, 2 ya zyada, milkar 0.753 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.02652,0.221,0.4419,0.2652,0.04419,0.001263],"range":[0,1],"tones":["mute","mute","good","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,9,10],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"5 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.753","tone":"good"}]},{"caption":{"en":"Squad of 6: the likeliest number of bowlers is 2 (0.38). The green bars, 2 or more, add up to 0.879.","hi-Latn":"6 ki squad: sabse zyada chance 2 bowlers ka hai (0.38). Hare bars, 2 ya zyada, milkar 0.879 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.007576,0.1136,0.3788,0.3788,0.1136,0.007576],"range":[0,1],"tones":["mute","mute","good","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,11,12],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"6 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.879","tone":"good"}]},{"caption":{"en":"Squad of 7: the likeliest number of bowlers is 3 (0.44). The green bars, 2 or more, add up to 0.955.","hi-Latn":"7 ki squad: sabse zyada chance 3 bowlers ka hai (0.44). Hare bars, 2 ya zyada, milkar 0.955 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.001263,0.04419,0.2652,0.4419,0.221,0.02652],"range":[0,1],"tones":["mute","mute","good","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,13,14],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"7 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.955","tone":"good"}]},{"caption":{"en":"Squad of 8: the likeliest number of bowlers is 3 (0.42). The green bars, 2 or more, add up to 0.990.","hi-Latn":"8 ki squad: sabse zyada chance 3 bowlers ka hai (0.42). Hare bars, 2 ya zyada, milkar 0.990 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.0101,0.1414,0.4242,0.3535,0.07071],"range":[0,1],"tones":["mute","mute","good","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,15,16],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"8 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.990","tone":"good"}]},{"caption":{"en":"Squad of 9: the likeliest number of bowlers is 4 (0.48). The green bars, 2 or more, add up to 1.000.","hi-Latn":"9 ki squad: sabse zyada chance 4 bowlers ka hai (0.48). Hare bars, 2 ya zyada, milkar 1.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0.04545,0.3182,0.4773,0.1591],"range":[0,1],"tones":["mute","mute","good","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,17,18],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"9 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"1.000","tone":"good"}]},{"caption":{"en":"Squad of 10: the likeliest number of bowlers is 4 (0.53). The green bars, 2 or more, add up to 1.000.","hi-Latn":"10 ki squad: sabse zyada chance 4 bowlers ka hai (0.53). Hare bars, 2 ya zyada, milkar 1.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0.1515,0.5303,0.3182],"range":[0,1],"tones":["mute","mute","good","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,19,20],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"10 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"1.000","tone":"good"}]},{"caption":{"en":"Squad of 11: the likeliest number of bowlers is 5 (0.58). The green bars, 2 or more, add up to 1.000.","hi-Latn":"11 ki squad: sabse zyada chance 5 bowlers ka hai (0.58). Hare bars, 2 ya zyada, milkar 1.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0.4167,0.5833],"range":[0,1],"tones":["mute","mute","good","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,21,22],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"11 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"1.000","tone":"good"}]},{"caption":{"en":"Squad of 12: the likeliest number of bowlers is 5 (1.00). The green bars, 2 or more, add up to 1.000.","hi-Latn":"12 ki squad: sabse zyada chance 5 bowlers ka hai (1.00). Hare bars, 2 ya zyada, milkar 1.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0,1],"range":[0,1],"tones":["mute","mute","good","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[0,23,24],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"12 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"Squad of 1: the likeliest number of bowlers is 0 (0.58). The green bars, 3 or more, add up to 0.000.","hi-Latn":"1 ki squad: sabse zyada chance 0 bowlers ka hai (0.58). Hare bars, 3 ya zyada, milkar 0.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.5833,0.4167,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[25,1,2],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"1 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.000","tone":"good"}]},{"caption":{"en":"Squad of 2: the likeliest number of bowlers is 1 (0.53). The green bars, 3 or more, add up to 0.000.","hi-Latn":"2 ki squad: sabse zyada chance 1 bowlers ka hai (0.53). Hare bars, 3 ya zyada, milkar 0.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.3182,0.5303,0.1515,0,0,0],"range":[0,1],"tones":["mute","mute","mute","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[25,26,27],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"2 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.000","tone":"good"}]},{"caption":{"en":"Squad of 3: the likeliest number of bowlers is 1 (0.48). The green bars, 3 or more, add up to 0.045.","hi-Latn":"3 ki squad: sabse zyada chance 1 bowlers ka hai (0.48). Hare bars, 3 ya zyada, milkar 0.045 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.1591,0.4773,0.3182,0.04545,0,0],"range":[0,1],"tones":["mute","mute","mute","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[25,28,29],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"3 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.045","tone":"good"}]},{"caption":{"en":"Squad of 4: the likeliest number of bowlers is 2 (0.42). The green bars, 3 or more, add up to 0.152.","hi-Latn":"4 ki squad: sabse zyada chance 2 bowlers ka hai (0.42). Hare bars, 3 ya zyada, milkar 0.152 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.07071,0.3535,0.4242,0.1414,0.0101,0],"range":[0,1],"tones":["mute","mute","mute","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[25,30,31],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"4 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.152","tone":"good"}]},{"caption":{"en":"Squad of 5: the likeliest number of bowlers is 2 (0.44). The green bars, 3 or more, add up to 0.311.","hi-Latn":"5 ki squad: sabse zyada chance 2 bowlers ka hai (0.44). Hare bars, 3 ya zyada, milkar 0.311 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.02652,0.221,0.4419,0.2652,0.04419,0.001263],"range":[0,1],"tones":["mute","mute","mute","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[25,32,33],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"5 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.311","tone":"good"}]},{"caption":{"en":"Squad of 6: the likeliest number of bowlers is 2 (0.38). The green bars, 3 or more, add up to 0.500.","hi-Latn":"6 ki squad: sabse zyada chance 2 bowlers ka hai (0.38). Hare bars, 3 ya zyada, milkar 0.500 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.007576,0.1136,0.3788,0.3788,0.1136,0.007576],"range":[0,1],"tones":["mute","mute","mute","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[25,34,35],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"6 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.500","tone":"good"}]},{"caption":{"en":"Squad of 7: the likeliest number of bowlers is 3 (0.44). The green bars, 3 or more, add up to 0.689.","hi-Latn":"7 ki squad: sabse zyada chance 3 bowlers ka hai (0.44). Hare bars, 3 ya zyada, milkar 0.689 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.001263,0.04419,0.2652,0.4419,0.221,0.02652],"range":[0,1],"tones":["mute","mute","mute","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[25,36,37],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"7 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.689","tone":"good"}]},{"caption":{"en":"Squad of 8: the likeliest number of bowlers is 3 (0.42). The green bars, 3 or more, add up to 0.848.","hi-Latn":"8 ki squad: sabse zyada chance 3 bowlers ka hai (0.42). Hare bars, 3 ya zyada, milkar 0.848 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.0101,0.1414,0.4242,0.3535,0.07071],"range":[0,1],"tones":["mute","mute","mute","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[25,38,39],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"8 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.848","tone":"good"}]},{"caption":{"en":"Squad of 9: the likeliest number of bowlers is 4 (0.48). The green bars, 3 or more, add up to 0.955.","hi-Latn":"9 ki squad: sabse zyada chance 4 bowlers ka hai (0.48). Hare bars, 3 ya zyada, milkar 0.955 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0.04545,0.3182,0.4773,0.1591],"range":[0,1],"tones":["mute","mute","mute","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[25,40,41],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"9 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.955","tone":"good"}]},{"caption":{"en":"Squad of 10: the likeliest number of bowlers is 4 (0.53). The green bars, 3 or more, add up to 1.000.","hi-Latn":"10 ki squad: sabse zyada chance 4 bowlers ka hai (0.53). Hare bars, 3 ya zyada, milkar 1.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0.1515,0.5303,0.3182],"range":[0,1],"tones":["mute","mute","mute","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[25,42,20],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"10 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"1.000","tone":"good"}]},{"caption":{"en":"Squad of 11: the likeliest number of bowlers is 5 (0.58). The green bars, 3 or more, add up to 1.000.","hi-Latn":"11 ki squad: sabse zyada chance 5 bowlers ka hai (0.58). Hare bars, 3 ya zyada, milkar 1.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0.4167,0.5833],"range":[0,1],"tones":["mute","mute","mute","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[25,43,22],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"11 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"1.000","tone":"good"}]},{"caption":{"en":"Squad of 12: the likeliest number of bowlers is 5 (1.00). The green bars, 3 or more, add up to 1.000.","hi-Latn":"12 ki squad: sabse zyada chance 5 bowlers ka hai (1.00). Hare bars, 3 ya zyada, milkar 1.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0,1],"range":[0,1],"tones":["mute","mute","mute","good","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[25,44,24],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"12 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"Squad of 1: the likeliest number of bowlers is 0 (0.58). The green bars, 4 or more, add up to 0.000.","hi-Latn":"1 ki squad: sabse zyada chance 0 bowlers ka hai (0.58). Hare bars, 4 ya zyada, milkar 0.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.5833,0.4167,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[45,1,2],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"1 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.000","tone":"good"}]},{"caption":{"en":"Squad of 2: the likeliest number of bowlers is 1 (0.53). The green bars, 4 or more, add up to 0.000.","hi-Latn":"2 ki squad: sabse zyada chance 1 bowlers ka hai (0.53). Hare bars, 4 ya zyada, milkar 0.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.3182,0.5303,0.1515,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[45,26,27],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"2 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.000","tone":"good"}]},{"caption":{"en":"Squad of 3: the likeliest number of bowlers is 1 (0.48). The green bars, 4 or more, add up to 0.000.","hi-Latn":"3 ki squad: sabse zyada chance 1 bowlers ka hai (0.48). Hare bars, 4 ya zyada, milkar 0.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.1591,0.4773,0.3182,0.04545,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[45,46,47],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"3 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.000","tone":"good"}]},{"caption":{"en":"Squad of 4: the likeliest number of bowlers is 2 (0.42). The green bars, 4 or more, add up to 0.010.","hi-Latn":"4 ki squad: sabse zyada chance 2 bowlers ka hai (0.42). Hare bars, 4 ya zyada, milkar 0.010 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.07071,0.3535,0.4242,0.1414,0.0101,0],"range":[0,1],"tones":["mute","mute","mute","mute","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[45,48,49],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"4 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.010","tone":"good"}]},{"caption":{"en":"Squad of 5: the likeliest number of bowlers is 2 (0.44). The green bars, 4 or more, add up to 0.045.","hi-Latn":"5 ki squad: sabse zyada chance 2 bowlers ka hai (0.44). Hare bars, 4 ya zyada, milkar 0.045 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.02652,0.221,0.4419,0.2652,0.04419,0.001263],"range":[0,1],"tones":["mute","mute","mute","mute","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[45,50,51],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"5 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.045","tone":"good"}]},{"caption":{"en":"Squad of 6: the likeliest number of bowlers is 2 (0.38). The green bars, 4 or more, add up to 0.121.","hi-Latn":"6 ki squad: sabse zyada chance 2 bowlers ka hai (0.38). Hare bars, 4 ya zyada, milkar 0.121 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.007576,0.1136,0.3788,0.3788,0.1136,0.007576],"range":[0,1],"tones":["mute","mute","mute","mute","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[45,52,53],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"6 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.121","tone":"good"}]},{"caption":{"en":"Squad of 7: the likeliest number of bowlers is 3 (0.44). The green bars, 4 or more, add up to 0.247.","hi-Latn":"7 ki squad: sabse zyada chance 3 bowlers ka hai (0.44). Hare bars, 4 ya zyada, milkar 0.247 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.001263,0.04419,0.2652,0.4419,0.221,0.02652],"range":[0,1],"tones":["mute","mute","mute","mute","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[45,54,55],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"7 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.247","tone":"good"}]},{"caption":{"en":"Squad of 8: the likeliest number of bowlers is 3 (0.42). The green bars, 4 or more, add up to 0.424.","hi-Latn":"8 ki squad: sabse zyada chance 3 bowlers ka hai (0.42). Hare bars, 4 ya zyada, milkar 0.424 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.0101,0.1414,0.4242,0.3535,0.07071],"range":[0,1],"tones":["mute","mute","mute","mute","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[45,56,57],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"8 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.424","tone":"good"}]},{"caption":{"en":"Squad of 9: the likeliest number of bowlers is 4 (0.48). The green bars, 4 or more, add up to 0.636.","hi-Latn":"9 ki squad: sabse zyada chance 4 bowlers ka hai (0.48). Hare bars, 4 ya zyada, milkar 0.636 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0.04545,0.3182,0.4773,0.1591],"range":[0,1],"tones":["mute","mute","mute","mute","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[45,58,59],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"9 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.636","tone":"good"}]},{"caption":{"en":"Squad of 10: the likeliest number of bowlers is 4 (0.53). The green bars, 4 or more, add up to 0.848.","hi-Latn":"10 ki squad: sabse zyada chance 4 bowlers ka hai (0.53). Hare bars, 4 ya zyada, milkar 0.848 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0.1515,0.5303,0.3182],"range":[0,1],"tones":["mute","mute","mute","mute","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[45,60,61],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"10 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"0.848","tone":"good"}]},{"caption":{"en":"Squad of 11: the likeliest number of bowlers is 5 (0.58). The green bars, 4 or more, add up to 1.000.","hi-Latn":"11 ki squad: sabse zyada chance 5 bowlers ka hai (0.58). Hare bars, 4 ya zyada, milkar 1.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0.4167,0.5833],"range":[0,1],"tones":["mute","mute","mute","mute","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[45,62,22],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"11 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"1.000","tone":"good"}]},{"caption":{"en":"Squad of 12: the likeliest number of bowlers is 5 (1.00). The green bars, 4 or more, add up to 1.000.","hi-Latn":"12 ki squad: sabse zyada chance 5 bowlers ka hai (1.00). Hare bars, 4 ya zyada, milkar 1.000 hain."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0,1],"range":[0,1],"tones":["mute","mute","mute","mute","good","good"],"title":{"en":"Chance of each number of bowlers","hi-Latn":"Bowlers ki har ginti ka chance"}},{"type":"plot","x":[0,13],"y":[0,1.05],"marks":[45,63,24],"xLabel":"squad size","yLabel":"chance of enough"}],"readouts":[{"label":"Squad","value":"12 of 12"},{"label":"Bowlers in camp","value":"5","tone":"second"},{"label":"Enough bowlers","value":"1.000","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the chance that k players drawn from n include exactly g of the B bowlers?",
+    "back": "Names do not go back, so count groups: C(B, g) times C(n - B, k - g), divided by C(n, k). For \"at least\", add these from g upwards, only where both counts are possible."
+  },
+  "related": [
+    "ml-clinic-chairs-line-up",
+    "ml-same-jersey-number-match",
+    "ml-two-dice-sum-chance"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya lucky draw wali squad mein bowlers kaafi hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line hai jisme `n`, `bowlers`, `k` aur `least` hain.",
+      "output_format": "Har case ke liye ek line: chance 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `the sum of n over all cases ≤ 20000`\n- `0 ≤ bowlers ≤ n`\n- `1 ≤ k ≤ n`\n- `0 ≤ least ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Squad mein kam se kam ek player hamesha hota hai.",
+        "no_answer": "Agar squad mein utne bowlers ho hi nahi sakte, to chance 0 hai.",
+        "floating": "Chance 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "2 players ka camp lo jisme 1 bowler hai, aur dono ko nikaal lo. Jawab kya hona chahiye, aur starter ka formula aur kaunse draws maan leta hai?",
+        "Jo naam thaile se nikal gaya wo dobara nahi aa sakta. Isliye groups gino: bowlers mein se `got` bowlers chuno aur baaki mein se `k - got` players, phir `k` ke saare groups se divide karo.",
+        "`got` ki sirf kuch values possible hain: `bowlers` ya `k` se zyada nahi, aur itni kam bhi nahi ki baaki players khatam ho jaayein. Bade camp mein ginti bahut badi hoti hai, isliye factorials ke logs jodo, ya exact whole numbers rakh kar ant mein ek baar divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Naam ek ke baad ek nikaalo aur ab tak ke bowlers ki har ginti ka exact chance saath rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Log factorials ki table se bowlers ki har possible ginti wale groups gino, k ke saare groups se divide karo, aur least se upar ke hisse jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 players ki 10 jodiyon mein 3 mein koi bowler nahi, isliye 10 mein se 7 theek hain. Ek player ki squad 3/6 chance se bowler hai. Poore camp mein sirf 4 bowlers hain, 5 kabhi nahi."
+            },
+            {
+              "explanation": "7 mein se 5 ki squads: 12 mein theek 3 bowlers hain aur 3 mein saare 4, isliye 21 mein se 15. Doosre case mein kuch maanga hi nahi gaya, isliye chance 1 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bars dikhate hain ki 12 players aur 5 bowlers wale camp se nikli squad mein bowlers ki har ginti ka chance kitna hai. Squad 1 player se poore 12 tak badhti hai, aur doosra plot kaafi bowlers hone ka chance dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "n mein se nikle k players mein B bowlers mein se theek g hon, iska chance kya hai?",
+        "back": "Naam wapas nahi jaate, isliye groups gino: C(B, g) guna C(n - B, k - g), bhaag C(n, k). \"Kam se kam\" ke liye g se upar tak jodo, sirf jahan dono ginti possible hon."
+      }
+    }
+  }
+}
