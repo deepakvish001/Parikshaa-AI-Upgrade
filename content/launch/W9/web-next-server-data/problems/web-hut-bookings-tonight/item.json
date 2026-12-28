@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-hut-bookings-tonight",
+  "version": 1,
+  "title": "Who sleeps where tonight",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "errors"
+    ],
+    "patterns": [
+      "async-component",
+      "empty-and-failed-read"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Data on the server",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "components/hut.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "components/hut.tsx",
+        "content": {
+          "$file": "start/components/hut.tsx"
+        }
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/huts.ts",
+        "content": {
+          "$file": "start/lib/huts.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/desk/route.ts",
+        "content": {
+          "$file": "start/app/desk/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "components/hut.tsx",
+      "content": {
+        "$file": "reference/components/hut.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "silent-is-empty",
+      "why": "Turns a failed question into an empty list, so a silent hut looks free.",
+      "files": [
+        {
+          "path": "components/hut.tsx",
+          "content": {
+            "$file": "wrong/silent-is-empty/components/hut.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "catches-too-early",
+      "why": "The try is around the element, not around the reading: the inner component fails later, when nobody catches.",
+      "files": [
+        {
+          "path": "components/hut.tsx",
+          "content": {
+            "$file": "wrong/catches-too-early/components/hut.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shows-the-error",
+      "why": "Prints the error's own words, so visitors read the address of the club's relay.",
+      "files": [
+        {
+          "path": "components/hut.tsx",
+          "content": {
+            "$file": "wrong/shows-the-error/components/hut.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-when-empty",
+      "why": "Says nothing about a hut without groups, so nobody knows whether it was asked.",
+      "files": [
+        {
+          "path": "components/hut.tsx",
+          "content": {
+            "$file": "wrong/nothing-when-empty/components/hut.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "groups",
+      "hidden": false,
+      "title": {
+        "en": "A hut's groups are listed under its name",
+        "hg": "Hut ke groups uske naam ke neeche hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The page answers with an error: one silent hut takes the whole page down.",
+            "hg": "Page error deta hai: ek chup hut poore page ko gira deta hai."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Sunday Walkers",
+            "Class 9 of Neelgaon School"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "silent",
+      "hidden": false,
+      "title": {
+        "en": "A hut that does not answer says so, and the others stay",
+        "hg": "Jo hut jawab nahi deta wahan ye likha hai, baaki huts bane rehte hain"
+      },
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Saddle Hut"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "No answer from this hut"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Lake Hut"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Deodar Hut"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "hidden": false,
+      "title": {
+        "en": "A hut with nobody in it says so",
+        "hg": "Jis hut me koi nahi wahan ye likha hai"
+      },
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "text": "No group tonight"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "all-change",
+      "hidden": true,
+      "title": {
+        "en": "The page follows what the huts say",
+        "hg": "Page wahi dikhata hai jo huts kehte hain"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "hut": "saddle",
+            "answer": [
+              "Night Owls"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "hut": "lake",
+            "answer": "silent"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "hut": "deodar",
+            "answer": []
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Night Owls"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".huts :not(:has(*))",
+            "text": "No group tonight"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one hut has no group now.",
+            "hg": "Abhi theek ek hut me koi group nahi hai."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".huts :not(:has(*))",
+            "text": "No answer from this hut"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one hut is silent now.",
+            "hg": "Abhi theek ek hut chup hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-silent",
+      "hidden": true,
+      "title": {
+        "en": "Even with every hut silent the page opens",
+        "hg": "Saare huts chup hon tab bhi page khulta hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "hut": "lake",
+            "answer": "silent"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "hut": "deodar",
+            "answer": "silent"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main h2"
+          },
+          "is": 3
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".huts :not(:has(*))",
+            "text": "No answer from this hut"
+          },
+          "is": 3,
+          "say": {
+            "en": "All three huts should say that they did not answer.",
+            "hg": "Teeno huts par likha hona chahiye ki jawab nahi mila."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "own-words",
+      "hidden": true,
+      "title": {
+        "en": "The radio's own error is not for visitors",
+        "hg": "Radio ka apna error visitors ke liye nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "lacks": "10.20.0.7",
+          "say": {
+            "en": "The page shows the error's own words, with the relay's address.",
+            "hg": "Page error ke apne shabd dikhata hai, relay ke address ke saath."
+          }
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Three things can happen, so the part needs to tell three things apart. An empty list cannot stand for two of them.",
+    "`await` turns a promise that fails into an error at that very line. That line is what has to stand in the `try`.",
+    "Start with `null` for \"no answer\". Set it to the list when the hut answers. Then choose what to draw: `null`, no groups, some groups."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-club-leaders-page",
+    "web-trek-winter-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aaj raat kaun kahan soyega",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teen cheezein ho sakti hain, isliye is hisse ko teen cheezon me farak karna hai. Khaali list unme se do ke liye nahi khadi ho sakti.",
+        "Jo promise fail hota hai use `await` usi line par error bana deta hai. Wahi line `try` ke andar honi chahiye.",
+        "\"Koi jawab nahi\" ke liye `null` se shuru karo. Hut jawab de to use list bana do. Phir chuno ki kya draw karna hai: `null`, koi group nahi, kuch groups."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
