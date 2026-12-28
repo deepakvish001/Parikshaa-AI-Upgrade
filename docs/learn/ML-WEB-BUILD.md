@@ -30,34 +30,34 @@ Naya session yahin se uthaye.
 | Lane | Session | Branch | Haal (28 Dec, 12:40 UTC) |
 |---|---|---|---|
 | V scene player + maths | `session_01MiRzQ5EjeJvsZsj235Z6Pn` | `claude/ml-lane-scene` | juda (migration 0121) |
-| P teen pages, family, import M0–M14 | `session_01MiRzQ6gQGLyvxzJ5rAkbXA` | `claude/ml-lane-pages` | chal raha |
+| P teen pages, family, import M0–M14 | `session_01MiRzQ6gQGLyvxzJ5rAkbXA` | `claude/ml-lane-pages` | juda (migration 0122) |
 | S Code Studio part 1 + 10 web problems | `session_01MiRzQ4p8Z6jcDEUz95EJUi` | `claude/web-lane-studio` | chal raha |
 | M0 (35) | `session_01MiRzQ5VcbhYbgYo2WsTWVG` | `claude/ml-m0` | poora, juda |
-| M1 (56) | `session_01MiRzQ5HeXHm1VhhJR8fcmp` | `claude/ml-m1` | chal raha |
-| M2 (60) | `session_01MiRzQ7CEe5UPBBM92QZFwo` | `claude/ml-m2` | chal raha |
+| M1 (56) | `session_01MiRzQ5HeXHm1VhhJR8fcmp` | `claude/ml-m1` | likha; quality jaanch me |
+| M2 (60) | `session_01MiRzQ7CEe5UPBBM92QZFwo` | `claude/ml-m2` | likha; quality jaanch me |
 | M3a (41) | `session_01MiRzQ7scz7vMnjPsXGi2Rj` | `claude/ml-m3a` | poora, juda |
 | M3b (29) | `session_01MiRzQ8eJKEzkrsvH5z8ZJ3` | `claude/ml-m3b` | poora, juda |
 | M4a (40) | `session_01MiRzQ7iaGfFMuLDf545ar4` | `claude/ml-m4a` | poora, juda |
 | M4b (29) | `session_01MiRzQ7ZeVJKRBvrziDeZ31` | `claude/ml-m4b` | poora, juda |
-| M5a (42) | `session_01MiRzQ578kKzQrs1dm7tHYg` | `claude/ml-m5a` | chal raha |
+| M5a (42) | `session_01MiRzQ578kKzQrs1dm7tHYg` | `claude/ml-m5a` | likha; quality jaanch me |
 | M5b (27) | `session_01MiRzQ5parkPd4CLUexuiyW` | `claude/ml-m5b` | poora, juda |
-| M6a (32) | `session_01MiRzQ9PKBrNFEYVbV2ZjfZ` | `claude/ml-m6a` | chal raha |
+| M6a (32) | `session_01MiRzQ9PKBrNFEYVbV2ZjfZ` | `claude/ml-m6a` | likha; quality jaanch me |
 | M6b (30) | `session_01MiRzQ8kricp7rW6oYpjUac` | `claude/ml-m6b` | poora, juda |
 | M6c (27) | `session_01MiRzQ84XpQZTwmmCcczMkP` | `claude/ml-m6c` | poora, juda |
 | M7a (29) | `session_01MiRzQ5UXcNqD5pAeP9mqMP` | `claude/ml-m7a` | poora, juda |
-| M7b (41) | `session_01MiRzQ92N7Tb8or74isgRbd` | `claude/ml-m7b` | chal raha |
-| M8a (40) | `session_01MiRzQ6ezgLQKY7kUwtHBx8` | `claude/ml-m8a` | chal raha |
-| M8b (43) | `session_01MiRzQ4kVmvYiT65Sj5whsL` | `claude/ml-m8b` | chal raha |
-| M9a (40) | `session_01MiRzQ7Dhwb7zA42JPi1ers` | `claude/ml-m9a` | chal raha |
-| M9b (37) | `session_01MiRzQ5W9buCz4re8SDrAQC` | `claude/ml-m9b` | chal raha |
+| M7b (41) | `session_01MiRzQ92N7Tb8or74isgRbd` | `claude/ml-m7b` | likha; quality jaanch me |
+| M8a (40) | `session_01MiRzQ6ezgLQKY7kUwtHBx8` | `claude/ml-m8a` | likha; quality jaanch me |
+| M8b (43) | `session_01MiRzQ4kVmvYiT65Sj5whsL` | `claude/ml-m8b` | likha; quality jaanch me |
+| M9a (40) | `session_01MiRzQ7Dhwb7zA42JPi1ers` | `claude/ml-m9a` | likha; quality jaanch me |
+| M9b (37) | `session_01MiRzQ5W9buCz4re8SDrAQC` | `claude/ml-m9b` | likha; quality jaanch me |
 | M10a (36) | `session_01MiRzQ7rD9aGVjnx2bb2ecg` | `claude/ml-m10a` | poora, juda |
 | M10b (30) | `session_01MiRzQ9XaY22SJXZt6VUhb4` | `claude/ml-m10b` | poora, juda |
-| M11a (44) | `session_01MiRzQ4tkMuBYe961fAGfzN` | `claude/ml-m11a` | chal raha |
-| M11b (31) | `session_01MiRzQ97784ZhL3fobskwJv` | `claude/ml-m11b` | chal raha |
+| M11a (44) | `session_01MiRzQ4tkMuBYe961fAGfzN` | `claude/ml-m11a` | likha; quality jaanch me |
+| M11b (31) | `session_01MiRzQ97784ZhL3fobskwJv` | `claude/ml-m11b` | likha; quality jaanch me |
 | M11c (31) | `session_01MiRzQ8G7LAr38ujuhpzaA8` | `claude/ml-m11c` | poora, juda |
 | M12a (40) | `session_01MiRzQ6985aFk5wqqSKWPXe` | `claude/ml-m12a` | poora, juda |
-| M12b (53) | `session_01MiRzQ6jxb5rtffKkR83Ksy` | `claude/ml-m12b` | chal raha |
-| M13a (36) | `session_01MiRzQ8RNSR8YPKCaaLWbVZ` | `claude/ml-m13a` | chal raha |
+| M12b (53) | `session_01MiRzQ6jxb5rtffKkR83Ksy` | `claude/ml-m12b` | likha; quality jaanch me |
+| M13a (36) | `session_01MiRzQ8RNSR8YPKCaaLWbVZ` | `claude/ml-m13a` | likha; quality jaanch me |
 | M13b (48) | `session_01MiRzQ58Xb5PZUakcQ9mwe4` | `claude/ml-m13b` | chal raha |
 | M14a (69) | `session_01MiRzQ7Jrkt1Fk8n4g93wGy` | `claude/ml-m14a` | chal raha |
 | M14b (67) | `session_01MiRzQ6fLXWwPG5zJCf5EV5` | `claude/ml-m14b` | chal raha |
@@ -75,7 +75,11 @@ Seam (commit `3e2006a15`): `language-tracks.json` me 15 track, `packages/core/sr
 - M5b ke 10 items 512 MB se 1 GB maangte hain: judge par ek saath kai submit dekho.
 
 **Migrations:** 0121 scene (juda), 0122 pages, 0123 Studio.
-**Do QA sessions** (pictures asli player me, dheema loop, statement): `session_01MiRzQ4nGgNFZo7kZEn1iGm` `claude/ml-qa-1` (M0, M3, M4) aur `session_01MiRzQ78qzGPBnpXk4ZGHDo` `claude/ml-qa-2` (M5, M6, M7, M10).
+**Quality sessions** (28 Dec, 13:40 UTC; pictures asli player me, dheema loop, statement, bug ka jawab na khule), har ek ki branch `claude/ml-qa-<n>`:
+QA 1 `session_01MiRzQ4nGgNFZo7kZEn1iGm` M0 M3 M4 · QA 2 `session_01MiRzQ78qzGPBnpXk4ZGHDo` M5b M6b M6c M7a M10 · QA 3 `session_01MiRzQ8HvDeXNra2PF4uQzf` M9 ·
+QA 4 `session_01MiRzQ6GLfsMjjkZ25KjtF3` M11 · QA 5 `session_01MiRzQ5eSg3KNjp31dD9vFW` M5a M6a M7b · QA 6 `session_01MiRzQ66ULKoiC5E6FH1gqK` M12 ·
+QA 7 `session_01MiRzQ6MSzNT9sifa7twAPj` M8. M1, M2, M13a apni branch par khud. M14c `session_01MiRzQ6AoHMjtCZpBYmta1a` (paper se code, 22; M14a se nikla).
+Jodne se pehle: `node scripts/content-maths.mjs content/launch/M*` me 0, tolerance lane ki asli se milao, poora gate.
 
 ## Coordinator ka agla kaam
 
