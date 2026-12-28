@@ -35,6 +35,7 @@ interface Job {
   "timeout-minutes"?: number;
   needs?: string[];
   if?: string;
+  strategy?: { "fail-fast"?: boolean; matrix: Record<string, string[]> };
   services?: Record<string, { image: string; ports?: string[]; env?: Record<string, string> }>;
   steps: Step[];
 }
@@ -90,13 +91,22 @@ describe("ci.yml: e2e in two halves", () => {
     }
   });
 
-  it("installs three browsers for Playwright and only Chromium for the rest", () => {
-    expect(browsersOf(browsers)).toEqual(["chromium", "firefox", "webkit"]);
+  it("gives each of the three browsers a machine of its own, with that browser alone, and only Chromium to the rest", () => {
+    // One browser's failure says nothing of the others: each runs to its end.
+    expect(browsers.strategy).toEqual({ "fail-fast": false, matrix: { browser: ["chromium", "firefox", "webkit"] } });
+    expect(setupStep(browsers)?.with?.["browsers"]).toBe("${{ matrix.browser }}");
     expect(browsersOf(ops)).toEqual(["chromium"]);
   });
 
   it("runs Playwright in one half and visual, perf, chaos, load, the drill and the RDS import in the other", () => {
-    expect(commands(browsers)).toEqual(["npx playwright test"]);
+    const [judge, playwright, ...more] = browsers.steps.filter((s) => s.run !== undefined);
+    expect(more).toEqual([]);
+    expect(playwright).toMatchObject({ run: 'npx playwright test --project="$BROWSER"', env: { BROWSER: "${{ matrix.browser }}" } });
+    expect(playwright?.if).toBeUndefined();
+    // The web judge takes the program production has, and the run stops if it is not there.
+    expect(judge?.if).toBe("matrix.browser == 'chromium'");
+    expect(judge?.run).toContain('test -x "$shell"');
+    expect(judge?.run).toContain('echo "CHROMIUM_PATH=$shell" >>"$GITHUB_ENV"');
     const opsRuns = commands(ops);
     const order = [
       "npm run visual -w @parikshaa/e2e",
@@ -113,13 +123,13 @@ describe("ci.yml: e2e in two halves", () => {
     expect(opsRuns.some((c) => c.includes("playwright test"))).toBe(false);
   });
 
-  it("uploads each half's report under its own name, only on failure", () => {
+  it("uploads each half's report under its own name, a browser's also when it was cut off, only then", () => {
     const uploads = [browsers, ops].map((j) => j.steps.filter((s) => s.uses === "actions/upload-artifact@v7"));
     expect(uploads.map((u) => u.length)).toEqual([1, 1]);
     const [b, o] = uploads.map((u) => u[0]);
-    expect(b?.with?.["name"]).toBe("playwright-report");
+    expect(b?.with?.["name"]).toBe("playwright-report-${{ matrix.browser }}");
     expect(o?.with?.["name"]).toBe("e2e-ops-report");
-    expect([b?.if, o?.if]).toEqual(["failure()", "failure()"]);
+    expect([b?.if, o?.if]).toEqual(["failure() || cancelled()", "failure()"]);
     expect(String(b?.with?.["path"])).toContain("packages/e2e/playwright-report");
     expect(String(o?.with?.["path"])).toContain("packages/e2e/visual-report");
   });
