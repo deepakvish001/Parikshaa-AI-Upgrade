@@ -97,15 +97,18 @@ jobs:
 
       - run: npm run build
 
+      # Each of these runs whatever the one before it said: one run shows all that is wrong.
       # The runner's isolation tests need root — to drop each run to its own
       # uid and enter fresh namespaces — so the suite runs again under sudo,
       # where the cases skipped above actually execute.
-      - run: sudo -E env "PATH=$PATH" npx vitest run
+      - name: Runner as root
+        run: sudo -E env "PATH=$PATH" npx vitest run
         working-directory: packages/runner
 
       # And under gVisor, the kernel its programs run on in production, which counts memory and handles signals its own
       # way. The release is pinned and checked.
       - name: Runner under gVisor
+        if: ${{ !cancelled() }}
         run: |
           curl -sSfL -o runsc.deb https://storage.googleapis.com/gvisor/releases/pool/20261228.0/binary-amd64/runsc.deb
           echo "50767ee670d335ec5fcf7c1ccf477197911b856f732d4b874e0f45c5d743fc24  runsc.deb" | sha256sum -c -
@@ -113,15 +116,20 @@ jobs:
           sudo -E env "PATH=$PATH" RUNSC="$PWD/gvisor/usr/bin/runsc" scripts/runner-gvisor.sh
 
       # The web judge's too: its browser in a slot's sandbox, against hostile pages. The hosted image has Chrome.
-      - run: sudo -E env "PATH=$PATH" REQUIRE_CHROMIUM=1 npx vitest run
+      - name: Web judge as root
+        if: ${{ !cancelled() }}
+        run: sudo -E env "PATH=$PATH" REQUIRE_CHROMIUM=1 npx vitest run
         working-directory: packages/webjudge
 
       # A learner's server against its hostile tests: only under gVisor, the release taken for the runner above.
       - name: Server sandbox under gVisor
+        if: ${{ !cancelled() }}
         run: |
           sudo -E env "PATH=$PATH" RUNSC="$PWD/gvisor/usr/bin/runsc" scripts/webjudge-gvisor.sh
       # The Next.js judge's, with Next.js from its own lock file and the cache its image would have.
-      - run: |
+      - name: Next.js judge under gVisor
+        if: ${{ !cancelled() }}
+        run: |
           (cd packages/webjudge/next-kit && npm ci --no-audit --no-fund --ignore-scripts)
           node packages/webjudge/dist/next-warm.js
           sudo -E env "PATH=$PATH" RUNSC="$PWD/gvisor/usr/bin/runsc" scripts/nextjudge-gvisor.sh
