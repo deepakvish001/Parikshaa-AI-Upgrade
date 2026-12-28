@@ -127,7 +127,7 @@ check "every folder of content/launch reaches the CLI, the tracks and SQL too" \
 # --- every track of the curriculum, before its content is there -----------------------
 # A repository whose content/launch has each folder language-tracks.json names (M0 to M14 of ML among them).
 mkdir -p "$work/tracks/parikshaa/content/launch"
-cp -r "$REPO/scripts" "$work/tracks/parikshaa/scripts"
+cp -R "$REPO/scripts" "$work/tracks/parikshaa/scripts"
 tracks="$(node -e 'console.log(require(process.argv[1]).tracks.map((t) => t.folder).join(" "))' "$REPO/docs/content/curriculum/language-tracks.json")"
 for t in $tracks; do
   mkdir -p "$work/tracks/parikshaa/content/launch/$t"
