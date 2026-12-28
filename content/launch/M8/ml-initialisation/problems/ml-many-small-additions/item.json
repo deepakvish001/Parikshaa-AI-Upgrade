@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-many-small-additions",
+  "version": 1,
+  "title": "Many small additions to one stream",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "weight-initialisation",
+      "residual-networks"
+    ],
+    "patterns": [
+      "monotone-search",
+      "sum-of-logs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the classic idea of scaling the branches of a residual network at the start.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Starting weights",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `N`, `k` and `v0`; then the `N` gains; then the `k` targets.",
+  "output_format": "For every case two lines: the `k` values of $c$ in the order of the targets, then the logarithm, all with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 100000`, and the sum of `N` over all cases is at most `100000`\n- `1 ≤ k ≤ 20`\n- `0.001 ≤ v0 ≤ 1000`\n- each gain is `0` or from `0.0001` to `1000`\n- `0.0001 ≤ target ≤ 1000000000`, and a target above `v0` is at least `1.01 · v0`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "v0",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.001"
+    },
+    {
+      "name": "gain",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "target",
+      "type": "float",
+      "min": 0,
+      "max": 1000000000,
+      "note": "at least 0.0001"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one block and one target.",
+    "no_answer": "-1 when the target lies under v0, or lies over v0 while every gain is 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-the-average-gain.py"
+      },
+      "expect": "WA",
+      "why": "Treats all blocks as if they had the average gain, which is right only when the gains are equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-instead-of-multiplying.py"
+      },
+      "expect": "WA",
+      "why": "Lets every block add its share of the first variance, but each block works on the stream that has already grown."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-above-one.py"
+      },
+      "expect": "WA",
+      "why": "Searches the multiplier only from 0 to 1, but weak blocks need a larger one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-product-before-the-log.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies all the growth factors first, and with many strong blocks the product is too large for a float."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 1\n1 1\n4 1 0.5\n",
+          "expected": "1.414213562 0.000000000 -1.000000000\n0.352182518\n",
+          "explanation": "With c = √2 the multiplier is a = 1, so each block doubles the variance: 1, 2, 4. The target 1 needs no additions, and 0.5 is out of reach. The rule has a² = 1/2, so each block gives 1.5 times: 2.25, whose log is 0.352."
+        },
+        {
+          "input": "2\n4 1 2\n1 0 3 0\n16\n2 1 5\n0 0\n6\n",
+          "expected": "2.000000000\n0.640978057\n-1.000000000\n0.698970004\n",
+          "explanation": "Case 1: c = 2 gives a = 1. Two blocks add nothing, the others give factors 2 and 4: from 2 to 16. In case 2 all gains are 0, so the stream stays at 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1\n3\n",
+          "note": "one block"
+        },
+        {
+          "input": "1\n1 2 0.001\n0\n0.001 0.0001\n",
+          "note": "one block with gain 0, target equal to the start"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 0.001\n0.0001\n1000000000 0.00101\n",
+          "note": "weakest block, farthest target"
+        },
+        {
+          "input": "1\n1 2 1000\n1000\n1010 1000000000\n",
+          "note": "strongest block, nearest target"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3 0.25\n2 2 2 2 2\n0.5 0.25 100\n",
+          "note": "equal gains, start not 1"
+        },
+        {
+          "input": "1\n6 3 1\n0 0 1000 0 0 0\n1.5 2 1000000\n",
+          "note": "one loud block among silent ones"
+        },
+        {
+          "input": "1\n4 4 1\n0.0001 1000 0.01 50\n1.01 10 1000 1000000000\n",
+          "note": "very uneven gains"
+        },
+        {
+          "input": "1\n3 3 10\n1 2 3\n9.9 1 0.0001\n",
+          "note": "all targets under the start"
+        },
+        {
+          "input": "1\n3 5 3\n0.5 0.25 4\n9 3 9 1 4\n",
+          "note": "targets not in order, one given twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "equal"
+        ],
+        [
+          12,
+          30,
+          6,
+          "zero"
+        ],
+        [
+          13,
+          30,
+          8,
+          "weak"
+        ],
+        [
+          14,
+          30,
+          8,
+          "any"
+        ],
+        [
+          15,
+          30,
+          6,
+          "one"
+        ],
+        [
+          16,
+          20,
+          40,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          10000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          100000,
+          "loud"
+        ],
+        [
+          32,
+          60,
+          1600,
+          "weak"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one block. Two parts that do not correlate are added: what is the variance of the sum, and by which factor did the stream grow?",
+    "The factors of all blocks multiply. What happens to the final variance when `c` grows a little? Can it ever go down?",
+    "Compare logarithms, not products. Find one value of `c` that is surely too small and one that is surely too large, then halve the space between them again and again, for all targets on whole arrays."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · N · 200)",
+      "space": "O(N)",
+      "summary": "For each target double c until the final log variance passes it, then halve the interval two hundred times, block by block."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k · N · 45)",
+      "space": "O(N)",
+      "summary": "The log of the growth is a sum of log(1 + s g) with s = c²/N and only rises with s; start from two safe bounds for s and halve on the log scale, one array operation per try."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight blocks each add a coloured piece to a grey bar, the variance of the stream. A slider changes the multiplier of all additions, and the last bar ends under, near or over the dashed target line.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"a","kind":"slider","label":{"en":"Multiplier","hi-Latn":"Multiplier"},"values":["0.1","0.2","0.3","0.35","0.4","0.44","0.48","0.52","0.56","0.6"],"start":3},{"id":"gains","kind":"choice","label":{"en":"Gains","hi-Latn":"Gains"},"values":["all equal","one loud block"],"start":0}],"marks":[{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.01],[3.1,0,3.9,1.02],[4.1,0,4.9,1.03],[5.1,0,5.9,1.041],[6.1,0,6.9,1.051],[7.1,0,7.9,1.062],[8.1,0,8.9,1.072]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.01],[2.1,1.01,2.9,1.02],[3.1,1.02,3.9,1.03],[4.1,1.03,4.9,1.041],[5.1,1.041,5.9,1.051],[6.1,1.051,6.9,1.062],[7.1,1.062,7.9,1.072],[8.1,1.072,8.9,1.083]],"tone":"main"},{"type":"segments","pairs":[[0,4,9,4]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.002],[3.1,0,3.9,1.004],[4.1,0,4.9,1.006],[5.1,0,5.9,1.056],[6.1,0,6.9,1.058],[7.1,0,7.9,1.061],[8.1,0,8.9,1.063]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.002],[2.1,1.002,2.9,1.004],[3.1,1.004,3.9,1.006],[4.1,1.006,4.9,1.056],[5.1,1.056,5.9,1.058],[6.1,1.058,6.9,1.061],[7.1,1.061,7.9,1.063],[8.1,1.063,8.9,1.065]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.04],[3.1,0,3.9,1.082],[4.1,0,4.9,1.125],[5.1,0,5.9,1.17],[6.1,0,6.9,1.217],[7.1,0,7.9,1.265],[8.1,0,8.9,1.316]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.04],[2.1,1.04,2.9,1.082],[3.1,1.082,3.9,1.125],[4.1,1.125,4.9,1.17],[5.1,1.17,5.9,1.217],[6.1,1.217,6.9,1.265],[7.1,1.265,7.9,1.316],[8.1,1.316,8.9,1.369]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.008],[3.1,0,3.9,1.016],[4.1,0,4.9,1.024],[5.1,0,5.9,1.229],[6.1,0,6.9,1.239],[7.1,0,7.9,1.249],[8.1,0,8.9,1.259]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.008],[2.1,1.008,2.9,1.016],[3.1,1.016,3.9,1.024],[4.1,1.024,4.9,1.229],[5.1,1.229,5.9,1.239],[6.1,1.239,6.9,1.249],[7.1,1.249,7.9,1.259],[8.1,1.259,8.9,1.269]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.09],[3.1,0,3.9,1.188],[4.1,0,4.9,1.295],[5.1,0,5.9,1.412],[6.1,0,6.9,1.539],[7.1,0,7.9,1.677],[8.1,0,8.9,1.828]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.09],[2.1,1.09,2.9,1.188],[3.1,1.188,3.9,1.295],[4.1,1.295,4.9,1.412],[5.1,1.412,5.9,1.539],[6.1,1.539,6.9,1.677],[7.1,1.677,7.9,1.828],[8.1,1.828,8.9,1.993]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.018],[3.1,0,3.9,1.036],[4.1,0,4.9,1.055],[5.1,0,5.9,1.53],[6.1,0,6.9,1.557],[7.1,0,7.9,1.585],[8.1,0,8.9,1.614]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.018],[2.1,1.018,2.9,1.036],[3.1,1.036,3.9,1.055],[4.1,1.055,4.9,1.53],[5.1,1.53,5.9,1.557],[6.1,1.557,6.9,1.585],[7.1,1.585,7.9,1.614],[8.1,1.614,8.9,1.643]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.123],[3.1,0,3.9,1.26],[4.1,0,4.9,1.414],[5.1,0,5.9,1.588],[6.1,0,6.9,1.782],[7.1,0,7.9,2],[8.1,0,8.9,2.245]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.123],[2.1,1.123,2.9,1.26],[3.1,1.26,3.9,1.414],[4.1,1.414,4.9,1.588],[5.1,1.588,5.9,1.782],[6.1,1.782,6.9,2],[7.1,2,7.9,2.245],[8.1,2.245,8.9,2.521]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.024],[3.1,0,3.9,1.05],[4.1,0,4.9,1.075],[5.1,0,5.9,1.734],[6.1,0,6.9,1.776],[7.1,0,7.9,1.82],[8.1,0,8.9,1.865]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.024],[2.1,1.024,2.9,1.05],[3.1,1.05,3.9,1.075],[4.1,1.075,4.9,1.734],[5.1,1.734,5.9,1.776],[6.1,1.776,6.9,1.82],[7.1,1.82,7.9,1.865],[8.1,1.865,8.9,1.91]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.16],[3.1,0,3.9,1.346],[4.1,0,4.9,1.561],[5.1,0,5.9,1.811],[6.1,0,6.9,2.1],[7.1,0,7.9,2.436],[8.1,0,8.9,2.826]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.16],[2.1,1.16,2.9,1.346],[3.1,1.346,3.9,1.561],[4.1,1.561,4.9,1.811],[5.1,1.811,5.9,2.1],[6.1,2.1,6.9,2.436],[7.1,2.436,7.9,2.826],[8.1,2.826,8.9,3.278]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.032],[3.1,0,3.9,1.065],[4.1,0,4.9,1.099],[5.1,0,5.9,1.978],[6.1,0,6.9,2.042],[7.1,0,7.9,2.107],[8.1,0,8.9,2.174]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.032],[2.1,1.032,2.9,1.065],[3.1,1.065,3.9,1.099],[4.1,1.099,4.9,1.978],[5.1,1.978,5.9,2.042],[6.1,2.042,6.9,2.107],[7.1,2.107,7.9,2.174],[8.1,2.174,8.9,2.244]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.194],[3.1,0,3.9,1.425],[4.1,0,4.9,1.7],[5.1,0,5.9,2.03],[6.1,0,6.9,2.423],[7.1,0,7.9,2.892],[8.1,0,8.9,3.452]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.194],[2.1,1.194,2.9,1.425],[3.1,1.425,3.9,1.7],[4.1,1.7,4.9,2.03],[5.1,2.03,5.9,2.423],[6.1,2.423,6.9,2.892],[7.1,2.892,7.9,3.452],[8.1,3.452,8.9,4.12]],"tone":"good"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.039],[3.1,0,3.9,1.079],[4.1,0,4.9,1.121],[5.1,0,5.9,2.206],[6.1,0,6.9,2.291],[7.1,0,7.9,2.38],[8.1,0,8.9,2.472]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.039],[2.1,1.039,2.9,1.079],[3.1,1.079,3.9,1.121],[4.1,1.121,4.9,2.206],[5.1,2.206,5.9,2.291],[6.1,2.291,6.9,2.38],[7.1,2.38,7.9,2.472],[8.1,2.472,8.9,2.568]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.23],[3.1,0,3.9,1.514],[4.1,0,4.9,1.863],[5.1,0,5.9,2.292],[6.1,0,6.9,2.82],[7.1,0,7.9,3.47],[8.1,0,8.9,4.269]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.23],[2.1,1.23,2.9,1.514],[3.1,1.514,3.9,1.863],[4.1,1.863,4.9,2.292],[5.1,2.292,5.9,2.82],[6.1,2.82,6.9,3.47],[7.1,3.47,7.9,4.269],[8.1,4.269,8.9,5.253]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.046],[3.1,0,3.9,1.094],[4.1,0,4.9,1.145],[5.1,0,5.9,2.463],[6.1,0,6.9,2.577],[7.1,0,7.9,2.696],[8.1,0,8.9,2.82]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.046],[2.1,1.046,2.9,1.094],[3.1,1.094,3.9,1.145],[4.1,1.145,4.9,2.463],[5.1,2.463,5.9,2.577],[6.1,2.577,6.9,2.696],[7.1,2.696,7.9,2.82],[8.1,2.82,8.9,2.95]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.27],[3.1,0,3.9,1.614],[4.1,0,4.9,2.05],[5.1,0,5.9,2.605],[6.1,0,6.9,3.309],[7.1,0,7.9,4.204],[8.1,0,8.9,5.341]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.27],[2.1,1.27,2.9,1.614],[3.1,1.614,3.9,2.05],[4.1,2.05,4.9,2.605],[5.1,2.605,5.9,3.309],[6.1,3.309,6.9,4.204],[7.1,4.204,7.9,5.341],[8.1,5.341,8.9,6.785]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.054],[3.1,0,3.9,1.111],[4.1,0,4.9,1.171],[5.1,0,5.9,2.755],[6.1,0,6.9,2.904],[7.1,0,7.9,3.061],[8.1,0,8.9,3.226]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.054],[2.1,1.054,2.9,1.111],[3.1,1.111,3.9,1.171],[4.1,1.171,4.9,2.755],[5.1,2.755,5.9,2.904],[6.1,2.904,6.9,3.061],[7.1,3.061,7.9,3.226],[8.1,3.226,8.9,3.401]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.314],[3.1,0,3.9,1.726],[4.1,0,4.9,2.267],[5.1,0,5.9,2.978],[6.1,0,6.9,3.911],[7.1,0,7.9,5.138],[8.1,0,8.9,6.749]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.314],[2.1,1.314,2.9,1.726],[3.1,1.726,3.9,2.267],[4.1,2.267,4.9,2.978],[5.1,2.978,5.9,3.911],[6.1,3.911,6.9,5.138],[7.1,5.138,7.9,6.749],[8.1,6.749,8.9,8.866]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.063],[3.1,0,3.9,1.129],[4.1,0,4.9,1.2],[5.1,0,5.9,3.082],[6.1,0,6.9,3.275],[7.1,0,7.9,3.481],[8.1,0,8.9,3.699]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.063],[2.1,1.063,2.9,1.129],[3.1,1.129,3.9,1.2],[4.1,1.2,4.9,3.082],[5.1,3.082,5.9,3.275],[6.1,3.275,6.9,3.481],[7.1,3.481,7.9,3.699],[8.1,3.699,8.9,3.931]],"tone":"good"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.36],[3.1,0,3.9,1.85],[4.1,0,4.9,2.515],[5.1,0,5.9,3.421],[6.1,0,6.9,4.653],[7.1,0,7.9,6.328],[8.1,0,8.9,8.605]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.36],[2.1,1.36,2.9,1.85],[3.1,1.85,3.9,2.515],[4.1,2.515,4.9,3.421],[5.1,3.421,5.9,4.653],[6.1,4.653,6.9,6.328],[7.1,6.328,7.9,8.605],[8.1,8.605,8.9,11.7]],"tone":"main"},{"type":"rects","boxes":[[0.1,0,0.9,1],[1.1,0,1.9,1],[2.1,0,2.9,1.072],[3.1,0,3.9,1.149],[4.1,0,4.9,1.232],[5.1,0,5.9,3.449],[6.1,0,6.9,3.698],[7.1,0,7.9,3.964],[8.1,0,8.9,4.249]],"tone":"mute"},{"type":"rects","boxes":[[1.1,1,1.9,1.072],[2.1,1.072,2.9,1.149],[3.1,1.149,3.9,1.232],[4.1,1.232,4.9,3.449],[5.1,3.449,5.9,3.698],[6.1,3.698,6.9,3.964],[7.1,3.964,7.9,4.249],[8.1,4.249,8.9,4.555]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Multiplier 0.10: the variance goes from 1 to 1.08, under the target 4. Block 8 added the most.","hi-Latn":"Multiplier 0.10: variance 1 se 1.08 tak jaata hai, target 4 se neeche. Sabse zyada block 8 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[0,1,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.01,0.0101,0.0102,0.0103,0.01041,0.01051,0.01062,0.01072],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"1.08","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.10: the variance goes from 1 to 1.06, under the target 4. Block 4 added the most.","hi-Latn":"Multiplier 0.10: variance 1 se 1.06 tak jaata hai, target 4 se neeche. Sabse zyada block 4 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[3,4,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.002,0.002004,0.002008,0.0503,0.002113,0.002117,0.002121,0.002125],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"1.06","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.20: the variance goes from 1 to 1.37, under the target 4. Block 8 added the most.","hi-Latn":"Multiplier 0.20: variance 1 se 1.37 tak jaata hai, target 4 se neeche. Sabse zyada block 8 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[5,6,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.04,0.0416,0.04326,0.04499,0.04679,0.04867,0.05061,0.05264],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"1.37","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.20: the variance goes from 1 to 1.27, under the target 4. Block 4 added the most.","hi-Latn":"Multiplier 0.20: variance 1 se 1.27 tak jaata hai, target 4 se neeche. Sabse zyada block 4 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[7,8,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.008,0.008064,0.008129,0.2048,0.009832,0.009911,0.00999,0.01007],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"1.27","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.30: the variance goes from 1 to 1.99, under the target 4. Block 8 added the most.","hi-Latn":"Multiplier 0.30: variance 1 se 1.99 tak jaata hai, target 4 se neeche. Sabse zyada block 8 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[9,10,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.09,0.0981,0.1069,0.1166,0.127,0.1385,0.1509,0.1645],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"1.99","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.30: the variance goes from 1 to 1.64, under the target 4. Block 4 added the most.","hi-Latn":"Multiplier 0.30: variance 1 se 1.64 tak jaata hai, target 4 se neeche. Sabse zyada block 4 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[11,12,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.018,0.01832,0.01865,0.4747,0.02753,0.02803,0.02854,0.02905],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"1.64","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.35: the variance goes from 1 to 2.52, under the target 4. Block 8 added the most.","hi-Latn":"Multiplier 0.35: variance 1 se 2.52 tak jaata hai, target 4 se neeche. Sabse zyada block 8 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[13,14,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.1225,0.1375,0.1544,0.1733,0.1945,0.2183,0.245,0.2751],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"2.52","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.35: the variance goes from 1 to 1.91, under the target 4. Block 4 added the most.","hi-Latn":"Multiplier 0.35: variance 1 se 1.91 tak jaata hai, target 4 se neeche. Sabse zyada block 4 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[15,16,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.0245,0.0251,0.02572,0.6586,0.04248,0.04352,0.04459,0.04568],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"1.91","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.40: the variance goes from 1 to 3.28, under the target 4. Block 8 added the most.","hi-Latn":"Multiplier 0.40: variance 1 se 3.28 tak jaata hai, target 4 se neeche. Sabse zyada block 8 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[17,18,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.16,0.1856,0.2153,0.2497,0.2897,0.3361,0.3898,0.4522],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"3.28","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.40: the variance goes from 1 to 2.24, under the target 4. Block 4 added the most.","hi-Latn":"Multiplier 0.40: variance 1 se 2.24 tak jaata hai, target 4 se neeche. Sabse zyada block 4 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[19,20,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.032,0.03302,0.03408,0.8793,0.06331,0.06533,0.06743,0.06958],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"2.24","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.44: the variance goes from 1 to 4.12, close to the target 4. Block 8 added the most.","hi-Latn":"Multiplier 0.44: variance 1 se 4.12 tak jaata hai, target 4 ke paas. Sabse zyada block 8 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[21,22,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.1936,0.2311,0.2758,0.3292,0.393,0.469,0.5598,0.6682],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"4.12","tone":"good"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.44: the variance goes from 1 to 2.57, under the target 4. Block 4 added the most.","hi-Latn":"Multiplier 0.44: variance 1 se 2.57 tak jaata hai, target 4 se neeche. Sabse zyada block 4 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[23,24,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.03872,0.04022,0.04178,1.085,0.0854,0.08871,0.09214,0.09571],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"2.57","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.48: the variance goes from 1 to 5.25, over the target 4. Block 8 added the most.","hi-Latn":"Multiplier 0.48: variance 1 se 5.25 tak jaata hai, target 4 se upar. Sabse zyada block 8 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[25,26,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.2304,0.2835,0.3488,0.4292,0.528,0.6497,0.7994,0.9836],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"5.25","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.48: the variance goes from 1 to 2.95, under the target 4. Block 4 added the most.","hi-Latn":"Multiplier 0.48: variance 1 se 2.95 tak jaata hai, target 4 se neeche. Sabse zyada block 4 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[27,28,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.04608,0.0482,0.05042,1.319,0.1135,0.1187,0.1242,0.1299],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"2.95","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.52: the variance goes from 1 to 6.78, over the target 4. Block 8 added the most.","hi-Latn":"Multiplier 0.52: variance 1 se 6.78 tak jaata hai, target 4 se upar. Sabse zyada block 8 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[29,30,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.2704,0.3435,0.4364,0.5544,0.7043,0.8948,1.137,1.444],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"6.78","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.52: the variance goes from 1 to 3.40, under the target 4. Block 4 added the most.","hi-Latn":"Multiplier 0.52: variance 1 se 3.40 tak jaata hai, target 4 se neeche. Sabse zyada block 4 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[31,32,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.05408,0.057,0.06009,1.583,0.149,0.157,0.1655,0.1745],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"3.40","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.56: the variance goes from 1 to 8.87, over the target 4. Block 8 added the most.","hi-Latn":"Multiplier 0.56: variance 1 se 8.87 tak jaata hai, target 4 se upar. Sabse zyada block 8 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[33,34,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.3136,0.4119,0.5411,0.7108,0.9337,1.227,1.611,2.116],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"8.87","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.56: the variance goes from 1 to 3.93, close to the target 4. Block 4 added the most.","hi-Latn":"Multiplier 0.56: variance 1 se 3.93 tak jaata hai, target 4 ke paas. Sabse zyada block 4 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[35,36,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.06272,0.06665,0.07083,1.882,0.1933,0.2054,0.2183,0.232],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"3.93","tone":"good"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.60: the variance goes from 1 to 11.70, over the target 4. Block 8 added the most.","hi-Latn":"Multiplier 0.60: variance 1 se 11.70 tak jaata hai, target 4 se upar. Sabse zyada block 8 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[37,38,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.36,0.4896,0.6659,0.9056,1.232,1.675,2.278,3.098],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"11.70","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Multiplier 0.60: the variance goes from 1 to 4.56, over the target 4. Block 4 added the most.","hi-Latn":"Multiplier 0.60: variance 1 se 4.56 tak jaata hai, target 4 se upar. Sabse zyada block 4 ne joda."},"panels":[{"type":"plot","x":[0,9],"y":[0,12],"marks":[39,40,2],"xLabel":"after block","yLabel":"variance","title":{"en":"The stream grows block by block","hi-Latn":"Stream block dar block badhti hai"}},{"type":"bars","names":["block 1","block 2","block 3","block 4","block 5","block 6","block 7","block 8"],"values":[0.072,0.07718,0.08274,2.217,0.2484,0.2662,0.2854,0.306],"range":[0,3.2],"title":{"en":"What each block added","hi-Latn":"Har block ne kitna joda"}}],"readouts":[{"label":"End variance","value":"4.56","tone":"main"},{"label":"Target","value":"4","tone":"bad"},{"label":"1/sqrt(8)","value":"0.354","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you choose one multiplier for all residual branches so that the final variance hits a target?",
+    "back": "Each block multiplies the variance by 1 + a² g. The sum of these logs only rises with a, so halve between a safe low and a safe high value. 1/√N is right only for a certain gain and target."
+  },
+  "related": [
+    "ml-whisper-through-fifty-rooms",
+    "ml-turn-without-stretching",
+    "ml-let-data-set-the-volume"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek stream mein kai chhote jod",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `N`, `k` aur `v0`; phir `N` gains; phir `k` targets.",
+      "output_format": "Har case ke liye do lines: targets ke kram mein $c$ ki `k` values, phir logarithm, sab 9 decimals ke saath. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 100000`, aur sab cases mein `N` ka sum zyada se zyada `100000`\n- `1 ≤ k ≤ 20`\n- `0.001 ≤ v0 ≤ 1000`\n- har gain `0` hai ya `0.0001` se `1000` tak\n- `0.0001 ≤ target ≤ 1000000000`, aur `v0` se upar wala target kam se kam `1.01 · v0` hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek block aur ek target hamesha hota hai.",
+        "no_answer": "-1, jab target v0 se neeche ho, ya v0 se upar ho par har gain 0 ho.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Ek block lo. Do hisse jude hain jinka koi correlation nahi: sum ka variance kya hai, aur stream kitne guna badhi?",
+        "Saare blocks ke factors multiply hote hain. `c` thoda badhe to aakhri variance ka kya hota hai? Kya wo kabhi ghat sakta hai?",
+        "Products nahi, logarithms compare karo. `c` ki ek value dhoondho jo pakka chhoti ho aur ek jo pakka badi ho, phir unke beech ki jagah ko baar baar aadha karo, saare targets ke liye poore arrays par."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har target ke liye c ko double karo jab tak aakhri log variance use paar na kare, phir interval ko do sau baar aadha karo, block by block."
+        },
+        {
+          "name": "optimal",
+          "summary": "Growth ka log, log(1 + s g) ka sum hai jahan s = c²/N, aur s ke saath sirf badhta hai; s ki do surakshit seemaon se shuru karo aur log scale par aadha karte jao, har koshish mein ek array operation."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "c = √2 par multiplier a = 1 hai, isliye har block variance ko double karta hai: 1, 2, 4. Target 1 ko koi jod nahi chahiye, aur 0.5 tak pahunchna namumkin hai. Rule mein a² = 1/2 hai, har block 1.5 guna deta hai: 2.25, jiska log 0.352 hai."
+            },
+            {
+              "explanation": "Case 1: c = 2 se a = 1 milta hai. Do blocks kuch nahi jodte, baaki 2 aur 4 guna dete hain: 2 se 16. Case 2 mein saare gains 0 hain, isliye stream 5 par hi rehti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath blocks grey bar par ek ek rangeen hissa jodte hain, bar stream ka variance hai. Slider saare jod ka multiplier badalta hai, aur aakhri bar dashed target line se neeche, paas ya upar khatam hoti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Saari residual branches ke liye ek multiplier kaise chunte hain taaki aakhri variance target par aaye?",
+        "back": "Har block variance ko 1 + a² g se multiply karta hai. In logs ka sum a ke saath sirf badhta hai, isliye ek chhoti aur ek badi surakshit value ke beech aadha karte jao. 1/√N sirf ek khaas gain aur target ke liye sahi hai."
+      }
+    }
+  }
+}
