@@ -1,0 +1,319 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-gate-inspection-day",
+  "version": 1,
+  "title": "Gate inspection day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "errors"
+    ],
+    "patterns": [
+      "cleanup-and-last-resort"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Errors in a program",
+      "position": 5
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own dam, gates, day file, checks and editorial; the common ideas of finally and of a last error handler are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Ask of each line in `inspect`: if the work throws, is this line still reached? And ask what there is to close when the gate never opened.",
+    "`try` can stand with `finally` alone, without `catch`: what is in `finally` is done after an answer and after an error, and the error then goes on by itself.",
+    "Wait for the work inside the `try`. For the last words, listen on `process` for the exception nobody caught, write with a function that comes back only when the line is in the file, then end with code 1."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "inspect.js",
+        "content": {
+          "$file": "start/inspect.js"
+        }
+      },
+      {
+        "path": "last-words.js",
+        "content": {
+          "$file": "start/last-words.js"
+        }
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "gate.js",
+        "content": {
+          "$file": "start/gate.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "day.txt",
+        "content": {
+          "$file": "start/day.txt"
+        },
+        "read_only": true
+      },
+      {
+        "path": "gates.json",
+        "content": {
+          "$file": "start/gates.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "inspect.js",
+      "content": {
+        "$file": "reference/inspect.js"
+      }
+    },
+    {
+      "path": "last-words.js",
+      "content": {
+        "$file": "reference/last-words.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "gate-shuts-too-early",
+      "why": "Returns the promise without waiting for it, so the gate is closed while the work still goes on.",
+      "files": [
+        {
+          "path": "inspect.js",
+          "content": {
+            "$file": "wrong/gate-shuts-too-early/inspect.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "closes-what-never-opened",
+      "why": "Opens the gate inside the try, so for a stuck gate finally calls close on nothing and its TypeError hides the real error.",
+      "files": [
+        {
+          "path": "inspect.js",
+          "content": {
+            "$file": "wrong/closes-what-never-opened/inspect.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lives-on",
+      "why": "Writes the last words but never ends the program, so the day goes on after the crash.",
+      "files": [
+        {
+          "path": "last-words.js",
+          "content": {
+            "$file": "wrong/lives-on/last-words.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaves-before-writing",
+      "why": "Starts a write that takes its time and ends the program at once, so the line never reaches the file.",
+      "files": [
+        {
+          "path": "last-words.js",
+          "content": {
+            "$file": "wrong/leaves-before-writing/last-words.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example-day",
+      "hidden": false,
+      "title": {
+        "en": "Every gate is shut again, after good and bad work",
+        "hg": "Kaam achha ho ya bura, har gate phir band"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "gate 2 open\ngate 2 shut\ngate 2 level: 140\ngate 5 open\ngate 5 shut\nnot done: the rope snapped\nday over"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "file",
+          "path": "crash.txt",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "plain-work",
+      "hidden": false,
+      "title": {
+        "en": "Work that is not async: an answer, then an error",
+        "hg": "Kaam jo async nahi: ek jawab, phir ek error"
+      },
+      "files": {
+        "day.txt": "5 glance\n9 glance\n2 slip the ladder slid\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "gate 5 open\ngate 5 shut\ngate 5 level: 95\ngate 9 open\ngate 9 shut\ngate 9 level: 0\ngate 2 open\ngate 2 shut\nnot done: the ladder slid\nday over"
+        }
+      ]
+    },
+    {
+      "id": "crash-in-a-timer",
+      "hidden": false,
+      "title": {
+        "en": "An error in a timer: last words, exit code 1, nothing more",
+        "hg": "Timer me error: aakhri shabd, exit code 1, aage kuch nahi"
+      },
+      "files": {
+        "day.txt": "2 glance\nyard timer the lamp fell\n5 level\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "file",
+          "path": "crash.txt",
+          "is": "crash: the lamp fell",
+          "say": {
+            "en": "After the crash crash.txt must hold the line \"crash: the lamp fell\". Is the write finished before the program ends?",
+            "hg": "Crash ke baad crash.txt me line \"crash: the lamp fell\" honi chahiye. Kya program khatam hone se pehle likhna poora hua?"
+          }
+        },
+        {
+          "expect": "output",
+          "is": "gate 2 open\ngate 2 shut\ngate 2 level: 140",
+          "say": {
+            "en": "Nothing may be printed after the crash: the program has to end there.",
+            "hg": "Crash ke baad kuch print nahi hona chahiye: program ko wahin khatam hona hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "stuck-gate",
+      "hidden": true,
+      "title": {
+        "en": "A gate that does not open is not closed",
+        "hg": "Jo gate khula nahi, wo band nahi kiya jaata"
+      },
+      "files": {
+        "day.txt": "7 level\n4 glance\n3 slip the wheel jammed\n",
+        "gates.json": "{ \"3\": 60, \"4\": 210, \"7\": \"stuck\" }"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "not done: gate 7 is stuck\ngate 4 open\ngate 4 shut\ngate 4 level: 210\ngate 3 open\ngate 3 shut\nnot done: the wheel jammed\nday over"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "crash-in-a-promise",
+      "hidden": true,
+      "title": {
+        "en": "A rejected promise nobody catches, below yesterday's line",
+        "hg": "Rejected promise jise koi nahi pakadta, kal ki line ke neeche"
+      },
+      "files": {
+        "day.txt": "yard promise no answer from the pump house\n2 level\n",
+        "crash.txt": "crash: a tree on the wire\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "file",
+          "path": "crash.txt",
+          "is": "crash: a tree on the wire\ncrash: no answer from the pump house",
+          "say": {
+            "en": "crash.txt must keep the line it had and get one new line below it.",
+            "hg": "crash.txt me purani line rehni chahiye aur uske neeche ek nayi line aani chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Gate inspection ka din",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`inspect` ki har line se poocho: kaam throw kare to kya yahan tak pahunchenge? Aur ye bhi: gate khula hi nahi to band karne ko kya hai?",
+        "`try` akele `finally` ke saath bhi chal sakta hai, bina `catch` ke: `finally` ka kaam jawab ke baad bhi hota hai aur error ke baad bhi, phir error apne aap aage jaata hai.",
+        "Kaam ka intezaar `try` ke andar karo. Aakhri shabdon ke liye `process` par us exception ko suno jise kisi ne nahi pakda, aise function se likho jo line file me aane ke baad hi laute, phir code 1 se khatam karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
