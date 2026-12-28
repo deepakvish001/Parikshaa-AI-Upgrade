@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-same-point-said-twice",
+  "version": 1,
+  "title": "The same point, said twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "retrieval",
+      "diversity"
+    ],
+    "patterns": [
+      "greedy-selection",
+      "running-maximum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of choosing results that are relevant and unlike each other (maximal marginal relevance, Carbonell and Goldstein 1998).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Retrieval and RAG",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `k`, `lam`. The next line holds the `d` numbers of the question, and the next `n` lines hold the notes, `d` numbers each.",
+  "output_format": "For every case two lines: the `k` ids, then their `k` values with 6 decimals. A difference up to `0.000001` is accepted in the values.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 3000, k ≤ 300`\n- `1 ≤ d ≤ 16`\n- `the sum of n · d over all cases ≤ 60000`\n- `0 ≤ lam ≤ 1, at most 2 decimals`\n- `-1000 ≤ every number of a vector ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 300,
+      "note": "k is at most n"
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one note, and k is at least 1.",
+    "ties": "Values within 1e-9 of the largest count as equal; the smallest id is taken.",
+    "floating": "Values are compared with a tolerance of 0.000001; ids must be exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bonus-for-opposite-notes.py"
+      },
+      "expect": "WA",
+      "why": "Lets the echo fall below 0, so a note that points away from the taken ones earns a bonus."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-only-the-last-pick.py"
+      },
+      "expect": "WA",
+      "why": "Compares each note with the last one taken only, so a copy of an earlier pick comes back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-long-notes-win.py"
+      },
+      "expect": "WA",
+      "why": "Uses the plain dot product with the question, so a note with large numbers looks more relevant."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-echo.py"
+      },
+      "expect": "WA",
+      "why": "Takes the average likeness to the taken notes, so one exact copy is hidden by many different notes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 3 0.5\n1 0\n4 3\n8 6\n3 -4\n0 5\n-1 0\n",
+          "expected": "0 2 1\n0.400000 0.300000 -0.100000\n",
+          "explanation": "Note 0 has likeness 0.8 and value 0.4. Note 1 is the same direction again: 0.4 − 0.5 = −0.1. Note 2 has likeness 0.6 and no echo, so 0.3 wins. Then note 1 is the best of what is left."
+        },
+        {
+          "input": "2\n3 2 2 0.5\n1 0\n4 3\n-4 -3\n0 -5\n2 1 2 1\n2\n0\n0\n",
+          "expected": "0 2\n0.400000 0.000000\n0 1\n0.000000 0.000000\n",
+          "explanation": "In case 1 notes 1 and 2 point away from note 0, so their echo is 0 and not negative. In case 2 both notes are all zeros: every likeness is 0 and the smaller id goes first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.4\n3\n7\n",
+          "note": "one note, one number"
+        },
+        {
+          "input": "1\n1 2 1 0.75\n1 1\n-2 -2\n",
+          "note": "one note pointing the other way"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 4 0.55\n1000 1000\n1000 -1000\n-1000 -1000\n1000 1000\n999 1000\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "2\n4 2 3 0\n1 0\n0 1\n1 0\n1 1\n0 2\n4 2 3 1\n1 0\n0 1\n1 0\n1 1\n5 0\n",
+          "note": "lam at 0 and at 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 4 0.6\n3 4\n3 4\n6 8\n30 40\n300 400\n",
+          "note": "all notes are copies with different sizes"
+        },
+        {
+          "input": "1\n6 3 5 0.5\n3 2 1\n3 1 0\n6 2 0\n0 3 1\n0 0 5\n1 0 2\n9 3 0\n",
+          "note": "a copy of an early pick must stay down after other picks"
+        },
+        {
+          "input": "1\n4 2 4 0.5\n0 0\n1 0\n0 1\n-1 0\n0 0\n",
+          "note": "the question is all zeros"
+        },
+        {
+          "input": "1\n5 2 4 0.3\n2 1\n2 1\n-2 -1\n-1 -3\n1 -2\n-3 1\n",
+          "note": "opposite notes earn no bonus"
+        },
+        {
+          "input": "1\n4 3 3 0.7\n1 2 2\n900 0 0\n1 2 1\n0 1 1\n2 2 3\n",
+          "note": "a huge note that hardly fits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          7,
+          3,
+          7,
+          "small"
+        ],
+        [
+          12,
+          40,
+          8,
+          3,
+          6,
+          "signs"
+        ],
+        [
+          13,
+          30,
+          9,
+          4,
+          9,
+          "copies"
+        ],
+        [
+          14,
+          30,
+          8,
+          3,
+          8,
+          "zeros"
+        ],
+        [
+          15,
+          30,
+          8,
+          4,
+          6,
+          "sizes"
+        ],
+        [
+          16,
+          40,
+          12,
+          5,
+          8,
+          "copies"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          16,
+          300,
+          "full"
+        ],
+        [
+          22,
+          5,
+          800,
+          12,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          120,
+          8,
+          40,
+          "copies"
+        ],
+        [
+          32,
+          60,
+          120,
+          8,
+          40,
+          "sizes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Bring every note and the question to length 1 first. What does a plain dot product give you then?",
+    "The echo of a note can only grow while notes are taken. When one more note is taken, which likeness is new?",
+    "Keep one array `echo` of length `n`, starting at 0. After each pick, replace it by the larger of itself and the likeness to the new pick. The starting 0 also takes care of the negative likenesses."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k^2 n d)",
+      "space": "O(n d)",
+      "summary": "For every place in the list, compare every free note with every taken note from the start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k n d)",
+      "space": "O(n d)",
+      "summary": "Scale all vectors to length 1, keep one running array of echoes and update it with a single matrix-vector product after each pick."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six notes with one bar each. A bar is the note's value at this step. Each time a note is taken, the bars of the notes that say nearly the same thing drop. The slider changes how much repeats are punished.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"slider","label":{"en":"Weight on fit (lam)","hi-Latn":"Fit ka weight (lam)"},"values":["0.3","0.5","0.7","0.9","1"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Nothing is taken yet: 'fees B' fits the question best, value 0.29.","hi-Latn":"Abhi kuch nahi liya: 'fees B' question se sabse zyada milta hai, value 0.29."},"panels":[{"type":"bars","names":["fees A","fees B","fees C","timing","lost card","sports"],"values":[0.2846,0.29,0.2833,0.2275,0.2279,0.0339],"range":[-1,1],"tones":["main","good","main","main","main","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.97","tone":"main"},{"label":"Echo","value":"0.00","tone":"bad"},{"label":"Value","value":"0.29","tone":"good"}]},{"caption":{"en":"'fees B' is taken and 4 of the free notes lost value. Next is 'sports' with value 0.03.","hi-Latn":"'fees B' le liya, aur bache notes mein se 4 ki value ghati. Agla 'sports' hai, value 0.03."},"panels":[{"type":"bars","names":["fees A","fees B (1)","fees C","timing","lost card","sports"],"values":[-0.4117,0,-0.3969,-0.2647,-0.2052,0.0339],"range":[-1,1],"tones":["bad","mute","bad","main","main","good"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.11","tone":"main"},{"label":"Echo","value":"0.00","tone":"bad"},{"label":"Value","value":"0.03","tone":"good"}]},{"caption":{"en":"'sports' is taken and 0 of the free notes lost value. Next is 'lost card' with value -0.21.","hi-Latn":"'sports' le liya, aur bache notes mein se 0 ki value ghati. Agla 'lost card' hai, value -0.21."},"panels":[{"type":"bars","names":["fees A","fees B (1)","fees C","timing","lost card","sports (2)"],"values":[-0.4117,0,-0.3969,-0.2647,-0.2052,0],"range":[-1,1],"tones":["bad","mute","bad","main","good","mute"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.76","tone":"main"},{"label":"Echo","value":"0.62","tone":"bad"},{"label":"Value","value":"-0.21","tone":"good"}]},{"caption":{"en":"'lost card' is taken and 0 of the free notes lost value. Next is 'timing' with value -0.26.","hi-Latn":"'lost card' le liya, aur bache notes mein se 0 ki value ghati. Agla 'timing' hai, value -0.26."},"panels":[{"type":"bars","names":["fees A","fees B (1)","fees C","timing","lost card (3)","sports (2)"],"values":[-0.4117,0,-0.3969,-0.2647,0,0],"range":[-1,1],"tones":["bad","mute","bad","good","mute","mute"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.76","tone":"main"},{"label":"Echo","value":"0.70","tone":"bad"},{"label":"Value","value":"-0.26","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing is taken yet: 'fees B' fits the question best, value 0.48.","hi-Latn":"Abhi kuch nahi liya: 'fees B' question se sabse zyada milta hai, value 0.48."},"panels":[{"type":"bars","names":["fees A","fees B","fees C","timing","lost card","sports"],"values":[0.4744,0.4834,0.4722,0.3792,0.3799,0.0565],"range":[-1,1],"tones":["main","good","main","main","main","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.97","tone":"main"},{"label":"Echo","value":"0.00","tone":"bad"},{"label":"Value","value":"0.48","tone":"good"}]},{"caption":{"en":"'fees B' is taken and 4 of the free notes lost value. Next is 'lost card' with value 0.07.","hi-Latn":"'fees B' le liya, aur bache notes mein se 4 ki value ghati. Agla 'lost card' hai, value 0.07."},"panels":[{"type":"bars","names":["fees A","fees B (1)","fees C","timing","lost card","sports"],"values":[-0.02302,0,-0.01371,0.02763,0.0705,0.0565],"range":[-1,1],"tones":["bad","mute","bad","main","good","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.76","tone":"main"},{"label":"Echo","value":"0.62","tone":"bad"},{"label":"Value","value":"0.07","tone":"good"}]},{"caption":{"en":"'lost card' is taken and 1 of the free notes lost value. Next is 'timing' with value 0.03.","hi-Latn":"'lost card' le liya, aur bache notes mein se 1 ki value ghati. Agla 'timing' hai, value 0.03."},"panels":[{"type":"bars","names":["fees A","fees B (1)","fees C","timing","lost card (2)","sports"],"values":[-0.02302,0,-0.01371,0.02763,0,-0.1345],"range":[-1,1],"tones":["bad","mute","bad","good","mute","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.76","tone":"main"},{"label":"Echo","value":"0.70","tone":"bad"},{"label":"Value","value":"0.03","tone":"good"}]},{"caption":{"en":"'timing' is taken and 0 of the free notes lost value. Next is 'fees C' with value -0.01.","hi-Latn":"'timing' le liya, aur bache notes mein se 0 ki value ghati. Agla 'fees C' hai, value -0.01."},"panels":[{"type":"bars","names":["fees A","fees B (1)","fees C","timing (3)","lost card (2)","sports"],"values":[-0.02302,0,-0.01371,0,0,-0.1345],"range":[-1,1],"tones":["bad","mute","good","mute","mute","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.94","tone":"main"},{"label":"Echo","value":"0.97","tone":"bad"},{"label":"Value","value":"-0.01","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing is taken yet: 'fees B' fits the question best, value 0.68.","hi-Latn":"Abhi kuch nahi liya: 'fees B' question se sabse zyada milta hai, value 0.68."},"panels":[{"type":"bars","names":["fees A","fees B","fees C","timing","lost card","sports"],"values":[0.6641,0.6767,0.661,0.5309,0.5319,0.0791],"range":[-1,1],"tones":["main","good","main","main","main","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.97","tone":"main"},{"label":"Echo","value":"0.00","tone":"bad"},{"label":"Value","value":"0.68","tone":"good"}]},{"caption":{"en":"'fees B' is taken and 4 of the free notes lost value. Next is 'fees C' with value 0.37.","hi-Latn":"'fees B' le liya, aur bache notes mein se 4 ki value ghati. Agla 'fees C' hai, value 0.37."},"panels":[{"type":"bars","names":["fees A","fees B (1)","fees C","timing","lost card","sports"],"values":[0.3657,0,0.3695,0.32,0.3462,0.0791],"range":[-1,1],"tones":["bad","mute","good","main","main","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.94","tone":"main"},{"label":"Echo","value":"0.97","tone":"bad"},{"label":"Value","value":"0.37","tone":"good"}]},{"caption":{"en":"'fees C' is taken and 1 of the free notes lost value. Next is 'fees A' with value 0.37.","hi-Latn":"'fees C' le liya, aur bache notes mein se 1 ki value ghati. Agla 'fees A' hai, value 0.37."},"panels":[{"type":"bars","names":["fees A","fees B (1)","fees C (2)","timing","lost card","sports"],"values":[0.3657,0,0,0.32,0.3149,0.0791],"range":[-1,1],"tones":["good","mute","mute","main","main","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.95","tone":"main"},{"label":"Echo","value":"0.99","tone":"bad"},{"label":"Value","value":"0.37","tone":"good"}]},{"caption":{"en":"'fees A' is taken and 0 of the free notes lost value. Next is 'timing' with value 0.32.","hi-Latn":"'fees A' le liya, aur bache notes mein se 0 ki value ghati. Agla 'timing' hai, value 0.32."},"panels":[{"type":"bars","names":["fees A (3)","fees B (1)","fees C (2)","timing","lost card","sports"],"values":[0,0,0,0.32,0.3149,0.0791],"range":[-1,1],"tones":["mute","mute","mute","good","main","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.76","tone":"main"},{"label":"Echo","value":"0.70","tone":"bad"},{"label":"Value","value":"0.32","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing is taken yet: 'fees B' fits the question best, value 0.87.","hi-Latn":"Abhi kuch nahi liya: 'fees B' question se sabse zyada milta hai, value 0.87."},"panels":[{"type":"bars","names":["fees A","fees B","fees C","timing","lost card","sports"],"values":[0.8538,0.8701,0.8499,0.6826,0.6838,0.1017],"range":[-1,1],"tones":["main","good","main","main","main","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.97","tone":"main"},{"label":"Echo","value":"0.00","tone":"bad"},{"label":"Value","value":"0.87","tone":"good"}]},{"caption":{"en":"'fees B' is taken and 4 of the free notes lost value. Next is 'fees A' with value 0.75.","hi-Latn":"'fees B' le liya, aur bache notes mein se 4 ki value ghati. Agla 'fees A' hai, value 0.75."},"panels":[{"type":"bars","names":["fees A","fees B (1)","fees C","timing","lost card","sports"],"values":[0.7544,0,0.7527,0.6123,0.6219,0.1017],"range":[-1,1],"tones":["good","mute","bad","main","main","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.95","tone":"main"},{"label":"Echo","value":"0.99","tone":"bad"},{"label":"Value","value":"0.75","tone":"good"}]},{"caption":{"en":"'fees A' is taken and 2 of the free notes lost value. Next is 'fees C' with value 0.75.","hi-Latn":"'fees A' le liya, aur bache notes mein se 2 ki value ghati. Agla 'fees C' hai, value 0.75."},"panels":[{"type":"bars","names":["fees A (2)","fees B (1)","fees C","timing","lost card","sports"],"values":[0,0,0.7512,0.6123,0.6213,0.1017],"range":[-1,1],"tones":["mute","mute","good","main","main","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.94","tone":"main"},{"label":"Echo","value":"0.99","tone":"bad"},{"label":"Value","value":"0.75","tone":"good"}]},{"caption":{"en":"'fees C' is taken and 1 of the free notes lost value. Next is 'timing' with value 0.61.","hi-Latn":"'fees C' le liya, aur bache notes mein se 1 ki value ghati. Agla 'timing' hai, value 0.61."},"panels":[{"type":"bars","names":["fees A (2)","fees B (1)","fees C (3)","timing","lost card","sports"],"values":[0,0,0,0.6123,0.6115,0.1017],"range":[-1,1],"tones":["mute","mute","mute","good","main","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.76","tone":"main"},{"label":"Echo","value":"0.70","tone":"bad"},{"label":"Value","value":"0.61","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing is taken yet: 'fees B' fits the question best, value 0.97.","hi-Latn":"Abhi kuch nahi liya: 'fees B' question se sabse zyada milta hai, value 0.97."},"panels":[{"type":"bars","names":["fees A","fees B","fees C","timing","lost card","sports"],"values":[0.9487,0.9667,0.9443,0.7585,0.7598,0.113],"range":[-1,1],"tones":["main","good","main","main","main","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.97","tone":"main"},{"label":"Echo","value":"0.00","tone":"bad"},{"label":"Value","value":"0.97","tone":"good"}]},{"caption":{"en":"'fees B' is taken and 0 of the free notes lost value. Next is 'fees A' with value 0.95.","hi-Latn":"'fees B' le liya, aur bache notes mein se 0 ki value ghati. Agla 'fees A' hai, value 0.95."},"panels":[{"type":"bars","names":["fees A","fees B (1)","fees C","timing","lost card","sports"],"values":[0.9487,0,0.9443,0.7585,0.7598,0.113],"range":[-1,1],"tones":["good","mute","bad","main","main","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.95","tone":"main"},{"label":"Echo","value":"0.99","tone":"bad"},{"label":"Value","value":"0.95","tone":"good"}]},{"caption":{"en":"'fees A' is taken and 0 of the free notes lost value. Next is 'fees C' with value 0.94.","hi-Latn":"'fees A' le liya, aur bache notes mein se 0 ki value ghati. Agla 'fees C' hai, value 0.94."},"panels":[{"type":"bars","names":["fees A (2)","fees B (1)","fees C","timing","lost card","sports"],"values":[0,0,0.9443,0.7585,0.7598,0.113],"range":[-1,1],"tones":["mute","mute","good","main","main","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.94","tone":"main"},{"label":"Echo","value":"0.99","tone":"bad"},{"label":"Value","value":"0.94","tone":"good"}]},{"caption":{"en":"'fees C' is taken and 0 of the free notes lost value. Next is 'lost card' with value 0.76.","hi-Latn":"'fees C' le liya, aur bache notes mein se 0 ki value ghati. Agla 'lost card' hai, value 0.76."},"panels":[{"type":"bars","names":["fees A (2)","fees B (1)","fees C (3)","timing","lost card","sports"],"values":[0,0,0,0.7585,0.7598,0.113],"range":[-1,1],"tones":["mute","mute","mute","main","good","main"],"title":{"en":"Value of each free note","hi-Latn":"Har bache note ki value"}}],"readouts":[{"label":"Fit","value":"0.76","tone":"main"},{"label":"Echo","value":"0.72","tone":"bad"},{"label":"Value","value":"0.76","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you stop a search helper from reading the same point many times?",
+    "back": "Take results one at a time. Give each one its fit minus its largest likeness to anything already taken. Keep that largest likeness in a running array, so each pick costs one matrix-vector product."
+  },
+  "related": [
+    "ml-closest-note-by-angle",
+    "ml-two-librarians-one-list",
+    "ml-pack-the-question-bag"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi baat, do baar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n`, `d`, `k`, `lam` se shuru hota hai. Agli line mein question ke `d` numbers hain, aur uske baad `n` lines mein notes hain, har ek mein `d` numbers.",
+      "output_format": "Har case ke liye do lines: `k` ids, phir unki `k` values 6 decimals ke saath. Values mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 3000, k ≤ 300`\n- `1 ≤ d ≤ 16`\n- `the sum of n · d over all cases ≤ 60000`\n- `0 ≤ lam ≤ 1, at most 2 decimals`\n- `-1000 ≤ every number of a vector ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek note hamesha hota hai, aur k kam se kam 1 hai.",
+        "ties": "Sabse badi value se 1e-9 ke andar wali values barabar hain; sabse chhoti id li jaati hai.",
+        "floating": "Values 0.000001 ki chhoot ke saath dekhi jaati hain; ids bilkul sahi honi chahiye."
+      },
+      "hints": [
+        "Pehle har note aur question ko length 1 par lao. Tab ek seedha dot product kya deta hai?",
+        "Notes lete jaane par kisi note ka echo sirf badh sakta hai. Ek aur note lene par kaunsi likeness nayi hai?",
+        "`n` lambai ka ek array `echo` rakho, 0 se shuru. Har pick ke baad use khud ki aur naye pick se likeness ki badi value se badlo. Shuru ka 0 negative likeness ka bhi dhyaan rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "List ki har jagah ke liye har bache note ko har liye gaye note se shuru se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare vectors ko length 1 par lao, echoes ka ek running array rakho aur har pick ke baad ek matrix-vector product se use update karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Note 0 ki likeness 0.8 aur value 0.4 hai. Note 1 wahi disha dobara hai: 0.4 − 0.5 = −0.1. Note 2 ki likeness 0.6 hai aur echo 0, isliye 0.3 jeetta hai. Phir bache notes mein note 1 sabse achha hai."
+            },
+            {
+              "explanation": "Case 1 mein notes 1 aur 2 note 0 se ulti taraf hain, isliye unka echo 0 hai, negative nahi. Case 2 mein dono notes poore zero hain: har likeness 0 hai aur chhoti id pehle aati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe notes, har ek ka ek bar. Bar is step par note ki value hai. Jab bhi ek note liya jaata hai, lagbhag wahi baat kehne wale notes ke bars gir jaate hain. Slider badalta hai ki dohraav ki saza kitni ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Search helper ko ek hi baat baar baar padhne se kaise rokte hain?",
+        "back": "Results ek ek karke lo. Har ek ko uske fit mein se, ab tak liye gaye notes se sabse badi likeness ghata kar value do. Wo sabse badi likeness ek running array mein rakho, to har pick ek matrix-vector product ka kharch hai."
+      }
+    }
+  }
+}

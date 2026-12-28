@@ -1,0 +1,460 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-which-note-backs-the-line",
+  "version": 1,
+  "title": "Which note backs this line?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "citations",
+      "metrics"
+    ],
+    "patterns": [
+      "subset-enumeration",
+      "boolean-matrix-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, backing rule, numbers and tests; the measures follow the usual idea of citation recall and citation precision for generated answers (Gao et al. 2023).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Retrieval and RAG",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `v`, `m`, `r`, `need`, where `r` is the number of lines of the answer. The next line holds the `v` weights. Then come `m` lines with the notes: the number of words and their ids. Then come `r` pairs of lines: first the number of words of the line and their ids, then the number of cited notes and their ids.",
+  "output_format": "For each line of the answer one line: 1 or 0, the size of the smallest set, and its ids in rising order; if there is no set, the size is printed as `-1`. After the last line of a case, one line with precision and recall, both with 6 decimals. A difference up to `0.000001` is accepted there.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ v ≤ 3000, 1 ≤ m ≤ 14, 1 ≤ r ≤ 60`\n- `the sum of r over all cases ≤ 600`\n- `the sum of r · 2^m over all cases ≤ 1000000`\n- `1 ≤ words of a line ≤ 40, 0 ≤ words of a note ≤ v`\n- `0 ≤ weight ≤ 1000, 1 ≤ need ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 14
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "word",
+      "type": "int",
+      "min": 0,
+      "max": 2999
+    },
+    {
+      "name": "note",
+      "type": "int",
+      "min": 0,
+      "max": 13
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without any citation the precision is 0. A line of weight 0 is backed by the empty set, so its smallest set has size 0.",
+    "ties": "Among sets of the smallest size, the one whose rising list of ids comes first.",
+    "no_answer": "If all notes together do not back a line, there is no set and the size is printed as -1.",
+    "floating": "Precision and recall are compared with a tolerance of 0.000001; the backing rule uses whole numbers only."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-heaviest-note-each-time.py"
+      },
+      "expect": "WA",
+      "why": "Adds the note that brings the most new weight until the line is backed, which can need more notes than the smallest set."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeated-words-count-twice.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the repeated words of a line, so a word that stands twice carries double weight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-words-added-twice.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the weight each note covers instead of the union, so two notes with the same words seem to cover more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-help-is-useful.py"
+      },
+      "expect": "WA",
+      "why": "Calls every citation of a backed line useful, also one that the line can do without."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 4 3 80\n5 3 2 0 4 1\n2 0 1\n2 1 2\n1 4\n2 0 2\n4 0 1 2 1\n2 0 1\n3 1 4 0\n2 1 2\n2 3 5\n0\n",
+          "expected": "1 1 0\n0 2 0 2\n0 -1\n0.250000 0.333333\n",
+          "explanation": "Line 0 weighs 10 and note 0 covers 8 of it: enough alone, so citing note 1 too is not useful. Line 1 weighs 12 and its notes cover only 7; notes 0 and 2 cover all. The word with weight 1 in line 2 is in no note. One of 4 citations is useful, one of 3 lines is backed."
+        },
+        {
+          "input": "1\n5 3 2 100\n3 3 2 2 0\n2 0 1\n2 0 2\n2 3 1\n5 0 1 2 3 4\n3 2 0 1\n1 4\n0\n",
+          "expected": "1 2 1 2\n1 0\n0.666667 1.000000\n",
+          "explanation": "Note 0 holds the most weight of line 0, 6 of 10, but notes 1 and 2 together hold all 10; with note 0 one would need three notes. Of the three citations, dropping note 0 changes nothing. Line 1 has weight 0 and needs no note."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 100\n4\n1 0\n1 0\n1 0\n",
+          "note": "one word, one note, cited"
+        },
+        {
+          "input": "1\n1 1 1 1\n4\n0\n1 0\n1 0\n",
+          "note": "one word, an empty note, cited"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1 1 80\n800 200\n1 0\n2 0 1\n1 0\n2 1 1 80\n799 201\n1 0\n2 0 1\n1 0\n",
+          "note": "exactly at the percent, and one weight below"
+        },
+        {
+          "input": "1\n14 14 1 100\n1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000\n1 13\n1 12\n1 11\n1 10\n1 9\n1 8\n1 7\n1 6\n1 5\n1 4\n1 3\n1 2\n1 1\n1 0\n14 0 1 2 3 4 5 6 7 8 9 10 11 12 13\n2 3 4\n",
+          "note": "fourteen notes, one word each"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 50\n1 1 1\n2 0 1\n1 2\n2 0 1\n0\n1 2\n0\n",
+          "note": "no citation at all"
+        },
+        {
+          "input": "1\n4 4 1 100\n1 1 1 1\n2 2 3\n2 0 1\n2 0 2\n2 1 3\n4 0 1 2 3\n4 3 2 1 0\n",
+          "note": "many sets of two: the list that comes first"
+        },
+        {
+          "input": "1\n2 2 1 70\n5 3\n1 1\n1 0\n5 1 1 1 1 0\n1 0\n",
+          "note": "a repeated light word must not carry the line"
+        },
+        {
+          "input": "1\n4 3 1 90\n3 3 3 3\n2 0 1\n2 0 1\n2 2 3\n4 0 1 2 3\n3 0 1 2\n",
+          "note": "two copies of a note: neither is needed, neither is enough"
+        },
+        {
+          "input": "1\n3 3 2 100\n0 0 7\n1 0\n1 1\n0\n2 0 1\n2 2 0\n1 2\n1 1\n",
+          "note": "only words of weight 0, with citations"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          4,
+          4,
+          "small"
+        ],
+        [
+          12,
+          40,
+          6,
+          4,
+          4,
+          "zeros"
+        ],
+        [
+          13,
+          40,
+          9,
+          5,
+          3,
+          "low"
+        ],
+        [
+          14,
+          40,
+          9,
+          6,
+          3,
+          "trap"
+        ],
+        [
+          15,
+          30,
+          12,
+          6,
+          4,
+          "trap"
+        ],
+        [
+          16,
+          30,
+          14,
+          5,
+          5,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          14,
+          60,
+          "full"
+        ],
+        [
+          22,
+          6,
+          500,
+          13,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          30,
+          10,
+          10,
+          "trap"
+        ],
+        [
+          32,
+          30,
+          40,
+          11,
+          12,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one helper: does this set of notes back this line? It takes the union of the notes over the line's different words. Both the first answer and the useful citations need only that.",
+    "Taking the note that adds the most weight again and again can end with too many notes. With at most 14 notes, how many sets are there in all?",
+    "Make a table with one row for each set and one column for each note, 1 if the note is in the set. Its matrix product with the notes' rows, compared with 0, tells which words each set covers. One more product with the weights judges every set at once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · 2^m · m · w)",
+      "space": "O(v)",
+      "summary": "For each line go through all sets by size and in dictionary order, build the union word by word, and stop at the first set that backs the line."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r · 2^m · m · w)",
+      "space": "O(2^m · w)",
+      "summary": "Put all sets in one 0/1 table already sorted by size and then by list of ids; for each line one matrix product gives the words every set covers and a second one their weight, so the first set that passes is the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One line of an answer, each word as wide as its weight, above the four notes. A note's row is filled under the words it contains. The frames try sets of notes; the top row shows what the set covers, with a mark where the line counts as backed. The slider moves that mark.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"need","kind":"slider","label":{"en":"Percent that is needed","hi-Latn":"Kitna percent chahiye"},"values":["45","65","80"],"start":1}],"marks":[{"type":"rects","boxes":[[0.1,5.1,3.9,5.9],[4.1,5.1,6.9,5.9],[7.1,5.1,13.9,5.9],[14.1,5.1,19.9,5.9],[20.1,5.1,22.9,5.9],[23.1,5.1,27.9,5.9]],"tone":"third","labels":["hall","open","sunday","exam","week","nine"]},{"type":"rects","boxes":[[0,4.1,10,4.7]],"tone":"bad","labels":["covered 10"]},{"type":"segments","pairs":[[12.6,3.95,12.6,4.85]],"tone":"main"},{"type":"rects","boxes":[[0.1,3.1,3.9,3.8],[4.1,3.1,6.9,3.8],[20.1,3.1,22.9,3.8]],"tone":"main","labels":["4","3","3"]},{"type":"words","at":[-2.7,3.45],"text":{"en":"note 0"},"tone":"main"},{"type":"rects","boxes":[[7.1,2.1,13.9,2.8],[14.1,2.1,19.9,2.8]],"tone":"mute","labels":["7","6"]},{"type":"words","at":[-2.7,2.45],"text":{"en":"note 1"},"tone":"mute"},{"type":"rects","boxes":[[0.1,1.1,3.9,1.8],[7.1,1.1,13.9,1.8],[23.1,1.1,27.9,1.8]],"tone":"mute","labels":["4","7","5"]},{"type":"words","at":[-2.7,1.45],"text":{"en":"note 2"},"tone":"mute"},{"type":"rects","boxes":[[4.1,0.1,6.9,0.8],[14.1,0.1,19.9,0.8],[20.1,0.1,22.9,0.8]],"tone":"mute","labels":["3","6","3"]},{"type":"words","at":[-2.7,0.45],"text":{"en":"note 3"},"tone":"mute"},{"type":"rects","boxes":[[0,4.1,13,4.7]],"tone":"good","labels":["covered 13"]},{"type":"rects","boxes":[[0.1,3.1,3.9,3.8],[4.1,3.1,6.9,3.8],[20.1,3.1,22.9,3.8]],"tone":"mute","labels":["4","3","3"]},{"type":"words","at":[-2.7,3.45],"text":{"en":"note 0"},"tone":"mute"},{"type":"rects","boxes":[[7.1,2.1,13.9,2.8],[14.1,2.1,19.9,2.8]],"tone":"main","labels":["7","6"]},{"type":"words","at":[-2.7,2.45],"text":{"en":"note 1"},"tone":"main"},{"type":"rects","boxes":[[0,4.1,16,4.7]],"tone":"good","labels":["covered 16"]},{"type":"rects","boxes":[[0.1,1.1,3.9,1.8],[7.1,1.1,13.9,1.8],[23.1,1.1,27.9,1.8]],"tone":"main","labels":["4","7","5"]},{"type":"words","at":[-2.7,1.45],"text":{"en":"note 2"},"tone":"main"},{"type":"rects","boxes":[[0,4.1,12,4.7]],"tone":"bad","labels":["covered 12"]},{"type":"rects","boxes":[[4.1,0.1,6.9,0.8],[14.1,0.1,19.9,0.8],[20.1,0.1,22.9,0.8]],"tone":"main","labels":["3","6","3"]},{"type":"words","at":[-2.7,0.45],"text":{"en":"note 3"},"tone":"main"},{"type":"rects","boxes":[[0,4.1,23,4.7]],"tone":"good","labels":["covered 23"]},{"type":"rects","boxes":[[0,4.1,22,4.7]],"tone":"good","labels":["covered 22"]},{"type":"rects","boxes":[[0,4.1,28,4.7]],"tone":"good","labels":["covered 28"]},{"type":"segments","pairs":[[18.2,3.95,18.2,4.85]],"tone":"main"},{"type":"rects","boxes":[[0,4.1,13,4.7]],"tone":"bad","labels":["covered 13"]},{"type":"rects","boxes":[[0,4.1,16,4.7]],"tone":"bad","labels":["covered 16"]},{"type":"segments","pairs":[[22.4,3.95,22.4,4.85]],"tone":"main"},{"type":"rects","boxes":[[0,4.1,22,4.7]],"tone":"bad","labels":["covered 22"]}],"scenes":[{"frames":[{"caption":{"en":"Note 0 covers 10 of 28, 36 percent: not enough.","hi-Latn":"Note 0: 28 mein se 10 covered, 36 percent, kaafi nahi."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"0","tone":"main"},{"label":"Covered","value":"10 of 28","tone":"bad"},{"label":"Mark","value":"12.6","tone":"main"}]},{"caption":{"en":"Note 1 covers 13 of 28, 46 percent: the line is backed.","hi-Latn":"Note 1: 28 mein se 13 covered, 46 percent, line backed hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,11,2,12,13,14,15,7,8,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"1","tone":"main"},{"label":"Covered","value":"13 of 28","tone":"good"},{"label":"Mark","value":"12.6","tone":"main"}]},{"caption":{"en":"Note 2 covers 16 of 28, 57 percent: the line is backed.","hi-Latn":"Note 2: 28 mein se 16 covered, 57 percent, line backed hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,16,2,12,13,5,6,17,18,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"2","tone":"main"},{"label":"Covered","value":"16 of 28","tone":"good"},{"label":"Mark","value":"12.6","tone":"main"}]},{"caption":{"en":"Note 3 covers 12 of 28, 43 percent: not enough.","hi-Latn":"Note 3: 28 mein se 12 covered, 43 percent, kaafi nahi."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,19,2,12,13,5,6,7,8,20,21],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"3","tone":"main"},{"label":"Covered","value":"12 of 28","tone":"bad"},{"label":"Mark","value":"12.6","tone":"main"}]},{"caption":{"en":"Notes 0 + 1 cover 23 of 28, 82 percent: the line is backed.","hi-Latn":"Notes 0 + 1: 28 mein se 23 covered, 82 percent, line backed hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,22,2,3,4,14,15,7,8,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"0 + 1","tone":"main"},{"label":"Covered","value":"23 of 28","tone":"good"},{"label":"Mark","value":"12.6","tone":"main"}]},{"caption":{"en":"Notes 0 + 2 cover 22 of 28, 79 percent: the line is backed. Weight 4 is in more than one note and counts once.","hi-Latn":"Notes 0 + 2: 28 mein se 22 covered, 79 percent, line backed hai. Weight 4 ek se zyada notes mein hai aur ek baar ginta hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,23,2,3,4,5,6,17,18,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"0 + 2","tone":"main"},{"label":"Covered","value":"22 of 28","tone":"good"},{"label":"Mark","value":"12.6","tone":"main"}]},{"caption":{"en":"Notes 1 + 2 cover 22 of 28, 79 percent: the line is backed. Weight 7 is in more than one note and counts once.","hi-Latn":"Notes 1 + 2: 28 mein se 22 covered, 79 percent, line backed hai. Weight 7 ek se zyada notes mein hai aur ek baar ginta hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,23,2,12,13,14,15,17,18,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"1 + 2","tone":"main"},{"label":"Covered","value":"22 of 28","tone":"good"},{"label":"Mark","value":"12.6","tone":"main"}]},{"caption":{"en":"Notes 2 + 3 cover 28 of 28, 100 percent: the line is backed.","hi-Latn":"Notes 2 + 3: 28 mein se 28 covered, 100 percent, line backed hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,24,2,12,13,5,6,17,18,20,21],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"2 + 3","tone":"main"},{"label":"Covered","value":"28 of 28","tone":"good"},{"label":"Mark","value":"12.6","tone":"main"}]},{"caption":{"en":"Notes 0 + 1 + 2 cover 28 of 28, 100 percent: the line is backed. Weight 11 is in more than one note and counts once.","hi-Latn":"Notes 0 + 1 + 2: 28 mein se 28 covered, 100 percent, line backed hai. Weight 11 ek se zyada notes mein hai aur ek baar ginta hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,24,2,3,4,14,15,17,18,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"0 + 1 + 2","tone":"main"},{"label":"Covered","value":"28 of 28","tone":"good"},{"label":"Mark","value":"12.6","tone":"main"}]}]},{"frames":[{"caption":{"en":"Note 0 covers 10 of 28, 36 percent: not enough.","hi-Latn":"Note 0: 28 mein se 10 covered, 36 percent, kaafi nahi."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,1,25,3,4,5,6,7,8,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"0","tone":"main"},{"label":"Covered","value":"10 of 28","tone":"bad"},{"label":"Mark","value":"18.2","tone":"main"}]},{"caption":{"en":"Note 1 covers 13 of 28, 46 percent: not enough.","hi-Latn":"Note 1: 28 mein se 13 covered, 46 percent, kaafi nahi."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,26,25,12,13,14,15,7,8,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"1","tone":"main"},{"label":"Covered","value":"13 of 28","tone":"bad"},{"label":"Mark","value":"18.2","tone":"main"}]},{"caption":{"en":"Note 2 covers 16 of 28, 57 percent: not enough.","hi-Latn":"Note 2: 28 mein se 16 covered, 57 percent, kaafi nahi."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,27,25,12,13,5,6,17,18,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"2","tone":"main"},{"label":"Covered","value":"16 of 28","tone":"bad"},{"label":"Mark","value":"18.2","tone":"main"}]},{"caption":{"en":"Note 3 covers 12 of 28, 43 percent: not enough.","hi-Latn":"Note 3: 28 mein se 12 covered, 43 percent, kaafi nahi."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,19,25,12,13,5,6,7,8,20,21],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"3","tone":"main"},{"label":"Covered","value":"12 of 28","tone":"bad"},{"label":"Mark","value":"18.2","tone":"main"}]},{"caption":{"en":"Notes 0 + 1 cover 23 of 28, 82 percent: the line is backed.","hi-Latn":"Notes 0 + 1: 28 mein se 23 covered, 82 percent, line backed hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,22,25,3,4,14,15,7,8,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"0 + 1","tone":"main"},{"label":"Covered","value":"23 of 28","tone":"good"},{"label":"Mark","value":"18.2","tone":"main"}]},{"caption":{"en":"Notes 0 + 2 cover 22 of 28, 79 percent: the line is backed. Weight 4 is in more than one note and counts once.","hi-Latn":"Notes 0 + 2: 28 mein se 22 covered, 79 percent, line backed hai. Weight 4 ek se zyada notes mein hai aur ek baar ginta hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,23,25,3,4,5,6,17,18,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"0 + 2","tone":"main"},{"label":"Covered","value":"22 of 28","tone":"good"},{"label":"Mark","value":"18.2","tone":"main"}]},{"caption":{"en":"Notes 1 + 2 cover 22 of 28, 79 percent: the line is backed. Weight 7 is in more than one note and counts once.","hi-Latn":"Notes 1 + 2: 28 mein se 22 covered, 79 percent, line backed hai. Weight 7 ek se zyada notes mein hai aur ek baar ginta hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,23,25,12,13,14,15,17,18,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"1 + 2","tone":"main"},{"label":"Covered","value":"22 of 28","tone":"good"},{"label":"Mark","value":"18.2","tone":"main"}]},{"caption":{"en":"Notes 2 + 3 cover 28 of 28, 100 percent: the line is backed.","hi-Latn":"Notes 2 + 3: 28 mein se 28 covered, 100 percent, line backed hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,24,25,12,13,5,6,17,18,20,21],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"2 + 3","tone":"main"},{"label":"Covered","value":"28 of 28","tone":"good"},{"label":"Mark","value":"18.2","tone":"main"}]},{"caption":{"en":"Notes 0 + 1 + 2 cover 28 of 28, 100 percent: the line is backed. Weight 11 is in more than one note and counts once.","hi-Latn":"Notes 0 + 1 + 2: 28 mein se 28 covered, 100 percent, line backed hai. Weight 11 ek se zyada notes mein hai aur ek baar ginta hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,24,25,3,4,14,15,17,18,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"0 + 1 + 2","tone":"main"},{"label":"Covered","value":"28 of 28","tone":"good"},{"label":"Mark","value":"18.2","tone":"main"}]}]},{"frames":[{"caption":{"en":"Note 0 covers 10 of 28, 36 percent: not enough.","hi-Latn":"Note 0: 28 mein se 10 covered, 36 percent, kaafi nahi."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,1,28,3,4,5,6,7,8,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"0","tone":"main"},{"label":"Covered","value":"10 of 28","tone":"bad"},{"label":"Mark","value":"22.4","tone":"main"}]},{"caption":{"en":"Note 1 covers 13 of 28, 46 percent: not enough.","hi-Latn":"Note 1: 28 mein se 13 covered, 46 percent, kaafi nahi."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,26,28,12,13,14,15,7,8,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"1","tone":"main"},{"label":"Covered","value":"13 of 28","tone":"bad"},{"label":"Mark","value":"22.4","tone":"main"}]},{"caption":{"en":"Note 2 covers 16 of 28, 57 percent: not enough.","hi-Latn":"Note 2: 28 mein se 16 covered, 57 percent, kaafi nahi."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,27,28,12,13,5,6,17,18,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"2","tone":"main"},{"label":"Covered","value":"16 of 28","tone":"bad"},{"label":"Mark","value":"22.4","tone":"main"}]},{"caption":{"en":"Note 3 covers 12 of 28, 43 percent: not enough.","hi-Latn":"Note 3: 28 mein se 12 covered, 43 percent, kaafi nahi."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,19,28,12,13,5,6,7,8,20,21],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"3","tone":"main"},{"label":"Covered","value":"12 of 28","tone":"bad"},{"label":"Mark","value":"22.4","tone":"main"}]},{"caption":{"en":"Notes 0 + 1 cover 23 of 28, 82 percent: the line is backed.","hi-Latn":"Notes 0 + 1: 28 mein se 23 covered, 82 percent, line backed hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,22,28,3,4,14,15,7,8,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"0 + 1","tone":"main"},{"label":"Covered","value":"23 of 28","tone":"good"},{"label":"Mark","value":"22.4","tone":"main"}]},{"caption":{"en":"Notes 0 + 2 cover 22 of 28, 79 percent: not enough. Weight 4 is in more than one note and counts once.","hi-Latn":"Notes 0 + 2: 28 mein se 22 covered, 79 percent, kaafi nahi. Weight 4 ek se zyada notes mein hai aur ek baar ginta hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,29,28,3,4,5,6,17,18,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"0 + 2","tone":"main"},{"label":"Covered","value":"22 of 28","tone":"bad"},{"label":"Mark","value":"22.4","tone":"main"}]},{"caption":{"en":"Notes 1 + 2 cover 22 of 28, 79 percent: not enough. Weight 7 is in more than one note and counts once.","hi-Latn":"Notes 1 + 2: 28 mein se 22 covered, 79 percent, kaafi nahi. Weight 7 ek se zyada notes mein hai aur ek baar ginta hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,29,28,12,13,14,15,17,18,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"1 + 2","tone":"main"},{"label":"Covered","value":"22 of 28","tone":"bad"},{"label":"Mark","value":"22.4","tone":"main"}]},{"caption":{"en":"Notes 2 + 3 cover 28 of 28, 100 percent: the line is backed.","hi-Latn":"Notes 2 + 3: 28 mein se 28 covered, 100 percent, line backed hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,24,28,12,13,5,6,17,18,20,21],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"2 + 3","tone":"main"},{"label":"Covered","value":"28 of 28","tone":"good"},{"label":"Mark","value":"22.4","tone":"main"}]},{"caption":{"en":"Notes 0 + 1 + 2 cover 28 of 28, 100 percent: the line is backed. Weight 11 is in more than one note and counts once.","hi-Latn":"Notes 0 + 1 + 2: 28 mein se 28 covered, 100 percent, line backed hai. Weight 11 ek se zyada notes mein hai aur ek baar ginta hai."},"panels":[{"type":"plot","x":[-4.6,28.5],"y":[0,6],"marks":[0,24,28,3,4,14,15,17,18,9,10],"xLabel":"weight of the words"}],"readouts":[{"label":"Set","value":"0 + 1 + 2","tone":"main"},{"label":"Covered","value":"28 of 28","tone":"good"},{"label":"Mark","value":"22.4","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you measure if the citations of a generated answer are good?",
+    "back": "A line counts for recall if its cited notes together cover enough of it. A citation counts for precision if its line is backed and the note is enough alone or cannot be dropped. Cover is a union: a word found twice counts once."
+  },
+  "related": [
+    "ml-pack-the-question-bag",
+    "ml-hop-shelf-to-shelf",
+    "ml-did-the-shelf-show-it"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Is line ke peeche kaunsa note hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `v`, `m`, `r`, `need` se shuru hota hai, jahan `r` jawab ki lines ki ginti hai. Agli line mein `v` weights hain. Phir `m` lines mein notes hain: words ki ginti aur unki ids. Phir lines ke `r` pairs hain: pehle line ke words ki ginti aur unki ids, phir cited notes ki ginti aur unki ids.",
+      "output_format": "Jawab ki har line ke liye ek line: 1 ya 0, sabse chhote set ka size, aur uski ids badhte kram mein; agar koi set nahi hai to size `-1` print hota hai. Case ki aakhri line ke baad ek line mein precision aur recall, dono 6 decimals ke saath. Wahan `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ v ≤ 3000, 1 ≤ m ≤ 14, 1 ≤ r ≤ 60`\n- `the sum of r over all cases ≤ 600`\n- `the sum of r · 2^m over all cases ≤ 1000000`\n- `1 ≤ words of a line ≤ 40, 0 ≤ words of a note ≤ v`\n- `0 ≤ weight ≤ 1000, 1 ≤ need ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Koi citation na ho to precision 0 hai. Weight 0 wali line ko khaali set back karta hai, isliye uske sabse chhote set ka size 0 hai.",
+        "ties": "Sabse chhote size ke sets mein wo jiski ids ki badhti list pehle aati hai.",
+        "no_answer": "Agar saare notes milkar bhi line ko back na karein to koi set nahi hai aur size -1 print hota hai.",
+        "floating": "Precision aur recall 0.000001 ki chhoot ke saath dekhe jaate hain; back karne ka rule sirf whole numbers se chalta hai."
+      },
+      "hints": [
+        "Ek helper likho: kya notes ka ye set is line ko back karta hai? Wo line ke alag alag words par notes ka union leta hai. Pehla jawab aur useful citations dono ko bas yahi chahiye.",
+        "Baar baar wo note lena jo sabse zyada weight jode, ant mein zyada notes de sakta hai. Zyada se zyada 14 notes hon to kul kitne sets hain?",
+        "Ek table banao jisme har set ki ek row aur har note ka ek column ho, 1 agar note set mein hai. Notes ki rows ke saath iska matrix product, 0 se compare karke, batata hai ki har set kaunse words cover karta hai. Weights ke saath ek aur product har set ko ek saath parakh leta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line ke liye saare sets ko size aur dictionary ke kram mein dekho, union word dar word banao, aur jo pehla set line ko back kare us par ruko."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare sets ko ek 0/1 table mein rakho, pehle size aur phir ids ki list se sort karke; har line ke liye ek matrix product har set ke covered words deta hai aur doosra unka weight, isliye pehla set jo paas ho wahi jawab hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 0 ka weight 10 hai aur note 0 usme se 8 cover karta hai: akela kaafi, isliye note 1 ka citation useful nahi. Line 1 ka weight 12 hai aur uske notes sirf 7 cover karte hain; notes 0 aur 2 sab cover karte hain. Line 2 ka weight 1 wala word kisi note mein nahi. 4 mein se ek citation useful hai, 3 mein se ek line backed hai."
+            },
+            {
+              "explanation": "Line 0 ka sabse zyada weight note 0 mein hai, 10 mein se 6, par notes 1 aur 2 milkar poore 10 rakhte hain; note 0 ke saath teen notes lagte. Teen citations mein se note 0 hatane par kuch nahi badalta. Line 1 ka weight 0 hai aur use koi note nahi chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Jawab ki ek line, har word apne weight jitna chauda, chaar notes ke upar. Note ki row un words ke neeche bhari hai jo usme hain. Frames notes ke sets try karte hain; sabse upar wali row dikhati hai ki set kya cover karta hai, aur ek nishaan ki line kahan backed maani jaati hai. Slider wo nishaan hilata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kaise naapte hain ki generated jawab ke citations achhe hain?",
+        "back": "Line recall mein ginti hai agar uske cited notes milkar use kaafi cover karein. Citation precision mein ginta hai agar line backed ho aur note akela kaafi ho ya hataya na ja sake. Cover ek union hai: do baar mila word ek baar ginta hai."
+      }
+    }
+  }
+}
