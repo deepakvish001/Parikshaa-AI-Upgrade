@@ -2,7 +2,7 @@
 
 "Saare guests ke liye ek hi tablet hai, aur do pareshaniyan hain.
 
-Saturday ko Room 4 ke Kapoor parivaar ne sign in kiya, aur chaar baje Sign out dabaya. Baad me tablet atak gaya, to mere helper ne uski dopahar wali copy wapas daal di. Room 2 ke Mathew ji ke saamne Room 4 ka bill khul gaya, ₹9,640! Un logon ne sign out **kiya tha**.
+Saturday ko Room 4 ke Kapoor parivaar ne sign in kiya, aur chaar baje Sign out dabaya. Baad me tablet atak gaya, to mere helper ne uski dopahar wali copy wapas daal di. Room 2 ke Mathew ji ke saamne unka bill khul gaya, ₹9,640! Un logon ne sign out **kiya tha**.
 
 Aur khaana koi order nahi kar paata. Guest sign in karta hai, bill dikhta hai, par 'My food orders' har baar kehta hai 'Please sign in'."
 
