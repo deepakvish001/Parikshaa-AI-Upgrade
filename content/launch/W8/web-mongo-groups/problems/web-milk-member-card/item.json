@@ -1,0 +1,654 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-member-card",
+  "version": 1,
+  "title": "Every member's card",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "aggregation"
+    ],
+    "patterns": [
+      "sort-before-group"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Reports, stage by stage",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "In what order do the pours reach your group? Look at the collection as it stands.",
+    "A group can also collect values in a list, or keep the value of its last document. Both depend on the order of arrival.",
+    "Sort by the moment before the group. Inside it, `$push` makes the list and `$last` takes the latest pour. The cards themselves need a sort of their own afterwards."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "pours": [
+        {
+          "member": 21,
+          "name": "Anil Kamble",
+          "at": {
+            "$date": "2026-12-01T00:10:00Z"
+          },
+          "litres": 3
+        },
+        {
+          "member": 14,
+          "name": "Savita Patil",
+          "at": {
+            "$date": "2026-12-02T12:50:00Z"
+          },
+          "litres": 7
+        },
+        {
+          "member": 14,
+          "name": "Savita Patil",
+          "at": {
+            "$date": "2026-11-30T23:45:00Z"
+          },
+          "litres": 6.5
+        },
+        {
+          "member": 14,
+          "name": "Savita Patil",
+          "at": {
+            "$date": "2026-12-01T23:50:00Z"
+          },
+          "litres": 5
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-order",
+      "why": "Groups the pours as they stand in the collection, so a pour that was sent late comes last.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/no-order/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "equal-once",
+      "why": "Collects the litres in a set: two pours of the same size become one.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/equal-once/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "biggest-as-last",
+      "why": "Takes the largest pour for the latest one.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/biggest-as-last/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-name",
+      "why": "Takes the name from the earliest pour, so a corrected spelling never shows.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/first-name/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-members",
+      "hidden": false,
+      "title": {
+        "en": "Two members, as in the example",
+        "hg": "Do members, jaise example me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/cards"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 14,
+              "name": "Savita Patil",
+              "last": {
+                "at": "2026-12-02T12:50:00.000Z",
+                "litres": 7
+              },
+              "litres": [
+                6.5,
+                5,
+                7
+              ]
+            },
+            {
+              "member": 21,
+              "name": "Anil Kamble",
+              "last": {
+                "at": "2026-12-01T00:10:00.000Z",
+                "litres": 3
+              },
+              "litres": [
+                3
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "same-litres",
+      "hidden": false,
+      "title": {
+        "en": "The same litres on three mornings",
+        "hg": "Teen subah barabar litres"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 27,
+            "name": "Farida Mulla",
+            "at": {
+              "$date": "2026-12-01T00:00:00Z"
+            },
+            "litres": 5
+          },
+          {
+            "member": 33,
+            "name": "Ramesh Jadhav",
+            "at": {
+              "$date": "2026-12-01T00:05:00Z"
+            },
+            "litres": 4
+          },
+          {
+            "member": 27,
+            "name": "Farida Mulla",
+            "at": {
+              "$date": "2026-12-02T00:00:00Z"
+            },
+            "litres": 5
+          },
+          {
+            "member": 33,
+            "name": "Ramesh Jadhav",
+            "at": {
+              "$date": "2026-12-02T00:05:00Z"
+            },
+            "litres": 4.5
+          },
+          {
+            "member": 27,
+            "name": "Farida Mulla",
+            "at": {
+              "$date": "2026-12-03T00:00:00Z"
+            },
+            "litres": 5
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/cards"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 27,
+              "name": "Farida Mulla",
+              "last": {
+                "at": "2026-12-03T00:00:00.000Z",
+                "litres": 5
+              },
+              "litres": [
+                5,
+                5,
+                5
+              ]
+            },
+            {
+              "member": 33,
+              "name": "Ramesh Jadhav",
+              "last": {
+                "at": "2026-12-02T00:05:00.000Z",
+                "litres": 4.5
+              },
+              "litres": [
+                4,
+                4.5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "less-at-last",
+      "hidden": false,
+      "title": {
+        "en": "The last pour is the smallest",
+        "hg": "Aakhri pour sabse chhota hai"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 110,
+            "name": "Imran Shaikh",
+            "at": {
+              "$date": "2026-11-30T23:40:00Z"
+            },
+            "litres": 6
+          },
+          {
+            "member": 9,
+            "name": "Lata Chougule",
+            "at": {
+              "$date": "2026-12-01T00:15:00Z"
+            },
+            "litres": 9
+          },
+          {
+            "member": 9,
+            "name": "Lata Chougule",
+            "at": {
+              "$date": "2026-12-01T13:15:00Z"
+            },
+            "litres": 2
+          },
+          {
+            "member": 110,
+            "name": "Imran Shaikh",
+            "at": {
+              "$date": "2026-12-01T23:40:00Z"
+            },
+            "litres": 3.5
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/cards"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 9,
+              "name": "Lata Chougule",
+              "last": {
+                "at": "2026-12-01T13:15:00.000Z",
+                "litres": 2
+              },
+              "litres": [
+                9,
+                2
+              ]
+            },
+            {
+              "member": 110,
+              "name": "Imran Shaikh",
+              "last": {
+                "at": "2026-12-01T23:40:00.000Z",
+                "litres": 3.5
+              },
+              "litres": [
+                6,
+                3.5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new-spelling",
+      "hidden": true,
+      "title": {
+        "en": "A spelling was put right",
+        "hg": "Ek naam ki spelling theek hui"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 7,
+            "name": "Jignes Solanki",
+            "at": {
+              "$date": "2027-01-13T23:50:00Z"
+            },
+            "litres": 1
+          },
+          {
+            "member": 3,
+            "name": "Hetal Parmar",
+            "at": {
+              "$date": "2027-01-13T23:55:00Z"
+            },
+            "litres": 8
+          },
+          {
+            "member": 7,
+            "name": "Jignes Solanki",
+            "at": {
+              "$date": "2027-01-14T12:50:00Z"
+            },
+            "litres": 1.5
+          },
+          {
+            "member": 3,
+            "name": "Hetal Parmar",
+            "at": {
+              "$date": "2027-01-14T23:50:00Z"
+            },
+            "litres": 9
+          },
+          {
+            "member": 7,
+            "name": "Jignesh Solanki",
+            "at": {
+              "$date": "2027-01-15T12:50:00Z"
+            },
+            "litres": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/cards"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 3,
+              "name": "Hetal Parmar",
+              "last": {
+                "at": "2027-01-14T23:50:00.000Z",
+                "litres": 9
+              },
+              "litres": [
+                8,
+                9
+              ]
+            },
+            {
+              "member": 7,
+              "name": "Jignesh Solanki",
+              "last": {
+                "at": "2027-01-15T12:50:00.000Z",
+                "litres": 2
+              },
+              "litres": [
+                1,
+                1.5,
+                2
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late-centre",
+      "hidden": true,
+      "title": {
+        "en": "Many pours, sent in any order",
+        "hg": "Bahut saare pours, kisi bhi order me bheje hue"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 5,
+            "name": "Kavita Dahiya",
+            "at": {
+              "$date": "2026-12-31T13:00:00Z"
+            },
+            "litres": 6
+          },
+          {
+            "member": 2,
+            "name": "Rajbir Hooda",
+            "at": {
+              "$date": "2027-01-01T00:00:00Z"
+            },
+            "litres": 0.5
+          },
+          {
+            "member": 11,
+            "name": "Sunita Malik",
+            "at": {
+              "$date": "2026-11-30T12:30:00Z"
+            },
+            "litres": 7.5
+          },
+          {
+            "member": 2,
+            "name": "Rajbir Huda",
+            "at": {
+              "$date": "2026-12-30T00:00:00Z"
+            },
+            "litres": 4
+          },
+          {
+            "member": 5,
+            "name": "Kavita Dahia",
+            "at": {
+              "$date": "2026-12-31T00:00:00Z"
+            },
+            "litres": 10
+          },
+          {
+            "member": 2,
+            "name": "Rajbir Hooda",
+            "at": {
+              "$date": "2026-12-31T00:00:00Z"
+            },
+            "litres": 4
+          },
+          {
+            "member": 2,
+            "name": "Rajbir Huda",
+            "at": {
+              "$date": "2026-12-30T13:00:00Z"
+            },
+            "litres": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/cards"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "member": 2,
+              "name": "Rajbir Hooda",
+              "last": {
+                "at": "2027-01-01T00:00:00.000Z",
+                "litres": 0.5
+              },
+              "litres": [
+                4,
+                12,
+                4,
+                0.5
+              ]
+            },
+            {
+              "member": 5,
+              "name": "Kavita Dahiya",
+              "last": {
+                "at": "2026-12-31T13:00:00.000Z",
+                "litres": 6
+              },
+              "litres": [
+                10,
+                6
+              ]
+            },
+            {
+              "member": 11,
+              "name": "Sunita Malik",
+              "last": {
+                "at": "2026-11-30T12:30:00.000Z",
+                "litres": 7.5
+              },
+              "litres": [
+                7.5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-pours",
+      "hidden": true,
+      "title": {
+        "en": "No pours in the books",
+        "hg": "Khaate me koi pour nahi"
+      },
+      "seed": {
+        "pours": []
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/cards"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why does `$sort` come before a `$group` with `$push` or `$last`, and often once more after it?",
+    "back": "`$push` and `$last` follow the order in which documents arrive. The groups themselves come out in no fixed order."
+  },
+  "related": [
+    "web-milk-month-in-days",
+    "web-milk-low-fat-watch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har member ka card",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pours aapke group tak kis order me pahunchte hain? Collection ko waise dekho jaisa wo hai.",
+        "Group values ko ek list me bhi jama kar sakta hai, ya apne aakhri document ki value rakh sakta hai. Dono aane ke order par tike hain.",
+        "Group se pehle pal ke hisaab se sort karo. Uske andar `$push` list banata hai aur `$last` sabse baad wala pour leta hai. Cards ko khud baad me apna alag sort chahiye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`$push` ya `$last` wale `$group` se pehle `$sort` kyun aata hai, aur aksar baad me ek baar aur?",
+        "back": "`$push` aur `$last` documents ke aane ke order par chalte hain. Groups khud kisi pakke order me nahi nikalte."
+      }
+    }
+  }
+}

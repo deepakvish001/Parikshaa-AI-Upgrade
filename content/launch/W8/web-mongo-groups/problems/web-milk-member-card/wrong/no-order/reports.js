@@ -1,0 +1,17 @@
+// Gives a pipeline that runs on the collection `pours`:
+// one card for each member.
+export function memberCards() {
+  return [
+    {
+      $group: {
+        _id: "$member",
+        name: { $last: "$name" },
+        last: { $last: { at: "$at", litres: "$litres" } },
+        litres: { $push: "$litres" },
+      },
+    },
+    // The groups come out in no order: sort once more, now the cards.
+    { $sort: { _id: 1 } },
+    { $project: { _id: 0, member: "$_id", name: 1, last: 1, litres: 1 } },
+  ];
+}

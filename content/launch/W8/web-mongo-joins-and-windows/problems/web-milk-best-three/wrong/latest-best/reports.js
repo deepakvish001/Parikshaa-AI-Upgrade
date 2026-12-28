@@ -1,0 +1,43 @@
+// The best three places of each centre in one month, such as "2026-12".
+// "db" has the collections "pours" and "members".
+export async function podium(db, month) {
+  return db
+    .collection("pours")
+    .aggregate([
+      { $match: { day: { $gte: `${month}-01`, $lte: `${month}-31` } } },
+
+      // One line for each member at each centre.
+      {
+        $group: {
+          _id: { centre: "$centre", member: "$member" },
+          litres: { $sum: "$litres" },
+          best: { $max: { litres: "$litres", day: "$day" } },
+        },
+      },
+
+      // The place among the members of the same centre.
+      {
+        $setWindowFields: {
+          partitionBy: "$_id.centre",
+          sortBy: { litres: -1 },
+          output: { place: { $rank: {} } },
+        },
+      },
+      { $match: { place: { $lte: 3 } } },
+
+      { $lookup: { from: "members", localField: "_id.member", foreignField: "_id", as: "who" } },
+      {
+        $project: {
+          _id: 0,
+          centre: "$_id.centre",
+          place: 1,
+          member: "$_id.member",
+          name: { $first: "$who.name" },
+          litres: 1,
+          best: 1,
+        },
+      },
+      { $sort: { centre: 1, place: 1, member: 1 } },
+    ])
+    .toArray();
+}

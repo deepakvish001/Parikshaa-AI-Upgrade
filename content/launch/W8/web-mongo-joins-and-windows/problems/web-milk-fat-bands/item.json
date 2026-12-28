@@ -1,0 +1,787 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-fat-bands",
+  "version": 1,
+  "title": "Milk by fat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "aggregation"
+    ],
+    "patterns": [
+      "group-by-range"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Joins and longer reports",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "For each pour you need to know in which range its fat falls. Does every pour of the example have a band?",
+    "One stage groups by ranges: you give it the edges. Then ask two things: where does an odd reading go, and what comes out for a band with no pour?",
+    "`$bucket` needs a `default` for all that fits nowhere. It sends only bands with a pour, so go through your own list of bands in JavaScript and put in the zeros."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "pours": [
+        {
+          "member": 14,
+          "day": "2026-12-01",
+          "litres": 6.5,
+          "fat": 4
+        },
+        {
+          "member": 21,
+          "day": "2026-12-01",
+          "litres": 4,
+          "fat": 7
+        },
+        {
+          "member": 27,
+          "day": "2026-12-01",
+          "litres": 2.5,
+          "fat": 2.5
+        },
+        {
+          "member": 33,
+          "day": "2026-12-01",
+          "litres": 3,
+          "fat": 3
+        },
+        {
+          "member": 40,
+          "day": "2026-12-01",
+          "litres": 5,
+          "fat": 4
+        },
+        {
+          "member": 14,
+          "day": "2026-12-02",
+          "litres": 6,
+          "fat": 3.5
+        },
+        {
+          "member": 21,
+          "day": "2026-12-02",
+          "litres": 4,
+          "fat": 6
+        },
+        {
+          "member": 27,
+          "day": "2026-12-02",
+          "litres": 2,
+          "fat": 3
+        },
+        {
+          "member": 33,
+          "day": "2026-12-02",
+          "litres": 9,
+          "fat": 4.5
+        },
+        {
+          "member": 40,
+          "day": "2026-12-02",
+          "litres": 1.5,
+          "fat": 9.5
+        },
+        {
+          "member": 8,
+          "day": "2026-12-02",
+          "litres": 0.5,
+          "fat": 5.5
+        },
+        {
+          "member": 9,
+          "day": "2026-12-02",
+          "litres": 7,
+          "fat": 3
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "both-ends",
+      "why": "Counts a pour on an edge in the band below and in the band above.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/both-ends/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-bands-missing",
+      "why": "Sends only the bands that came out of the database: a band without a pour has no line.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/empty-bands-missing/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-default",
+      "why": "Has no place for a reading outside the bands, so one such pour makes the whole report fail.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/no-default/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "untested-forgotten",
+      "why": "Looks for the rest with less than 3 and 10 or more: a filter like that never finds a pour without a reading.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/untested-forgotten/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-day",
+      "hidden": false,
+      "title": {
+        "en": "1 December, as in the example",
+        "hg": "1 December, jaise example me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/fat?day=2026-12-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "from": 3,
+              "to": 3.5,
+              "pours": 1,
+              "litres": 3
+            },
+            {
+              "from": 3.5,
+              "to": 4.5,
+              "pours": 2,
+              "litres": 11.5
+            },
+            {
+              "from": 4.5,
+              "to": 6,
+              "pours": 0,
+              "litres": 0
+            },
+            {
+              "from": 6,
+              "to": 10,
+              "pours": 1,
+              "litres": 4
+            },
+            {
+              "from": null,
+              "to": null,
+              "pours": 1,
+              "litres": 2.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "on-the-edge",
+      "hidden": false,
+      "title": {
+        "en": "2 December: pours exactly on an edge",
+        "hg": "2 December: theek kinaare wale pours"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/fat?day=2026-12-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "from": 3,
+              "to": 3.5,
+              "pours": 2,
+              "litres": 9
+            },
+            {
+              "from": 3.5,
+              "to": 4.5,
+              "pours": 1,
+              "litres": 6
+            },
+            {
+              "from": 4.5,
+              "to": 6,
+              "pours": 2,
+              "litres": 9.5
+            },
+            {
+              "from": 6,
+              "to": 10,
+              "pours": 2,
+              "litres": 5.5
+            },
+            {
+              "from": null,
+              "to": null,
+              "pours": 0,
+              "litres": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-pours",
+      "hidden": false,
+      "title": {
+        "en": "A day with no pours",
+        "hg": "Jis din koi pour nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/fat?day=2026-12-09"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "from": 3,
+              "to": 3.5,
+              "pours": 0,
+              "litres": 0
+            },
+            {
+              "from": 3.5,
+              "to": 4.5,
+              "pours": 0,
+              "litres": 0
+            },
+            {
+              "from": 4.5,
+              "to": 6,
+              "pours": 0,
+              "litres": 0
+            },
+            {
+              "from": 6,
+              "to": 10,
+              "pours": 0,
+              "litres": 0
+            },
+            {
+              "from": null,
+              "to": null,
+              "pours": 0,
+              "litres": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "never-tested",
+      "hidden": true,
+      "title": {
+        "en": "The testing machine was broken for some pours",
+        "hg": "Kuch pours par testing machine kharab thi"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 1,
+            "day": "2026-12-05",
+            "litres": 10,
+            "fat": null
+          },
+          {
+            "member": 2,
+            "day": "2026-12-05",
+            "litres": 4,
+            "fat": 8
+          },
+          {
+            "member": 3,
+            "day": "2026-12-05",
+            "litres": 3,
+            "fat": 5
+          },
+          {
+            "member": 4,
+            "day": "2026-12-05",
+            "litres": 8.5
+          },
+          {
+            "member": 5,
+            "day": "2026-12-05",
+            "litres": 2,
+            "fat": 4
+          },
+          {
+            "member": 6,
+            "day": "2026-12-05",
+            "litres": 2,
+            "fat": null
+          },
+          {
+            "member": 7,
+            "day": "2026-12-05",
+            "litres": 1,
+            "fat": 3
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/fat?day=2026-12-05"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "from": 3,
+              "to": 3.5,
+              "pours": 1,
+              "litres": 1
+            },
+            {
+              "from": 3.5,
+              "to": 4.5,
+              "pours": 1,
+              "litres": 2
+            },
+            {
+              "from": 4.5,
+              "to": 6,
+              "pours": 1,
+              "litres": 3
+            },
+            {
+              "from": 6,
+              "to": 10,
+              "pours": 1,
+              "litres": 4
+            },
+            {
+              "from": null,
+              "to": null,
+              "pours": 3,
+              "litres": 20.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "odd-readings",
+      "hidden": true,
+      "title": {
+        "en": "Readings of 0.5, 10 and 12",
+        "hg": "0.5, 10 aur 12 ki readings"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 3,
+            "day": "2027-01-14",
+            "litres": 2,
+            "fat": 10
+          },
+          {
+            "member": 1,
+            "day": "2027-01-14",
+            "litres": 12,
+            "fat": 3
+          },
+          {
+            "member": 2,
+            "day": "2027-01-14",
+            "litres": 5,
+            "fat": 4
+          },
+          {
+            "member": 1,
+            "day": "2027-01-14",
+            "litres": 6,
+            "fat": 12
+          },
+          {
+            "member": 4,
+            "day": "2027-01-14",
+            "litres": 2.5,
+            "fat": 3.5
+          },
+          {
+            "member": 5,
+            "day": "2027-01-14",
+            "litres": 0.5,
+            "fat": 5
+          },
+          {
+            "member": 6,
+            "day": "2027-01-14",
+            "litres": 40,
+            "fat": 9.5
+          },
+          {
+            "member": 7,
+            "day": "2027-01-14",
+            "litres": 1,
+            "fat": 6.5
+          },
+          {
+            "member": 8,
+            "day": "2027-01-14",
+            "litres": 1,
+            "fat": 0.5
+          },
+          {
+            "member": 9,
+            "day": "2027-01-14",
+            "litres": 5,
+            "fat": 2.5
+          },
+          {
+            "member": 3,
+            "day": "2027-01-13",
+            "litres": 30,
+            "fat": 10
+          },
+          {
+            "member": 1,
+            "day": "2027-01-13",
+            "litres": 30,
+            "fat": 4
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/fat?day=2027-01-14"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "from": 3,
+              "to": 3.5,
+              "pours": 1,
+              "litres": 12
+            },
+            {
+              "from": 3.5,
+              "to": 4.5,
+              "pours": 2,
+              "litres": 7.5
+            },
+            {
+              "from": 4.5,
+              "to": 6,
+              "pours": 1,
+              "litres": 0.5
+            },
+            {
+              "from": 6,
+              "to": 10,
+              "pours": 2,
+              "litres": 41
+            },
+            {
+              "from": null,
+              "to": null,
+              "pours": 4,
+              "litres": 14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other-books",
+      "hidden": true,
+      "title": {
+        "en": "Another cooperative, and the day after",
+        "hg": "Doosri cooperative, aur agla din"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 2,
+            "day": "2027-02-28",
+            "litres": 8,
+            "fat": 4
+          },
+          {
+            "member": 2,
+            "day": "2027-02-28",
+            "litres": 8,
+            "fat": 3.5
+          },
+          {
+            "member": 3,
+            "day": "2027-02-28",
+            "litres": 8,
+            "fat": 4
+          },
+          {
+            "member": 4,
+            "day": "2027-02-28",
+            "litres": 2,
+            "fat": 3
+          },
+          {
+            "member": 5,
+            "day": "2027-02-28",
+            "litres": 6,
+            "fat": 5.5
+          },
+          {
+            "member": 5,
+            "day": "2027-02-28",
+            "litres": 7,
+            "fat": 5
+          },
+          {
+            "member": 6,
+            "day": "2027-02-28",
+            "litres": 7.5,
+            "fat": 7
+          },
+          {
+            "member": 2,
+            "day": "2027-03-01",
+            "litres": 100,
+            "fat": 5
+          },
+          {
+            "member": 3,
+            "day": "2027-03-01",
+            "litres": 3,
+            "fat": 6
+          },
+          {
+            "member": 4,
+            "day": "2027-03-01",
+            "litres": 1,
+            "fat": 3
+          },
+          {
+            "member": 5,
+            "day": "2027-03-01",
+            "litres": 2.5,
+            "fat": 3.5
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/fat?day=2027-02-28"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "from": 3,
+              "to": 3.5,
+              "pours": 1,
+              "litres": 2
+            },
+            {
+              "from": 3.5,
+              "to": 4.5,
+              "pours": 3,
+              "litres": 24
+            },
+            {
+              "from": 4.5,
+              "to": 6,
+              "pours": 2,
+              "litres": 13
+            },
+            {
+              "from": 6,
+              "to": 10,
+              "pours": 1,
+              "litres": 7.5
+            },
+            {
+              "from": null,
+              "to": null,
+              "pours": 0,
+              "litres": 0
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/reports/fat?day=2027-03-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "from": 3,
+              "to": 3.5,
+              "pours": 1,
+              "litres": 1
+            },
+            {
+              "from": 3.5,
+              "to": 4.5,
+              "pours": 1,
+              "litres": 2.5
+            },
+            {
+              "from": 4.5,
+              "to": 6,
+              "pours": 1,
+              "litres": 100
+            },
+            {
+              "from": 6,
+              "to": 10,
+              "pours": 1,
+              "litres": 3
+            },
+            {
+              "from": null,
+              "to": null,
+              "pours": 0,
+              "litres": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Which two things does `$bucket` not do by itself?",
+    "back": "Without `default` it fails on a value outside the edges, and a band with no document does not come out at all."
+  },
+  "related": [
+    "web-milk-low-fat-watch",
+    "web-milk-tanker-slips"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fat ke hisaab se doodh",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har pour ke liye pata hona chahiye ki uska fat kis range me aata hai. Kya example ke har pour ka koi band hai?",
+        "Ek stage ranges se group karta hai: aap use kinaare dete ho. Phir do sawaal poochho: ajeeb reading kahan jaati hai, aur bina pour wale band ka kya nikalta hai?",
+        "`$bucket` ko `default` chahiye, un sab ke liye jo kahin fit nahi hote. Wo sirf pour wale bands bhejta hai, isliye JavaScript me apni bands ki list par chalo aur zero khud rakho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`$bucket` kaunsi do cheezein khud nahi karta?",
+        "back": "`default` ke bina wo kinaaron se bahar ki value par fail ho jaata hai, aur jis band me koi document nahi wo nikalta hi nahi."
+      }
+    }
+  }
+}
