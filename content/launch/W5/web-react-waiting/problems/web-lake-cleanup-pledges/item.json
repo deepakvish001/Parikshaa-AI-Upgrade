@@ -1,0 +1,1484 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-lake-cleanup-pledges",
+  "version": 1,
+  "title": "Pledged hours for the lake",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "async",
+      "forms"
+    ],
+    "patterns": [
+      "optimistic-update",
+      "rollback",
+      "concurrent-requests"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the public idea of an optimistic update that can go back is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Data that takes time",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A row has three lives: being sent, saved, failed. Write down what the list, the total and the message show in each of them.",
+    "Give every pledge its own number when it is sent. An answer finds its pledge by that number, and the list gets its order from it.",
+    "Change the list from its newest value, not from the one at the time of sending. And look at the fields at the moment of the failure to decide between filling them and Send again."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.ts",
+        "content": {
+          "$file": "start/server.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice-line.tsx",
+        "content": {
+          "$file": "start/practice-line.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "pledge-page.tsx",
+        "content": {
+          "$file": "start/pledge-page.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "pledge-page.tsx",
+      "content": {
+        "$file": "reference/pledge-page.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "twice-while-waiting",
+      "why": "Lays every pledge on its way over the list, also one that is saved already, so it stands there twice while another is being sent.",
+      "files": [
+        {
+          "path": "pledge-page.tsx",
+          "content": {
+            "$file": "wrong/twice-while-waiting/pledge-page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "order-of-answers",
+      "why": "Adds a pledge when its answer comes, so the rows change places.",
+      "files": [
+        {
+          "path": "pledge-page.tsx",
+          "content": {
+            "$file": "wrong/order-of-answers/pledge-page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "text-overwritten",
+      "why": "Always puts a failed pledge back into the fields, over what the next neighbour is writing.",
+      "files": [
+        {
+          "path": "pledge-page.tsx",
+          "content": {
+            "$file": "wrong/text-overwritten/pledge-page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "found-by-name",
+      "why": "Tells pledges apart by name, so a second pledge of the same person is lost.",
+      "files": [
+        {
+          "path": "pledge-page.tsx",
+          "content": {
+            "$file": "wrong/found-by-name/pledge-page.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "at-once",
+      "hidden": false,
+      "title": {
+        "en": "A pledge is there at once",
+        "hg": "Pledge turant dikhta hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Total: 6 hours"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Farida",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "3",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pledge"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu",
+            "Farida"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".pledge.sending"
+          },
+          "is": 1,
+          "say": {
+            "en": "Rows marked as being sent should be 1",
+            "hg": "Being sent wali rows 1 honi chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".pledge.sending"
+          },
+          "has": "being sent"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".pledge.sending"
+          },
+          "has": "Farida"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Total: 6 hours"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your name"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Hours"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: Farida"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save the oldest"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".pledge.sending"
+          },
+          "is": 0,
+          "say": {
+            "en": "Rows marked as being sent should be 0",
+            "hg": "Being sent wali rows 0 honi chahiye"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "being sent"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu",
+            "Farida"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .hours"
+          },
+          "are": [
+            "4 hours",
+            "2 hours",
+            "3 hours"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Total: 9 hours"
+        },
+        {
+          "expect": "stays"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "failed",
+      "hidden": false,
+      "title": {
+        "en": "A failed pledge goes back into the empty fields",
+        "hg": "Fail hua pledge khaali fields me wapas"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Farida",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "3",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pledge"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: Farida"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Fail the oldest"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "[role=\"alert\"]",
+            "text": "Farida's pledge was not saved."
+          },
+          "say": {
+            "en": "A message should say that Farida's pledge was not saved",
+            "hg": "Message ko kehna chahiye ki Farida ka pledge save nahi hua"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Total: 6 hours"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your name"
+          },
+          "is": "Farida"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Hours"
+          },
+          "is": "3"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Send again"
+          },
+          "say": {
+            "en": "Send again should not be there",
+            "hg": "Send again nahi hona chahiye"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pledge"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "pledge was not saved"
+          },
+          "say": {
+            "en": "The message should be gone",
+            "hg": "Message hat jaana chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu",
+            "Farida"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".pledge.sending"
+          },
+          "is": 1,
+          "say": {
+            "en": "Rows marked as being sent should be 1",
+            "hg": "Being sent wali rows 1 honi chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: Farida"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save the oldest"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Total: 9 hours"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".pledge.sending"
+          },
+          "is": 0,
+          "say": {
+            "en": "Rows marked as being sent should be 0",
+            "hg": "Being sent wali rows 0 honi chahiye"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "newest-first",
+      "hidden": false,
+      "title": {
+        "en": "Two on the way, the newest is saved first",
+        "hg": "Do raaste me, naya pehle save hota hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Farida",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "3",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pledge"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Joseph",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "1",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pledge"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu",
+            "Farida",
+            "Joseph"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".pledge.sending"
+          },
+          "is": 2,
+          "say": {
+            "en": "Rows marked as being sent should be 2",
+            "hg": "Being sent wali rows 2 honi chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: Farida, Joseph"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save the newest"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: Farida"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Total: 7 hours"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu",
+            "Farida",
+            "Joseph"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".pledge.sending"
+          },
+          "is": 1,
+          "say": {
+            "en": "Rows marked as being sent should be 1",
+            "hg": "Being sent wali rows 1 honi chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".pledge.sending"
+          },
+          "has": "Farida"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save the oldest"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: none"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Total: 10 hours"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu",
+            "Farida",
+            "Joseph"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .hours"
+          },
+          "are": [
+            "4 hours",
+            "2 hours",
+            "3 hours",
+            "1 hour"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".pledge.sending"
+          },
+          "is": 0,
+          "say": {
+            "en": "Rows marked as being sent should be 0",
+            "hg": "Being sent wali rows 0 honi chahiye"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-fails",
+      "hidden": true,
+      "title": {
+        "en": "One fails, the other stays right",
+        "hg": "Ek fail, doosra theek rehta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Farida",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "3",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pledge"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Joseph",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "5",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pledge"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: Farida, Joseph"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Fail the oldest"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: Joseph"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "[role=\"alert\"]",
+            "text": "Farida's pledge was not saved."
+          },
+          "say": {
+            "en": "A message should say that Farida's pledge was not saved",
+            "hg": "Message ko kehna chahiye ki Farida ka pledge save nahi hua"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu",
+            "Joseph"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".pledge.sending"
+          },
+          "is": 1,
+          "say": {
+            "en": "Rows marked as being sent should be 1",
+            "hg": "Being sent wali rows 1 honi chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Total: 6 hours"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your name"
+          },
+          "is": "Farida"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Hours"
+          },
+          "is": "3"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save the oldest"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: none"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Total: 11 hours"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu",
+            "Joseph"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".pledge.sending"
+          },
+          "is": 0,
+          "say": {
+            "en": "Rows marked as being sent should be 0",
+            "hg": "Being sent wali rows 0 honi chahiye"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "[role=\"alert\"]",
+            "text": "Farida's pledge was not saved."
+          },
+          "say": {
+            "en": "A message should say that Farida's pledge was not saved",
+            "hg": "Message ko kehna chahiye ki Farida ka pledge save nahi hua"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "typed-meanwhile",
+      "hidden": true,
+      "title": {
+        "en": "Text in the fields is not overwritten",
+        "hg": "Fields ka text nahi mitta"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Farida",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "3",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pledge"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: Farida"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Jos",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Fail the oldest"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "[role=\"alert\"]",
+            "text": "Farida's pledge was not saved."
+          },
+          "say": {
+            "en": "A message should say that Farida's pledge was not saved",
+            "hg": "Message ko kehna chahiye ki Farida ka pledge save nahi hua"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your name"
+          },
+          "is": "Jos"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Hours"
+          },
+          "is": ""
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu"
+          ]
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Joseph",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "2",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pledge"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "[role=\"alert\"]",
+            "text": "Farida's pledge was not saved."
+          },
+          "say": {
+            "en": "A message should say that Farida's pledge was not saved",
+            "hg": "Message ko kehna chahiye ki Farida ka pledge save nahi hua"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send again"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "pledge was not saved"
+          },
+          "say": {
+            "en": "The message should be gone",
+            "hg": "Message hat jaana chahiye"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Send again"
+          },
+          "say": {
+            "en": "Send again should not be there",
+            "hg": "Send again nahi hona chahiye"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu",
+            "Joseph",
+            "Farida"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".pledge.sending"
+          },
+          "is": 2,
+          "say": {
+            "en": "Rows marked as being sent should be 2",
+            "hg": "Being sent wali rows 2 honi chahiye"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your name"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Hours"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: Joseph, Farida"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save the newest"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: Joseph"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Total: 9 hours"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save the oldest"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Total: 11 hours"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu",
+            "Joseph",
+            "Farida"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "same-name",
+      "hidden": true,
+      "title": {
+        "en": "The same name twice",
+        "hg": "Ek hi naam do baar"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Asha",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "1",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pledge"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu",
+            "Asha"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .hours"
+          },
+          "are": [
+            "4 hours",
+            "2 hours",
+            "1 hour"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".pledge.sending"
+          },
+          "is": 1,
+          "say": {
+            "en": "Rows marked as being sent should be 1",
+            "hg": "Being sent wali rows 1 honi chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: Asha"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Fail the oldest"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "[role=\"alert\"]",
+            "text": "Asha's pledge was not saved."
+          },
+          "say": {
+            "en": "A message should say that Asha's pledge was not saved",
+            "hg": "Message ko kehna chahiye ki Asha ka pledge save nahi hua"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .hours"
+          },
+          "are": [
+            "4 hours",
+            "2 hours"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Total: 6 hours"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pledge"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: Asha"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save the oldest"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu",
+            "Asha"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Total: 7 hours"
+        }
+      ]
+    },
+    {
+      "id": "both-fail",
+      "hidden": true,
+      "title": {
+        "en": "Two failures, one after the other",
+        "hg": "Do failures, ek ke baad ek"
+      },
+      "width": 320,
+      "height": 720,
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Farida",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "3",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pledge"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Your name"
+          },
+          "text": "Joseph",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Hours"
+          },
+          "text": "5",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pledge"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "On the way: Farida, Joseph"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Fail the newest"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "[role=\"alert\"]",
+            "text": "Joseph's pledge was not saved."
+          },
+          "say": {
+            "en": "A message should say that Joseph's pledge was not saved",
+            "hg": "Message ko kehna chahiye ki Joseph ka pledge save nahi hua"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu",
+            "Farida"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your name"
+          },
+          "is": "Joseph"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Hours"
+          },
+          "is": "5"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Fail the oldest"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "[role=\"alert\"]",
+            "text": "Farida's pledge was not saved."
+          },
+          "say": {
+            "en": "A message should say that Farida's pledge was not saved",
+            "hg": "Message ko kehna chahiye ki Farida ka pledge save nahi hua"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "[role=\"alert\"]",
+            "text": "Joseph's pledge was not saved."
+          },
+          "say": {
+            "en": "A message should say that Joseph's pledge was not saved",
+            "hg": "Message ko kehna chahiye ki Joseph ka pledge save nahi hua"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=\"alert\"]"
+          },
+          "is": 2
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Your name"
+          },
+          "is": "Joseph"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Hours"
+          },
+          "is": "5"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".pledge .who"
+          },
+          "are": [
+            "Asha",
+            "Binu"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Total: 6 hours"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Send again"
+          }
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Rows are shown before the server answers, and several requests are on the way. What must hold?",
+    "back": "A number of its own for each row, so an answer changes only its row, and functional updates, so no answer wipes out another. The layer of useOptimistic stays until all actions are over, so skip rows that have their answer."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Lake ke liye pledge kiye hours",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Row ki teen haalatein hain: being sent, saved, failed. Likho ki har ek me list, total aur message kya dikhate hain.",
+        "Bhejte waqt har pledge ko apna number do. Answer usi number se apna pledge dhoondhta hai, aur list ka order bhi usi se aata hai.",
+        "List ko uski sabse nayi value se badlo, bhejne ke waqt wali se nahi. Aur fields ko fail hone ke pal me dekho, tab tay karo ki unhe bharna hai ya Send again dikhana hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Row server ke answer se pehle dikh rahi hai, aur kai requests raaste me hain. Kya sahi rehna zaroori hai?",
+        "back": "Har row ka apna number, taaki answer sirf apni row badle, aur functional update, taaki koi answer doosre ko na mitaye. useOptimistic ki parat sab actions khatam hone tak rehti hai, isliye answer aa chuki rows chhodo."
+      }
+    }
+  }
+}
