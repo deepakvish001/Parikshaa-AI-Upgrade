@@ -1,0 +1,341 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-evening-report-by-wire",
+  "version": 1,
+  "title": "The evening report by wire",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "streams",
+      "crypto"
+    ],
+    "patterns": [
+      "join-bytes-before-text"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Buffers and streams",
+      "position": 3
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own report, wire, checks and editorial; joining a stream's Buffers and hashing them is common Node practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Print the pieces as they come. Where does a Hindi letter of three bytes stand when a piece ends after seven?",
+    "Do not make text of a piece. Collect the pieces as they are, make one Buffer of them, and take both the hash and the text from that.",
+    "Loop with `for await`, then `Buffer.concat`. Hash with `createHash` and `digest` in hex, keep the first 8 digits, compare with the sum in small letters, and take one `\\n` off the end before you split."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "report.js",
+        "content": {
+          "$file": "start/report.js"
+        }
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "wire.js",
+        "content": {
+          "$file": "start/wire.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "evening.txt",
+        "content": {
+          "$file": "start/evening.txt"
+        },
+        "read_only": true
+      },
+      {
+        "path": "evening-sum.txt",
+        "content": {
+          "$file": "start/evening-sum.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "report.js",
+      "content": {
+        "$file": "reference/report.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "text-piece-by-piece",
+      "why": "Makes text of every piece alone, so letters cut between two pieces are broken.",
+      "files": [
+        {
+          "path": "report.js",
+          "content": {
+            "$file": "wrong/text-piece-by-piece/report.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sum-of-last-piece",
+      "why": "Begins a new hash for each piece and so gives the sum of the last one only.",
+      "files": [
+        {
+          "path": "report.js",
+          "content": {
+            "$file": "wrong/sum-of-last-piece/report.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drops-empty-lines",
+      "why": "Throws away all empty lines to be rid of the last one, also those inside the report.",
+      "files": [
+        {
+          "path": "report.js",
+          "content": {
+            "$file": "wrong/drops-empty-lines/report.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sum-as-written",
+      "why": "Compares the sums as they are written, so one in capitals never fits.",
+      "files": [
+        {
+          "path": "report.js",
+          "content": {
+            "$file": "wrong/sum-as-written/report.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "The report of the example",
+        "hg": "Example ki report"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "evening"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "sum: 34fbec4f\nwhole\n| Evening report, Dhauli post\n| Ridge −9°C, no rain\n| Lamp oil bought: ₹640\n| Night keeper: Meena"
+        }
+      ]
+    },
+    {
+      "id": "hindi",
+      "hidden": false,
+      "title": {
+        "en": "A report all in Hindi",
+        "hg": "Poori Hindi wali report"
+      },
+      "files": {
+        "monday.txt": "धौली: बर्फ 4 cm\nतेल ₹85, राशन ₹1200\nसब ठीक है\n",
+        "monday-sum.txt": "bb07540e\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "monday"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "sum: bb07540e\nwhole\n| धौली: बर्फ 4 cm\n| तेल ₹85, राशन ₹1200\n| सब ठीक है",
+          "say": {
+            "en": "Some letters or the sum are not right. A piece may end in the middle of a letter.",
+            "hg": "Kuch letters ya sum sahi nahi hain. Piece kisi letter ke beech me khatam ho sakta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "damaged",
+      "hidden": false,
+      "title": {
+        "en": "A damaged report is not read out",
+        "hg": "Bigdi report padhi nahi jaati"
+      },
+      "files": {
+        "hurt.txt": "Level 412 m\n",
+        "hurt-sum.txt": "b1cc488e\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "hurt"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "sum: c44236df\ndamaged"
+        }
+      ]
+    },
+    {
+      "id": "empty-lines",
+      "hidden": true,
+      "title": {
+        "en": "Empty lines inside, and a last line without an end",
+        "hg": "Beech me khaali lines, aur aakhri line bina ant ke"
+      },
+      "files": {
+        "gates.txt": "Gate one shut\n\nGate two open\n\n\nEnd of report",
+        "gates-sum.txt": "9a9f61e3\n",
+        "posts.txt": "\nThree posts silent\n\n",
+        "posts-sum.txt": "34a186fb\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "gates"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "sum: 9a9f61e3\nwhole\n| Gate one shut\n| \n| Gate two open\n| \n| \n| End of report"
+        },
+        {
+          "do": "run",
+          "args": [
+            "posts"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "sum: 34a186fb\nwhole\n| \n| Three posts silent\n| ",
+          "say": {
+            "en": "Only the very last \\n begins no new line. All other empty lines belong to the report.",
+            "hg": "Sirf sabse aakhri \\n se nayi line shuru nahi hoti. Baaki khaali lines report ki hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sum-in-capitals",
+      "hidden": true,
+      "title": {
+        "en": "A sum in capitals, and pieces of one byte",
+        "hg": "Bade letters wala sum, aur ek byte ke pieces"
+      },
+      "env": {
+        "PIECE": "1"
+      },
+      "files": {
+        "sunday.txt": "ठंड: −3°C 🏔\n",
+        "sunday-sum.txt": "89B88CCB\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "sunday"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "sum: 89b88ccb\nwhole\n| ठंड: −3°C 🏔"
+        }
+      ]
+    },
+    {
+      "id": "empty-report",
+      "hidden": true,
+      "title": {
+        "en": "A report with nothing in it",
+        "hg": "Report jisme kuch nahi"
+      },
+      "files": {
+        "none.txt": "",
+        "none-sum.txt": "e3b0c442\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "none"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "sum: e3b0c442\nwhole"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Taar se aayi shaam ki report",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pieces jaise aate hain waise print karo. Saat bytes par piece khatam ho to teen bytes ka Hindi letter kahan khada hota hai?",
+        "Piece ka text mat banao. Pieces ko waise hi jama karo, unka ek Buffer banao, aur hash aur text dono usi se lo.",
+        "`for await` se loop chalao, phir `Buffer.concat`. `createHash` aur hex wale `digest` se hash banao, pehle 8 digits rakho, sum ko chhote letters me karke tulna karo, aur split se pehle end se ek `\\n` hatao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

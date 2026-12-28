@@ -1,0 +1,280 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-hill-radio-bulletin",
+  "version": 1,
+  "title": "Bulletins for the hill radio",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "node",
+      "buffers"
+    ],
+    "patterns": [
+      "bytes-against-letters"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Buffers and streams",
+      "position": 1
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hill radio, bulletins, checks and editorial; that a letter may take several bytes in UTF-8 is common knowledge.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at what the starter prints for the second bulletin: 33 bytes, though the radio sent 34. Which letter needs more room than the others?",
+    "A text's `length` counts letters. `Buffer` has a way to say how many bytes a text takes, and a Buffer has a method that makes text again.",
+    "Use `Buffer.byteLength` for the bytes and compare that number with the limit, the limit itself included. In `receive`, call `toString` with utf8."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "bulletin.js",
+        "content": {
+          "$file": "start/bulletin.js"
+        }
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bulletins.txt",
+        "content": {
+          "$file": "start/bulletins.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "bulletin.js",
+      "content": {
+        "$file": "reference/bulletin.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "letters-against-limit",
+      "why": "Counts the bytes rightly but compares the letters with the limit, so a long bulletin is sent.",
+      "files": [
+        {
+          "path": "bulletin.js",
+          "content": {
+            "$file": "wrong/letters-against-limit/bulletin.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "limit-does-not-fit",
+      "why": "Refuses a bulletin that has exactly as many bytes as the limit.",
+      "files": [
+        {
+          "path": "bulletin.js",
+          "content": {
+            "$file": "wrong/limit-does-not-fit/bulletin.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-signs-seen",
+      "why": "Counts an emoji as one letter, though the text's length counts it as two.",
+      "files": [
+        {
+          "path": "bulletin.js",
+          "content": {
+            "$file": "wrong/counts-signs-seen/bulletin.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "byte-by-byte",
+      "why": "Makes one letter out of each byte, so every sign beyond plain English comes out as rubbish.",
+      "files": [
+        {
+          "path": "bulletin.js",
+          "content": {
+            "$file": "wrong/byte-by-byte/bulletin.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "The bulletins of the example",
+        "hg": "Example ke bulletins"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "bulletins.txt",
+            "40"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "30 letters, 30 bytes: sent\n  heard: Rain 12 mm at Rohni, road open\n33 letters, 34 bytes: sent\n  heard: Tonight 4°C at Dhauli, frost by 5\n17 letters, 45 bytes: too long by 5\n26 letters, 28 bytes: sent\n  heard: Diesel ₹92 at Narkot today"
+        }
+      ]
+    },
+    {
+      "id": "few-letters-many-bytes",
+      "hidden": false,
+      "title": {
+        "en": "Fewer letters than the limit, yet too long",
+        "hg": "Letters limit se kam, phir bhi lamba"
+      },
+      "files": {
+        "night.txt": "आज रात बर्फबारी\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "night.txt",
+            "20"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "15 letters, 41 bytes: too long by 21",
+          "say": {
+            "en": "The bulletin has 15 letters and the limit is 20, but the radio counts bytes: this one has 41.",
+            "hg": "Bulletin me 15 letters hain aur limit 20 hai, par radio bytes ginta hai: isme 41 hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "hidden": false,
+      "title": {
+        "en": "An empty bulletin fits",
+        "hg": "Khaali bulletin fit hota hai"
+      },
+      "files": {
+        "quiet.txt": "Calm\n\nClear\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "quiet.txt",
+            "5"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "4 letters, 4 bytes: sent\n  heard: Calm\n0 letters, 0 bytes: sent\n  heard:\n5 letters, 5 bytes: sent\n  heard: Clear"
+        }
+      ]
+    },
+    {
+      "id": "at-the-limit",
+      "hidden": true,
+      "title": {
+        "en": "Exactly the limit fits, one byte more does not",
+        "hg": "Theek limit fit hai, ek byte zyada nahi"
+      },
+      "files": {
+        "edge.txt": "Salt ₹24/-\nRohni at 9°C\nRoad is open\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "edge.txt",
+            "12"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "10 letters, 12 bytes: sent\n  heard: Salt ₹24/-\n12 letters, 13 bytes: too long by 1\n12 letters, 12 bytes: sent\n  heard: Road is open",
+          "say": {
+            "en": "One of these bulletins has exactly 12 bytes and the limit is 12: it fits. The one with 13 does not.",
+            "hg": "Inme se ek bulletin me theek 12 bytes hain aur limit 12 hai: wo fit hota hai. 13 wala nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "emoji",
+      "hidden": true,
+      "title": {
+        "en": "Bulletins with emoji",
+        "hg": "Emoji wale bulletins"
+      },
+      "files": {
+        "signs.txt": "Rain 🌧\nSnow 🏔 and 🧣\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "signs.txt",
+            "30"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "7 letters, 9 bytes: sent\n  heard: Rain 🌧\n14 letters, 18 bytes: sent\n  heard: Snow 🏔 and 🧣"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Pahadi radio ke bulletins",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dekho starter doosre bulletin ke liye kya print karta hai: 33 bytes, jabki radio ne 34 bheje. Kis letter ko baakiyon se zyada jagah chahiye?",
+        "Text ki `length` letters ginti hai. `Buffer` ke paas ye batane ka tareeka hai ki text kitne bytes leta hai, aur Buffer ka ek method phir se text banata hai.",
+        "Bytes ke liye `Buffer.byteLength` lo aur usi number ki limit se tulna karo, limit khud bhi shaamil. `receive` me `toString` ko utf8 ke saath call karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
