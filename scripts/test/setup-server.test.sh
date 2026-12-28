@@ -72,6 +72,17 @@ if setup badrobots DOMAIN=exam.college.in ROBOTS=nofollow; then fail "ROBOTS oth
   check "ROBOTS other than noindex is refused" 'grep -q "ROBOTS is noindex or empty" "$work/badrobots.log"'
 fi
 
+# --- Code Studio's web judge: off unless asked for, kept once it is ------------
+check "web judge: not set up unless asked for" '[[ -z "$(get one WEB_JUDGE)" && -z "$(get one WEB_RUNNER_URL)" ]]'
+setup split DOMAIN=api.staging.example.in WEB_JUDGE=on STUDIO_PREVIEW_ORIGIN=https://preview.example.in
+setup split DOMAIN=api.staging.example.in
+check "web judge: on, its address follows, and both are kept" '[[ "$(get split WEB_RUNNER_URL)" == http://webjudge:4000 && "$(get split STUDIO_PREVIEW_ORIGIN)" == https://preview.example.in ]]'
+setup split DOMAIN=api.staging.example.in WEB_JUDGE=off
+check "web judge: off again, its address goes" '[[ -z "$(get split WEB_RUNNER_URL)" ]]'
+if setup badpreview DOMAIN=exam.college.in STUDIO_PREVIEW_ORIGIN='https://a.in; script-src *'; then fail "a preview origin that is not one is refused"; else
+  check "a preview origin that is not one is refused" 'grep -q "STUDIO_PREVIEW_ORIGIN should be" "$work/badpreview.log"'
+fi
+
 # --- the commit: what the deploy says, else the checkout's; never kept -------
 sha=0123456789abcdef0123456789abcdef01234567
 setup split DOMAIN=api.staging.example.in GIT_SHA="$sha"

@@ -41,6 +41,10 @@ jobs:
       - run: sudo -E env "PATH=$PATH" npx vitest run
         working-directory: packages/runner
 
+      # The web judge's too: its browser in a slot's sandbox, against hostile pages. The hosted image has Chrome.
+      - run: sudo -E env "PATH=$PATH" REQUIRE_CHROMIUM=1 npx vitest run
+        working-directory: packages/webjudge
+
       - run: npm run build -w @parikshaa/web
       - run: npm run build -w @parikshaa/console
 
@@ -108,6 +112,13 @@ jobs:
           push: false
           cache-from: type=gha,scope=runner
           cache-to: type=gha,mode=max,scope=runner
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile.webjudge
+          push: false
+          cache-from: type=gha,scope=webjudge
+          cache-to: type=gha,mode=max,scope=webjudge
 
   # docs/DEPLOY-AWS.md: the AWS setup is code, held to what it promises
   # without an AWS account. The Terraform is formatted and valid, its tests

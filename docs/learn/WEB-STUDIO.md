@@ -19,3 +19,37 @@ What was built from [CODE-STUDIO.md](CODE-STUDIO.md) sections 1, 2, 3.2, 4 and 6
 - **Counts:** a web problem is in no `bySubject` count and in none of the public headline numbers ("N problems").
 - **Import:** folders `W0`-`W3` of `content/launch`, one track `web` whose four modules every folder's manifest names. Stage names `W0 W1 …` are taken by
   `content-import-vm.sh`. `gates: produce` needs no judge.
+
+## The web judge
+
+`packages/webjudge`, image `Dockerfile.webjudge`, service `webjudge` in `docker-compose.yml` (profile `webjudge`, off by default). It speaks the code
+runner's protocol (`POST /run`, the same token) and takes the language `web` alone; `WebRoutedRunner` (`packages/runner/src/backend.ts`) sends it web
+projects once `WEB_RUNNER_URL` is set. Real headless Chromium, so structure, behaviour, computed style, layout at several widths and hover are all judged.
+
+**One submission:** one Chromium, a fresh browser context (own storage) for each check, killed at the end with every process of its uid. The learner's
+files are served from memory at an origin that exists only there. `runWebCheck` (core, the same code as the Studio's Run) drives it with real mouse and key events.
+
+**What a page cannot do**, and the test in `judge.test.ts` that holds it:
+
+| The page tries to | What stops it |
+|---|---|
+| Read a hidden check | Checks stay in the judge's process, another uid's. Questions run in an isolated JavaScript world: the page sees no selector, call or stack of them |
+| Fake a pass by patching `querySelector`, `getComputedStyle`, … | The isolated world has built-ins of its own; only the real document counts |
+| Reach the network (fetch, image, socket, WebRTC, form, navigation) | A network namespace with no interface but a dead loopback; an internal Docker network; CSP; every request but the project's own refused; no name resolves |
+| Reach the API or the code runner | The same namespace; the judge has an internal network of its own, with the API alone on it |
+| Loop for ever, at load or on a click | Told by processor time burned while a question waits (2.5 s), browser killed, the next check starts a new one. A judge that is only slow gives no verdict: the learner is asked to try again |
+| Stay alive | Process namespace and slot uid killed after each submission; no worker or service worker |
+| Take the memory | 192 MB of JavaScript heap a page, 1 GB the container; a crash is that check's verdict |
+| Read a file, open a page, hold it with `alert` | CSP and an unprivileged uid; opened pages are closed; dialogs are answered |
+
+The kernel boundary is gVisor, as for the runner; Chromium's own sandbox is off because each run is refused the namespaces it needs. What stays true: a
+learner may write a page that satisfies a check without solving the problem in spirit, so hidden checks use other data, widths and keyboard.
+
+**Measured (28 Dec 2026):** a small project with 8 checks takes 2 to 3 s and at most 175 MB (PSS) without gVisor; under gVisor (`runsc` 20260727, busy 4-CPU
+machine) about 8 s, 0.7 to 0.8 s a check. On a 2-CPU VM one browser at a time (`WEB_JUDGE_SLOTS=1`) is right.
+
+**To turn it on:** `sudo WEB_JUDGE=on ./scripts/setup-server.sh` (kept for later deploys; `off` removes it), then Learn settings → `webStudio`. The container checks
+its sandbox and judges one page at start, and does not serve if either fails.
+
+**Not verified here:** building the image (this session cannot reach Debian's mirror; CI's `docker` job builds it), and the whole container under Docker with `runsc`.
+The judge itself, with every sandbox layer but the container's own seccomp profile, was run under `runsc do`.
