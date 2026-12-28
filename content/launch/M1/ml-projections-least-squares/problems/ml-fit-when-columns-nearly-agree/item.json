@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-fit-when-columns-nearly-agree",
+  "version": 1,
+  "title": "Microphones that hear nearly the same",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "least-squares",
+      "qr"
+    ],
+    "patterns": [
+      "qr-decomposition",
+      "householder-reflection",
+      "numerical-stability"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is least squares through the QR factors instead of the normal equations.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Projections and least squares",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has `m` and `n` on one line, then `m` lines, each with the `n` numbers of a row of `A` and, last, its number of `y`.",
+  "output_format": "For every case three lines: the weights, the `fresh` lengths, and `left`, all with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 8, n ≤ m ≤ 12000`\n- `the sum of m · n over all cases ≤ 36000`\n- `-1000 ≤ A[i][j] ≤ 1000`\n- `-100000 ≤ y[i] ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 12000,
+      "note": "at least n; the sum of m times n over all cases is at most 36000"
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one sample and one microphone.",
+    "multiple_answers": "No column is a mix of the others, so the best mix is unique.",
+    "floating": "All numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-times-itself.py"
+      },
+      "expect": "WA",
+      "why": "Solves from the table times itself, which squares the closeness of the columns and throws away half of the digits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-near-side-mirror.py"
+      },
+      "expect": "WA",
+      "why": "Always lands on the positive side, so for a column that already lies along its axis the mirror is a difference of two equal numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-straight-from-the-old-columns.py"
+      },
+      "expect": "WA",
+      "why": "Takes every column's shares from the old columns in one go, so with close columns the new directions are not at right angles."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-diagonal-with-its-sign.py"
+      },
+      "expect": "WA",
+      "why": "Prints the diagonal of the triangle as it is, but a length is never negative."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n3 1 13\n4 3 4\n0 2 9\n",
+          "expected": "1.000000 2.000000\n5.000000 2.236068\n11.180340\n",
+          "explanation": "The mix 1 and 2 gives 5, 10, 4. What is left, 8, -6, 5, is at a right angle to both columns, and its length is the root of 125. The first column has length 5. Of the second column it can make (1.8, 2.4, 0); (-0.8, 0.6, 2) stays fresh."
+        },
+        {
+          "input": "2\n1 1\n-2 6\n2 2\n0 2 4\n1 1 3\n",
+          "expected": "-3.000000\n2.000000\n0.000000\n1.000000 2.000000\n1.000000 2.000000\n0.000000\n",
+          "explanation": "Case 1 has one number, and a length is positive. In case 2 the first column is (0, 1), so only the 2 on top of the second column is fresh. Both cases are matched exactly."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n5 0\n",
+          "note": "one sample, one microphone"
+        },
+        {
+          "input": "1\n2 1\n3 0\n4 0\n",
+          "note": "silence in y"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n1000 -1000 100000\n-1000 -1000 -100000\n1000 1000 100000\n",
+          "note": "largest numbers of both signs"
+        },
+        {
+          "input": "1\n3 3\n0 0 2 8\n0 5 1 -6\n4 1 1 9\n",
+          "note": "as many samples as microphones, mirrored order"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n500 500.001 1500.002\n-300 -300.002 -900.004\n800 800.001 2400.002\n100 99.999 299.998\n",
+          "note": "two microphones that differ in the fifth digit"
+        },
+        {
+          "input": "1\n4 2\n1000 1000 5000\n0.00001 0.00102 0.00305\n0 0.001 0.003\n0.00002 0 0.00004\n",
+          "note": "columns already along their axes, with tiny numbers beside them"
+        },
+        {
+          "input": "1\n4 3\n1 1 1 6\n1 -1 1 0\n1 1 -1 4\n1 -1 -1 3\n",
+          "note": "the columns are at right angles already"
+        },
+        {
+          "input": "1\n3 2\n1 1 4\n0 0 1\n0 3 5\n",
+          "note": "the first number of a column becomes zero on the way"
+        },
+        {
+          "input": "1\n5 2\n1 999.998 2001.0\n1 999.999 2001.5\n1 1000 2002.1\n1 999.997 2000.4\n1 999.996 2000.1\n",
+          "note": "a column of ones and a clock that hardly moves"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          7,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          4,
+          "ones"
+        ],
+        [
+          13,
+          40,
+          5,
+          4,
+          "square"
+        ],
+        [
+          14,
+          40,
+          8,
+          3,
+          "close"
+        ],
+        [
+          15,
+          40,
+          8,
+          4,
+          "chain"
+        ],
+        [
+          16,
+          50,
+          12,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12000,
+          3,
+          "full"
+        ],
+        [
+          22,
+          4,
+          1100,
+          8,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          40,
+          6,
+          "close"
+        ],
+        [
+          32,
+          40,
+          40,
+          6,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A move that keeps all lengths, done to `A` and to `y` together, keeps the best mix. Which moves of that kind turn a column into something simple?",
+    "Clear the columns one after another below the diagonal, with one mirror each, and send `y` through the same mirrors. The mirror for column $j$ must not touch the rows above $j$.",
+    "At the end `A` is a triangle with zeros under it. The top `n` numbers of the new `y` give the weights from the last one upwards, no weight can touch the numbers below them, and the diagonal tells how fresh each column was."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · n^2) steps on exact fractions",
+      "space": "O(m · n)",
+      "summary": "Do the school method in exact fractions, where no digit can be lost: take from every column its share along the earlier ones, then work back to the weights."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · n^2)",
+      "space": "O(m · n)",
+      "summary": "Put y beside the table, clear one column after another with a mirror, then read the weights from the triangle, the fresh lengths from its diagonal and the miss from the rest of y."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Microphones come closer and closer to each other. A table shows the true weights and the weights found in two ways, and a plot shows how many correct digits each way still has. A control sets the number of microphones.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"mics","kind":"choice","label":{"en":"Microphones","hi-Latn":"Microphones"},"values":["2","3","4"],"start":0}],"marks":[{"type":"segments","pairs":[[0,6,7.5,6]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,16]],"tone":"bad"},{"type":"dots","points":[[0,16]],"tone":"good"},{"type":"dots","points":[[0,16]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,16]],"tone":"good","big":true},{"type":"line","points":[[0,16],[1,14.51]],"tone":"bad"},{"type":"line","points":[[0,16],[1,15.83]],"tone":"good"},{"type":"dots","points":[[1,14.51]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,15.83]],"tone":"good","big":true},{"type":"line","points":[[0,16],[1,14.51],[2,12.54]],"tone":"bad"},{"type":"line","points":[[0,16],[1,15.83],[2,14.93]],"tone":"good"},{"type":"dots","points":[[2,12.54]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2,14.93]],"tone":"good","big":true},{"type":"line","points":[[0,16],[1,14.51],[2,12.54],[3,10.03]],"tone":"bad"},{"type":"line","points":[[0,16],[1,15.83],[2,14.93],[3,14.12]],"tone":"good"},{"type":"dots","points":[[3,10.03]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[3,14.12]],"tone":"good","big":true},{"type":"line","points":[[0,16],[1,14.51],[2,12.54],[3,10.03],[4,8.596]],"tone":"bad"},{"type":"line","points":[[0,16],[1,15.83],[2,14.93],[3,14.12],[4,12.93]],"tone":"good"},{"type":"dots","points":[[4,8.596]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[4,12.93]],"tone":"good","big":true},{"type":"line","points":[[0,16],[1,14.51],[2,12.54],[3,10.03],[4,8.596],[5,6.774]],"tone":"bad"},{"type":"line","points":[[0,16],[1,15.83],[2,14.93],[3,14.12],[4,12.93],[5,11.8]],"tone":"good"},{"type":"dots","points":[[5,6.774]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5,11.8]],"tone":"good","big":true},{"type":"line","points":[[0,16],[1,14.51],[2,12.54],[3,10.03],[4,8.596],[5,6.774],[6,4.213]],"tone":"bad"},{"type":"line","points":[[0,16],[1,15.83],[2,14.93],[3,14.12],[4,12.93],[5,11.8],[6,10.58]],"tone":"good"},{"type":"dots","points":[[6,4.213]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[6,10.58]],"tone":"good","big":true},{"type":"line","points":[[0,16],[1,14.51],[2,12.54],[3,10.03],[4,8.596],[5,6.774],[6,4.213],[7,2.858]],"tone":"bad"},{"type":"line","points":[[0,16],[1,15.83],[2,14.93],[3,14.12],[4,12.93],[5,11.8],[6,10.58],[7,9.422]],"tone":"good"},{"type":"dots","points":[[7,2.858]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[7,9.422]],"tone":"good","big":true},{"type":"dots","points":[[0,15.35]],"tone":"bad"},{"type":"dots","points":[[0,15.83]],"tone":"good"},{"type":"dots","points":[[0,15.35]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,15.83]],"tone":"good","big":true},{"type":"line","points":[[0,15.35],[1,13.9]],"tone":"bad"},{"type":"line","points":[[0,15.83],[1,15.35]],"tone":"good"},{"type":"dots","points":[[1,13.9]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,15.35]],"tone":"good","big":true},{"type":"line","points":[[0,15.35],[1,13.9],[2,11.66]],"tone":"bad"},{"type":"line","points":[[0,15.83],[1,15.35],[2,14.49]],"tone":"good"},{"type":"dots","points":[[2,11.66]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2,14.49]],"tone":"good","big":true},{"type":"line","points":[[0,15.35],[1,13.9],[2,11.66],[3,9.809]],"tone":"bad"},{"type":"line","points":[[0,15.83],[1,15.35],[2,14.49],[3,13.36]],"tone":"good"},{"type":"dots","points":[[3,9.809]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[3,13.36]],"tone":"good","big":true},{"type":"line","points":[[0,15.35],[1,13.9],[2,11.66],[3,9.809],[4,7.736]],"tone":"bad"},{"type":"line","points":[[0,15.83],[1,15.35],[2,14.49],[3,13.36],[4,12.88]],"tone":"good"},{"type":"dots","points":[[4,7.736]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[4,12.88]],"tone":"good","big":true},{"type":"line","points":[[0,15.35],[1,13.9],[2,11.66],[3,9.809],[4,7.736],[5,5.759]],"tone":"bad"},{"type":"line","points":[[0,15.83],[1,15.35],[2,14.49],[3,13.36],[4,12.88],[5,11.04]],"tone":"good"},{"type":"dots","points":[[5,5.759]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5,11.04]],"tone":"good","big":true},{"type":"line","points":[[0,15.35],[1,13.9],[2,11.66],[3,9.809],[4,7.736],[5,5.759],[6,3.702]],"tone":"bad"},{"type":"line","points":[[0,15.83],[1,15.35],[2,14.49],[3,13.36],[4,12.88],[5,11.04],[6,11.08]],"tone":"good"},{"type":"dots","points":[[6,3.702]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[6,11.08]],"tone":"good","big":true},{"type":"line","points":[[0,15.35],[1,13.9],[2,11.66],[3,9.809],[4,7.736],[5,5.759],[6,3.702],[7,1.841]],"tone":"bad"},{"type":"line","points":[[0,15.83],[1,15.35],[2,14.49],[3,13.36],[4,12.88],[5,11.04],[6,11.08],[7,9.038]],"tone":"good"},{"type":"dots","points":[[7,1.841]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[7,9.038]],"tone":"good","big":true},{"type":"dots","points":[[0,15.53]],"tone":"bad"},{"type":"dots","points":[[0,15.35]],"tone":"good"},{"type":"dots","points":[[0,15.53]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,15.35]],"tone":"good","big":true},{"type":"line","points":[[0,15.53],[1,12.71]],"tone":"bad"},{"type":"line","points":[[0,15.35],[1,14.98]],"tone":"good"},{"type":"dots","points":[[1,12.71]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,14.98]],"tone":"good","big":true},{"type":"line","points":[[0,15.53],[1,12.71],[2,11.69]],"tone":"bad"},{"type":"line","points":[[0,15.35],[1,14.98],[2,14.23]],"tone":"good"},{"type":"dots","points":[[2,11.69]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2,14.23]],"tone":"good","big":true},{"type":"line","points":[[0,15.53],[1,12.71],[2,11.69],[3,9.393]],"tone":"bad"},{"type":"line","points":[[0,15.35],[1,14.98],[2,14.23],[3,12.37]],"tone":"good"},{"type":"dots","points":[[3,9.393]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[3,12.37]],"tone":"good","big":true},{"type":"line","points":[[0,15.53],[1,12.71],[2,11.69],[3,9.393],[4,7.439]],"tone":"bad"},{"type":"line","points":[[0,15.35],[1,14.98],[2,14.23],[3,12.37],[4,12.17]],"tone":"good"},{"type":"dots","points":[[4,7.439]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[4,12.17]],"tone":"good","big":true},{"type":"line","points":[[0,15.53],[1,12.71],[2,11.69],[3,9.393],[4,7.439],[5,5.105]],"tone":"bad"},{"type":"line","points":[[0,15.35],[1,14.98],[2,14.23],[3,12.37],[4,12.17],[5,10.97]],"tone":"good"},{"type":"dots","points":[[5,5.105]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5,10.97]],"tone":"good","big":true},{"type":"line","points":[[0,15.53],[1,12.71],[2,11.69],[3,9.393],[4,7.439],[5,5.105],[6,3.058]],"tone":"bad"},{"type":"line","points":[[0,15.35],[1,14.98],[2,14.23],[3,12.37],[4,12.17],[5,10.97],[6,9.788]],"tone":"good"},{"type":"dots","points":[[6,3.058]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[6,9.788]],"tone":"good","big":true},{"type":"line","points":[[0,15.53],[1,12.71],[2,11.69],[3,9.393],[4,7.439],[5,5.105],[6,3.058],[7,1.481]],"tone":"bad"},{"type":"line","points":[[0,15.35],[1,14.98],[2,14.23],[3,12.37],[4,12.17],[5,10.97],[6,9.788],[7,8.884]],"tone":"good"},{"type":"dots","points":[[7,1.481]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[7,8.884]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"The microphones differ by about 1.. Squaring the table first leaves 16.0 correct digits, the careful way 16.0.","hi-Latn":"Microphones mein lagbhag 1. ka farq hai. Pehle table square karne par 16.0 sahi digits bachte hain, dhyaan wale tareeke mein 16.0."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"]],"tones":[[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,1,2,3,4],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"1.","tone":"main"},{"label":"Squared","value":"16.0 digits","tone":"bad"},{"label":"Careful","value":"16.0 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.1. Squaring the table first leaves 14.5 correct digits, the careful way 15.8.","hi-Latn":"Microphones mein lagbhag 0.1 ka farq hai. Pehle table square karne par 14.5 sahi digits bachte hain, dhyaan wale tareeke mein 15.8."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"]],"tones":[[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,5,6,7,8],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.1","tone":"main"},{"label":"Squared","value":"14.5 digits","tone":"bad"},{"label":"Careful","value":"15.8 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.01. Squaring the table first leaves 12.5 correct digits, the careful way 14.9.","hi-Latn":"Microphones mein lagbhag 0.01 ka farq hai. Pehle table square karne par 12.5 sahi digits bachte hain, dhyaan wale tareeke mein 14.9."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"]],"tones":[[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,9,10,11,12],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.01","tone":"main"},{"label":"Squared","value":"12.5 digits","tone":"bad"},{"label":"Careful","value":"14.9 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.001. Squaring the table first leaves 10.0 correct digits, the careful way 14.1.","hi-Latn":"Microphones mein lagbhag 0.001 ka farq hai. Pehle table square karne par 10.0 sahi digits bachte hain, dhyaan wale tareeke mein 14.1."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"]],"tones":[[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,13,14,15,16],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.001","tone":"main"},{"label":"Squared","value":"10.0 digits","tone":"bad"},{"label":"Careful","value":"14.1 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.0001. Squaring the table first leaves 8.6 correct digits, the careful way 12.9.","hi-Latn":"Microphones mein lagbhag 0.0001 ka farq hai. Pehle table square karne par 8.6 sahi digits bachte hain, dhyaan wale tareeke mein 12.9."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"]],"tones":[[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,17,18,19,20],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.0001","tone":"main"},{"label":"Squared","value":"8.6 digits","tone":"bad"},{"label":"Careful","value":"12.9 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.00001. Squaring the table first leaves 6.8 correct digits, the careful way 11.8.","hi-Latn":"Microphones mein lagbhag 0.00001 ka farq hai. Pehle table square karne par 6.8 sahi digits bachte hain, dhyaan wale tareeke mein 11.8."},"panels":[{"type":"cells","rows":[["2","2.000001","2.000000"],["-1","-1.000001","-1.000000"]],"tones":[[null,"bad","good"],[null,"bad","good"]],"rowNames":["mic 1","mic 2"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,21,22,23,24],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.00001","tone":"main"},{"label":"Squared","value":"6.8 digits","tone":"bad"},{"label":"Careful","value":"11.8 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.000001. Squaring the table first leaves 4.2 correct digits, the careful way 10.6.","hi-Latn":"Microphones mein lagbhag 0.000001 ka farq hai. Pehle table square karne par 4.2 sahi digits bachte hain, dhyaan wale tareeke mein 10.6."},"panels":[{"type":"cells","rows":[["2","2.000184","2.000000"],["-1","-1.000184","-1.000000"]],"tones":[[null,"bad","good"],[null,"bad","good"]],"rowNames":["mic 1","mic 2"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,25,26,27,28],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.000001","tone":"main"},{"label":"Squared","value":"4.2 digits","tone":"bad"},{"label":"Careful","value":"10.6 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.0000001. Squaring the table first leaves 2.9 correct digits, the careful way 9.4.","hi-Latn":"Microphones mein lagbhag 0.0000001 ka farq hai. Pehle table square karne par 2.9 sahi digits bachte hain, dhyaan wale tareeke mein 9.4."},"panels":[{"type":"cells","rows":[["2","1.995843","2.000000"],["-1","-0.995843","-1.000000"]],"tones":[[null,"bad","good"],[null,"bad","good"]],"rowNames":["mic 1","mic 2"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,29,30,31,32],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.0000001","tone":"main"},{"label":"Squared","value":"2.9 digits","tone":"bad"},{"label":"Careful","value":"9.4 digits","tone":"good"}]}]},{"frames":[{"caption":{"en":"The microphones differ by about 1.. Squaring the table first leaves 15.4 correct digits, the careful way 15.8.","hi-Latn":"Microphones mein lagbhag 1. ka farq hai. Pehle table square karne par 15.4 sahi digits bachte hain, dhyaan wale tareeke mein 15.8."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"],["3","3.000000","3.000000"]],"tones":[[null,"good","good"],[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2","mic 3"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,33,34,35,36],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"1.","tone":"main"},{"label":"Squared","value":"15.4 digits","tone":"bad"},{"label":"Careful","value":"15.8 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.1. Squaring the table first leaves 13.9 correct digits, the careful way 15.4.","hi-Latn":"Microphones mein lagbhag 0.1 ka farq hai. Pehle table square karne par 13.9 sahi digits bachte hain, dhyaan wale tareeke mein 15.4."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"],["3","3.000000","3.000000"]],"tones":[[null,"good","good"],[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2","mic 3"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,37,38,39,40],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.1","tone":"main"},{"label":"Squared","value":"13.9 digits","tone":"bad"},{"label":"Careful","value":"15.4 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.01. Squaring the table first leaves 11.7 correct digits, the careful way 14.5.","hi-Latn":"Microphones mein lagbhag 0.01 ka farq hai. Pehle table square karne par 11.7 sahi digits bachte hain, dhyaan wale tareeke mein 14.5."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"],["3","3.000000","3.000000"]],"tones":[[null,"good","good"],[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2","mic 3"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,41,42,43,44],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.01","tone":"main"},{"label":"Squared","value":"11.7 digits","tone":"bad"},{"label":"Careful","value":"14.5 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.001. Squaring the table first leaves 9.8 correct digits, the careful way 13.4.","hi-Latn":"Microphones mein lagbhag 0.001 ka farq hai. Pehle table square karne par 9.8 sahi digits bachte hain, dhyaan wale tareeke mein 13.4."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"],["3","3.000000","3.000000"]],"tones":[[null,"good","good"],[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2","mic 3"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,45,46,47,48],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.001","tone":"main"},{"label":"Squared","value":"9.8 digits","tone":"bad"},{"label":"Careful","value":"13.4 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.0001. Squaring the table first leaves 7.7 correct digits, the careful way 12.9.","hi-Latn":"Microphones mein lagbhag 0.0001 ka farq hai. Pehle table square karne par 7.7 sahi digits bachte hain, dhyaan wale tareeke mein 12.9."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"],["3","3.000000","3.000000"]],"tones":[[null,"good","good"],[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2","mic 3"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,49,50,51,52],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.0001","tone":"main"},{"label":"Squared","value":"7.7 digits","tone":"bad"},{"label":"Careful","value":"12.9 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.00001. Squaring the table first leaves 5.8 correct digits, the careful way 11.0.","hi-Latn":"Microphones mein lagbhag 0.00001 ka farq hai. Pehle table square karne par 5.8 sahi digits bachte hain, dhyaan wale tareeke mein 11.0."},"panels":[{"type":"cells","rows":[["2","2.000002","2.000000"],["-1","-1.000005","-1.000000"],["3","3.000003","3.000000"]],"tones":[[null,"bad","good"],[null,"bad","good"],[null,"bad","good"]],"rowNames":["mic 1","mic 2","mic 3"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,53,54,55,56],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.00001","tone":"main"},{"label":"Squared","value":"5.8 digits","tone":"bad"},{"label":"Careful","value":"11.0 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.000001. Squaring the table first leaves 3.7 correct digits, the careful way 11.1.","hi-Latn":"Microphones mein lagbhag 0.000001 ka farq hai. Pehle table square karne par 3.7 sahi digits bachte hain, dhyaan wale tareeke mein 11.1."},"panels":[{"type":"cells","rows":[["2","1.999404","2.000000"],["-1","-0.999462","-1.000000"],["3","3.000058","3.000000"]],"tones":[[null,"bad","good"],[null,"bad","good"],[null,"bad","good"]],"rowNames":["mic 1","mic 2","mic 3"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,57,58,59,60],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.000001","tone":"main"},{"label":"Squared","value":"3.7 digits","tone":"bad"},{"label":"Careful","value":"11.1 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.0000001. Squaring the table first leaves 1.8 correct digits, the careful way 9.0.","hi-Latn":"Microphones mein lagbhag 0.0000001 ka farq hai. Pehle table square karne par 1.8 sahi digits bachte hain, dhyaan wale tareeke mein 9.0."},"panels":[{"type":"cells","rows":[["2","2.010344","2.000000"],["-1","-0.967055","-1.000000"],["3","2.956712","3.000000"]],"tones":[[null,"bad","good"],[null,"bad","good"],[null,"bad","good"]],"rowNames":["mic 1","mic 2","mic 3"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,61,62,63,64],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.0000001","tone":"main"},{"label":"Squared","value":"1.8 digits","tone":"bad"},{"label":"Careful","value":"9.0 digits","tone":"good"}]}]},{"frames":[{"caption":{"en":"The microphones differ by about 1.. Squaring the table first leaves 15.5 correct digits, the careful way 15.4.","hi-Latn":"Microphones mein lagbhag 1. ka farq hai. Pehle table square karne par 15.5 sahi digits bachte hain, dhyaan wale tareeke mein 15.4."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"],["3","3.000000","3.000000"],["1","1.000000","1.000000"]],"tones":[[null,"good","good"],[null,"good","good"],[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2","mic 3","mic 4"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,65,66,67,68],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"1.","tone":"main"},{"label":"Squared","value":"15.5 digits","tone":"bad"},{"label":"Careful","value":"15.4 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.1. Squaring the table first leaves 12.7 correct digits, the careful way 15.0.","hi-Latn":"Microphones mein lagbhag 0.1 ka farq hai. Pehle table square karne par 12.7 sahi digits bachte hain, dhyaan wale tareeke mein 15.0."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"],["3","3.000000","3.000000"],["1","1.000000","1.000000"]],"tones":[[null,"good","good"],[null,"good","good"],[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2","mic 3","mic 4"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,69,70,71,72],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.1","tone":"main"},{"label":"Squared","value":"12.7 digits","tone":"bad"},{"label":"Careful","value":"15.0 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.01. Squaring the table first leaves 11.7 correct digits, the careful way 14.2.","hi-Latn":"Microphones mein lagbhag 0.01 ka farq hai. Pehle table square karne par 11.7 sahi digits bachte hain, dhyaan wale tareeke mein 14.2."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"],["3","3.000000","3.000000"],["1","1.000000","1.000000"]],"tones":[[null,"good","good"],[null,"good","good"],[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2","mic 3","mic 4"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,73,74,75,76],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.01","tone":"main"},{"label":"Squared","value":"11.7 digits","tone":"bad"},{"label":"Careful","value":"14.2 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.001. Squaring the table first leaves 9.4 correct digits, the careful way 12.4.","hi-Latn":"Microphones mein lagbhag 0.001 ka farq hai. Pehle table square karne par 9.4 sahi digits bachte hain, dhyaan wale tareeke mein 12.4."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"],["3","3.000000","3.000000"],["1","1.000000","1.000000"]],"tones":[[null,"good","good"],[null,"good","good"],[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2","mic 3","mic 4"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,77,78,79,80],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.001","tone":"main"},{"label":"Squared","value":"9.4 digits","tone":"bad"},{"label":"Careful","value":"12.4 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.0001. Squaring the table first leaves 7.4 correct digits, the careful way 12.2.","hi-Latn":"Microphones mein lagbhag 0.0001 ka farq hai. Pehle table square karne par 7.4 sahi digits bachte hain, dhyaan wale tareeke mein 12.2."},"panels":[{"type":"cells","rows":[["2","2.000000","2.000000"],["-1","-1.000000","-1.000000"],["3","3.000000","3.000000"],["1","1.000000","1.000000"]],"tones":[[null,"good","good"],[null,"good","good"],[null,"good","good"],[null,"good","good"]],"rowNames":["mic 1","mic 2","mic 3","mic 4"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,81,82,83,84],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.0001","tone":"main"},{"label":"Squared","value":"7.4 digits","tone":"bad"},{"label":"Careful","value":"12.2 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.00001. Squaring the table first leaves 5.1 correct digits, the careful way 11.0.","hi-Latn":"Microphones mein lagbhag 0.00001 ka farq hai. Pehle table square karne par 5.1 sahi digits bachte hain, dhyaan wale tareeke mein 11.0."},"panels":[{"type":"cells","rows":[["2","2.000024","2.000000"],["-1","-1.000006","-1.000000"],["3","2.999986","3.000000"],["1","0.999997","1.000000"]],"tones":[[null,"bad","good"],[null,"bad","good"],[null,"bad","good"],[null,"bad","good"]],"rowNames":["mic 1","mic 2","mic 3","mic 4"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,85,86,87,88],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.00001","tone":"main"},{"label":"Squared","value":"5.1 digits","tone":"bad"},{"label":"Careful","value":"11.0 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.000001. Squaring the table first leaves 3.1 correct digits, the careful way 9.8.","hi-Latn":"Microphones mein lagbhag 0.000001 ka farq hai. Pehle table square karne par 3.1 sahi digits bachte hain, dhyaan wale tareeke mein 9.8."},"panels":[{"type":"cells","rows":[["2","2.002445","2.000000"],["-1","-0.998292","-1.000000"],["3","2.998470","3.000000"],["1","0.997378","1.000000"]],"tones":[[null,"bad","good"],[null,"bad","good"],[null,"bad","good"],[null,"bad","good"]],"rowNames":["mic 1","mic 2","mic 3","mic 4"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,89,90,91,92],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.000001","tone":"main"},{"label":"Squared","value":"3.1 digits","tone":"bad"},{"label":"Careful","value":"9.8 digits","tone":"good"}]},{"caption":{"en":"The microphones differ by about 0.0000001. Squaring the table first leaves 1.5 correct digits, the careful way 8.9.","hi-Latn":"Microphones mein lagbhag 0.0000001 ka farq hai. Pehle table square karne par 1.5 sahi digits bachte hain, dhyaan wale tareeke mein 8.9."},"panels":[{"type":"cells","rows":[["2","1.924203","2.000000"],["-1","-1.075252","-1.000000"],["3","3.051942","3.000000"],["1","1.099107","1.000000"]],"tones":[[null,"bad","good"],[null,"bad","good"],[null,"bad","good"],[null,"bad","good"]],"rowNames":["mic 1","mic 2","mic 3","mic 4"],"colNames":["true","squared","careful"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"plot","x":[0,7.5],"y":[0,17],"marks":[0,93,94,95,96],"xLabel":"closeness: the gap is 1 / 10^x","yLabel":"correct digits"}],"readouts":[{"label":"Gap","value":"0.0000001","tone":"main"},{"label":"Squared","value":"1.5 digits","tone":"bad"},{"label":"Careful","value":"8.9 digits","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why solve least squares with QR and not from the table A-transposed times A?",
+    "back": "The product squares the closeness of the columns: a gap of 1 in a million becomes 1 in a million million, and half the digits are gone. Mirrors keep every length. Turn A into a triangle, send y through the same mirrors, solve the triangle; the rest of y is the miss."
+  },
+  "related": [
+    "ml-one-mirror-zeros-a-column",
+    "ml-square-up-the-edges",
+    "ml-last-peg-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Microphones jo lagbhag ek jaisa sunte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line par `m` aur `n` hain, phir `m` lines, har ek mein `A` ki ek row ke `n` numbers aur aakhir mein uska `y` ka number.",
+      "output_format": "Har case ke liye teen lines: weights, `fresh` lengths, aur `left`, sab 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 8, n ≤ m ≤ 12000`\n- `the sum of m · n over all cases ≤ 36000`\n- `-1000 ≤ A[i][j] ≤ 1000`\n- `-100000 ≤ y[i] ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sample aur ek microphone hamesha hota hai.",
+        "multiple_answers": "Koi column baaki columns ka mix nahi hai, isliye sabse achha mix ek hi hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Aisi move jo saari lengths waisi hi rakhe, `A` aur `y` dono par ek saath karo to sabse achha mix nahi badalta. Is tarah ki kaunsi moves ek column ko simple bana deti hain?",
+        "Columns ko ek ke baad ek diagonal ke neeche saaf karo, har ek ke liye ek mirror, aur `y` ko bhi unhi mirrors se guzaaro. Column $j$ ka mirror $j$ se upar ki rows ko na chhue.",
+        "Ant mein `A` ek triangle hai jiske neeche zeros hain. Naye `y` ke upar ke `n` numbers aakhri weight se upar ki taraf saare weights dete hain, unke neeche ke numbers ko koi weight nahi chhu sakta, aur diagonal batata hai ki har column kitna fresh tha."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "School wala tareeka exact fractions mein karo, jahan koi digit kho hi nahi sakta: har column se pehle walon ka hissa ghatao, phir peeche ki taraf weights nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "y ko table ke saath rakho, mirrors se ek ke baad ek column saaf karo, phir triangle se weights, uske diagonal se fresh lengths aur y ke baaki hisse se miss padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mix 1 aur 2 se 5, 10, 4 milta hai. Jo bacha, 8, -6, 5, wo dono columns se right angle par hai, aur uski length 125 ka root hai. Pehle column ki length 5 hai. Doosre column mein se pehla (1.8, 2.4, 0) bana sakta hai; (-0.8, 0.6, 2) fresh bachta hai."
+            },
+            {
+              "explanation": "Case 1 mein ek hi number hai, aur length positive hoti hai. Case 2 mein pehla column (0, 1) hai, isliye doosre column mein sirf upar wala 2 fresh hai. Dono cases poori tarah match hote hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Microphones ek doosre ke paas aate jaate hain. Ek table sahi weights aur do tareekon se mile weights dikhati hai, aur ek plot dikhata hai ki har tareeke ke kitne digits ab bhi sahi hain. Control microphones ki ginti tay karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Least squares QR se kyun solve karein, A-transpose guna A se kyun nahi?",
+        "back": "Wo product columns ki nazdeeki ko square kar deta hai: million mein 1 ka gap million million mein 1 ho jaata hai, aur aadhe digits chale jaate hain. Mirrors har length ko waisa hi rakhte hain. A ko triangle banao, y ko unhi mirrors se guzaaro, triangle solve karo; y ka baaki hissa miss hai."
+      }
+    }
+  }
+}

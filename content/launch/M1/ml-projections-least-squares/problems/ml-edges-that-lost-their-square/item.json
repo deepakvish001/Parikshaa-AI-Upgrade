@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-edges-that-lost-their-square",
+  "version": 1,
+  "title": "Map corners that are no longer square",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "orthogonal-vectors",
+      "qr",
+      "debugging"
+    ],
+    "patterns": [
+      "gram-schmidt",
+      "loss-of-accuracy",
+      "debugging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program, numbers and tests; the classic loss of right angles when nearly parallel columns are made orthonormal.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Projections and least squares",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `m` and `n`; then come `m` lines with `n` numbers each.",
+  "output_format": "For every case `m` lines with the `n` numbers of a row of $Q$, with 15 decimals. If your function changed `A`, the program prints the line `the inputs were changed`, and the answer is wrong.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40, n ≤ m ≤ 2000`\n- `the sum of m · n over all cases ≤ 40000`\n- `-1000 ≤ every number ≤ 1000, at most 12 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40,
+      "note": "the sum of m * n over all cases is at most 40000"
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one arrow, and none has length 0.",
+    "multiple_answers": "On paper there is one right table. The last digits may differ; the checker looks only at the three rules.",
+    "floating": "Right angles and lengths up to 1e-12, the missing part of a column up to 1e-11 of its length."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-shadows-once.py"
+      },
+      "expect": "WA",
+      "why": "This is the program of the office: the rounding error of one subtraction grows when a short rest is stretched to length 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shadow-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Takes each shadow from the current rest, one after the other. That loses far fewer digits, but nearly parallel columns still end above the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-the-old-column.py"
+      },
+      "expect": "WA",
+      "why": "Goes round twice but works out the shadows from the column of A again, so the second round puts a whole shadow back in with the opposite sign."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-library-signs.py"
+      },
+      "expect": "WA",
+      "why": "The library's QR has good right angles, but it turns some columns round."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2\n0 5\n2 -1\n",
+          "expected": "0.000000000000000 1.000000000000000\n1.000000000000000 0.000000000000000\n",
+          "explanation": "The first arrow becomes (0, 1). The second loses its shadow (0, -1), and (5, 0) becomes (1, 0). The office's program gets this one right."
+        },
+        {
+          "input": "1\n4 3\n2 2 2\n0.00000002 0 0\n0 0.00000002 0\n0 0 0.00000002\n",
+          "expected": "1.000000000000000 0.000000007071068 0.000000004082483\n0.000000010000000 -0.707106781186547 -0.408248290463863\n0.000000000000000 0.707106781186548 -0.408248290463863\n0.000000000000000 0.000000000000000 0.816496580927726\n",
+          "explanation": "Three almost equal arrows. The second and the third clean arrow must meet at 90 degrees; the office's program gives two that meet at 60."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n-7\n",
+          "note": "one number"
+        },
+        {
+          "input": "1\n3 1\n2\n-3\n6\n",
+          "note": "one arrow"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n1000 999.9999\n-1000 -1000\n1000 1000\n",
+          "note": "largest numbers, almost parallel"
+        },
+        {
+          "input": "1\n3 3\n1 1 1\n1 1.000001 1\n1 1 1.000002\n",
+          "note": "as many arrows as rows, close to each other"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n0 0 -1\n1 0 0\n0 -1 0\n",
+          "note": "clean already"
+        },
+        {
+          "input": "1\n4 4\n1 1 0 0\n1 1.000001 0 0\n0 0 3 3\n0 0 4 4.000001\n",
+          "note": "two groups of nearly equal arrows"
+        },
+        {
+          "input": "1\n3 3\n1 -1 1\n2 -2.000001 2\n3 -3 3.000003\n",
+          "note": "nearly opposite arrows"
+        },
+        {
+          "input": "1\n3 2\n0.000001 0.000001\n0.000001 0.000002\n0.000001 0.000001\n",
+          "note": "very short arrows"
+        },
+        {
+          "input": "1\n6 6\n1 0.1 0.01 0.001 0.0001 0.00001\n1 0.2 0.04 0.008 0.0016 0.00032\n1 0.3 0.09 0.027 0.0081 0.00243\n1 0.4 0.16 0.064 0.0256 0.01024\n1 0.5 0.25 0.125 0.0625 0.03125\n1 0.6 0.36 0.216 0.1296 0.07776\n",
+          "note": "powers of six times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          6,
+          4,
+          "mild"
+        ],
+        [
+          12,
+          20,
+          7,
+          5,
+          "lean"
+        ],
+        [
+          13,
+          20,
+          7,
+          5,
+          "canal"
+        ],
+        [
+          14,
+          12,
+          14,
+          9,
+          "powers"
+        ],
+        [
+          15,
+          30,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          15,
+          12,
+          8,
+          "canal"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          40,
+          "fulllean"
+        ],
+        [
+          22,
+          20,
+          200,
+          10,
+          "fullmix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2000,
+          20,
+          "fullcanal"
+        ],
+        [
+          32,
+          6,
+          500,
+          11,
+          "fullpowers"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Take a column of length 1 that keeps a rest of only 1e-8. Every subtraction is wrong by about 1e-16. How large is that error after the rest is stretched to length 1?",
+    "Before you stretch the rest, ask it the question again: what is its dot product with the earlier columns? On paper 0, in the machine not.",
+    "Small shadows that are still in the rest can be taken away like the first ones. Work them out from the rest, not from the column of A."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · n^2)",
+      "space": "O(m · n)",
+      "summary": "Do the same steps with decimal numbers of 70 digits, so that the lost digits do not matter."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · n^2)",
+      "space": "O(m · n)",
+      "summary": "Take the shadows away twice: the second time they are worked out from the rest, which removes what rounding left behind."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Arrows that are pushed closer and closer together, ten times closer at each step. A table shows the dot product of every pair of clean arrows made by the office's program, and a plot shows how fast the worst one grows.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"arrows","kind":"choice","label":{"en":"Number of arrows","hi-Latn":"Kitne arrows"},"values":["2","3","5"],"start":1}],"marks":[{"type":"line","points":[[0,-12],[8,-12]],"tone":"second","dashed":true},{"type":"words","at":[0.3,-11],"text":{"en":"allowed","hi-Latn":"chalega"},"tone":"second"},{"type":"dots","points":[[0,-15.52]],"tone":"main"},{"type":"dots","points":[[0,-15.52]],"tone":"good","big":true},{"type":"line","points":[[0,-15.52],[1,-14.92]],"tone":"main"},{"type":"dots","points":[[1,-14.92]],"tone":"good","big":true},{"type":"line","points":[[0,-15.52],[1,-14.92],[2,-13.84]],"tone":"main"},{"type":"dots","points":[[2,-13.84]],"tone":"good","big":true},{"type":"line","points":[[0,-15.52],[1,-14.92],[2,-13.84],[3,-13.14]],"tone":"main"},{"type":"dots","points":[[3,-13.14]],"tone":"good","big":true},{"type":"line","points":[[0,-15.52],[1,-14.92],[2,-13.84],[3,-13.14],[4,-12.13]],"tone":"main"},{"type":"dots","points":[[4,-12.13]],"tone":"good","big":true},{"type":"line","points":[[0,-15.52],[1,-14.92],[2,-13.84],[3,-13.14],[4,-12.13],[5,-10.87]],"tone":"main"},{"type":"dots","points":[[5,-10.87]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.52],[1,-14.92],[2,-13.84],[3,-13.14],[4,-12.13],[5,-10.87],[6,-11.2]],"tone":"main"},{"type":"dots","points":[[6,-11.2]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.52],[1,-14.92],[2,-13.84],[3,-13.14],[4,-12.13],[5,-10.87],[6,-11.2],[7,-8.712]],"tone":"main"},{"type":"dots","points":[[7,-8.712]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.52],[1,-14.92],[2,-13.84],[3,-13.14],[4,-12.13],[5,-10.87],[6,-11.2],[7,-8.712],[8,-8.71]],"tone":"main"},{"type":"dots","points":[[8,-8.71]],"tone":"bad","big":true},{"type":"dots","points":[[0,-15.22]],"tone":"main"},{"type":"dots","points":[[0,-15.22]],"tone":"good","big":true},{"type":"line","points":[[0,-15.22],[1,-13.74]],"tone":"main"},{"type":"dots","points":[[1,-13.74]],"tone":"good","big":true},{"type":"line","points":[[0,-15.22],[1,-13.74],[2,-11.67]],"tone":"main"},{"type":"dots","points":[[2,-11.67]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.22],[1,-13.74],[2,-11.67],[3,-9.963]],"tone":"main"},{"type":"dots","points":[[3,-9.963]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.22],[1,-13.74],[2,-11.67],[3,-9.963],[4,-7.952]],"tone":"main"},{"type":"dots","points":[[4,-7.952]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.22],[1,-13.74],[2,-11.67],[3,-9.963],[4,-7.952],[5,-5.691]],"tone":"main"},{"type":"dots","points":[[5,-5.691]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.22],[1,-13.74],[2,-11.67],[3,-9.963],[4,-7.952],[5,-5.691],[6,-5.023]],"tone":"main"},{"type":"dots","points":[[6,-5.023]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.22],[1,-13.74],[2,-11.67],[3,-9.963],[4,-7.952],[5,-5.691],[6,-5.023],[7,-1.537]],"tone":"main"},{"type":"dots","points":[[7,-1.537]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.22],[1,-13.74],[2,-11.67],[3,-9.963],[4,-7.952],[5,-5.691],[6,-5.023],[7,-1.537],[8,-0.552]],"tone":"main"},{"type":"dots","points":[[8,-0.552]],"tone":"bad","big":true},{"type":"dots","points":[[0,-15.08]],"tone":"main"},{"type":"dots","points":[[0,-15.08]],"tone":"good","big":true},{"type":"line","points":[[0,-15.08],[1,-13.14]],"tone":"main"},{"type":"dots","points":[[1,-13.14]],"tone":"good","big":true},{"type":"line","points":[[0,-15.08],[1,-13.14],[2,-11.64]],"tone":"main"},{"type":"dots","points":[[2,-11.64]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.08],[1,-13.14],[2,-11.64],[3,-9.482]],"tone":"main"},{"type":"dots","points":[[3,-9.482]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.08],[1,-13.14],[2,-11.64],[3,-9.482],[4,-7.599]],"tone":"main"},{"type":"dots","points":[[4,-7.599]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.08],[1,-13.14],[2,-11.64],[3,-9.482],[4,-7.599],[5,-5.663]],"tone":"main"},{"type":"dots","points":[[5,-5.663]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.08],[1,-13.14],[2,-11.64],[3,-9.482],[4,-7.599],[5,-5.663],[6,-3.564]],"tone":"main"},{"type":"dots","points":[[6,-3.564]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.08],[1,-13.14],[2,-11.64],[3,-9.482],[4,-7.599],[5,-5.663],[6,-3.564],[7,-1.442]],"tone":"main"},{"type":"dots","points":[[7,-1.442]],"tone":"bad","big":true},{"type":"line","points":[[0,-15.08],[1,-13.14],[2,-11.64],[3,-9.482],[4,-7.599],[5,-5.663],[6,-3.564],[7,-1.442],[8,-0.004493]],"tone":"main"},{"type":"dots","points":[[8,-0.004493]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"The arrows differ by about 1. Worst pair: q1 and q2, dot product 3e-16, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1 ka farq hai. Sabse kharab pair: q1 aur q2, dot product 3e-16, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","3e-16"],["","1"]],"tones":[["mute","good"],["mute","mute"]],"rowNames":["q1","q2"],"colNames":["q1","q2"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,2,3],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1","tone":"second"},{"label":"Worst dot product","value":"3e-16","tone":"good"},{"label":"Angle","value":"90.00","tone":"good"}]},{"caption":{"en":"The arrows differ by about 1e-1. Worst pair: q1 and q2, dot product 1e-15, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-1 ka farq hai. Sabse kharab pair: q1 aur q2, dot product 1e-15, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","1e-15"],["","1"]],"tones":[["mute","good"],["mute","mute"]],"rowNames":["q1","q2"],"colNames":["q1","q2"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,4,5],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-1","tone":"second"},{"label":"Worst dot product","value":"1e-15","tone":"good"},{"label":"Angle","value":"90.00","tone":"good"}]},{"caption":{"en":"The arrows differ by about 1e-2. Worst pair: q1 and q2, dot product 1e-14, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-2 ka farq hai. Sabse kharab pair: q1 aur q2, dot product 1e-14, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","1e-14"],["","1"]],"tones":[["mute","good"],["mute","mute"]],"rowNames":["q1","q2"],"colNames":["q1","q2"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,6,7],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-2","tone":"second"},{"label":"Worst dot product","value":"1e-14","tone":"good"},{"label":"Angle","value":"90.00","tone":"good"}]},{"caption":{"en":"The arrows differ by about 1e-3. Worst pair: q1 and q2, dot product 7e-14, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-3 ka farq hai. Sabse kharab pair: q1 aur q2, dot product 7e-14, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","7e-14"],["","1"]],"tones":[["mute","good"],["mute","mute"]],"rowNames":["q1","q2"],"colNames":["q1","q2"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,8,9],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-3","tone":"second"},{"label":"Worst dot product","value":"7e-14","tone":"good"},{"label":"Angle","value":"90.00","tone":"good"}]},{"caption":{"en":"The arrows differ by about 1e-4. Worst pair: q1 and q2, dot product 7e-13, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-4 ka farq hai. Sabse kharab pair: q1 aur q2, dot product 7e-13, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","7e-13"],["","1"]],"tones":[["mute","good"],["mute","mute"]],"rowNames":["q1","q2"],"colNames":["q1","q2"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,10,11],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-4","tone":"second"},{"label":"Worst dot product","value":"7e-13","tone":"good"},{"label":"Angle","value":"90.00","tone":"good"}]},{"caption":{"en":"The arrows differ by about 1e-5. Worst pair: q1 and q2, dot product 1e-11, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-5 ka farq hai. Sabse kharab pair: q1 aur q2, dot product 1e-11, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","1e-11"],["","1"]],"tones":[["mute","bad"],["mute","mute"]],"rowNames":["q1","q2"],"colNames":["q1","q2"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,12,13],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-5","tone":"second"},{"label":"Worst dot product","value":"1e-11","tone":"bad"},{"label":"Angle","value":"90.00","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-6. Worst pair: q1 and q2, dot product 6e-12, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-6 ka farq hai. Sabse kharab pair: q1 aur q2, dot product 6e-12, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","6e-12"],["","1"]],"tones":[["mute","bad"],["mute","mute"]],"rowNames":["q1","q2"],"colNames":["q1","q2"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,14,15],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-6","tone":"second"},{"label":"Worst dot product","value":"6e-12","tone":"bad"},{"label":"Angle","value":"90.00","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-7. Worst pair: q1 and q2, dot product 2e-09, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-7 ka farq hai. Sabse kharab pair: q1 aur q2, dot product 2e-09, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","2e-09"],["","1"]],"tones":[["mute","bad"],["mute","mute"]],"rowNames":["q1","q2"],"colNames":["q1","q2"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,16,17],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-7","tone":"second"},{"label":"Worst dot product","value":"2e-09","tone":"bad"},{"label":"Angle","value":"90.00","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-8. Worst pair: q1 and q2, dot product 2e-09, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-8 ka farq hai. Sabse kharab pair: q1 aur q2, dot product 2e-09, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","2e-09"],["","1"]],"tones":[["mute","bad"],["mute","mute"]],"rowNames":["q1","q2"],"colNames":["q1","q2"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,18,19],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-8","tone":"second"},{"label":"Worst dot product","value":"2e-09","tone":"bad"},{"label":"Angle","value":"90.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The arrows differ by about 1. Worst pair: q2 and q3, dot product 6e-16, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1 ka farq hai. Sabse kharab pair: q2 aur q3, dot product 6e-16, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","3e-16","1e-16"],["","1","6e-16"],["","","1"]],"tones":[["mute","good","good"],["mute","mute","good"],["mute","mute","mute"]],"rowNames":["q1","q2","q3"],"colNames":["q1","q2","q3"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,20,21],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1","tone":"second"},{"label":"Worst dot product","value":"6e-16","tone":"good"},{"label":"Angle","value":"90.00","tone":"good"}]},{"caption":{"en":"The arrows differ by about 1e-1. Worst pair: q2 and q3, dot product 2e-14, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-1 ka farq hai. Sabse kharab pair: q2 aur q3, dot product 2e-14, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","1e-15","2e-15"],["","1","2e-14"],["","","1"]],"tones":[["mute","good","good"],["mute","mute","good"],["mute","mute","mute"]],"rowNames":["q1","q2","q3"],"colNames":["q1","q2","q3"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,22,23],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-1","tone":"second"},{"label":"Worst dot product","value":"2e-14","tone":"good"},{"label":"Angle","value":"90.00","tone":"good"}]},{"caption":{"en":"The arrows differ by about 1e-2. Worst pair: q2 and q3, dot product 2e-12, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-2 ka farq hai. Sabse kharab pair: q2 aur q3, dot product 2e-12, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","1e-14","5e-15"],["","1","2e-12"],["","","1"]],"tones":[["mute","good","good"],["mute","mute","bad"],["mute","mute","mute"]],"rowNames":["q1","q2","q3"],"colNames":["q1","q2","q3"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,24,25],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-2","tone":"second"},{"label":"Worst dot product","value":"2e-12","tone":"bad"},{"label":"Angle","value":"90.00","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-3. Worst pair: q2 and q3, dot product 1e-10, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-3 ka farq hai. Sabse kharab pair: q2 aur q3, dot product 1e-10, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","7e-14","2e-13"],["","1","1e-10"],["","","1"]],"tones":[["mute","good","good"],["mute","mute","bad"],["mute","mute","mute"]],"rowNames":["q1","q2","q3"],"colNames":["q1","q2","q3"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,26,27],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-3","tone":"second"},{"label":"Worst dot product","value":"1e-10","tone":"bad"},{"label":"Angle","value":"90.00","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-4. Worst pair: q2 and q3, dot product 1e-08, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-4 ka farq hai. Sabse kharab pair: q2 aur q3, dot product 1e-08, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","7e-13","5e-13"],["","1","1e-08"],["","","1"]],"tones":[["mute","good","good"],["mute","mute","bad"],["mute","mute","mute"]],"rowNames":["q1","q2","q3"],"colNames":["q1","q2","q3"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,28,29],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-4","tone":"second"},{"label":"Worst dot product","value":"1e-08","tone":"bad"},{"label":"Angle","value":"90.00","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-5. Worst pair: q2 and q3, dot product 2e-06, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-5 ka farq hai. Sabse kharab pair: q2 aur q3, dot product 2e-06, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","1e-11","4e-12"],["","1","2e-06"],["","","1"]],"tones":[["mute","bad","bad"],["mute","mute","bad"],["mute","mute","mute"]],"rowNames":["q1","q2","q3"],"colNames":["q1","q2","q3"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,30,31],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-5","tone":"second"},{"label":"Worst dot product","value":"2e-06","tone":"bad"},{"label":"Angle","value":"90.00","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-6. Worst pair: q2 and q3, dot product 9e-06, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-6 ka farq hai. Sabse kharab pair: q2 aur q3, dot product 9e-06, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","6e-12","1e-10"],["","1","9e-06"],["","","1"]],"tones":[["mute","bad","bad"],["mute","mute","bad"],["mute","mute","mute"]],"rowNames":["q1","q2","q3"],"colNames":["q1","q2","q3"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,32,33],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-6","tone":"second"},{"label":"Worst dot product","value":"9e-06","tone":"bad"},{"label":"Angle","value":"90.00","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-7. Worst pair: q2 and q3, dot product 3e-02, angle 88.33 degrees.","hi-Latn":"Arrows mein lagbhag 1e-7 ka farq hai. Sabse kharab pair: q2 aur q3, dot product 3e-02, angle 88.33 degrees."},"panels":[{"type":"cells","rows":[["1","2e-09","2e-09"],["","1","3e-02"],["","","1"]],"tones":[["mute","bad","bad"],["mute","mute","bad"],["mute","mute","mute"]],"rowNames":["q1","q2","q3"],"colNames":["q1","q2","q3"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,34,35],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-7","tone":"second"},{"label":"Worst dot product","value":"3e-02","tone":"bad"},{"label":"Angle","value":"88.33","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-8. Worst pair: q2 and q3, dot product 3e-01, angle 73.71 degrees.","hi-Latn":"Arrows mein lagbhag 1e-8 ka farq hai. Sabse kharab pair: q2 aur q3, dot product 3e-01, angle 73.71 degrees."},"panels":[{"type":"cells","rows":[["1","2e-09","6e-09"],["","1","3e-01"],["","","1"]],"tones":[["mute","bad","bad"],["mute","mute","bad"],["mute","mute","mute"]],"rowNames":["q1","q2","q3"],"colNames":["q1","q2","q3"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,36,37],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-8","tone":"second"},{"label":"Worst dot product","value":"3e-01","tone":"bad"},{"label":"Angle","value":"73.71","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The arrows differ by about 1. Worst pair: q3 and q5, dot product 8e-16, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1 ka farq hai. Sabse kharab pair: q3 aur q5, dot product 8e-16, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","3e-16","1e-16","4e-17","6e-16"],["","1","6e-16","5e-16","7e-16"],["","","1","3e-16","8e-16"],["","","","1","2e-16"],["","","","","1"]],"tones":[["mute","good","good","good","good"],["mute","mute","good","good","good"],["mute","mute","mute","good","good"],["mute","mute","mute","mute","good"],["mute","mute","mute","mute","mute"]],"rowNames":["q1","q2","q3","q4","q5"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,38,39],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1","tone":"second"},{"label":"Worst dot product","value":"8e-16","tone":"good"},{"label":"Angle","value":"90.00","tone":"good"}]},{"caption":{"en":"The arrows differ by about 1e-1. Worst pair: q3 and q5, dot product 7e-14, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-1 ka farq hai. Sabse kharab pair: q3 aur q5, dot product 7e-14, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","1e-15","2e-15","1e-15","2e-15"],["","1","2e-14","2e-14","2e-14"],["","","1","5e-14","7e-14"],["","","","1","4e-14"],["","","","","1"]],"tones":[["mute","good","good","good","good"],["mute","mute","good","good","good"],["mute","mute","mute","good","good"],["mute","mute","mute","mute","good"],["mute","mute","mute","mute","mute"]],"rowNames":["q1","q2","q3","q4","q5"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,40,41],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-1","tone":"second"},{"label":"Worst dot product","value":"7e-14","tone":"good"},{"label":"Angle","value":"90.00","tone":"good"}]},{"caption":{"en":"The arrows differ by about 1e-2. Worst pair: q2 and q4, dot product 2e-12, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-2 ka farq hai. Sabse kharab pair: q2 aur q4, dot product 2e-12, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","1e-14","5e-15","1e-14","4e-14"],["","1","2e-12","2e-12","2e-12"],["","","1","7e-13","1e-12"],["","","","1","2e-12"],["","","","","1"]],"tones":[["mute","good","good","good","good"],["mute","mute","bad","bad","bad"],["mute","mute","mute","good","bad"],["mute","mute","mute","mute","bad"],["mute","mute","mute","mute","mute"]],"rowNames":["q1","q2","q3","q4","q5"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,42,43],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-2","tone":"second"},{"label":"Worst dot product","value":"2e-12","tone":"bad"},{"label":"Angle","value":"90.00","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-3. Worst pair: q3 and q5, dot product 3e-10, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-3 ka farq hai. Sabse kharab pair: q3 aur q5, dot product 3e-10, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","7e-14","2e-13","1e-13","5e-13"],["","1","1e-10","1e-10","1e-10"],["","","1","2e-10","3e-10"],["","","","1","1e-10"],["","","","","1"]],"tones":[["mute","good","good","good","good"],["mute","mute","bad","bad","bad"],["mute","mute","mute","bad","bad"],["mute","mute","mute","mute","bad"],["mute","mute","mute","mute","mute"]],"rowNames":["q1","q2","q3","q4","q5"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,44,45],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-3","tone":"second"},{"label":"Worst dot product","value":"3e-10","tone":"bad"},{"label":"Angle","value":"90.00","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-4. Worst pair: q3 and q5, dot product 3e-08, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-4 ka farq hai. Sabse kharab pair: q3 aur q5, dot product 3e-08, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","7e-13","5e-13","2e-13","2e-13"],["","1","1e-08","1e-08","1e-08"],["","","1","2e-08","3e-08"],["","","","1","7e-10"],["","","","","1"]],"tones":[["mute","good","good","good","good"],["mute","mute","bad","bad","bad"],["mute","mute","mute","bad","bad"],["mute","mute","mute","mute","bad"],["mute","mute","mute","mute","mute"]],"rowNames":["q1","q2","q3","q4","q5"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,46,47],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-4","tone":"second"},{"label":"Worst dot product","value":"3e-08","tone":"bad"},{"label":"Angle","value":"90.00","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-5. Worst pair: q2 and q4, dot product 2e-06, angle 90.00 degrees.","hi-Latn":"Arrows mein lagbhag 1e-5 ka farq hai. Sabse kharab pair: q2 aur q4, dot product 2e-06, angle 90.00 degrees."},"panels":[{"type":"cells","rows":[["1","1e-11","4e-12","3e-12","1e-11"],["","1","2e-06","2e-06","2e-06"],["","","1","1e-06","1e-06"],["","","","1","1e-06"],["","","","","1"]],"tones":[["mute","bad","bad","bad","bad"],["mute","mute","bad","bad","bad"],["mute","mute","mute","bad","bad"],["mute","mute","mute","mute","bad"],["mute","mute","mute","mute","mute"]],"rowNames":["q1","q2","q3","q4","q5"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,48,49],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-5","tone":"second"},{"label":"Worst dot product","value":"2e-06","tone":"bad"},{"label":"Angle","value":"90.00","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-6. Worst pair: q3 and q5, dot product 3e-04, angle 89.98 degrees.","hi-Latn":"Arrows mein lagbhag 1e-6 ka farq hai. Sabse kharab pair: q3 aur q5, dot product 3e-04, angle 89.98 degrees."},"panels":[{"type":"cells","rows":[["1","6e-12","1e-10","6e-11","2e-11"],["","1","9e-06","1e-05","1e-05"],["","","1","2e-04","3e-04"],["","","","1","7e-05"],["","","","","1"]],"tones":[["mute","bad","bad","bad","bad"],["mute","mute","bad","bad","bad"],["mute","mute","mute","bad","bad"],["mute","mute","mute","mute","bad"],["mute","mute","mute","mute","mute"]],"rowNames":["q1","q2","q3","q4","q5"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,50,51],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-6","tone":"second"},{"label":"Worst dot product","value":"3e-04","tone":"bad"},{"label":"Angle","value":"89.98","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-7. Worst pair: q4 and q5, dot product 4e-02, angle 87.93 degrees.","hi-Latn":"Arrows mein lagbhag 1e-7 ka farq hai. Sabse kharab pair: q4 aur q5, dot product 4e-02, angle 87.93 degrees."},"panels":[{"type":"cells","rows":[["1","2e-09","2e-09","4e-10","3e-09"],["","1","3e-02","3e-02","3e-02"],["","","1","7e-03","1e-02"],["","","","1","4e-02"],["","","","","1"]],"tones":[["mute","bad","bad","bad","bad"],["mute","mute","bad","bad","bad"],["mute","mute","mute","bad","bad"],["mute","mute","mute","mute","bad"],["mute","mute","mute","mute","mute"]],"rowNames":["q1","q2","q3","q4","q5"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,52,53],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-7","tone":"second"},{"label":"Worst dot product","value":"4e-02","tone":"bad"},{"label":"Angle","value":"87.93","tone":"bad"}]},{"caption":{"en":"The arrows differ by about 1e-8. Worst pair: q4 and q5, dot product 1e+00, angle 8.23 degrees.","hi-Latn":"Arrows mein lagbhag 1e-8 ka farq hai. Sabse kharab pair: q4 aur q5, dot product 1e+00, angle 8.23 degrees."},"panels":[{"type":"cells","rows":[["1","2e-09","6e-09","3e-08","3e-08"],["","1","3e-01","4e-01","4e-01"],["","","1","6e-01","7e-01"],["","","","1","1e+00"],["","","","","1"]],"tones":[["mute","bad","bad","bad","bad"],["mute","mute","bad","bad","bad"],["mute","mute","mute","bad","bad"],["mute","mute","mute","mute","bad"],["mute","mute","mute","mute","mute"]],"rowNames":["q1","q2","q3","q4","q5"],"colNames":["q1","q2","q3","q4","q5"],"title":{"en":"Size of the dot products","hi-Latn":"Dot products ka size"}},{"type":"plot","x":[0,8],"y":[-18,1],"marks":[0,1,54,55],"xLabel":"closeness, power of ten","yLabel":"worst pair, power of ten"}],"readouts":[{"label":"Difference","value":"1e-8","tone":"second"},{"label":"Worst dot product","value":"1e+00","tone":"bad"},{"label":"Angle","value":"8.23","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does making nearly parallel columns orthonormal lose the right angles, and what repairs it?",
+    "back": "Almost the whole column cancels, and the rounding error is stretched together with the short rest. Take the shadows away a second time, worked out from the rest. QR by mirrors is safe too."
+  },
+  "related": [
+    "ml-square-up-the-edges",
+    "ml-shadow-machine",
+    "ml-true-right-angles",
+    "ml-swap-before-you-divide"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Map ke wo kone jo ab square nahi rahe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m` aur `n` wali line se shuru hota hai; phir `m` lines aati hain, har ek mein `n` numbers.",
+      "output_format": "Har case ke liye `m` lines, har ek mein $Q$ ki ek row ke `n` numbers, 15 decimals ke saath. Agar tumhare function ne `A` ko badla, to program `the inputs were changed` line print karta hai, aur jawab galat hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40, n ≤ m ≤ 2000`\n- `the sum of m · n over all cases ≤ 40000`\n- `-1000 ≤ every number ≤ 1000, at most 12 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek arrow hamesha hota hai, aur kisi ki lambai 0 nahi.",
+        "multiple_answers": "Kaagaz par sahi table ek hi hai. Aakhri digits alag ho sakte hain; checker sirf teen rules dekhta hai.",
+        "floating": "Right angles aur lambaiyan 1e-12 tak, column ki kami uski lambai ke 1e-11 tak."
+      },
+      "hints": [
+        "Lambai 1 ka ek column lo jiska sirf 1e-8 hissa bachta hai. Har ghatav mein lagbhag 1e-16 ki galti hoti hai. Bache hisse ko lambai 1 tak kheenchne ke baad ye galti kitni badi ho jaati hai?",
+        "Kheenchne se pehle bache hisse se wahi sawaal dobara poochho: pehle wale columns ke saath uska dot product kya hai? Kaagaz par 0, machine mein nahi.",
+        "Jo chhoti parchhaiyan bache hisse mein abhi bhi hain, wo pehli wali ki tarah hi hatayi ja sakti hain. Unhe bache hisse se nikaalo, A ke column se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Yahi steps 70 digits wale decimal numbers se karo, taaki khoye hue digits se farq na pade."
+        },
+        {
+          "name": "optimal",
+          "summary": "Parchhaiyan do baar hatao: doosri baar unhe bache hisse se nikaalo, jisse rounding ka chhoda hua hissa bhi hat jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla arrow (0, 1) banta hai. Doosre se uski parchhai (0, -1) hatti hai, aur (5, 0) se (1, 0) banta hai. Office ka program ise sahi karta hai."
+            },
+            {
+              "explanation": "Teen lagbhag barabar arrows. Doosre aur teesre saaf arrow ko 90 degrees par milna chahiye; office ka program do aise deta hai jo 60 par milte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Arrows jo har step par das guna aur paas laaye jaate hain. Ek table office ke program se bane saaf arrows ke har pair ka dot product dikhati hai, aur ek plot dikhata hai ki sabse kharab wala kitni tezi se badhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Lagbhag parallel columns ko orthonormal banane par right angles kyun kho jaate hain, aur kaise theek hote hain?",
+        "back": "Column ka lagbhag sab kuch cancel ho jaata hai, aur rounding ki galti chhote bache hisse ke saath kheench jaati hai. Parchhaiyan doosri baar hatao, bache hisse se nikaal kar. Mirrors wala QR bhi surakshit hai."
+      }
+    }
+  }
+}

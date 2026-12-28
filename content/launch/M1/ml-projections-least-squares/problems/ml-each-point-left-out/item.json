@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-each-point-left-out",
+  "version": 1,
+  "title": "The mark that did not help its own guess",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "least-squares",
+      "cross-validation"
+    ],
+    "patterns": [
+      "leverage",
+      "qr-decomposition",
+      "leave-one-out"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the leave-one-out formula with the diagonal of the projection matrix.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Projections and least squares",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has `m` and `n` on one line, then `m` lines, each with the `n` numbers of a mark and, last, its height.",
+  "output_format": "For every mark one line: its left-out error with 6 decimals, or the word `alone`. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 6, n ≤ m ≤ 15000`\n- `the sum of m · n over all cases ≤ 45000`\n- `-1000 ≤ A[i][j] ≤ 1000`\n- `-10000 ≤ y[i] ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 15000,
+      "note": "at least n; the sum of m times n over all cases is at most 45000"
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one mark. A mark without which the weights are not fixed gives `alone`.",
+    "floating": "The errors are compared with a tolerance of 0.000001, absolute or relative. No test holds a mark that is only nearly alone."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-misses.py"
+      },
+      "expect": "WA",
+      "why": "Gives the misses of the full fit, in which every mark has helped to make its own guess."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-root-of-the-share.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the square root of one minus the share, which is right for comparing the spread of misses but not for a left-out error."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-share-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Gives every mark the average share n / m, although a mark far from the others pulls much harder."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nobody-is-alone.py"
+      },
+      "expect": "WA",
+      "why": "Divides by a share that is zero up to rounding, so a mark that is alone gets a meaningless number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1\n1 1\n1 2\n1 6\n",
+          "expected": "-3.000000\n-1.500000\n4.500000\n",
+          "explanation": "With one column of ones the best weight is the mean. Without the first mark the mean is 4, and 1 - 4 = -3. Without the second it is 3.5, and without the third 1.5."
+        },
+        {
+          "input": "2\n3 2\n1 0 0\n1 1 0\n1 2 3\n3 2\n1 0 4\n1 0 6\n0 1 9\n",
+          "expected": "3.000000\n-1.500000\n3.000000\n-2.000000\n2.000000\nalone\n",
+          "explanation": "In case 1 each mark is guessed by the line through the other two; for the first one that line gives -3. In case 2 only the last mark says anything about the second weight, so it is alone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n5 7\n",
+          "note": "a single mark is always alone"
+        },
+        {
+          "input": "1\n2 1\n2 6\n1 5\n",
+          "note": "two marks for one weight"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n1000 -1000 10000\n-1000 -1000 -10000\n1000 1000 10000\n1000 -500 -10000\n",
+          "note": "largest numbers of both signs"
+        },
+        {
+          "input": "1\n3 3\n1 2 0 5\n0 3 1 -2\n4 0 1 7\n",
+          "note": "as many marks as weights: all are alone"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n0 0 5\n1 1 2\n2 1 4\n1 3 3\n",
+          "note": "a zero row has no say at all: its share is 0"
+        },
+        {
+          "input": "1\n4 2\n1 3 2\n1 3 8\n1 5 1\n1 5 5\n",
+          "note": "equal marks with different heights"
+        },
+        {
+          "input": "1\n4 2\n1 0 2\n1 0 2\n1 0 2\n1 7 16\n",
+          "note": "a perfect fit: every error is zero, one mark is alone"
+        },
+        {
+          "input": "1\n6 2\n1 1 3\n1 2 1\n1 3 4\n1 2 2\n1 1 1\n1 100 50\n",
+          "note": "one mark very far away pulls the line to itself"
+        },
+        {
+          "input": "1\n5 2\n0.001 500 1000\n0.002 -300 -601\n0.003 200 402.5\n0.004 100 205\n0.001 -50 -99\n",
+          "note": "no column of ones, unequal lengths of the columns"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          7,
+          3,
+          "alone"
+        ],
+        [
+          13,
+          40,
+          4,
+          4,
+          "square"
+        ],
+        [
+          14,
+          40,
+          8,
+          3,
+          "far"
+        ],
+        [
+          15,
+          40,
+          7,
+          3,
+          "raw"
+        ],
+        [
+          16,
+          50,
+          10,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          15000,
+          3,
+          "full"
+        ],
+        [
+          22,
+          4,
+          1800,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          150,
+          6,
+          "alone"
+        ],
+        [
+          32,
+          5,
+          2000,
+          4,
+          "outlier"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fit all marks once. How does the guess for mark $i$ move when only its own height goes up by 1? Call that share $h_i$.",
+    "Now put mark $i$ exactly on the height that the others guess for it. The best weights are then the left-out ones. So the full fit's guess for mark $i$ is a mix: the share $h_i$ of its real height and the share $1 - h_i$ of the left-out guess.",
+    "With columns of length 1 at right angles that span the same space as `A`, the share $h_i$ is the sum of squares of row $i$. A share of 1 means that nobody else has a say."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m^2 · n^2)",
+      "space": "O(m · n)",
+      "summary": "Really leave out one mark after another, fit the others in exact fractions and guess the missing height."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · n^2)",
+      "space": "O(m · n)",
+      "summary": "Make one QR of the table, get the plain misses and the share of every mark from Q, and divide each miss by one minus the share."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven marks and their fitted line. Step by step one mark is taken out, a dashed line is fitted to the others, and a stick shows how far the mark is from it. A table compares plain misses with left-out errors. A control moves the last mark away.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"spot","kind":"choice","label":{"en":"The last mark is","hi-Latn":"Aakhri nishaan"},"values":["near","far","very far"],"start":1}],"marks":[{"type":"line","points":[[0,2.543],[17,6.854]],"tone":"main"},{"type":"segments","pairs":[[1,2,1,2.796],[2,3.4,2,3.05],[3,2.9,3,3.304],[4,4.4,4,3.557],[5,4.1,5,3.811],[6,5.6,6,4.064],[7,2.5,7,4.318]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[3,2.9],[4,4.4],[5,4.1],[6,5.6],[7,2.5]],"tone":"second","big":true,"labels":["1","2","3","4","5","6","7"]},{"type":"line","points":[[0,3.392],[17,4.995]],"tone":"good","dashed":true},{"type":"segments","pairs":[[1,2,1,3.487]],"tone":"bad"},{"type":"dots","points":[[2,3.4],[3,2.9],[4,4.4],[5,4.1],[6,5.6],[7,2.5]],"tone":"second","big":true},{"type":"dots","points":[[1,2]],"tone":"bad","shape":"cross","big":true,"labels":["1"]},{"type":"line","points":[[0,2.333],[17,7.239]],"tone":"good","dashed":true},{"type":"segments","pairs":[[2,3.4,2,2.91]],"tone":"bad"},{"type":"dots","points":[[1,2],[3,2.9],[4,4.4],[5,4.1],[6,5.6],[7,2.5]],"tone":"second","big":true},{"type":"dots","points":[[2,3.4]],"tone":"bad","shape":"cross","big":true,"labels":["2"]},{"type":"line","points":[[0,2.683],[17,6.696]],"tone":"good","dashed":true},{"type":"segments","pairs":[[3,2.9,3,3.391]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[4,4.4],[5,4.1],[6,5.6],[7,2.5]],"tone":"second","big":true},{"type":"dots","points":[[3,2.9]],"tone":"bad","shape":"cross","big":true,"labels":["3"]},{"type":"line","points":[[0,2.402],[17,6.713]],"tone":"good","dashed":true},{"type":"segments","pairs":[[4,4.4,4,3.417]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[3,2.9],[5,4.1],[6,5.6],[7,2.5]],"tone":"second","big":true},{"type":"dots","points":[[4,4.4]],"tone":"bad","shape":"cross","big":true,"labels":["4"]},{"type":"line","points":[[0,2.543],[17,6.64]],"tone":"good","dashed":true},{"type":"segments","pairs":[[5,4.1,5,3.748]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[3,2.9],[4,4.4],[6,5.6],[7,2.5]],"tone":"second","big":true},{"type":"dots","points":[[5,4.1]],"tone":"bad","shape":"cross","big":true,"labels":["5"]},{"type":"line","points":[[0,2.85],[17,4.55]],"tone":"good","dashed":true},{"type":"segments","pairs":[[6,5.6,6,3.45]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[3,2.9],[4,4.4],[5,4.1],[7,2.5]],"tone":"second","big":true},{"type":"dots","points":[[6,5.6]],"tone":"bad","shape":"cross","big":true,"labels":["6"]},{"type":"line","points":[[0,1.573],[17,12.06]],"tone":"good","dashed":true},{"type":"segments","pairs":[[7,2.5,7,5.893]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[3,2.9],[4,4.4],[5,4.1],[6,5.6]],"tone":"second","big":true},{"type":"dots","points":[[7,2.5]],"tone":"bad","shape":"cross","big":true,"labels":["7"]},{"type":"line","points":[[0,3.357],[17,4.1]],"tone":"main"},{"type":"segments","pairs":[[1,2,1,3.401],[2,3.4,2,3.445],[3,2.9,3,3.488],[4,4.4,4,3.532],[5,4.1,5,3.576],[6,5.6,6,3.62],[11,2.5,11,3.838]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[3,2.9],[4,4.4],[5,4.1],[6,5.6],[11,2.5]],"tone":"second","big":true,"labels":["1","2","3","4","5","6","7"]},{"type":"line","points":[[0,4.184],[17,2.975]],"tone":"good","dashed":true},{"type":"segments","pairs":[[1,2,1,4.113]],"tone":"bad"},{"type":"dots","points":[[2,3.4],[3,2.9],[4,4.4],[5,4.1],[6,5.6],[11,2.5]],"tone":"second","big":true},{"type":"line","points":[[0,3.376],[17,4.08]],"tone":"good","dashed":true},{"type":"segments","pairs":[[2,3.4,2,3.459]],"tone":"bad"},{"type":"dots","points":[[1,2],[3,2.9],[4,4.4],[5,4.1],[6,5.6],[11,2.5]],"tone":"second","big":true},{"type":"line","points":[[0,3.538],[17,3.989]],"tone":"good","dashed":true},{"type":"segments","pairs":[[3,2.9,3,3.618]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[4,4.4],[5,4.1],[6,5.6],[11,2.5]],"tone":"second","big":true},{"type":"line","points":[[0,3.171],[17,4.065]],"tone":"good","dashed":true},{"type":"segments","pairs":[[4,4.4,4,3.382]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[3,2.9],[5,4.1],[6,5.6],[11,2.5]],"tone":"second","big":true},{"type":"line","points":[[0,3.288],[17,3.963]],"tone":"good","dashed":true},{"type":"segments","pairs":[[5,4.1,5,3.487]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[3,2.9],[4,4.4],[6,5.6],[11,2.5]],"tone":"second","big":true},{"type":"line","points":[[0,3.253],[17,3.11]],"tone":"good","dashed":true},{"type":"segments","pairs":[[6,5.6,6,3.203]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[3,2.9],[4,4.4],[5,4.1],[11,2.5]],"tone":"second","big":true},{"type":"segments","pairs":[[11,2.5,11,8.362]],"tone":"bad"},{"type":"dots","points":[[11,2.5]],"tone":"bad","shape":"cross","big":true,"labels":["7"]},{"type":"line","points":[[0,3.641],[17,3.37]],"tone":"main"},{"type":"segments","pairs":[[1,2,1,3.625],[2,3.4,2,3.61],[3,2.9,3,3.594],[4,4.4,4,3.578],[5,4.1,5,3.562],[6,5.6,6,3.546],[16,2.5,16,3.386]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[3,2.9],[4,4.4],[5,4.1],[6,5.6],[16,2.5]],"tone":"second","big":true,"labels":["1","2","3","4","5","6","7"]},{"type":"line","points":[[0,4.287],[17,2.954]],"tone":"good","dashed":true},{"type":"segments","pairs":[[1,2,1,4.209]],"tone":"bad"},{"type":"dots","points":[[2,3.4],[3,2.9],[4,4.4],[5,4.1],[6,5.6],[16,2.5]],"tone":"second","big":true},{"type":"line","points":[[0,3.71],[17,3.341]],"tone":"good","dashed":true},{"type":"segments","pairs":[[2,3.4,2,3.667]],"tone":"bad"},{"type":"dots","points":[[1,2],[3,2.9],[4,4.4],[5,4.1],[6,5.6],[16,2.5]],"tone":"second","big":true},{"type":"line","points":[[0,3.829],[17,3.342]],"tone":"good","dashed":true},{"type":"segments","pairs":[[3,2.9,3,3.743]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[4,4.4],[5,4.1],[6,5.6],[16,2.5]],"tone":"second","big":true},{"type":"line","points":[[0,3.459],[17,3.328]],"tone":"good","dashed":true},{"type":"segments","pairs":[[4,4.4,4,3.428]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[3,2.9],[5,4.1],[6,5.6],[16,2.5]],"tone":"second","big":true},{"type":"line","points":[[0,3.545],[17,3.294]],"tone":"good","dashed":true},{"type":"segments","pairs":[[5,4.1,5,3.472]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[3,2.9],[4,4.4],[6,5.6],[16,2.5]],"tone":"second","big":true},{"type":"line","points":[[0,3.358],[17,2.894]],"tone":"good","dashed":true},{"type":"segments","pairs":[[6,5.6,6,3.194]],"tone":"bad"},{"type":"dots","points":[[1,2],[2,3.4],[3,2.9],[4,4.4],[5,4.1],[16,2.5]],"tone":"second","big":true},{"type":"segments","pairs":[[16,2.5,16,11.45]],"tone":"bad"},{"type":"dots","points":[[16,2.5]],"tone":"bad","shape":"cross","big":true,"labels":["7"]}],"scenes":[{"frames":[{"caption":{"en":"All seven marks draw the line. The sticks are the plain misses; the largest is -1.82.","hi-Latn":"Saaton nishaan line banate hain. Sticks saade miss hain; sabse bada -1.82 hai."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[0,1,2],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-0.80","",""],["0.35","",""],["-0.40","",""],["0.84","",""],["0.29","",""],["1.54","",""],["-1.82","",""]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Marks","value":"7","tone":"main"}]},{"caption":{"en":"Mark 1 is out. The other six draw the dashed line, and the mark misses it by -1.49. Its plain miss was -0.80.","hi-Latn":"Nishaan 1 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse -1.49 door hai. Saada miss -0.80 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[0,3,4,5,6],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-0.80","-1.49","1.87"],["0.35","",""],["-0.40","",""],["0.84","",""],["0.29","",""],["1.54","",""],["-1.82","",""]],"tones":[["main","bad","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"-0.80","tone":"main"},{"label":"Left out","value":"-1.49","tone":"bad"}]},{"caption":{"en":"Mark 2 is out. The other six draw the dashed line, and the mark misses it by 0.49. Its plain miss was 0.35.","hi-Latn":"Nishaan 2 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse 0.49 door hai. Saada miss 0.35 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[0,7,8,9,10],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-0.80","-1.49","1.87"],["0.35","0.49","1.40"],["-0.40","",""],["0.84","",""],["0.29","",""],["1.54","",""],["-1.82","",""]],"tones":[[null,null,null],["main","bad","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"0.35","tone":"main"},{"label":"Left out","value":"0.49","tone":"bad"}]},{"caption":{"en":"Mark 3 is out. The other six draw the dashed line, and the mark misses it by -0.49. Its plain miss was -0.40.","hi-Latn":"Nishaan 3 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse -0.49 door hai. Saada miss -0.40 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[0,11,12,13,14],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-0.80","-1.49","1.87"],["0.35","0.49","1.40"],["-0.40","-0.49","1.22"],["0.84","",""],["0.29","",""],["1.54","",""],["-1.82","",""]],"tones":[[null,null,null],[null,null,null],["main","bad","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"-0.40","tone":"main"},{"label":"Left out","value":"-0.49","tone":"bad"}]},{"caption":{"en":"Mark 4 is out. The other six draw the dashed line, and the mark misses it by 0.98. Its plain miss was 0.84.","hi-Latn":"Nishaan 4 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse 0.98 door hai. Saada miss 0.84 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[0,15,16,17,18],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-0.80","-1.49","1.87"],["0.35","0.49","1.40"],["-0.40","-0.49","1.22"],["0.84","0.98","1.17"],["0.29","",""],["1.54","",""],["-1.82","",""]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","bad","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"0.84","tone":"main"},{"label":"Left out","value":"0.98","tone":"bad"}]},{"caption":{"en":"Mark 5 is out. The other six draw the dashed line, and the mark misses it by 0.35. Its plain miss was 0.29.","hi-Latn":"Nishaan 5 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse 0.35 door hai. Saada miss 0.29 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[0,19,20,21,22],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-0.80","-1.49","1.87"],["0.35","0.49","1.40"],["-0.40","-0.49","1.22"],["0.84","0.98","1.17"],["0.29","0.35","1.22"],["1.54","",""],["-1.82","",""]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","bad","second"],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"0.29","tone":"main"},{"label":"Left out","value":"0.35","tone":"bad"}]},{"caption":{"en":"Mark 6 is out. The other six draw the dashed line, and the mark misses it by 2.15. Its plain miss was 1.54.","hi-Latn":"Nishaan 6 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse 2.15 door hai. Saada miss 1.54 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[0,23,24,25,26],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-0.80","-1.49","1.87"],["0.35","0.49","1.40"],["-0.40","-0.49","1.22"],["0.84","0.98","1.17"],["0.29","0.35","1.22"],["1.54","2.15","1.40"],["-1.82","",""]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","bad","second"],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"1.54","tone":"main"},{"label":"Left out","value":"2.15","tone":"bad"}]},{"caption":{"en":"Mark 7 is out. The other six draw the dashed line, and the mark misses it by -3.39. Its plain miss was -1.82.","hi-Latn":"Nishaan 7 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse -3.39 door hai. Saada miss -1.82 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[0,27,28,29,30],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-0.80","-1.49","1.87"],["0.35","0.49","1.40"],["-0.40","-0.49","1.22"],["0.84","0.98","1.17"],["0.29","0.35","1.22"],["1.54","2.15","1.40"],["-1.82","-3.39","1.87"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","bad","second"]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"-1.82","tone":"main"},{"label":"Left out","value":"-3.39","tone":"bad"}]}]},{"frames":[{"caption":{"en":"All seven marks draw the line. The sticks are the plain misses; the largest is 1.98.","hi-Latn":"Saaton nishaan line banate hain. Sticks saade miss hain; sabse bada 1.98 hai."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[31,32,33],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.40","",""],["-0.04","",""],["-0.59","",""],["0.87","",""],["0.52","",""],["1.98","",""],["-1.34","",""]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Marks","value":"7","tone":"main"}]},{"caption":{"en":"Mark 1 is out. The other six draw the dashed line, and the mark misses it by -2.11. Its plain miss was -1.40.","hi-Latn":"Nishaan 1 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse -2.11 door hai. Saada miss -1.40 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[31,34,35,36,6],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.40","-2.11","1.51"],["-0.04","",""],["-0.59","",""],["0.87","",""],["0.52","",""],["1.98","",""],["-1.34","",""]],"tones":[["main","bad","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"-1.40","tone":"main"},{"label":"Left out","value":"-2.11","tone":"bad"}]},{"caption":{"en":"Mark 2 is out. The other six draw the dashed line, and the mark misses it by -0.06. Its plain miss was -0.04.","hi-Latn":"Nishaan 2 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse -0.06 door hai. Saada miss -0.04 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[31,37,38,39,10],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.40","-2.11","1.51"],["-0.04","-0.06","1.32"],["-0.59","",""],["0.87","",""],["0.52","",""],["1.98","",""],["-1.34","",""]],"tones":[[null,null,null],["main","bad","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"-0.04","tone":"main"},{"label":"Left out","value":"-0.06","tone":"bad"}]},{"caption":{"en":"Mark 3 is out. The other six draw the dashed line, and the mark misses it by -0.72. Its plain miss was -0.59.","hi-Latn":"Nishaan 3 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse -0.72 door hai. Saada miss -0.59 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[31,40,41,42,14],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.40","-2.11","1.51"],["-0.04","-0.06","1.32"],["-0.59","-0.72","1.22"],["0.87","",""],["0.52","",""],["1.98","",""],["-1.34","",""]],"tones":[[null,null,null],[null,null,null],["main","bad","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"-0.59","tone":"main"},{"label":"Left out","value":"-0.72","tone":"bad"}]},{"caption":{"en":"Mark 4 is out. The other six draw the dashed line, and the mark misses it by 1.02. Its plain miss was 0.87.","hi-Latn":"Nishaan 4 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse 1.02 door hai. Saada miss 0.87 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[31,43,44,45,18],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.40","-2.11","1.51"],["-0.04","-0.06","1.32"],["-0.59","-0.72","1.22"],["0.87","1.02","1.17"],["0.52","",""],["1.98","",""],["-1.34","",""]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","bad","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"0.87","tone":"main"},{"label":"Left out","value":"1.02","tone":"bad"}]},{"caption":{"en":"Mark 5 is out. The other six draw the dashed line, and the mark misses it by 0.61. Its plain miss was 0.52.","hi-Latn":"Nishaan 5 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse 0.61 door hai. Saada miss 0.52 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[31,46,47,48,22],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.40","-2.11","1.51"],["-0.04","-0.06","1.32"],["-0.59","-0.72","1.22"],["0.87","1.02","1.17"],["0.52","0.61","1.17"],["1.98","",""],["-1.34","",""]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","bad","second"],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"0.52","tone":"main"},{"label":"Left out","value":"0.61","tone":"bad"}]},{"caption":{"en":"Mark 6 is out. The other six draw the dashed line, and the mark misses it by 2.40. Its plain miss was 1.98.","hi-Latn":"Nishaan 6 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse 2.40 door hai. Saada miss 1.98 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[31,49,50,51,26],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.40","-2.11","1.51"],["-0.04","-0.06","1.32"],["-0.59","-0.72","1.22"],["0.87","1.02","1.17"],["0.52","0.61","1.17"],["1.98","2.40","1.21"],["-1.34","",""]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","bad","second"],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"1.98","tone":"main"},{"label":"Left out","value":"2.40","tone":"bad"}]},{"caption":{"en":"Mark 7 is out. The other six draw the dashed line, and the mark misses it by -5.86. Its plain miss was -1.34.","hi-Latn":"Nishaan 7 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse -5.86 door hai. Saada miss -1.34 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[31,27,52,29,53],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.40","-2.11","1.51"],["-0.04","-0.06","1.32"],["-0.59","-0.72","1.22"],["0.87","1.02","1.17"],["0.52","0.61","1.17"],["1.98","2.40","1.21"],["-1.34","-5.86","4.38"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","bad","second"]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"-1.34","tone":"main"},{"label":"Left out","value":"-5.86","tone":"bad"}]}]},{"frames":[{"caption":{"en":"All seven marks draw the line. The sticks are the plain misses; the largest is 2.05.","hi-Latn":"Saaton nishaan line banate hain. Sticks saade miss hain; sabse bada 2.05 hai."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[54,55,56],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.63","",""],["-0.21","",""],["-0.69","",""],["0.82","",""],["0.54","",""],["2.05","",""],["-0.89","",""]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Marks","value":"7","tone":"main"}]},{"caption":{"en":"Mark 1 is out. The other six draw the dashed line, and the mark misses it by -2.21. Its plain miss was -1.63.","hi-Latn":"Nishaan 1 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse -2.21 door hai. Saada miss -1.63 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[54,57,58,59,6],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.63","-2.21","1.36"],["-0.21","",""],["-0.69","",""],["0.82","",""],["0.54","",""],["2.05","",""],["-0.89","",""]],"tones":[["main","bad","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"-1.63","tone":"main"},{"label":"Left out","value":"-2.21","tone":"bad"}]},{"caption":{"en":"Mark 2 is out. The other six draw the dashed line, and the mark misses it by -0.27. Its plain miss was -0.21.","hi-Latn":"Nishaan 2 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse -0.27 door hai. Saada miss -0.21 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[54,60,61,62,10],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.63","-2.21","1.36"],["-0.21","-0.27","1.27"],["-0.69","",""],["0.82","",""],["0.54","",""],["2.05","",""],["-0.89","",""]],"tones":[[null,null,null],["main","bad","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"-0.21","tone":"main"},{"label":"Left out","value":"-0.27","tone":"bad"}]},{"caption":{"en":"Mark 3 is out. The other six draw the dashed line, and the mark misses it by -0.84. Its plain miss was -0.69.","hi-Latn":"Nishaan 3 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse -0.84 door hai. Saada miss -0.69 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[54,63,64,65,14],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.63","-2.21","1.36"],["-0.21","-0.27","1.27"],["-0.69","-0.84","1.22"],["0.82","",""],["0.54","",""],["2.05","",""],["-0.89","",""]],"tones":[[null,null,null],[null,null,null],["main","bad","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"-0.69","tone":"main"},{"label":"Left out","value":"-0.84","tone":"bad"}]},{"caption":{"en":"Mark 4 is out. The other six draw the dashed line, and the mark misses it by 0.97. Its plain miss was 0.82.","hi-Latn":"Nishaan 4 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse 0.97 door hai. Saada miss 0.82 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[54,66,67,68,18],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.63","-2.21","1.36"],["-0.21","-0.27","1.27"],["-0.69","-0.84","1.22"],["0.82","0.97","1.18"],["0.54","",""],["2.05","",""],["-0.89","",""]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","bad","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"0.82","tone":"main"},{"label":"Left out","value":"0.97","tone":"bad"}]},{"caption":{"en":"Mark 5 is out. The other six draw the dashed line, and the mark misses it by 0.63. Its plain miss was 0.54.","hi-Latn":"Nishaan 5 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse 0.63 door hai. Saada miss 0.54 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[54,69,70,71,22],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.63","-2.21","1.36"],["-0.21","-0.27","1.27"],["-0.69","-0.84","1.22"],["0.82","0.97","1.18"],["0.54","0.63","1.17"],["2.05","",""],["-0.89","",""]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","bad","second"],[null,null,null],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"0.54","tone":"main"},{"label":"Left out","value":"0.63","tone":"bad"}]},{"caption":{"en":"Mark 6 is out. The other six draw the dashed line, and the mark misses it by 2.41. Its plain miss was 2.05.","hi-Latn":"Nishaan 6 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse 2.41 door hai. Saada miss 2.05 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[54,72,73,74,26],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.63","-2.21","1.36"],["-0.21","-0.27","1.27"],["-0.69","-0.84","1.22"],["0.82","0.97","1.18"],["0.54","0.63","1.17"],["2.05","2.41","1.17"],["-0.89","",""]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","bad","second"],[null,null,null]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"2.05","tone":"main"},{"label":"Left out","value":"2.41","tone":"bad"}]},{"caption":{"en":"Mark 7 is out. The other six draw the dashed line, and the mark misses it by -8.95. Its plain miss was -0.89.","hi-Latn":"Nishaan 7 bahar hai. Baaki 6 dashed line banate hain, aur nishaan usse -8.95 door hai. Saada miss -0.89 tha."},"panels":[{"type":"plot","x":[0,17],"y":[-1,17],"marks":[54,27,75,29,76],"xLabel":"distance","yLabel":"height"},{"type":"cells","rows":[["-1.63","-2.21","1.36"],["-0.21","-0.27","1.27"],["-0.69","-0.84","1.22"],["0.82","0.97","1.18"],["0.54","0.63","1.17"],["2.05","2.41","1.17"],["-0.89","-8.95","10.10"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","bad","second"]],"rowNames":["1","2","3","4","5","6","7"],"colNames":["plain","left out","ratio"],"title":{"en":"Misses","hi-Latn":"Misses"}}],"readouts":[{"label":"Plain","value":"-0.89","tone":"main"},{"label":"Left out","value":"-8.95","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get all leave-one-out errors of a least squares fit from one fit?",
+    "back": "Divide each plain miss by 1 - h, where h is the share of the mark in its own guess: the sum of squares of its row in Q (from A = QR). If h is 1, the others do not fix the weights and the mark cannot be left out."
+  },
+  "related": [
+    "ml-shadow-machine",
+    "ml-fit-when-columns-nearly-agree",
+    "ml-whose-fit-is-the-real-one"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo nishaan jisne apne andaaze mein madad nahi ki",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line par `m` aur `n` hain, phir `m` lines, har ek mein ek nishaan ke `n` numbers aur aakhir mein uski height.",
+      "output_format": "Har nishaan ke liye ek line: uska left-out error 6 decimals ke saath, ya word `alone`. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 6, n ≤ m ≤ 15000`\n- `the sum of m · n over all cases ≤ 45000`\n- `-1000 ≤ A[i][j] ≤ 1000`\n- `-10000 ≤ y[i] ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek nishaan hamesha hota hai. Jis nishaan ke bina weights tay na hon, uska jawab `alone` hai.",
+        "floating": "Errors 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative. Kisi test mein aisa nishaan nahi hai jo bas lagbhag alone ho."
+      },
+      "hints": [
+        "Saare nishaanon ko ek baar fit karo. Sirf nishaan $i$ ki apni height 1 badhe to uska andaaza kitna hilta hai? Us hisse ko $h_i$ kaho.",
+        "Ab nishaan $i$ ko theek us height par rakho jo baaki sab uske liye guess karte hain. Tab sabse achhe weights wahi left-out wale hain. Isliye poore fit ka andaaza ek mix hai: asli height ka hissa $h_i$ aur left-out andaaze ka hissa $1 - h_i$.",
+        "Aise columns lo jinki length 1 ho, jo aapas mein right angle par hon aur `A` wali hi space banayein. Tab hissa $h_i$ row $i$ ke squares ka sum hai. Hissa 1 hone ka matlab hai ki aur kisi ki nahi chalti."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sach mein ek ek nishaan chhodo, baaki ko exact fractions mein fit karo aur chhoote hue ki height guess karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table ka ek QR banao, Q se saade misses aur har nishaan ka hissa nikalo, aur har miss ko ek minus hissa se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ones ke ek column ke saath sabse achha weight mean hai. Pehle nishaan ke bina mean 4 hai, aur 1 - 4 = -3. Doosre ke bina 3.5, aur teesre ke bina 1.5."
+            },
+            {
+              "explanation": "Case 1 mein har nishaan ka andaaza baaki do se guzarne wali line deti hai; pehle ke liye wo -3 deti hai. Case 2 mein doosre weight ke baare mein sirf aakhri nishaan kuch batata hai, isliye wo alone hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat nishaan aur unki fitted line. Har step mein ek nishaan hatta hai, baaki par dashed line fit hoti hai, aur ek stick dikhati hai ki nishaan usse kitna door hai. Ek table saade miss aur left-out error saath dikhati hai. Control aakhri nishaan ko door le jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Least squares fit ke saare leave-one-out errors ek hi fit se kaise milte hain?",
+        "back": "Har saade miss ko 1 - h se divide karo, jahan h nishaan ka apne hi andaaze mein hissa hai: Q (A = QR se) mein uski row ke squares ka sum. h agar 1 ho to baaki nishaan weights ko tay nahi karte aur use chhoda nahi ja sakta."
+      }
+    }
+  }
+}

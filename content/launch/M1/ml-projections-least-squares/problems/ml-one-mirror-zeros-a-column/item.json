@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-mirror-zeros-a-column",
+  "version": 1,
+  "title": "Hold the mirror so the beam runs along the bench",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "orthogonal-matrices",
+      "qr"
+    ],
+    "patterns": [
+      "householder-reflection",
+      "rank-one-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the Householder reflection that clears one column.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Projections and least squares",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has `m` and `n` on one line, then `m` lines with the `n` numbers of a row.",
+  "output_format": "For every case `m` lines: the rows of the new table, each number with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 20000`\n- `1 ≤ n ≤ 40`\n- `the sum of m · n over all cases ≤ 40000`\n- `-1000 ≤ number ≤ 1000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of m times n over all cases is at most 40000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "number",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one column. A first column of zeros leaves the table as it is.",
+    "multiple_answers": "The sign rule for the first number leaves exactly one answer.",
+    "floating": "All numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lands-on-the-near-side.py"
+      },
+      "expect": "WA",
+      "why": "Always lands on the positive side of the bench and forgets the rule for the sign of the first number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sign-of-zero-is-zero.py"
+      },
+      "expect": "WA",
+      "why": "Uses the sign function, which gives 0 for a first number of 0, so the beam is sent to nothing instead of along the bench."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-glass.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the factor 2, so every beam ends on the face of the mirror and gets shorter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-into-the-input.py"
+      },
+      "expect": "WA",
+      "why": "Uses a view of the first column as v, so the table itself changes before the other beams are mirrored."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2\n3 1\n4 2\n",
+          "expected": "-5.000000 -2.200000\n0.000000 0.400000\n",
+          "explanation": "The first beam (3, 4) has length 5 and starts with a positive number, so it lands at (-5, 0). The mirror for that has v = (8, 4). For (1, 2) the dot product is 16 and v · v is 80, so 0.4 times v is taken away."
+        },
+        {
+          "input": "3\n3 2\n2 3\n-1 0\n2 0\n2 2\n0 1\n5 2\n2 3\n0 1 2\n0 3 4\n",
+          "expected": "-3.000000 -2.000000\n0.000000 1.000000\n0.000000 -2.000000\n-5.000000 -2.000000\n0.000000 -1.000000\n0.000000 1.000000 2.000000\n0.000000 3.000000 4.000000\n",
+          "explanation": "Case 1 has v = (5, -1, 2). Case 2 starts with 0, so the beam lands at (-5, 0). In case 3 the first column is all zeros and nothing changes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n7\n",
+          "note": "one number"
+        },
+        {
+          "input": "1\n1 4\n-2 3 0 5\n",
+          "note": "one row: the mirror turns every sign"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n1000 -1000 1000\n-1000 1000 1000\n1000 1000 -1000\n",
+          "note": "largest numbers of both signs"
+        },
+        {
+          "input": "3\n1 1\n0\n2 1\n0.001\n0.001\n2 3\n-0.001 1000 0\n0 -1000 1\n",
+          "note": "smallest numbers, one a single zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n4 1\n0 2\n0 3\n",
+          "note": "already along the bench on the positive side: it still has to change its sign"
+        },
+        {
+          "input": "1\n3 2\n-4 1\n0 2\n0 3\n",
+          "note": "already along the bench on the negative side"
+        },
+        {
+          "input": "1\n4 3\n0 1 -1\n3 0 2\n0 5 5\n-4 2 0\n",
+          "note": "the first number is zero, the rest is not"
+        },
+        {
+          "input": "1\n3 3\n0 5 -1\n0 -2 8\n0 0.5 0\n",
+          "note": "a zero first column with other numbers beside it"
+        },
+        {
+          "input": "1\n2 5\n5 5 -5 0 12\n12 12 -12 1 -5\n",
+          "note": "more columns than rows, one of them a copy of the first and one its opposite"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          3,
+          "zero"
+        ],
+        [
+          13,
+          40,
+          5,
+          4,
+          "bench"
+        ],
+        [
+          14,
+          40,
+          6,
+          5,
+          "real"
+        ],
+        [
+          15,
+          40,
+          5,
+          4,
+          "near"
+        ],
+        [
+          16,
+          50,
+          8,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          2,
+          "full"
+        ],
+        [
+          22,
+          4,
+          250,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          25,
+          6,
+          "zero"
+        ],
+        [
+          32,
+          60,
+          25,
+          6,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You know where the first column starts and where it must land. In which direction does its tip travel?",
+    "The tip travels straight through the mirror, so that direction is the arrow $v$. Any length of $v$ does, because the formula divides by $v \\cdot v$.",
+    "With $v$ in hand, first get one dot product per column, all at once: a row of `n` numbers. Then one table, made from $v$ and that row, is taken away from the old table."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m^2 · n)",
+      "space": "O(m^2)",
+      "summary": "Write the mirror out as a whole table of m by m numbers and multiply it with the beams, number by number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · n)",
+      "space": "O(m · n)",
+      "summary": "Take v as the first column minus its landing place, find v · w for all columns with one product, and take one outer product away from the table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A blue beam turns around the origin. For each position the mirror line is drawn that throws it on the bench, the horizontal axis, and a second beam is thrown by the same mirror. A control picks the far or the near end of the bench.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"side","kind":"choice","label":{"en":"Land on the","hi-Latn":"Bench ka sira"},"values":["far end","near end"],"start":0}],"marks":[{"type":"segments","pairs":[[-3.9,0,3.9,0]],"tone":"mute"},{"type":"segments","pairs":[[0.1614,-3.696,-0.1614,3.696]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,2.989,0.2615]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-3,0]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1,2.2]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-1.188,2.104]],"tone":"second"},{"type":"segments","pairs":[[0.8008,-3.612,-0.8008,3.612]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,2.719,1.268]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.836,1.571]],"tone":"second"},{"type":"segments","pairs":[[1.416,-3.418,-1.416,3.418]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,2.121,2.121]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-2.263,0.8485]],"tone":"second"},{"type":"segments","pairs":[[1.988,-3.121,-1.988,3.121]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,1.268,2.719]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-2.416,0.02345]],"tone":"second"},{"type":"segments","pairs":[[2.5,-2.728,-2.5,2.728]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,0.2615,2.989]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-2.279,-0.8045]],"tone":"second"},{"type":"segments","pairs":[[2.252,2.935,-2.252,-2.935]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,-0.7765,2.898]],"tone":"main"},{"type":"arrows","pairs":[[0,0,3,0]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1.866,1.535]],"tone":"second"},{"type":"segments","pairs":[[1.708,3.282,-1.708,-3.282]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,-1.721,2.457]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.229,2.081]],"tone":"second"},{"type":"segments","pairs":[[1.113,3.529,-1.113,-3.529]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,-2.457,1.721]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.4427,2.376]],"tone":"second"},{"type":"segments","pairs":[[0.4829,3.668,-0.4829,-3.668]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,-2.898,0.7765]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.3965,2.384]],"tone":"second"},{"type":"segments","pairs":[[-0.1614,3.696,0.1614,-3.696]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,-2.989,-0.2615]],"tone":"main"},{"type":"segments","pairs":[[-0.8008,3.612,0.8008,-3.612]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,-2.719,-1.268]],"tone":"main"},{"type":"segments","pairs":[[-1.416,3.418,1.416,-3.418]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,-2.121,-2.121]],"tone":"main"},{"type":"segments","pairs":[[-1.988,3.121,1.988,-3.121]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,-1.268,-2.719]],"tone":"main"},{"type":"segments","pairs":[[-2.5,2.728,2.5,-2.728]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,-0.2615,-2.989]],"tone":"main"},{"type":"segments","pairs":[[-2.252,-2.935,2.252,2.935]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,0.7765,-2.898]],"tone":"main"},{"type":"segments","pairs":[[-1.708,-3.282,1.708,3.282]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,1.721,-2.457]],"tone":"main"},{"type":"segments","pairs":[[-1.113,-3.529,1.113,3.529]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,2.457,-1.721]],"tone":"main"},{"type":"segments","pairs":[[-0.4829,-3.668,0.4829,3.668]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,2.898,-0.7765]],"tone":"main"},{"type":"segments","pairs":[[3.696,0.1614,-3.696,-0.1614]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,1.188,-2.104]],"tone":"second"},{"type":"segments","pairs":[[3.612,0.8008,-3.612,-0.8008]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,1.836,-1.571]],"tone":"second"},{"type":"segments","pairs":[[3.418,1.416,-3.418,-1.416]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,2.263,-0.8485]],"tone":"second"},{"type":"segments","pairs":[[3.121,1.988,-3.121,-1.988]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,2.416,-0.02345]],"tone":"second"},{"type":"segments","pairs":[[2.728,2.5,-2.728,-2.5]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,2.279,0.8045]],"tone":"second"},{"type":"segments","pairs":[[2.935,-2.252,-2.935,2.252]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,-1.866,-1.535]],"tone":"second"},{"type":"segments","pairs":[[3.282,-1.708,-3.282,1.708]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,-1.229,-2.081]],"tone":"second"},{"type":"segments","pairs":[[3.529,-1.113,-3.529,1.113]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,-0.4427,-2.376]],"tone":"second"},{"type":"segments","pairs":[[3.668,-0.4829,-3.668,0.4829]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[0,0,0.3965,-2.384]],"tone":"second"},{"type":"segments","pairs":[[-3.696,-0.1614,3.696,0.1614]],"tone":"third","dashed":true},{"type":"segments","pairs":[[-3.612,-0.8008,3.612,0.8008]],"tone":"third","dashed":true},{"type":"segments","pairs":[[-3.418,-1.416,3.418,1.416]],"tone":"third","dashed":true},{"type":"segments","pairs":[[-3.121,-1.988,3.121,1.988]],"tone":"third","dashed":true},{"type":"segments","pairs":[[-2.728,-2.5,2.728,2.5]],"tone":"third","dashed":true},{"type":"segments","pairs":[[-2.935,2.252,2.935,-2.252]],"tone":"third","dashed":true},{"type":"segments","pairs":[[-3.282,1.708,3.282,-1.708]],"tone":"third","dashed":true},{"type":"segments","pairs":[[-3.529,1.113,3.529,-1.113]],"tone":"third","dashed":true},{"type":"segments","pairs":[[-3.668,0.4829,3.668,-0.4829]],"tone":"third","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"The beam (2.99, 0.26) lands at (-3, 0). The same dashed mirror throws the grey beam to (-1.19, 2.10).","hi-Latn":"Beam (2.99, 0.26) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (-1.19, 2.10) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,2,3,4,5],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"5.99","tone":"mute"}]},{"caption":{"en":"The beam (2.72, 1.27) lands at (-3, 0). The same dashed mirror throws the grey beam to (-1.84, 1.57).","hi-Latn":"Beam (2.72, 1.27) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (-1.84, 1.57) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,6,7,3,4,8],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"5.86","tone":"mute"}]},{"caption":{"en":"The beam (2.12, 2.12) lands at (-3, 0). The same dashed mirror throws the grey beam to (-2.26, 0.85).","hi-Latn":"Beam (2.12, 2.12) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (-2.26, 0.85) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,9,10,3,4,11],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"5.54","tone":"mute"}]},{"caption":{"en":"The beam (1.27, 2.72) lands at (-3, 0). The same dashed mirror throws the grey beam to (-2.42, 0.02).","hi-Latn":"Beam (1.27, 2.72) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (-2.42, 0.02) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,12,13,3,4,14],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"5.06","tone":"mute"}]},{"caption":{"en":"The beam (0.26, 2.99) lands at (-3, 0). The same dashed mirror throws the grey beam to (-2.28, -0.80).","hi-Latn":"Beam (0.26, 2.99) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (-2.28, -0.80) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,15,16,3,4,17],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"4.42","tone":"mute"}]},{"caption":{"en":"The beam (-0.78, 2.90) lands at (3, 0). The same dashed mirror throws the grey beam to (1.87, 1.54).","hi-Latn":"Beam (-0.78, 2.90) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (1.87, 1.54) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,18,19,20,4,21],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"4.76","tone":"mute"}]},{"caption":{"en":"The beam (-1.72, 2.46) lands at (3, 0). The same dashed mirror throws the grey beam to (1.23, 2.08).","hi-Latn":"Beam (-1.72, 2.46) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (1.23, 2.08) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,22,23,20,4,24],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"5.32","tone":"mute"}]},{"caption":{"en":"The beam (-2.46, 1.72) lands at (3, 0). The same dashed mirror throws the grey beam to (0.44, 2.38).","hi-Latn":"Beam (-2.46, 1.72) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (0.44, 2.38) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,25,26,20,4,27],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"5.72","tone":"mute"}]},{"caption":{"en":"The beam (-2.90, 0.78) lands at (3, 0). The same dashed mirror throws the grey beam to (-0.40, 2.38).","hi-Latn":"Beam (-2.90, 0.78) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (-0.40, 2.38) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,28,29,20,4,30],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"5.95","tone":"mute"}]},{"caption":{"en":"The beam (-2.99, -0.26) lands at (3, 0). The same dashed mirror throws the grey beam to (-1.19, 2.10).","hi-Latn":"Beam (-2.99, -0.26) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (-1.19, 2.10) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,31,32,20,4,5],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"5.99","tone":"mute"}]},{"caption":{"en":"The beam (-2.72, -1.27) lands at (3, 0). The same dashed mirror throws the grey beam to (-1.84, 1.57).","hi-Latn":"Beam (-2.72, -1.27) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (-1.84, 1.57) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,33,34,20,4,8],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"5.86","tone":"mute"}]},{"caption":{"en":"The beam (-2.12, -2.12) lands at (3, 0). The same dashed mirror throws the grey beam to (-2.26, 0.85).","hi-Latn":"Beam (-2.12, -2.12) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (-2.26, 0.85) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,35,36,20,4,11],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"5.54","tone":"mute"}]},{"caption":{"en":"The beam (-1.27, -2.72) lands at (3, 0). The same dashed mirror throws the grey beam to (-2.42, 0.02).","hi-Latn":"Beam (-1.27, -2.72) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (-2.42, 0.02) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,37,38,20,4,14],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"5.06","tone":"mute"}]},{"caption":{"en":"The beam (-0.26, -2.99) lands at (3, 0). The same dashed mirror throws the grey beam to (-2.28, -0.80).","hi-Latn":"Beam (-0.26, -2.99) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (-2.28, -0.80) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,39,40,20,4,17],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"4.42","tone":"mute"}]},{"caption":{"en":"The beam (0.78, -2.90) lands at (-3, 0). The same dashed mirror throws the grey beam to (1.87, 1.54).","hi-Latn":"Beam (0.78, -2.90) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (1.87, 1.54) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,41,42,3,4,21],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"4.76","tone":"mute"}]},{"caption":{"en":"The beam (1.72, -2.46) lands at (-3, 0). The same dashed mirror throws the grey beam to (1.23, 2.08).","hi-Latn":"Beam (1.72, -2.46) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (1.23, 2.08) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,43,44,3,4,24],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"5.32","tone":"mute"}]},{"caption":{"en":"The beam (2.46, -1.72) lands at (-3, 0). The same dashed mirror throws the grey beam to (0.44, 2.38).","hi-Latn":"Beam (2.46, -1.72) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (0.44, 2.38) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,45,46,3,4,27],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"5.72","tone":"mute"}]},{"caption":{"en":"The beam (2.90, -0.78) lands at (-3, 0). The same dashed mirror throws the grey beam to (-0.40, 2.38).","hi-Latn":"Beam (2.90, -0.78) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (-0.40, 2.38) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,47,48,3,4,30],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"5.95","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The beam (2.99, 0.26) lands at (3, 0). The same dashed mirror throws the grey beam to (1.19, -2.10).","hi-Latn":"Beam (2.99, 0.26) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (1.19, -2.10) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,49,2,20,4,50],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"0.26","tone":"bad"}]},{"caption":{"en":"The beam (2.72, 1.27) lands at (3, 0). The same dashed mirror throws the grey beam to (1.84, -1.57).","hi-Latn":"Beam (2.72, 1.27) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (1.84, -1.57) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,51,7,20,4,52],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"1.30","tone":"bad"}]},{"caption":{"en":"The beam (2.12, 2.12) lands at (3, 0). The same dashed mirror throws the grey beam to (2.26, -0.85).","hi-Latn":"Beam (2.12, 2.12) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (2.26, -0.85) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,53,10,20,4,54],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"2.30","tone":"mute"}]},{"caption":{"en":"The beam (1.27, 2.72) lands at (3, 0). The same dashed mirror throws the grey beam to (2.42, -0.02).","hi-Latn":"Beam (1.27, 2.72) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (2.42, -0.02) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,55,13,20,4,56],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"3.22","tone":"mute"}]},{"caption":{"en":"The beam (0.26, 2.99) lands at (3, 0). The same dashed mirror throws the grey beam to (2.28, 0.80).","hi-Latn":"Beam (0.26, 2.99) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (2.28, 0.80) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,57,16,20,4,58],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"4.05","tone":"mute"}]},{"caption":{"en":"The beam (-0.78, 2.90) lands at (-3, 0). The same dashed mirror throws the grey beam to (-1.87, -1.54).","hi-Latn":"Beam (-0.78, 2.90) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (-1.87, -1.54) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,59,19,3,4,60],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"3.65","tone":"mute"}]},{"caption":{"en":"The beam (-1.72, 2.46) lands at (-3, 0). The same dashed mirror throws the grey beam to (-1.23, -2.08).","hi-Latn":"Beam (-1.72, 2.46) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (-1.23, -2.08) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,61,23,3,4,62],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"2.77","tone":"mute"}]},{"caption":{"en":"The beam (-2.46, 1.72) lands at (-3, 0). The same dashed mirror throws the grey beam to (-0.44, -2.38).","hi-Latn":"Beam (-2.46, 1.72) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (-0.44, -2.38) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,63,26,3,4,64],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"1.80","tone":"mute"}]},{"caption":{"en":"The beam (-2.90, 0.78) lands at (-3, 0). The same dashed mirror throws the grey beam to (0.40, -2.38).","hi-Latn":"Beam (-2.90, 0.78) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (0.40, -2.38) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,65,29,3,4,66],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"0.78","tone":"bad"}]},{"caption":{"en":"The beam (-2.99, -0.26) lands at (-3, 0). The same dashed mirror throws the grey beam to (1.19, -2.10).","hi-Latn":"Beam (-2.99, -0.26) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (1.19, -2.10) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,67,32,3,4,50],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"0.26","tone":"bad"}]},{"caption":{"en":"The beam (-2.72, -1.27) lands at (-3, 0). The same dashed mirror throws the grey beam to (1.84, -1.57).","hi-Latn":"Beam (-2.72, -1.27) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (1.84, -1.57) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,68,34,3,4,52],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"1.30","tone":"bad"}]},{"caption":{"en":"The beam (-2.12, -2.12) lands at (-3, 0). The same dashed mirror throws the grey beam to (2.26, -0.85).","hi-Latn":"Beam (-2.12, -2.12) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (2.26, -0.85) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,69,36,3,4,54],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"2.30","tone":"mute"}]},{"caption":{"en":"The beam (-1.27, -2.72) lands at (-3, 0). The same dashed mirror throws the grey beam to (2.42, -0.02).","hi-Latn":"Beam (-1.27, -2.72) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (2.42, -0.02) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,70,38,3,4,56],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"3.22","tone":"mute"}]},{"caption":{"en":"The beam (-0.26, -2.99) lands at (-3, 0). The same dashed mirror throws the grey beam to (2.28, 0.80).","hi-Latn":"Beam (-0.26, -2.99) yahan girti hai: (-3, 0). Wahi dashed mirror grey beam ko (2.28, 0.80) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,71,40,3,4,58],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"4.05","tone":"mute"}]},{"caption":{"en":"The beam (0.78, -2.90) lands at (3, 0). The same dashed mirror throws the grey beam to (-1.87, -1.54).","hi-Latn":"Beam (0.78, -2.90) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (-1.87, -1.54) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,72,42,20,4,60],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"3.65","tone":"mute"}]},{"caption":{"en":"The beam (1.72, -2.46) lands at (3, 0). The same dashed mirror throws the grey beam to (-1.23, -2.08).","hi-Latn":"Beam (1.72, -2.46) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (-1.23, -2.08) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,73,44,20,4,62],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"2.77","tone":"mute"}]},{"caption":{"en":"The beam (2.46, -1.72) lands at (3, 0). The same dashed mirror throws the grey beam to (-0.44, -2.38).","hi-Latn":"Beam (2.46, -1.72) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (-0.44, -2.38) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,74,46,20,4,64],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"1.80","tone":"mute"}]},{"caption":{"en":"The beam (2.90, -0.78) lands at (3, 0). The same dashed mirror throws the grey beam to (0.40, -2.38).","hi-Latn":"Beam (2.90, -0.78) yahan girti hai: (3, 0). Wahi dashed mirror grey beam ko (0.40, -2.38) par phenkta hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,75,48,20,4,66],"xLabel":"first number (bench)","yLabel":"second number","equal":true}],"readouts":[{"label":"Beam length","value":"3.00","tone":"main"},{"label":"After","value":"3.00","tone":"good"},{"label":"Tip travels","value":"0.78","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which mirror sends an arrow x to (alpha, 0, ..., 0), and how is it used on a table?",
+    "back": "v = x minus the landing place, with alpha = -sign(x1) times the length of x. Every column w becomes w - 2 (v·w)/(v·v) v. Never write the m by m table: one row of dot products and one outer product are enough."
+  },
+  "related": [
+    "ml-plank-shadow-on-a-line",
+    "ml-arrows-cut-to-length-one",
+    "ml-upper-lower-and-the-middle"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mirror aise pakdo ki beam bench ke saath chale",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line par `m` aur `n` hain, phir `m` lines, har ek mein ek row ke `n` numbers.",
+      "output_format": "Har case ke liye `m` lines: nayi table ki rows, har number 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 20000`\n- `1 ≤ n ≤ 40`\n- `the sum of m · n over all cases ≤ 40000`\n- `-1000 ≤ number ≤ 1000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek column hamesha hota hai. Pehla column poora zero ho to table waisi hi rehti hai.",
+        "multiple_answers": "Pehle number ke sign ka rule sirf ek jawab chhodta hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Pehla column kahan se shuru hota hai aur kahan pahunchna hai, ye pata hai. Uski nok kis direction mein chalti hai?",
+        "Nok mirror ke aar-paar seedhi chalti hai, isliye wahi direction arrow $v$ hai. $v$ ki koi bhi length chalegi, kyunki formula $v \\cdot v$ se divide karta hai.",
+        "$v$ mil jaaye to pehle har column ka ek dot product nikalo, sab ek saath: `n` numbers ki ek row. Phir $v$ aur us row se bani ek table purani table mein se ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Mirror ko m by m numbers ki poori table ki tarah likho aur use beams se ek ek number karke multiply karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "v ko pehla column minus uski landing jagah lo, ek product se saare columns ka v · w nikalo, aur table mein se ek outer product ghatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli beam (3, 4) ki length 5 hai aur pehla number positive hai, isliye wo (-5, 0) par girti hai. Uske mirror ka v = (8, 4) hai. (1, 2) ke liye dot product 16 hai aur v · v 80, isliye 0.4 guna v ghatta hai."
+            },
+            {
+              "explanation": "Case 1 mein v = (5, -1, 2) hai. Case 2 ka pehla number 0 hai, isliye beam (-5, 0) par girti hai. Case 3 mein pehla column poora zero hai aur kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek beam origin ke chaaron taraf ghoomti hai. Har jagah wo mirror line dikhti hai jo use bench, yaani horizontal axis, par phenkti hai, aur doosri beam bhi usi mirror se phenki jaati hai. Control bench ka door ya paas wala sira chunta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunsa mirror arrow x ko (alpha, 0, ..., 0) par bhejta hai, aur use table par kaise lagate hain?",
+        "back": "v = x minus landing jagah, jahan alpha = -sign(x1) guna x ki length. Har column w ban jaata hai w - 2 (v·w)/(v·v) v. m by m table kabhi mat likho: dot products ki ek row aur ek outer product kaafi hai."
+      }
+    }
+  }
+}

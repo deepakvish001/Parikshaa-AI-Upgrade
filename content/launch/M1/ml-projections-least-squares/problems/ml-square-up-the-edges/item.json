@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-square-up-the-edges",
+  "version": 1,
+  "title": "Square up the carpenter's edges",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "orthogonal-vectors",
+      "qr"
+    ],
+    "patterns": [
+      "gram-schmidt",
+      "relative-tolerance"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of making columns orthonormal one after the other.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Projections and least squares",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `m` and `n`; then come `m` lines with `n` numbers each.",
+  "output_format": "For every case a line with `r` and then the `r` numbers of the kept columns. If `r` is not 0, `m` lines with the `r` numbers of the result follow, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 2000, 1 ≤ n ≤ 100`\n- `the sum of m · n over all cases ≤ 60000`\n- `every number is 0 or has a size from 1e-9 to 1e9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "the sum of m * n over all cases is at most 60000"
+    },
+    {
+      "name": "edge",
+      "type": "float",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every column is dropped, print only 0.",
+    "ties": "Of two columns that bring the same direction, the left one is kept.",
+    "floating": "All numbers are compared with a tolerance of 0.000001. In the tests a rest is either rounding dust, far below the limit, or at least a ten thousandth of its column."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-limit-for-all-units.py"
+      },
+      "expect": "WA",
+      "why": "Compares the rest with a fixed 1e-9, so rounding dust of a long column counts as a new direction and a very short column is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-last-edge.py"
+      },
+      "expect": "WA",
+      "why": "Takes away the shadow on the newest clean edge only and forgets the earlier ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-judged-by-the-longest.py"
+      },
+      "expect": "WA",
+      "why": "Compares every rest with the longest column of the table, so edges drawn in a small unit disappear."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-library-signs.py"
+      },
+      "expect": "WA",
+      "why": "Takes the signs that the library's QR happens to give, which often point against the rest."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3\n3 6 1\n4 8 7\n1 2\n0 -5\n",
+          "expected": "2 0 2\n0.600000 -0.800000\n0.800000 0.600000\n1 1\n-1.000000\n",
+          "explanation": "In case 1 column 1 is twice column 0 and is dropped. Column 2 is (1, 7); its shadow 6.2 · (0.6, 0.8) leaves (-2.72, 2.04), of length 3.4. In case 2 the zero column is dropped and -5 becomes -1."
+        },
+        {
+          "input": "1\n3 3\n2 1 1\n0 3 1\n0 0 0.001\n",
+          "expected": "3 0 1 2\n1.000000 0.000000 0.000000\n0.000000 1.000000 0.000000\n0.000000 0.000000 1.000000\n",
+          "explanation": "After its shadows are gone, only (0, 0, 0.001) is left of the last column. That is short, but not against 1e-9 of its length, so it is a real direction."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n-3\n",
+          "note": "one number"
+        },
+        {
+          "input": "1\n2 2\n0 0\n0 0\n",
+          "note": "only zeros"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n1000000000 0.000000001\n1000000000 0\n",
+          "note": "longest and shortest edges side by side"
+        },
+        {
+          "input": "1\n2 6\n1 1 0 2 3 -1\n1 1 0 5 1 4\n",
+          "note": "more columns than rows: at most m are kept"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n0 1 0\n0 0 -1\n1 0 0\n",
+          "note": "already clean, one turned round"
+        },
+        {
+          "input": "1\n3 3\n700000000 100000000 800000000\n100000000 300000000 400000000\n300000000 -700000000 -400000000\n",
+          "note": "rounding dust of a long column"
+        },
+        {
+          "input": "1\n2 2\n5000000 0.000003\n2000000 0.000004\n",
+          "note": "a short edge that is real"
+        },
+        {
+          "input": "1\n4 4\n1 2 7 0\n2 0 4 1\n0 1 3 0\n1 1 4 1\n",
+          "note": "the third is a mix of the first two, the fourth is new"
+        },
+        {
+          "input": "1\n3 3\n0.1 0.3 0.2\n0.7 2.1 0.1\n0.3 0.9 0.4\n",
+          "note": "tenths: a repeated column that does not cancel to an exact 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          5,
+          "scaled"
+        ],
+        [
+          13,
+          40,
+          6,
+          4,
+          "scaled"
+        ],
+        [
+          14,
+          40,
+          4,
+          7,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          5,
+          3,
+          "plain"
+        ],
+        [
+          16,
+          20,
+          9,
+          7,
+          "scaled"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          60,
+          "full"
+        ],
+        [
+          22,
+          10,
+          100,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2000,
+          30,
+          "units"
+        ],
+        [
+          32,
+          20,
+          60,
+          50,
+          "units"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "With one clean edge q of length 1, the shadow of a on q is q times one number. Which number?",
+    "When the clean edges are at right angles, their shadows do not disturb each other: all can be taken away at once, with Q times (Q transposed times a).",
+    "A dropped column must leave no trace: only kept columns enter Q. Remember the length of a before you take anything away, because the limit is a share of that length."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · n^2)",
+      "space": "O(m · n)",
+      "summary": "Do the same with exact fractions and without any length, and take the one square root of each kept rest at the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · n^2)",
+      "space": "O(m · n)",
+      "summary": "Take away the shadows on all kept columns with two small products, compare the rest with the length of its own column, and scale it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three crooked edges on a flat drawing are cleaned one after the other. The shadows on the clean edges are taken away, and the rest is stretched or cut to length 1; an edge with no rest is dropped. A table lists each edge.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"set","kind":"choice","label":{"en":"The three edges","hi-Latn":"Teen kinare"},"values":["all slanted","one repeats","one is short"],"start":0}],"marks":[{"type":"arrows","pairs":[[0,0,2.4,1]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.2,2.6],[0,0,-1.6,1.8]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,2.4,1]],"tone":"third"},{"type":"arrows","pairs":[[0,0,2.4,1],[0,0,1.2,2.6],[0,0,-1.6,1.8]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.9231,0.3846]],"tone":"good"},{"type":"dots","points":[[0.9231,0.3846]],"tone":"good","labels":["clean 1"]},{"type":"arrows","pairs":[[0,0,1.2,2.6]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.4,1],[0,0,-1.6,1.8]],"tone":"mute"},{"type":"arrows","pairs":[[1.2,2.6,-0.7456,1.789]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.7456,1.789]],"tone":"third"},{"type":"arrows","pairs":[[0,0,0.9231,0.3846],[0,0,-0.3846,0.9231]],"tone":"good"},{"type":"dots","points":[[0.9231,0.3846],[-0.3846,0.9231]],"tone":"good","labels":["clean 1","clean 2"]},{"type":"arrows","pairs":[[0,0,-1.6,1.8]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.4,1],[0,0,1.2,2.6]],"tone":"mute"},{"type":"arrows","pairs":[[-1.6,1.8,-0.8757,2.102],[-0.8757,2.102,-5.551e-16,4.441e-16]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,1.6,1.2]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-2.4,-1.8],[0,0,0.6,2.7]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.6,1.2]],"tone":"third"},{"type":"arrows","pairs":[[0,0,1.6,1.2],[0,0,-2.4,-1.8],[0,0,0.6,2.7]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.8,0.6]],"tone":"good"},{"type":"dots","points":[[0.8,0.6]],"tone":"good","labels":["clean 1"]},{"type":"arrows","pairs":[[0,0,-2.4,-1.8]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.6,1.2],[0,0,0.6,2.7]],"tone":"mute"},{"type":"arrows","pairs":[[-2.4,-1.8,4.441e-16,-2.22e-16]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,0.6,2.7]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.6,1.2],[0,0,-2.4,-1.8]],"tone":"mute"},{"type":"arrows","pairs":[[0.6,2.7,-1.08,1.44]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-1.08,1.44]],"tone":"third"},{"type":"arrows","pairs":[[0,0,0.8,0.6],[0,0,-0.6,0.8]],"tone":"good"},{"type":"dots","points":[[0.8,0.6],[-0.6,0.8]],"tone":"good","labels":["clean 1","clean 2"]},{"type":"arrows","pairs":[[0,0,0.5,2.5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.6,1.4],[0,0,0.5,0.2]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.5,2.5]],"tone":"third"},{"type":"arrows","pairs":[[0,0,0.5,2.5],[0,0,2.6,1.4],[0,0,0.5,0.2]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.1961,0.9806]],"tone":"good"},{"type":"dots","points":[[0.1961,0.9806]],"tone":"good","labels":["clean 1"]},{"type":"arrows","pairs":[[0,0,2.6,1.4]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.5,2.5],[0,0,0.5,0.2]],"tone":"mute"},{"type":"arrows","pairs":[[2.6,1.4,2.231,-0.4462]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,2.231,-0.4462]],"tone":"third"},{"type":"arrows","pairs":[[0,0,0.1961,0.9806],[0,0,0.9806,-0.1961]],"tone":"good"},{"type":"dots","points":[[0.1961,0.9806],[0.9806,-0.1961]],"tone":"good","labels":["clean 1","clean 2"]},{"type":"arrows","pairs":[[0,0,0.5,0.2]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.5,2.5],[0,0,2.6,1.4]],"tone":"mute"},{"type":"arrows","pairs":[[0.5,0.2,0.4423,-0.08846],[0.4423,-0.08846,1.665e-16,2.776e-17]],"tone":"bad","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Edge 0 comes in. Its length is 2.60.","hi-Latn":"Kinara 0 aata hai. Uski lambai 2.60 hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[1,0],"equal":true},{"type":"cells","rows":[["2.60","",""],["","",""],["","",""]],"tones":[["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"0","tone":"good"}]},{"caption":{"en":"The rest, divided by 2.60, has length 1: clean edge 1 is (0.92, 0.38).","hi-Latn":"Bacha hissa 2.60 se divide hokar lambai 1 ka hai: saaf kinara 1 (0.92, 0.38) hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[3,4,5],"equal":true},{"type":"cells","rows":[["2.60","2.60","kept"],["","",""],["","",""]],"tones":[["good","good","good"],[null,null,null],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"1","tone":"good"}]},{"caption":{"en":"Edge 1 comes in. Its length is 2.86.","hi-Latn":"Kinara 1 aata hai. Uski lambai 2.86 hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[7,4,5,6],"equal":true},{"type":"cells","rows":[["2.60","2.60","kept"],["2.86","",""],["","",""]],"tones":[["good","good","good"],["main","main","main"],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"1","tone":"good"}]},{"caption":{"en":"Take away its shadow on 1 clean edge(s), dashed. A rest of 1.94 stays.","hi-Latn":"1 saaf kinare par uski parchhai hatao, dashed. 1.94 ka hissa bachta hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[7,4,5,6,8,9],"equal":true},{"type":"cells","rows":[["2.60","2.60","kept"],["2.86","1.94",""],["","",""]],"tones":[["good","good","good"],["main","main","main"],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Rest","value":"1.94","tone":"third"}]},{"caption":{"en":"The rest, divided by 1.94, has length 1: clean edge 2 is (-0.38, 0.92).","hi-Latn":"Bacha hissa 1.94 se divide hokar lambai 1 ka hai: saaf kinara 2 (-0.38, 0.92) hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[3,10,11],"equal":true},{"type":"cells","rows":[["2.60","2.60","kept"],["2.86","1.94","kept"],["","",""]],"tones":[["good","good","good"],["good","good","good"],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"2","tone":"good"}]},{"caption":{"en":"Edge 2 comes in. Its length is 2.41.","hi-Latn":"Kinara 2 aata hai. Uski lambai 2.41 hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[13,10,11,12],"equal":true},{"type":"cells","rows":[["2.60","2.60","kept"],["2.86","1.94","kept"],["2.41","",""]],"tones":[["good","good","good"],["good","good","good"],["main","main","main"]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"2","tone":"good"}]},{"caption":{"en":"Take away its shadow on 2 clean edge(s), dashed. A rest of 0.00 stays.","hi-Latn":"2 saaf kinare par uski parchhai hatao, dashed. 0.00 ka hissa bachta hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[13,10,11,12,14],"equal":true},{"type":"cells","rows":[["2.60","2.60","kept"],["2.86","1.94","kept"],["2.41","0.00",""]],"tones":[["good","good","good"],["good","good","good"],["main","main","main"]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Rest","value":"0.00","tone":"third"}]},{"caption":{"en":"Nothing is left of edge 2: it brings no new direction and is dropped.","hi-Latn":"Kinare 2 ka kuch nahi bacha: wo koi nayi disha nahi laata aur chhod diya jaata hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[3,10,11,12],"equal":true},{"type":"cells","rows":[["2.60","2.60","kept"],["2.86","1.94","kept"],["2.41","0.00","dropped"]],"tones":[["good","good","good"],["good","good","good"],["bad","bad","bad"]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Edge 0 comes in. Its length is 2.00.","hi-Latn":"Kinara 0 aata hai. Uski lambai 2.00 hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[16,15],"equal":true},{"type":"cells","rows":[["2.00","",""],["","",""],["","",""]],"tones":[["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"0","tone":"good"}]},{"caption":{"en":"The rest, divided by 2.00, has length 1: clean edge 1 is (0.80, 0.60).","hi-Latn":"Bacha hissa 2.00 se divide hokar lambai 1 ka hai: saaf kinara 1 (0.80, 0.60) hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[18,19,20],"equal":true},{"type":"cells","rows":[["2.00","2.00","kept"],["","",""],["","",""]],"tones":[["good","good","good"],[null,null,null],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"1","tone":"good"}]},{"caption":{"en":"Edge 1 comes in. Its length is 3.00.","hi-Latn":"Kinara 1 aata hai. Uski lambai 3.00 hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[22,19,20,21],"equal":true},{"type":"cells","rows":[["2.00","2.00","kept"],["3.00","",""],["","",""]],"tones":[["good","good","good"],["main","main","main"],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"1","tone":"good"}]},{"caption":{"en":"Take away its shadow on 1 clean edge(s), dashed. A rest of 0.00 stays.","hi-Latn":"1 saaf kinare par uski parchhai hatao, dashed. 0.00 ka hissa bachta hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[22,19,20,21,23],"equal":true},{"type":"cells","rows":[["2.00","2.00","kept"],["3.00","0.00",""],["","",""]],"tones":[["good","good","good"],["main","main","main"],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Rest","value":"0.00","tone":"third"}]},{"caption":{"en":"Nothing is left of edge 1: it brings no new direction and is dropped.","hi-Latn":"Kinare 1 ka kuch nahi bacha: wo koi nayi disha nahi laata aur chhod diya jaata hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[18,19,20,21],"equal":true},{"type":"cells","rows":[["2.00","2.00","kept"],["3.00","0.00","dropped"],["","",""]],"tones":[["good","good","good"],["bad","bad","bad"],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"1","tone":"good"}]},{"caption":{"en":"Edge 2 comes in. Its length is 2.77.","hi-Latn":"Kinara 2 aata hai. Uski lambai 2.77 hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[25,19,20,24],"equal":true},{"type":"cells","rows":[["2.00","2.00","kept"],["3.00","0.00","dropped"],["2.77","",""]],"tones":[["good","good","good"],["bad","bad","bad"],["main","main","main"]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"1","tone":"good"}]},{"caption":{"en":"Take away its shadow on 1 clean edge(s), dashed. A rest of 1.80 stays.","hi-Latn":"1 saaf kinare par uski parchhai hatao, dashed. 1.80 ka hissa bachta hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[25,19,20,24,26,27],"equal":true},{"type":"cells","rows":[["2.00","2.00","kept"],["3.00","0.00","dropped"],["2.77","1.80",""]],"tones":[["good","good","good"],["bad","bad","bad"],["main","main","main"]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Rest","value":"1.80","tone":"third"}]},{"caption":{"en":"The rest, divided by 1.80, has length 1: clean edge 2 is (-0.60, 0.80).","hi-Latn":"Bacha hissa 1.80 se divide hokar lambai 1 ka hai: saaf kinara 2 (-0.60, 0.80) hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[18,28,29],"equal":true},{"type":"cells","rows":[["2.00","2.00","kept"],["3.00","0.00","dropped"],["2.77","1.80","kept"]],"tones":[["good","good","good"],["bad","bad","bad"],["good","good","good"]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Edge 0 comes in. Its length is 2.55.","hi-Latn":"Kinara 0 aata hai. Uski lambai 2.55 hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[31,30],"equal":true},{"type":"cells","rows":[["2.55","",""],["","",""],["","",""]],"tones":[["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"0","tone":"good"}]},{"caption":{"en":"The rest, divided by 2.55, has length 1: clean edge 1 is (0.20, 0.98).","hi-Latn":"Bacha hissa 2.55 se divide hokar lambai 1 ka hai: saaf kinara 1 (0.20, 0.98) hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[33,34,35],"equal":true},{"type":"cells","rows":[["2.55","2.55","kept"],["","",""],["","",""]],"tones":[["good","good","good"],[null,null,null],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"1","tone":"good"}]},{"caption":{"en":"Edge 1 comes in. Its length is 2.95.","hi-Latn":"Kinara 1 aata hai. Uski lambai 2.95 hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[37,34,35,36],"equal":true},{"type":"cells","rows":[["2.55","2.55","kept"],["2.95","",""],["","",""]],"tones":[["good","good","good"],["main","main","main"],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"1","tone":"good"}]},{"caption":{"en":"Take away its shadow on 1 clean edge(s), dashed. A rest of 2.27 stays.","hi-Latn":"1 saaf kinare par uski parchhai hatao, dashed. 2.27 ka hissa bachta hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[37,34,35,36,38,39],"equal":true},{"type":"cells","rows":[["2.55","2.55","kept"],["2.95","2.27",""],["","",""]],"tones":[["good","good","good"],["main","main","main"],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Rest","value":"2.27","tone":"third"}]},{"caption":{"en":"The rest, divided by 2.27, has length 1: clean edge 2 is (0.98, -0.20).","hi-Latn":"Bacha hissa 2.27 se divide hokar lambai 1 ka hai: saaf kinara 2 (0.98, -0.20) hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[33,40,41],"equal":true},{"type":"cells","rows":[["2.55","2.55","kept"],["2.95","2.27","kept"],["","",""]],"tones":[["good","good","good"],["good","good","good"],[null,null,null]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"2","tone":"good"}]},{"caption":{"en":"Edge 2 comes in. Its length is 0.54.","hi-Latn":"Kinara 2 aata hai. Uski lambai 0.54 hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[43,40,41,42],"equal":true},{"type":"cells","rows":[["2.55","2.55","kept"],["2.95","2.27","kept"],["0.54","",""]],"tones":[["good","good","good"],["good","good","good"],["main","main","main"]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"2","tone":"good"}]},{"caption":{"en":"Take away its shadow on 2 clean edge(s), dashed. A rest of 0.00 stays.","hi-Latn":"2 saaf kinare par uski parchhai hatao, dashed. 0.00 ka hissa bachta hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[43,40,41,42,44],"equal":true},{"type":"cells","rows":[["2.55","2.55","kept"],["2.95","2.27","kept"],["0.54","0.00",""]],"tones":[["good","good","good"],["good","good","good"],["main","main","main"]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Rest","value":"0.00","tone":"third"}]},{"caption":{"en":"Nothing is left of edge 2: it brings no new direction and is dropped.","hi-Latn":"Kinare 2 ka kuch nahi bacha: wo koi nayi disha nahi laata aur chhod diya jaata hai."},"panels":[{"type":"plot","x":[-3,3.4],"y":[-2.2,3.2],"marks":[33,40,41,42],"equal":true},{"type":"cells","rows":[["2.55","2.55","kept"],["2.95","2.27","kept"],["0.54","0.00","dropped"]],"tones":[["good","good","good"],["good","good","good"],["bad","bad","bad"]],"rowNames":["edge 0","edge 1","edge 2"],"colNames":["length","rest","result"]}],"readouts":[{"label":"Clean edges","value":"2","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you make columns orthonormal from left to right?",
+    "back": "Take away the shadow on every kept column, compare the rest with a small share of the column's own length, drop it or divide it by its length. A dropped column must not take part later."
+  },
+  "related": [
+    "ml-true-right-angles",
+    "ml-shadow-machine",
+    "ml-plank-shadow-on-a-line",
+    "ml-how-many-real-recipes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Carpenter ke kinare right angle par lao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m` aur `n` wali line se shuru hota hai; phir `m` lines aati hain, har ek mein `n` numbers.",
+      "output_format": "Har case ke liye ek line mein `r` aur phir rakhe gaye columns ke `r` numbers. Agar `r` 0 nahi hai, to `m` lines aati hain, har ek mein result ke `r` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 2000, 1 ≤ n ≤ 100`\n- `the sum of m · n over all cases ≤ 60000`\n- `every number is 0 or has a size from 1e-9 to 1e9`",
+      "statement_rules": {
+        "output_when_empty": "Agar saare columns chhod diye jaayein, to sirf 0 print karo.",
+        "ties": "Do columns ek hi disha laayein to baayan wala rakha jaata hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain. Tests mein bacha hissa ya to rounding ki dhool hai, limit se bahut neeche, ya apne column ka kam se kam das hazaarvan hissa."
+      },
+      "hints": [
+        "Lambai 1 wala ek saaf kinara q ho, to a ki q par parchhai q guna ek number hai. Kaunsa number?",
+        "Jab saaf kinare right angle par hon, to unki parchhaiyan ek doosre ko nahi chhedti: sab ek saath hat sakti hain, Q guna (Q transpose guna a) se.",
+        "Chhoda hua column koi nishaan na chhode: Q mein sirf rakhe hue columns jaate hain. Kuch bhi hatane se pehle a ki lambai yaad rakho, kyunki limit usi lambai ka hissa hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Yahi kaam exact fractions mein bina kisi lambai ke karo, aur har rakhe hue hisse ka ek square root ant mein lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare rakhe columns par parchhaiyan do chhote products se hatao, bache hisse ko uske apne column ki lambai se compare karo, aur scale karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein column 1 column 0 ka dugna hai aur chhod diya jaata hai. Column 2 (1, 7) hai; parchhai 6.2 · (0.6, 0.8) hatane par (-2.72, 2.04) bachta hai, lambai 3.4. Case 2 mein zero column chhod diya jaata hai aur -5 se -1 banta hai."
+            },
+            {
+              "explanation": "Parchhaiyan hatne ke baad aakhri column ka sirf (0, 0, 0.001) bachta hai. Ye chhota hai, par uski lambai ke 1e-9 ke saamne nahi, isliye ye asli disha hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Flat drawing par teen tedhe kinare ek ke baad ek saaf hote hain. Saaf kinaron par parchhaiyan hatayi jaati hain, aur bacha hissa kheench kar ya kaat kar lambai 1 ka kiya jaata hai; jis kinare ka kuch nahi bachta wo chhod diya jaata hai. Ek table har kinare ka haal likhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Columns ko baayein se daayein orthonormal kaise banate hain?",
+        "back": "Har rakhe column par parchhai hatao, bache hisse ko column ki apni lambai ke chhote hisse se compare karo, phir use chhod do ya uski lambai se divide karo. Chhoda hua column aage hissa nahi leta."
+      }
+    }
+  }
+}
