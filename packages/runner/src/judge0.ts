@@ -159,7 +159,7 @@ export class Judge0CodeRunner implements CodeRunner {
   async run(request: RunRequest): Promise<RunResult> {
     const deadline = Date.now() + this.#timeoutMs;
     const languages = await this.#languageIds();
-    const languageId = languages[request.language];
+    const languageId = request.language === "web" ? undefined : languages[request.language];
     if (languageId === undefined) throw new RunnerUnavailable(`Judge0 has no language for ${request.language}`);
     const limits = clampLimits(request.limits);
     const source = request.language === "sql" ? sqlProgram(request.source) : request.source;

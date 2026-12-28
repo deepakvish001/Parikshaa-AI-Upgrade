@@ -4,7 +4,7 @@ import { chmod, chown, mkdtemp, open, rm, writeFile, type FileHandle } from "nod
 import { constants as osConstants } from "node:os";
 import { join } from "node:path";
 import { accepts, EXACT, splitResult, type Checker } from "./judge.js";
-import { SPECS, type Language } from "./languages.js";
+import { SPECS, WEB, type Language } from "./languages.js";
 
 /**
  * Running untrusted code (ROADMAP §4).
@@ -78,7 +78,8 @@ export interface Limits {
 }
 
 export interface RunRequest {
-  readonly language: Language;
+  /** `web` is the web judge's alone (packages/webjudge, `WebRoutedRunner`): this runner refuses it. */
+  readonly language: Language | typeof WEB;
   readonly source: string;
   readonly tests: readonly TestCase[];
   readonly limits?: Partial<Limits>;
@@ -485,6 +486,8 @@ export interface WrapOptions {
   readonly slot: Slot | null;
   /** Start the program under the meter. */
   readonly measure?: boolean;
+  /** Limits of the process other than a language's own: the web judge's browser needs more of each. */
+  readonly process?: { readonly files: number; readonly processes: number; readonly fileBytes: number; readonly cpuSeconds: number };
 }
 
 /**
@@ -495,14 +498,15 @@ export interface WrapOptions {
  */
 export function sandboxed(argv: readonly string[], options: WrapOptions): string[] {
   const { limits, slot } = options;
+  const own = options.process ?? { files: MAX_OPEN_FILES, processes: MAX_PROCESSES, fileBytes: MAX_FILE_BYTES, cpuSeconds: cpuSeconds(limits) };
   return [
     ...(slot === null ? [] : ["unshare", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--"]),
     "prlimit",
-    `--cpu=${cpuSeconds(limits)}:${cpuSeconds(limits) + 1}`,
-    `--fsize=${MAX_FILE_BYTES}`,
-    `--nofile=${MAX_OPEN_FILES}`,
+    `--cpu=${own.cpuSeconds}:${own.cpuSeconds + 1}`,
+    `--fsize=${own.fileBytes}`,
+    `--nofile=${own.files}`,
     "--core=0",
-    ...(slot === null ? [] : [`--nproc=${MAX_PROCESSES}`]),
+    ...(slot === null ? [] : [`--nproc=${own.processes}`]),
     ...(options.addressSpace ? [`--as=${limits.memoryMb * 1024 * 1024}`] : []),
     "--",
     ...(slot === null
@@ -797,7 +801,7 @@ const withNote = (stderr: string, note: string): string => {
  * reused until this returns, which is what keeps one run from leaking into the
  * next.
  */
-async function sweep(slot: Slot | null): Promise<void> {
+export async function sweep(slot: Slot | null): Promise<void> {
   if (slot === null) return;
   const uid = String(slot.uid);
   for (let round = 0; round < 100; round++) {
@@ -864,6 +868,7 @@ async function check(
 export async function execute(request: RunRequest, options: SandboxOptions): Promise<RunResult> {
   // `stop.wallMs` counts from here: the compile is part of what the learner waits for.
   const began = process.hrtime.bigint();
+  if (request.language === WEB) throw new Error("The code runner does not run web projects: the web judge does");
   const spec = SPECS[request.language];
   const limits = clampLimits(request.limits);
   if (options.slot !== null) {

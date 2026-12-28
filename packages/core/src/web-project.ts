@@ -38,7 +38,7 @@ export interface WebStartFile {
 
 /** What a learner starts from. */
 export interface WebSetup {
-  /** The page that opens. */
+  /** The page that opens: always `index.html`. */
   readonly entry: string;
   readonly files: readonly WebStartFile[];
   /** Whether files may be added, renamed and deleted. The entry, and a read-only file, never. */
@@ -97,7 +97,8 @@ export function webSetupProblems(setup: unknown): string[] {
   const out = webFilesProblems(Object.fromEntries(list.map((f) => [f.path, f.content])));
   if (new Set(list.map((f) => f.path)).size !== list.length) out.push("files: a path repeats");
   if (typeof setup["allowNew"] !== "boolean") out.push("allowNew: true or false");
-  if (typeof setup["entry"] !== "string" || webFileKind(setup["entry"]) !== "html" || !list.some((f) => f.path === setup["entry"])) out.push("entry: an .html file of the list");
+  // One name for every project: the judge is given the files alone.
+  if (setup["entry"] !== "index.html" || !list.some((f) => f.path === "index.html")) out.push("entry: index.html, a file of the list");
   return out;
 }
 

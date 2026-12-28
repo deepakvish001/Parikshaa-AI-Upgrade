@@ -33,7 +33,7 @@ const statuses = (result: Awaited<ReturnType<typeof run>>) =>
 
 describe("every language", () => {
   // SQL reads tables, not numbers: it has its own cases below.
-  const solutions: Record<Exclude<RunRequest["language"], "sql">, string> = {
+  const solutions: Record<Exclude<RunRequest["language"], "sql" | "web">, string> = {
     python: "a, b = map(int, input().split())\nprint(a + b)\n",
     javascript: "const [a, b] = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\nconsole.log(a + b);\n",
     c: '#include <stdio.h>\nint main(void){long a,b;scanf("%ld %ld",&a,&b);printf("%ld\\n",a+b);return 0;}\n',
@@ -157,7 +157,7 @@ describe("how a program ends", () => {
   const NODE_READ = "const [a, b] = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\n";
   const PY_READ = "a, b = map(int, input().split())\n";
 
-  const ENDS: Record<Exclude<RunRequest["language"], "sql">, readonly End[]> = {
+  const ENDS: Record<Exclude<RunRequest["language"], "sql" | "web">, readonly End[]> = {
     // Learn's shell track: a script with the image's coreutils, grep, sed, awk and find, in a folder it may write to.
     bash: [
       { name: "right output", source: "read -r a b\necho $((a + b))\n", status: "passed" },
