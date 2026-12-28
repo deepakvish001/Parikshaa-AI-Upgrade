@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-layer-slopes-two-bills",
+  "version": 1,
+  "title": "One chain of layers, two bills",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1430,
+  "tags": {
+    "topics": [
+      "numpy",
+      "jacobian",
+      "chain-rule",
+      "cost"
+    ],
+    "patterns": [
+      "chain-rule",
+      "matrix-product",
+      "operation-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the classic idea is the matrix chain rule and the cost of multiplying it from either end.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradients, Jacobians, Hessians",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with `L`. Then for each layer, layer 1 first: a line with its number of outputs and its number of inputs, a line with its slopes, and one line for each row of its weight table.",
+  "output_format": "For every case first one line with the two whole numbers, the cost from the output side and the cost from the input side. Then the rows of $J$, one a line, with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ L ≤ 20`\n- `1 ≤ outputs, inputs of a layer ≤ 1000`\n- `the sum of outputs · inputs over all layers of all cases ≤ 60000`\n- `the sum of the sizes of all J ≤ 40000`\n- `-3 ≤ weights, slopes ≤ 3, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "slope",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one layer. With one layer both costs are 0.",
+    "floating": "The numbers of the Jacobian are compared with a tolerance of 0.000001, absolute or relative; the costs are whole numbers."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slopes-left-out.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the weight tables alone and forgets that every layer also has slopes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pays-for-the-start.py"
+      },
+      "expect": "WA",
+      "why": "Starts from an identity table and also counts joining the first piece to it, which the statement calls free."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slopes-on-the-inputs.py"
+      },
+      "expect": "FAIL",
+      "why": "Lets the slopes scale the columns, as if they belonged to the inputs of the layer and not to its outputs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bills-swapped.py"
+      },
+      "expect": "WA",
+      "why": "Gives the cost of walking from the input as the cost of walking from the output."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2\n3 2\n1 2 0.5\n1 0\n0 1\n2 2\n1 3\n2\n1 1 -1\n1\n2 1\n-1 2\n3\n0.5\n",
+          "expected": "6 6\n0.000000 2.000000\n0 0\n-3.000000\n1.000000\n",
+          "explanation": "In case 1 the layers' Jacobians are (1, 0; 0, 2; 1, 1) and (2, 2, -2). Their product is (2 + 0 - 2, 0 + 4 - 2) = (0, 2), and the one multiplication costs 1 · 3 · 2 = 6 either way. In case 2 there is nothing to multiply."
+        },
+        {
+          "input": "1\n3\n1 2\n1\n1 -1\n2 1\n1 1\n2\n3\n1 2\n2\n1 1\n",
+          "expected": "4 8\n10.000000 -10.000000\n",
+          "explanation": "From the output side the running table has 1 row: 1 · 2 · 1 + 1 · 1 · 2 = 4. From the input side it has 2 columns: 2 · 1 · 2 + 1 · 2 · 2 = 8. The table is (4 + 6) times (1, -1)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1 1\n-2\n1.5\n",
+          "note": "one layer with one number"
+        },
+        {
+          "input": "1\n2\n1 1\n2\n3\n1 1\n0.5\n-1\n",
+          "note": "two layers with one number each"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n2 2\n3 3\n3 3\n3 -3\n2 2\n3 -3\n3 3\n-3 3\n1 2\n3\n3 3\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "1\n3\n2 1\n1 1\n1\n2\n2 2\n0 0\n1 2\n3 -1\n1 2\n1\n1 1\n",
+          "note": "all slopes zero in the middle"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n4 3\n1 -1 0.5 2\n1 0 2\n0 1 1\n2 2 0\n-1 0 1\n4 4\n1 1 -2 0.5\n1 0 0 1\n0 2 0 0\n1 1 1 1\n0 0 3 -1\n1 4\n2\n1 -1 1 2\n",
+          "note": "one output, wide inside: the output side is cheap"
+        },
+        {
+          "input": "1\n3\n3 1\n1 2 3\n1\n-1\n0.5\n3 3\n1 0.5 -1\n1 2 0\n0 1 1\n2 0 1\n4 3\n1 1 -1 2\n1 0 0\n0 1 0\n0 0 1\n1 1 1\n",
+          "note": "one input, many outputs: the input side is cheap"
+        },
+        {
+          "input": "1\n2\n2 2\n1 2\n1 2\n0 1\n2 2\n3 1\n1 0\n1 1\n",
+          "note": "square layers, where a wrong order still fits"
+        },
+        {
+          "input": "1\n1\n2 3\n2 -1\n1 2 3\n-2 1.5 0.5\n",
+          "note": "one layer, not square"
+        },
+        {
+          "input": "1\n2\n1 3\n0.5\n1 2 -1\n3 1\n1 -1 2\n2\n1\n3\n",
+          "note": "a layer of one number between wide ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          40,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          102,
+          40,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          103,
+          40,
+          4,
+          3,
+          "square"
+        ],
+        [
+          104,
+          40,
+          5,
+          3,
+          "zeros"
+        ],
+        [
+          105,
+          50,
+          3,
+          4,
+          "square"
+        ],
+        [
+          106,
+          50,
+          6,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          111,
+          1,
+          4,
+          122,
+          "narrow"
+        ],
+        [
+          112,
+          1,
+          4,
+          122,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          121,
+          1,
+          19,
+          55,
+          "deep"
+        ],
+        [
+          122,
+          20,
+          6,
+          18,
+          "square"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one layer, push a single input $c$ by 1 and leave the others still. What are the moves of the outputs? They are column $c$ of the layer's Jacobian.",
+    "The first layer acts first on the move, so it stands at the right end of the product and the last layer at the left end.",
+    "From the output side the running table always has as many rows as the final output. From the input side it always has as many columns as the first input. That is all the two bills need."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(inputs · sum of all weight table sizes)",
+      "space": "O(size of J)",
+      "summary": "Push each first input by 1, carry that move through all layers with the given rule and write it down as one column; add up the costs from the shapes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(the smaller of the two bills)",
+      "space": "O(the largest table on the way)",
+      "summary": "Scale row r of each weight table by slope r to get the layers' Jacobians, add up both bills from the shapes alone, then multiply in the cheaper order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four tables of a chain drawn as boxes, as high as their rows and as wide as their columns. The upper row joins them from the output side, the lower row from the input side. Bars show both bills as they grow.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"outputs","kind":"slider","label":{"en":"Number of final outputs","hi-Latn":"Aakhri outputs ki ginti"},"values":["1","4","8","20"],"start":0}],"marks":[{"type":"words","at":[3.5,2.6],"text":{"en":"16 x 8"},"tone":"mute"},{"type":"words","at":[2.5,2.6],"text":{"en":"12 x 16"},"tone":"mute"},{"type":"words","at":[1.5,2.6],"text":{"en":"6 x 12"},"tone":"mute"},{"type":"words","at":[0.5,2.6],"text":{"en":"1 x 6"},"tone":"main"},{"type":"rects","boxes":[[3.34,3.129,3.66,4.071]],"tone":"second"},{"type":"rects","boxes":[[2.18,3.247,2.82,3.953]],"tone":"second"},{"type":"rects","boxes":[[1.26,3.424,1.74,3.776]],"tone":"second"},{"type":"rects","boxes":[[0.38,3.571,0.62,3.629]],"tone":"main"},{"type":"words","at":[3.5,0.3],"text":{"en":"16 x 8"},"tone":"main"},{"type":"words","at":[2.5,0.3],"text":{"en":"12 x 16"},"tone":"mute"},{"type":"words","at":[1.5,0.3],"text":{"en":"6 x 12"},"tone":"mute"},{"type":"words","at":[0.5,0.3],"text":{"en":"1 x 6"},"tone":"mute"},{"type":"rects","boxes":[[3.34,0.8294,3.66,1.771]],"tone":"main"},{"type":"rects","boxes":[[2.18,0.9471,2.82,1.653]],"tone":"second"},{"type":"rects","boxes":[[1.26,1.124,1.74,1.476]],"tone":"second"},{"type":"rects","boxes":[[0.38,1.271,0.62,1.329]],"tone":"second"},{"type":"words","at":[2,4.75],"text":{"en":"from the output side","hi-Latn":"output ki taraf se"},"tone":"mute"},{"type":"words","at":[2,2.32],"text":{"en":"from the input side","hi-Latn":"input ki taraf se"},"tone":"mute"},{"type":"words","at":[1,2.6],"text":{"en":"1 x 12"},"tone":"main"},{"type":"rects","boxes":[[0.76,3.571,1.24,3.629]],"tone":"main"},{"type":"words","at":[3,0.3],"text":{"en":"12 x 8"},"tone":"main"},{"type":"rects","boxes":[[2.84,0.9471,3.16,1.653]],"tone":"main"},{"type":"words","at":[1.5,2.6],"text":{"en":"1 x 16"},"tone":"main"},{"type":"rects","boxes":[[1.18,3.571,1.82,3.629]],"tone":"main"},{"type":"words","at":[2.5,0.3],"text":{"en":"6 x 8"},"tone":"main"},{"type":"rects","boxes":[[2.34,1.124,2.66,1.476]],"tone":"main"},{"type":"words","at":[2,2.6],"text":{"en":"1 x 8"},"tone":"main"},{"type":"rects","boxes":[[1.84,3.571,2.16,3.629]],"tone":"main"},{"type":"words","at":[2,0.3],"text":{"en":"1 x 8"},"tone":"main"},{"type":"rects","boxes":[[1.84,1.271,2.16,1.329]],"tone":"main"},{"type":"words","at":[0.5,2.6],"text":{"en":"4 x 6"},"tone":"main"},{"type":"rects","boxes":[[0.38,3.482,0.62,3.718]],"tone":"main"},{"type":"words","at":[0.5,0.3],"text":{"en":"4 x 6"},"tone":"mute"},{"type":"rects","boxes":[[0.38,1.182,0.62,1.418]],"tone":"second"},{"type":"words","at":[1,2.6],"text":{"en":"4 x 12"},"tone":"main"},{"type":"rects","boxes":[[0.76,3.482,1.24,3.718]],"tone":"main"},{"type":"words","at":[1.5,2.6],"text":{"en":"4 x 16"},"tone":"main"},{"type":"rects","boxes":[[1.18,3.482,1.82,3.718]],"tone":"main"},{"type":"words","at":[2,2.6],"text":{"en":"4 x 8"},"tone":"main"},{"type":"rects","boxes":[[1.84,3.482,2.16,3.718]],"tone":"main"},{"type":"words","at":[2,0.3],"text":{"en":"4 x 8"},"tone":"main"},{"type":"rects","boxes":[[1.84,1.182,2.16,1.418]],"tone":"main"},{"type":"words","at":[0.5,2.6],"text":{"en":"8 x 6"},"tone":"main"},{"type":"rects","boxes":[[0.38,3.365,0.62,3.835]],"tone":"main"},{"type":"words","at":[0.5,0.3],"text":{"en":"8 x 6"},"tone":"mute"},{"type":"rects","boxes":[[0.38,1.065,0.62,1.535]],"tone":"second"},{"type":"words","at":[1,2.6],"text":{"en":"8 x 12"},"tone":"main"},{"type":"rects","boxes":[[0.76,3.365,1.24,3.835]],"tone":"main"},{"type":"words","at":[1.5,2.6],"text":{"en":"8 x 16"},"tone":"main"},{"type":"rects","boxes":[[1.18,3.365,1.82,3.835]],"tone":"main"},{"type":"words","at":[2,2.6],"text":{"en":"8 x 8"},"tone":"main"},{"type":"rects","boxes":[[1.84,3.365,2.16,3.835]],"tone":"main"},{"type":"words","at":[2,0.3],"text":{"en":"8 x 8"},"tone":"main"},{"type":"rects","boxes":[[1.84,1.065,2.16,1.535]],"tone":"main"},{"type":"words","at":[0.5,2.6],"text":{"en":"20 x 6"},"tone":"main"},{"type":"rects","boxes":[[0.38,3.012,0.62,4.188]],"tone":"main"},{"type":"words","at":[0.5,0.3],"text":{"en":"20 x 6"},"tone":"mute"},{"type":"rects","boxes":[[0.38,0.7118,0.62,1.888]],"tone":"second"},{"type":"words","at":[1,2.6],"text":{"en":"20 x 12"},"tone":"main"},{"type":"rects","boxes":[[0.76,3.012,1.24,4.188]],"tone":"main"},{"type":"words","at":[1.5,2.6],"text":{"en":"20 x 16"},"tone":"main"},{"type":"rects","boxes":[[1.18,3.012,1.82,4.188]],"tone":"main"},{"type":"words","at":[2,2.6],"text":{"en":"20 x 8"},"tone":"main"},{"type":"rects","boxes":[[1.84,3.012,2.16,4.188]],"tone":"main"},{"type":"words","at":[2,0.3],"text":{"en":"20 x 8"},"tone":"main"},{"type":"rects","boxes":[[1.84,0.7118,2.16,1.888]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Four layers: 8 inputs become 16, 12, 6 and then 1 outputs. The last layer stands on the left.","hi-Latn":"Chaar layers: 8 inputs se 16, 12, 6 aur phir 1 outputs bante hain. Aakhri layer baayein hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[4,5,6,7,0,1,2,3,12,13,14,15,8,9,10,11,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[0,0],"range":[0,2268],"tones":["good","bad"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"0","tone":"good"},{"label":"Input side","value":"0","tone":"bad"}]},{"caption":{"en":"Join 1. Output side: 1 x 6 x 12 = 72 more. Input side: 12 x 16 x 8 = 1536 more.","hi-Latn":"Jod 1. Output side: 1 x 6 x 12 = 72 aur. Input side: 12 x 16 x 8 = 1536 aur."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[4,5,19,0,1,18,21,14,15,20,10,11,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[72,1536],"range":[0,2268],"tones":["good","bad"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"72","tone":"good"},{"label":"Input side","value":"1536","tone":"bad"}]},{"caption":{"en":"Join 2. Output side: 1 x 12 x 16 = 192 more. Input side: 6 x 12 x 8 = 576 more.","hi-Latn":"Jod 2. Output side: 1 x 12 x 16 = 192 aur. Input side: 6 x 12 x 8 = 576 aur."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[4,23,0,22,25,15,24,11,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[264,2112],"range":[0,2268],"tones":["good","bad"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"264","tone":"good"},{"label":"Input side","value":"2112","tone":"bad"}]},{"caption":{"en":"Join 3. Output side: 1 x 16 x 8 = 128 more. Input side: 1 x 6 x 8 = 48 more.","hi-Latn":"Jod 3. Output side: 1 x 16 x 8 = 128 aur. Input side: 1 x 6 x 8 = 48 aur."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[27,26,29,28,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[392,2160],"range":[0,2268],"tones":["good","bad"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"392","tone":"good"},{"label":"Input side","value":"2160","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Four layers: 8 inputs become 16, 12, 6 and then 4 outputs. The last layer stands on the left.","hi-Latn":"Chaar layers: 8 inputs se 16, 12, 6 aur phir 4 outputs bante hain. Aakhri layer baayein hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[4,5,6,31,0,1,2,30,12,13,14,33,8,9,10,32,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[0,0],"range":[0,2419],"tones":["good","bad"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"0","tone":"good"},{"label":"Input side","value":"0","tone":"bad"}]},{"caption":{"en":"Join 1. Output side: 4 x 6 x 12 = 288 more. Input side: 12 x 16 x 8 = 1536 more.","hi-Latn":"Jod 1. Output side: 4 x 6 x 12 = 288 aur. Input side: 12 x 16 x 8 = 1536 aur."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[4,5,35,0,1,34,21,14,33,20,10,32,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[288,1536],"range":[0,2419],"tones":["good","bad"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"288","tone":"good"},{"label":"Input side","value":"1536","tone":"bad"}]},{"caption":{"en":"Join 2. Output side: 4 x 12 x 16 = 768 more. Input side: 6 x 12 x 8 = 576 more.","hi-Latn":"Jod 2. Output side: 4 x 12 x 16 = 768 aur. Input side: 6 x 12 x 8 = 576 aur."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[4,37,0,36,25,33,24,32,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[1056,2112],"range":[0,2419],"tones":["good","bad"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"1056","tone":"good"},{"label":"Input side","value":"2112","tone":"bad"}]},{"caption":{"en":"Join 3. Output side: 4 x 16 x 8 = 512 more. Input side: 4 x 6 x 8 = 192 more.","hi-Latn":"Jod 3. Output side: 4 x 16 x 8 = 512 aur. Input side: 4 x 6 x 8 = 192 aur."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[39,38,41,40,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[1568,2304],"range":[0,2419],"tones":["good","bad"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"1568","tone":"good"},{"label":"Input side","value":"2304","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Four layers: 8 inputs become 16, 12, 6 and then 8 outputs. The last layer stands on the left.","hi-Latn":"Chaar layers: 8 inputs se 16, 12, 6 aur phir 8 outputs bante hain. Aakhri layer baayein hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[4,5,6,43,0,1,2,42,12,13,14,45,8,9,10,44,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[0,0],"range":[0,3293],"tones":["bad","good"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"0","tone":"bad"},{"label":"Input side","value":"0","tone":"good"}]},{"caption":{"en":"Join 1. Output side: 8 x 6 x 12 = 576 more. Input side: 12 x 16 x 8 = 1536 more.","hi-Latn":"Jod 1. Output side: 8 x 6 x 12 = 576 aur. Input side: 12 x 16 x 8 = 1536 aur."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[4,5,47,0,1,46,21,14,45,20,10,44,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[576,1536],"range":[0,3293],"tones":["bad","good"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"576","tone":"bad"},{"label":"Input side","value":"1536","tone":"good"}]},{"caption":{"en":"Join 2. Output side: 8 x 12 x 16 = 1536 more. Input side: 6 x 12 x 8 = 576 more.","hi-Latn":"Jod 2. Output side: 8 x 12 x 16 = 1536 aur. Input side: 6 x 12 x 8 = 576 aur."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[4,49,0,48,25,45,24,44,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[2112,2112],"range":[0,3293],"tones":["bad","good"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"2112","tone":"bad"},{"label":"Input side","value":"2112","tone":"good"}]},{"caption":{"en":"Join 3. Output side: 8 x 16 x 8 = 1024 more. Input side: 8 x 6 x 8 = 384 more.","hi-Latn":"Jod 3. Output side: 8 x 16 x 8 = 1024 aur. Input side: 8 x 6 x 8 = 384 aur."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[51,50,53,52,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[3136,2496],"range":[0,3293],"tones":["bad","good"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"3136","tone":"bad"},{"label":"Input side","value":"2496","tone":"good"}]}]},{"frames":[{"caption":{"en":"Four layers: 8 inputs become 16, 12, 6 and then 20 outputs. The last layer stands on the left.","hi-Latn":"Chaar layers: 8 inputs se 16, 12, 6 aur phir 20 outputs bante hain. Aakhri layer baayein hai."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[4,5,6,55,0,1,2,54,12,13,14,57,8,9,10,56,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[0,0],"range":[0,8232],"tones":["bad","good"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"0","tone":"bad"},{"label":"Input side","value":"0","tone":"good"}]},{"caption":{"en":"Join 1. Output side: 20 x 6 x 12 = 1440 more. Input side: 12 x 16 x 8 = 1536 more.","hi-Latn":"Jod 1. Output side: 20 x 6 x 12 = 1440 aur. Input side: 12 x 16 x 8 = 1536 aur."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[4,5,59,0,1,58,21,14,57,20,10,56,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[1440,1536],"range":[0,8232],"tones":["bad","good"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"1440","tone":"bad"},{"label":"Input side","value":"1536","tone":"good"}]},{"caption":{"en":"Join 2. Output side: 20 x 12 x 16 = 3840 more. Input side: 6 x 12 x 8 = 576 more.","hi-Latn":"Jod 2. Output side: 20 x 12 x 16 = 3840 aur. Input side: 6 x 12 x 8 = 576 aur."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[4,61,0,60,25,57,24,56,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[5280,2112],"range":[0,8232],"tones":["bad","good"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"5280","tone":"bad"},{"label":"Input side","value":"2112","tone":"good"}]},{"caption":{"en":"Join 3. Output side: 20 x 16 x 8 = 2560 more. Input side: 20 x 6 x 8 = 960 more.","hi-Latn":"Jod 3. Output side: 20 x 16 x 8 = 2560 aur. Input side: 20 x 6 x 8 = 960 aur."},"panels":[{"type":"plot","x":[0,4],"y":[0,5],"marks":[63,62,65,64,16,17],"xLabel":"last layer ... first layer","yLabel":"table height = rows","title":{"en":"Tables still to join","hi-Latn":"Jo tables jodne baaki hain"}},{"type":"bars","names":["output side","input side"],"values":[7840,3072],"range":[0,8232],"tones":["bad","good"],"title":{"en":"Multiplications so far","hi-Latn":"Ab tak ke multiplications"}}],"readouts":[{"label":"Output side","value":"7840","tone":"bad"},{"label":"Input side","value":"3072","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In a chain of layer Jacobians, which end is the cheap one to start from?",
+    "back": "The end with fewer numbers. From the output side every product keeps the rows of the final output; from the input side it keeps the columns of the first input. One loss number at the end: start there."
+  },
+  "related": [
+    "ml-exponential-sum-bend-table",
+    "ml-two-layer-shared-bias-slopes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Layers ki ek chain, do bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `L` se shuru hota hai. Phir har layer ke liye, layer 1 pehle: ek line mein uske outputs aur inputs ki ginti, ek line mein uske slopes, aur uske weight table ki har row ki ek line.",
+      "output_format": "Har case ke liye pehle ek line mein do poore numbers: output ki taraf se cost aur input ki taraf se cost. Phir $J$ ki rows, ek line mein ek, 6 decimals ke saath. `0.000001` tak ka farq chalega, seedha ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ L ≤ 20`\n- `1 ≤ outputs, inputs of a layer ≤ 1000`\n- `the sum of outputs · inputs over all layers of all cases ≤ 60000`\n- `the sum of the sizes of all J ≤ 40000`\n- `-3 ≤ weights, slopes ≤ 3, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek layer hamesha hoti hai. Ek hi layer ho to dono cost 0 hain.",
+        "floating": "Jacobian ke numbers 0.000001 ki chhoot ke saath dekhe jaate hain, seedha ya relative; dono cost poore numbers hain."
+      },
+      "hints": [
+        "Ek layer ke liye sirf input $c$ ko 1 se hilao, baaki ko rehne do. Outputs kitna hilte hain? Wahi layer ke Jacobian ka column $c$ hai.",
+        "Pehli layer hilne par sabse pehle kaam karti hai, isliye product mein wo sabse daayein hoti hai aur aakhri layer sabse baayein.",
+        "Output ki taraf se chalte hue table ki rows hamesha aakhri output jitni rehti hain. Input ki taraf se columns hamesha pehle input jitne rehte hain. Dono bill ke liye bas itna chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pehle input ko 1 se hilao, us hilne ko diye hue rule se saari layers se guzaaro aur ek column ki tarah likh lo; cost shapes se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har weight table ki row r ko slope r se scale karke layers ke Jacobians banao, dono bill sirf shapes se jodo, phir saste kram mein multiply karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein layers ke Jacobians (1, 0; 0, 2; 1, 1) aur (2, 2, -2) hain. Unka product (2 + 0 - 2, 0 + 4 - 2) = (0, 2) hai, aur ek hi multiplication dono taraf se 1 · 3 · 2 = 6 leta hai. Case 2 mein guna karne ko kuch nahi."
+            },
+            {
+              "explanation": "Output ki taraf se chalte table mein 1 row hai: 1 · 2 · 1 + 1 · 1 · 2 = 4. Input ki taraf se usme 2 columns hain: 2 · 1 · 2 + 1 · 2 · 2 = 8. Table (4 + 6) guna (1, -1) hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chain ke chaar tables boxes ki tarah bane hain, rows jitne oonche aur columns jitne chaude. Upar wali line unhe output ki taraf se jodti hai, neeche wali input ki taraf se. Bars dikhate hain ki dono bill kaise badhte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Layers ke Jacobians ki chain mein kis sire se shuru karna sasta hai?",
+        "back": "Jis sire par kam numbers hon. Output ki taraf se har product mein aakhri output jitni rows rehti hain; input ki taraf se pehle input jitne columns. Ant mein ek loss number ho to wahin se shuru karo."
+      }
+    }
+  }
+}

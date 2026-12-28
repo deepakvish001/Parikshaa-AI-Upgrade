@@ -1,0 +1,484 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-layer-shared-bias-slopes",
+  "version": 1,
+  "title": "Every slope of a small net",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradients",
+      "backpropagation",
+      "chain-rule"
+    ],
+    "patterns": [
+      "backpropagation",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the classic idea is backpropagation through a two-layer network, here with shared biases.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradients, Jacobians, Hessians",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with a line `n d m k p q`, where `p` and `q` are the sizes of `b1` and `b2`. Then come the `n` rows of `X`, the `n` rows of `Y`, the `d` rows of `W1`, one line with `b1`, the `m` rows of `W2` and one line with `b2`.",
+  "output_format": "For every case print the loss on one line, then the gradients in the order `W1`, `b1`, `W2`, `b2`: the rows of a table one a line, a bias on one line, all with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted. A gradient of the wrong shape is printed as `wrong shape`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000, 1 ≤ d, m, k ≤ 100`\n- `the sum of n · (d + k) over all cases ≤ 60000`\n- `the sum of m · (d + k) over all cases ≤ 10000`\n- `-5 ≤ X, W1, b1 ≤ 5 and -300 ≤ W2, b2 ≤ 300, at most 4 decimals`\n- `b1 has size m or 1, b2 has size k or 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "X",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "Y",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "W1",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "b1",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "W2",
+      "type": "float",
+      "min": -300,
+      "max": 300
+    },
+    {
+      "name": "b2",
+      "type": "float",
+      "min": -300,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row, one input, one hidden unit and one question.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-bias-averaged.py"
+      },
+      "expect": "WA",
+      "why": "Averages the slopes of the columns for a shared bias, although the bias acts in all of them and the slopes add up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tanh-twice.py"
+      },
+      "expect": "WA",
+      "why": "Puts H through tanh again before it is squared, so the slope of the hidden layer is wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-exponential-loss.py"
+      },
+      "expect": "WA",
+      "why": "Writes the loss with exp and log as in the formula, which is infinite as soon as an entry of S passes about 710."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averaged-over-questions.py"
+      },
+      "expect": "WA",
+      "why": "Divides the slopes by the number of all entries, while the loss is a sum over the questions and a mean over the rows only."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 2 1 1 1\n2\n0\n0 0\n0\n1\n-3\n0\n",
+          "expected": "0.693147\n1.000000 -3.000000\n-1.000000\n0.000000\n0.000000\n0.500000\n",
+          "explanation": "All hidden values are 0, so S = 0 and the loss is log 2. The slope by S is 0.5. Going back it is 0.5 and -1.5 at the hidden units, times the input 2 for W1. The shared bias adds both: -1."
+        },
+        {
+          "input": "1\n2 1 1 2 1 1\n1\n3\n1 0\n1 0\n0\n0\n0 0\n300\n",
+          "expected": "300.000000\n0.000000\n0.000000\n0.000000 0.000000\n1.000000\n",
+          "explanation": "Every entry of S is 300. The first question is answered right in both rows and costs nothing; the second is wrong and costs 300 a row. The shared bias gets 0 + 1 = 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1\n1\n1\n0.5\n-0.5\n2\n0.25\n",
+          "note": "one of everything"
+        },
+        {
+          "input": "1\n1 2 2 2 2 2\n1 -1\n0 1\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n",
+          "note": "all weights zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 3 2 3 2\n5\n-5\n1 0\n1 0\n5 5 5\n0 0 0\n300 -300\n300 -300\n300 -300\n300 -300\n",
+          "note": "S far above and far below zero, right and wrong answers"
+        },
+        {
+          "input": "1\n2 2 2 1 1 1\n5 5\n-5 5\n1\n0\n5 -5\n5 -5\n5\n1\n2\n-1\n",
+          "note": "largest inputs, tanh at its ends"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 3 2 1 2\n0.5 -1\n1 0.25\n-0.75 0.5\n1 0\n0 0\n1 1\n0.5 -0.25 1\n-1 0.75 0.5\n0.1\n1 -1\n0.5 2\n-1.5 0.25\n0.2 -0.3\n",
+          "note": "shared first bias, own second bias"
+        },
+        {
+          "input": "1\n3 2 3 2 3 1\n0.5 -1\n1 0.25\n-0.75 0.5\n1 0\n0 0\n1 1\n0.5 -0.25 1\n-1 0.75 0.5\n0.1 0.2 -0.3\n1 -1\n0.5 2\n-1.5 0.25\n0.4\n",
+          "note": "own first bias, shared second bias"
+        },
+        {
+          "input": "1\n1 3 2 4 1 1\n1 2 -1\n1 0 0 1\n0.2 -0.1\n0.3 0.4\n-0.5 0.6\n0.3\n1 0 -1 2\n-2 1 0.5 0\n-0.5\n",
+          "note": "one row, more questions than hidden units"
+        },
+        {
+          "input": "1\n2 2 2 2 2 2\n1 0.5\n-0.5 2\n1 0\n0 1\n0.3 0.7\n-0.4 0.2\n0.1 -0.1\n1 2\n-1 0.5\n0 0.5\n",
+          "note": "n, d, m and k are all equal"
+        },
+        {
+          "input": "1\n2 1 2 1 2 1\n0\n0\n1\n1\n1 2\n0.5 -0.5\n1\n1\n0.5\n",
+          "note": "a constant input of 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          191,
+          30,
+          4,
+          3,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          192,
+          30,
+          5,
+          2,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          193,
+          30,
+          3,
+          4,
+          2,
+          3,
+          "shared"
+        ],
+        [
+          194,
+          30,
+          4,
+          3,
+          3,
+          3,
+          "huge"
+        ],
+        [
+          195,
+          30,
+          6,
+          2,
+          3,
+          4,
+          "shared"
+        ],
+        [
+          196,
+          30,
+          5,
+          3,
+          3,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          500,
+          90,
+          60,
+          20,
+          "full"
+        ],
+        [
+          202,
+          1,
+          2000,
+          20,
+          90,
+          8,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          211,
+          40,
+          40,
+          8,
+          8,
+          8,
+          "huge"
+        ],
+        [
+          212,
+          40,
+          30,
+          10,
+          9,
+          8,
+          "shared"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Start at the end. What is the derivative of the loss by one single number $S_{ij}$? It is short, and the 1/n belongs in it.",
+    "Walk back one step at a time: from $S$ to $H$ through $W_2$, from $H$ to $Z$ through the slope of tanh, which you can write with $H$ itself. Check shapes: each table of slopes looks like the thing it belongs to.",
+    "A number that is used in many places collects a slope from each place, and these are added. A column's bias is used once a row; a shared bias is used in every row and every column."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n·m·(d + k)) for each parameter",
+      "space": "O(m + k)",
+      "summary": "Take one parameter at a time and carry its small change forward through the network, row by row, together with the values."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n·m·(d + k))",
+      "space": "O(n·(m + k))",
+      "summary": "One pass forward keeps H and S; one pass back turns the slopes by S into slopes by W2, b2, Z, W1 and b1 with matrix products, and a bias sums over everything it was added to."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A net with one input, two hidden units and one output. Play sends the values forward to the loss and then the slopes backward. A table beside it fills with the slope of each weight and of the bias that both hidden units share.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"row","kind":"choice","label":{"en":"Row","hi-Latn":"Row"},"values":["x = 1, y = 1","x = 1, y = 0","x = -2, y = 1"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The input is x = 1.0 and the true answer is 1.","hi-Latn":"Input x = 1.0 hai aur sahi jawab 1."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x 1.0","tone":"main"},{"id":"h0","x":0.5,"y":0.15,"text":"h1","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"h2","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"S","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"mute"},{"from":"h1","to":"s","text":"-0.7","tone":"mute"}],"title":{"en":"Forward","hi-Latn":"Aage"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","?"],["-0.70","?"],["0.10","?"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"?","tone":"bad"},{"label":"Slope by S","value":"?"}]},{"caption":{"en":"Hidden sums are 1.10 and -0.20 with the shared bias in both; tanh makes 0.80 and -0.20.","hi-Latn":"Hidden sums 1.10 aur -0.20 hain, dono mein shared bias hai; tanh se 0.80 aur -0.20 bante hain."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x 1.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"h1 0.80","tone":"main"},{"id":"h1","x":0.5,"y":0.85,"text":"h2 -0.20","tone":"main"},{"id":"s","x":0.92,"y":0.5,"text":"S","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"main"},{"from":"x","to":"h1","text":"-0.5","tone":"main"},{"from":"h0","to":"s","text":"1.2","tone":"mute"},{"from":"h1","to":"s","text":"-0.7","tone":"mute"}],"title":{"en":"Forward","hi-Latn":"Aage"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","?"],["-0.70","?"],["0.10","?"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"?","tone":"bad"},{"label":"Slope by S","value":"?"}]},{"caption":{"en":"The output is S = 1.20 and the loss is 0.264.","hi-Latn":"Output S = 1.20 hai aur loss 0.264."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x 1.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"h1 0.80","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"h2 -0.20","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"S 1.20","tone":"main"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"main"},{"from":"h1","to":"s","text":"-0.7","tone":"main"}],"title":{"en":"Forward","hi-Latn":"Aage"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","?"],["-0.70","?"],["0.10","?"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"0.264","tone":"bad"},{"label":"Slope by S","value":"?"}]},{"caption":{"en":"Now backward. The slope of the loss by S is -0.232.","hi-Latn":"Ab peeche. S se loss ka slope -0.232 hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x 1.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"h1 0.80","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"h2 -0.20","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"slope -0.23","tone":"bad"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"mute"},{"from":"h1","to":"s","text":"-0.7","tone":"mute"}],"title":{"en":"Backward","hi-Latn":"Peeche"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","?"],["-0.70","?"],["0.10","?"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"0.264","tone":"bad"},{"label":"Slope by S","value":"-0.232"}]},{"caption":{"en":"The weights into the output get the slopes -0.185 and 0.046, the output's bias gets -0.232.","hi-Latn":"Output mein aane wale weights ko -0.185 aur 0.046 slope milte hain, output ke bias ko -0.232."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x 1.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"h1 0.80","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"h2 -0.20","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"slope -0.23","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"bad"},{"from":"h1","to":"s","text":"-0.7","tone":"bad"}],"title":{"en":"Backward","hi-Latn":"Peeche"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","-0.185"],["-0.70","0.046"],["0.10","-0.232"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"bad"],[null,"bad"],[null,"bad"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"0.264","tone":"bad"},{"label":"Slope by S","value":"-0.232"}]},{"caption":{"en":"The slopes by the two hidden sums are -0.100 and 0.156.","hi-Latn":"Dono hidden sums ke slopes -0.100 aur 0.156 hain."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x 1.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"slope -0.10","tone":"bad"},{"id":"h1","x":0.5,"y":0.85,"text":"slope 0.16","tone":"bad"},{"id":"s","x":0.92,"y":0.5,"text":"slope -0.23","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"bad"},{"from":"h1","to":"s","text":"-0.7","tone":"bad"}],"title":{"en":"Backward","hi-Latn":"Peeche"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","-0.185"],["-0.70","0.046"],["0.10","-0.232"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"bad"],[null,"bad"],[null,"bad"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"0.264","tone":"bad"},{"label":"Slope by S","value":"-0.232"}]},{"caption":{"en":"The first weights get -0.100 and 0.156. The shared bias hears from both units: 0.056.","hi-Latn":"Pehle weights ko -0.100 aur 0.156 milte hain. Shared bias dono units se sunta hai: 0.056."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x 1.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"slope -0.10","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"slope 0.16","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"slope -0.23","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"bad"},{"from":"x","to":"h1","text":"-0.5","tone":"bad"},{"from":"h0","to":"s","text":"1.2","tone":"mute"},{"from":"h1","to":"s","text":"-0.7","tone":"mute"}],"title":{"en":"Backward","hi-Latn":"Peeche"}},{"type":"cells","rows":[["0.80","-0.100"],["-0.50","0.156"],["0.30","0.056"],["1.20","-0.185"],["-0.70","0.046"],["0.10","-0.232"]],"tones":[[null,"bad"],[null,"bad"],[null,"bad"],[null,"bad"],[null,"bad"],[null,"bad"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"0.264","tone":"bad"},{"label":"Slope by S","value":"-0.232"}]}]},{"frames":[{"caption":{"en":"The input is x = 1.0 and the true answer is 0.","hi-Latn":"Input x = 1.0 hai aur sahi jawab 0."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x 1.0","tone":"main"},{"id":"h0","x":0.5,"y":0.15,"text":"h1","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"h2","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"S","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"mute"},{"from":"h1","to":"s","text":"-0.7","tone":"mute"}],"title":{"en":"Forward","hi-Latn":"Aage"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","?"],["-0.70","?"],["0.10","?"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"?","tone":"bad"},{"label":"Slope by S","value":"?"}]},{"caption":{"en":"Hidden sums are 1.10 and -0.20 with the shared bias in both; tanh makes 0.80 and -0.20.","hi-Latn":"Hidden sums 1.10 aur -0.20 hain, dono mein shared bias hai; tanh se 0.80 aur -0.20 bante hain."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x 1.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"h1 0.80","tone":"main"},{"id":"h1","x":0.5,"y":0.85,"text":"h2 -0.20","tone":"main"},{"id":"s","x":0.92,"y":0.5,"text":"S","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"main"},{"from":"x","to":"h1","text":"-0.5","tone":"main"},{"from":"h0","to":"s","text":"1.2","tone":"mute"},{"from":"h1","to":"s","text":"-0.7","tone":"mute"}],"title":{"en":"Forward","hi-Latn":"Aage"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","?"],["-0.70","?"],["0.10","?"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"?","tone":"bad"},{"label":"Slope by S","value":"?"}]},{"caption":{"en":"The output is S = 1.20 and the loss is 1.462.","hi-Latn":"Output S = 1.20 hai aur loss 1.462."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x 1.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"h1 0.80","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"h2 -0.20","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"S 1.20","tone":"main"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"main"},{"from":"h1","to":"s","text":"-0.7","tone":"main"}],"title":{"en":"Forward","hi-Latn":"Aage"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","?"],["-0.70","?"],["0.10","?"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"1.462","tone":"bad"},{"label":"Slope by S","value":"?"}]},{"caption":{"en":"Now backward. The slope of the loss by S is 0.768.","hi-Latn":"Ab peeche. S se loss ka slope 0.768 hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x 1.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"h1 0.80","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"h2 -0.20","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"slope 0.77","tone":"bad"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"mute"},{"from":"h1","to":"s","text":"-0.7","tone":"mute"}],"title":{"en":"Backward","hi-Latn":"Peeche"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","?"],["-0.70","?"],["0.10","?"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"1.462","tone":"bad"},{"label":"Slope by S","value":"0.768"}]},{"caption":{"en":"The weights into the output get the slopes 0.615 and -0.152, the output's bias gets 0.768.","hi-Latn":"Output mein aane wale weights ko 0.615 aur -0.152 slope milte hain, output ke bias ko 0.768."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x 1.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"h1 0.80","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"h2 -0.20","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"slope 0.77","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"bad"},{"from":"h1","to":"s","text":"-0.7","tone":"bad"}],"title":{"en":"Backward","hi-Latn":"Peeche"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","0.615"],["-0.70","-0.152"],["0.10","0.768"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"bad"],[null,"bad"],[null,"bad"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"1.462","tone":"bad"},{"label":"Slope by S","value":"0.768"}]},{"caption":{"en":"The slopes by the two hidden sums are 0.331 and -0.517.","hi-Latn":"Dono hidden sums ke slopes 0.331 aur -0.517 hain."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x 1.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"slope 0.33","tone":"bad"},{"id":"h1","x":0.5,"y":0.85,"text":"slope -0.52","tone":"bad"},{"id":"s","x":0.92,"y":0.5,"text":"slope 0.77","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"bad"},{"from":"h1","to":"s","text":"-0.7","tone":"bad"}],"title":{"en":"Backward","hi-Latn":"Peeche"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","0.615"],["-0.70","-0.152"],["0.10","0.768"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"bad"],[null,"bad"],[null,"bad"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"1.462","tone":"bad"},{"label":"Slope by S","value":"0.768"}]},{"caption":{"en":"The first weights get 0.331 and -0.517. The shared bias hears from both units: -0.186.","hi-Latn":"Pehle weights ko 0.331 aur -0.517 milte hain. Shared bias dono units se sunta hai: -0.186."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x 1.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"slope 0.33","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"slope -0.52","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"slope 0.77","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"bad"},{"from":"x","to":"h1","text":"-0.5","tone":"bad"},{"from":"h0","to":"s","text":"1.2","tone":"mute"},{"from":"h1","to":"s","text":"-0.7","tone":"mute"}],"title":{"en":"Backward","hi-Latn":"Peeche"}},{"type":"cells","rows":[["0.80","0.331"],["-0.50","-0.517"],["0.30","-0.186"],["1.20","0.615"],["-0.70","-0.152"],["0.10","0.768"]],"tones":[[null,"bad"],[null,"bad"],[null,"bad"],[null,"bad"],[null,"bad"],[null,"bad"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"1.462","tone":"bad"},{"label":"Slope by S","value":"0.768"}]}]},{"frames":[{"caption":{"en":"The input is x = -2.0 and the true answer is 1.","hi-Latn":"Input x = -2.0 hai aur sahi jawab 1."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x -2.0","tone":"main"},{"id":"h0","x":0.5,"y":0.15,"text":"h1","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"h2","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"S","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"mute"},{"from":"h1","to":"s","text":"-0.7","tone":"mute"}],"title":{"en":"Forward","hi-Latn":"Aage"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","?"],["-0.70","?"],["0.10","?"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"?","tone":"bad"},{"label":"Slope by S","value":"?"}]},{"caption":{"en":"Hidden sums are -1.30 and 1.30 with the shared bias in both; tanh makes -0.86 and 0.86.","hi-Latn":"Hidden sums -1.30 aur 1.30 hain, dono mein shared bias hai; tanh se -0.86 aur 0.86 bante hain."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x -2.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"h1 -0.86","tone":"main"},{"id":"h1","x":0.5,"y":0.85,"text":"h2 0.86","tone":"main"},{"id":"s","x":0.92,"y":0.5,"text":"S","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"main"},{"from":"x","to":"h1","text":"-0.5","tone":"main"},{"from":"h0","to":"s","text":"1.2","tone":"mute"},{"from":"h1","to":"s","text":"-0.7","tone":"mute"}],"title":{"en":"Forward","hi-Latn":"Aage"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","?"],["-0.70","?"],["0.10","?"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"?","tone":"bad"},{"label":"Slope by S","value":"?"}]},{"caption":{"en":"The output is S = -1.54 and the loss is 1.732.","hi-Latn":"Output S = -1.54 hai aur loss 1.732."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x -2.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"h1 -0.86","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"h2 0.86","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"S -1.54","tone":"main"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"main"},{"from":"h1","to":"s","text":"-0.7","tone":"main"}],"title":{"en":"Forward","hi-Latn":"Aage"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","?"],["-0.70","?"],["0.10","?"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"1.732","tone":"bad"},{"label":"Slope by S","value":"?"}]},{"caption":{"en":"Now backward. The slope of the loss by S is -0.823.","hi-Latn":"Ab peeche. S se loss ka slope -0.823 hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x -2.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"h1 -0.86","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"h2 0.86","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"slope -0.82","tone":"bad"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"mute"},{"from":"h1","to":"s","text":"-0.7","tone":"mute"}],"title":{"en":"Backward","hi-Latn":"Peeche"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","?"],["-0.70","?"],["0.10","?"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"],[null,"mute"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"1.732","tone":"bad"},{"label":"Slope by S","value":"-0.823"}]},{"caption":{"en":"The weights into the output get the slopes 0.709 and -0.709, the output's bias gets -0.823.","hi-Latn":"Output mein aane wale weights ko 0.709 aur -0.709 slope milte hain, output ke bias ko -0.823."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x -2.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"h1 -0.86","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"h2 0.86","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"slope -0.82","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"bad"},{"from":"h1","to":"s","text":"-0.7","tone":"bad"}],"title":{"en":"Backward","hi-Latn":"Peeche"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","0.709"],["-0.70","-0.709"],["0.10","-0.823"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"bad"],[null,"bad"],[null,"bad"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"1.732","tone":"bad"},{"label":"Slope by S","value":"-0.823"}]},{"caption":{"en":"The slopes by the two hidden sums are -0.254 and 0.148.","hi-Latn":"Dono hidden sums ke slopes -0.254 aur 0.148 hain."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x -2.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"slope -0.25","tone":"bad"},{"id":"h1","x":0.5,"y":0.85,"text":"slope 0.15","tone":"bad"},{"id":"s","x":0.92,"y":0.5,"text":"slope -0.82","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"mute"},{"from":"x","to":"h1","text":"-0.5","tone":"mute"},{"from":"h0","to":"s","text":"1.2","tone":"bad"},{"from":"h1","to":"s","text":"-0.7","tone":"bad"}],"title":{"en":"Backward","hi-Latn":"Peeche"}},{"type":"cells","rows":[["0.80","?"],["-0.50","?"],["0.30","?"],["1.20","0.709"],["-0.70","-0.709"],["0.10","-0.823"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"],[null,"bad"],[null,"bad"],[null,"bad"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"1.732","tone":"bad"},{"label":"Slope by S","value":"-0.823"}]},{"caption":{"en":"The first weights get 0.509 and -0.297. The shared bias hears from both units: -0.106.","hi-Latn":"Pehle weights ko 0.509 aur -0.297 milte hain. Shared bias dono units se sunta hai: -0.106."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.08,"y":0.5,"text":"x -2.0","tone":"mute"},{"id":"h0","x":0.5,"y":0.15,"text":"slope -0.25","tone":"mute"},{"id":"h1","x":0.5,"y":0.85,"text":"slope 0.15","tone":"mute"},{"id":"s","x":0.92,"y":0.5,"text":"slope -0.82","tone":"mute"}],"edges":[{"from":"x","to":"h0","text":"0.8","tone":"bad"},{"from":"x","to":"h1","text":"-0.5","tone":"bad"},{"from":"h0","to":"s","text":"1.2","tone":"mute"},{"from":"h1","to":"s","text":"-0.7","tone":"mute"}],"title":{"en":"Backward","hi-Latn":"Peeche"}},{"type":"cells","rows":[["0.80","0.509"],["-0.50","-0.297"],["0.30","-0.106"],["1.20","0.709"],["-0.70","-0.709"],["0.10","-0.823"]],"tones":[[null,"bad"],[null,"bad"],[null,"bad"],[null,"bad"],[null,"bad"],[null,"bad"]],"rowNames":["w to h1","w to h2","b1 shared","w from h1","w from h2","b2"],"colNames":["value","slope"],"title":{"en":"Numbers of the net","hi-Latn":"Net ke numbers"}}],"readouts":[{"label":"Loss","value":"1.732","tone":"bad"},{"label":"Slope by S","value":"-0.823"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the gradient of a bias that was broadcast over rows and columns?",
+    "back": "Take the slopes by the table it was added to and sum them over every axis it was stretched along. A bias per column sums over rows; one shared number sums over everything."
+  },
+  "related": [
+    "ml-layer-slopes-two-bills",
+    "ml-hand-slopes-inspector"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote net ka har slope",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d m k p q` wali line se shuru hota hai, jahan `p` aur `q` `b1` aur `b2` ke size hain. Phir `X` ki `n` rows, `Y` ki `n` rows, `W1` ki `d` rows, ek line mein `b1`, `W2` ki `m` rows aur ek line mein `b2` hain.",
+      "output_format": "Har case ke liye ek line mein loss, phir gradients is kram mein: `W1`, `b1`, `W2`, `b2`. Table ki har row ek line mein, bias ek line mein, sab 6 decimals ke saath. `0.000001` tak ka farq chalega, seedha ya relative. Gradient ka shape galat ho to `wrong shape` print hota hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000, 1 ≤ d, m, k ≤ 100`\n- `the sum of n · (d + k) over all cases ≤ 60000`\n- `the sum of m · (d + k) over all cases ≤ 10000`\n- `-5 ≤ X, W1, b1 ≤ 5 and -300 ≤ W2, b2 ≤ 300, at most 4 decimals`\n- `b1 has size m or 1, b2 has size k or 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row, ek input, ek hidden unit aur ek sawaal hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, seedha ya relative."
+      },
+      "hints": [
+        "Ant se shuru karo. Akele ek number $S_{ij}$ se loss ka derivative kya hai? Wo chhota sa hai, aur 1/n usi mein aata hai.",
+        "Ek ek kadam peeche chalo: $S$ se $H$ tak $W_2$ se, $H$ se $Z$ tak tanh ke slope se, jo khud $H$ se likha ja sakta hai. Shapes dekhte raho: slopes ka har table waisa hi dikhta hai jaisi wo cheez.",
+        "Jo number kai jagah use hota hai, use har jagah se ek slope milta hai, aur ye sab judte hain. Column ka bias har row mein ek baar use hota hai; shared bias har row aur har column mein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek parameter lo aur uske chhote badlaav ko values ke saath, row by row, network mein aage le jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass aage H aur S rakhta hai; ek pass peeche S ke slopes se matrix products ke saath W2, b2, Z, W1 aur b1 ke slopes banata hai, aur bias har us jagah par sum hota hai jahan wo juda tha."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saari hidden values 0 hain, isliye S = 0 aur loss log 2 hai. S ka slope 0.5 hai. Peeche hidden units par 0.5 aur -1.5 aata hai, W1 ke liye input 2 se guna. Shared bias dono ko jodta hai: -1."
+            },
+            {
+              "explanation": "S ki har entry 300 hai. Pehla sawaal dono rows mein sahi hai aur kuch nahi lagta; doosra galat hai aur har row mein 300 lagta hai. Shared bias ko 0 + 1 = 1 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek input, do hidden units aur ek output wala net. Play values ko aage loss tak bhejta hai aur phir slopes ko peeche. Saath ka table har weight ke slope se bharta hai, aur us bias ke slope se bhi jo dono hidden units share karte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Jo bias rows aur columns par broadcast hua ho, uska gradient kaise milta hai?",
+        "back": "Jis table mein wo juda tha uske slopes lo aur har us axis par sum karo jis par wo phaila tha. Column wala bias rows par sum hota hai; ek shared number sab par."
+      }
+    }
+  }
+}

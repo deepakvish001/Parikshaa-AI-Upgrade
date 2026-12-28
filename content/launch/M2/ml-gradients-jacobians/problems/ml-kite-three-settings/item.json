@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-kite-three-settings",
+  "version": 1,
+  "title": "Three settings of a kite, and where a small change takes it",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1480,
+  "tags": {
+    "topics": [
+      "numpy",
+      "jacobian",
+      "gradients"
+    ],
+    "patterns": [
+      "analytic-jacobian",
+      "linear-approximation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the Jacobian of a change from angles and length to positions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradients, Jacobians, Hessians",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `n`, then `n` lines, one for each kite, with six numbers: `L`, `u`, `c` and the change of each.",
+  "output_format": "For every kite two lines with 6 decimals: the nine numbers of `J`, row after row; then the three numbers of the move and the miss. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 4000`\n- `the sum of n over all cases ≤ 4000`\n- `10 ≤ L ≤ 200, 0 ≤ u ≤ 90, 0 ≤ c ≤ 360, at most 2 decimals`\n- `-5 ≤ change of L ≤ 5, -10 ≤ change of an angle ≤ 10, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "the sum over all cases is at most 4000"
+    },
+    {
+      "name": "L",
+      "type": "float",
+      "min": 10,
+      "max": 200
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": 0,
+      "max": 90
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": 0,
+      "max": 360
+    },
+    {
+      "name": "change",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one kite.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slopes-per-radian.py"
+      },
+      "expect": "WA",
+      "why": "Turns the angles into radians for the sines but leaves the slopes per radian, so the angle columns are about 57 times too large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compass-from-the-east.py"
+      },
+      "expect": "WA",
+      "why": "Uses the usual school angle that starts at east, so east and north change places."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-multiplies-the-turned-table.py"
+      },
+      "expect": "WA",
+      "why": "Sums over the rows of the Jacobian and not over its columns, so slopes of one setting meet the change of another."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2\n100 0 0 2 0 0\n100 0 0 0 0 10\n",
+          "expected": "0.000000 0.000000 1.745329 1.000000 0.000000 0.000000 0.000000 1.745329 0.000000\n0.000000 2.000000 0.000000 0.000000\n0.000000 0.000000 1.745329 1.000000 0.000000 0.000000 0.000000 1.745329 0.000000\n17.453293 0.000000 0.000000 1.521799\n",
+          "explanation": "The kite lies 100 m to the north. One degree of either angle moves it 100·π/180 = 1.745329 m. A longer string is predicted exactly. Turning by 10 degrees really ends at (17.36, 98.48), so the prediction (17.45, 100) misses by 1.52 m."
+        },
+        {
+          "input": "1\n1\n40 30 90 1 2 -3\n",
+          "expected": "0.866025 -0.349066 0.000000 0.000000 0.000000 -0.604600 0.500000 0.604600 0.000000\n0.167894 1.813799 1.709200 0.088536\n",
+          "explanation": "The kite is due east, so turning the compass moves it only north or south. The move east is 0.866025 − 2·0.349066 = 0.167894."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n25 45 45 0 0 0\n",
+          "note": "no change at all: no move, no miss"
+        },
+        {
+          "input": "1\n1\n60 90 120 0 0 10\n",
+          "note": "straight overhead: the compass angle does not matter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n200 90 360 5 10 10\n200 90 360 -5 -10 -10\n",
+          "note": "the largest settings and changes"
+        },
+        {
+          "input": "1\n2\n10 0 0 -5 -10 -10\n10 0 0 0.01 0.01 0.01\n",
+          "note": "the smallest settings"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n80 35 200 5 0 0\n80 35 200 -5 0 0\n",
+          "note": "only the string changes: the prediction has no miss"
+        },
+        {
+          "input": "1\n3\n50 20 70 1 -2 3\n60 40 160 -1 2 5\n70 60 250 2 4 -6\n",
+          "note": "three kites, so the number of kites equals the number of settings"
+        },
+        {
+          "input": "1\n1\n100 85 45 0 10 0\n",
+          "note": "the angle passes over the top"
+        },
+        {
+          "input": "1\n2\n90 25 355 0 0 10\n90 25 5 0 0 -10\n",
+          "note": "compass past the full circle and past zero"
+        },
+        {
+          "input": "1\n2\n120 50 300 2 5 -7\n120 50 300 -2 -5 7\n",
+          "note": "same settings, opposite changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          "real"
+        ],
+        [
+          12,
+          30,
+          5,
+          "corner"
+        ],
+        [
+          13,
+          30,
+          6,
+          "one"
+        ],
+        [
+          14,
+          30,
+          6,
+          "small"
+        ],
+        [
+          15,
+          40,
+          8,
+          "real"
+        ],
+        [
+          16,
+          40,
+          8,
+          "corner"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          "full"
+        ],
+        [
+          22,
+          8,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          "one"
+        ],
+        [
+          32,
+          60,
+          60,
+          "corner"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each entry is an ordinary slope. For the column of `L`, treat both angles as fixed numbers. What is left of each formula?",
+    "The slope rules for sine and cosine hold when the angle is in radians. One degree is $\\pi/180$ of a radian, so how much does the position move for one degree?",
+    "Work out the four sines and cosines as columns, fill the nine entries of all kites at once, and multiply every table with its own row of changes. For the miss, put the position formula into a helper and call it twice."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "For each kite, find every slope by moving one setting by a tiny imaginary amount: the imaginary part of the position divided by that amount is the slope, without rounding loss."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Fill the nine slope formulas for all kites at once, with the two angle columns times pi/180, then multiply each table with its own row of changes and compare with the true new position."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A kite seen from above and from the side. As one setting changes step by step, the true kite follows its path while a cross marks where the straight prediction puts it; the gap between them grows.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"setting","kind":"choice","label":{"en":"Setting that changes","hi-Latn":"Jo setting badle"},"values":["string","up angle","compass"],"start":2}],"marks":[{"type":"segments","pairs":[[0,0,19.15,33.17]],"tone":"mute"},{"type":"dots","points":[[19.15,33.17]],"tone":"mute"},{"type":"dots","points":[[19.15,33.17]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[19.15,33.17]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,38.3,32.14]],"tone":"mute"},{"type":"dots","points":[[38.3,32.14]],"tone":"mute"},{"type":"dots","points":[[38.3,32.14]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[38.3,32.14]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,20.3,35.16]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[20.3,35.16]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,20.3,35.16]],"tone":"second","dashed":true},{"type":"dots","points":[[20.3,35.16]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[20.3,35.16]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,40.6,34.07]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[40.6,34.07]],"tone":"main"},{"type":"segments","pairs":[[38.3,32.14,40.6,34.07]],"tone":"second","dashed":true},{"type":"dots","points":[[40.6,34.07]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[40.6,34.07]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,21.45,37.15]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[20.3,35.16],[21.45,37.15]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,21.45,37.15]],"tone":"second","dashed":true},{"type":"dots","points":[[21.45,37.15]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[21.45,37.15]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,42.9,36]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[40.6,34.07],[42.9,36]],"tone":"main"},{"type":"segments","pairs":[[38.3,32.14,42.9,36]],"tone":"second","dashed":true},{"type":"dots","points":[[42.9,36]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[42.9,36]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,22.6,39.14]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[20.3,35.16],[21.45,37.15],[22.6,39.14]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,22.6,39.14]],"tone":"second","dashed":true},{"type":"dots","points":[[22.6,39.14]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[22.6,39.14]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,45.2,37.92]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[40.6,34.07],[42.9,36],[45.2,37.92]],"tone":"main"},{"type":"segments","pairs":[[38.3,32.14,45.2,37.92]],"tone":"second","dashed":true},{"type":"dots","points":[[45.2,37.92]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[45.2,37.92]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,23.75,41.13]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[20.3,35.16],[21.45,37.15],[22.6,39.14],[23.75,41.13]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,23.75,41.13]],"tone":"second","dashed":true},{"type":"dots","points":[[23.75,41.13]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[23.75,41.13]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,47.49,39.85]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[40.6,34.07],[42.9,36],[45.2,37.92],[47.49,39.85]],"tone":"main"},{"type":"segments","pairs":[[38.3,32.14,47.49,39.85]],"tone":"second","dashed":true},{"type":"dots","points":[[47.49,39.85]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[47.49,39.85]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,24.9,43.12]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[20.3,35.16],[21.45,37.15],[22.6,39.14],[23.75,41.13],[24.9,43.12]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,24.9,43.12]],"tone":"second","dashed":true},{"type":"dots","points":[[24.9,43.12]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[24.9,43.12]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,49.79,41.78]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[40.6,34.07],[42.9,36],[45.2,37.92],[47.49,39.85],[49.79,41.78]],"tone":"main"},{"type":"segments","pairs":[[38.3,32.14,49.79,41.78]],"tone":"second","dashed":true},{"type":"dots","points":[[49.79,41.78]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[49.79,41.78]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,26.05,45.11]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[20.3,35.16],[21.45,37.15],[22.6,39.14],[23.75,41.13],[24.9,43.12],[26.05,45.11]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,26.05,45.11]],"tone":"second","dashed":true},{"type":"dots","points":[[26.05,45.11]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[26.05,45.11]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,52.09,43.71]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[40.6,34.07],[42.9,36],[45.2,37.92],[47.49,39.85],[49.79,41.78],[52.09,43.71]],"tone":"main"},{"type":"segments","pairs":[[38.3,32.14,52.09,43.71]],"tone":"second","dashed":true},{"type":"dots","points":[[52.09,43.71]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[52.09,43.71]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,17.37,30.08]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[17.37,30.08]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,17.47,30.26]],"tone":"second","dashed":true},{"type":"dots","points":[[17.47,30.26]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[17.37,30.08]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,34.73,35.97]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[34.73,35.97]],"tone":"main"},{"type":"segments","pairs":[[38.3,32.14,34.94,36.15]],"tone":"second","dashed":true},{"type":"dots","points":[[34.94,36.15]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[34.73,35.97]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,15.39,26.66]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[17.37,30.08],[15.39,26.66]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,15.79,27.34]],"tone":"second","dashed":true},{"type":"dots","points":[[15.79,27.34]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[15.39,26.66]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,30.78,39.4]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[34.73,35.97],[30.78,39.4]],"tone":"main"},{"type":"segments","pairs":[[38.3,32.14,31.57,40.16]],"tone":"second","dashed":true},{"type":"dots","points":[[31.57,40.16]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[30.78,39.4]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,13.25,22.95]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[17.37,30.08],[15.39,26.66],[13.25,22.95]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,14.1,24.43]],"tone":"second","dashed":true},{"type":"dots","points":[[14.1,24.43]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[13.25,22.95]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,26.5,42.4]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[34.73,35.97],[30.78,39.4],[26.5,42.4]],"tone":"main"},{"type":"segments","pairs":[[38.3,32.14,28.21,44.17]],"tone":"second","dashed":true},{"type":"dots","points":[[28.21,44.17]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[26.5,42.4]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,10.96,18.98]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[17.37,30.08],[15.39,26.66],[13.25,22.95],[10.96,18.98]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,12.42,21.51]],"tone":"second","dashed":true},{"type":"dots","points":[[12.42,21.51]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[10.96,18.98]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,21.92,44.94]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[34.73,35.97],[30.78,39.4],[26.5,42.4],[21.92,44.94]],"tone":"main"},{"type":"segments","pairs":[[38.3,32.14,24.84,48.18]],"tone":"second","dashed":true},{"type":"dots","points":[[24.84,48.18]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[21.92,44.94]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,8.551,14.81]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[17.37,30.08],[15.39,26.66],[13.25,22.95],[10.96,18.98],[8.551,14.81]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,10.74,18.6]],"tone":"second","dashed":true},{"type":"dots","points":[[10.74,18.6]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[8.551,14.81]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,17.1,46.98]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[34.73,35.97],[30.78,39.4],[26.5,42.4],[21.92,44.94],[17.1,46.98]],"tone":"main"},{"type":"segments","pairs":[[38.3,32.14,21.47,52.19]],"tone":"second","dashed":true},{"type":"dots","points":[[21.47,52.19]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[17.1,46.98]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,6.048,10.48]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[17.37,30.08],[15.39,26.66],[13.25,22.95],[10.96,18.98],[8.551,14.81],[6.048,10.48]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,9.054,15.68]],"tone":"second","dashed":true},{"type":"dots","points":[[9.054,15.68]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[6.048,10.48]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,12.1,48.51]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[34.73,35.97],[30.78,39.4],[26.5,42.4],[21.92,44.94],[17.1,46.98],[12.1,48.51]],"tone":"main"},{"type":"segments","pairs":[[38.3,32.14,18.11,56.21]],"tone":"second","dashed":true},{"type":"dots","points":[[18.11,56.21]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[12.1,48.51]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,22.51,30.99]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[22.51,30.99]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,22.62,31.17]],"tone":"second","dashed":true},{"type":"dots","points":[[22.62,31.17]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[22.51,30.99]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,38.09,32.14]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[38.09,32.14]],"tone":"main"},{"type":"segments","pairs":[[38.3,32.14,38.3,32.14]],"tone":"second","dashed":true},{"type":"dots","points":[[38.09,32.14]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,25.63,28.46]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[22.51,30.99],[25.63,28.46]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,26.1,29.16]],"tone":"second","dashed":true},{"type":"dots","points":[[26.1,29.16]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[25.63,28.46]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,37.47,32.14]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[38.09,32.14],[37.47,32.14]],"tone":"main"},{"type":"dots","points":[[37.47,32.14]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,28.46,25.63]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[22.51,30.99],[25.63,28.46],[28.46,25.63]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,29.57,27.15]],"tone":"second","dashed":true},{"type":"dots","points":[[29.57,27.15]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[28.46,25.63]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,36.43,32.14]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[38.09,32.14],[37.47,32.14],[36.43,32.14]],"tone":"main"},{"type":"dots","points":[[36.43,32.14]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,30.99,22.51]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[22.51,30.99],[25.63,28.46],[28.46,25.63],[30.99,22.51]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,33.05,25.15]],"tone":"second","dashed":true},{"type":"dots","points":[[33.05,25.15]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[30.99,22.51]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,34.99,32.14]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[38.09,32.14],[37.47,32.14],[36.43,32.14],[34.99,32.14]],"tone":"main"},{"type":"dots","points":[[34.99,32.14]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,33.17,19.15]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[22.51,30.99],[25.63,28.46],[28.46,25.63],[30.99,22.51],[33.17,19.15]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,36.52,23.14]],"tone":"second","dashed":true},{"type":"dots","points":[[36.52,23.14]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[33.17,19.15]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,33.17,32.14]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[38.09,32.14],[37.47,32.14],[36.43,32.14],[34.99,32.14],[33.17,32.14]],"tone":"main"},{"type":"dots","points":[[33.17,32.14]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,34.99,15.58]],"tone":"mute"},{"type":"line","points":[[19.15,33.17],[22.51,30.99],[25.63,28.46],[28.46,25.63],[30.99,22.51],[33.17,19.15],[34.99,15.58]],"tone":"main"},{"type":"segments","pairs":[[19.15,33.17,39.99,21.14]],"tone":"second","dashed":true},{"type":"dots","points":[[39.99,21.14]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[34.99,15.58]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0,30.99,32.14]],"tone":"mute"},{"type":"line","points":[[38.3,32.14],[38.09,32.14],[37.47,32.14],[36.43,32.14],[34.99,32.14],[33.17,32.14],[30.99,32.14]],"tone":"main"},{"type":"dots","points":[[30.99,32.14]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"The kite before any change: 50 m of string, 40 degrees up, compass 30.","hi-Latn":"Badlaav se pehle patang: 50 m dor, 40 degrees upar, compass 30."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[0,1,2,3],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[4,5,6,7],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"0 m"},{"label":"Predicted move","value":"(0.0, 0.0, 0.0)","tone":"second"},{"label":"Miss","value":"0.00 m","tone":"good"}]},{"caption":{"en":"String 3 m longer: the move is a straight line, so the prediction hits the kite exactly.","hi-Latn":"Dor 3 m lambi: move seedhi line hai, isliye andaaza bilkul patang par baithta hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[8,1,9,10,11,12],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[13,5,14,15,16,17],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"3 m"},{"label":"Predicted move","value":"(1.1, 2.0, 1.9)","tone":"second"},{"label":"Miss","value":"0.00 m","tone":"good"}]},{"caption":{"en":"String 6 m longer: the move is a straight line, so the prediction hits the kite exactly.","hi-Latn":"Dor 6 m lambi: move seedhi line hai, isliye andaaza bilkul patang par baithta hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[18,1,19,20,21,22],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[23,5,24,25,26,27],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"6 m"},{"label":"Predicted move","value":"(2.3, 4.0, 3.9)","tone":"second"},{"label":"Miss","value":"0.00 m","tone":"good"}]},{"caption":{"en":"String 9 m longer: the move is a straight line, so the prediction hits the kite exactly.","hi-Latn":"Dor 9 m lambi: move seedhi line hai, isliye andaaza bilkul patang par baithta hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[28,1,29,30,31,32],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[33,5,34,35,36,37],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"9 m"},{"label":"Predicted move","value":"(3.4, 6.0, 5.8)","tone":"second"},{"label":"Miss","value":"0.00 m","tone":"good"}]},{"caption":{"en":"String 12 m longer: the move is a straight line, so the prediction hits the kite exactly.","hi-Latn":"Dor 12 m lambi: move seedhi line hai, isliye andaaza bilkul patang par baithta hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[38,1,39,40,41,42],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[43,5,44,45,46,47],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"12 m"},{"label":"Predicted move","value":"(4.6, 8.0, 7.7)","tone":"second"},{"label":"Miss","value":"0.00 m","tone":"good"}]},{"caption":{"en":"String 15 m longer: the move is a straight line, so the prediction hits the kite exactly.","hi-Latn":"Dor 15 m lambi: move seedhi line hai, isliye andaaza bilkul patang par baithta hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[48,1,49,50,51,52],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[53,5,54,55,56,57],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"15 m"},{"label":"Predicted move","value":"(5.7, 10.0, 9.6)","tone":"second"},{"label":"Miss","value":"0.00 m","tone":"good"}]},{"caption":{"en":"String 18 m longer: the move is a straight line, so the prediction hits the kite exactly.","hi-Latn":"Dor 18 m lambi: move seedhi line hai, isliye andaaza bilkul patang par baithta hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[58,1,59,60,61,62],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[63,5,64,65,66,67],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"18 m"},{"label":"Predicted move","value":"(6.9, 11.9, 11.6)","tone":"second"},{"label":"Miss","value":"0.00 m","tone":"good"}]}]},{"frames":[{"caption":{"en":"The kite before any change: 50 m of string, 40 degrees up, compass 30.","hi-Latn":"Badlaav se pehle patang: 50 m dor, 40 degrees upar, compass 30."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[0,1,2,3],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[4,5,6,7],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"0 degrees"},{"label":"Predicted move","value":"(-0.0, -0.0, 0.0)","tone":"second"},{"label":"Miss","value":"0.00 m","tone":"good"}]},{"caption":{"en":"Changed by 6 degrees: the kite (dot) goes round a curve, the prediction (cross) goes straight and is 0.27 m off.","hi-Latn":"6 degrees ka badlaav: patang (dot) mod par chalti hai, andaaza (cross) seedha jaata hai aur 0.27 m door hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[68,1,69,70,71,72],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[73,5,74,75,76,77],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"6 degrees"},{"label":"Predicted move","value":"(-1.7, -2.9, 4.0)","tone":"second"},{"label":"Miss","value":"0.27 m","tone":"bad"}]},{"caption":{"en":"Changed by 12 degrees: the kite (dot) goes round a curve, the prediction (cross) goes straight and is 1.10 m off.","hi-Latn":"12 degrees ka badlaav: patang (dot) mod par chalti hai, andaaza (cross) seedha jaata hai aur 1.10 m door hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[78,1,79,80,81,82],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[83,5,84,85,86,87],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"12 degrees"},{"label":"Predicted move","value":"(-3.4, -5.8, 8.0)","tone":"second"},{"label":"Miss","value":"1.10 m","tone":"bad"}]},{"caption":{"en":"Changed by 18 degrees: the kite (dot) goes round a curve, the prediction (cross) goes straight and is 2.46 m off.","hi-Latn":"18 degrees ka badlaav: patang (dot) mod par chalti hai, andaaza (cross) seedha jaata hai aur 2.46 m door hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[88,1,89,90,91,92],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[93,5,94,95,96,97],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"18 degrees"},{"label":"Predicted move","value":"(-5.0, -8.7, 12.0)","tone":"second"},{"label":"Miss","value":"2.46 m","tone":"bad"}]},{"caption":{"en":"Changed by 24 degrees: the kite (dot) goes round a curve, the prediction (cross) goes straight and is 4.37 m off.","hi-Latn":"24 degrees ka badlaav: patang (dot) mod par chalti hai, andaaza (cross) seedha jaata hai aur 4.37 m door hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[98,1,99,100,101,102],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[103,5,104,105,106,107],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"24 degrees"},{"label":"Predicted move","value":"(-6.7, -11.7, 16.0)","tone":"second"},{"label":"Miss","value":"4.37 m","tone":"bad"}]},{"caption":{"en":"Changed by 30 degrees: the kite (dot) goes round a curve, the prediction (cross) goes straight and is 6.80 m off.","hi-Latn":"30 degrees ka badlaav: patang (dot) mod par chalti hai, andaaza (cross) seedha jaata hai aur 6.80 m door hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[108,1,109,110,111,112],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[113,5,114,115,116,117],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"30 degrees"},{"label":"Predicted move","value":"(-8.4, -14.6, 20.1)","tone":"second"},{"label":"Miss","value":"6.80 m","tone":"bad"}]},{"caption":{"en":"Changed by 36 degrees: the kite (dot) goes round a curve, the prediction (cross) goes straight and is 9.76 m off.","hi-Latn":"36 degrees ka badlaav: patang (dot) mod par chalti hai, andaaza (cross) seedha jaata hai aur 9.76 m door hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[118,1,119,120,121,122],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[123,5,124,125,126,127],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"36 degrees"},{"label":"Predicted move","value":"(-10.1, -17.5, 24.1)","tone":"second"},{"label":"Miss","value":"9.76 m","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The kite before any change: 50 m of string, 40 degrees up, compass 30.","hi-Latn":"Badlaav se pehle patang: 50 m dor, 40 degrees upar, compass 30."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[0,1,2,3],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[4,5,6,7],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"0 degrees"},{"label":"Predicted move","value":"(0.0, -0.0, 0.0)","tone":"second"},{"label":"Miss","value":"0.00 m","tone":"good"}]},{"caption":{"en":"Changed by 6 degrees: the kite (dot) goes round a curve, the prediction (cross) goes straight and is 0.21 m off.","hi-Latn":"6 degrees ka badlaav: patang (dot) mod par chalti hai, andaaza (cross) seedha jaata hai aur 0.21 m door hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[128,1,129,130,131,132],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[133,5,134,135,6,136],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"6 degrees"},{"label":"Predicted move","value":"(3.5, -2.0, 0.0)","tone":"second"},{"label":"Miss","value":"0.21 m","tone":"bad"}]},{"caption":{"en":"Changed by 12 degrees: the kite (dot) goes round a curve, the prediction (cross) goes straight and is 0.84 m off.","hi-Latn":"12 degrees ka badlaav: patang (dot) mod par chalti hai, andaaza (cross) seedha jaata hai aur 0.84 m door hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[137,1,138,139,140,141],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[142,5,143,135,6,144],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"12 degrees"},{"label":"Predicted move","value":"(6.9, -4.0, 0.0)","tone":"second"},{"label":"Miss","value":"0.84 m","tone":"bad"}]},{"caption":{"en":"Changed by 18 degrees: the kite (dot) goes round a curve, the prediction (cross) goes straight and is 1.88 m off.","hi-Latn":"18 degrees ka badlaav: patang (dot) mod par chalti hai, andaaza (cross) seedha jaata hai aur 1.88 m door hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[145,1,146,147,148,149],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[150,5,151,135,6,152],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"18 degrees"},{"label":"Predicted move","value":"(10.4, -6.0, 0.0)","tone":"second"},{"label":"Miss","value":"1.88 m","tone":"bad"}]},{"caption":{"en":"Changed by 24 degrees: the kite (dot) goes round a curve, the prediction (cross) goes straight and is 3.34 m off.","hi-Latn":"24 degrees ka badlaav: patang (dot) mod par chalti hai, andaaza (cross) seedha jaata hai aur 3.34 m door hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[153,1,154,155,156,157],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[158,5,159,135,6,160],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"24 degrees"},{"label":"Predicted move","value":"(13.9, -8.0, 0.0)","tone":"second"},{"label":"Miss","value":"3.34 m","tone":"bad"}]},{"caption":{"en":"Changed by 30 degrees: the kite (dot) goes round a curve, the prediction (cross) goes straight and is 5.21 m off.","hi-Latn":"30 degrees ka badlaav: patang (dot) mod par chalti hai, andaaza (cross) seedha jaata hai aur 5.21 m door hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[161,1,162,163,164,165],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[166,5,167,135,6,168],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"30 degrees"},{"label":"Predicted move","value":"(17.4, -10.0, 0.0)","tone":"second"},{"label":"Miss","value":"5.21 m","tone":"bad"}]},{"caption":{"en":"Changed by 36 degrees: the kite (dot) goes round a curve, the prediction (cross) goes straight and is 7.48 m off.","hi-Latn":"36 degrees ka badlaav: patang (dot) mod par chalti hai, andaaza (cross) seedha jaata hai aur 7.48 m door hai."},"panels":[{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[169,1,170,171,172,173],"xLabel":"east, m","yLabel":"north, m","equal":true,"title":{"en":"From above","hi-Latn":"Upar se"}},{"type":"plot","x":[-10,60],"y":[-10,60],"marks":[174,5,175,135,6,176],"xLabel":"towards the first direction, m","yLabel":"height, m","equal":true,"title":{"en":"From the side","hi-Latn":"Side se"}}],"readouts":[{"label":"Change","value":"36 degrees"},{"label":"Predicted move","value":"(20.8, -12.0, 0.0)","tone":"second"},{"label":"Miss","value":"7.48 m","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does a Jacobian times a small change of the inputs tell you, and what must the units be?",
+    "back": "The predicted change of every output, along straight lines. Each column must be per unit of its own input: for degrees, the radian slope times $\\pi/180$."
+  },
+  "related": [
+    "ml-layer-slope-table-bug",
+    "ml-slope-along-the-walk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Patang ki teen settings, aur chhota badlaav use kahan le jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `n` hai, phir `n` lines, har patang ki ek, chhe numbers ke saath: `L`, `u`, `c` aur teeno ka badlaav.",
+      "output_format": "Har patang ke liye do lines, 6 decimals ke saath: `J` ke nau numbers, row ke baad row; phir move ke teen numbers aur miss. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 4000`\n- `the sum of n over all cases ≤ 4000`\n- `10 ≤ L ≤ 200, 0 ≤ u ≤ 90, 0 ≤ c ≤ 360, at most 2 decimals`\n- `-5 ≤ change of L ≤ 5, -10 ≤ change of an angle ≤ 10, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek patang hamesha hoti hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Har entry ek aam slope hai. `L` ke column ke liye dono angles ko ruke hue numbers maano. Har formula mein kya bachta hai?",
+        "Sine aur cosine ke slope rules tab chalte hain jab angle radians mein ho. Ek degree $\\pi/180$ radian hai, to ek degree par position kitni hilti hai?",
+        "Chaaron sine aur cosine columns ki tarah nikalo, saari patangon ki nau entries ek saath bharo, aur har table ko uski apni changes wali row se guna karo. Miss ke liye position ka formula ek helper mein rakho aur use do baar bulao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har patang ke liye har slope aise nikalo: ek setting ko bahut chhoti imaginary maatra se hilao, position ka imaginary part us maatra se divide karne par slope hai, rounding ke nuksaan ke bina."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari patangon ke liye nau slope formulas ek saath bharo, dono angle columns ko pi/180 se guna karke, phir har table ko uski apni changes wali row se guna karo aur asli nayi position se tulna karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Patang north mein 100 m door hai. Kisi bhi angle ka ek degree use 100·π/180 = 1.745329 m hilata hai. Lambi dor ka andaaza bilkul sahi hai. 10 degrees ghoomne par wo asal mein (17.36, 98.48) par pahunchti hai, isliye andaaza (17.45, 100) se 1.52 m chookta hai."
+            },
+            {
+              "explanation": "Patang theek east mein hai, isliye compass ghoomne se wo sirf north ya south hilti hai. East ka move 0.866025 − 2·0.349066 = 0.167894 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Patang upar se aur side se dikhti hai. Ek setting kadam kadam badalti hai to asli patang apne raaste par chalti hai, aur cross batata hai ki seedha andaaza use kahan rakhta hai; dono ke beech ka farq badhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jacobian guna inputs ka chhota badlaav kya batata hai, aur units kya hone chahiye?",
+        "back": "Har output ka andaaze wala badlaav, seedhi line par. Har column apne input ki ek unit ke hisaab se hona chahiye: degrees ke liye radian wala slope guna $\\pi/180$."
+      }
+    }
+  }
+}

@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-exponential-sum-bend-table",
+  "version": 1,
+  "title": "How a sum of exponentials bends",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "hessian",
+      "gradients"
+    ],
+    "patterns": [
+      "hessian",
+      "matrix-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the classic idea is the Hessian of a weighted sum of exponentials of linear forms.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradients, Jacobians, Hessians",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with a line `n d`. Then come the `n` weights on one line, the `d` numbers of `x` on one line, and `n` lines with the `d` numbers of each row of `A`.",
+  "output_format": "For every case print `d` lines with `d` numbers each, the rows of the Hessian, with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, 1 ≤ d ≤ 200`\n- `the sum of n · d over all cases ≤ 60000`\n- `the sum of d · d over all cases ≤ 40000`\n- `-3 ≤ w, A, x ≤ 3, at most 4 decimals`\n- `-10 ≤ dot product of a row with x ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "A",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one term and one input.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-product-of-slopes.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the two first derivatives of the whole sum, as if a sum of products were a product of sums."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-diagonal.py"
+      },
+      "expect": "WA",
+      "why": "Takes the second derivative by each input alone and leaves every mixed entry at zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-root-of-the-size.py"
+      },
+      "expect": "WA",
+      "why": "Splits each term's number into two square roots and drops the minus sign of a negative weight on the way."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2\n2 1\n0 0\n1 2\n3 -1\n1 1\n-1\n0.5\n2\n",
+          "expected": "11.000000 1.000000\n1.000000 9.000000\n-10.873127\n",
+          "explanation": "In case 1 both exponentials are 1. The first term gives 2·(1, 2; 2, 4), the second gives (9, -3; -3, 1); together (11, 1; 1, 9). In case 2 the value is -1 · 2 · 2 · e = -10.873127."
+        },
+        {
+          "input": "1\n1 3\n3\n1 2.5 1\n1 0 -1\n",
+          "expected": "3.000000 0.000000 -3.000000\n0.000000 0.000000 0.000000\n-3.000000 0.000000 3.000000\n",
+          "explanation": "The dot product is 0, so the term's size is 3. The second input does not appear in the row, so its row and column stay 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n2\n1\n1\n",
+          "note": "one term, one input"
+        },
+        {
+          "input": "1\n1 2\n0\n1 1\n2 3\n",
+          "note": "a zero weight"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n3 3\n2 2\n2 3\n3 -3\n",
+          "note": "the largest exponent"
+        },
+        {
+          "input": "1\n2 2\n-3 1\n2 2\n-2 -3\n0 0\n",
+          "note": "the smallest exponent beside a plain one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n-1 -2 -0.5\n0.5 -0.5\n1 1\n2 0\n0 3\n",
+          "note": "negative weights only"
+        },
+        {
+          "input": "1\n2 3\n1.5 -1.5\n0.3 0.2 0.1\n1 2 3\n1 2 3\n",
+          "note": "two terms that cancel"
+        },
+        {
+          "input": "1\n3 3\n1 2 3\n0.1 0 -0.1\n1 2 0\n0 1 3\n-1 0 2\n",
+          "note": "as many terms as inputs, not symmetric"
+        },
+        {
+          "input": "1\n2 5\n1 -2\n0.2 0 0.4 0 0.1\n1 0 2 0 3\n0 -1 0 2 1\n",
+          "note": "more inputs than terms"
+        },
+        {
+          "input": "2\n4 1\n1 1 1 1\n0.5\n1\n-1\n2\n-2\n1 4\n2\n0 0 0 0\n0 1 2 3\n",
+          "note": "one input, many terms"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          40,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          62,
+          40,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          63,
+          40,
+          6,
+          3,
+          "positive"
+        ],
+        [
+          64,
+          50,
+          3,
+          3,
+          "whole"
+        ],
+        [
+          65,
+          50,
+          6,
+          4,
+          "whole"
+        ],
+        [
+          66,
+          60,
+          8,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          71,
+          1,
+          300,
+          200,
+          "full"
+        ],
+        [
+          72,
+          1,
+          5000,
+          12,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          81,
+          40,
+          40,
+          30,
+          "mix"
+        ],
+        [
+          82,
+          4,
+          150,
+          100,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one term only. What does one derivative of $\\exp(a \\cdot x)$ by $x_i$ bring down in front? What does the second one, by $x_j$, bring down?",
+    "So one term adds its own number, weight times exponential, multiplied by $a_i a_j$. That number does not depend on $i$ or $j$, so work out all $n$ of them first.",
+    "Multiply each row of $A$ by its own number. Now entry $(i, j)$ is a sum over the rows of column $i$ of $A$ times column $j$ of the scaled table, and one matrix product gives all of these."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n·d²)",
+      "space": "O(d²)",
+      "summary": "For each pair of inputs go through all terms and add weight times exponential times both numbers of the row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n·d²)",
+      "space": "O(n·d + d²)",
+      "summary": "Compute one number per term, weight times exponential, scale the rows of A by them and take one matrix product with the transpose of A."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left a table of five terms with three inputs. On the right the 3 by 3 Hessian. Each step lights up one term and adds its part to the Hessian; the slider moves the point x away from zero.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"far","kind":"slider","label":{"en":"Distance of x from zero","hi-Latn":"x ki zero se doori"},"values":["0","1","2","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Nothing added yet. The point is x = (0.00, -0.00, 0.00).","hi-Latn":"Abhi kuch nahi juda. Point hai x = (0.00, -0.00, 0.00)."},"panels":[{"type":"cells","rows":[["1","0","2","?"],["0","2","1","?"],["-1","1","0","?"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"0"}]},{"caption":{"en":"Term 1 has size 1.00. It adds 0.00 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 1 ka size 1.00 hai. Wo entry (x1, x2) mein 0.00 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","1.00"],["0","2","1","?"],["-1","1","0","?"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["1.00","0.00","2.00"],["0.00","0.00","0.00"],["2.00","0.00","4.00"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"1"},{"label":"Size","value":"1.00","tone":"main"},{"label":"H(x1, x2)","value":"0.00","tone":"second"}]},{"caption":{"en":"Term 2 has size 0.50. It adds 0.00 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 2 ka size 0.50 hai. Wo entry (x1, x2) mein 0.00 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","1.00"],["0","2","1","0.50"],["-1","1","0","?"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["1.00","0.00","2.00"],["0.00","2.00","1.00"],["2.00","1.00","4.50"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"2"},{"label":"Size","value":"0.50","tone":"main"},{"label":"H(x1, x2)","value":"0.00","tone":"second"}]},{"caption":{"en":"Term 3 has size 2.00. It adds -2.00 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 3 ka size 2.00 hai. Wo entry (x1, x2) mein -2.00 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","1.00"],["0","2","1","0.50"],["-1","1","0","2.00"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["3.00","-2.00","2.00"],["-2.00","4.00","1.00"],["2.00","1.00","4.50"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"3"},{"label":"Size","value":"2.00","tone":"main"},{"label":"H(x1, x2)","value":"-2.00","tone":"second"}]},{"caption":{"en":"Term 4 has size -1.00. It adds 2.00 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 4 ka size -1.00 hai. Wo entry (x1, x2) mein 2.00 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","1.00"],["0","2","1","0.50"],["-1","1","0","2.00"],["2","-1","1","-1.00"],["1","1","-2","?"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["bad","bad","bad","bad"],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["-1.00","0.00","0.00"],["0.00","3.00","2.00"],["0.00","2.00","3.50"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"4"},{"label":"Size","value":"-1.00","tone":"bad"},{"label":"H(x1, x2)","value":"0.00","tone":"second"}]},{"caption":{"en":"Term 5 has size 1.00. It adds 1.00 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 5 ka size 1.00 hai. Wo entry (x1, x2) mein 1.00 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","1.00"],["0","2","1","0.50"],["-1","1","0","2.00"],["2","-1","1","-1.00"],["1","1","-2","1.00"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["0.00","1.00","-2.00"],["1.00","4.00","0.00"],["-2.00","0.00","7.50"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"5"},{"label":"Size","value":"1.00","tone":"main"},{"label":"H(x1, x2)","value":"1.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing added yet. The point is x = (0.50, -0.40, 0.30).","hi-Latn":"Abhi kuch nahi juda. Point hai x = (0.50, -0.40, 0.30)."},"panels":[{"type":"cells","rows":[["1","0","2","?"],["0","2","1","?"],["-1","1","0","?"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"0"}]},{"caption":{"en":"Term 1 has size 3.00. It adds 0.00 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 1 ka size 3.00 hai. Wo entry (x1, x2) mein 0.00 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","3.00"],["0","2","1","?"],["-1","1","0","?"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["3.00","0.00","6.01"],["0.00","0.00","0.00"],["6.01","0.00","12.02"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"1"},{"label":"Size","value":"3.00","tone":"main"},{"label":"H(x1, x2)","value":"0.00","tone":"second"}]},{"caption":{"en":"Term 2 has size 0.30. It adds 0.00 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 2 ka size 0.30 hai. Wo entry (x1, x2) mein 0.00 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","3.00"],["0","2","1","0.30"],["-1","1","0","?"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["3.00","0.00","6.01"],["0.00","1.21","0.61"],["6.01","0.61","12.32"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"2"},{"label":"Size","value":"0.30","tone":"main"},{"label":"H(x1, x2)","value":"0.00","tone":"second"}]},{"caption":{"en":"Term 3 has size 0.81. It adds -0.81 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 3 ka size 0.81 hai. Wo entry (x1, x2) mein -0.81 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","3.00"],["0","2","1","0.30"],["-1","1","0","0.81"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["3.82","-0.81","6.01"],["-0.81","2.03","0.61"],["6.01","0.61","12.32"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"3"},{"label":"Size","value":"0.81","tone":"main"},{"label":"H(x1, x2)","value":"-0.81","tone":"second"}]},{"caption":{"en":"Term 4 has size -5.47. It adds 10.95 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 4 ka size -5.47 hai. Wo entry (x1, x2) mein 10.95 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","3.00"],["0","2","1","0.30"],["-1","1","0","0.81"],["2","-1","1","-5.47"],["1","1","-2","?"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["bad","bad","bad","bad"],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["-18.08","10.13","-4.94"],["10.13","-3.45","6.08"],["-4.94","6.08","6.85"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"4"},{"label":"Size","value":"-5.47","tone":"bad"},{"label":"H(x1, x2)","value":"10.13","tone":"second"}]},{"caption":{"en":"Term 5 has size 0.61. It adds 0.61 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 5 ka size 0.61 hai. Wo entry (x1, x2) mein 0.61 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","3.00"],["0","2","1","0.30"],["-1","1","0","0.81"],["2","-1","1","-5.47"],["1","1","-2","0.61"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["-17.47","10.74","-6.15"],["10.74","-2.84","4.87"],["-6.15","4.87","9.27"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"5"},{"label":"Size","value":"0.61","tone":"main"},{"label":"H(x1, x2)","value":"10.74","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing added yet. The point is x = (1.00, -0.80, 0.60).","hi-Latn":"Abhi kuch nahi juda. Point hai x = (1.00, -0.80, 0.60)."},"panels":[{"type":"cells","rows":[["1","0","2","?"],["0","2","1","?"],["-1","1","0","?"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"0"}]},{"caption":{"en":"Term 1 has size 9.03. It adds 0.00 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 1 ka size 9.03 hai. Wo entry (x1, x2) mein 0.00 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","9.03"],["0","2","1","?"],["-1","1","0","?"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["9.03","0.00","18.05"],["0.00","0.00","0.00"],["18.05","0.00","36.10"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"1"},{"label":"Size","value":"9.03","tone":"main"},{"label":"H(x1, x2)","value":"0.00","tone":"second"}]},{"caption":{"en":"Term 2 has size 0.18. It adds 0.00 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 2 ka size 0.18 hai. Wo entry (x1, x2) mein 0.00 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","9.03"],["0","2","1","0.18"],["-1","1","0","?"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["9.03","0.00","18.05"],["0.00","0.74","0.37"],["18.05","0.37","36.28"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"2"},{"label":"Size","value":"0.18","tone":"main"},{"label":"H(x1, x2)","value":"0.00","tone":"second"}]},{"caption":{"en":"Term 3 has size 0.33. It adds -0.33 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 3 ka size 0.33 hai. Wo entry (x1, x2) mein -0.33 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","9.03"],["0","2","1","0.18"],["-1","1","0","0.33"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["9.36","-0.33","18.05"],["-0.33","1.07","0.37"],["18.05","0.37","36.28"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"3"},{"label":"Size","value":"0.33","tone":"main"},{"label":"H(x1, x2)","value":"-0.33","tone":"second"}]},{"caption":{"en":"Term 4 has size -29.96. It adds 59.93 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 4 ka size -29.96 hai. Wo entry (x1, x2) mein 59.93 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","9.03"],["0","2","1","0.18"],["-1","1","0","0.33"],["2","-1","1","-29.96"],["1","1","-2","?"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["bad","bad","bad","bad"],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["-110.50","59.60","-41.88"],["59.60","-28.90","30.33"],["-41.88","30.33","6.32"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"4"},{"label":"Size","value":"-29.96","tone":"bad"},{"label":"H(x1, x2)","value":"59.60","tone":"second"}]},{"caption":{"en":"Term 5 has size 0.37. It adds 0.37 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 5 ka size 0.37 hai. Wo entry (x1, x2) mein 0.37 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","9.03"],["0","2","1","0.18"],["-1","1","0","0.33"],["2","-1","1","-29.96"],["1","1","-2","0.37"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["-110.13","59.97","-42.61"],["59.97","-28.53","29.60"],["-42.61","29.60","7.79"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"5"},{"label":"Size","value":"0.37","tone":"main"},{"label":"H(x1, x2)","value":"59.97","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nothing added yet. The point is x = (1.50, -1.20, 0.90).","hi-Latn":"Abhi kuch nahi juda. Point hai x = (1.50, -1.20, 0.90)."},"panels":[{"type":"cells","rows":[["1","0","2","?"],["0","2","1","?"],["-1","1","0","?"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"0"}]},{"caption":{"en":"Term 1 has size 27.11. It adds 0.00 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 1 ka size 27.11 hai. Wo entry (x1, x2) mein 0.00 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","27.11"],["0","2","1","?"],["-1","1","0","?"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["27.11","0.00","54.23"],["0.00","0.00","0.00"],["54.23","0.00","108.45"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"1"},{"label":"Size","value":"27.11","tone":"main"},{"label":"H(x1, x2)","value":"0.00","tone":"second"}]},{"caption":{"en":"Term 2 has size 0.11. It adds 0.00 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 2 ka size 0.11 hai. Wo entry (x1, x2) mein 0.00 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","27.11"],["0","2","1","0.11"],["-1","1","0","?"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["27.11","0.00","54.23"],["0.00","0.45","0.22"],["54.23","0.22","108.56"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"2"},{"label":"Size","value":"0.11","tone":"main"},{"label":"H(x1, x2)","value":"0.00","tone":"second"}]},{"caption":{"en":"Term 3 has size 0.13. It adds -0.13 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 3 ka size 0.13 hai. Wo entry (x1, x2) mein -0.13 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","27.11"],["0","2","1","0.11"],["-1","1","0","0.13"],["2","-1","1","?"],["1","1","-2","?"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["27.25","-0.13","54.23"],["-0.13","0.58","0.22"],["54.23","0.22","108.56"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"3"},{"label":"Size","value":"0.13","tone":"main"},{"label":"H(x1, x2)","value":"-0.13","tone":"second"}]},{"caption":{"en":"Term 4 has size -164.02. It adds 328.04 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 4 ka size -164.02 hai. Wo entry (x1, x2) mein 328.04 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","27.11"],["0","2","1","0.11"],["-1","1","0","0.13"],["2","-1","1","-164.02"],["1","1","-2","?"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["bad","bad","bad","bad"],[null,null,null,null]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["-628.84","327.91","-273.82"],["327.91","-163.44","164.25"],["-273.82","164.25","-55.46"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"4"},{"label":"Size","value":"-164.02","tone":"bad"},{"label":"H(x1, x2)","value":"327.91","tone":"second"}]},{"caption":{"en":"Term 5 has size 0.22. It adds 0.22 to the entry (x1, x2), and the same to (x2, x1).","hi-Latn":"Term 5 ka size 0.22 hai. Wo entry (x1, x2) mein 0.22 jodta hai, aur (x2, x1) mein bhi utna hi."},"panels":[{"type":"cells","rows":[["1","0","2","27.11"],["0","2","1","0.11"],["-1","1","0","0.13"],["2","-1","1","-164.02"],["1","1","-2","0.22"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"]],"rowNames":["term 1","term 2","term 3","term 4","term 5"],"colNames":["x1","x2","x3","size"],"title":{"en":"Rows of A, and each term's size","hi-Latn":"A ki rows, aur har term ka size"}},{"type":"cells","rows":[["-628.62","328.13","-274.26"],["328.13","-163.22","163.80"],["-274.26","163.80","-54.57"]],"tones":[["good","second","second"],["second","good","second"],["second","second","good"]],"rowNames":["x1","x2","x3"],"colNames":["x1","x2","x3"],"title":{"en":"Hessian so far","hi-Latn":"Ab tak ka Hessian"}}],"readouts":[{"label":"Terms added","value":"5"},{"label":"Size","value":"0.22","tone":"main"},{"label":"H(x1, x2)","value":"328.13","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the Hessian of a sum of w · exp(a · x) over the rows a of A?",
+    "back": "The transpose of A, times a diagonal of w · exp(a · x), times A. Scale the rows of A by those numbers and do one matrix product."
+  },
+  "related": [
+    "ml-layer-slopes-two-bills",
+    "ml-peak-valley-pass-names"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Exponentials ka sum kaise mudta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d` wali line se shuru hota hai. Phir ek line mein `n` weights, ek line mein `x` ke `d` numbers, aur `n` lines mein `A` ki har row ke `d` numbers hain.",
+      "output_format": "Har case ke liye `d` lines, har line mein `d` numbers: Hessian ki rows, 6 decimals ke saath. `0.000001` tak ka farq chalega, seedha ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, 1 ≤ d ≤ 200`\n- `the sum of n · d over all cases ≤ 60000`\n- `the sum of d · d over all cases ≤ 40000`\n- `-3 ≤ w, A, x ≤ 3, at most 4 decimals`\n- `-10 ≤ dot product of a row with x ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek term aur ek input hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, seedha ya relative."
+      },
+      "hints": [
+        "Sirf ek term dekho. $\\exp(a \\cdot x)$ ka $x_i$ se ek derivative aage kya laata hai? Doosra derivative, $x_j$ se, kya laata hai?",
+        "To ek term apna ek number, weight guna exponential, $a_i a_j$ se guna karke jodta hai. Wo number $i$ ya $j$ par depend nahi karta, isliye pehle saare $n$ numbers nikaal lo.",
+        "$A$ ki har row ko uske apne number se guna karo. Ab entry $(i, j)$ rows par sum hai: $A$ ka column $i$ guna scaled table ka column $j$, aur ek matrix product ye sab ek saath deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Inputs ke har jode ke liye saare terms par chalo aur weight guna exponential guna row ke dono numbers jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har term ka ek number nikaalo, weight guna exponential, usse A ki rows scale karo aur A ke transpose ke saath ek matrix product lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein dono exponentials 1 hain. Pehla term 2·(1, 2; 2, 4) deta hai, doosra (9, -3; -3, 1); milkar (11, 1; 1, 9). Case 2 mein value -1 · 2 · 2 · e = -10.873127 hai."
+            },
+            {
+              "explanation": "Dot product 0 hai, isliye term ka size 3 hai. Doosra input row mein hai hi nahi, isliye uski row aur column 0 rehte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein paanch terms aur teen inputs ka table hai. Daayein 3 by 3 Hessian hai. Har step ek term ko roshan karta hai aur uska hissa Hessian mein jodta hai; slider point x ko zero se door le jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "A ki rows a par w · exp(a · x) ke sum ka Hessian kya hai?",
+        "back": "A ka transpose, guna w · exp(a · x) ka diagonal, guna A. A ki rows ko un numbers se scale karo aur ek matrix product lo."
+      }
+    }
+  }
+}

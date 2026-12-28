@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-field-steepest-cell",
+  "version": 1,
+  "title": "Where the rain runs fastest",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1380,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradients",
+      "numeric-derivatives"
+    ],
+    "patterns": [
+      "finite-differences",
+      "gradient-of-a-grid"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the numeric gradient of a sampled surface.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradients, Jacobians, Hessians",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `r`, `c`, `dx` and `dy`, then `r` lines with the `c` heights of each row, row 0 first.",
+  "output_format": "For every case: the `r` rows of `gx`, then the `r` rows of `gy`, with 6 decimals; then a line with the row and the column of the steepest pole, counted from 0. A difference up to `0.000001` is accepted in the slopes.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ r, c ≤ 1000`\n- `the sum of r · c over all cases ≤ 20000`\n- `1 ≤ dx, dy ≤ 20, whole numbers`\n- `0 ≤ height ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of r times c over all cases is at most 20000"
+    },
+    {
+      "name": "dx",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "dy",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "height",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pole; with a single pole both slopes are 0 and the answer is row 0, column 0.",
+    "ties": "The smallest row, then the smallest column, among steepness values closer than 0.000000001.",
+    "floating": "The slopes are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-taken-as-east.py"
+      },
+      "expect": "WA",
+      "why": "Thinks that the first index runs east, so the two slope tables are swapped and each uses the spacing of the other direction."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spacings-mixed-up.py"
+      },
+      "expect": "WA",
+      "why": "Has the right axes but divides the east differences by dy and the north ones by dx, which only a square grid forgives."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-divided-by-two-spacings.py"
+      },
+      "expect": "WA",
+      "why": "Repeats the end pole to fill the gap but still divides by two spacings, so every slope at an edge is half."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-the-two-slopes.py"
+      },
+      "expect": "WA",
+      "why": "Measures steepness by adding the sizes of the two slopes, which favours poles that lean both ways a little over a truly steeper one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 2 5\n10 14 20\n10 24 30\n",
+          "expected": "2.000000 2.500000 3.000000\n7.000000 5.000000 3.000000\n0.000000 2.000000 2.000000\n0.000000 2.000000 2.000000\n1 0\n",
+          "explanation": "At row 0, column 1 the east slope is (20 − 10) / 4 = 2.5, and the north slope is (24 − 14) / 5 = 2. Row 1, column 0 has the east slope (24 − 10) / 2 = 7: the steepest."
+        },
+        {
+          "input": "2\n3 1 4 10\n5\n25\n85\n1 1 3 3\n100\n",
+          "expected": "0.000000\n0.000000\n0.000000\n2.000000\n4.000000\n6.000000\n2 0\n0.000000\n0.000000\n0 0\n",
+          "explanation": "The first field is one pole wide, so all east slopes are 0; its middle north slope is (85 − 5) / 20 = 4. The second has a single pole."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 5 1\n0 10\n",
+          "note": "two poles going east"
+        },
+        {
+          "input": "1\n2 1 1 5\n10\n0\n",
+          "note": "two poles going north"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 1 1\n0 1000 0\n1000 0 1000\n0 1000 0\n",
+          "note": "the largest heights at the smallest spacing"
+        },
+        {
+          "input": "1\n2 4 20 20\n0 0 1 0\n1 0 0 1000\n",
+          "note": "the largest spacings"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 3 7\n100 103 106 109\n105 108 111 114\n110 113 116 119\n",
+          "note": "a tilted plane: every pole is equally steep, so the first one wins"
+        },
+        {
+          "input": "1\n3 2 4 9\n50 50\n50 50\n50 50\n",
+          "note": "a flat field"
+        },
+        {
+          "input": "1\n3 3 2 11\n10 20 40\n15 90 30\n70 35 5\n",
+          "note": "a square grid of poles with different spacings"
+        },
+        {
+          "input": "1\n3 5 1 1\n4 0 0 0 10\n0 0 0 0 10\n0 0 0 0 10\n",
+          "note": "leaning both ways a little against one way a lot"
+        },
+        {
+          "input": "1\n1 6 3 3\n9 0 0 0 0 9\n",
+          "note": "the same steepness in opposite directions"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          6,
+          "few"
+        ],
+        [
+          12,
+          30,
+          6,
+          4,
+          "few"
+        ],
+        [
+          13,
+          30,
+          5,
+          5,
+          "plane"
+        ],
+        [
+          14,
+          30,
+          6,
+          7,
+          "rough"
+        ],
+        [
+          15,
+          30,
+          1,
+          9,
+          "rough"
+        ],
+        [
+          16,
+          30,
+          9,
+          1,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          125,
+          160,
+          "full"
+        ],
+        [
+          22,
+          2,
+          100,
+          100,
+          "hill"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          20,
+          20,
+          "hill"
+        ],
+        [
+          32,
+          50,
+          5,
+          80,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down which index grows when you walk east. Is it the first or the second one? The distance that belongs to it follows.",
+    "For the middle poles, take the table without its first two columns minus the table without its last two. The two poles are two spacings apart. The end poles need their own line.",
+    "NumPy's `np.gradient` can do one axis at a time, but it refuses an axis of length 1. For the ties, find the largest steepness first, then the first pole that comes within the given margin of it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r * c)",
+      "space": "O(r * c)",
+      "summary": "At each pole find the previous and next index, stopping at the edges, and divide the height difference by the real distance between those two poles."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r * c)",
+      "space": "O(r * c)",
+      "summary": "Take the differences along axis 1 with dx and along axis 0 with dy, one-sided at the ends and 0 for an axis of length 1, then pick the first pole within the margin of the largest steepness."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small field as a table of heights with north on top. The active pole and the neighbours it uses light up one after another, and a map beside it collects an uphill arrow for every pole done.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"dy","kind":"choice","label":{"en":"Row spacing, metres","hi-Latn":"Rows ki doori, metre"},"values":["10","20"],"start":0}],"marks":[{"type":"dots","points":[[0,0],[10,0],[20,0],[30,0],[0,10],[10,10],[20,10],[30,10],[0,20],[10,20],[20,20],[30,20]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,2.2,-1.1]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"good","shape":"square"},{"type":"arrows","pairs":[[0,0,2.2,-1.1]],"tone":"mute"},{"type":"arrows","pairs":[[10,0,12.75,1.1]],"tone":"main"},{"type":"dots","points":[[10,0]],"tone":"good","shape":"square"},{"type":"arrows","pairs":[[0,0,2.2,-1.1],[10,0,12.75,1.1]],"tone":"mute"},{"type":"arrows","pairs":[[20,0,21.65,5.5]],"tone":"main"},{"type":"dots","points":[[20,0]],"tone":"good","shape":"square"},{"type":"arrows","pairs":[[0,0,2.2,-1.1],[10,0,12.75,1.1],[20,0,21.65,5.5]],"tone":"mute"},{"type":"arrows","pairs":[[30,0,30,4.4]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.2,-1.1],[10,0,12.75,1.1],[20,0,21.65,5.5],[30,0,30,4.4]],"tone":"mute"},{"type":"arrows","pairs":[[0,10,4.4,8.9]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.2,-1.1],[10,0,12.75,1.1],[20,0,21.65,5.5],[30,0,30,4.4],[0,10,4.4,8.9]],"tone":"mute"},{"type":"arrows","pairs":[[10,10,16.05,8.9]],"tone":"main"},{"type":"dots","points":[[10,10]],"tone":"good","shape":"square"},{"type":"arrows","pairs":[[0,0,2.2,-1.1],[10,0,12.75,1.1],[20,0,21.65,5.5],[30,0,30,4.4],[0,10,4.4,8.9],[10,10,16.05,8.9]],"tone":"mute"},{"type":"arrows","pairs":[[20,10,23.3,10]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.2,-1.1],[10,0,12.75,1.1],[20,0,21.65,5.5],[30,0,30,4.4],[0,10,4.4,8.9],[10,10,16.05,8.9],[20,10,23.3,10]],"tone":"mute"},{"type":"arrows","pairs":[[30,10,28.9,12.75]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.2,-1.1],[10,0,12.75,1.1],[20,0,21.65,5.5],[30,0,30,4.4],[0,10,4.4,8.9],[10,10,16.05,8.9],[20,10,23.3,10],[30,10,28.9,12.75]],"tone":"mute"},{"type":"arrows","pairs":[[0,20,2.2,18.9]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.2,-1.1],[10,0,12.75,1.1],[20,0,21.65,5.5],[30,0,30,4.4],[0,10,4.4,8.9],[10,10,16.05,8.9],[20,10,23.3,10],[30,10,28.9,12.75],[0,20,2.2,18.9]],"tone":"mute"},{"type":"arrows","pairs":[[10,20,13.85,16.7]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.2,-1.1],[10,0,12.75,1.1],[20,0,21.65,5.5],[30,0,30,4.4],[0,10,4.4,8.9],[10,10,16.05,8.9],[20,10,23.3,10],[30,10,28.9,12.75],[0,20,2.2,18.9],[10,20,13.85,16.7]],"tone":"mute"},{"type":"arrows","pairs":[[20,20,25.5,14.5]],"tone":"main"},{"type":"dots","points":[[20,20]],"tone":"good","shape":"square"},{"type":"arrows","pairs":[[0,0,2.2,-1.1],[10,0,12.75,1.1],[20,0,21.65,5.5],[30,0,30,4.4],[0,10,4.4,8.9],[10,10,16.05,8.9],[20,10,23.3,10],[30,10,28.9,12.75],[0,20,2.2,18.9],[10,20,13.85,16.7],[20,20,25.5,14.5]],"tone":"mute"},{"type":"arrows","pairs":[[30,20,35.5,21.1]],"tone":"main"},{"type":"dots","points":[[0,0],[10,0],[20,0],[30,0],[0,20],[10,20],[20,20],[30,20],[0,40],[10,40],[20,40],[30,40]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,2.2,-0.55]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.2,-0.55]],"tone":"mute"},{"type":"arrows","pairs":[[10,0,12.75,0.55]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.2,-0.55],[10,0,12.75,0.55]],"tone":"mute"},{"type":"arrows","pairs":[[20,0,21.65,2.75]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.2,-0.55],[10,0,12.75,0.55],[20,0,21.65,2.75]],"tone":"mute"},{"type":"arrows","pairs":[[30,0,30,2.2]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.2,-0.55],[10,0,12.75,0.55],[20,0,21.65,2.75],[30,0,30,2.2]],"tone":"mute"},{"type":"arrows","pairs":[[0,20,4.4,19.45]],"tone":"main"},{"type":"dots","points":[[0,20]],"tone":"good","shape":"square"},{"type":"arrows","pairs":[[0,0,2.2,-0.55],[10,0,12.75,0.55],[20,0,21.65,2.75],[30,0,30,2.2],[0,20,4.4,19.45]],"tone":"mute"},{"type":"arrows","pairs":[[10,20,16.05,19.45]],"tone":"main"},{"type":"dots","points":[[10,20]],"tone":"good","shape":"square"},{"type":"arrows","pairs":[[0,0,2.2,-0.55],[10,0,12.75,0.55],[20,0,21.65,2.75],[30,0,30,2.2],[0,20,4.4,19.45],[10,20,16.05,19.45]],"tone":"mute"},{"type":"arrows","pairs":[[20,20,23.3,20]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.2,-0.55],[10,0,12.75,0.55],[20,0,21.65,2.75],[30,0,30,2.2],[0,20,4.4,19.45],[10,20,16.05,19.45],[20,20,23.3,20]],"tone":"mute"},{"type":"arrows","pairs":[[30,20,28.9,21.38]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.2,-0.55],[10,0,12.75,0.55],[20,0,21.65,2.75],[30,0,30,2.2],[0,20,4.4,19.45],[10,20,16.05,19.45],[20,20,23.3,20],[30,20,28.9,21.38]],"tone":"mute"},{"type":"arrows","pairs":[[0,40,2.2,39.45]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.2,-0.55],[10,0,12.75,0.55],[20,0,21.65,2.75],[30,0,30,2.2],[0,20,4.4,19.45],[10,20,16.05,19.45],[20,20,23.3,20],[30,20,28.9,21.38],[0,40,2.2,39.45]],"tone":"mute"},{"type":"arrows","pairs":[[10,40,13.85,38.35]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.2,-0.55],[10,0,12.75,0.55],[20,0,21.65,2.75],[30,0,30,2.2],[0,20,4.4,19.45],[10,20,16.05,19.45],[20,20,23.3,20],[30,20,28.9,21.38],[0,40,2.2,39.45],[10,40,13.85,38.35]],"tone":"mute"},{"type":"arrows","pairs":[[20,40,25.5,37.25]],"tone":"main"},{"type":"dots","points":[[20,40]],"tone":"good","shape":"square"},{"type":"arrows","pairs":[[0,0,2.2,-0.55],[10,0,12.75,0.55],[20,0,21.65,2.75],[30,0,30,2.2],[0,20,4.4,19.45],[10,20,16.05,19.45],[20,20,23.3,20],[30,20,28.9,21.38],[0,40,2.2,39.45],[10,40,13.85,38.35],[20,40,25.5,37.25]],"tone":"mute"},{"type":"arrows","pairs":[[30,40,35.5,40.55]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Row 0, col 0: +2 m over 10 m east, -1 m over 10 m north.","hi-Latn":"Row 0, col 0: east ke 10 m par +2 m, north ke 10 m par -1 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,null,null,null],["third",null,null,null],["main","second",null,null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,35],"marks":[0,1,2],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.20","tone":"second"},{"label":"North slope","value":"-0.10","tone":"third"},{"label":"Steepness","value":"0.224","tone":"main"},{"label":"Steepest so far","value":"0.224","tone":"good"}]},{"caption":{"en":"Row 0, col 1: +5 m over 20 m east, +1 m over 10 m north.","hi-Latn":"Row 0, col 1: east ke 20 m par +5 m, north ke 10 m par +1 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,null,null,null],[null,"third",null,null],["second","main","second",null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,35],"marks":[0,3,4,5],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.25","tone":"second"},{"label":"North slope","value":"0.10","tone":"third"},{"label":"Steepness","value":"0.269","tone":"main"},{"label":"Steepest so far","value":"0.269","tone":"good"}]},{"caption":{"en":"Row 0, col 2: +3 m over 20 m east, +5 m over 10 m north.","hi-Latn":"Row 0, col 2: east ke 20 m par +3 m, north ke 10 m par +5 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,null,null,null],[null,null,"third",null],[null,"second","main","second"]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,35],"marks":[0,6,7,8],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.15","tone":"second"},{"label":"North slope","value":"0.50","tone":"third"},{"label":"Steepness","value":"0.522","tone":"main"},{"label":"Steepest so far","value":"0.522","tone":"good"}]},{"caption":{"en":"Row 0, col 3: +0 m over 10 m east, +4 m over 10 m north.","hi-Latn":"Row 0, col 3: east ke 10 m par +0 m, north ke 10 m par +4 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,null,null,null],[null,null,null,"third"],[null,null,"second","main"]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,35],"marks":[0,9,10,8],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.00","tone":"second"},{"label":"North slope","value":"0.40","tone":"third"},{"label":"Steepness","value":"0.400","tone":"main"},{"label":"Steepest so far","value":"0.522","tone":"good"}]},{"caption":{"en":"Row 1, col 0: +4 m over 10 m east, -2 m over 20 m north.","hi-Latn":"Row 1, col 0: east ke 10 m par +4 m, north ke 20 m par -2 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[["third",null,null,null],["main","second",null,null],["third",null,null,null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,35],"marks":[0,11,12,8],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.40","tone":"second"},{"label":"North slope","value":"-0.10","tone":"third"},{"label":"Steepness","value":"0.412","tone":"main"},{"label":"Steepest so far","value":"0.522","tone":"good"}]},{"caption":{"en":"Row 1, col 1: +11 m over 20 m east, -2 m over 20 m north.","hi-Latn":"Row 1, col 1: east ke 20 m par +11 m, north ke 20 m par -2 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,"third",null,null],["second","main","second",null],[null,"third",null,null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,35],"marks":[0,13,14,15],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.55","tone":"second"},{"label":"North slope","value":"-0.10","tone":"third"},{"label":"Steepness","value":"0.559","tone":"main"},{"label":"Steepest so far","value":"0.559","tone":"good"}]},{"caption":{"en":"Row 1, col 2: +6 m over 20 m east, +0 m over 20 m north.","hi-Latn":"Row 1, col 2: east ke 20 m par +6 m, north ke 20 m par +0 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,null,"third",null],[null,"second","main","second"],[null,null,"third",null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,35],"marks":[0,16,17,15],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.30","tone":"second"},{"label":"North slope","value":"0.00","tone":"third"},{"label":"Steepness","value":"0.300","tone":"main"},{"label":"Steepest so far","value":"0.559","tone":"good"}]},{"caption":{"en":"Row 1, col 3: -1 m over 10 m east, +5 m over 20 m north.","hi-Latn":"Row 1, col 3: east ke 10 m par -1 m, north ke 20 m par +5 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,null,null,"third"],[null,null,"second","main"],[null,null,null,"third"]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,35],"marks":[0,18,19,15],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"-0.10","tone":"second"},{"label":"North slope","value":"0.25","tone":"third"},{"label":"Steepness","value":"0.269","tone":"main"},{"label":"Steepest so far","value":"0.559","tone":"good"}]},{"caption":{"en":"Row 2, col 0: +2 m over 10 m east, -1 m over 10 m north.","hi-Latn":"Row 2, col 0: east ke 10 m par +2 m, north ke 10 m par -1 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[["main","second",null,null],["third",null,null,null],[null,null,null,null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,35],"marks":[0,20,21,15],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.20","tone":"second"},{"label":"North slope","value":"-0.10","tone":"third"},{"label":"Steepness","value":"0.224","tone":"main"},{"label":"Steepest so far","value":"0.559","tone":"good"}]},{"caption":{"en":"Row 2, col 1: +7 m over 20 m east, -3 m over 10 m north.","hi-Latn":"Row 2, col 1: east ke 20 m par +7 m, north ke 10 m par -3 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[["second","main","second",null],[null,"third",null,null],[null,null,null,null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,35],"marks":[0,22,23,15],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.35","tone":"second"},{"label":"North slope","value":"-0.30","tone":"third"},{"label":"Steepness","value":"0.461","tone":"main"},{"label":"Steepest so far","value":"0.559","tone":"good"}]},{"caption":{"en":"Row 2, col 2: +10 m over 20 m east, -5 m over 10 m north.","hi-Latn":"Row 2, col 2: east ke 20 m par +10 m, north ke 10 m par -5 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,"second","main","second"],[null,null,"third",null],[null,null,null,null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,35],"marks":[0,24,25,26],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.50","tone":"second"},{"label":"North slope","value":"-0.50","tone":"third"},{"label":"Steepness","value":"0.707","tone":"main"},{"label":"Steepest so far","value":"0.707","tone":"good"}]},{"caption":{"en":"Row 2, col 3: +5 m over 10 m east, +1 m over 10 m north.","hi-Latn":"Row 2, col 3: east ke 10 m par +5 m, north ke 10 m par +1 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,null,"second","main"],[null,null,null,"third"],[null,null,null,null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,35],"marks":[0,27,28,26],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.50","tone":"second"},{"label":"North slope","value":"0.10","tone":"third"},{"label":"Steepness","value":"0.510","tone":"main"},{"label":"Steepest so far","value":"0.707","tone":"good"}]}]},{"frames":[{"caption":{"en":"Row 0, col 0: +2 m over 10 m east, -1 m over 20 m north.","hi-Latn":"Row 0, col 0: east ke 10 m par +2 m, north ke 20 m par -1 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,null,null,null],["third",null,null,null],["main","second",null,null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,55],"marks":[29,30,2],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.20","tone":"second"},{"label":"North slope","value":"-0.05","tone":"third"},{"label":"Steepness","value":"0.206","tone":"main"},{"label":"Steepest so far","value":"0.206","tone":"good"}]},{"caption":{"en":"Row 0, col 1: +5 m over 20 m east, +1 m over 20 m north.","hi-Latn":"Row 0, col 1: east ke 20 m par +5 m, north ke 20 m par +1 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,null,null,null],[null,"third",null,null],["second","main","second",null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,55],"marks":[29,31,32,5],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.25","tone":"second"},{"label":"North slope","value":"0.05","tone":"third"},{"label":"Steepness","value":"0.255","tone":"main"},{"label":"Steepest so far","value":"0.255","tone":"good"}]},{"caption":{"en":"Row 0, col 2: +3 m over 20 m east, +5 m over 20 m north.","hi-Latn":"Row 0, col 2: east ke 20 m par +3 m, north ke 20 m par +5 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,null,null,null],[null,null,"third",null],[null,"second","main","second"]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,55],"marks":[29,33,34,8],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.15","tone":"second"},{"label":"North slope","value":"0.25","tone":"third"},{"label":"Steepness","value":"0.292","tone":"main"},{"label":"Steepest so far","value":"0.292","tone":"good"}]},{"caption":{"en":"Row 0, col 3: +0 m over 10 m east, +4 m over 20 m north.","hi-Latn":"Row 0, col 3: east ke 10 m par +0 m, north ke 20 m par +4 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,null,null,null],[null,null,null,"third"],[null,null,"second","main"]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,55],"marks":[29,35,36,8],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.00","tone":"second"},{"label":"North slope","value":"0.20","tone":"third"},{"label":"Steepness","value":"0.200","tone":"main"},{"label":"Steepest so far","value":"0.292","tone":"good"}]},{"caption":{"en":"Row 1, col 0: +4 m over 10 m east, -2 m over 40 m north.","hi-Latn":"Row 1, col 0: east ke 10 m par +4 m, north ke 40 m par -2 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[["third",null,null,null],["main","second",null,null],["third",null,null,null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,55],"marks":[29,37,38,39],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.40","tone":"second"},{"label":"North slope","value":"-0.05","tone":"third"},{"label":"Steepness","value":"0.403","tone":"main"},{"label":"Steepest so far","value":"0.403","tone":"good"}]},{"caption":{"en":"Row 1, col 1: +11 m over 20 m east, -2 m over 40 m north.","hi-Latn":"Row 1, col 1: east ke 20 m par +11 m, north ke 40 m par -2 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,"third",null,null],["second","main","second",null],[null,"third",null,null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,55],"marks":[29,40,41,42],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.55","tone":"second"},{"label":"North slope","value":"-0.05","tone":"third"},{"label":"Steepness","value":"0.552","tone":"main"},{"label":"Steepest so far","value":"0.552","tone":"good"}]},{"caption":{"en":"Row 1, col 2: +6 m over 20 m east, +0 m over 40 m north.","hi-Latn":"Row 1, col 2: east ke 20 m par +6 m, north ke 40 m par +0 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,null,"third",null],[null,"second","main","second"],[null,null,"third",null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,55],"marks":[29,43,44,42],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.30","tone":"second"},{"label":"North slope","value":"0.00","tone":"third"},{"label":"Steepness","value":"0.300","tone":"main"},{"label":"Steepest so far","value":"0.552","tone":"good"}]},{"caption":{"en":"Row 1, col 3: -1 m over 10 m east, +5 m over 40 m north.","hi-Latn":"Row 1, col 3: east ke 10 m par -1 m, north ke 40 m par +5 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,null,null,"third"],[null,null,"second","main"],[null,null,null,"third"]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,55],"marks":[29,45,46,42],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"-0.10","tone":"second"},{"label":"North slope","value":"0.12","tone":"third"},{"label":"Steepness","value":"0.160","tone":"main"},{"label":"Steepest so far","value":"0.552","tone":"good"}]},{"caption":{"en":"Row 2, col 0: +2 m over 10 m east, -1 m over 20 m north.","hi-Latn":"Row 2, col 0: east ke 10 m par +2 m, north ke 20 m par -1 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[["main","second",null,null],["third",null,null,null],[null,null,null,null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,55],"marks":[29,47,48,42],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.20","tone":"second"},{"label":"North slope","value":"-0.05","tone":"third"},{"label":"Steepness","value":"0.206","tone":"main"},{"label":"Steepest so far","value":"0.552","tone":"good"}]},{"caption":{"en":"Row 2, col 1: +7 m over 20 m east, -3 m over 20 m north.","hi-Latn":"Row 2, col 1: east ke 20 m par +7 m, north ke 20 m par -3 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[["second","main","second",null],[null,"third",null,null],[null,null,null,null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,55],"marks":[29,49,50,42],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.35","tone":"second"},{"label":"North slope","value":"-0.15","tone":"third"},{"label":"Steepness","value":"0.381","tone":"main"},{"label":"Steepest so far","value":"0.552","tone":"good"}]},{"caption":{"en":"Row 2, col 2: +10 m over 20 m east, -5 m over 20 m north.","hi-Latn":"Row 2, col 2: east ke 20 m par +10 m, north ke 20 m par -5 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,"second","main","second"],[null,null,"third",null],[null,null,null,null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,55],"marks":[29,51,52,53],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.50","tone":"second"},{"label":"North slope","value":"-0.25","tone":"third"},{"label":"Steepness","value":"0.559","tone":"main"},{"label":"Steepest so far","value":"0.559","tone":"good"}]},{"caption":{"en":"Row 2, col 3: +5 m over 10 m east, +1 m over 20 m north.","hi-Latn":"Row 2, col 3: east ke 10 m par +5 m, north ke 20 m par +1 m."},"panels":[{"type":"cells","rows":[[2,4,9,14],[3,7,14,13],[4,6,9,9]],"tones":[[null,null,"second","main"],[null,null,null,"third"],[null,null,null,null]],"heat":[2,15],"rowNames":["row 2","row 1","row 0"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"Heights in metres, north on top","hi-Latn":"Heights metre mein, north upar"}},{"type":"plot","x":[-5,42],"y":[-5,55],"marks":[29,54,55,53],"xLabel":"metres east","yLabel":"metres north","title":{"en":"Uphill arrows, square = steepest","hi-Latn":"Chadhai ke arrows, square = steepest"}}],"readouts":[{"label":"East slope","value":"0.50","tone":"second"},{"label":"North slope","value":"0.05","tone":"third"},{"label":"Steepness","value":"0.502","tone":"main"},{"label":"Steepest so far","value":"0.559","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In a table of heights `H[i, j]`, which axis gives the east slope, and what do you divide by at the ends?",
+    "back": "East is the column index, axis 1, with dx; north is axis 0 with dy. In the middle divide by two spacings, at an end by one."
+  },
+  "related": [
+    "ml-hill-slope-east-north",
+    "ml-slope-along-the-walk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baarish ka paani sabse tez kahan behta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `r`, `c`, `dx` aur `dy` hain, phir `r` lines mein har row ki `c` heights, row 0 sabse pehle.",
+      "output_format": "Har case ke liye: `gx` ki `r` rows, phir `gy` ki `r` rows, 6 decimals ke saath; phir ek line mein sabse steep khambe ki row aur column, 0 se gine hue. Slopes mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ r, c ≤ 1000`\n- `the sum of r · c over all cases ≤ 20000`\n- `1 ≤ dx, dy ≤ 20, whole numbers`\n- `0 ≤ height ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek khamba hamesha hota hai; ek hi khamba ho to dono slopes 0 hain aur jawab row 0, column 0 hai.",
+        "ties": "0.000000001 se kam farq wali steepness mein sabse chhoti row, phir sabse chhota column.",
+        "floating": "Slopes 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Likh lo ki east chalne par kaunsa index badhta hai, pehla ya doosra? Usse judi doori apne aap mil jaati hai.",
+        "Beech ke khambon ke liye, pehle do columns ke bina wali table minus aakhri do columns ke bina wali table lo. Wo do khambe do dooriyon ke faasle par hain. Kinare ke khambon ki apni line chahiye.",
+        "NumPy ka `np.gradient` ek baar mein ek axis kar sakta hai, par length 1 ki axis ko mana kar deta hai. Barabari ke liye pehle sabse badi steepness dhoondho, phir wo pehla khamba jo diye gaye farq ke andar ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har khambe par pichhla aur agla index nikalo, kinare par ruk kar, aur height ke farq ko un do khambon ki asli doori se divide karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Axis 1 par dx ke saath aur axis 0 par dy ke saath farq lo, kinaron par ek taraf ka aur length 1 ki axis par 0, phir sabse badi steepness ke farq ke andar wala pehla khamba chuno."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 0, column 1 par east slope (20 − 10) / 4 = 2.5 hai, aur north slope (24 − 14) / 5 = 2. Row 1, column 0 ka east slope (24 − 10) / 2 = 7 hai: sabse steep."
+            },
+            {
+              "explanation": "Pehla khet ek khambe jitna chauda hai, isliye saare east slopes 0 hain; beech ka north slope (85 − 5) / 20 = 4 hai. Doosre mein ek hi khamba hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhota khet heights ki table ki tarah, north upar. Ek ke baad ek khamba aur uske padosi chamakte hain, aur paas ke map par har ho chuke khambe ka chadhai wala arrow judta jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Heights ki table `H[i, j]` mein east slope kis axis se aata hai, aur kinaron par kisse divide karte hain?",
+        "back": "East column index hai, axis 1, dx ke saath; north axis 0 hai, dy ke saath. Beech mein do dooriyon se divide karo, kinare par ek se."
+      }
+    }
+  }
+}

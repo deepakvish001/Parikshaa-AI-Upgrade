@@ -1,0 +1,461 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hand-slopes-inspector",
+  "version": 1,
+  "title": "Which of Meena's slopes are wrong?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradients",
+      "numerical-derivatives"
+    ],
+    "patterns": [
+      "central-difference",
+      "relative-error"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is checking a hand-written gradient against central differences.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradients, Jacobians, Hessians",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with a line `n d lam h tol`. Then come the `d` numbers of `x`, the `d` claimed slopes, the `n` targets, and `n` lines with the rows of `A`. When every number of `x` is written without a decimal point, your function gets an integer array.",
+  "output_format": "For every case two lines: the `d` relative errors with 6 decimals, then the number of wrong coordinates followed by the coordinates. A difference up to `0.000001` is accepted. If `x` was changed the program prints `x was changed` instead.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 300`\n- `the sum of n · d over all cases ≤ 60000`\n- `-3 ≤ A, x ≤ 3 and -100 ≤ y, claimed ≤ 100, at most 6 decimals`\n- `0 ≤ lam ≤ 1`\n- `0.001 ≤ h ≤ 0.1`\n- `0.001 ≤ tol ≤ 0.5`\n- `loss(x) ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "h",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.001 to 0.1"
+    },
+    {
+      "name": "tol",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.001 to 0.5"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "claimed",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "A",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one coordinate. When none is wrong the second line is 0.",
+    "ties": "An error equal to tol is not wrong.",
+    "floating": "Every relative error is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-sided.py"
+      },
+      "expect": "WA",
+      "why": "Measures the slope from x to x + h only, which is off by half of h times the bend of the loss."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-whole-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Copies an integer point as integers, so x + h is cut back to a whole number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-floor.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the larger of the two slopes alone, which is 0 divided by 0 for a coordinate that does not matter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-difference.py"
+      },
+      "expect": "WA",
+      "why": "Compares the plain difference with the limit, so big slopes look wrong and small wrong slopes look right."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 0 0.01 0.01\n1 1\n4 4\n1\n1 2\n",
+          "expected": "0.000000 0.500000\n1 1\n",
+          "explanation": "At x = (1, 1) the row gives 3, the target is 1, so the loss is 2 squared. The measured slopes are 4 and 8. The first claim is right, the second is 4 instead of 8: error 4 / 8 = 0.5."
+        },
+        {
+          "input": "1\n1 2 1 0.1 0.05\n0.5 0.0\n1.5 0\n0\n1 0\n",
+          "expected": "0.013158 0.000000\n0\n",
+          "explanation": "The first measured slope is 1.52, a little off the exact 1.5 because h is large: error 0.02 / 1.52. The second input changes nothing to either side, and its error is 0 / 0.001 = 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 0.01 0.01\n0.5\n-1\n1\n1\n",
+          "note": "one number, right claim"
+        },
+        {
+          "input": "1\n1 1 0 0.01 0.01\n0.5\n1\n1\n1\n",
+          "note": "one number, wrong sign"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 0.1 0.001\n3 -3\n100 -100\n0\n1 1\n",
+          "note": "the largest step and the largest fourth power"
+        },
+        {
+          "input": "1\n2 2 0 0.001 0.001\n0.25 -0.75\n-0.5 1.5\n1 2\n1 0\n0 1\n",
+          "note": "the smallest step"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 0.5 0.01 0.02\n2 -1 0\n30 -2 5\n1 2\n1 2 3\n0 1 -1\n",
+          "note": "a whole-number point given as integers"
+        },
+        {
+          "input": "1\n2 3 0 0.02 0.05\n0.0 1.5 0.0\n0 3 0.0005\n1 1\n0 1 0\n0 2 0\n",
+          "note": "coordinates that never matter, claimed as 0 and as not 0"
+        },
+        {
+          "input": "1\n1 2 0 0.01 0.1\n1.0 1.0\n0.0004 0.0002\n0.9998\n1 0\n",
+          "note": "tiny slopes under the floor"
+        },
+        {
+          "input": "1\n3 2 0 0.01 0.05\n1.0 2.0\n22 28\n0 0 0\n1 1\n1 2\n1 0\n",
+          "note": "every claim is n times too big"
+        },
+        {
+          "input": "1\n2 2 0 0.01 0.01\n1.0 -1.0\n0 0\n0 2\n1 1\n1 -1\n",
+          "note": "the bowl's lowest point: all slopes 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          131,
+          40,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          132,
+          40,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          133,
+          40,
+          3,
+          5,
+          "dead"
+        ],
+        [
+          134,
+          40,
+          4,
+          4,
+          "whole"
+        ],
+        [
+          135,
+          50,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          136,
+          50,
+          5,
+          5,
+          "dead"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          141,
+          1,
+          200,
+          300,
+          "full"
+        ],
+        [
+          142,
+          15,
+          60,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          151,
+          60,
+          8,
+          12,
+          "whole"
+        ],
+        [
+          152,
+          60,
+          10,
+          15,
+          "dead"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one coordinate at a time. Two calls of the loss are enough for each, and only one number of the point may differ between them.",
+    "Work on your own copy of the point, made of floats. What happens to 2 + 0.01 when it is stored in an integer array?",
+    "Put the coordinate back to its old value before you go to the next one, keep the 0.001 inside the maximum, and compare with `tol` only at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n·d²)",
+      "space": "O(n)",
+      "summary": "For this loss the measured slope can be worked out on paper: the exact slope plus 4 · lam · x · h², and no loss is called at all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d) calls of the loss",
+      "space": "O(d)",
+      "summary": "Copy the point as floats, move one coordinate up and down by h and put it back, then compute all relative errors with the floor of 0.001 in one array step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The loss along one coordinate, with a chord through two points h to the left and right, and the claimed slope as a dashed line. Play makes h smaller. Bars show the relative error of all four coordinates.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"coordinate","kind":"choice","label":{"en":"Coordinate","hi-Latn":"Coordinate"},"values":["x1","x2","x3","x4"],"start":0}],"marks":[{"type":"line","points":[[-1,1.945],[-0.95,1.887],[-0.9,1.838],[-0.85,1.796],[-0.8,1.761],[-0.75,1.733],[-0.7,1.71],[-0.65,1.692],[-0.6,1.68],[-0.55,1.672],[-0.5,1.67],[-0.45,1.673],[-0.4,1.681],[-0.35,1.696],[-0.3,1.718],[-0.25,1.747],[-0.2,1.785],[-0.15,1.833],[-0.1,1.892],[-0.05,1.964],[0,2.049],[0.05,2.151],[0.1,2.27],[0.15,2.409],[0.2,2.569],[0.25,2.754],[0.3,2.966],[0.35,3.207],[0.4,3.48],[0.45,3.788],[0.5,4.134],[0.55,4.521],[0.6,4.953],[0.65,5.434],[0.7,5.966],[0.75,6.554],[0.8,7.201],[0.85,7.913],[0.9,8.692],[0.95,9.544],[1,10.47]],"tone":"mute"},{"type":"line","points":[[-0.6438,0.8493],[0.6438,3.249]],"tone":"second","dashed":true},{"type":"line","points":[[-0.8,1.761],[0.8,7.201]],"tone":"main"},{"type":"dots","points":[[-0.8,1.761],[0.8,7.201]],"tone":"main","big":true},{"type":"dots","points":[[0,2.049]],"tone":"third","shape":"square","big":true},{"type":"line","points":[[-0.4,1.681],[0.4,3.48]],"tone":"main"},{"type":"dots","points":[[-0.4,1.681],[0.4,3.48]],"tone":"main","big":true},{"type":"line","points":[[-0.2,1.785],[0.2,2.569]],"tone":"main"},{"type":"dots","points":[[-0.2,1.785],[0.2,2.569]],"tone":"main","big":true},{"type":"line","points":[[-0.1,1.892],[0.1,2.27]],"tone":"main"},{"type":"dots","points":[[-0.1,1.892],[0.1,2.27]],"tone":"main","big":true},{"type":"line","points":[[-0.02,2.013],[0.02,2.088]],"tone":"main"},{"type":"dots","points":[[-0.02,2.013],[0.02,2.088]],"tone":"main","big":true},{"type":"line","points":[[-1,9.349],[-0.95,8.349],[-0.9,7.448],[-0.85,6.64],[-0.8,5.92],[-0.75,5.28],[-0.7,4.716],[-0.65,4.222],[-0.6,3.792],[-0.55,3.421],[-0.5,3.106],[-0.45,2.84],[-0.4,2.62],[-0.35,2.441],[-0.3,2.3],[-0.25,2.193],[-0.2,2.116],[-0.15,2.066],[-0.1,2.04],[-0.05,2.035],[0,2.049],[0.05,2.08],[0.1,2.124],[0.15,2.181],[0.2,2.248],[0.25,2.324],[0.3,2.408],[0.35,2.499],[0.4,2.596],[0.45,2.698],[0.5,2.806],[0.55,2.918],[0.6,3.036],[0.65,3.159],[0.7,3.288],[0.75,3.424],[0.8,3.568],[0.85,3.721],[0.9,3.884],[0.95,4.06],[1,4.249]],"tone":"mute"},{"type":"line","points":[[-1,2.499],[1,1.599]],"tone":"second","dashed":true},{"type":"line","points":[[-0.8,5.92],[0.8,3.568]],"tone":"main"},{"type":"dots","points":[[-0.8,5.92],[0.8,3.568]],"tone":"main","big":true},{"type":"line","points":[[-0.4,2.62],[0.4,2.596]],"tone":"main"},{"type":"dots","points":[[-0.4,2.62],[0.4,2.596]],"tone":"main","big":true},{"type":"line","points":[[-0.2,2.116],[0.2,2.248]],"tone":"main"},{"type":"dots","points":[[-0.2,2.116],[0.2,2.248]],"tone":"main","big":true},{"type":"line","points":[[-0.1,2.04],[0.1,2.124]],"tone":"main"},{"type":"dots","points":[[-0.1,2.04],[0.1,2.124]],"tone":"main","big":true},{"type":"line","points":[[-0.02,2.042],[0.02,2.06]],"tone":"main"},{"type":"dots","points":[[-0.02,2.042],[0.02,2.06]],"tone":"main","big":true},{"type":"line","points":[[-1,1.484],[-0.95,1.447],[-0.9,1.415],[-0.85,1.387],[-0.8,1.365],[-0.75,1.349],[-0.7,1.339],[-0.65,1.335],[-0.6,1.338],[-0.55,1.349],[-0.5,1.367],[-0.45,1.393],[-0.4,1.427],[-0.35,1.47],[-0.3,1.523],[-0.25,1.585],[-0.2,1.656],[-0.15,1.738],[-0.1,1.831],[-0.05,1.934],[0,2.049],[0.05,2.176],[0.1,2.315],[0.15,2.466],[0.2,2.63],[0.25,2.808],[0.3,2.999],[0.35,3.204],[0.4,3.423],[0.45,3.657],[0.5,3.907],[0.55,4.172],[0.6,4.452],[0.65,4.749],[0.7,5.063],[0.75,5.393],[0.8,5.741],[0.85,6.107],[0.9,6.491],[0.95,6.893],[1,7.314]],"tone":"mute"},{"type":"line","points":[[-0.4969,0.8493],[0.4969,3.249]],"tone":"second","dashed":true},{"type":"line","points":[[-0.8,1.365],[0.8,5.741]],"tone":"main"},{"type":"dots","points":[[-0.8,1.365],[0.8,5.741]],"tone":"main","big":true},{"type":"line","points":[[-0.4,1.427],[0.4,3.423]],"tone":"main"},{"type":"dots","points":[[-0.4,1.427],[0.4,3.423]],"tone":"main","big":true},{"type":"line","points":[[-0.2,1.656],[0.2,2.63]],"tone":"main"},{"type":"dots","points":[[-0.2,1.656],[0.2,2.63]],"tone":"main","big":true},{"type":"line","points":[[-0.1,1.831],[0.1,2.315]],"tone":"main"},{"type":"dots","points":[[-0.1,1.831],[0.1,2.315]],"tone":"main","big":true},{"type":"line","points":[[-0.02,2.002],[0.02,2.098]],"tone":"main"},{"type":"dots","points":[[-0.02,2.002],[0.02,2.098]],"tone":"main","big":true},{"type":"line","points":[[-1,1.877],[-0.95,1.87],[-0.9,1.864],[-0.85,1.86],[-0.8,1.857],[-0.75,1.855],[-0.7,1.854],[-0.65,1.855],[-0.6,1.858],[-0.55,1.863],[-0.5,1.869],[-0.45,1.877],[-0.4,1.887],[-0.35,1.899],[-0.3,1.913],[-0.25,1.929],[-0.2,1.948],[-0.15,1.969],[-0.1,1.993],[-0.05,2.02],[0,2.049],[0.05,2.082],[0.1,2.118],[0.15,2.157],[0.2,2.2],[0.25,2.246],[0.3,2.297],[0.35,2.351],[0.4,2.41],[0.45,2.473],[0.5,2.542],[0.55,2.615],[0.6,2.693],[0.65,2.777],[0.7,2.867],[0.75,2.964],[0.8,3.066],[0.85,3.176],[0.9,3.292],[0.95,3.416],[1,3.548]],"tone":"mute"},{"type":"line","points":[[-1,1.055],[1,3.043]],"tone":"second","dashed":true},{"type":"line","points":[[-0.8,1.857],[0.8,3.066]],"tone":"main"},{"type":"dots","points":[[-0.8,1.857],[0.8,3.066]],"tone":"main","big":true},{"type":"line","points":[[-0.4,1.887],[0.4,2.41]],"tone":"main"},{"type":"dots","points":[[-0.4,1.887],[0.4,2.41]],"tone":"main","big":true},{"type":"line","points":[[-0.2,1.948],[0.2,2.2]],"tone":"main"},{"type":"dots","points":[[-0.2,1.948],[0.2,2.2]],"tone":"main","big":true},{"type":"line","points":[[-0.1,1.993],[0.1,2.118]],"tone":"main"},{"type":"dots","points":[[-0.1,1.993],[0.1,2.118]],"tone":"main","big":true},{"type":"line","points":[[-0.02,2.037],[0.02,2.062]],"tone":"main"},{"type":"dots","points":[[-0.02,2.037],[0.02,2.062]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"h = 0.8: measured slope 3.400, claimed 1.864, relative error 0.452, so x1 looks wrong at tol 0.05.","hi-Latn":"h = 0.8: naapa slope 3.400, claimed 1.864, relative error 0.452, to tol 0.05 par x1 galat lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,10.67],"marks":[0,1,2,3,4],"xLabel":"move of x1","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.4518,0.6939,0.117,0.2395],"range":[0,2],"tones":["bad","bad","bad","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.8"},{"label":"Measured","value":"3.400","tone":"main"},{"label":"Claimed","value":"1.864","tone":"second"},{"label":"Error","value":"0.452","tone":"bad"}]},{"caption":{"en":"h = 0.4: measured slope 2.248, claimed 1.864, relative error 0.171, so x1 looks wrong at tol 0.05.","hi-Latn":"h = 0.4: naapa slope 2.248, claimed 1.864, relative error 0.171, to tol 0.05 par x1 galat lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,10.67],"marks":[0,1,5,6,4],"xLabel":"move of x1","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.1708,0.9333,0.03206,0.3418],"range":[0,2],"tones":["bad","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.4"},{"label":"Measured","value":"2.248","tone":"main"},{"label":"Claimed","value":"1.864","tone":"second"},{"label":"Error","value":"0.171","tone":"bad"}]},{"caption":{"en":"h = 0.2: measured slope 1.960, claimed 1.864, relative error 0.049, so x1 looks right at tol 0.05.","hi-Latn":"h = 0.2: naapa slope 1.960, claimed 1.864, relative error 0.049, to tol 0.05 par x1 sahi lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,10.67],"marks":[0,1,7,8,4],"xLabel":"move of x1","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.04898,1.733,0.008214,0.3666],"range":[0,2],"tones":["good","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.2"},{"label":"Measured","value":"1.960","tone":"main"},{"label":"Claimed","value":"1.864","tone":"second"},{"label":"Error","value":"0.049","tone":"good"}]},{"caption":{"en":"h = 0.1: measured slope 1.888, claimed 1.864, relative error 0.013, so x1 looks right at tol 0.05.","hi-Latn":"h = 0.1: naapa slope 1.888, claimed 1.864, relative error 0.013, to tol 0.05 par x1 sahi lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,10.67],"marks":[0,1,9,10,4],"xLabel":"move of x1","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.01271,1.933,0.002066,0.3728],"range":[0,2],"tones":["good","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.1"},{"label":"Measured","value":"1.888","tone":"main"},{"label":"Claimed","value":"1.864","tone":"second"},{"label":"Error","value":"0.013","tone":"good"}]},{"caption":{"en":"h = 0.02: measured slope 1.865, claimed 1.864, relative error 0.001, so x1 looks right at tol 0.05.","hi-Latn":"h = 0.02: naapa slope 1.865, claimed 1.864, relative error 0.001, to tol 0.05 par x1 sahi lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,10.67],"marks":[0,1,11,12,4],"xLabel":"move of x1","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.0005148,1.997,0.00008281,0.3748],"range":[0,2],"tones":["good","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.02"},{"label":"Measured","value":"1.865","tone":"main"},{"label":"Claimed","value":"1.864","tone":"second"},{"label":"Error","value":"0.001","tone":"good"}]}]},{"frames":[{"caption":{"en":"h = 0.8: measured slope -1.470, claimed -0.450, relative error 0.694, so x2 looks wrong at tol 0.05.","hi-Latn":"h = 0.8: naapa slope -1.470, claimed -0.450, relative error 0.694, to tol 0.05 par x2 galat lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,9.549],"marks":[13,14,15,16,4],"xLabel":"move of x2","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.4518,0.6939,0.117,0.2395],"range":[0,2],"tones":["bad","bad","bad","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.8"},{"label":"Measured","value":"-1.470","tone":"main"},{"label":"Claimed","value":"-0.450","tone":"second"},{"label":"Error","value":"0.694","tone":"bad"}]},{"caption":{"en":"h = 0.4: measured slope -0.030, claimed -0.450, relative error 0.933, so x2 looks wrong at tol 0.05.","hi-Latn":"h = 0.4: naapa slope -0.030, claimed -0.450, relative error 0.933, to tol 0.05 par x2 galat lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,9.549],"marks":[13,14,17,18,4],"xLabel":"move of x2","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.1708,0.9333,0.03206,0.3418],"range":[0,2],"tones":["bad","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.4"},{"label":"Measured","value":"-0.030","tone":"main"},{"label":"Claimed","value":"-0.450","tone":"second"},{"label":"Error","value":"0.933","tone":"bad"}]},{"caption":{"en":"h = 0.2: measured slope 0.330, claimed -0.450, relative error 1.733, so x2 looks wrong at tol 0.05.","hi-Latn":"h = 0.2: naapa slope 0.330, claimed -0.450, relative error 1.733, to tol 0.05 par x2 galat lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,9.549],"marks":[13,14,19,20,4],"xLabel":"move of x2","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.04898,1.733,0.008214,0.3666],"range":[0,2],"tones":["good","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.2"},{"label":"Measured","value":"0.330","tone":"main"},{"label":"Claimed","value":"-0.450","tone":"second"},{"label":"Error","value":"1.733","tone":"bad"}]},{"caption":{"en":"h = 0.1: measured slope 0.420, claimed -0.450, relative error 1.933, so x2 looks wrong at tol 0.05.","hi-Latn":"h = 0.1: naapa slope 0.420, claimed -0.450, relative error 1.933, to tol 0.05 par x2 galat lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,9.549],"marks":[13,14,21,22,4],"xLabel":"move of x2","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.01271,1.933,0.002066,0.3728],"range":[0,2],"tones":["good","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.1"},{"label":"Measured","value":"0.420","tone":"main"},{"label":"Claimed","value":"-0.450","tone":"second"},{"label":"Error","value":"1.933","tone":"bad"}]},{"caption":{"en":"h = 0.02: measured slope 0.449, claimed -0.450, relative error 1.997, so x2 looks wrong at tol 0.05.","hi-Latn":"h = 0.02: naapa slope 0.449, claimed -0.450, relative error 1.997, to tol 0.05 par x2 galat lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,9.549],"marks":[13,14,23,24,4],"xLabel":"move of x2","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.0005148,1.997,0.00008281,0.3748],"range":[0,2],"tones":["good","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.02"},{"label":"Measured","value":"0.449","tone":"main"},{"label":"Claimed","value":"-0.450","tone":"second"},{"label":"Error","value":"1.997","tone":"bad"}]}]},{"frames":[{"caption":{"en":"h = 0.8: measured slope 2.735, claimed 2.415, relative error 0.117, so x3 looks wrong at tol 0.05.","hi-Latn":"h = 0.8: naapa slope 2.735, claimed 2.415, relative error 0.117, to tol 0.05 par x3 galat lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,7.514],"marks":[25,26,27,28,4],"xLabel":"move of x3","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.4518,0.6939,0.117,0.2395],"range":[0,2],"tones":["bad","bad","bad","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.8"},{"label":"Measured","value":"2.735","tone":"main"},{"label":"Claimed","value":"2.415","tone":"second"},{"label":"Error","value":"0.117","tone":"bad"}]},{"caption":{"en":"h = 0.4: measured slope 2.495, claimed 2.415, relative error 0.032, so x3 looks right at tol 0.05.","hi-Latn":"h = 0.4: naapa slope 2.495, claimed 2.415, relative error 0.032, to tol 0.05 par x3 sahi lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,7.514],"marks":[25,26,29,30,4],"xLabel":"move of x3","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.1708,0.9333,0.03206,0.3418],"range":[0,2],"tones":["bad","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.4"},{"label":"Measured","value":"2.495","tone":"main"},{"label":"Claimed","value":"2.415","tone":"second"},{"label":"Error","value":"0.032","tone":"good"}]},{"caption":{"en":"h = 0.2: measured slope 2.435, claimed 2.415, relative error 0.008, so x3 looks right at tol 0.05.","hi-Latn":"h = 0.2: naapa slope 2.435, claimed 2.415, relative error 0.008, to tol 0.05 par x3 sahi lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,7.514],"marks":[25,26,31,32,4],"xLabel":"move of x3","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.04898,1.733,0.008214,0.3666],"range":[0,2],"tones":["good","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.2"},{"label":"Measured","value":"2.435","tone":"main"},{"label":"Claimed","value":"2.415","tone":"second"},{"label":"Error","value":"0.008","tone":"good"}]},{"caption":{"en":"h = 0.1: measured slope 2.420, claimed 2.415, relative error 0.002, so x3 looks right at tol 0.05.","hi-Latn":"h = 0.1: naapa slope 2.420, claimed 2.415, relative error 0.002, to tol 0.05 par x3 sahi lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,7.514],"marks":[25,26,33,34,4],"xLabel":"move of x3","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.01271,1.933,0.002066,0.3728],"range":[0,2],"tones":["good","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.1"},{"label":"Measured","value":"2.420","tone":"main"},{"label":"Claimed","value":"2.415","tone":"second"},{"label":"Error","value":"0.002","tone":"good"}]},{"caption":{"en":"h = 0.02: measured slope 2.415, claimed 2.415, relative error 0.000, so x3 looks right at tol 0.05.","hi-Latn":"h = 0.02: naapa slope 2.415, claimed 2.415, relative error 0.000, to tol 0.05 par x3 sahi lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,7.514],"marks":[25,26,35,36,4],"xLabel":"move of x3","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.0005148,1.997,0.00008281,0.3748],"range":[0,2],"tones":["good","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.02"},{"label":"Measured","value":"2.415","tone":"main"},{"label":"Claimed","value":"2.415","tone":"second"},{"label":"Error","value":"0.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"h = 0.8: measured slope 0.756, claimed 0.994, relative error 0.240, so x4 looks wrong at tol 0.05.","hi-Latn":"h = 0.8: naapa slope 0.756, claimed 0.994, relative error 0.240, to tol 0.05 par x4 galat lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,3.748],"marks":[37,38,39,40,4],"xLabel":"move of x4","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.4518,0.6939,0.117,0.2395],"range":[0,2],"tones":["bad","bad","bad","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.8"},{"label":"Measured","value":"0.756","tone":"main"},{"label":"Claimed","value":"0.994","tone":"second"},{"label":"Error","value":"0.240","tone":"bad"}]},{"caption":{"en":"h = 0.4: measured slope 0.654, claimed 0.994, relative error 0.342, so x4 looks wrong at tol 0.05.","hi-Latn":"h = 0.4: naapa slope 0.654, claimed 0.994, relative error 0.342, to tol 0.05 par x4 galat lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,3.748],"marks":[37,38,41,42,4],"xLabel":"move of x4","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.1708,0.9333,0.03206,0.3418],"range":[0,2],"tones":["bad","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.4"},{"label":"Measured","value":"0.654","tone":"main"},{"label":"Claimed","value":"0.994","tone":"second"},{"label":"Error","value":"0.342","tone":"bad"}]},{"caption":{"en":"h = 0.2: measured slope 0.630, claimed 0.994, relative error 0.367, so x4 looks wrong at tol 0.05.","hi-Latn":"h = 0.2: naapa slope 0.630, claimed 0.994, relative error 0.367, to tol 0.05 par x4 galat lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,3.748],"marks":[37,38,43,44,4],"xLabel":"move of x4","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.04898,1.733,0.008214,0.3666],"range":[0,2],"tones":["good","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.2"},{"label":"Measured","value":"0.630","tone":"main"},{"label":"Claimed","value":"0.994","tone":"second"},{"label":"Error","value":"0.367","tone":"bad"}]},{"caption":{"en":"h = 0.1: measured slope 0.623, claimed 0.994, relative error 0.373, so x4 looks wrong at tol 0.05.","hi-Latn":"h = 0.1: naapa slope 0.623, claimed 0.994, relative error 0.373, to tol 0.05 par x4 galat lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,3.748],"marks":[37,38,45,46,4],"xLabel":"move of x4","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.01271,1.933,0.002066,0.3728],"range":[0,2],"tones":["good","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.1"},{"label":"Measured","value":"0.623","tone":"main"},{"label":"Claimed","value":"0.994","tone":"second"},{"label":"Error","value":"0.373","tone":"bad"}]},{"caption":{"en":"h = 0.02: measured slope 0.621, claimed 0.994, relative error 0.375, so x4 looks wrong at tol 0.05.","hi-Latn":"h = 0.02: naapa slope 0.621, claimed 0.994, relative error 0.375, to tol 0.05 par x4 galat lagta hai."},"panels":[{"type":"plot","x":[-1,1],"y":[0.8493,3.748],"marks":[37,38,47,48,4],"xLabel":"move of x4","yLabel":"loss","title":{"en":"Solid: measured. Dashed: claimed","hi-Latn":"Solid: naapa hua. Dashed: claimed"}},{"type":"bars","names":["x1","x2","x3","x4"],"values":[0.0005148,1.997,0.00008281,0.3748],"range":[0,2],"tones":["good","bad","good","bad"],"title":{"en":"Relative error of each slope","hi-Latn":"Har slope ka relative error"}}],"readouts":[{"label":"h","value":"0.02"},{"label":"Measured","value":"0.621","tone":"main"},{"label":"Claimed","value":"0.994","tone":"second"},{"label":"Error","value":"0.375","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you check a hand-written gradient?",
+    "back": "For each coordinate move x by h up and down, take the difference over 2h, and compare with a relative error whose divisor has a small floor. Work on a float copy."
+  },
+  "related": [
+    "ml-exponential-sum-bend-table",
+    "ml-two-layer-shared-bias-slopes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Meena ke kaunse slopes galat hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d lam h tol` wali line se shuru hota hai. Phir `x` ke `d` numbers, `d` claimed slopes, `n` targets, aur `A` ki rows ki `n` lines hain. Jab `x` ka har number bina decimal point ke likha ho, to function ko integer array milta hai.",
+      "output_format": "Har case ke liye do lines: `d` relative errors 6 decimals ke saath, phir galat coordinates ki ginti aur uske baad wo coordinates. `0.000001` tak ka farq chalega. Agar `x` badal gaya ho to program iski jagah `x was changed` print karta hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, d ≤ 300`\n- `the sum of n · d over all cases ≤ 60000`\n- `-3 ≤ A, x ≤ 3 and -100 ≤ y, claimed ≤ 100, at most 6 decimals`\n- `0 ≤ lam ≤ 1`\n- `0.001 ≤ h ≤ 0.1`\n- `0.001 ≤ tol ≤ 0.5`\n- `loss(x) ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek coordinate hamesha hota hai. Koi galat na ho to doosri line 0 hai.",
+        "ties": "Error tol ke barabar ho to coordinate galat nahi hai.",
+        "floating": "Har relative error 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek baar mein ek coordinate lo. Har ek ke liye loss ki do calls kaafi hain, aur dono mein point ka sirf ek number alag hona chahiye.",
+        "Point ki apni copy par kaam karo, jo floats ki ho. 2 + 0.01 ko integer array mein rakhne par kya hota hai?",
+        "Agle coordinate par jaane se pehle is wale ko purani value do, maximum ke andar 0.001 rakho, aur `tol` se tulna sirf ant mein karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Is loss ke liye naapa hua slope kaagaz par nikal sakta hai: asli slope plus 4 · lam · x · h², aur loss ko call hi nahi karna padta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Point ki float copy lo, ek coordinate ko h se upar aur neeche hilao aur wapas rakho, phir 0.001 ke floor ke saath saare relative errors ek array step mein nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "x = (1, 1) par row 3 deti hai, target 1 hai, isliye loss 2 ka square hai. Naape hue slopes 4 aur 8 hain. Pehla claim sahi hai, doosra 8 ki jagah 4 hai: error 4 / 8 = 0.5."
+            },
+            {
+              "explanation": "Pehla naapa slope 1.52 hai, h bada hone se asli 1.5 se thoda alag: error 0.02 / 1.52. Doosra input dono taraf same loss deta hai, uska error 0 / 0.001 = 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek coordinate ke saath loss ka curve, h doori par daayein aur baayein do points se guzarti line, aur claimed slope dashed line. Play karne par h chhota hota hai. Bars chaaron coordinates ka relative error dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Haath se likha gradient kaise jaanchte hain?",
+        "back": "Har coordinate mein x ko h se upar aur neeche hilao, farq ko 2h se divide karo, aur relative error se tulna karo jiske divisor mein chhota floor ho. Float copy par kaam karo."
+      }
+    }
+  }
+}

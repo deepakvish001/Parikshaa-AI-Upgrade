@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-slope-along-the-walk",
+  "version": 1,
+  "title": "The slope along the path you really walk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1120,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradients",
+      "directional-derivative"
+    ],
+    "patterns": [
+      "directional-derivative",
+      "unit-vector"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the directional derivative.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradients, Jacobians, Hessians",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `n` and `d`. Then come `n` lines with the `d` numbers of each gradient, then `n` lines with the `d` numbers of each walk.",
+  "output_format": "For every row one line: the slope along the walk and the steepest slope, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000, 1 ≤ d ≤ 8`\n- `the sum of n · d over all cases ≤ 40000`\n- `-1000 ≤ every number ≤ 1000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8,
+      "note": "the sum of n times d over all cases is at most 40000"
+    },
+    {
+      "name": "grad",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "walk",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row; a walk of only zeros has slope 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rise-of-the-whole-walk.py"
+      },
+      "expect": "WA",
+      "why": "Never divides by the length of the walk, so a longer walk in the same direction looks steeper."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-squared-length.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the square root in the length, which is right only for walks of length 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-length-for-all-rows.py"
+      },
+      "expect": "WA",
+      "why": "Takes one length of the whole table instead of one for each row, which is right only when there is a single walk."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n6 2\n6 2\n6 2\n3 4\n30 40\n-1 3\n",
+          "expected": "5.200000 6.324555\n5.200000 6.324555\n0.000000 6.324555\n",
+          "explanation": "The walk (3, 4) has length 5 and rises 6·3 + 2·4 = 26, so 26 / 5 = 5.2. Ten times the walk has the same slope. The third walk stays level: −6 + 6 = 0. The steepest slope is √40."
+        },
+        {
+          "input": "2\n1 3\n1 2 2\n0 0 0\n2 1\n-7\n4\n0.5\n-2\n",
+          "expected": "0.000000 3.000000\n-7.000000 7.000000\n-4.000000 4.000000\n",
+          "explanation": "A walk of zeros has slope 0, but the steepest slope there is still 3. With one axis there are only two directions, so the slope is the gradient or its opposite."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n5\n2\n",
+          "note": "one axis, one step"
+        },
+        {
+          "input": "1\n1 1\n0\n0\n",
+          "note": "nothing moves at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 8\n1000 1000 1000 1000 1000 1000 1000 1000\n-1000 1000 -1000 1000 -1000 1000 -1000 1000\n1000 1000 1000 1000 1000 1000 1000 1000\n1000 -1000 1000 -1000 1000 -1000 1000 -1000\n",
+          "note": "largest numbers, eight axes"
+        },
+        {
+          "input": "1\n3 2\n1000 -500\n1000 -500\n3 4\n0.001 0\n0 0.001\n0.001 0.001\n",
+          "note": "the shortest walks: still a full slope for one unit of distance"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n3 4\n3 4\n3 4\n1 0\n0 0\n0 -2\n",
+          "note": "a zero walk between two real ones"
+        },
+        {
+          "input": "1\n2 3\n0 0 0\n0 0 0\n1 2 3\n0 0 0\n",
+          "note": "a zero gradient: level in every direction"
+        },
+        {
+          "input": "1\n2 2\n3 -4\n3 -4\n6 -8\n-0.3 0.4\n",
+          "note": "walks straight up and straight down the gradient"
+        },
+        {
+          "input": "1\n2 2\n1 5\n2 -3\n4 3\n0 7\n",
+          "note": "as many points as axes, so a sum over the wrong axis has the right length"
+        },
+        {
+          "input": "1\n2 5\n1 2 3 4 5\n5 4 3 2 1\n0 0 0 0 9\n1 1 1 1 0\n",
+          "note": "more axes than points"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "small"
+        ],
+        [
+          12,
+          30,
+          6,
+          "zeros"
+        ],
+        [
+          13,
+          30,
+          8,
+          "line"
+        ],
+        [
+          14,
+          30,
+          8,
+          "tiny"
+        ],
+        [
+          15,
+          40,
+          6,
+          "deep"
+        ],
+        [
+          16,
+          40,
+          8,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          200,
+          "tiny"
+        ],
+        [
+          32,
+          60,
+          200,
+          "zeros"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A step of 1 to the east adds the east slope to the height, a step of 1 to the north adds the north slope. What does a tiny step with a bit of both add?",
+    "Multiply each part of the walk by the slope of its axis and add. That is the rise for the whole walk. Now make it a rise for one unit of distance.",
+    "Divide each sum by the length of its own walk, and keep the rows of length 0 out of the division. The best direction is the one the gradient itself points to: what is the slope along that one?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * d)",
+      "space": "O(n)",
+      "summary": "For each row, add the products in a loop, find both lengths with a square root, and divide when the walk is not zero."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * d)",
+      "space": "O(n)",
+      "summary": "Take the row-wise dot product of gradients and walks, divide by the row lengths of the walks where they are not zero, and return the row lengths of the gradients as the steepest slopes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left a fixed gradient arrow and a walk arrow of length 1 that turns as you move the slider. On the right the slope along the walk for every direction, with a dot at the present one: a wave that peaks where the two arrows agree.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"deg","kind":"slider","label":{"en":"Direction in degrees","hi-Latn":"Disha, degrees mein"},"values":["0","18","36","54","72","90","108","126","144","162","180","198","216","234","252","270","288","306","324","342"],"start":1}],"marks":[{"type":"line","points":[[1,0],[0.9914,0.1305],[0.9659,0.2588],[0.9239,0.3827],[0.866,0.5],[0.7934,0.6088],[0.7071,0.7071],[0.6088,0.7934],[0.5,0.866],[0.3827,0.9239],[0.2588,0.9659],[0.1305,0.9914],[6.123e-17,1],[-0.1305,0.9914],[-0.2588,0.9659],[-0.3827,0.9239],[-0.5,0.866],[-0.6088,0.7934],[-0.7071,0.7071],[-0.7934,0.6088],[-0.866,0.5],[-0.9239,0.3827],[-0.9659,0.2588],[-0.9914,0.1305],[-1,1.225e-16],[-0.9914,-0.1305],[-0.9659,-0.2588],[-0.9239,-0.3827],[-0.866,-0.5],[-0.7934,-0.6088],[-0.7071,-0.7071],[-0.6088,-0.7934],[-0.5,-0.866],[-0.3827,-0.9239],[-0.2588,-0.9659],[-0.1305,-0.9914],[-1.837e-16,-1],[0.1305,-0.9914],[0.2588,-0.9659],[0.3827,-0.9239],[0.5,-0.866],[0.6088,-0.7934],[0.7071,-0.7071],[0.7934,-0.6088],[0.866,-0.5],[0.9239,-0.3827],[0.9659,-0.2588],[0.9914,-0.1305],[1,-2.449e-16]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[-1.6,1.2,1.6,-1.2]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.5,2]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1,0]],"tone":"main"},{"type":"words","at":[1.6,2.3],"text":{"en":"gradient","hi-Latn":"gradient"},"tone":"second"},{"type":"words","at":[-1.5,1.75],"text":{"en":"level line","hi-Latn":"samtal line"},"tone":"mute"},{"type":"segments","pairs":[[0,0,360,0]],"tone":"mute"},{"type":"segments","pairs":[[0,2.5,360,2.5]],"tone":"second","dashed":true},{"type":"line","points":[[0,1.5],[5,1.669],[10,1.825],[15,1.967],[20,2.094],[25,2.205],[30,2.299],[35,2.376],[40,2.435],[45,2.475],[50,2.496],[55,2.499],[60,2.482],[65,2.447],[70,2.392],[75,2.32],[80,2.23],[85,2.123],[90,2],[95,1.862],[100,1.709],[105,1.544],[110,1.366],[115,1.179],[120,0.9821],[125,0.7779],[130,0.5679],[135,0.3536],[140,0.1365],[145,-0.08158],[150,-0.299],[155,-0.5142],[160,-0.7255],[165,-0.9313],[170,-1.13],[175,-1.32],[180,-1.5],[185,-1.669],[190,-1.825],[195,-1.967],[200,-2.094],[205,-2.205],[210,-2.299],[215,-2.376],[220,-2.435],[225,-2.475],[230,-2.496],[235,-2.499],[240,-2.482],[245,-2.447],[250,-2.392],[255,-2.32],[260,-2.23],[265,-2.123],[270,-2],[275,-1.862],[280,-1.709],[285,-1.544],[290,-1.366],[295,-1.179],[300,-0.9821],[305,-0.7779],[310,-0.5679],[315,-0.3536],[320,-0.1365],[325,0.08158],[330,0.299],[335,0.5142],[340,0.7255],[345,0.9313],[350,1.13],[355,1.32],[360,1.5]],"tone":"mute"},{"type":"dots","points":[[0,1.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.9511,0.309]],"tone":"main"},{"type":"dots","points":[[18,2.045]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.809,0.5878]],"tone":"main"},{"type":"dots","points":[[36,2.389]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.5878,0.809]],"tone":"good"},{"type":"dots","points":[[54,2.5]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,0.309,0.9511]],"tone":"main"},{"type":"dots","points":[[72,2.366]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,6.123e-17,1]],"tone":"main"},{"type":"dots","points":[[90,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-0.309,0.9511]],"tone":"main"},{"type":"dots","points":[[108,1.439]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-0.5878,0.809]],"tone":"main"},{"type":"dots","points":[[126,0.7364]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-0.809,0.5878]],"tone":"main"},{"type":"dots","points":[[144,-0.03795]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-0.9511,0.309]],"tone":"bad"},{"type":"dots","points":[[162,-0.8086]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-1,1.225e-16]],"tone":"bad"},{"type":"dots","points":[[180,-1.5]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-0.9511,-0.309]],"tone":"bad"},{"type":"dots","points":[[198,-2.045]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-0.809,-0.5878]],"tone":"bad"},{"type":"dots","points":[[216,-2.389]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-0.5878,-0.809]],"tone":"bad"},{"type":"dots","points":[[234,-2.5]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-0.309,-0.9511]],"tone":"bad"},{"type":"dots","points":[[252,-2.366]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-1.837e-16,-1]],"tone":"bad"},{"type":"dots","points":[[270,-2]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,0.309,-0.9511]],"tone":"bad"},{"type":"dots","points":[[288,-1.439]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,0.5878,-0.809]],"tone":"bad"},{"type":"dots","points":[[306,-0.7364]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,0.809,-0.5878]],"tone":"main"},{"type":"dots","points":[[324,0.03795]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.9511,-0.309]],"tone":"main"},{"type":"dots","points":[[342,0.8086]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"At 0 degrees she walks partly with the gradient: uphill.","hi-Latn":"0 degrees par wo kuch hadd tak gradient ke saath: chadhai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,3,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,9],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(1.00, 0.00)","tone":"main"},{"label":"Slope along it","value":"1.50","tone":"main"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 18 degrees she walks partly with the gradient: uphill.","hi-Latn":"18 degrees par wo kuch hadd tak gradient ke saath: chadhai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,10,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,11],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(0.95, 0.31)","tone":"main"},{"label":"Slope along it","value":"2.04","tone":"main"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 36 degrees she walks partly with the gradient: uphill.","hi-Latn":"36 degrees par wo kuch hadd tak gradient ke saath: chadhai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,12,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,13],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(0.81, 0.59)","tone":"main"},{"label":"Slope along it","value":"2.39","tone":"main"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 54 degrees she walks nearly the way the gradient points: as steep as it gets.","hi-Latn":"54 degrees par wo lagbhag gradient ki taraf: isse zyada chadhai nahi."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,14,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,15],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(0.59, 0.81)","tone":"good"},{"label":"Slope along it","value":"2.50","tone":"good"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 72 degrees she walks partly with the gradient: uphill.","hi-Latn":"72 degrees par wo kuch hadd tak gradient ke saath: chadhai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,16,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,17],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(0.31, 0.95)","tone":"main"},{"label":"Slope along it","value":"2.37","tone":"main"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 90 degrees she walks partly with the gradient: uphill.","hi-Latn":"90 degrees par wo kuch hadd tak gradient ke saath: chadhai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,18,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,19],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(0.00, 1.00)","tone":"main"},{"label":"Slope along it","value":"2.00","tone":"main"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 108 degrees she walks partly with the gradient: uphill.","hi-Latn":"108 degrees par wo kuch hadd tak gradient ke saath: chadhai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,20,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,21],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(-0.31, 0.95)","tone":"main"},{"label":"Slope along it","value":"1.44","tone":"main"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 126 degrees she walks partly with the gradient: uphill.","hi-Latn":"126 degrees par wo kuch hadd tak gradient ke saath: chadhai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,22,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,23],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(-0.59, 0.81)","tone":"main"},{"label":"Slope along it","value":"0.74","tone":"main"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 144 degrees she walks along the level line: hardly any change in height.","hi-Latn":"144 degrees par wo samtal line ke saath: height lagbhag nahi badalti."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,24,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,25],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(-0.81, 0.59)","tone":"main"},{"label":"Slope along it","value":"-0.04","tone":"main"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 162 degrees she walks against the gradient: downhill.","hi-Latn":"162 degrees par wo gradient ke ulta: utaar."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,26,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,27],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(-0.95, 0.31)","tone":"bad"},{"label":"Slope along it","value":"-0.81","tone":"bad"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 180 degrees she walks against the gradient: downhill.","hi-Latn":"180 degrees par wo gradient ke ulta: utaar."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,28,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,29],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(-1.00, 0.00)","tone":"bad"},{"label":"Slope along it","value":"-1.50","tone":"bad"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 198 degrees she walks against the gradient: downhill.","hi-Latn":"198 degrees par wo gradient ke ulta: utaar."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,30,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,31],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(-0.95, -0.31)","tone":"bad"},{"label":"Slope along it","value":"-2.04","tone":"bad"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 216 degrees she walks against the gradient: downhill.","hi-Latn":"216 degrees par wo gradient ke ulta: utaar."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,32,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,33],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(-0.81, -0.59)","tone":"bad"},{"label":"Slope along it","value":"-2.39","tone":"bad"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 234 degrees she walks against the gradient: downhill.","hi-Latn":"234 degrees par wo gradient ke ulta: utaar."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,34,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,35],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(-0.59, -0.81)","tone":"bad"},{"label":"Slope along it","value":"-2.50","tone":"bad"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 252 degrees she walks against the gradient: downhill.","hi-Latn":"252 degrees par wo gradient ke ulta: utaar."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,36,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,37],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(-0.31, -0.95)","tone":"bad"},{"label":"Slope along it","value":"-2.37","tone":"bad"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 270 degrees she walks against the gradient: downhill.","hi-Latn":"270 degrees par wo gradient ke ulta: utaar."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,38,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,39],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(-0.00, -1.00)","tone":"bad"},{"label":"Slope along it","value":"-2.00","tone":"bad"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 288 degrees she walks against the gradient: downhill.","hi-Latn":"288 degrees par wo gradient ke ulta: utaar."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,40,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,41],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(0.31, -0.95)","tone":"bad"},{"label":"Slope along it","value":"-1.44","tone":"bad"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 306 degrees she walks against the gradient: downhill.","hi-Latn":"306 degrees par wo gradient ke ulta: utaar."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,42,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,43],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(0.59, -0.81)","tone":"bad"},{"label":"Slope along it","value":"-0.74","tone":"bad"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 324 degrees she walks along the level line: hardly any change in height.","hi-Latn":"324 degrees par wo samtal line ke saath: height lagbhag nahi badalti."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,44,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,45],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(0.81, -0.59)","tone":"main"},{"label":"Slope along it","value":"0.04","tone":"main"},{"label":"Steepest","value":"2.50","tone":"second"}]}]},{"frames":[{"caption":{"en":"At 342 degrees she walks partly with the gradient: uphill.","hi-Latn":"342 degrees par wo kuch hadd tak gradient ke saath: chadhai."},"panels":[{"type":"plot","x":[-2.6,2.6],"y":[-2.6,2.6],"marks":[0,1,2,46,4,5],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Which way she walks","hi-Latn":"Wo kis taraf chalti hai"}},{"type":"plot","x":[0,360],"y":[-3,3],"marks":[6,7,8,47],"xLabel":"direction in degrees from east","yLabel":"slope along the walk","title":{"en":"Slope for every direction","hi-Latn":"Har disha ka slope"}}],"readouts":[{"label":"Walk","value":"(0.95, -0.31)","tone":"main"},{"label":"Slope along it","value":"0.81","tone":"main"},{"label":"Steepest","value":"2.50","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the slope along any direction from the gradient, and which direction is the steepest?",
+    "back": "Dot product of the gradient with the direction made to length 1. It is largest along the gradient itself, and there it equals the gradient's length."
+  },
+  "related": [
+    "ml-hill-slope-east-north",
+    "ml-field-steepest-cell"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jis raaste par chalo, usi raaste ka slope",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `n` aur `d` hain. Phir `n` lines mein har gradient ke `d` numbers, phir `n` lines mein har walk ke `d` numbers.",
+      "output_format": "Har row ke liye ek line: walk ka slope aur steepest slope, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000, 1 ≤ d ≤ 8`\n- `the sum of n · d over all cases ≤ 40000`\n- `-1000 ≤ every number ≤ 1000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row hamesha hoti hai; sirf zeros wali walk ka slope 0 hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "East mein 1 kadam height mein east slope jodta hai, north mein 1 kadam north slope. Thoda east aur thoda north wala chhota kadam kitna jodega?",
+        "Walk ke har hisse ko uske axis ke slope se guna karo aur jodo. Ye poori walk ki chadhai hai. Ab ise ek unit doori ki chadhai banao.",
+        "Har sum ko usi walk ki lambai se divide karo, aur 0 lambai wali rows ko division se bahar rakho. Sabse achchhi disha wahi hai jidhar gradient khud ishaara karta hai: us disha ka slope kitna hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ke liye loop mein products jodo, square root se dono lambaiyan nikalo, aur walk zero na ho to divide karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gradients aur walks ka row-wise dot product lo, jahan walk ki lambai zero nahi wahan us row ki lambai se divide karo, aur gradients ki row lambai ko steepest slope ke roop mein return karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Walk (3, 4) ki lambai 5 hai aur chadhai 6·3 + 2·4 = 26, isliye 26 / 5 = 5.2. Das guni walk ka slope wahi hai. Teesri walk samtal rehti hai: −6 + 6 = 0. Steepest slope √40 hai."
+            },
+            {
+              "explanation": "Zeros wali walk ka slope 0 hai, par wahan ka steepest slope phir bhi 3 hai. Ek hi axis ho to sirf do dishayen hain, isliye slope gradient hai ya uska ulta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein ek ruka hua gradient arrow aur length 1 ka walk arrow, jo slider se ghoomta hai. Daayein har disha ke liye walk ka slope, aur abhi wali disha par ek dot: ek lehar jo wahan sabse upar hai jahan dono arrows ek taraf hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Gradient se kisi bhi disha ka slope kaise nikalta hai, aur sabse zyada chadhai kis disha mein hai?",
+        "back": "Disha ko length 1 ka banao aur gradient ke saath dot product lo. Ye gradient ki apni disha mein sabse bada hota hai, aur wahan gradient ki length ke barabar hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-few-probes-valve-table",
+  "version": 1,
+  "title": "A big slope table from few trials",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1980,
+  "tags": {
+    "topics": [
+      "numpy",
+      "jacobian",
+      "sparse-matrices"
+    ],
+    "patterns": [
+      "sparse-jacobian",
+      "greedy-grouping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is recovering a sparse Jacobian from few directional derivatives, as Curtis, Powell and Reid did.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Gradients, Jacobians, Hessians",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with a line `m n p limit`. Then come `p` lines `r c value`. Your function gets the places but not the values; only `probe` knows them.",
+  "output_format": "For every case one line with the `p` values in the order of the list, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 10000`\n- `the sum of p over all cases ≤ 40000, p ≥ 1`\n- `1 ≤ limit ≤ 300`\n- `0 ≤ r < m and 0 ≤ c < n`\n- `-100 ≤ value ≤ 100, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 9999
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 9999
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one listed place. A valve that no gauge feels needs no trial.",
+    "no_answer": "Every listed value can be found within the limit.",
+    "floating": "Every value is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-valve-a-trial.py"
+      },
+      "expect": "WA",
+      "why": "Opens the valves one by one, which needs n trials however empty the table is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-limit-th-valve.py"
+      },
+      "expect": "WA",
+      "why": "Puts every limit-th valve together, which is right for a neat band along the diagonal and mixes readings elsewhere."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-newest-group.py"
+      },
+      "expect": "WA",
+      "why": "Tries only the newest group and opens another when it is blocked, so earlier groups are never filled up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-neighbours-only.py"
+      },
+      "expect": "WA",
+      "why": "Compares a valve only with the last valve of each group and not with all that are in it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 4 2\n0 0 5\n0 1 -2\n1 1 4\n1 2 7.5\n",
+          "expected": "5.000000 -2.000000 4.000000 7.500000\n",
+          "explanation": "Gauge 0 feels valves 0 and 1, gauge 1 feels valves 1 and 2. Valves 0 and 2 share no gauge, so one trial opens both and reads 5 and 7.5; the second opens valve 1 and reads -2 and 4."
+        },
+        {
+          "input": "2\n1 2 2 2\n0 1 3\n0 0 0\n3 3 3 1\n2 0 1\n0 1 2\n1 2 3\n",
+          "expected": "3.000000 0.000000\n1.000000 2.000000 3.000000\n",
+          "explanation": "In case 1 one gauge feels both valves, so each needs its own trial; a listed value may be 0. In case 2 no two valves share a gauge and one trial is enough."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0 0 -3.5\n",
+          "note": "one valve, one gauge"
+        },
+        {
+          "input": "1\n2 4 1 1\n1 3 8\n",
+          "note": "one place in a table with idle valves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 5 5\n0 4 1\n0 2 -100\n0 0 100\n0 1 0.001\n0 3 0\n",
+          "note": "one gauge feels every valve"
+        },
+        {
+          "input": "1\n5 1 5 1\n4 0 1\n2 0 2\n0 0 3\n1 0 4\n3 0 5\n",
+          "note": "one valve moves every gauge"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 6 3\n0 0 1\n0 1 2\n0 2 3\n1 0 4\n1 1 5\n1 2 6\n",
+          "note": "a full small table"
+        },
+        {
+          "input": "1\n2 4 4 2\n0 0 5\n1 1 6\n0 3 7\n1 2 8\n",
+          "note": "the last valve clashes with the first one of its group, not with the one before"
+        },
+        {
+          "input": "1\n2 4 4 2\n0 0 1.5\n0 2 2.5\n1 1 3.5\n1 3 4.5\n",
+          "note": "neighbours at a distance: every second valve would mix"
+        },
+        {
+          "input": "1\n3 4 5 2\n0 0 1\n0 1 2\n1 1 3\n1 2 4\n2 3 5\n",
+          "note": "an early group has room for a late valve"
+        },
+        {
+          "input": "1\n3 6 4 2\n0 1 9\n1 1 -9\n1 4 2\n2 4 -2\n",
+          "note": "valves that no gauge feels between the others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          221,
+          40,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          222,
+          40,
+          6,
+          7,
+          "mix"
+        ],
+        [
+          223,
+          40,
+          6,
+          7,
+          "band"
+        ],
+        [
+          224,
+          40,
+          6,
+          7,
+          "blocks"
+        ],
+        [
+          225,
+          40,
+          7,
+          7,
+          "loose"
+        ],
+        [
+          226,
+          60,
+          4,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          231,
+          1,
+          9990,
+          10000,
+          "fullband"
+        ],
+        [
+          232,
+          1,
+          9000,
+          10000,
+          "fullloose"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          241,
+          1,
+          9000,
+          10000,
+          "fullrow"
+        ],
+        [
+          242,
+          60,
+          25,
+          25,
+          "loose"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Open two valves together. For which gauges do you still know exactly which valve moved them, and when does that hold for all gauges?",
+    "Two valves may share a trial when no gauge feels both. So every trial is a group of valves in which each gauge meets at most one, and the question is how to form few groups.",
+    "Go through the valves in order and put each into the first group where none of its gauges is taken yet; open a new group only when all are blocked. For speed keep, for each gauge, the groups that already use it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential in n",
+      "space": "O(n·limit)",
+      "summary": "For 1, 2, 3 and more groups try every way of sharing the valves out until no gauge meets two valves of one group, then make one trial a group."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p + limit·(m + n))",
+      "space": "O(p + limit·(m + n))",
+      "summary": "Put each valve into the first group in which no gauge of it is taken, with one bit mask of used groups a gauge; one trial a group then shows every entry alone."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of six gauges and seven valves with a few filled places. One valve stays open and a second one joins it, a different one at each step. The column beside it shows each gauge's reading and whether one valve or two moved it.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"first","kind":"choice","label":{"en":"Valve that stays open","hi-Latn":"Jo valve khula rehta hai"},"values":["v0","v1","v5"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Only valve v0 is open. 2 gauges move, and each shows its entry alone.","hi-Latn":"Sirf valve v0 khula hai. 2 gauges hilte hain, aur har ek apni entry akeli dikhata hai."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["good",null,null,null,"mute",null,null],["second","mute",null,null,null,null,"mute"],["good",null,"mute",null,null,null,null],["second",null,null,"mute",null,"mute",null],["second","mute",null,null,null,"mute",null],["second",null,"mute",null,null,null,"mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["3","one valve"],["0","no valve"],["5","one valve"],["0","no valve"],["0","no valve"],["0","no valve"]],"tones":[["good","good"],[null,null],["good","good"],[null,null],[null,null],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v0","tone":"second"},{"label":"Clear readings","value":"2","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]},{"caption":{"en":"v0 and v1 are open. 4 gauges move, each by one valve only: one trial, two columns.","hi-Latn":"v0 aur v1 khule hain. 4 gauges hilte hain, har ek sirf ek valve se: ek trial, do columns."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["good","second",null,null,"mute",null,null],["second","good",null,null,null,null,"mute"],["good","second","mute",null,null,null,null],["second","second",null,"mute",null,"mute",null],["second","good",null,null,null,"mute",null],["second","second","mute",null,null,null,"mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["3","one valve"],["4","one valve"],["5","one valve"],["0","no valve"],["2","one valve"],["0","no valve"]],"tones":[["good","good"],["good","good"],["good","good"],[null,null],["good","good"],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v0 v1","tone":"second"},{"label":"Clear readings","value":"4","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]},{"caption":{"en":"v0 and v2 are open. On 1 gauge both add up, so that reading cannot be split.","hi-Latn":"v0 aur v2 khule hain. 1 gauge par dono jud jaate hain, isliye wo reading alag nahi ho sakti."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["good",null,"second",null,"mute",null,null],["second","mute","second",null,null,null,"mute"],["bad",null,"bad",null,null,null,null],["second",null,"second","mute",null,"mute",null],["second","mute","second",null,null,"mute",null],["second",null,"good",null,null,null,"mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["3","one valve"],["0","no valve"],["3","two mixed"],["0","no valve"],["0","no valve"],["7","one valve"]],"tones":[["good","good"],[null,null],["bad","bad"],[null,null],[null,null],["good","good"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v0 v2","tone":"second"},{"label":"Clear readings","value":"2","tone":"good"},{"label":"Mixed","value":"1","tone":"bad"}]},{"caption":{"en":"v0 and v3 are open. 3 gauges move, each by one valve only: one trial, two columns.","hi-Latn":"v0 aur v3 khule hain. 3 gauges hilte hain, har ek sirf ek valve se: ek trial, do columns."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["good",null,null,"second","mute",null,null],["second","mute",null,"second",null,null,"mute"],["good",null,"mute","second",null,null,null],["second",null,null,"good",null,"mute",null],["second","mute",null,"second",null,"mute",null],["second",null,"mute","second",null,null,"mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["3","one valve"],["0","no valve"],["5","one valve"],["6","one valve"],["0","no valve"],["0","no valve"]],"tones":[["good","good"],[null,null],["good","good"],["good","good"],[null,null],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v0 v3","tone":"second"},{"label":"Clear readings","value":"3","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]},{"caption":{"en":"v0 and v4 are open. On 1 gauge both add up, so that reading cannot be split.","hi-Latn":"v0 aur v4 khule hain. 1 gauge par dono jud jaate hain, isliye wo reading alag nahi ho sakti."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["bad",null,null,null,"bad",null,null],["second","mute",null,null,"second",null,"mute"],["good",null,"mute",null,"second",null,null],["second",null,null,"mute","second","mute",null],["second","mute",null,null,"second","mute",null],["second",null,"mute",null,"second",null,"mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["5","two mixed"],["0","no valve"],["5","one valve"],["0","no valve"],["0","no valve"],["0","no valve"]],"tones":[["bad","bad"],[null,null],["good","good"],[null,null],[null,null],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v0 v4","tone":"second"},{"label":"Clear readings","value":"1","tone":"good"},{"label":"Mixed","value":"1","tone":"bad"}]},{"caption":{"en":"v0 and v5 are open. 4 gauges move, each by one valve only: one trial, two columns.","hi-Latn":"v0 aur v5 khule hain. 4 gauges hilte hain, har ek sirf ek valve se: ek trial, do columns."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["good",null,null,null,"mute","second",null],["second","mute",null,null,null,"second","mute"],["good",null,"mute",null,null,"second",null],["second",null,null,"mute",null,"good",null],["second","mute",null,null,null,"good",null],["second",null,"mute",null,null,"second","mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["3","one valve"],["0","no valve"],["5","one valve"],["1","one valve"],["3","one valve"],["0","no valve"]],"tones":[["good","good"],[null,null],["good","good"],["good","good"],["good","good"],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v0 v5","tone":"second"},{"label":"Clear readings","value":"4","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]},{"caption":{"en":"v0 and v6 are open. 4 gauges move, each by one valve only: one trial, two columns.","hi-Latn":"v0 aur v6 khule hain. 4 gauges hilte hain, har ek sirf ek valve se: ek trial, do columns."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["good",null,null,null,"mute",null,"second"],["second","mute",null,null,null,null,"good"],["good",null,"mute",null,null,null,"second"],["second",null,null,"mute",null,"mute","second"],["second","mute",null,null,null,"mute","second"],["second",null,"mute",null,null,null,"good"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["3","one valve"],["-1","one valve"],["5","one valve"],["0","no valve"],["0","no valve"],["4","one valve"]],"tones":[["good","good"],["good","good"],["good","good"],[null,null],[null,null],["good","good"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v0 v6","tone":"second"},{"label":"Clear readings","value":"4","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Only valve v1 is open. 2 gauges move, and each shows its entry alone.","hi-Latn":"Sirf valve v1 khula hai. 2 gauges hilte hain, aur har ek apni entry akeli dikhata hai."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["mute","second",null,null,"mute",null,null],[null,"good",null,null,null,null,"mute"],["mute","second","mute",null,null,null,null],[null,"second",null,"mute",null,"mute",null],[null,"good",null,null,null,"mute",null],[null,"second","mute",null,null,null,"mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["0","no valve"],["4","one valve"],["0","no valve"],["0","no valve"],["2","one valve"],["0","no valve"]],"tones":[[null,null],["good","good"],[null,null],[null,null],["good","good"],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v1","tone":"second"},{"label":"Clear readings","value":"2","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]},{"caption":{"en":"v1 and v0 are open. 4 gauges move, each by one valve only: one trial, two columns.","hi-Latn":"v1 aur v0 khule hain. 4 gauges hilte hain, har ek sirf ek valve se: ek trial, do columns."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["good","second",null,null,"mute",null,null],["second","good",null,null,null,null,"mute"],["good","second","mute",null,null,null,null],["second","second",null,"mute",null,"mute",null],["second","good",null,null,null,"mute",null],["second","second","mute",null,null,null,"mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["3","one valve"],["4","one valve"],["5","one valve"],["0","no valve"],["2","one valve"],["0","no valve"]],"tones":[["good","good"],["good","good"],["good","good"],[null,null],["good","good"],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v1 v0","tone":"second"},{"label":"Clear readings","value":"4","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]},{"caption":{"en":"v1 and v2 are open. 4 gauges move, each by one valve only: one trial, two columns.","hi-Latn":"v1 aur v2 khule hain. 4 gauges hilte hain, har ek sirf ek valve se: ek trial, do columns."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["mute","second","second",null,"mute",null,null],[null,"good","second",null,null,null,"mute"],["mute","second","good",null,null,null,null],[null,"second","second","mute",null,"mute",null],[null,"good","second",null,null,"mute",null],[null,"second","good",null,null,null,"mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["0","no valve"],["4","one valve"],["-2","one valve"],["0","no valve"],["2","one valve"],["7","one valve"]],"tones":[[null,null],["good","good"],["good","good"],[null,null],["good","good"],["good","good"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v1 v2","tone":"second"},{"label":"Clear readings","value":"4","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]},{"caption":{"en":"v1 and v3 are open. 3 gauges move, each by one valve only: one trial, two columns.","hi-Latn":"v1 aur v3 khule hain. 3 gauges hilte hain, har ek sirf ek valve se: ek trial, do columns."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["mute","second",null,"second","mute",null,null],[null,"good",null,"second",null,null,"mute"],["mute","second","mute","second",null,null,null],[null,"second",null,"good",null,"mute",null],[null,"good",null,"second",null,"mute",null],[null,"second","mute","second",null,null,"mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["0","no valve"],["4","one valve"],["0","no valve"],["6","one valve"],["2","one valve"],["0","no valve"]],"tones":[[null,null],["good","good"],[null,null],["good","good"],["good","good"],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v1 v3","tone":"second"},{"label":"Clear readings","value":"3","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]},{"caption":{"en":"v1 and v4 are open. 3 gauges move, each by one valve only: one trial, two columns.","hi-Latn":"v1 aur v4 khule hain. 3 gauges hilte hain, har ek sirf ek valve se: ek trial, do columns."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["mute","second",null,null,"good",null,null],[null,"good",null,null,"second",null,"mute"],["mute","second","mute",null,"second",null,null],[null,"second",null,"mute","second","mute",null],[null,"good",null,null,"second","mute",null],[null,"second","mute",null,"second",null,"mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["2","one valve"],["4","one valve"],["0","no valve"],["0","no valve"],["2","one valve"],["0","no valve"]],"tones":[["good","good"],["good","good"],[null,null],[null,null],["good","good"],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v1 v4","tone":"second"},{"label":"Clear readings","value":"3","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]},{"caption":{"en":"v1 and v5 are open. On 1 gauge both add up, so that reading cannot be split.","hi-Latn":"v1 aur v5 khule hain. 1 gauge par dono jud jaate hain, isliye wo reading alag nahi ho sakti."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["mute","second",null,null,"mute","second",null],[null,"good",null,null,null,"second","mute"],["mute","second","mute",null,null,"second",null],[null,"second",null,"mute",null,"good",null],[null,"bad",null,null,null,"bad",null],[null,"second","mute",null,null,"second","mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["0","no valve"],["4","one valve"],["0","no valve"],["1","one valve"],["5","two mixed"],["0","no valve"]],"tones":[[null,null],["good","good"],[null,null],["good","good"],["bad","bad"],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v1 v5","tone":"second"},{"label":"Clear readings","value":"2","tone":"good"},{"label":"Mixed","value":"1","tone":"bad"}]},{"caption":{"en":"v1 and v6 are open. On 1 gauge both add up, so that reading cannot be split.","hi-Latn":"v1 aur v6 khule hain. 1 gauge par dono jud jaate hain, isliye wo reading alag nahi ho sakti."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["mute","second",null,null,"mute",null,"second"],[null,"bad",null,null,null,null,"bad"],["mute","second","mute",null,null,null,"second"],[null,"second",null,"mute",null,"mute","second"],[null,"good",null,null,null,"mute","second"],[null,"second","mute",null,null,null,"good"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["0","no valve"],["3","two mixed"],["0","no valve"],["0","no valve"],["2","one valve"],["4","one valve"]],"tones":[[null,null],["bad","bad"],[null,null],[null,null],["good","good"],["good","good"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v1 v6","tone":"second"},{"label":"Clear readings","value":"2","tone":"good"},{"label":"Mixed","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Only valve v5 is open. 2 gauges move, and each shows its entry alone.","hi-Latn":"Sirf valve v5 khula hai. 2 gauges hilte hain, aur har ek apni entry akeli dikhata hai."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["mute",null,null,null,"mute","second",null],[null,"mute",null,null,null,"second","mute"],["mute",null,"mute",null,null,"second",null],[null,null,null,"mute",null,"good",null],[null,"mute",null,null,null,"good",null],[null,null,"mute",null,null,"second","mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["0","no valve"],["0","no valve"],["0","no valve"],["1","one valve"],["3","one valve"],["0","no valve"]],"tones":[[null,null],[null,null],[null,null],["good","good"],["good","good"],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v5","tone":"second"},{"label":"Clear readings","value":"2","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]},{"caption":{"en":"v5 and v0 are open. 4 gauges move, each by one valve only: one trial, two columns.","hi-Latn":"v5 aur v0 khule hain. 4 gauges hilte hain, har ek sirf ek valve se: ek trial, do columns."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["good",null,null,null,"mute","second",null],["second","mute",null,null,null,"second","mute"],["good",null,"mute",null,null,"second",null],["second",null,null,"mute",null,"good",null],["second","mute",null,null,null,"good",null],["second",null,"mute",null,null,"second","mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["3","one valve"],["0","no valve"],["5","one valve"],["1","one valve"],["3","one valve"],["0","no valve"]],"tones":[["good","good"],[null,null],["good","good"],["good","good"],["good","good"],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v5 v0","tone":"second"},{"label":"Clear readings","value":"4","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]},{"caption":{"en":"v5 and v1 are open. On 1 gauge both add up, so that reading cannot be split.","hi-Latn":"v5 aur v1 khule hain. 1 gauge par dono jud jaate hain, isliye wo reading alag nahi ho sakti."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["mute","second",null,null,"mute","second",null],[null,"good",null,null,null,"second","mute"],["mute","second","mute",null,null,"second",null],[null,"second",null,"mute",null,"good",null],[null,"bad",null,null,null,"bad",null],[null,"second","mute",null,null,"second","mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["0","no valve"],["4","one valve"],["0","no valve"],["1","one valve"],["5","two mixed"],["0","no valve"]],"tones":[[null,null],["good","good"],[null,null],["good","good"],["bad","bad"],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v5 v1","tone":"second"},{"label":"Clear readings","value":"2","tone":"good"},{"label":"Mixed","value":"1","tone":"bad"}]},{"caption":{"en":"v5 and v2 are open. 4 gauges move, each by one valve only: one trial, two columns.","hi-Latn":"v5 aur v2 khule hain. 4 gauges hilte hain, har ek sirf ek valve se: ek trial, do columns."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["mute",null,"second",null,"mute","second",null],[null,"mute","second",null,null,"second","mute"],["mute",null,"good",null,null,"second",null],[null,null,"second","mute",null,"good",null],[null,"mute","second",null,null,"good",null],[null,null,"good",null,null,"second","mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["0","no valve"],["0","no valve"],["-2","one valve"],["1","one valve"],["3","one valve"],["7","one valve"]],"tones":[[null,null],[null,null],["good","good"],["good","good"],["good","good"],["good","good"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v5 v2","tone":"second"},{"label":"Clear readings","value":"4","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]},{"caption":{"en":"v5 and v3 are open. On 1 gauge both add up, so that reading cannot be split.","hi-Latn":"v5 aur v3 khule hain. 1 gauge par dono jud jaate hain, isliye wo reading alag nahi ho sakti."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["mute",null,null,"second","mute","second",null],[null,"mute",null,"second",null,"second","mute"],["mute",null,"mute","second",null,"second",null],[null,null,null,"bad",null,"bad",null],[null,"mute",null,"second",null,"good",null],[null,null,"mute","second",null,"second","mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["0","no valve"],["0","no valve"],["0","no valve"],["7","two mixed"],["3","one valve"],["0","no valve"]],"tones":[[null,null],[null,null],[null,null],["bad","bad"],["good","good"],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v5 v3","tone":"second"},{"label":"Clear readings","value":"1","tone":"good"},{"label":"Mixed","value":"1","tone":"bad"}]},{"caption":{"en":"v5 and v4 are open. 3 gauges move, each by one valve only: one trial, two columns.","hi-Latn":"v5 aur v4 khule hain. 3 gauges hilte hain, har ek sirf ek valve se: ek trial, do columns."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["mute",null,null,null,"good","second",null],[null,"mute",null,null,"second","second","mute"],["mute",null,"mute",null,"second","second",null],[null,null,null,"mute","second","good",null],[null,"mute",null,null,"second","good",null],[null,null,"mute",null,"second","second","mute"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["2","one valve"],["0","no valve"],["0","no valve"],["1","one valve"],["3","one valve"],["0","no valve"]],"tones":[["good","good"],[null,null],[null,null],["good","good"],["good","good"],[null,null]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v5 v4","tone":"second"},{"label":"Clear readings","value":"3","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]},{"caption":{"en":"v5 and v6 are open. 4 gauges move, each by one valve only: one trial, two columns.","hi-Latn":"v5 aur v6 khule hain. 4 gauges hilte hain, har ek sirf ek valve se: ek trial, do columns."},"panels":[{"type":"cells","rows":[["3",".",".",".","2",".","."],[".","4",".",".",".",".","-1"],["5",".","-2",".",".",".","."],[".",".",".","6",".","1","."],[".","2",".",".",".","3","."],[".",".","7",".",".",".","4"]],"tones":[["mute",null,null,null,"mute","second","second"],[null,"mute",null,null,null,"second","good"],["mute",null,"mute",null,null,"second","second"],[null,null,null,"mute",null,"good","second"],[null,"mute",null,null,null,"good","second"],[null,null,"mute",null,null,"second","good"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["v0","v1","v2","v3","v4","v5","v6"],"title":{"en":"The table, open valves lit","hi-Latn":"Table, khule valves roshan"}},{"type":"cells","rows":[["0","no valve"],["-1","one valve"],["0","no valve"],["1","one valve"],["3","one valve"],["4","one valve"]],"tones":[[null,null],["good","good"],[null,null],["good","good"],["good","good"],["good","good"]],"rowNames":["g0","g1","g2","g3","g4","g5"],"colNames":["reading","moved by"],"title":{"en":"What the gauges show","hi-Latn":"Gauges kya dikhate hain"}}],"readouts":[{"label":"Open","value":"v5 v6","tone":"second"},{"label":"Clear readings","value":"4","tone":"good"},{"label":"Mixed","value":"0","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can one directional derivative reveal several columns of a sparse Jacobian?",
+    "back": "Move several inputs together when no output depends on two of them. Each output's change then belongs to one input. Group the columns greedily and use one trial a group."
+  },
+  "related": [
+    "ml-layer-slopes-two-bills",
+    "ml-hand-slopes-inspector"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kam trials se slopes ka bada table",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m n p limit` wali line se shuru hota hai. Phir `p` lines hain: `r c value`. Function ko jagahein milti hain, values nahi; unhe sirf `probe` jaanta hai.",
+      "output_format": "Har case ke liye ek line: `p` values list ke kram mein, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 10000`\n- `the sum of p over all cases ≤ 40000, p ≥ 1`\n- `1 ≤ limit ≤ 300`\n- `0 ≤ r < m and 0 ≤ c < n`\n- `-100 ≤ value ≤ 100, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek jagah list mein hamesha hoti hai. Jis valve ka asar kisi gauge par nahi, uske liye trial nahi chahiye.",
+        "no_answer": "List ki har value limit ke andar mil sakti hai.",
+        "floating": "Har value 0.000001 ki chhoot ke saath dekhi jaati hai."
+      },
+      "hints": [
+        "Do valves saath kholo. Kin gauges ke liye tumhe ab bhi pakka pata hai ki kis valve ne unhe hilaya, aur ye saare gauges ke liye kab sach hota hai?",
+        "Do valves ek trial mein tab aa sakte hain jab koi gauge dono ko mehsoos na kare. Yaani har trial valves ka ek group hai jisme har gauge ko zyada se zyada ek valve milta hai, aur sawaal hai ki groups kam kaise banein.",
+        "Valves par kram se chalo aur har ek ko pehle us group mein rakho jahan uska koi gauge abhi liya nahi gaya; naya group tabhi kholo jab sab band hon. Tezi ke liye har gauge ke saath yaad rakho ki kaunse groups use kar chuke hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "1, 2, 3 aur aage groups ke liye valves baantne ka har tareeka try karo, jab tak kisi gauge ko ek group ke do valves na milein; phir har group ka ek trial karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har valve ko pehle us group mein rakho jahan uska koi gauge liya nahi gaya, har gauge ke liye used groups ka ek bit mask rakh kar; phir har group ka ek trial har entry ko akela dikhata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gauge 0 valve 0 aur 1 ko mehsoos karta hai, gauge 1 valve 1 aur 2 ko. Valve 0 aur 2 ka koi gauge common nahi, isliye ek trial dono ko kholta hai aur 5 aur 7.5 padhta hai; doosra valve 1 kholta hai aur -2 aur 4 padhta hai."
+            },
+            {
+              "explanation": "Case 1 mein ek hi gauge dono valves ko mehsoos karta hai, isliye har ek ka apna trial chahiye; list ki value 0 bhi ho sakti hai. Case 2 mein kisi do valves ka gauge common nahi, ek trial kaafi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhah gauges aur saat valves ka table, jisme kuch jagah bhari hain. Ek valve khula rehta hai aur har step mein ek alag doosra valve uske saath khulta hai. Saath ka column har gauge ki reading dikhata hai, aur ye ki use ek valve ne hilaya ya do ne."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek hi directional derivative se sparse Jacobian ke kai columns kaise mil sakte hain?",
+        "back": "Kai inputs saath hilao jab koi output unmein se do par depend na kare. Tab har output ka badlaav ek hi input ka hai. Columns ko greedy tareeke se groups mein baanto, har group ka ek trial."
+      }
+    }
+  }
+}
