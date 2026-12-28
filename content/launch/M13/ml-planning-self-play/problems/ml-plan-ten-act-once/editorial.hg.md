@@ -34,11 +34,11 @@ Jagah 0, speed 0, grip 1, har second mein goal 1, dhakkon ka koi kharch nahi. Pl
 
 ### Brute force
 
-Python loops mein ek ke baad ek plan. 200 seconds aur 40,000 draws par 8 million model steps mein kai second lagte hain.
+Python loops mein ek ke baad ek plan. 400 seconds aur 80,000 draws par 32 million model steps hote hain, aur unmein kai second lagte hain.
 
 ### Optimal
 
-Saare plans ki jagah, speed aur cost `N` lambai ke arrays mein rakho aur loop sirf `H` dhakkon par chalao. Stable sort rakhne wale plans deta hai, aur har dhakke ka mean aur phailaav unhi rows par lo.
+Saare plans ki jagah, speed aur cost `N` lambai ke arrays mein rakho aur loop sirf `H` dhakkon par chalao. Stable sort batata hai ki kaunse plans rakhne hain, aur har dhakke ka mean aur phailaav unhi rows par lo.
 
 ## Code likho
 

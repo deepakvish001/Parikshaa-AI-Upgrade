@@ -1,8 +1,8 @@
-Zoya Ludo khelti hai aur kuch chaal aage tak sochna chahti hai. Jo kuch ho sakta hai, use wo ek tree ki tarah banati hai. Jagah `0` abhi ka pal hai, aur baaki har jagah `i` apne se pehle wali jagah `parent[i]` ke neeche lagi hai. Number `kind[i]` batata hai ki us jagah kya hota hai:
+Zoya Ludo khelti hai aur kuch chaalein aage tak sochna chahti hai. Jo kuch ho sakta hai, use wo ek tree ki tarah banati hai. Jagah `0` abhi ka pal hai, aur baaki har jagah `i` apne se pehle wali jagah `parent[i]` ke neeche lagi hai. Number `kind[i]` batata hai ki us jagah kya hota hai:
 
-- `0`: tree yahan **khatam** hai. `points[i]` batata hai ki ye ant Zoya ke liye kitna achha hai; ye negative bhi ho sakta hai.
+- `0`: tree yahan **khatam** hota hai. `points[i]` batata hai ki ye ant Zoya ke liye kitna achha hai; ye negative bhi ho sakta hai.
 - `1`: **Zoya** neeche ki jagahon mein se ek chunti hai. Wo apne liye sabse achhi leti hai.
-- `2`: **rival** chunta hai. Rival wo leta hai jo Zoya ke liye sabse buri ho.
+- `2`: **rival** chunta hai. Rival wo jagah leta hai jo Zoya ke liye sabse buri ho.
 - `3`: **dice** chunta hai. Neeche ki jagah `c` ka chance `weight[c]` ke anupaat mein hai.
 
 Yaani dice wali jagah ki keemat neeche ki jagahon ka weighted mean hai:

@@ -8,7 +8,7 @@ One play of the program goes like this:
 
 $$U(j) = \text{mean}(j) + c \cdot \sqrt{\frac{\ln N(i)}{N(j)}}$$
 
-Here $i$ is the present place, $j$ a place directly below it, $N$ counts the earlier plays that came through a place, and $\text{mean}(j)$ is the average result of those plays through $j$. Values within `1e-9` are equal; the smallest number wins.
+Here $i$ is the present place, $j$ a place directly below it, $N$ counts the earlier plays that came through a place, and $\text{mean}(j)$ is the average result of those plays through $j$. The second part, with $c$, is the program's curiosity: it is large for places seen rarely. Values within `1e-9` are equal; the smallest number wins.
 
 2. **Open.** If some places below the present one are not visited yet, go to the one with the smallest number and stop there. If nothing is below, stop too.
 3. **Play out.** Read `result` at the place where the walk stopped.

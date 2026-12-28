@@ -21,7 +21,7 @@ Neeche 6 par jaakar Neha se 9 khone par -3 milta hai, jo Kabir ke liye sabse ach
 
 - Lead poore game ki hai, isliye wo shuru se neeche saath jaati hai.
 - Atka hua kancha game ko jaldi khatam karta hai, aur wo game bhi gina jaata hai.
-- Chaalon ka kram lead ko kabhi nahi badalta, sirf ginti ko.
+- Kram lead ko kabhi nahi badalta, sirf ginti ko.
 
 > **Note:** Strong game programs kram ke dam par jeete hain. Sabse achhi chaal pehle ho to lagbhag saare anton ka square root kaafi hai, isliye utne hi time mein dugni gehrai milti hai.
 
@@ -49,7 +49,7 @@ Input padho, `careful_search` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(3^m) at worst, about its square root with a good order hai aur extra space O(R * C + m) hai.
+Time complexity sabse bure case mein O(3^m) hai aur achhe kram par lagbhag uska square root; extra space O(R * C + m) hai.
 
 Aam galti: Sirf wahi limit neeche bhejna jo abhi badli hai. Tab do baari upar ka vaada kho jaata hai, lead phir bhi sahi aati hai, aur ginti zyada.
 

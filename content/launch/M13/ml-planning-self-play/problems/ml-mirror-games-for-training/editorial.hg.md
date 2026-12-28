@@ -12,12 +12,12 @@ Input           Output
 0 0 0 4 0
 ```
 
-Dono records kone mein ek apna stone dikhate hain. Ek game jeeta gaya, ek draw tha, isliye sabse achhi value 0.5 hai aur har row par 0.25 bachta hai.
+Dono records kone mein ek apna stone dikhate hain. Ek game jeeta gaya, ek draw raha, isliye sabse achhi value 0.5 hai aur har row par 0.25 bachta hai.
 
 ## Samasya samjho
 
 - Board, value aur policy teeno chalne wale ki taraf se hone chahiye.
-- Chaal apne cell ke saath ghoomti hai; pass ka koi cell nahi, wo wahi rehta hai.
+- Chaal apne cell ke saath ghoomti hai; pass ka koi cell nahi, wo jaisa hai waisa hi rehta hai.
 - Har row ek baar ginti hai, uski search mein 4 visits hon ya 1000.
 
 > **Note:** Agar asli training is floor ke thoda hi upar khadi hai, to aur steps kaam nahi aayenge. Sirf doosra data ya behtar search kaam aayegi.

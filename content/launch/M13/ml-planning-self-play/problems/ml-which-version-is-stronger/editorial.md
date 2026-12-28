@@ -31,7 +31,7 @@ K is 20 and all stand at 1000, so 0.5 is expected everywhere. Version 1 beats ve
 
 ### Brute force
 
-Copy the ratings for every round and go through the games in a Python loop. It is right, and slow when a round has thousands of games.
+Copy the ratings for every round and go through the games in a Python loop. It is right, and fast enough for 50,000 games; with arrays a round takes only a few lines.
 
 ### Optimal
 

@@ -5,7 +5,7 @@ Chalne wala kanche ko padosi cell (upar, daayein, neeche ya baayein) mein le jaa
 Wo poora game haath se search karte hain, par jo matter nahi karta use chhod dete hain. Search aise chalti hai:
 
 - Har position do numbers ke saath aati hai: `low`, wo lead jo Kabir kisi pehle ke chunaav se pakki kar sakta hai, aur `high`, wo lead jis tak Neha use pehle hi rok sakti hai. Pehli position par $low = -\infty$ aur $high = +\infty$ hai.
-- Khatam game par lead padh li jaati hai. Ye position **dekhi gayi** hai.
+- Khatam game par lead padh li jaati hai. Ye position **dekhi gayi** maani jaati hai.
 - Warna possible chaalein kram se aazmayi jaati hain, aur har nayi position ko is pal ke `low` aur `high` milte hain. Jab ek chaal apni lead ke saath lautti hai, to Kabir `low` ko us tak uthata hai agar wo badi hai, ya Neha `high` ko us tak girati hai agar wo chhoti hai, jo bhi chala tha.
 - Jaise hi `low ≥ high` ho, yahan bachi hui chaalein **chhod di jaati hain**. Yahan mili sabse achhi lead upar lautti hai.
 

@@ -37,7 +37,7 @@ Ginti 8, 4 aur 0 hai. Temperature 1 par chance 2/3, 1/3 aur 0 hain. 0.5 par 1 au
 
 ### Brute force
 
-Boards aur chaalon par loop chalao. Ginti ko pehle sabse badi se baanto to ye sahi hai, bas bahut boards par dheema.
+Boards aur chaalon par loop chalao. Ginti ko pehle sabse badi se baanto to ye sahi hai, aur yahan itna tez kaafi hai; arrays ke saath wahi steps chhote likhe jaate hain.
 
 ### Optimal
 

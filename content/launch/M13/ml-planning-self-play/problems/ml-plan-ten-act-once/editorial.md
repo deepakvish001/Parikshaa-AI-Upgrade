@@ -34,7 +34,7 @@ Place 0, speed 0, grip 1, goal 1 in all seconds, no price on pushes. The plan (1
 
 ### Brute force
 
-One plan after another in Python loops. With 200 seconds, 40,000 draws and 8 million model steps it takes many seconds.
+One plan after another in Python loops. With 400 seconds and 80,000 draws there are 32 million model steps, and it takes many seconds.
 
 ### Optimal
 

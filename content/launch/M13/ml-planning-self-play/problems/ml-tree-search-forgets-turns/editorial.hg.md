@@ -17,7 +17,7 @@ Chaal 1 tabhi tak jeet lagti hai jab tak jagah 4 ko andekha karo. Jaise hi Divya
 
 - Sums hamesha Arjun ki taraf se rakhe jaate hain.
 - Chunne wala wo player hai jo abhi wali jagah par hai, bachche wali jagah ka player nahi.
-- Visit dono players ke liye ginti hai, isliye ginti ka koi sign nahi.
+- Visit dono players ke liye ek jaisa gina jaata hai, isliye ginti ka koi sign nahi.
 
 > **Note:** Ye galti achhe se chhupti hai. Program chalta hai, ginti theek judti hai, aur kamzor rival se wo jeet bhi jaata hai.
 

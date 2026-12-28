@@ -37,7 +37,7 @@ The looks are 8, 4 and 0. At temperature 1 the chances are 2/3, 1/3 and 0. At 0.
 
 ### Brute force
 
-Loop over boards and moves. It is right when the counts are divided by the largest first, and only slow for many boards.
+Loop over boards and moves. It is right when the counts are divided by the largest first, and fast enough here; with arrays the same steps are shorter to write.
 
 ### Optimal
 

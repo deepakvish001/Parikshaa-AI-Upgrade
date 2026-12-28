@@ -36,7 +36,7 @@ t = ints(1, 1, 30)[0]
 total = 0
 for _ in range(t):
     T, H, I, N, E = ints(5, 1, 1000)
-    need(T <= 200 and H <= 20 and I <= 5 and E <= N, "sizes")
+    need(T <= 400 and H <= 20 and I <= 5 and E <= N, "sizes")
     total += I * N * H
     grip, lam, sd0, p, v = [float(x) for x in line().split()]
     need(0 <= grip <= 1 and 0 <= lam <= 10 and 0 < sd0 <= 2 and abs(p) <= 100 and abs(v) <= 2, "the cart")
@@ -47,6 +47,6 @@ for _ in range(t):
     for _ in range(I * N):
         row = line().split()
         need(len(row) == H and all(abs(float(x)) <= 5 for x in row), "H draws")
-need(total <= 40000, "the sum of I N H is at most 40000")
+need(total <= 80000, "the sum of I N H is at most 80000")
 
 need(AT == len(DATA), "extra lines at the end")

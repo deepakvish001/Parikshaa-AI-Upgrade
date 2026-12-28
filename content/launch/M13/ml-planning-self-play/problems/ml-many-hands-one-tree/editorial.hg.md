@@ -25,7 +25,7 @@ Pehle do dost do chaalon mein bant jaate hain. Teesre ko dono par nishaan milta 
 
 ### Example 1: doosri gehraai par nishaan
 
-Chaal A ke jawab X aur Y hain, dono bina visit, prior 0.5, c 1 aur L 1. Pehla dost A, X jaata hai. Agar nishaan ka sign badalta, to doosre dost ke liye X ka mean +1 hota aur wo peeche jaata. Haar maanne par wo -1 hai, aur dost Y leta hai.
+Chaal A ke jawab X aur Y hain, dono bina visit, prior 0.5, c 1 aur L 1. Pehla dost A, X jaata hai. Agar nishaan ka sign badalta, to doosre dost ke liye X ka mean +1 hota aur wo bhi wahin jaata. Haar maanne par wo -1 hai, aur dost Y leta hai.
 
 **Kyun ye example?** Ye wo galti dikhata hai jo ek level wale tree mein chhup jaati hai aur gehre tree ko bigaad deti hai.
 
@@ -45,7 +45,7 @@ Input padho, `read_ahead` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(rounds K depth) times the moves of a position hai aur extra space O(n) hai.
+Time complexity O(rounds K depth) guna ek position ki chaalein hai aur extra space O(n) hai.
 
 Aam galti: Nishaan ko result jaisa maanna. Result ek player ka hota hai aur doosre ke liye bura; nishaan har chunne wale ke liye chetavani hai.
 

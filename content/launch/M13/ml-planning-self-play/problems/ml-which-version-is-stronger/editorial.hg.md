@@ -31,7 +31,7 @@ K 20 hai aur sab 1000 par hain, isliye har jagah 0.5 ki ummeed hai. Version 1 ve
 
 ### Brute force
 
-Har round ke liye ratings ki copy banao aur games par Python loop chalao. Ye sahi hai, par round mein hazaaron games hon to dheema hai.
+Har round ke liye ratings ki copy banao aur games par Python loop chalao. Ye sahi hai, aur 50,000 games ke liye kaafi tez bhi; arrays ke saath ek round kuch hi lines mein ho jaata hai.
 
 ### Optimal
 

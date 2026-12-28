@@ -23,7 +23,7 @@ Pushing down to 6 and losing 9 to Neha gives -3, the best Kabir can get. Every o
 - A stuck marble ends the game early, and that game is counted too.
 - The order of the moves never changes the lead, only the count.
 
-> **Note:** Strong game programs live from the order. With the best move first, about the square root of all endings is enough, so the same time buys twice the depth.
+> **Note:** Strong game programs depend on a good order. With the best move first, about the square root of all endings is enough, so the same time buys twice the depth.
 
 ## Coming Up With The Solution
 
