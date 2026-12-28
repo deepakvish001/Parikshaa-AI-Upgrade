@@ -33,6 +33,12 @@ async function open(page: Page, request: Parameters<typeof seedLearnDay>[0], the
   return box;
 }
 
+/**
+ * The phone's own "Problem" tab. The wide screen has a tab of that name too, which stays in the page, hidden, when the
+ * screen narrows: a click that found that one a moment too early would wait on it for ever.
+ */
+const problemPane = (page: Page) => page.getByRole("tablist", { name: "Workspace panes" }).getByRole("tab", { name: "Problem", exact: true });
+
 async function serious(page: Page): Promise<string[]> {
   const result = await new AxeBuilder({ page }).include(".lsc").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
   return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} ${n.failureSummary ?? ""}`).join("; ")}`);
@@ -61,8 +67,7 @@ for (const [name, doc] of Object.entries(SCENE_FIXTURES))
     await open(page, request, "light", doc);
     for (const width of [2400, 1280, 360]) {
       await page.setViewportSize({ width, height: 1000 });
-      const pane = page.getByRole("tab", { name: "Problem", exact: true });
-      if (width === 360) await pane.click();
+      if (width === 360) await problemPane(page).click();
       const figure = page.getByRole("region", { name: "See it work" }).getByRole("figure");
       await expect(figure).toBeVisible();
       if (name === "jumpy" || name === "wide") await expect(figure).toHaveClass(width === 2400 ? /sc-beside/ : /^(?!.*sc-beside)/);
@@ -97,7 +102,7 @@ for (const theme of ["dark", "light"] as const)
       expect(await serious(page)).toEqual([]);
       await page.setViewportSize({ width: 360, height: 780 });
       // A phone shows one pane at a time.
-      await page.getByRole("tab", { name: "Problem", exact: true }).click();
+      await problemPane(page).click();
       await box.scrollIntoViewIfNeeded();
       await expect(box.getByRole("figure")).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
