@@ -1,0 +1,463 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-review-average-of-words",
+  "version": 1,
+  "title": "One arrow for a whole review",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "word-embeddings",
+      "similarity"
+    ],
+    "patterns": [
+      "weighted-average",
+      "masking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a sentence vector as an average of word vectors with less weight for frequent words.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Word embeddings",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case has a line `V d n L a`, then `V` lines with the rows of `E`, a line with the `V` shares, a line with the `d` numbers of `q`, `n` lines of `ids` and `n` lines of `mask`.",
+  "output_format": "For every review one line: its closeness and then the `d` numbers of its vector, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V, n ≤ 5000`\n- `1 ≤ d, L ≤ 50`\n- `V · d, n · L and n · d, each summed over all cases ≤ 50000`\n- `-100 ≤ numbers of E and q ≤ 100, at most 3 decimals`\n- `0 ≤ share ≤ 1, 0.0001 ≤ a ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "share",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "ids",
+      "type": "int",
+      "min": -1,
+      "max": 4999
+    },
+    {
+      "name": "mask",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A review with no known word has closeness 0 and the zero vector.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-is-the-last-word.py"
+      },
+      "expect": "WA",
+      "why": "Only looks at the mask, so the id -1 quietly picks the last row of the word table."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-in-the-total.py"
+      },
+      "expect": "WA",
+      "why": "Gives an unknown word a zero vector but still adds the full weight 1 to the total, which pulls the average towards zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-search-vector.py"
+      },
+      "expect": "WA",
+      "why": "Guards the length of the review but not that of the search vector, so a zero search gives not-a-number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2 2 0.1\n4 0\n0 4\n-3 3\n0.1 0.3 0.4\n3 4\n0 1\n1 1\n1 1\n1 1\n",
+          "expected": "0.894427 2.666667 1.333333\n0.800000 0.000000 4.000000\n",
+          "explanation": "Words 0 and 1 have weights 0.5 and 0.25. The first review is (0.5 · (4, 0) + 0.25 · (0, 4)) / 0.75. The second holds word 1 twice, so its average is just (0, 4)."
+        },
+        {
+          "input": "1\n2 3 2 3 0.5\n1 2 2\n0 3 4\n0.5 0.125\n0 0 2\n1 0 0\n0 0 0\n1 0 0\n0 0 0\n",
+          "expected": "0.800000 0.000000 3.000000 4.000000\n0.000000 0.000000 0.000000 0.000000\n",
+          "explanation": "The first review has one real word, id 1; the zeros after it are only filling. The second review is empty, so everything is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n5\n1\n-2\n0\n1\n",
+          "note": "one word, one number"
+        },
+        {
+          "input": "1\n1 1 1 1 0.5\n7\n0.2\n3\n-1\n1\n",
+          "note": "one unknown word and nothing else"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 3 0.0001\n100 -100\n-100 50.5\n0 1\n100 1\n0 1 1\n1 1 0\n1 1 1\n1 1 0\n",
+          "note": "share 0 and share 1 with the smallest a"
+        },
+        {
+          "input": "1\n2 3 1 2 1\n100 100 100\n100 -100 100\n1 1\n-100 -100 -100\n0 1\n1 1\n",
+          "note": "largest values, a = 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 3 4 0.1\n1 0\n0 2\n50 50\n0.1 0.05 0.3\n1 1\n0 -1 1 -1\n-1 -1 0 0\n2 -1 0 0\n1 1 1 1\n1 1 0 0\n1 1 0 0\n",
+          "note": "unknown words between known ones, last word has a big vector"
+        },
+        {
+          "input": "1\n2 2 2 2 0.2\n3 1\n-2 4\n0.3 0.01\n0 0\n0 1\n1 0\n1 1\n1 0\n",
+          "note": "the search vector is zero"
+        },
+        {
+          "input": "1\n2 3 2 2 0.3\n0 0 0\n1 2 -2\n0.6 0.02\n2 2 1\n0 0\n0 1\n1 1\n1 1\n",
+          "note": "a known word with a zero vector"
+        },
+        {
+          "input": "1\n3 2 3 4 0.05\n6 1\n-2 3\n1 -7\n0.2 0.001 0.03\n1 -1\n0 0 1 2\n1 0 0 2\n0 0 0 1\n0 0 1 1\n1 0 0 1\n1 0 0 1\n",
+          "note": "filling in the middle and at the front"
+        },
+        {
+          "input": "1\n2 2 2 2 0.5\n3 -4\n-3 4\n0.25 0.25\n1 1\n0 1\n0 0\n1 1\n1 1\n",
+          "note": "opposite words: the average is the zero vector"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          4,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          3,
+          6,
+          7,
+          "unknown"
+        ],
+        [
+          13,
+          30,
+          5,
+          3,
+          4,
+          5,
+          "zero"
+        ],
+        [
+          14,
+          30,
+          6,
+          4,
+          5,
+          8,
+          "holes"
+        ],
+        [
+          15,
+          30,
+          4,
+          2,
+          6,
+          5,
+          "whole"
+        ],
+        [
+          16,
+          60,
+          8,
+          5,
+          5,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          50,
+          1000,
+          50,
+          "full"
+        ],
+        [
+          22,
+          1,
+          5000,
+          10,
+          5000,
+          10,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          20,
+          10,
+          20,
+          20,
+          "unknown"
+        ],
+        [
+          32,
+          40,
+          15,
+          6,
+          20,
+          12,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which places of the table should count at all? Decide that first, as one table of yes and no.",
+    "Give every place a weight: that of its word where the place counts, and 0 everywhere else. Then one sum over the places handles all lengths together.",
+    "An id of -1 is a legal index in Python and picks the last word, so its weight must be 0. Guard the division by the sum of weights and by the lengths."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n L d)",
+      "space": "O(n d)",
+      "summary": "Walk through every review word by word, skip what does not count, and add up vector and weight with plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n L d)",
+      "space": "O(n L d)",
+      "summary": "Turn mask and unknown words into one table of weights with zeros, and let array sums make all vectors at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The words of a review as arrows from the centre of a plot. They join one by one, and two averages move: the plain one and the weighted one. Bars show the weights. The slider changes a.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"a","kind":"slider","label":{"en":"The number a","hi-Latn":"Number a"},"values":["0.001","0.01","0.1","1"],"start":1}],"marks":[{"type":"arrows","pairs":[[0,0,-1.6,0.9]],"tone":"mute"},{"type":"dots","points":[[-1.6,0.9]],"tone":"mute","labels":["ye"]},{"type":"arrows","pairs":[[0,0,-1.6,0.9]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-1.6,0.9]],"tone":"main"},{"type":"dots","points":[[-1.6,0.9]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-1.6,0.9]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.6,0.9],[0,0,-2.1,-0.5]],"tone":"mute"},{"type":"dots","points":[[-1.6,0.9],[-2.1,-0.5]],"tone":"mute","labels":["ye","bahut"]},{"type":"arrows","pairs":[[0,0,-1.85,0.2]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-1.899,0.06184]],"tone":"main"},{"type":"dots","points":[[-1.85,0.2]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[-1.899,0.06184]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.6,0.9],[0,0,-2.1,-0.5],[0,0,2.4,1.9]],"tone":"mute"},{"type":"dots","points":[[-1.6,0.9],[-2.1,-0.5],[2.4,1.9]],"tone":"mute","labels":["ye","bahut","kharab"]},{"type":"arrows","pairs":[[0,0,-0.4333,0.7667]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,2.074,1.76]],"tone":"main"},{"type":"dots","points":[[-0.4333,0.7667]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2.074,1.76]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.6,0.9],[0,0,-2.1,-0.5],[0,0,2.4,1.9],[0,0,-1.2,-1.7]],"tone":"mute"},{"type":"dots","points":[[-1.6,0.9],[-2.1,-0.5],[2.4,1.9],[-1.2,-1.7]],"tone":"mute","labels":["ye","bahut","kharab","hai"]},{"type":"arrows","pairs":[[0,0,-0.625,0.15]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,2,1.683]],"tone":"main"},{"type":"dots","points":[[-0.625,0.15]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2,1.683]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.6,0.9],[0,0,-2.1,-0.5],[0,0,2.4,1.9],[0,0,-1.2,-1.7],[0,0,2.8,-0.6]],"tone":"mute"},{"type":"dots","points":[[-1.6,0.9],[-2.1,-0.5],[2.4,1.9],[-1.2,-1.7],[2.8,-0.6]],"tone":"mute","labels":["ye","bahut","kharab","hai","zipper"]},{"type":"arrows","pairs":[[0,0,0.06,0]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,2.515,0.2134]],"tone":"main"},{"type":"dots","points":[[0.06,0]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2.515,0.2134]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.894,0.07647]],"tone":"main"},{"type":"dots","points":[[-1.894,0.07647]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.431,1.488]],"tone":"main"},{"type":"dots","points":[[1.431,1.488]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.255,1.276]],"tone":"main"},{"type":"dots","points":[[1.255,1.276]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.954,0.4273]],"tone":"main"},{"type":"dots","points":[[1.954,0.4273]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.871,0.14]],"tone":"main"},{"type":"dots","points":[[-1.871,0.14]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.09304,0.9494]],"tone":"main"},{"type":"dots","points":[[0.09304,0.9494]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-0.1342,0.4838]],"tone":"main"},{"type":"dots","points":[[-0.1342,0.4838]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.681,0.1827]],"tone":"main"},{"type":"dots","points":[[0.681,0.1827]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.853,0.1902]],"tone":"main"},{"type":"dots","points":[[-1.853,0.1902]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-0.3686,0.7871]],"tone":"main"},{"type":"dots","points":[[-0.3686,0.7871]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-0.5665,0.1952]],"tone":"main"},{"type":"dots","points":[[-0.5665,0.1952]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.1417,0.02792]],"tone":"main"},{"type":"dots","points":[[0.1417,0.02792]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"'ye' joins with share 0.09, so weight 0.01. The weighted average is now at (-1.60, 0.90).","hi-Latn":"'ye' judta hai, share 0.09, isliye weight 0.01. Weighted average ab (-1.60, 0.90) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[0,1,2,3,4,5],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.01099,0,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-1.60, 0.90","tone":"second"},{"label":"Weighted","value":"-1.60, 0.90","tone":"main"}]},{"caption":{"en":"'bahut' joins with share 0.06, so weight 0.02. The weighted average is now at (-1.90, 0.06).","hi-Latn":"'bahut' judta hai, share 0.06, isliye weight 0.02. Weighted average ab (-1.90, 0.06) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[6,7,8,9,10,11],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.01099,0.01639,0,0,0],"range":[0,1],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-1.85, 0.20","tone":"second"},{"label":"Weighted","value":"-1.90, 0.06","tone":"main"}]},{"caption":{"en":"'kharab' joins with share 0.002, so weight 0.33. The weighted average is now at (2.07, 1.76).","hi-Latn":"'kharab' judta hai, share 0.002, isliye weight 0.33. Weighted average ab (2.07, 1.76) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[12,13,14,15,16,17],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.01099,0.01639,0.3333,0,0],"range":[0,1],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-0.43, 0.77","tone":"second"},{"label":"Weighted","value":"2.07, 1.76","tone":"main"}]},{"caption":{"en":"'hai' joins with share 0.12, so weight 0.01. The weighted average is now at (2.00, 1.68).","hi-Latn":"'hai' judta hai, share 0.12, isliye weight 0.01. Weighted average ab (2.00, 1.68) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[18,19,20,21,22,23],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.01099,0.01639,0.3333,0.008264,0],"range":[0,1],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-0.62, 0.15","tone":"second"},{"label":"Weighted","value":"2.00, 1.68","tone":"main"}]},{"caption":{"en":"'zipper' joins with share 0.0005, so weight 0.67. The weighted average is now at (2.52, 0.21).","hi-Latn":"'zipper' judta hai, share 0.0005, isliye weight 0.67. Weighted average ab (2.52, 0.21) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[24,25,26,27,28,29],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.01099,0.01639,0.3333,0.008264,0.6667],"range":[0,1],"tones":["mute","mute","mute","mute","main"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"0.06, 0.00","tone":"second"},{"label":"Weighted","value":"2.52, 0.21","tone":"main"}]}]},{"frames":[{"caption":{"en":"'ye' joins with share 0.09, so weight 0.10. The weighted average is now at (-1.60, 0.90).","hi-Latn":"'ye' judta hai, share 0.09, isliye weight 0.10. Weighted average ab (-1.60, 0.90) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[0,1,2,3,4,5],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.1,0,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-1.60, 0.90","tone":"second"},{"label":"Weighted","value":"-1.60, 0.90","tone":"main"}]},{"caption":{"en":"'bahut' joins with share 0.06, so weight 0.14. The weighted average is now at (-1.89, 0.08).","hi-Latn":"'bahut' judta hai, share 0.06, isliye weight 0.14. Weighted average ab (-1.89, 0.08) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[6,7,8,30,10,31],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.1,0.1429,0,0,0],"range":[0,1],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-1.85, 0.20","tone":"second"},{"label":"Weighted","value":"-1.89, 0.08","tone":"main"}]},{"caption":{"en":"'kharab' joins with share 0.002, so weight 0.83. The weighted average is now at (1.43, 1.49).","hi-Latn":"'kharab' judta hai, share 0.002, isliye weight 0.83. Weighted average ab (1.43, 1.49) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[12,13,14,32,16,33],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.1,0.1429,0.8333,0,0],"range":[0,1],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-0.43, 0.77","tone":"second"},{"label":"Weighted","value":"1.43, 1.49","tone":"main"}]},{"caption":{"en":"'hai' joins with share 0.12, so weight 0.08. The weighted average is now at (1.26, 1.28).","hi-Latn":"'hai' judta hai, share 0.12, isliye weight 0.08. Weighted average ab (1.26, 1.28) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[18,19,20,34,22,35],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.1,0.1429,0.8333,0.07692,0],"range":[0,1],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-0.62, 0.15","tone":"second"},{"label":"Weighted","value":"1.26, 1.28","tone":"main"}]},{"caption":{"en":"'zipper' joins with share 0.0005, so weight 0.95. The weighted average is now at (1.95, 0.43).","hi-Latn":"'zipper' judta hai, share 0.0005, isliye weight 0.95. Weighted average ab (1.95, 0.43) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[24,25,26,36,28,37],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.1,0.1429,0.8333,0.07692,0.9524],"range":[0,1],"tones":["mute","mute","mute","mute","main"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"0.06, 0.00","tone":"second"},{"label":"Weighted","value":"1.95, 0.43","tone":"main"}]}]},{"frames":[{"caption":{"en":"'ye' joins with share 0.09, so weight 0.53. The weighted average is now at (-1.60, 0.90).","hi-Latn":"'ye' judta hai, share 0.09, isliye weight 0.53. Weighted average ab (-1.60, 0.90) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[0,1,2,3,4,5],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.5263,0,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-1.60, 0.90","tone":"second"},{"label":"Weighted","value":"-1.60, 0.90","tone":"main"}]},{"caption":{"en":"'bahut' joins with share 0.06, so weight 0.62. The weighted average is now at (-1.87, 0.14).","hi-Latn":"'bahut' judta hai, share 0.06, isliye weight 0.62. Weighted average ab (-1.87, 0.14) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[6,7,8,38,10,39],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.5263,0.625,0,0,0],"range":[0,1],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-1.85, 0.20","tone":"second"},{"label":"Weighted","value":"-1.87, 0.14","tone":"main"}]},{"caption":{"en":"'kharab' joins with share 0.002, so weight 0.98. The weighted average is now at (0.09, 0.95).","hi-Latn":"'kharab' judta hai, share 0.002, isliye weight 0.98. Weighted average ab (0.09, 0.95) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[12,13,14,40,16,41],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.5263,0.625,0.9804,0,0],"range":[0,1],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-0.43, 0.77","tone":"second"},{"label":"Weighted","value":"0.09, 0.95","tone":"main"}]},{"caption":{"en":"'hai' joins with share 0.12, so weight 0.45. The weighted average is now at (-0.13, 0.48).","hi-Latn":"'hai' judta hai, share 0.12, isliye weight 0.45. Weighted average ab (-0.13, 0.48) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[18,19,20,42,22,43],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.5263,0.625,0.9804,0.4545,0],"range":[0,1],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-0.62, 0.15","tone":"second"},{"label":"Weighted","value":"-0.13, 0.48","tone":"main"}]},{"caption":{"en":"'zipper' joins with share 0.0005, so weight 1.00. The weighted average is now at (0.68, 0.18).","hi-Latn":"'zipper' judta hai, share 0.0005, isliye weight 1.00. Weighted average ab (0.68, 0.18) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[24,25,26,44,28,45],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.5263,0.625,0.9804,0.4545,0.995],"range":[0,1],"tones":["mute","mute","mute","mute","main"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"0.06, 0.00","tone":"second"},{"label":"Weighted","value":"0.68, 0.18","tone":"main"}]}]},{"frames":[{"caption":{"en":"'ye' joins with share 0.09, so weight 0.92. The weighted average is now at (-1.60, 0.90).","hi-Latn":"'ye' judta hai, share 0.09, isliye weight 0.92. Weighted average ab (-1.60, 0.90) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[0,1,2,3,4,5],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.9174,0,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-1.60, 0.90","tone":"second"},{"label":"Weighted","value":"-1.60, 0.90","tone":"main"}]},{"caption":{"en":"'bahut' joins with share 0.06, so weight 0.94. The weighted average is now at (-1.85, 0.19).","hi-Latn":"'bahut' judta hai, share 0.06, isliye weight 0.94. Weighted average ab (-1.85, 0.19) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[6,7,8,46,10,47],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.9174,0.9434,0,0,0],"range":[0,1],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-1.85, 0.20","tone":"second"},{"label":"Weighted","value":"-1.85, 0.19","tone":"main"}]},{"caption":{"en":"'kharab' joins with share 0.002, so weight 1.00. The weighted average is now at (-0.37, 0.79).","hi-Latn":"'kharab' judta hai, share 0.002, isliye weight 1.00. Weighted average ab (-0.37, 0.79) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[12,13,14,48,16,49],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.9174,0.9434,0.998,0,0],"range":[0,1],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-0.43, 0.77","tone":"second"},{"label":"Weighted","value":"-0.37, 0.79","tone":"main"}]},{"caption":{"en":"'hai' joins with share 0.12, so weight 0.89. The weighted average is now at (-0.57, 0.20).","hi-Latn":"'hai' judta hai, share 0.12, isliye weight 0.89. Weighted average ab (-0.57, 0.20) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[18,19,20,50,22,51],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.9174,0.9434,0.998,0.8929,0],"range":[0,1],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"-0.62, 0.15","tone":"second"},{"label":"Weighted","value":"-0.57, 0.20","tone":"main"}]},{"caption":{"en":"'zipper' joins with share 0.0005, so weight 1.00. The weighted average is now at (0.14, 0.03).","hi-Latn":"'zipper' judta hai, share 0.0005, isliye weight 1.00. Weighted average ab (0.14, 0.03) par hai."},"panels":[{"type":"plot","x":[-3.5,3.5],"y":[-2.5,2.5],"marks":[24,25,26,52,28,53],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Square: plain average. Circle: weighted","hi-Latn":"Square: saada average. Circle: weighted"}},{"type":"bars","names":["ye","bahut","kharab","hai","zipper"],"values":[0.9174,0.9434,0.998,0.8929,0.9995],"range":[0,1],"tones":["mute","mute","mute","mute","main"],"title":{"en":"Weight of each word","hi-Latn":"Har shabd ka weight"}}],"readouts":[{"label":"Plain","value":"0.06, 0.00","tone":"second"},{"label":"Weighted","value":"0.14, 0.03","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you average word vectors over a padded batch when common words should count less?",
+    "back": "Give each place the weight a / (a + share), and 0 to filling and unknown words. Divide the weighted sum by the sum of weights, and guard the case where that sum is 0."
+  },
+  "related": [
+    "ml-recipe-fourth-word",
+    "ml-recipe-window-pairs",
+    "ml-village-name-from-pieces"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poore review ka ek teer",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `V d n L a` hai, phir `V` lines mein `E` ki rows, ek line mein `V` shares, ek line mein `q` ke `d` numbers, `n` lines `ids` ki aur `n` lines `mask` ki.",
+      "output_format": "Har review ke liye ek line: uski nazdeeki aur phir uske vector ke `d` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V, n ≤ 5000`\n- `1 ≤ d, L ≤ 50`\n- `V · d, n · L and n · d, each summed over all cases ≤ 50000`\n- `-100 ≤ numbers of E and q ≤ 100, at most 3 decimals`\n- `0 ≤ share ≤ 1, 0.0001 ≤ a ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Jis review mein koi jaana hua shabd nahi, uski nazdeeki 0 aur vector zero hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Table ki kaunsi jagah ginni hi chahiye? Pehle yahi tay karo, haan aur na ki ek table ki tarah.",
+        "Har jagah ko ek weight do: jahan jagah ginti mein hai wahan uske shabd ka, aur baaki har jagah 0. Phir jagahon par ek hi sum saari lambaiyon ko sambhal leta hai.",
+        "Id -1 Python mein sahi index hai aur aakhri shabd uthata hai, isliye uska weight 0 hona chahiye. Weights ke sum aur lambaiyon se bhaag dete waqt bachao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har review mein shabd dar shabd chalo, jo ginti mein nahi use chhodo, aur vector aur weight saade loops se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mask aur anjaan shabdon ko zeros wali ek weight table mein badlo, aur array sums se saare vectors ek saath banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shabd 0 aur 1 ke weights 0.5 aur 0.25 hain. Pehla review (0.5 · (4, 0) + 0.25 · (0, 4)) / 0.75 hai. Doosre mein shabd 1 do baar hai, isliye average seedha (0, 4) hai."
+            },
+            {
+              "explanation": "Pehle review mein ek hi asli shabd hai, id 1; uske baad ke zeros sirf bharaav hain. Doosra review khaali hai, isliye sab 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Review ke shabd plot ke beech se nikalte teer hain. Wo ek ek karke judte hain, aur do average chalte hain: saada aur weighted. Bars weights dikhate hain. Slider a badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Padded batch par word vectors ka average kaise lete hain jab aam shabd kam ginne hon?",
+        "back": "Har jagah ko weight a / (a + share) do, aur bharaav aur anjaan shabdon ko 0. Weighted sum ko weights ke sum se bhaag do, aur us sum ke 0 hone ka case sambhalo."
+      }
+    }
+  }
+}
