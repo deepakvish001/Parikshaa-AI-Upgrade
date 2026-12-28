@@ -1,0 +1,449 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-floor-that-never-goes-away",
+  "version": 1,
+  "title": "The loss that no money can remove",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1740,
+  "tags": {
+    "topics": [
+      "numpy",
+      "scaling-laws",
+      "regression"
+    ],
+    "patterns": [
+      "grid-search",
+      "weighted-least-squares",
+      "constraints"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a power law with a constant floor, fitted by least squares inside a scan over the exponent.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Scaling laws",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `n q big`; the `n` sizes; the `n` losses; the `n` weights; the `q` values of `powers`.",
+  "output_format": "For every case one line with four numbers: $b$, $c$, the predicted loss and $E$, each with 9 decimals. An absolute or relative difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 2000`\n- `1 ≤ q ≤ 200`\n- `the sum of n · q over all cases ≤ 400000`\n- `1 ≤ size ≤ 1000000000, whole numbers, any order; the largest is at least 4 times the smallest`\n- `0.0001 ≤ loss ≤ 20, at most 4 decimals`\n- `1 ≤ weight ≤ 20, whole numbers`\n- `0.01 ≤ b ≤ 3, at most 2 decimals, strictly rising`\n- `1 ≤ big ≤ 1000000000000`\n- `no error lies between 0.0000000001 and 0.00000001 above the smallest one`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "loss",
+      "type": "float",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "big",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least two sizes and one exponent.",
+    "ties": "Errors within 0.000000001 of the smallest are equal; the flat law comes first, then the smallest exponent.",
+    "floating": "Numbers are compared with an absolute or relative tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-floor-below-zero.py"
+      },
+      "expect": "WA",
+      "why": "Accepts a negative floor, which promises a loss below 0 for a large model."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-floor-cut-factor-kept.py"
+      },
+      "expect": "WA",
+      "why": "Moves a negative floor to 0 but keeps the old factor, which was the best one only for the old floor."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-means.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that some sizes were trained more often, so it uses plain means and sums for the line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-solver-drops-tiny-column.py"
+      },
+      "expect": "WA",
+      "why": "Gives the raw powers to a ready solver, which treats a column of very tiny numbers as zero."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 16\n1 4 16\n5.0000 3.0000 2.0000\n1 1 1\n0.50 1.00\n",
+          "expected": "0.500000000 1.000000000 2.000000000 0.000000000\n",
+          "explanation": "With b = 0.5 the powers are 1, 1/2 and 1/4, and 1 + 4u gives 5, 3 and 2 exactly. So the floor is 1 and the error is 0. No line in the powers for b = 1 hits all three points."
+        },
+        {
+          "input": "2\n3 1 100\n1 2 4\n4.0000 2.0000 0.5000\n1 1 1\n1.00\n2 2 1000\n10 100\n2.0000 3.0000\n1 3\n0.50 1.00\n",
+          "expected": "1.000000000 0.000000000 0.039047619 0.238095238\n0.000000000 2.750000000 2.750000000 0.750000000\n",
+          "explanation": "In case 1 the free line has the floor -0.5, so c = 0 and a = 5.125 / 1.3125 = 3.904762. In case 2 the loss grows with size, so only the flat law is left: the weighted mean 2.75."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 64\n1 4\n3.0000 2.0000\n1 1\n0.50\n",
+          "note": "two sizes, one exponent: the law meets both"
+        },
+        {
+          "input": "1\n2 1 64\n1 4\n2.0000 3.0000\n1 1\n0.50\n",
+          "note": "two sizes that rise: flat"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1000000000000\n1 1000000000\n20.0000 0.0001\n20 1\n0.01 1.00 3.00\n",
+          "note": "sizes, weights and exponents at their limits"
+        },
+        {
+          "input": "1\n3 1 1000000000000\n250000000 500000000 1000000000\n2.0000 1.9900 1.9850\n1 20 1\n0.01\n",
+          "note": "the smallest spread and the smallest exponent"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 10000\n10 1000\n4.0000 3.9000\n2 5\n0.10 0.20 0.50 1.00 2.00\n",
+          "note": "two sizes: every exponent with a floor above 0 has error 0, the smallest wins"
+        },
+        {
+          "input": "1\n2 6 10000\n1 100\n4.0000 1.0000\n1 1\n0.10 0.20 0.30 0.40 0.50 1.00\n",
+          "note": "the smallest exponents would need a negative floor"
+        },
+        {
+          "input": "1\n4 3 500\n3 9 27 81\n2.5000 2.5000 2.5000 2.5000\n1 2 3 4\n0.10 0.50 1.00\n",
+          "note": "all losses equal"
+        },
+        {
+          "input": "1\n4 2 2000000000\n200000000 300000000 600000000 1000000000\n4.0000 2.5000 1.8000 1.7000\n1 1 1 1\n2.90 3.00\n",
+          "note": "powers near 10 to the minus 27"
+        },
+        {
+          "input": "1\n4 4 100000\n10 100 1000 10000\n5.0000 3.5000 3.9000 2.0000\n1 1 20 1\n0.10 0.30 0.60 1.20\n",
+          "note": "one run counts twenty times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          4,
+          "tiny"
+        ],
+        [
+          12,
+          40,
+          6,
+          6,
+          "tiny"
+        ],
+        [
+          13,
+          30,
+          8,
+          10,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          8,
+          10,
+          "zero"
+        ],
+        [
+          15,
+          20,
+          6,
+          8,
+          "far"
+        ],
+        [
+          16,
+          30,
+          6,
+          8,
+          "up"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          200,
+          "full"
+        ],
+        [
+          22,
+          5,
+          400,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          40,
+          20,
+          "far"
+        ],
+        [
+          32,
+          20,
+          40,
+          20,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix one exponent. With $u_j = N_j^{-b}$ known, the law $c + a u$ is only a straight line in $u$, and its best $a$ and $c$ have a formula with weighted means.",
+    "The best line may have a negative floor. The error is a bowl over $(c, a)$, so the best allowed point then lies on the edge: put $c = 0$ and solve for $a$ again. What does a negative $a$ mean?",
+    "$N^{-b}$ can be as small as $10^{-27}$. Divide the sizes by the smallest one first: only $a$ changes its scale, and the law stays the same."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q) steps with 60 digits",
+      "space": "O(n)",
+      "summary": "Use 60-digit decimals. For each exponent write down every candidate, the free line, the line without floor and the flat line, and keep the allowed one with the least error."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · q)",
+      "space": "O(n · q)",
+      "summary": "For all exponents at once, take the weighted line fit in the scaled power, move a negative floor to 0 and solve again, turn a negative factor into the flat law, and compare the errors."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven measured losses and the best law for one exponent at a time, with its floor as a dashed line. Under it the error of every exponent tried so far. The control changes the true exponent of the data.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"true","kind":"choice","label":{"en":"True exponent","hi-Latn":"Asli exponent"},"values":["0.2","0.5","1"],"start":1}],"marks":[{"type":"segments","pairs":[[0,0,5,0]],"tone":"third","dashed":true},{"type":"line","points":[[0,3.712],[0.25,3.505],[0.5,3.309],[0.75,3.123],[1,2.949],[1.25,2.784],[1.5,2.628],[1.75,2.481],[2,2.342],[2.25,2.211],[2.5,2.088],[2.75,1.971],[3,1.861],[3.25,1.756],[3.5,1.658],[3.75,1.565],[4,1.478],[4.25,1.395],[4.5,1.317],[4.75,1.243],[5,1.174]],"tone":"main"},{"type":"dots","points":[[0,4.02],[0.5,3.353],[1,2.923],[1.5,2.494],[2,2.174],[2.5,1.969],[3,1.744]],"tone":"second","big":true},{"type":"dots","points":[[0.1,0.1715]],"tone":"main"},{"type":"dots","points":[[0.1,0.1715]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,0.9925,5,0.9925]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.006],[0.25,3.678],[0.5,3.386],[0.75,3.126],[1,2.894],[1.25,2.687],[1.5,2.503],[1.75,2.339],[2,2.192],[2.25,2.062],[2.5,1.945],[2.75,1.842],[3,1.749],[3.25,1.667],[3.5,1.594],[3.75,1.528],[4,1.47],[4.25,1.418],[4.5,1.372],[4.75,1.331],[5,1.294]],"tone":"main"},{"type":"dots","points":[[0.1,0.1715],[0.2,0.003119]],"tone":"main"},{"type":"dots","points":[[0.2,0.003119]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,1.524,5,1.524]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.091],[0.25,3.684],[0.5,3.341],[0.75,3.053],[1,2.811],[1.25,2.607],[1.5,2.435],[1.75,2.291],[2,2.169],[2.25,2.067],[2.5,1.981],[2.75,1.908],[3,1.848],[3.25,1.796],[3.5,1.753],[3.75,1.717],[4,1.686],[4.25,1.661],[4.5,1.639],[4.75,1.621],[5,1.606]],"tone":"main"},{"type":"dots","points":[[0.1,0.1715],[0.2,0.003119],[0.3,0.03215]],"tone":"main"},{"type":"segments","pairs":[[0,1.789,5,1.789]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.153],[0.25,3.667],[0.5,3.281],[0.75,2.974],[1,2.73],[1.25,2.537],[1.5,2.383],[1.75,2.261],[2,2.164],[2.25,2.087],[2.5,2.026],[2.75,1.977],[3,1.938],[3.25,1.908],[3.5,1.883],[3.75,1.864],[4,1.849],[4.25,1.836],[4.5,1.827],[4.75,1.819],[5,1.813]],"tone":"main"},{"type":"dots","points":[[0.1,0.1715],[0.2,0.003119],[0.3,0.03215],[0.4,0.1135]],"tone":"main"},{"type":"segments","pairs":[[0,1.947,5,1.947]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.195],[0.25,3.633],[0.5,3.211],[0.75,2.895],[1,2.658],[1.25,2.48],[1.5,2.347],[1.75,2.247],[2,2.172],[2.25,2.116],[2.5,2.074],[2.75,2.042],[3,2.018],[3.25,2.001],[3.5,1.987],[3.75,1.977],[4,1.97],[4.25,1.964],[4.5,1.96],[4.75,1.957],[5,1.954]],"tone":"main"},{"type":"dots","points":[[0.1,0.1715],[0.2,0.003119],[0.3,0.03215],[0.4,0.1135],[0.5,0.2289]],"tone":"main"},{"type":"segments","pairs":[[0,2.052,5,2.052]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.22],[0.25,3.587],[0.5,3.138],[0.75,2.821],[1,2.597],[1.25,2.438],[1.5,2.325],[1.75,2.245],[2,2.189],[2.25,2.149],[2.5,2.121],[2.75,2.101],[3,2.087],[3.25,2.077],[3.5,2.069],[3.75,2.064],[4,2.061],[4.25,2.058],[4.5,2.057],[4.75,2.055],[5,2.054]],"tone":"main"},{"type":"dots","points":[[0.1,0.1715],[0.2,0.003119],[0.3,0.03215],[0.4,0.1135],[0.5,0.2289],[0.6,0.3617]],"tone":"main"},{"type":"segments","pairs":[[0,2.182,5,2.182]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.233],[0.25,3.476],[0.5,2.998],[0.75,2.697],[1,2.507],[1.25,2.387],[1.5,2.311],[1.75,2.264],[2,2.234],[2.25,2.214],[2.5,2.202],[2.75,2.195],[3,2.19],[3.25,2.187],[3.5,2.185],[3.75,2.184],[4,2.183],[4.25,2.183],[4.5,2.183],[4.75,2.182],[5,2.182]],"tone":"main"},{"type":"dots","points":[[0.1,0.1715],[0.2,0.003119],[0.3,0.03215],[0.4,0.1135],[0.5,0.2289],[0.6,0.3617],[0.8,0.6347]],"tone":"main"},{"type":"segments","pairs":[[0,2.258,5,2.258]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.22],[0.25,3.361],[0.5,2.879],[0.75,2.607],[1,2.454],[1.25,2.369],[1.5,2.32],[1.75,2.293],[2,2.278],[2.25,2.269],[2.5,2.265],[2.75,2.262],[3,2.26],[3.25,2.259],[3.5,2.259],[3.75,2.259],[4,2.259],[4.25,2.258],[4.5,2.258],[4.75,2.258],[5,2.258]],"tone":"main"},{"type":"dots","points":[[0.1,0.1715],[0.2,0.003119],[0.3,0.03215],[0.4,0.1135],[0.5,0.2289],[0.6,0.3617],[0.8,0.6347],[1,0.8796]],"tone":"main"},{"type":"segments","pairs":[[0,2.326,5,2.326]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.183],[0.25,3.205],[0.5,2.742],[0.75,2.523],[1,2.419],[1.25,2.37],[1.5,2.347],[1.75,2.336],[2,2.331],[2.25,2.328],[2.5,2.327],[2.75,2.327],[3,2.326],[3.25,2.326],[3.5,2.326],[3.75,2.326],[4,2.326],[4.25,2.326],[4.5,2.326],[4.75,2.326],[5,2.326]],"tone":"main"},{"type":"dots","points":[[0.1,0.1715],[0.2,0.003119],[0.3,0.03215],[0.4,0.1135],[0.5,0.2289],[0.6,0.3617],[0.8,0.6347],[1,0.8796],[1.3,1.168]],"tone":"main"},{"type":"segments","pairs":[[0,2.366,5,2.366]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.145],[0.25,3.074],[0.5,2.648],[0.75,2.478],[1,2.411],[1.25,2.384],[1.5,2.373],[1.75,2.369],[2,2.367],[2.25,2.366],[2.5,2.366],[2.75,2.366],[3,2.366],[3.25,2.366],[3.5,2.366],[3.75,2.366],[4,2.366],[4.25,2.366],[4.5,2.366],[4.75,2.366],[5,2.366]],"tone":"main"},{"type":"dots","points":[[0.1,0.1715],[0.2,0.003119],[0.3,0.03215],[0.4,0.1135],[0.5,0.2289],[0.6,0.3617],[0.8,0.6347],[1,0.8796],[1.3,1.168],[1.6,1.372]],"tone":"main"},{"type":"line","points":[[0,2.841],[0.25,2.682],[0.5,2.532],[0.75,2.391],[1,2.257],[1.25,2.131],[1.5,2.011],[1.75,1.899],[2,1.793],[2.25,1.692],[2.5,1.598],[2.75,1.508],[3,1.424],[3.25,1.344],[3.5,1.269],[3.75,1.198],[4,1.131],[4.25,1.068],[4.5,1.008],[4.75,0.9517],[5,0.8985]],"tone":"main"},{"type":"dots","points":[[0,4.02],[0.5,2.657],[1,1.979],[1.5,1.523],[2,1.28],[2.5,1.189],[3,1.085]],"tone":"second","big":true},{"type":"dots","points":[[0.1,2.266]],"tone":"main"},{"type":"dots","points":[[0.1,2.266]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,3.575],[0.25,3.186],[0.5,2.839],[0.75,2.531],[1,2.255],[1.25,2.01],[1.5,1.792],[1.75,1.597],[2,1.423],[2.25,1.268],[2.5,1.13],[2.75,1.007],[3,0.8979],[3.25,0.8003],[3.5,0.7132],[3.75,0.6357],[4,0.5665],[4.25,0.5049],[4.5,0.45],[4.75,0.4011],[5,0.3575]],"tone":"main"},{"type":"dots","points":[[0.1,2.266],[0.2,0.4389]],"tone":"main"},{"type":"dots","points":[[0.2,0.4389]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,0.4866,5,0.4866]],"tone":"third","dashed":true},{"type":"line","points":[[0,3.798],[0.25,3.273],[0.5,2.831],[0.75,2.459],[1,2.146],[1.25,1.883],[1.5,1.661],[1.75,1.475],[2,1.318],[2.25,1.186],[2.5,1.075],[2.75,0.982],[3,0.9034],[3.25,0.8373],[3.5,0.7817],[3.75,0.7349],[4,0.6955],[4.25,0.6623],[4.5,0.6345],[4.75,0.611],[5,0.5913]],"tone":"main"},{"type":"dots","points":[[0.1,2.266],[0.2,0.4389],[0.3,0.1738]],"tone":"main"},{"type":"dots","points":[[0.3,0.1738]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,0.8051,5,0.8051]],"tone":"third","dashed":true},{"type":"line","points":[[0,3.917],[0.25,3.277],[0.5,2.769],[0.75,2.365],[1,2.044],[1.25,1.789],[1.5,1.587],[1.75,1.426],[2,1.298],[2.25,1.197],[2.5,1.116],[2.75,1.052],[3,1.001],[3.25,0.961],[3.5,0.929],[3.75,0.9035],[4,0.8832],[4.25,0.8672],[4.5,0.8544],[4.75,0.8442],[5,0.8362]],"tone":"main"},{"type":"dots","points":[[0.1,2.266],[0.2,0.4389],[0.3,0.1738],[0.4,0.04386]],"tone":"main"},{"type":"dots","points":[[0.4,0.04386]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,0.9958,5,0.9958]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.009],[0.25,3.255],[0.5,2.69],[0.75,2.266],[1,1.949],[1.25,1.71],[1.5,1.532],[1.75,1.398],[2,1.297],[2.25,1.222],[2.5,1.165],[2.75,1.123],[3,1.091],[3.25,1.067],[3.5,1.049],[3.75,1.036],[4,1.026],[4.25,1.018],[4.5,1.013],[4.75,1.009],[5,1.005]],"tone":"main"},{"type":"dots","points":[[0.1,2.266],[0.2,0.4389],[0.3,0.1738],[0.4,0.04386],[0.5,0.003075]],"tone":"main"},{"type":"dots","points":[[0.5,0.003075]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,1.123,5,1.123]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.075],[0.25,3.213],[0.5,2.603],[0.75,2.171],[1,1.865],[1.25,1.648],[1.5,1.495],[1.75,1.386],[2,1.309],[2.25,1.255],[2.5,1.216],[2.75,1.189],[3,1.17],[3.25,1.156],[3.5,1.146],[3.75,1.14],[4,1.135],[4.25,1.131],[4.5,1.129],[4.75,1.127],[5,1.126]],"tone":"main"},{"type":"dots","points":[[0.1,2.266],[0.2,0.4389],[0.3,0.1738],[0.4,0.04386],[0.5,0.003075],[0.6,0.0287]],"tone":"main"},{"type":"segments","pairs":[[0,1.282,5,1.282]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.151],[0.25,3.092],[0.5,2.424],[0.75,2.003],[1,1.737],[1.25,1.569],[1.5,1.463],[1.75,1.396],[2,1.354],[2.25,1.327],[2.5,1.311],[2.75,1.3],[3,1.293],[3.25,1.289],[3.5,1.286],[3.75,1.285],[4,1.284],[4.25,1.283],[4.5,1.283],[4.75,1.282],[5,1.282]],"tone":"main"},{"type":"dots","points":[[0.1,2.266],[0.2,0.4389],[0.3,0.1738],[0.4,0.04386],[0.5,0.003075],[0.6,0.0287],[0.8,0.1975]],"tone":"main"},{"type":"segments","pairs":[[0,1.377,5,1.377]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.177],[0.25,2.951],[0.5,2.262],[0.75,1.875],[1,1.657],[1.25,1.535],[1.5,1.466],[1.75,1.427],[2,1.405],[2.25,1.393],[2.5,1.386],[2.75,1.382],[3,1.38],[3.25,1.379],[3.5,1.378],[3.75,1.378],[4,1.377],[4.25,1.377],[4.5,1.377],[4.75,1.377],[5,1.377]],"tone":"main"},{"type":"dots","points":[[0.1,2.266],[0.2,0.4389],[0.3,0.1738],[0.4,0.04386],[0.5,0.003075],[0.6,0.0287],[0.8,0.1975],[1,0.4287]],"tone":"main"},{"type":"segments","pairs":[[0,1.464,5,1.464]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.17],[0.25,2.744],[0.5,2.07],[0.75,1.75],[1,1.599],[1.25,1.528],[1.5,1.494],[1.75,1.478],[2,1.47],[2.25,1.467],[2.5,1.465],[2.75,1.464],[3,1.464],[3.25,1.464],[3.5,1.464],[3.75,1.464],[4,1.464],[4.25,1.464],[4.5,1.464],[4.75,1.464],[5,1.464]],"tone":"main"},{"type":"dots","points":[[0.1,2.266],[0.2,0.4389],[0.3,0.1738],[0.4,0.04386],[0.5,0.003075],[0.6,0.0287],[0.8,0.1975],[1,0.4287],[1.3,0.7689]],"tone":"main"},{"type":"segments","pairs":[[0,1.515,5,1.515]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.145],[0.25,2.562],[0.5,1.932],[0.75,1.681],[1,1.582],[1.25,1.542],[1.5,1.526],[1.75,1.52],[2,1.517],[2.25,1.516],[2.5,1.516],[2.75,1.516],[3,1.516],[3.25,1.516],[3.5,1.515],[3.75,1.515],[4,1.515],[4.25,1.515],[4.5,1.515],[4.75,1.515],[5,1.515]],"tone":"main"},{"type":"dots","points":[[0.1,2.266],[0.2,0.4389],[0.3,0.1738],[0.4,0.04386],[0.5,0.003075],[0.6,0.0287],[0.8,0.1975],[1,0.4287],[1.3,0.7689],[1.6,1.047]],"tone":"main"},{"type":"line","points":[[0,2.381],[0.25,2.248],[0.5,2.122],[0.75,2.004],[1,1.892],[1.25,1.786],[1.5,1.686],[1.75,1.592],[2,1.503],[2.25,1.419],[2.5,1.339],[2.75,1.264],[3,1.194],[3.25,1.127],[3.5,1.064],[3.75,1.004],[4,0.9481],[4.25,0.895],[4.5,0.845],[4.75,0.7977],[5,0.7531]],"tone":"main"},{"type":"dots","points":[[0,4.02],[0.5,1.919],[1,1.33],[1.5,1.085],[2,1.01],[2.5,1.029],[3,0.993]],"tone":"second","big":true},{"type":"dots","points":[[0.1,3.782]],"tone":"main"},{"type":"dots","points":[[0.1,3.782]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,3.038],[0.25,2.707],[0.5,2.413],[0.75,2.151],[1,1.917],[1.25,1.708],[1.5,1.523],[1.75,1.357],[2,1.209],[2.25,1.078],[2.5,0.9607],[2.75,0.8562],[3,0.7631],[3.25,0.6801],[3.5,0.6061],[3.75,0.5402],[4,0.4815],[4.25,0.4291],[4.5,0.3824],[4.75,0.3409],[5,0.3038]],"tone":"main"},{"type":"dots","points":[[0.1,3.782],[0.2,1.842]],"tone":"main"},{"type":"dots","points":[[0.2,1.842]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,0.2001,5,0.2001]],"tone":"third","dashed":true},{"type":"line","points":[[0,3.402],[0.25,2.894],[0.5,2.467],[0.75,2.107],[1,1.805],[1.25,1.55],[1.5,1.336],[1.75,1.156],[2,1.004],[2.25,0.8767],[2.5,0.7694],[2.75,0.6791],[3,0.6031],[3.25,0.5392],[3.5,0.4854],[3.75,0.4401],[4,0.4021],[4.25,0.37],[4.5,0.3431],[4.75,0.3204],[5,0.3013]],"tone":"main"},{"type":"dots","points":[[0.1,3.782],[0.2,1.842],[0.3,1.191]],"tone":"main"},{"type":"dots","points":[[0.3,1.191]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,0.4841,5,0.4841]],"tone":"third","dashed":true},{"type":"line","points":[[0,3.558],[0.25,2.926],[0.5,2.424],[0.75,2.025],[1,1.708],[1.25,1.456],[1.5,1.256],[1.75,1.097],[2,0.9712],[2.25,0.871],[2.5,0.7915],[2.75,0.7282],[3,0.678],[3.25,0.6381],[3.5,0.6064],[3.75,0.5813],[4,0.5613],[4.25,0.5454],[4.5,0.5328],[4.75,0.5228],[5,0.5148]],"tone":"main"},{"type":"dots","points":[[0.1,3.782],[0.2,1.842],[0.3,1.191],[0.4,0.7978]],"tone":"main"},{"type":"dots","points":[[0.4,0.7978]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,0.654,5,0.654]],"tone":"third","dashed":true},{"type":"line","points":[[0,3.687],[0.25,2.929],[0.5,2.36],[0.75,1.933],[1,1.613],[1.25,1.373],[1.5,1.193],[1.75,1.059],[2,0.9574],[2.25,0.8815],[2.5,0.8246],[2.75,0.7819],[3,0.75],[3.25,0.726],[3.5,0.708],[3.75,0.6945],[4,0.6844],[4.25,0.6768],[4.5,0.6711],[4.75,0.6668],[5,0.6636]],"tone":"main"},{"type":"dots","points":[[0.1,3.782],[0.2,1.842],[0.3,1.191],[0.4,0.7978],[0.5,0.5011]],"tone":"main"},{"type":"dots","points":[[0.5,0.5011]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,0.7674,5,0.7674]],"tone":"third","dashed":true},{"type":"line","points":[[0,3.791],[0.25,2.908],[0.5,2.283],[0.75,1.84],[1,1.527],[1.25,1.305],[1.5,1.148],[1.75,1.037],[2,0.9582],[2.25,0.9025],[2.5,0.8631],[2.75,0.8351],[3,0.8154],[3.25,0.8014],[3.5,0.7914],[3.75,0.7844],[4,0.7795],[4.25,0.776],[4.5,0.7735],[4.75,0.7717],[5,0.7705]],"tone":"main"},{"type":"dots","points":[[0.1,3.782],[0.2,1.842],[0.3,1.191],[0.4,0.7978],[0.5,0.5011],[0.6,0.2897]],"tone":"main"},{"type":"dots","points":[[0.6,0.2897]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,0.9101,5,0.9101]],"tone":"third","dashed":true},{"type":"line","points":[[0,3.934],[0.25,2.818],[0.5,2.114],[0.75,1.67],[1,1.389],[1.25,1.212],[1.5,1.101],[1.75,1.03],[2,0.986],[2.25,0.958],[2.5,0.9403],[2.75,0.9291],[3,0.9221],[3.25,0.9177],[3.5,0.9149],[3.75,0.9131],[4,0.912],[4.25,0.9113],[4.5,0.9108],[4.75,0.9105],[5,0.9104]],"tone":"main"},{"type":"dots","points":[[0.1,3.782],[0.2,1.842],[0.3,1.191],[0.4,0.7978],[0.5,0.5011],[0.6,0.2897],[0.8,0.06284]],"tone":"main"},{"type":"dots","points":[[0.8,0.06284]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,0.9966,5,0.9966]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.013],[0.25,2.693],[0.5,1.95],[0.75,1.533],[1,1.298],[1.25,1.166],[1.5,1.092],[1.75,1.05],[2,1.027],[2.25,1.014],[2.5,1.006],[2.75,1.002],[3,0.9996],[3.25,0.9983],[3.5,0.9976],[3.75,0.9972],[4,0.9969],[4.25,0.9968],[4.5,0.9967],[4.75,0.9967],[5,0.9966]],"tone":"main"},{"type":"dots","points":[[0.1,3.782],[0.2,1.842],[0.3,1.191],[0.4,0.7978],[0.5,0.5011],[0.6,0.2897],[0.8,0.06284],[1,0.002989]],"tone":"main"},{"type":"dots","points":[[1,0.002989]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,1.077,5,1.077]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.063],[0.25,2.49],[0.5,1.745],[0.75,1.393],[1,1.227],[1.25,1.148],[1.5,1.11],[1.75,1.093],[2,1.084],[2.25,1.08],[2.5,1.079],[2.75,1.078],[3,1.077],[3.25,1.077],[3.5,1.077],[3.75,1.077],[4,1.077],[4.25,1.077],[4.5,1.077],[4.75,1.077],[5,1.077]],"tone":"main"},{"type":"dots","points":[[0.1,3.782],[0.2,1.842],[0.3,1.191],[0.4,0.7978],[0.5,0.5011],[0.6,0.2897],[0.8,0.06284],[1,0.002989],[1.3,0.05827]],"tone":"main"},{"type":"segments","pairs":[[0,1.126,5,1.126]],"tone":"third","dashed":true},{"type":"line","points":[[0,4.075],[0.25,2.3],[0.5,1.593],[0.75,1.312],[1,1.2],[1.25,1.156],[1.5,1.138],[1.75,1.131],[2,1.128],[2.25,1.127],[2.5,1.126],[2.75,1.126],[3,1.126],[3.25,1.126],[3.5,1.126],[3.75,1.126],[4,1.126],[4.25,1.126],[4.5,1.126],[4.75,1.126],[5,1.126]],"tone":"main"},{"type":"dots","points":[[0.1,3.782],[0.2,1.842],[0.3,1.191],[0.4,0.7978],[0.5,0.5011],[0.6,0.2897],[0.8,0.06284],[1,0.002989],[1.3,0.05827],[1.6,0.1695]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Exponent 0.1: the best floor is 0.00 and the error 0.171. The best exponent so far is 0.1.","hi-Latn":"Exponent 0.1: sabse achha floor 0.00 aur error 0.171. Ab tak ka sabse achha exponent 0.1 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[0,1,2],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,1.509],"marks":[3,4],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"0.00","tone":"third"},{"label":"Error","value":"0.171","tone":"main"},{"label":"Best b","value":"0.1","tone":"good"}]},{"caption":{"en":"Exponent 0.2: the best floor is 0.99 and the error 0.003. The best exponent so far is 0.2.","hi-Latn":"Exponent 0.2: sabse achha floor 0.99 aur error 0.003. Ab tak ka sabse achha exponent 0.2 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[5,6,2],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,1.509],"marks":[7,8],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"0.99","tone":"third"},{"label":"Error","value":"0.003","tone":"main"},{"label":"Best b","value":"0.2","tone":"good"}]},{"caption":{"en":"Exponent 0.3: the best floor is 1.52 and the error 0.032. The best exponent so far is 0.2.","hi-Latn":"Exponent 0.3: sabse achha floor 1.52 aur error 0.032. Ab tak ka sabse achha exponent 0.2 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[9,10,2],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,1.509],"marks":[11,8],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"1.52","tone":"third"},{"label":"Error","value":"0.032","tone":"main"},{"label":"Best b","value":"0.2","tone":"good"}]},{"caption":{"en":"Exponent 0.4: the best floor is 1.79 and the error 0.114. The best exponent so far is 0.2.","hi-Latn":"Exponent 0.4: sabse achha floor 1.79 aur error 0.114. Ab tak ka sabse achha exponent 0.2 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[12,13,2],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,1.509],"marks":[14,8],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"1.79","tone":"third"},{"label":"Error","value":"0.114","tone":"main"},{"label":"Best b","value":"0.2","tone":"good"}]},{"caption":{"en":"Exponent 0.5: the best floor is 1.95 and the error 0.229. The best exponent so far is 0.2.","hi-Latn":"Exponent 0.5: sabse achha floor 1.95 aur error 0.229. Ab tak ka sabse achha exponent 0.2 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[15,16,2],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,1.509],"marks":[17,8],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"1.95","tone":"third"},{"label":"Error","value":"0.229","tone":"main"},{"label":"Best b","value":"0.2","tone":"good"}]},{"caption":{"en":"Exponent 0.6: the best floor is 2.05 and the error 0.362. The best exponent so far is 0.2.","hi-Latn":"Exponent 0.6: sabse achha floor 2.05 aur error 0.362. Ab tak ka sabse achha exponent 0.2 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[18,19,2],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,1.509],"marks":[20,8],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"2.05","tone":"third"},{"label":"Error","value":"0.362","tone":"main"},{"label":"Best b","value":"0.2","tone":"good"}]},{"caption":{"en":"Exponent 0.8: the best floor is 2.18 and the error 0.635. The best exponent so far is 0.2.","hi-Latn":"Exponent 0.8: sabse achha floor 2.18 aur error 0.635. Ab tak ka sabse achha exponent 0.2 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[21,22,2],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,1.509],"marks":[23,8],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"2.18","tone":"third"},{"label":"Error","value":"0.635","tone":"main"},{"label":"Best b","value":"0.2","tone":"good"}]},{"caption":{"en":"Exponent 1.0: the best floor is 2.26 and the error 0.880. The best exponent so far is 0.2.","hi-Latn":"Exponent 1.0: sabse achha floor 2.26 aur error 0.880. Ab tak ka sabse achha exponent 0.2 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[24,25,2],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,1.509],"marks":[26,8],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"2.26","tone":"third"},{"label":"Error","value":"0.880","tone":"main"},{"label":"Best b","value":"0.2","tone":"good"}]},{"caption":{"en":"Exponent 1.3: the best floor is 2.33 and the error 1.168. The best exponent so far is 0.2.","hi-Latn":"Exponent 1.3: sabse achha floor 2.33 aur error 1.168. Ab tak ka sabse achha exponent 0.2 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[27,28,2],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,1.509],"marks":[29,8],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"2.33","tone":"third"},{"label":"Error","value":"1.168","tone":"main"},{"label":"Best b","value":"0.2","tone":"good"}]},{"caption":{"en":"Exponent 1.6: the best floor is 2.37 and the error 1.372. The best exponent so far is 0.2.","hi-Latn":"Exponent 1.6: sabse achha floor 2.37 aur error 1.372. Ab tak ka sabse achha exponent 0.2 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[30,31,2],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,1.509],"marks":[32,8],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"2.37","tone":"third"},{"label":"Error","value":"1.372","tone":"main"},{"label":"Best b","value":"0.2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Exponent 0.1: the best floor is 0.00 and the error 2.266. The best exponent so far is 0.1.","hi-Latn":"Exponent 0.1: sabse achha floor 0.00 aur error 2.266. Ab tak ka sabse achha exponent 0.1 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[0,33,34],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,2.492],"marks":[35,36],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"0.00","tone":"third"},{"label":"Error","value":"2.266","tone":"main"},{"label":"Best b","value":"0.1","tone":"good"}]},{"caption":{"en":"Exponent 0.2: the best floor is 0.00 and the error 0.439. The best exponent so far is 0.2.","hi-Latn":"Exponent 0.2: sabse achha floor 0.00 aur error 0.439. Ab tak ka sabse achha exponent 0.2 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[0,37,34],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,2.492],"marks":[38,39],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"0.00","tone":"third"},{"label":"Error","value":"0.439","tone":"main"},{"label":"Best b","value":"0.2","tone":"good"}]},{"caption":{"en":"Exponent 0.3: the best floor is 0.49 and the error 0.174. The best exponent so far is 0.3.","hi-Latn":"Exponent 0.3: sabse achha floor 0.49 aur error 0.174. Ab tak ka sabse achha exponent 0.3 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[40,41,34],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,2.492],"marks":[42,43],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"0.49","tone":"third"},{"label":"Error","value":"0.174","tone":"main"},{"label":"Best b","value":"0.3","tone":"good"}]},{"caption":{"en":"Exponent 0.4: the best floor is 0.81 and the error 0.044. The best exponent so far is 0.4.","hi-Latn":"Exponent 0.4: sabse achha floor 0.81 aur error 0.044. Ab tak ka sabse achha exponent 0.4 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[44,45,34],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,2.492],"marks":[46,47],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"0.81","tone":"third"},{"label":"Error","value":"0.044","tone":"main"},{"label":"Best b","value":"0.4","tone":"good"}]},{"caption":{"en":"Exponent 0.5: the best floor is 1.00 and the error 0.003. The best exponent so far is 0.5.","hi-Latn":"Exponent 0.5: sabse achha floor 1.00 aur error 0.003. Ab tak ka sabse achha exponent 0.5 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[48,49,34],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,2.492],"marks":[50,51],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"1.00","tone":"third"},{"label":"Error","value":"0.003","tone":"main"},{"label":"Best b","value":"0.5","tone":"good"}]},{"caption":{"en":"Exponent 0.6: the best floor is 1.12 and the error 0.029. The best exponent so far is 0.5.","hi-Latn":"Exponent 0.6: sabse achha floor 1.12 aur error 0.029. Ab tak ka sabse achha exponent 0.5 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[52,53,34],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,2.492],"marks":[54,51],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"1.12","tone":"third"},{"label":"Error","value":"0.029","tone":"main"},{"label":"Best b","value":"0.5","tone":"good"}]},{"caption":{"en":"Exponent 0.8: the best floor is 1.28 and the error 0.197. The best exponent so far is 0.5.","hi-Latn":"Exponent 0.8: sabse achha floor 1.28 aur error 0.197. Ab tak ka sabse achha exponent 0.5 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[55,56,34],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,2.492],"marks":[57,51],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"1.28","tone":"third"},{"label":"Error","value":"0.197","tone":"main"},{"label":"Best b","value":"0.5","tone":"good"}]},{"caption":{"en":"Exponent 1.0: the best floor is 1.38 and the error 0.429. The best exponent so far is 0.5.","hi-Latn":"Exponent 1.0: sabse achha floor 1.38 aur error 0.429. Ab tak ka sabse achha exponent 0.5 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[58,59,34],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,2.492],"marks":[60,51],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"1.38","tone":"third"},{"label":"Error","value":"0.429","tone":"main"},{"label":"Best b","value":"0.5","tone":"good"}]},{"caption":{"en":"Exponent 1.3: the best floor is 1.46 and the error 0.769. The best exponent so far is 0.5.","hi-Latn":"Exponent 1.3: sabse achha floor 1.46 aur error 0.769. Ab tak ka sabse achha exponent 0.5 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[61,62,34],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,2.492],"marks":[63,51],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"1.46","tone":"third"},{"label":"Error","value":"0.769","tone":"main"},{"label":"Best b","value":"0.5","tone":"good"}]},{"caption":{"en":"Exponent 1.6: the best floor is 1.52 and the error 1.047. The best exponent so far is 0.5.","hi-Latn":"Exponent 1.6: sabse achha floor 1.52 aur error 1.047. Ab tak ka sabse achha exponent 0.5 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[64,65,34],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,2.492],"marks":[66,51],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"1.52","tone":"third"},{"label":"Error","value":"1.047","tone":"main"},{"label":"Best b","value":"0.5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Exponent 0.1: the best floor is 0.00 and the error 3.782. The best exponent so far is 0.1.","hi-Latn":"Exponent 0.1: sabse achha floor 0.00 aur error 3.782. Ab tak ka sabse achha exponent 0.1 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[0,67,68],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,4.16],"marks":[69,70],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"0.00","tone":"third"},{"label":"Error","value":"3.782","tone":"main"},{"label":"Best b","value":"0.1","tone":"good"}]},{"caption":{"en":"Exponent 0.2: the best floor is 0.00 and the error 1.842. The best exponent so far is 0.2.","hi-Latn":"Exponent 0.2: sabse achha floor 0.00 aur error 1.842. Ab tak ka sabse achha exponent 0.2 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[0,71,68],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,4.16],"marks":[72,73],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"0.00","tone":"third"},{"label":"Error","value":"1.842","tone":"main"},{"label":"Best b","value":"0.2","tone":"good"}]},{"caption":{"en":"Exponent 0.3: the best floor is 0.20 and the error 1.191. The best exponent so far is 0.3.","hi-Latn":"Exponent 0.3: sabse achha floor 0.20 aur error 1.191. Ab tak ka sabse achha exponent 0.3 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[74,75,68],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,4.16],"marks":[76,77],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"0.20","tone":"third"},{"label":"Error","value":"1.191","tone":"main"},{"label":"Best b","value":"0.3","tone":"good"}]},{"caption":{"en":"Exponent 0.4: the best floor is 0.48 and the error 0.798. The best exponent so far is 0.4.","hi-Latn":"Exponent 0.4: sabse achha floor 0.48 aur error 0.798. Ab tak ka sabse achha exponent 0.4 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[78,79,68],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,4.16],"marks":[80,81],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"0.48","tone":"third"},{"label":"Error","value":"0.798","tone":"main"},{"label":"Best b","value":"0.4","tone":"good"}]},{"caption":{"en":"Exponent 0.5: the best floor is 0.65 and the error 0.501. The best exponent so far is 0.5.","hi-Latn":"Exponent 0.5: sabse achha floor 0.65 aur error 0.501. Ab tak ka sabse achha exponent 0.5 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[82,83,68],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,4.16],"marks":[84,85],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"0.65","tone":"third"},{"label":"Error","value":"0.501","tone":"main"},{"label":"Best b","value":"0.5","tone":"good"}]},{"caption":{"en":"Exponent 0.6: the best floor is 0.77 and the error 0.290. The best exponent so far is 0.6.","hi-Latn":"Exponent 0.6: sabse achha floor 0.77 aur error 0.290. Ab tak ka sabse achha exponent 0.6 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[86,87,68],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,4.16],"marks":[88,89],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"0.77","tone":"third"},{"label":"Error","value":"0.290","tone":"main"},{"label":"Best b","value":"0.6","tone":"good"}]},{"caption":{"en":"Exponent 0.8: the best floor is 0.91 and the error 0.063. The best exponent so far is 0.8.","hi-Latn":"Exponent 0.8: sabse achha floor 0.91 aur error 0.063. Ab tak ka sabse achha exponent 0.8 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[90,91,68],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,4.16],"marks":[92,93],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"0.91","tone":"third"},{"label":"Error","value":"0.063","tone":"main"},{"label":"Best b","value":"0.8","tone":"good"}]},{"caption":{"en":"Exponent 1.0: the best floor is 1.00 and the error 0.003. The best exponent so far is 1.0.","hi-Latn":"Exponent 1.0: sabse achha floor 1.00 aur error 0.003. Ab tak ka sabse achha exponent 1.0 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[94,95,68],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,4.16],"marks":[96,97],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"1.00","tone":"third"},{"label":"Error","value":"0.003","tone":"main"},{"label":"Best b","value":"1.0","tone":"good"}]},{"caption":{"en":"Exponent 1.3: the best floor is 1.08 and the error 0.058. The best exponent so far is 1.0.","hi-Latn":"Exponent 1.3: sabse achha floor 1.08 aur error 0.058. Ab tak ka sabse achha exponent 1.0 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[98,99,68],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,4.16],"marks":[100,97],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"1.08","tone":"third"},{"label":"Error","value":"0.058","tone":"main"},{"label":"Best b","value":"1.0","tone":"good"}]},{"caption":{"en":"Exponent 1.6: the best floor is 1.13 and the error 0.169. The best exponent so far is 1.0.","hi-Latn":"Exponent 1.6: sabse achha floor 1.13 aur error 0.169. Ab tak ka sabse achha exponent 1.0 hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,4.5],"marks":[101,102,68],"xLabel":"log10 size","yLabel":"loss","title":{"en":"The law; dashed: its floor","hi-Latn":"Law; tooti line: uska floor"}},{"type":"plot","x":[0,1.7],"y":[0,4.16],"marks":[103,97],"xLabel":"exponent b","yLabel":"error E"}],"readouts":[{"label":"Floor","value":"1.13","tone":"third"},{"label":"Error","value":"0.169","tone":"main"},{"label":"Best b","value":"1.0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you fit $c + a \\cdot N^{-b}$ when only b makes it hard?",
+    "back": "For a fixed b the law is a straight line in $u = N^{-b}$, solved by a formula. Scan b, solve c and a inside, keep the smallest error. If the best floor is negative, set it to 0 and solve for a again."
+  },
+  "related": [
+    "ml-straight-line-on-log-paper",
+    "ml-size-and-data-for-one-budget",
+    "ml-plan-budget-from-small-runs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo loss jo paise se nahi jaata",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `n q big`; `n` sizes; `n` losses; `n` weights; `powers` ki `q` values.",
+      "output_format": "Har case ke liye ek line mein chaar numbers: $b$, $c$, andaaze wala loss aur $E$, har ek 9 decimals ke saath. `0.000001` tak ka absolute ya relative farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 2000`\n- `1 ≤ q ≤ 200`\n- `the sum of n · q over all cases ≤ 400000`\n- `1 ≤ size ≤ 1000000000, whole numbers, any order; the largest is at least 4 times the smallest`\n- `0.0001 ≤ loss ≤ 20, at most 4 decimals`\n- `1 ≤ weight ≤ 20, whole numbers`\n- `0.01 ≤ b ≤ 3, at most 2 decimals, strictly rising`\n- `1 ≤ big ≤ 1000000000000`\n- `no error lies between 0.0000000001 and 0.00000001 above the smallest one`",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam do sizes aur ek exponent hota hai.",
+        "ties": "Sabse chhoti error se 0.000000001 ke andar ki errors barabar hain; pehle flat law, phir sabse chhota exponent.",
+        "floating": "Numbers 0.000001 ki absolute ya relative chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek exponent pakad lo. $u_j = N_j^{-b}$ pata ho to law $c + a u$ bas $u$ mein seedhi line hai, aur uske sabse achhe $a$ aur $c$ ka formula weighted means se banta hai.",
+        "Sabse achhi line ka floor negative aa sakta hai. Error $(c, a)$ par ek katora hai, isliye tab sabse achha allowed point kinare par hai: $c = 0$ rakho aur $a$ phir se nikalo. Negative $a$ ka kya matlab hai?",
+        "$N^{-b}$ $10^{-27}$ jitna chhota ho sakta hai. Pehle sizes ko sabse chhote size se bhaag do: sirf $a$ ka scale badalta hai, law wahi rehti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "60 digits wale decimals lo. Har exponent ke liye saare candidates likho, khuli line, bina floor ki line aur flat line, aur allowed mein se sabse kam error wala rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare exponents ke liye ek saath scaled power mein weighted line fit karo, negative floor ko 0 karke phir hal karo, negative factor ko flat law bana do, aur errors milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "b = 0.5 par powers 1, 1/2 aur 1/4 hain, aur 1 + 4u se theek 5, 3 aur 2 milte hain. Isliye floor 1 hai aur error 0. b = 1 ki powers mein koi line teeno points ko nahi chhooti."
+            },
+            {
+              "explanation": "Case 1 mein khuli line ka floor -0.5 hai, isliye c = 0 aur a = 5.125 / 1.3125 = 3.904762. Case 2 mein loss size ke saath badhta hai, isliye sirf flat law bachti hai: weighted mean 2.75."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat naape hue losses aur ek ek exponent ki sabse achhi law, floor tooti line se dikhta hai. Neeche ab tak aazmaaye har exponent ki error. Control data ka asli exponent badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "$c + a \\cdot N^{-b}$ kaise fit karte hain jab mushkil sirf b ki wajah se hai?",
+        "back": "b tay ho to law $u = N^{-b}$ mein seedhi line hai, jo formula se hal hoti hai. b ko scan karo, andar c aur a nikalo, sabse chhoti error rakho. Sabse achha floor negative ho to use 0 karo aur a phir se nikalo."
+      }
+    }
+  }
+}
