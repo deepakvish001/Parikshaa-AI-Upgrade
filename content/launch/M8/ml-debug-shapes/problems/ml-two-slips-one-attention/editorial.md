@@ -38,7 +38,7 @@ Suppose the heads answer 1 and 2 for word 1, and 5 and 6 for word 2. The array h
 
 ### Brute force
 
-Loop over words, heads and earlier words, and follow the five steps one number at a time. It is right and needs no axis order at all, but 300 words take far too long.
+Loop over words, heads and earlier words, and follow the five steps one number at a time. It is right and needs no axis order at all, but it is long to write and slow in plain Python.
 
 ### Optimal
 

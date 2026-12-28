@@ -14,6 +14,6 @@ $$s_{i,j} = \frac{Q_h[i] \cdot K_h[j]}{\sqrt{d}}$$
 
 **5.** Row $i$ of the joined table holds the answers for word $i$ of head 0, then head 1, and so on: $D$ numbers. The result is this `(T, D)` table times $W_o$.
 
-**What is seen.** With one head every number is right. With more heads the shape is still right but the numbers are not. Changing the **last** word changes the result of the first word, which must never happen. Colleagues found one repair that ends this, and yet the numbers still did not agree.
+**What is seen.** With one head every number is right. With more heads the shape is still right but the numbers are not. Changing the **last** word changes the result of an earlier word, which must never happen. Colleagues found one repair that ends this, and yet the numbers still did not agree.
 
 The program runs. **Find everything that is wrong and repair `attend(x, wq, wk, wv, wo, heads)`.** Do not change the inputs. The rest of the program is right.

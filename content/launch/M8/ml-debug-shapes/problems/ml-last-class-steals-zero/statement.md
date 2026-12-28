@@ -6,6 +6,6 @@ $$\ell_i = \log\left(\sum_{j} \exp(z_{ij})\right) - z_{i y_i}$$
 
 The clip is a **hit** when the column with the largest score is its true label. If several scores share the largest value, the smallest of those columns is the model's answer.
 
-Two things look odd in the report. A model that names every shot rightly and is very sure still gets a big loss on every clip and no hits. And when a drive (label `0`) is given a very high score in the **last** column, the report calls that a tiny loss.
+Two things look odd in the report. A model that names every shot rightly and is very sure still gets a big loss on every clip and no hits. And when a drive (label `0`) is given a very high score in the last column, the report calls that a tiny loss.
 
 The program runs without an error. **Find what is wrong and repair `shot_losses(scores, labels)`.** `scores` has shape `(n, c)` and `labels` is an integer array of shape `(n,)`. Return the `n` losses and the number of hits. Do not change the inputs. The reading and printing around the function are correct.

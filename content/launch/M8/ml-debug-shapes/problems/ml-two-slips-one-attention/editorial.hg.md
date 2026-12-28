@@ -38,7 +38,7 @@ Maano heads word 1 ke liye 1 aur 2 dete hain, aur word 2 ke liye 5 aur 6. Array 
 
 ### Brute force
 
-Words, heads aur pehle ke words par loop chalao, aur paanch steps ek-ek number karke follow karo. Ye sahi hai aur ise axis order ki zaroorat hi nahi, par 300 words mein bahut der lagti hai.
+Words, heads aur pehle ke words par loop chalao, aur paanch steps ek-ek number karke follow karo. Ye sahi hai aur ise axis order ki zaroorat hi nahi, par lamba hai aur plain Python mein dheema.
 
 ### Optimal
 

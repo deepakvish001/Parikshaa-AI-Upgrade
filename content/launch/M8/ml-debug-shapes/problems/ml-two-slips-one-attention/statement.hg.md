@@ -14,6 +14,6 @@ $$s_{i,j} = \frac{Q_h[i] \cdot K_h[j]}{\sqrt{d}}$$
 
 **5.** Jodi hui table ki row $i$ mein word $i$ ke jawab hain, head 0 ka, phir head 1 ka, aur aage: $D$ numbers. Result yahi `(T, D)` table times $W_o$ hai.
 
-**Kya dikh raha hai.** Ek head ke saath har number sahi hai. Zyada heads ke saath shape ab bhi sahi hai par numbers nahi. **Aakhri** word badalne se pehle word ka result badal jaata hai, jo kabhi nahi hona chahiye. Saathiyon ko ek marammat mili jo ise rok deti hai, phir bhi numbers nahi mile.
+**Kya dikh raha hai.** Ek head ke saath har number sahi hai. Zyada heads ke saath shape ab bhi sahi hai par numbers nahi. **Aakhri** word badalne se us se pehle aane wale kisi word ka result badal jaata hai, jo kabhi nahi hona chahiye. Saathiyon ko ek marammat mili jo ise rok deti hai, phir bhi numbers nahi mile.
 
 Program chalta hai. **Jo kuch bhi galat hai sab dhoondo aur `attend(x, wq, wk, wv, wo, heads)` ko theek karo.** Inputs ko mat badalna. Baaki program sahi hai.
