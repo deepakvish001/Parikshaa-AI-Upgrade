@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-s-curve-without-overflow",
+  "version": 1,
+  "title": "A chance for every score, however big",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1280,
+  "tags": {
+    "topics": [
+      "numpy",
+      "floating-point",
+      "exponentials"
+    ],
+    "patterns": [
+      "overflow-safe-formula",
+      "elementwise-mask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a logistic function that does not overflow.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "Floating point traps",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n` and the word `int` or `float`, the kind of array; then the `n` scores.",
+  "output_format": "For every case one line with the `n` chances, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `-10000 ≤ score ≤ 10000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "note": "int or float"
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one score.",
+    "floating": "The chances are compared with a tolerance of 0.000001. An overflow or an invalid step ends the program with an error."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-formula-as-it-stands.py"
+      },
+      "expect": "RE",
+      "why": "Uses the formula as it is written, so a very negative score makes exp overflow."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-where-computes-both-sides.py"
+      },
+      "expect": "RE",
+      "why": "Chooses with np.where, but both sides are computed for every score first, so exp still overflows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-answers-in-an-integer-array.py"
+      },
+      "expect": "WA",
+      "why": "Makes the answer array with the type of x, so for whole-number scores every chance is cut down to 0 or 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 float\n0.000 2.000 -1000.000 1000.000\n3 int\n1 -1 -3\n",
+          "expected": "0.500000 0.880797 0.000000 1.000000\n0.731059 0.268941 0.047426\n",
+          "explanation": "Score 0 gives 1 / (1 + 1) = 0.5. For -1000 the plain formula would need exp(1000), which overflows, but the answer is simply 0. The second case is an integer array and still gives decimals."
+        },
+        {
+          "input": "1\n3 float\n-0.500 0.500 10000.000\n",
+          "expected": "0.377541 0.622459 1.000000\n",
+          "explanation": "The chances of -0.5 and 0.5 add up to 1: the curve is the same on both sides."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 int\n0\n",
+          "note": "one score of 0"
+        },
+        {
+          "input": "1\n1 float\n-0.001\n",
+          "note": "one small negative score"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 float\n-10000.000 10000.000\n2 int\n-10000 10000\n",
+          "note": "both ends, floats and whole numbers"
+        },
+        {
+          "input": "1\n6 float\n-709.700 -709.800 -710.000 709.700 709.800 710.000\n",
+          "note": "just before and just after exp overflows"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 float\n800.000 1500.000 9999.999 746.000\n",
+          "note": "only large positive scores"
+        },
+        {
+          "input": "1\n4 int\n-800 -1500 -9999 -746\n",
+          "note": "only large negative scores"
+        },
+        {
+          "input": "1\n7 int\n-3 -2 -1 0 1 2 3\n",
+          "note": "whole numbers near 0"
+        },
+        {
+          "input": "1\n6 float\n-5000.000 0.100 5000.000 -0.100 -711.000 711.000\n",
+          "note": "large and small scores side by side"
+        },
+        {
+          "input": "1\n5 float\n1.250 1.250 1.250 -1.250 -1.250\n",
+          "note": "equal scores"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "near"
+        ],
+        [
+          13,
+          40,
+          8,
+          "whole"
+        ],
+        [
+          14,
+          40,
+          8,
+          "wall"
+        ],
+        [
+          15,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          12,
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "wall"
+        ],
+        [
+          32,
+          60,
+          800,
+          "whole"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For which scores is $\\exp(-x)$ huge, and for which is it at most 1?",
+    "Multiply the top and the bottom of the fraction by $\\exp(x)$. You get a second formula with the same value. For which scores is that one safe?",
+    "With $t = \\exp(-|x|)$, which is never above 1, both formulas can be written: one for scores from 0 up, one for negative scores. Choose between the two results at each place."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Take the scores one by one and use decimal numbers with a far larger range than a float, so the formula works as it stands."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Take exp only of minus the size of x, which is at most 1, and use the form of the fraction that fits the sign."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The S-curve with a dot at the chosen score, and below it how many digits exp(-x) needs at each score, with the wall where a float ends. Move the score to see where the plain formula breaks while the curve stays calm.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"score","kind":"slider","label":{"en":"Score x","hi-Latn":"Score x"},"values":["-1000","-750","-705","-300","-6","-2","0","2","6","300","750","1000"],"start":5}],"marks":[{"type":"line","points":[[-10,0.0000454],[-9.75,0.00005829],[-9.5,0.00007485],[-9.25,0.0000961],[-9,0.0001234],[-8.75,0.0001584],[-8.5,0.0002034],[-8.25,0.0002612],[-8,0.0003354],[-7.75,0.0004306],[-7.5,0.0005528],[-7.25,0.0007097],[-7,0.0009111],[-6.75,0.00117],[-6.5,0.001501],[-6.25,0.001927],[-6,0.002473],[-5.75,0.003173],[-5.5,0.00407],[-5.25,0.00522],[-5,0.006693],[-4.75,0.008577],[-4.5,0.01099],[-4.25,0.01406],[-4,0.01799],[-3.75,0.02298],[-3.5,0.02931],[-3.25,0.03733],[-3,0.04743],[-2.75,0.06009],[-2.5,0.07586],[-2.25,0.09535],[-2,0.1192],[-1.75,0.148],[-1.5,0.1824],[-1.25,0.2227],[-1,0.2689],[-0.75,0.3208],[-0.5,0.3775],[-0.25,0.4378],[0,0.5]],"tone":"second"},{"type":"line","points":[[0,0.5],[0.25,0.5622],[0.5,0.6225],[0.75,0.6792],[1,0.7311],[1.25,0.7773],[1.5,0.8176],[1.75,0.852],[2,0.8808],[2.25,0.9047],[2.5,0.9241],[2.75,0.9399],[3,0.9526],[3.25,0.9627],[3.5,0.9707],[3.75,0.977],[4,0.982],[4.25,0.9859],[4.5,0.989],[4.75,0.9914],[5,0.9933],[5.25,0.9948],[5.5,0.9959],[5.75,0.9968],[6,0.9975],[6.25,0.9981],[6.5,0.9985],[6.75,0.9988],[7,0.9991],[7.25,0.9993],[7.5,0.9994],[7.75,0.9996],[8,0.9997],[8.25,0.9997],[8.5,0.9998],[8.75,0.9998],[9,0.9999],[9.25,0.9999],[9.5,0.9999],[9.75,0.9999],[10,1]],"tone":"main"},{"type":"dots","points":[[-10,0]],"tone":"bad","big":true},{"type":"words","at":[-6,0.75],"text":{"en":"negative scores","hi-Latn":"negative scores"},"tone":"second"},{"type":"words","at":[6,0.3],"text":{"en":"scores from 0 up","hi-Latn":"0 aur upar ke scores"},"tone":"main"},{"type":"rects","boxes":[[-1100,308.3,1100,480]],"tone":"bad"},{"type":"line","points":[[-1100,477.7],[1100,-477.7]],"tone":"mute"},{"type":"dots","points":[[-1000,434.3]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-750,325.7]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-10,6.643e-307]],"tone":"good","big":true},{"type":"dots","points":[[-705,306.2]],"tone":"good","big":true},{"type":"dots","points":[[-10,5.148e-131]],"tone":"good","big":true},{"type":"dots","points":[[-300,130.3]],"tone":"good","big":true},{"type":"dots","points":[[-6,0.002473]],"tone":"good","big":true},{"type":"dots","points":[[-6,2.606]],"tone":"good","big":true},{"type":"dots","points":[[-2,0.1192]],"tone":"good","big":true},{"type":"dots","points":[[-2,0.8686]],"tone":"good","big":true},{"type":"dots","points":[[0,0.5]],"tone":"good","big":true},{"type":"dots","points":[[0,0]],"tone":"good","big":true},{"type":"dots","points":[[2,0.8808]],"tone":"good","big":true},{"type":"dots","points":[[2,-0.8686]],"tone":"good","big":true},{"type":"dots","points":[[6,0.9975]],"tone":"good","big":true},{"type":"dots","points":[[6,-2.606]],"tone":"good","big":true},{"type":"dots","points":[[10,1]],"tone":"good","big":true},{"type":"dots","points":[[300,-130.3]],"tone":"good","big":true},{"type":"dots","points":[[750,-325.7]],"tone":"good","big":true},{"type":"dots","points":[[1000,-434.3]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Score -1000: exp(-x) is about 10 to the power 434, past the wall at 308. The plain formula overflows, yet the chance is just about 0.","hi-Latn":"Score -1000: exp(-x) lagbhag 10 ki power 434 hai, 308 wali deewar ke paar. Seedha formula overflow karta hai, par chance bas lagbhag 0 hai."},"panels":[{"type":"plot","x":[-10.5,10.5],"y":[-0.1,1.1],"marks":[0,1,2,3,4],"xLabel":"score x (cut at -10 and 10)","yLabel":"s(x)","title":{"en":"The chance is always from 0 to 1","hi-Latn":"Chance hamesha 0 se 1 tak"}},{"type":"plot","x":[-1100,1100],"y":[-480,480],"marks":[5,6,7],"xLabel":"score x","yLabel":"power of 10","title":{"en":"Size of exp(-x). Band: overflow","hi-Latn":"exp(-x) ka size. Patti: overflow"}}],"readouts":[{"label":"Score","value":"-1000"},{"label":"Chance","value":"0.0000","tone":"main"},{"label":"Plain formula","value":"overflow","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Score -750: exp(-x) is about 10 to the power 326, past the wall at 308. The plain formula overflows, yet the chance is just about 0.","hi-Latn":"Score -750: exp(-x) lagbhag 10 ki power 326 hai, 308 wali deewar ke paar. Seedha formula overflow karta hai, par chance bas lagbhag 0 hai."},"panels":[{"type":"plot","x":[-10.5,10.5],"y":[-0.1,1.1],"marks":[0,1,2,3,4],"xLabel":"score x (cut at -10 and 10)","yLabel":"s(x)","title":{"en":"The chance is always from 0 to 1","hi-Latn":"Chance hamesha 0 se 1 tak"}},{"type":"plot","x":[-1100,1100],"y":[-480,480],"marks":[5,6,8],"xLabel":"score x","yLabel":"power of 10","title":{"en":"Size of exp(-x). Band: overflow","hi-Latn":"exp(-x) ka size. Patti: overflow"}}],"readouts":[{"label":"Score","value":"-750"},{"label":"Chance","value":"0.0000","tone":"main"},{"label":"Plain formula","value":"overflow","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Score -705: exp(-x) is about 10 to the power 306, which fits in a float. The chance is 0.0000.","hi-Latn":"Score -705: exp(-x) lagbhag 10 ki power 306 hai, jo float mein aata hai. Chance 0.0000 hai."},"panels":[{"type":"plot","x":[-10.5,10.5],"y":[-0.1,1.1],"marks":[0,1,9,3,4],"xLabel":"score x (cut at -10 and 10)","yLabel":"s(x)","title":{"en":"The chance is always from 0 to 1","hi-Latn":"Chance hamesha 0 se 1 tak"}},{"type":"plot","x":[-1100,1100],"y":[-480,480],"marks":[5,6,10],"xLabel":"score x","yLabel":"power of 10","title":{"en":"Size of exp(-x). Band: overflow","hi-Latn":"exp(-x) ka size. Patti: overflow"}}],"readouts":[{"label":"Score","value":"-705"},{"label":"Chance","value":"0.0000","tone":"main"},{"label":"Plain formula","value":"works","tone":"good"}]}]},{"frames":[{"caption":{"en":"Score -300: exp(-x) is about 10 to the power 130, which fits in a float. The chance is 0.0000.","hi-Latn":"Score -300: exp(-x) lagbhag 10 ki power 130 hai, jo float mein aata hai. Chance 0.0000 hai."},"panels":[{"type":"plot","x":[-10.5,10.5],"y":[-0.1,1.1],"marks":[0,1,11,3,4],"xLabel":"score x (cut at -10 and 10)","yLabel":"s(x)","title":{"en":"The chance is always from 0 to 1","hi-Latn":"Chance hamesha 0 se 1 tak"}},{"type":"plot","x":[-1100,1100],"y":[-480,480],"marks":[5,6,12],"xLabel":"score x","yLabel":"power of 10","title":{"en":"Size of exp(-x). Band: overflow","hi-Latn":"exp(-x) ka size. Patti: overflow"}}],"readouts":[{"label":"Score","value":"-300"},{"label":"Chance","value":"0.0000","tone":"main"},{"label":"Plain formula","value":"works","tone":"good"}]}]},{"frames":[{"caption":{"en":"Score -6: exp(-x) is about 10 to the power 3, which fits in a float. The chance is 0.0025.","hi-Latn":"Score -6: exp(-x) lagbhag 10 ki power 3 hai, jo float mein aata hai. Chance 0.0025 hai."},"panels":[{"type":"plot","x":[-10.5,10.5],"y":[-0.1,1.1],"marks":[0,1,13,3,4],"xLabel":"score x (cut at -10 and 10)","yLabel":"s(x)","title":{"en":"The chance is always from 0 to 1","hi-Latn":"Chance hamesha 0 se 1 tak"}},{"type":"plot","x":[-1100,1100],"y":[-480,480],"marks":[5,6,14],"xLabel":"score x","yLabel":"power of 10","title":{"en":"Size of exp(-x). Band: overflow","hi-Latn":"exp(-x) ka size. Patti: overflow"}}],"readouts":[{"label":"Score","value":"-6"},{"label":"Chance","value":"0.0025","tone":"main"},{"label":"Plain formula","value":"works","tone":"good"}]}]},{"frames":[{"caption":{"en":"Score -2: exp(-x) is about 10 to the power 1, which fits in a float. The chance is 0.1192.","hi-Latn":"Score -2: exp(-x) lagbhag 10 ki power 1 hai, jo float mein aata hai. Chance 0.1192 hai."},"panels":[{"type":"plot","x":[-10.5,10.5],"y":[-0.1,1.1],"marks":[0,1,15,3,4],"xLabel":"score x (cut at -10 and 10)","yLabel":"s(x)","title":{"en":"The chance is always from 0 to 1","hi-Latn":"Chance hamesha 0 se 1 tak"}},{"type":"plot","x":[-1100,1100],"y":[-480,480],"marks":[5,6,16],"xLabel":"score x","yLabel":"power of 10","title":{"en":"Size of exp(-x). Band: overflow","hi-Latn":"exp(-x) ka size. Patti: overflow"}}],"readouts":[{"label":"Score","value":"-2"},{"label":"Chance","value":"0.1192","tone":"main"},{"label":"Plain formula","value":"works","tone":"good"}]}]},{"frames":[{"caption":{"en":"Score 0: exp(-x) is about 10 to the power 0, which fits in a float. The chance is 0.5000.","hi-Latn":"Score 0: exp(-x) lagbhag 10 ki power 0 hai, jo float mein aata hai. Chance 0.5000 hai."},"panels":[{"type":"plot","x":[-10.5,10.5],"y":[-0.1,1.1],"marks":[0,1,17,3,4],"xLabel":"score x (cut at -10 and 10)","yLabel":"s(x)","title":{"en":"The chance is always from 0 to 1","hi-Latn":"Chance hamesha 0 se 1 tak"}},{"type":"plot","x":[-1100,1100],"y":[-480,480],"marks":[5,6,18],"xLabel":"score x","yLabel":"power of 10","title":{"en":"Size of exp(-x). Band: overflow","hi-Latn":"exp(-x) ka size. Patti: overflow"}}],"readouts":[{"label":"Score","value":"0"},{"label":"Chance","value":"0.5000","tone":"main"},{"label":"Plain formula","value":"works","tone":"good"}]}]},{"frames":[{"caption":{"en":"Score 2: exp(-x) is about 10 to the power -1, which fits in a float. The chance is 0.8808.","hi-Latn":"Score 2: exp(-x) lagbhag 10 ki power -1 hai, jo float mein aata hai. Chance 0.8808 hai."},"panels":[{"type":"plot","x":[-10.5,10.5],"y":[-0.1,1.1],"marks":[0,1,19,3,4],"xLabel":"score x (cut at -10 and 10)","yLabel":"s(x)","title":{"en":"The chance is always from 0 to 1","hi-Latn":"Chance hamesha 0 se 1 tak"}},{"type":"plot","x":[-1100,1100],"y":[-480,480],"marks":[5,6,20],"xLabel":"score x","yLabel":"power of 10","title":{"en":"Size of exp(-x). Band: overflow","hi-Latn":"exp(-x) ka size. Patti: overflow"}}],"readouts":[{"label":"Score","value":"2"},{"label":"Chance","value":"0.8808","tone":"main"},{"label":"Plain formula","value":"works","tone":"good"}]}]},{"frames":[{"caption":{"en":"Score 6: exp(-x) is about 10 to the power -3, which fits in a float. The chance is 0.9975.","hi-Latn":"Score 6: exp(-x) lagbhag 10 ki power -3 hai, jo float mein aata hai. Chance 0.9975 hai."},"panels":[{"type":"plot","x":[-10.5,10.5],"y":[-0.1,1.1],"marks":[0,1,21,3,4],"xLabel":"score x (cut at -10 and 10)","yLabel":"s(x)","title":{"en":"The chance is always from 0 to 1","hi-Latn":"Chance hamesha 0 se 1 tak"}},{"type":"plot","x":[-1100,1100],"y":[-480,480],"marks":[5,6,22],"xLabel":"score x","yLabel":"power of 10","title":{"en":"Size of exp(-x). Band: overflow","hi-Latn":"exp(-x) ka size. Patti: overflow"}}],"readouts":[{"label":"Score","value":"6"},{"label":"Chance","value":"0.9975","tone":"main"},{"label":"Plain formula","value":"works","tone":"good"}]}]},{"frames":[{"caption":{"en":"Score 300: exp(-x) is about 10 to the power -130, which fits in a float. The chance is 1.0000.","hi-Latn":"Score 300: exp(-x) lagbhag 10 ki power -130 hai, jo float mein aata hai. Chance 1.0000 hai."},"panels":[{"type":"plot","x":[-10.5,10.5],"y":[-0.1,1.1],"marks":[0,1,23,3,4],"xLabel":"score x (cut at -10 and 10)","yLabel":"s(x)","title":{"en":"The chance is always from 0 to 1","hi-Latn":"Chance hamesha 0 se 1 tak"}},{"type":"plot","x":[-1100,1100],"y":[-480,480],"marks":[5,6,24],"xLabel":"score x","yLabel":"power of 10","title":{"en":"Size of exp(-x). Band: overflow","hi-Latn":"exp(-x) ka size. Patti: overflow"}}],"readouts":[{"label":"Score","value":"300"},{"label":"Chance","value":"1.0000","tone":"main"},{"label":"Plain formula","value":"works","tone":"good"}]}]},{"frames":[{"caption":{"en":"Score 750: exp(-x) is about 10 to the power -326, too small for a float, so it becomes 0. The chance is 1.0000.","hi-Latn":"Score 750: exp(-x) lagbhag 10 ki power -326 hai, float ke liye bahut chhota, isliye 0 ban jaata hai. Chance 1.0000 hai."},"panels":[{"type":"plot","x":[-10.5,10.5],"y":[-0.1,1.1],"marks":[0,1,23,3,4],"xLabel":"score x (cut at -10 and 10)","yLabel":"s(x)","title":{"en":"The chance is always from 0 to 1","hi-Latn":"Chance hamesha 0 se 1 tak"}},{"type":"plot","x":[-1100,1100],"y":[-480,480],"marks":[5,6,25],"xLabel":"score x","yLabel":"power of 10","title":{"en":"Size of exp(-x). Band: overflow","hi-Latn":"exp(-x) ka size. Patti: overflow"}}],"readouts":[{"label":"Score","value":"750"},{"label":"Chance","value":"1.0000","tone":"main"},{"label":"Plain formula","value":"works","tone":"good"}]}]},{"frames":[{"caption":{"en":"Score 1000: exp(-x) is about 10 to the power -434, too small for a float, so it becomes 0. The chance is 1.0000.","hi-Latn":"Score 1000: exp(-x) lagbhag 10 ki power -434 hai, float ke liye bahut chhota, isliye 0 ban jaata hai. Chance 1.0000 hai."},"panels":[{"type":"plot","x":[-10.5,10.5],"y":[-0.1,1.1],"marks":[0,1,23,3,4],"xLabel":"score x (cut at -10 and 10)","yLabel":"s(x)","title":{"en":"The chance is always from 0 to 1","hi-Latn":"Chance hamesha 0 se 1 tak"}},{"type":"plot","x":[-1100,1100],"y":[-480,480],"marks":[5,6,26],"xLabel":"score x","yLabel":"power of 10","title":{"en":"Size of exp(-x). Band: overflow","hi-Latn":"exp(-x) ka size. Patti: overflow"}}],"readouts":[{"label":"Score","value":"1000"},{"label":"Chance","value":"1.0000","tone":"main"},{"label":"Plain formula","value":"works","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does `1 / (1 + np.exp(-x))` fail for x = -1000, and what is the cure?",
+    "back": "$\\exp(1000)$ is larger than any float: overflow. For negative x use $\\exp(x) / (1 + \\exp(x))$, which has the same value, so exp never gets a positive number."
+  },
+  "related": [
+    "ml-many-tiny-chances-one-log",
+    "ml-absent-marks-not-a-number"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har score ka chance, kitna bhi bada ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n` aur shabd `int` ya `float`, yaani array ka type; phir `n` scores.",
+      "output_format": "Har case ke liye ek line, `n` chances, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `-10000 ≤ score ≤ 10000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek score hamesha hota hai.",
+        "floating": "Chances 0.000001 ki chhoot ke saath dekhe jaate hain. Overflow ya galat step par program error dekar ruk jaata hai."
+      },
+      "hints": [
+        "Kin scores par $\\exp(-x)$ bahut bada hai, aur kin par zyada se zyada 1?",
+        "Fraction ke upar aur neeche ko $\\exp(x)$ se guna karo. Usi value ka doosra formula milta hai. Wo kin scores par surakshit hai?",
+        "$t = \\exp(-|x|)$ kabhi 1 se upar nahi jaata, aur dono formula isse likhe ja sakte hain: ek 0 aur us se bade scores ke liye, ek negative ke liye. Har jagah dono results mein se sahi wala chuno."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Scores ek ek karke lo aur decimal numbers use karo jinki range float se bahut badi hai, isliye formula jaisa hai waisa hi chalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Exp sirf minus x ke size ka lo, jo zyada se zyada 1 hai, aur sign ke hisaab se fraction ka sahi roop lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Score 0 par 1 / (1 + 1) = 0.5. -1000 par seedhe formula ko exp(1000) chahiye, jo overflow karta hai, par jawab bas 0 hai. Doosra case integer array hai aur phir bhi decimals milte hain."
+            },
+            {
+              "explanation": "-0.5 aur 0.5 ke chances ka jod 1 hai: curve dono taraf ek jaisa hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "S-curve par chune hue score ka dot, aur neeche har score par exp(-x) ko kitne digits chahiye, saath mein wo deewar jahan float khatam hota hai. Score hilao aur dekho ki seedha formula kahan toot-ta hai jabki curve shaant rehta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "x = -1000 par `1 / (1 + np.exp(-x))` kyun toot-ta hai, aur ilaaj kya hai?",
+        "back": "$\\exp(1000)$ har float se bada hai: overflow. Negative x par $\\exp(x) / (1 + \\exp(x))$ lo, value wahi hai, aur exp ko kabhi positive number nahi milta."
+      }
+    }
+  }
+}

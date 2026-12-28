@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-error-that-grows-with-class",
+  "version": 1,
+  "title": "Perfect guesses, yet a big error",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "debugging"
+    ],
+    "patterns": [
+      "broadcasting",
+      "shape-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school story, numbers, broken program and tests; the classic idea of a mean squared error and a well-known kind of shape bug.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "From loops to vectors",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`; then the `n` guesses; then the `n` true marks.",
+  "output_format": "For every case one line: the mean squared error with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `the sum of n over all cases ≤ 5000`\n- `0 ≤ guess, true mark ≤ 100, at most 1 decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "guess",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "truth",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one child.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-program-as-it-was.py"
+      },
+      "expect": "WA",
+      "why": "The broken program itself: every guess is compared with every child's true mark, not only with its own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-squares-after-the-average.py"
+      },
+      "expect": "WA",
+      "why": "Fixes the shapes but takes the average first and squares it, so errors up and down cancel each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-the-big-table-by-n.py"
+      },
+      "expect": "WA",
+      "why": "Sees that the count is wrong and divides by n, but still adds up the differences of all pairs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3\n40 52 65\n42 50 65\n1\n7\n10\n",
+          "expected": "2.666667\n9.000000\n",
+          "explanation": "In case 1 the differences are -2, 2 and 0. Their squares are 4, 4 and 0, and 8 / 3 = 2.666667. In case 2 the only difference is -3, so the answer is 9."
+        },
+        {
+          "input": "1\n3\n10 20 30\n10 20 30\n",
+          "expected": "0.000000\n",
+          "explanation": "Every guess is right, so every difference is 0 and so is the average. The broken program says 133.333333 here."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n55.5\n55.5\n",
+          "note": "one child, perfect guess"
+        },
+        {
+          "input": "1\n2\n0 1\n1 0\n",
+          "note": "two children, guesses swapped"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n0 100 0 100\n100 0 100 0\n",
+          "note": "as wrong as possible, both ways"
+        },
+        {
+          "input": "1\n3\n0 50 99.9\n0.1 50 100\n",
+          "note": "the smallest difference"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n40 40 40\n45 45 45\n",
+          "note": "all guesses the same and all truths the same"
+        },
+        {
+          "input": "1\n4\n50 50 50 50\n20 40 60 80\n",
+          "note": "all guesses the same, truths different"
+        },
+        {
+          "input": "1\n2\n30 70\n40 60\n",
+          "note": "errors that cancel each other"
+        },
+        {
+          "input": "1\n5\n0 100 0 100 50\n0 100 0 100 50\n",
+          "note": "perfect guesses with far apart marks"
+        },
+        {
+          "input": "1\n5\n60 61 62 63 0\n60 61 62 63 90\n",
+          "note": "one child is far off"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          6,
+          "any"
+        ],
+        [
+          12,
+          30,
+          5,
+          "whole"
+        ],
+        [
+          13,
+          30,
+          8,
+          "near"
+        ],
+        [
+          14,
+          40,
+          4,
+          "perfect"
+        ],
+        [
+          15,
+          40,
+          10,
+          "cancel"
+        ],
+        [
+          16,
+          60,
+          12,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          2000,
+          "perfect"
+        ],
+        [
+          32,
+          5,
+          1000,
+          "cancel"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For three children there should be three differences. How many does the program make? Print the shape of the difference and see.",
+    "Compare the shapes `(n, 1)` and `(n,)` from the right, as broadcasting does. What does the 1 meet, and what happens to it?",
+    "Both arrays must have the same shape before the minus sign. Make the guesses a plain list of `n` numbers too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Walk over the children with one loop, add up the squares of their own differences and divide by their number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Turn the one-column table of guesses into a plain list of n numbers, so that each guess meets only its own truth."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Circles are true marks and squares are guesses. Child by child the gap is squared and joins the mean, while bars compare that mean with the number the broken program prints. Sliders set the class size and how wrong the guesses are.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"slider","label":{"en":"Children","hi-Latn":"Bachche"},"values":["1","3","4","5"],"start":2},{"id":"miss","kind":"slider","label":{"en":"Size of the misses","hi-Latn":"Guess kitne galat hain"},"values":["0","4","8"],"start":1}],"marks":[{"type":"rects","boxes":[[0.7,0,1.3,100]],"tone":"mute"},{"type":"dots","points":[[1,30]],"tone":"second","big":true},{"type":"dots","points":[[1,30]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[1,34,1,30]],"tone":"main"},{"type":"dots","points":[[1,34]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[1,38,1,30]],"tone":"main"},{"type":"dots","points":[[1,38]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[1,30],[2,70],[3,45]],"tone":"second","big":true},{"type":"dots","points":[[1,30],[2,70],[3,45]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[1.7,0,2.3,100]],"tone":"mute"},{"type":"rects","boxes":[[2.7,0,3.3,100]],"tone":"mute"},{"type":"dots","points":[[1,34],[2,62],[3,49]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[1,34,1,30],[2,62,2,70]],"tone":"main"},{"type":"segments","pairs":[[1,34,1,30],[2,62,2,70],[3,49,3,45]],"tone":"main"},{"type":"dots","points":[[1,38],[2,54],[3,53]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[1,38,1,30],[2,54,2,70]],"tone":"main"},{"type":"segments","pairs":[[1,38,1,30],[2,54,2,70],[3,53,3,45]],"tone":"main"},{"type":"dots","points":[[1,30],[2,70],[3,45],[4,85]],"tone":"second","big":true},{"type":"dots","points":[[1,30],[2,70],[3,45],[4,85]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[3.7,0,4.3,100]],"tone":"mute"},{"type":"dots","points":[[1,34],[2,62],[3,49],[4,81]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[1,34,1,30],[2,62,2,70],[3,49,3,45],[4,81,4,85]],"tone":"main"},{"type":"dots","points":[[1,38],[2,54],[3,53],[4,77]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[1,38,1,30],[2,54,2,70],[3,53,3,45],[4,77,4,85]],"tone":"main"},{"type":"dots","points":[[1,30],[2,70],[3,45],[4,85],[5,60]],"tone":"second","big":true},{"type":"dots","points":[[1,30],[2,70],[3,45],[4,85],[5,60]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[4.7,0,5.3,100]],"tone":"mute"},{"type":"dots","points":[[1,34],[2,62],[3,49],[4,81],[5,68]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[1,34,1,30],[2,62,2,70],[3,49,3,45],[4,81,4,85],[5,68,5,60]],"tone":"main"},{"type":"dots","points":[[1,38],[2,54],[3,53],[4,77],[5,76]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[1,38,1,30],[2,54,2,70],[3,53,3,45],[4,77,4,85],[5,76,5,60]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Child 1: guess 30, truth 30, gap 0, square 0. Mean so far: 0. The right answer is 0, the program prints 0.","hi-Latn":"Bachcha 1: guess 30, sach 30, gap 0, square 0. Ab tak ka mean: 0. Sahi jawab 0 hai, program 0 print karta hai."},"panels":[{"type":"plot","x":[0.5,1.5],"y":[0,100],"marks":[0,1,2],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[0,0],"range":[0,1000],"tones":["good","good"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"0","tone":"main"},{"label":"Mean so far","value":"0","tone":"good"},{"label":"Program prints","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Child 1: guess 34, truth 30, gap 4, square 16. Mean so far: 16. The right answer is 16, the program prints 16.","hi-Latn":"Bachcha 1: guess 34, sach 30, gap 4, square 16. Ab tak ka mean: 16. Sahi jawab 16 hai, program 16 print karta hai."},"panels":[{"type":"plot","x":[0.5,1.5],"y":[0,100],"marks":[3,0,1,4],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[16,16],"range":[0,1000],"tones":["good","good"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"16","tone":"main"},{"label":"Mean so far","value":"16","tone":"good"},{"label":"Program prints","value":"16","tone":"good"}]}]},{"frames":[{"caption":{"en":"Child 1: guess 38, truth 30, gap 8, square 64. Mean so far: 64. The right answer is 64, the program prints 64.","hi-Latn":"Bachcha 1: guess 38, sach 30, gap 8, square 64. Ab tak ka mean: 64. Sahi jawab 64 hai, program 64 print karta hai."},"panels":[{"type":"plot","x":[0.5,1.5],"y":[0,100],"marks":[5,0,1,6],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[64,64],"range":[0,1000],"tones":["good","good"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"64","tone":"main"},{"label":"Mean so far","value":"64","tone":"good"},{"label":"Program prints","value":"64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Child 1: guess 30, truth 30, gap 0, square 0. Mean so far: 0.","hi-Latn":"Bachcha 1: guess 30, sach 30, gap 0, square 0. Ab tak ka mean: 0."},"panels":[{"type":"plot","x":[0.5,3.5],"y":[0,100],"marks":[0,7,8],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[0,544.4],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"0","tone":"main"},{"label":"Mean so far","value":"0","tone":"main"},{"label":"Program prints","value":"544.4","tone":"bad"}]},{"caption":{"en":"Child 2: guess 70, truth 70, gap 0, square 0. Mean so far: 0.","hi-Latn":"Bachcha 2: guess 70, sach 70, gap 0, square 0. Ab tak ka mean: 0."},"panels":[{"type":"plot","x":[0.5,3.5],"y":[0,100],"marks":[9,7,8],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[0,544.4],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"0","tone":"main"},{"label":"Mean so far","value":"0","tone":"main"},{"label":"Program prints","value":"544.4","tone":"bad"}]},{"caption":{"en":"Child 3: guess 45, truth 45, gap 0, square 0. Mean so far: 0. The right answer is 0, the program prints 544.4.","hi-Latn":"Bachcha 3: guess 45, sach 45, gap 0, square 0. Ab tak ka mean: 0. Sahi jawab 0 hai, program 544.4 print karta hai."},"panels":[{"type":"plot","x":[0.5,3.5],"y":[0,100],"marks":[10,7,8],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[0,544.4],"range":[0,1000],"tones":["good","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"0","tone":"main"},{"label":"Mean so far","value":"0","tone":"good"},{"label":"Program prints","value":"544.4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Child 1: guess 34, truth 30, gap 4, square 16. Mean so far: 16.","hi-Latn":"Bachcha 1: guess 34, sach 30, gap 4, square 16. Ab tak ka mean: 16."},"panels":[{"type":"plot","x":[0.5,3.5],"y":[0,100],"marks":[3,0,7,11],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[16,403.1],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"16","tone":"main"},{"label":"Mean so far","value":"16","tone":"main"},{"label":"Program prints","value":"403.1","tone":"bad"}]},{"caption":{"en":"Child 2: guess 62, truth 70, gap -8, square 64. Mean so far: 40.","hi-Latn":"Bachcha 2: guess 62, sach 70, gap -8, square 64. Ab tak ka mean: 40."},"panels":[{"type":"plot","x":[0.5,3.5],"y":[0,100],"marks":[12,9,7,11],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[40,403.1],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"64","tone":"main"},{"label":"Mean so far","value":"40","tone":"main"},{"label":"Program prints","value":"403.1","tone":"bad"}]},{"caption":{"en":"Child 3: guess 49, truth 45, gap 4, square 16. Mean so far: 32. The right answer is 32, the program prints 403.1.","hi-Latn":"Bachcha 3: guess 49, sach 45, gap 4, square 16. Ab tak ka mean: 32. Sahi jawab 32 hai, program 403.1 print karta hai."},"panels":[{"type":"plot","x":[0.5,3.5],"y":[0,100],"marks":[13,10,7,11],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[32,403.1],"range":[0,1000],"tones":["good","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"16","tone":"main"},{"label":"Mean so far","value":"32","tone":"good"},{"label":"Program prints","value":"403.1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Child 1: guess 38, truth 30, gap 8, square 64. Mean so far: 64.","hi-Latn":"Bachcha 1: guess 38, sach 30, gap 8, square 64. Ab tak ka mean: 64."},"panels":[{"type":"plot","x":[0.5,3.5],"y":[0,100],"marks":[5,0,7,14],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[64,325.8],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"64","tone":"main"},{"label":"Mean so far","value":"64","tone":"main"},{"label":"Program prints","value":"325.8","tone":"bad"}]},{"caption":{"en":"Child 2: guess 54, truth 70, gap -16, square 256. Mean so far: 160.","hi-Latn":"Bachcha 2: guess 54, sach 70, gap -16, square 256. Ab tak ka mean: 160."},"panels":[{"type":"plot","x":[0.5,3.5],"y":[0,100],"marks":[15,9,7,14],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[160,325.8],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"256","tone":"main"},{"label":"Mean so far","value":"160","tone":"main"},{"label":"Program prints","value":"325.8","tone":"bad"}]},{"caption":{"en":"Child 3: guess 53, truth 45, gap 8, square 64. Mean so far: 128. The right answer is 128, the program prints 325.8.","hi-Latn":"Bachcha 3: guess 53, sach 45, gap 8, square 64. Ab tak ka mean: 128. Sahi jawab 128 hai, program 325.8 print karta hai."},"panels":[{"type":"plot","x":[0.5,3.5],"y":[0,100],"marks":[16,10,7,14],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[128,325.8],"range":[0,1000],"tones":["good","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"64","tone":"main"},{"label":"Mean so far","value":"128","tone":"good"},{"label":"Program prints","value":"325.8","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Child 1: guess 30, truth 30, gap 0, square 0. Mean so far: 0.","hi-Latn":"Bachcha 1: guess 30, sach 30, gap 0, square 0. Ab tak ka mean: 0."},"panels":[{"type":"plot","x":[0.5,4.5],"y":[0,100],"marks":[0,17,18],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[0,912.5],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"0","tone":"main"},{"label":"Mean so far","value":"0","tone":"main"},{"label":"Program prints","value":"912.5","tone":"bad"}]},{"caption":{"en":"Child 2: guess 70, truth 70, gap 0, square 0. Mean so far: 0.","hi-Latn":"Bachcha 2: guess 70, sach 70, gap 0, square 0. Ab tak ka mean: 0."},"panels":[{"type":"plot","x":[0.5,4.5],"y":[0,100],"marks":[9,17,18],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[0,912.5],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"0","tone":"main"},{"label":"Mean so far","value":"0","tone":"main"},{"label":"Program prints","value":"912.5","tone":"bad"}]},{"caption":{"en":"Child 3: guess 45, truth 45, gap 0, square 0. Mean so far: 0.","hi-Latn":"Bachcha 3: guess 45, sach 45, gap 0, square 0. Ab tak ka mean: 0."},"panels":[{"type":"plot","x":[0.5,4.5],"y":[0,100],"marks":[10,17,18],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[0,912.5],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"0","tone":"main"},{"label":"Mean so far","value":"0","tone":"main"},{"label":"Program prints","value":"912.5","tone":"bad"}]},{"caption":{"en":"Child 4: guess 85, truth 85, gap 0, square 0. Mean so far: 0. The right answer is 0, the program prints 912.5.","hi-Latn":"Bachcha 4: guess 85, sach 85, gap 0, square 0. Ab tak ka mean: 0. Sahi jawab 0 hai, program 912.5 print karta hai."},"panels":[{"type":"plot","x":[0.5,4.5],"y":[0,100],"marks":[19,17,18],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[0,912.5],"range":[0,1000],"tones":["good","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"0","tone":"main"},{"label":"Mean so far","value":"0","tone":"good"},{"label":"Program prints","value":"912.5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Child 1: guess 34, truth 30, gap 4, square 16. Mean so far: 16.","hi-Latn":"Bachcha 1: guess 34, sach 30, gap 4, square 16. Ab tak ka mean: 16."},"panels":[{"type":"plot","x":[0.5,4.5],"y":[0,100],"marks":[3,0,17,20],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[16,755.5],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"16","tone":"main"},{"label":"Mean so far","value":"16","tone":"main"},{"label":"Program prints","value":"755.5","tone":"bad"}]},{"caption":{"en":"Child 2: guess 62, truth 70, gap -8, square 64. Mean so far: 40.","hi-Latn":"Bachcha 2: guess 62, sach 70, gap -8, square 64. Ab tak ka mean: 40."},"panels":[{"type":"plot","x":[0.5,4.5],"y":[0,100],"marks":[12,9,17,20],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[40,755.5],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"64","tone":"main"},{"label":"Mean so far","value":"40","tone":"main"},{"label":"Program prints","value":"755.5","tone":"bad"}]},{"caption":{"en":"Child 3: guess 49, truth 45, gap 4, square 16. Mean so far: 32.","hi-Latn":"Bachcha 3: guess 49, sach 45, gap 4, square 16. Ab tak ka mean: 32."},"panels":[{"type":"plot","x":[0.5,4.5],"y":[0,100],"marks":[13,10,17,20],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[32,755.5],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"16","tone":"main"},{"label":"Mean so far","value":"32","tone":"main"},{"label":"Program prints","value":"755.5","tone":"bad"}]},{"caption":{"en":"Child 4: guess 81, truth 85, gap -4, square 16. Mean so far: 28. The right answer is 28, the program prints 755.5.","hi-Latn":"Bachcha 4: guess 81, sach 85, gap -4, square 16. Ab tak ka mean: 28. Sahi jawab 28 hai, program 755.5 print karta hai."},"panels":[{"type":"plot","x":[0.5,4.5],"y":[0,100],"marks":[21,19,17,20],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[28,755.5],"range":[0,1000],"tones":["good","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"16","tone":"main"},{"label":"Mean so far","value":"28","tone":"good"},{"label":"Program prints","value":"755.5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Child 1: guess 38, truth 30, gap 8, square 64. Mean so far: 64.","hi-Latn":"Bachcha 1: guess 38, sach 30, gap 8, square 64. Ab tak ka mean: 64."},"panels":[{"type":"plot","x":[0.5,4.5],"y":[0,100],"marks":[5,0,17,22],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[64,654.5],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"64","tone":"main"},{"label":"Mean so far","value":"64","tone":"main"},{"label":"Program prints","value":"654.5","tone":"bad"}]},{"caption":{"en":"Child 2: guess 54, truth 70, gap -16, square 256. Mean so far: 160.","hi-Latn":"Bachcha 2: guess 54, sach 70, gap -16, square 256. Ab tak ka mean: 160."},"panels":[{"type":"plot","x":[0.5,4.5],"y":[0,100],"marks":[15,9,17,22],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[160,654.5],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"256","tone":"main"},{"label":"Mean so far","value":"160","tone":"main"},{"label":"Program prints","value":"654.5","tone":"bad"}]},{"caption":{"en":"Child 3: guess 53, truth 45, gap 8, square 64. Mean so far: 128.","hi-Latn":"Bachcha 3: guess 53, sach 45, gap 8, square 64. Ab tak ka mean: 128."},"panels":[{"type":"plot","x":[0.5,4.5],"y":[0,100],"marks":[16,10,17,22],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[128,654.5],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"64","tone":"main"},{"label":"Mean so far","value":"128","tone":"main"},{"label":"Program prints","value":"654.5","tone":"bad"}]},{"caption":{"en":"Child 4: guess 77, truth 85, gap -8, square 64. Mean so far: 112. The right answer is 112, the program prints 654.5.","hi-Latn":"Bachcha 4: guess 77, sach 85, gap -8, square 64. Ab tak ka mean: 112. Sahi jawab 112 hai, program 654.5 print karta hai."},"panels":[{"type":"plot","x":[0.5,4.5],"y":[0,100],"marks":[23,19,17,22],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[112,654.5],"range":[0,1000],"tones":["good","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"64","tone":"main"},{"label":"Mean so far","value":"112","tone":"good"},{"label":"Program prints","value":"654.5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Child 1: guess 30, truth 30, gap 0, square 0. Mean so far: 0.","hi-Latn":"Bachcha 1: guess 30, sach 30, gap 0, square 0. Ab tak ka mean: 0."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[0,24,25],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[0,732],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"0","tone":"main"},{"label":"Mean so far","value":"0","tone":"main"},{"label":"Program prints","value":"732","tone":"bad"}]},{"caption":{"en":"Child 2: guess 70, truth 70, gap 0, square 0. Mean so far: 0.","hi-Latn":"Bachcha 2: guess 70, sach 70, gap 0, square 0. Ab tak ka mean: 0."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[9,24,25],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[0,732],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"0","tone":"main"},{"label":"Mean so far","value":"0","tone":"main"},{"label":"Program prints","value":"732","tone":"bad"}]},{"caption":{"en":"Child 3: guess 45, truth 45, gap 0, square 0. Mean so far: 0.","hi-Latn":"Bachcha 3: guess 45, sach 45, gap 0, square 0. Ab tak ka mean: 0."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[10,24,25],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[0,732],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"0","tone":"main"},{"label":"Mean so far","value":"0","tone":"main"},{"label":"Program prints","value":"732","tone":"bad"}]},{"caption":{"en":"Child 4: guess 85, truth 85, gap 0, square 0. Mean so far: 0.","hi-Latn":"Bachcha 4: guess 85, sach 85, gap 0, square 0. Ab tak ka mean: 0."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[19,24,25],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[0,732],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"0","tone":"main"},{"label":"Mean so far","value":"0","tone":"main"},{"label":"Program prints","value":"732","tone":"bad"}]},{"caption":{"en":"Child 5: guess 60, truth 60, gap 0, square 0. Mean so far: 0. The right answer is 0, the program prints 732.","hi-Latn":"Bachcha 5: guess 60, sach 60, gap 0, square 0. Ab tak ka mean: 0. Sahi jawab 0 hai, program 732 print karta hai."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[26,24,25],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[0,732],"range":[0,1000],"tones":["good","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"0","tone":"main"},{"label":"Mean so far","value":"0","tone":"good"},{"label":"Program prints","value":"732","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Child 1: guess 34, truth 30, gap 4, square 16. Mean so far: 16.","hi-Latn":"Bachcha 1: guess 34, sach 30, gap 4, square 16. Ab tak ka mean: 16."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[3,0,24,27],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[16,626.4],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"16","tone":"main"},{"label":"Mean so far","value":"16","tone":"main"},{"label":"Program prints","value":"626.4","tone":"bad"}]},{"caption":{"en":"Child 2: guess 62, truth 70, gap -8, square 64. Mean so far: 40.","hi-Latn":"Bachcha 2: guess 62, sach 70, gap -8, square 64. Ab tak ka mean: 40."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[12,9,24,27],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[40,626.4],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"64","tone":"main"},{"label":"Mean so far","value":"40","tone":"main"},{"label":"Program prints","value":"626.4","tone":"bad"}]},{"caption":{"en":"Child 3: guess 49, truth 45, gap 4, square 16. Mean so far: 32.","hi-Latn":"Bachcha 3: guess 49, sach 45, gap 4, square 16. Ab tak ka mean: 32."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[13,10,24,27],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[32,626.4],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"16","tone":"main"},{"label":"Mean so far","value":"32","tone":"main"},{"label":"Program prints","value":"626.4","tone":"bad"}]},{"caption":{"en":"Child 4: guess 81, truth 85, gap -4, square 16. Mean so far: 28.","hi-Latn":"Bachcha 4: guess 81, sach 85, gap -4, square 16. Ab tak ka mean: 28."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[21,19,24,27],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[28,626.4],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"16","tone":"main"},{"label":"Mean so far","value":"28","tone":"main"},{"label":"Program prints","value":"626.4","tone":"bad"}]},{"caption":{"en":"Child 5: guess 68, truth 60, gap 8, square 64. Mean so far: 35.2. The right answer is 35.2, the program prints 626.4.","hi-Latn":"Bachcha 5: guess 68, sach 60, gap 8, square 64. Ab tak ka mean: 35.2. Sahi jawab 35.2 hai, program 626.4 print karta hai."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[28,26,24,27],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[35.2,626.4],"range":[0,1000],"tones":["good","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"64","tone":"main"},{"label":"Mean so far","value":"35.2","tone":"good"},{"label":"Program prints","value":"626.4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Child 1: guess 38, truth 30, gap 8, square 64. Mean so far: 64.","hi-Latn":"Bachcha 1: guess 38, sach 30, gap 8, square 64. Ab tak ka mean: 64."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[5,0,24,29],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[64,591.2],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"64","tone":"main"},{"label":"Mean so far","value":"64","tone":"main"},{"label":"Program prints","value":"591.2","tone":"bad"}]},{"caption":{"en":"Child 2: guess 54, truth 70, gap -16, square 256. Mean so far: 160.","hi-Latn":"Bachcha 2: guess 54, sach 70, gap -16, square 256. Ab tak ka mean: 160."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[15,9,24,29],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[160,591.2],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"256","tone":"main"},{"label":"Mean so far","value":"160","tone":"main"},{"label":"Program prints","value":"591.2","tone":"bad"}]},{"caption":{"en":"Child 3: guess 53, truth 45, gap 8, square 64. Mean so far: 128.","hi-Latn":"Bachcha 3: guess 53, sach 45, gap 8, square 64. Ab tak ka mean: 128."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[16,10,24,29],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[128,591.2],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"64","tone":"main"},{"label":"Mean so far","value":"128","tone":"main"},{"label":"Program prints","value":"591.2","tone":"bad"}]},{"caption":{"en":"Child 4: guess 77, truth 85, gap -8, square 64. Mean so far: 112.","hi-Latn":"Bachcha 4: guess 77, sach 85, gap -8, square 64. Ab tak ka mean: 112."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[23,19,24,29],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[112,591.2],"range":[0,1000],"tones":["main","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"64","tone":"main"},{"label":"Mean so far","value":"112","tone":"main"},{"label":"Program prints","value":"591.2","tone":"bad"}]},{"caption":{"en":"Child 5: guess 76, truth 60, gap 16, square 256. Mean so far: 140.8. The right answer is 140.8, the program prints 591.2.","hi-Latn":"Bachcha 5: guess 76, sach 60, gap 16, square 256. Ab tak ka mean: 140.8. Sahi jawab 140.8 hai, program 591.2 print karta hai."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[0,100],"marks":[30,26,24,29],"xLabel":"child","yLabel":"marks","title":{"en":"Circle: truth. Square: guess.","hi-Latn":"Gol: sach. Chaukor: guess."}},{"type":"bars","names":["mean so far","program prints"],"values":[140.8,591.2],"range":[0,1000],"tones":["good","bad"],"title":{"en":"Mean against the program","hi-Latn":"Mean aur program ka number"}}],"readouts":[{"label":"Square","value":"256","tone":"main"},{"label":"Mean so far","value":"140.8","tone":"good"},{"label":"Program prints","value":"591.2","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does `a - b` give when `a` has shape `(n, 1)` and `b` has shape `(n,)`?",
+    "back": "A table of shape `(n, n)`: every number of `a` meets every number of `b`, without any error message. Make both `(n,)` first if you want place by place."
+  },
+  "related": [
+    "ml-fair-marks-per-subject",
+    "ml-home-to-stop-distance-table",
+    "ml-child-totals-subject-averages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Guess ekdum sahi, phir bhi error bada",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`; phir `n` guesses; phir `n` sach wale marks.",
+      "output_format": "Har case ke liye ek line: mean squared error, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `the sum of n over all cases ≤ 5000`\n- `0 ≤ guess, true mark ≤ 100, at most 1 decimal`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek bachcha hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Teen bachchon ke liye teen differences hone chahiye. Program kitne banata hai? Difference ka shape print karke dekho.",
+        "Shapes `(n, 1)` aur `(n,)` ko daayein se milao, jaise broadcasting karta hai. 1 ke saamne kya aata hai, aur uska kya hota hai?",
+        "Minus se pehle dono arrays ka shape same hona chahiye. Guesses ko bhi `n` numbers ki seedhi list bana do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek loop se bachchon par chalo, har ek ke apne difference ka square jodo aur bachchon ki ginti se divide karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Guesses ki ek column wali table ko n numbers ki seedhi list bana do, taaki har guess sirf apne sach se mile."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein differences -2, 2 aur 0 hain. Unke squares 4, 4 aur 0 hain, aur 8 / 3 = 2.666667. Case 2 mein ek hi difference hai, -3, isliye jawab 9 hai."
+            },
+            {
+              "explanation": "Har guess sahi hai, isliye har difference 0 hai aur average bhi wahi. Kharab program yahan 133.333333 bolta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Gol nishaan sach wale marks hain aur chaukor guess. Ek-ek bachche ka gap square hokar mean mein judta hai, aur bars us mean ko kharab program ke number se milate hain. Sliders class ka size aur guess ki galti set karte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "`a` ka shape `(n, 1)` aur `b` ka shape `(n,)` ho to `a - b` kya deta hai?",
+        "back": "Shape `(n, n)` ki table: `a` ka har number `b` ke har number se milta hai, aur koi error message nahi aata. Jagah-jagah wala hisaab chahiye to pehle dono ko `(n,)` banao."
+      }
+    }
+  }
+}

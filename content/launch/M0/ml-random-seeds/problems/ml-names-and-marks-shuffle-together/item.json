@@ -1,0 +1,423 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-names-and-marks-shuffle-together",
+  "version": 1,
+  "title": "New places, but every child keeps their marks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "random-numbers",
+      "shuffling"
+    ],
+    "patterns": [
+      "one-permutation",
+      "paired-arrays"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school story, numbers and tests; the classic idea of shuffling the rows of a table and its labels with one order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "Randomness you can repeat",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d` and `seed`. Then come `n` lines, one for each child: the name and the `d` marks.",
+  "output_format": "For every case `n` lines in the new order: the name and the `d` marks.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 10`\n- `the sum of n · d over all cases ≤ 30000`\n- `0 ≤ seed ≤ 1000000000`\n- `0 ≤ mark ≤ 100, whole numbers`\n- `a name has 1 to 8 letters; two children may have the same name`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 10,
+      "note": "the sum of n times d over all cases is at most 30000"
+    },
+    {
+      "name": "seed",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "mark",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one child.",
+    "ties": "Two children with the same name stay two rows, each with its own marks."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-orders-from-one-machine.py"
+      },
+      "expect": "WA",
+      "why": "Asks the generator for a second order for the marks, so children get the marks of others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-the-order-backwards.py"
+      },
+      "expect": "WA",
+      "why": "Sends old row i to place order[i] instead of bringing old row order[i] to place i."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moves-only-the-names.py"
+      },
+      "expect": "WA",
+      "why": "Shuffles the names and leaves the table of marks as it was."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 4\nAsha 90 81\nRavi 72 60\nMeena 55 70\nKabir 40 38\n",
+          "expected": "Kabir 40 38\nAsha 90 81\nRavi 72 60\nMeena 55 70\n",
+          "explanation": "Seed 4 gives the order 3 0 1 2. Old row 3 is Kabir, so Kabir comes first with 40 and 38; then old rows 0, 1 and 2 follow."
+        },
+        {
+          "input": "2\n3 1 1\nTara 30\nDev 20\nNila 10\n5 1 9\nTara 50\nDev 40\nNila 30\nDev 20\nOmkar 10\n",
+          "expected": "Tara 30\nDev 20\nNila 10\nOmkar 10\nDev 20\nTara 50\nNila 30\nDev 40\n",
+          "explanation": "In case 1 the order is 0 1 2: a fair shuffle may leave everything in place. In case 2 the order is 4 3 0 2 1, and the two children named Dev keep 20 and 40."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\nAsha 0\n",
+          "note": "one child, one subject"
+        },
+        {
+          "input": "2\n2 1 1\nAsha 1\nRavi 2\n2 1 2\nAsha 1\nRavi 2\n",
+          "note": "two children"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 10 1000000000\nAsha 0 1 2 3 4 5 6 7 8 9\nRavi 100 99 98 97 96 95 94 93 92 91\nMeena 50 51 52 53 54 55 56 57 58 59\n",
+          "note": "largest seed, ten subjects"
+        },
+        {
+          "input": "1\n4 1 6\nA 100\nBhaskara 0\nC 100\nJayalaxm 0\n",
+          "note": "names of one letter and of eight letters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4 3\nAsha 11 12 13 14\nRavi 21 22 23 24\nMeena 31 32 33 34\nKabir 41 42 43 44\n",
+          "note": "as many children as subjects: rows must move, not columns"
+        },
+        {
+          "input": "1\n5 2 8\nAsha 1 2\nAsha 3 4\nAsha 5 6\nAsha 7 8\nAsha 9 10\n",
+          "note": "all names are the same, the marks tell who is who"
+        },
+        {
+          "input": "1\n5 2 9\nAsha 7 7\nRavi 7 7\nMeena 7 7\nKabir 7 7\nZoya 7 7\n",
+          "note": "all marks are the same"
+        },
+        {
+          "input": "2\n4 1 11\nAsha 4\nRavi 3\nMeena 2\nKabir 1\n4 1 11\nAsha 4\nRavi 3\nMeena 2\nKabir 1\n",
+          "note": "the same class twice with the same seed gives the same order"
+        },
+        {
+          "input": "1\n1 6 77\nZoya 9 8 7 6 5 4\n",
+          "note": "one child with many subjects"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          8,
+          1,
+          "mix"
+        ],
+        [
+          14,
+          20,
+          7,
+          2,
+          "same"
+        ],
+        [
+          15,
+          20,
+          5,
+          5,
+          "square"
+        ],
+        [
+          16,
+          40,
+          9,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          6,
+          "full"
+        ],
+        [
+          22,
+          6,
+          500,
+          10,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          10,
+          10,
+          "square"
+        ],
+        [
+          32,
+          30,
+          100,
+          10,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What would go wrong if the names got one random order and the marks another?",
+    "Make the order once and keep it. It says which old row comes to each new place.",
+    "An array can be indexed with an array of row numbers. For the table this picks whole rows."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d)",
+      "space": "O(n d)",
+      "summary": "Keep each child as one list, name and marks in the same line, and copy the lines one by one in the given order."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d)",
+      "space": "O(n d)",
+      "summary": "Make one random order of the row numbers and index both arrays with it, so every name moves with its row of marks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five children stand on the left with their marks and lines carry them to new places on the right. Shuffled together, each name arrives with its own mark; shuffled separately, names and marks get mixed up.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"Shuffle names and marks","hi-Latn":"Names, marks ka shuffle"},"values":["together","separately"],"start":0},{"id":"seed","kind":"slider","label":{"en":"Seed","hi-Latn":"Seed"},"values":["2","3"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Five children in order of marks. The five places on the right are still empty.","hi-Latn":"Paanch bachche marks ke order mein. Daayein ki paanch jagah abhi khaali hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"place 0","tone":"mute"},{"id":"n1","x":0.82,"y":0.7,"text":"place 1","tone":"mute"},{"id":"n2","x":0.82,"y":0.5,"text":"place 2","tone":"mute"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"0 of 5","tone":"main"},{"label":"Own marks","value":"-","tone":"good"}]},{"caption":{"en":"Place 0 takes old row 2: Meena and 64 move as one.","hi-Latn":"Jagah 0 par purani row 2 aati hai: Meena aur 64 saath chalte hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Meena 64","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"place 1","tone":"mute"},{"id":"n2","x":0.82,"y":0.5,"text":"place 2","tone":"mute"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o2","to":"n0","tone":"main"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"1 of 5","tone":"main"},{"label":"Own marks","value":"1 of 1","tone":"good"}]},{"caption":{"en":"Place 1 takes old row 4: Zoya and 37 move as one.","hi-Latn":"Jagah 1 par purani row 4 aati hai: Zoya aur 37 saath chalte hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Meena 64","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Zoya 37","tone":"good"},{"id":"n2","x":0.82,"y":0.5,"text":"place 2","tone":"mute"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o2","to":"n0","tone":"mute"},{"from":"o4","to":"n1","tone":"main"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"2 of 5","tone":"main"},{"label":"Own marks","value":"2 of 2","tone":"good"}]},{"caption":{"en":"Place 2 takes old row 3: Kabir and 52 move as one.","hi-Latn":"Jagah 2 par purani row 3 aati hai: Kabir aur 52 saath chalte hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Meena 64","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Zoya 37","tone":"good"},{"id":"n2","x":0.82,"y":0.5,"text":"Kabir 52","tone":"good"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o2","to":"n0","tone":"mute"},{"from":"o4","to":"n1","tone":"mute"},{"from":"o3","to":"n2","tone":"main"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"3 of 5","tone":"main"},{"label":"Own marks","value":"3 of 3","tone":"good"}]},{"caption":{"en":"Place 3 takes old row 0: Asha and 91 move as one.","hi-Latn":"Jagah 3 par purani row 0 aati hai: Asha aur 91 saath chalte hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Meena 64","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Zoya 37","tone":"good"},{"id":"n2","x":0.82,"y":0.5,"text":"Kabir 52","tone":"good"},{"id":"n3","x":0.82,"y":0.3,"text":"Asha 91","tone":"good"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o2","to":"n0","tone":"mute"},{"from":"o4","to":"n1","tone":"mute"},{"from":"o3","to":"n2","tone":"mute"},{"from":"o0","to":"n3","tone":"main"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"4 of 5","tone":"main"},{"label":"Own marks","value":"4 of 4","tone":"good"}]},{"caption":{"en":"Place 4 takes old row 1: Ravi and 78 move as one.","hi-Latn":"Jagah 4 par purani row 1 aati hai: Ravi aur 78 saath chalte hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Meena 64","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Zoya 37","tone":"good"},{"id":"n2","x":0.82,"y":0.5,"text":"Kabir 52","tone":"good"},{"id":"n3","x":0.82,"y":0.3,"text":"Asha 91","tone":"good"},{"id":"n4","x":0.82,"y":0.1,"text":"Ravi 78","tone":"good"}],"edges":[{"from":"o2","to":"n0","tone":"mute"},{"from":"o4","to":"n1","tone":"mute"},{"from":"o3","to":"n2","tone":"mute"},{"from":"o0","to":"n3","tone":"mute"},{"from":"o1","to":"n4","tone":"main"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"5 of 5","tone":"main"},{"label":"Own marks","value":"5 of 5","tone":"good"}]},{"caption":{"en":"New order, and all 5 children still have their own marks.","hi-Latn":"Order naya hai, aur saare 5 bachchon ke paas apne hi marks hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Meena 64","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Zoya 37","tone":"good"},{"id":"n2","x":0.82,"y":0.5,"text":"Kabir 52","tone":"good"},{"id":"n3","x":0.82,"y":0.3,"text":"Asha 91","tone":"good"},{"id":"n4","x":0.82,"y":0.1,"text":"Ravi 78","tone":"good"}],"edges":[{"from":"o2","to":"n0","tone":"mute"},{"from":"o4","to":"n1","tone":"mute"},{"from":"o3","to":"n2","tone":"mute"},{"from":"o0","to":"n3","tone":"mute"},{"from":"o1","to":"n4","tone":"mute"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"5 of 5","tone":"main"},{"label":"Own marks","value":"5 of 5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Five children in order of marks. The five places on the right are still empty.","hi-Latn":"Paanch bachche marks ke order mein. Daayein ki paanch jagah abhi khaali hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"place 0","tone":"mute"},{"id":"n1","x":0.82,"y":0.7,"text":"place 1","tone":"mute"},{"id":"n2","x":0.82,"y":0.5,"text":"place 2","tone":"mute"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"0 of 5","tone":"main"},{"label":"Own marks","value":"-","tone":"good"}]},{"caption":{"en":"Place 0 takes old row 4: Zoya and 37 move as one.","hi-Latn":"Jagah 0 par purani row 4 aati hai: Zoya aur 37 saath chalte hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Zoya 37","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"place 1","tone":"mute"},{"id":"n2","x":0.82,"y":0.5,"text":"place 2","tone":"mute"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o4","to":"n0","tone":"main"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"1 of 5","tone":"main"},{"label":"Own marks","value":"1 of 1","tone":"good"}]},{"caption":{"en":"Place 1 takes old row 2: Meena and 64 move as one.","hi-Latn":"Jagah 1 par purani row 2 aati hai: Meena aur 64 saath chalte hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Zoya 37","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Meena 64","tone":"good"},{"id":"n2","x":0.82,"y":0.5,"text":"place 2","tone":"mute"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o4","to":"n0","tone":"mute"},{"from":"o2","to":"n1","tone":"main"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"2 of 5","tone":"main"},{"label":"Own marks","value":"2 of 2","tone":"good"}]},{"caption":{"en":"Place 2 takes old row 1: Ravi and 78 move as one.","hi-Latn":"Jagah 2 par purani row 1 aati hai: Ravi aur 78 saath chalte hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Zoya 37","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Meena 64","tone":"good"},{"id":"n2","x":0.82,"y":0.5,"text":"Ravi 78","tone":"good"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o4","to":"n0","tone":"mute"},{"from":"o2","to":"n1","tone":"mute"},{"from":"o1","to":"n2","tone":"main"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"3 of 5","tone":"main"},{"label":"Own marks","value":"3 of 3","tone":"good"}]},{"caption":{"en":"Place 3 takes old row 3: Kabir and 52 move as one.","hi-Latn":"Jagah 3 par purani row 3 aati hai: Kabir aur 52 saath chalte hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Zoya 37","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Meena 64","tone":"good"},{"id":"n2","x":0.82,"y":0.5,"text":"Ravi 78","tone":"good"},{"id":"n3","x":0.82,"y":0.3,"text":"Kabir 52","tone":"good"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o4","to":"n0","tone":"mute"},{"from":"o2","to":"n1","tone":"mute"},{"from":"o1","to":"n2","tone":"mute"},{"from":"o3","to":"n3","tone":"main"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"4 of 5","tone":"main"},{"label":"Own marks","value":"4 of 4","tone":"good"}]},{"caption":{"en":"Place 4 takes old row 0: Asha and 91 move as one.","hi-Latn":"Jagah 4 par purani row 0 aati hai: Asha aur 91 saath chalte hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Zoya 37","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Meena 64","tone":"good"},{"id":"n2","x":0.82,"y":0.5,"text":"Ravi 78","tone":"good"},{"id":"n3","x":0.82,"y":0.3,"text":"Kabir 52","tone":"good"},{"id":"n4","x":0.82,"y":0.1,"text":"Asha 91","tone":"good"}],"edges":[{"from":"o4","to":"n0","tone":"mute"},{"from":"o2","to":"n1","tone":"mute"},{"from":"o1","to":"n2","tone":"mute"},{"from":"o3","to":"n3","tone":"mute"},{"from":"o0","to":"n4","tone":"main"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"5 of 5","tone":"main"},{"label":"Own marks","value":"5 of 5","tone":"good"}]},{"caption":{"en":"New order, and all 5 children still have their own marks.","hi-Latn":"Order naya hai, aur saare 5 bachchon ke paas apne hi marks hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Zoya 37","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Meena 64","tone":"good"},{"id":"n2","x":0.82,"y":0.5,"text":"Ravi 78","tone":"good"},{"id":"n3","x":0.82,"y":0.3,"text":"Kabir 52","tone":"good"},{"id":"n4","x":0.82,"y":0.1,"text":"Asha 91","tone":"good"}],"edges":[{"from":"o4","to":"n0","tone":"mute"},{"from":"o2","to":"n1","tone":"mute"},{"from":"o1","to":"n2","tone":"mute"},{"from":"o3","to":"n3","tone":"mute"},{"from":"o0","to":"n4","tone":"mute"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"5 of 5","tone":"main"},{"label":"Own marks","value":"5 of 5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Five children in order of marks. The five places on the right are still empty.","hi-Latn":"Paanch bachche marks ke order mein. Daayein ki paanch jagah abhi khaali hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"place 0","tone":"mute"},{"id":"n1","x":0.82,"y":0.7,"text":"place 1","tone":"mute"},{"id":"n2","x":0.82,"y":0.5,"text":"place 2","tone":"mute"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"0 of 5","tone":"main"},{"label":"Own marks","value":"-","tone":"good"}]},{"caption":{"en":"Place 0 gets Meena and 64. They belong together, but only by luck.","hi-Latn":"Jagah 0 par Meena aur 64 aate hain. Ye saath ke hi hain, par sirf kismat se."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Meena 64","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"place 1","tone":"mute"},{"id":"n2","x":0.82,"y":0.5,"text":"place 2","tone":"mute"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o2","to":"n0","tone":"main"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"1 of 5","tone":"main"},{"label":"Own marks","value":"1 of 1","tone":"good"}]},{"caption":{"en":"Place 1 gets the name Zoya but the mark 91, which belongs to Asha.","hi-Latn":"Jagah 1 par naam Zoya aata hai par mark 91, jo Asha ka hai."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Meena 64","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Zoya 91","tone":"bad"},{"id":"n2","x":0.82,"y":0.5,"text":"place 2","tone":"mute"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o2","to":"n0","tone":"mute"},{"from":"o4","to":"n1","text":"name","tone":"main"},{"from":"o0","to":"n1","text":"mark","tone":"second"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"2 of 5","tone":"main"},{"label":"Own marks","value":"1 of 2","tone":"bad"}]},{"caption":{"en":"Place 2 gets the name Kabir but the mark 37, which belongs to Zoya.","hi-Latn":"Jagah 2 par naam Kabir aata hai par mark 37, jo Zoya ka hai."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Meena 64","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Zoya 91","tone":"bad"},{"id":"n2","x":0.82,"y":0.5,"text":"Kabir 37","tone":"bad"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o2","to":"n0","tone":"mute"},{"from":"o4","to":"n1","tone":"mute"},{"from":"o0","to":"n1","tone":"mute"},{"from":"o3","to":"n2","text":"name","tone":"main"},{"from":"o4","to":"n2","text":"mark","tone":"second"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"3 of 5","tone":"main"},{"label":"Own marks","value":"1 of 3","tone":"bad"}]},{"caption":{"en":"Place 3 gets the name Asha but the mark 52, which belongs to Kabir.","hi-Latn":"Jagah 3 par naam Asha aata hai par mark 52, jo Kabir ka hai."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Meena 64","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Zoya 91","tone":"bad"},{"id":"n2","x":0.82,"y":0.5,"text":"Kabir 37","tone":"bad"},{"id":"n3","x":0.82,"y":0.3,"text":"Asha 52","tone":"bad"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o2","to":"n0","tone":"mute"},{"from":"o4","to":"n1","tone":"mute"},{"from":"o0","to":"n1","tone":"mute"},{"from":"o3","to":"n2","tone":"mute"},{"from":"o4","to":"n2","tone":"mute"},{"from":"o0","to":"n3","text":"name","tone":"main"},{"from":"o3","to":"n3","text":"mark","tone":"second"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"4 of 5","tone":"main"},{"label":"Own marks","value":"1 of 4","tone":"bad"}]},{"caption":{"en":"Place 4 gets Ravi and 78. They belong together, but only by luck.","hi-Latn":"Jagah 4 par Ravi aur 78 aate hain. Ye saath ke hi hain, par sirf kismat se."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Meena 64","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Zoya 91","tone":"bad"},{"id":"n2","x":0.82,"y":0.5,"text":"Kabir 37","tone":"bad"},{"id":"n3","x":0.82,"y":0.3,"text":"Asha 52","tone":"bad"},{"id":"n4","x":0.82,"y":0.1,"text":"Ravi 78","tone":"good"}],"edges":[{"from":"o2","to":"n0","tone":"mute"},{"from":"o4","to":"n1","tone":"mute"},{"from":"o0","to":"n1","tone":"mute"},{"from":"o3","to":"n2","tone":"mute"},{"from":"o4","to":"n2","tone":"mute"},{"from":"o0","to":"n3","tone":"mute"},{"from":"o3","to":"n3","tone":"mute"},{"from":"o1","to":"n4","tone":"main"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"5 of 5","tone":"main"},{"label":"Own marks","value":"2 of 5","tone":"bad"}]},{"caption":{"en":"Both lists are shuffled, but only 2 of 5 children have their own marks. The table is spoiled.","hi-Latn":"Dono lists shuffle ho gayi, par sirf 2 bachchon ke paas apne marks hain, 5 mein se. Table kharab ho gayi."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Meena 64","tone":"good"},{"id":"n1","x":0.82,"y":0.7,"text":"Zoya 91","tone":"bad"},{"id":"n2","x":0.82,"y":0.5,"text":"Kabir 37","tone":"bad"},{"id":"n3","x":0.82,"y":0.3,"text":"Asha 52","tone":"bad"},{"id":"n4","x":0.82,"y":0.1,"text":"Ravi 78","tone":"good"}],"edges":[{"from":"o2","to":"n0","tone":"mute"},{"from":"o4","to":"n1","tone":"mute"},{"from":"o0","to":"n1","tone":"mute"},{"from":"o3","to":"n2","tone":"mute"},{"from":"o4","to":"n2","tone":"mute"},{"from":"o0","to":"n3","tone":"mute"},{"from":"o3","to":"n3","tone":"mute"},{"from":"o1","to":"n4","tone":"mute"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"5 of 5","tone":"main"},{"label":"Own marks","value":"2 of 5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Five children in order of marks. The five places on the right are still empty.","hi-Latn":"Paanch bachche marks ke order mein. Daayein ki paanch jagah abhi khaali hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"place 0","tone":"mute"},{"id":"n1","x":0.82,"y":0.7,"text":"place 1","tone":"mute"},{"id":"n2","x":0.82,"y":0.5,"text":"place 2","tone":"mute"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"0 of 5","tone":"main"},{"label":"Own marks","value":"-","tone":"good"}]},{"caption":{"en":"Place 0 gets the name Zoya but the mark 52, which belongs to Kabir.","hi-Latn":"Jagah 0 par naam Zoya aata hai par mark 52, jo Kabir ka hai."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Zoya 52","tone":"bad"},{"id":"n1","x":0.82,"y":0.7,"text":"place 1","tone":"mute"},{"id":"n2","x":0.82,"y":0.5,"text":"place 2","tone":"mute"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o4","to":"n0","text":"name","tone":"main"},{"from":"o3","to":"n0","text":"mark","tone":"second"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"1 of 5","tone":"main"},{"label":"Own marks","value":"0 of 1","tone":"bad"}]},{"caption":{"en":"Place 1 gets the name Meena but the mark 91, which belongs to Asha.","hi-Latn":"Jagah 1 par naam Meena aata hai par mark 91, jo Asha ka hai."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Zoya 52","tone":"bad"},{"id":"n1","x":0.82,"y":0.7,"text":"Meena 91","tone":"bad"},{"id":"n2","x":0.82,"y":0.5,"text":"place 2","tone":"mute"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o4","to":"n0","tone":"mute"},{"from":"o3","to":"n0","tone":"mute"},{"from":"o2","to":"n1","text":"name","tone":"main"},{"from":"o0","to":"n1","text":"mark","tone":"second"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"2 of 5","tone":"main"},{"label":"Own marks","value":"0 of 2","tone":"bad"}]},{"caption":{"en":"Place 2 gets the name Ravi but the mark 64, which belongs to Meena.","hi-Latn":"Jagah 2 par naam Ravi aata hai par mark 64, jo Meena ka hai."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Zoya 52","tone":"bad"},{"id":"n1","x":0.82,"y":0.7,"text":"Meena 91","tone":"bad"},{"id":"n2","x":0.82,"y":0.5,"text":"Ravi 64","tone":"bad"},{"id":"n3","x":0.82,"y":0.3,"text":"place 3","tone":"mute"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o4","to":"n0","tone":"mute"},{"from":"o3","to":"n0","tone":"mute"},{"from":"o2","to":"n1","tone":"mute"},{"from":"o0","to":"n1","tone":"mute"},{"from":"o1","to":"n2","text":"name","tone":"main"},{"from":"o2","to":"n2","text":"mark","tone":"second"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"3 of 5","tone":"main"},{"label":"Own marks","value":"0 of 3","tone":"bad"}]},{"caption":{"en":"Place 3 gets the name Kabir but the mark 78, which belongs to Ravi.","hi-Latn":"Jagah 3 par naam Kabir aata hai par mark 78, jo Ravi ka hai."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Zoya 52","tone":"bad"},{"id":"n1","x":0.82,"y":0.7,"text":"Meena 91","tone":"bad"},{"id":"n2","x":0.82,"y":0.5,"text":"Ravi 64","tone":"bad"},{"id":"n3","x":0.82,"y":0.3,"text":"Kabir 78","tone":"bad"},{"id":"n4","x":0.82,"y":0.1,"text":"place 4","tone":"mute"}],"edges":[{"from":"o4","to":"n0","tone":"mute"},{"from":"o3","to":"n0","tone":"mute"},{"from":"o2","to":"n1","tone":"mute"},{"from":"o0","to":"n1","tone":"mute"},{"from":"o1","to":"n2","tone":"mute"},{"from":"o2","to":"n2","tone":"mute"},{"from":"o3","to":"n3","text":"name","tone":"main"},{"from":"o1","to":"n3","text":"mark","tone":"second"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"4 of 5","tone":"main"},{"label":"Own marks","value":"0 of 4","tone":"bad"}]},{"caption":{"en":"Place 4 gets the name Asha but the mark 37, which belongs to Zoya.","hi-Latn":"Jagah 4 par naam Asha aata hai par mark 37, jo Zoya ka hai."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Zoya 52","tone":"bad"},{"id":"n1","x":0.82,"y":0.7,"text":"Meena 91","tone":"bad"},{"id":"n2","x":0.82,"y":0.5,"text":"Ravi 64","tone":"bad"},{"id":"n3","x":0.82,"y":0.3,"text":"Kabir 78","tone":"bad"},{"id":"n4","x":0.82,"y":0.1,"text":"Asha 37","tone":"bad"}],"edges":[{"from":"o4","to":"n0","tone":"mute"},{"from":"o3","to":"n0","tone":"mute"},{"from":"o2","to":"n1","tone":"mute"},{"from":"o0","to":"n1","tone":"mute"},{"from":"o1","to":"n2","tone":"mute"},{"from":"o2","to":"n2","tone":"mute"},{"from":"o3","to":"n3","tone":"mute"},{"from":"o1","to":"n3","tone":"mute"},{"from":"o0","to":"n4","text":"name","tone":"main"},{"from":"o4","to":"n4","text":"mark","tone":"second"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"5 of 5","tone":"main"},{"label":"Own marks","value":"0 of 5","tone":"bad"}]},{"caption":{"en":"Both lists are shuffled, but only 0 of 5 children have their own marks. The table is spoiled.","hi-Latn":"Dono lists shuffle ho gayi, par sirf 0 bachchon ke paas apne marks hain, 5 mein se. Table kharab ho gayi."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.18,"y":0.9,"text":"Asha 91","tone":"mute"},{"id":"o1","x":0.18,"y":0.7,"text":"Ravi 78","tone":"mute"},{"id":"o2","x":0.18,"y":0.5,"text":"Meena 64","tone":"mute"},{"id":"o3","x":0.18,"y":0.3,"text":"Kabir 52","tone":"mute"},{"id":"o4","x":0.18,"y":0.1,"text":"Zoya 37","tone":"mute"},{"id":"n0","x":0.82,"y":0.9,"text":"Zoya 52","tone":"bad"},{"id":"n1","x":0.82,"y":0.7,"text":"Meena 91","tone":"bad"},{"id":"n2","x":0.82,"y":0.5,"text":"Ravi 64","tone":"bad"},{"id":"n3","x":0.82,"y":0.3,"text":"Kabir 78","tone":"bad"},{"id":"n4","x":0.82,"y":0.1,"text":"Asha 37","tone":"bad"}],"edges":[{"from":"o4","to":"n0","tone":"mute"},{"from":"o3","to":"n0","tone":"mute"},{"from":"o2","to":"n1","tone":"mute"},{"from":"o0","to":"n1","tone":"mute"},{"from":"o1","to":"n2","tone":"mute"},{"from":"o2","to":"n2","tone":"mute"},{"from":"o3","to":"n3","tone":"mute"},{"from":"o1","to":"n3","tone":"mute"},{"from":"o0","to":"n4","tone":"mute"},{"from":"o4","to":"n4","tone":"mute"}],"title":{"en":"Old rows left, new places right","hi-Latn":"Baayein purani, daayein nayi jagah"}}],"readouts":[{"label":"Places filled","value":"5 of 5","tone":"main"},{"label":"Own marks","value":"0 of 5","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you shuffle a table and its labels without mixing them up?",
+    "back": "Make one permutation of the row numbers and index both arrays with it. Two separate shuffles break the pairs, and no error message tells you."
+  },
+  "related": [
+    "ml-same-seed-same-duty-list",
+    "ml-relay-order-by-swaps",
+    "ml-same-children-every-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jagah nayi, par marks har bachche ke apne",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `n`, `d` aur `seed`. Phir `n` lines aati hain, har bachche ki ek: naam aur `d` marks.",
+      "output_format": "Har case ke liye naye order mein `n` lines: naam aur `d` marks.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 10`\n- `the sum of n · d over all cases ≤ 30000`\n- `0 ≤ seed ≤ 1000000000`\n- `0 ≤ mark ≤ 100, whole numbers`\n- `a name has 1 to 8 letters; two children may have the same name`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek bachcha hamesha hota hai.",
+        "ties": "Same naam wale do bachche do alag rows rehte hain, dono ke apne marks ke saath."
+      },
+      "hints": [
+        "Agar names ko ek random order mile aur marks ko doosra, to kya gadbad hogi?",
+        "Order ek baar banao aur sambhal kar rakho. Wo batata hai ki har nayi jagah par kaunsi purani row aati hai.",
+        "Array ko row numbers ke array se index kar sakte hain. Table mein isse poori rows chuni jaati hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bachche ko ek list mein rakho, naam aur marks ek hi line mein, aur diye order mein lines ek ek karke copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row numbers ka ek random order banao aur dono arrays ko usi se index karo, taaki har naam apne marks ki row ke saath chale."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Seed 4 se order 3 0 1 2 milta hai. Purani row 3 Kabir hai, isliye Kabir 40 aur 38 ke saath pehle aata hai; phir purani rows 0, 1 aur 2 aati hain."
+            },
+            {
+              "explanation": "Case 1 mein order 0 1 2 hai: sahi shuffle bhi kabhi sab kuch wahin chhod sakta hai. Case 2 mein order 4 3 0 2 1 hai, aur Dev naam ke dono bachchon ke paas apne 20 aur 40 rehte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch bachche apne marks ke saath baayein hain aur lines unhe daayein nayi jagah le jaati hain. Saath shuffle karo to har naam apne mark ke saath pahunchta hai; alag alag karo to naam aur marks mil jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Table aur uske labels ko bina gadbad ke shuffle kaise karte hain?",
+        "back": "Row numbers ka ek permutation banao aur dono arrays ko usi se index karo. Do alag shuffle jodiyan tod dete hain, aur koi error message nahi aata."
+      }
+    }
+  }
+}
