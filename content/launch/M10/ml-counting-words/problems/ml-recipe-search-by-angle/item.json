@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-recipe-search-by-angle",
+  "version": 1,
+  "title": "Search the recipe book by direction",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tf-idf",
+      "cosine-similarity",
+      "search"
+    ],
+    "patterns": [
+      "weighted-vectors",
+      "unit-rows",
+      "top-k"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, weights and tests; the classic idea of TF-IDF vectors and cosine search.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Counting words",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `N`, `V`, `Q` and `k`. Then come `N` lines with the `V` counts of a recipe, then `Q` lines with the `V` counts of a question.",
+  "output_format": "For every question one line: for each chosen recipe its number and its match with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, V, Q, k ≤ 2000`\n- `the sum of (N + Q) · V over all cases ≤ 200000`\n- `the sum of Q · N over all cases ≤ 500000`\n- `the sum of Q · min(k, N) over all cases ≤ 20000`\n- `0 ≤ a count ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of (N + Q) times V over all cases is at most 200000"
+    },
+    {
+      "name": "Q",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of Q times N over all cases is at most 500000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one recipe and one question; a row of zeros has match 0 with everything.",
+    "ties": "Matches that are equal after rounding to 9 decimals go by the smaller recipe number.",
+    "floating": "Matches are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-question-without-rarity.py"
+      },
+      "expect": "WA",
+      "why": "Gives the question plain log counts, so a word that is everywhere weighs as much as a rare one there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-zero-length.py"
+      },
+      "expect": "WA",
+      "why": "Divides an empty recipe or question by its length 0, and the match becomes \"not a number\"."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-later-recipe-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the matches rising and reads from the end, so equal matches come out with the larger number first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3 1 2\n2 1 0\n0 1 1\n0 0 3\n0 0 1\n",
+          "expected": "2 1.000000 1 0.707107\n",
+          "explanation": "Recipe 2 holds only word 2, the word of the question, so both point the same way: match 1. In recipe 1 the words 1 and 2 stand once each and both are in two recipes, so its weights are equal and the cosine is 1 / root 2."
+        },
+        {
+          "input": "1\n2 3 1 5\n1 1 0\n0 0 2\n1 0 1\n",
+          "expected": "1 0.707107 0 0.500000\n",
+          "explanation": "Every word is in one recipe, so all rarities are equal. The question has two equal weights; recipe 1 has only one of them, recipe 0 shares one of its two words. `k` is 5, but there are only 2 recipes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1\n2\n",
+          "note": "one recipe, one word, one question"
+        },
+        {
+          "input": "1\n1 1 1 1\n0\n1\n",
+          "note": "one recipe and nothing in it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 2\n50 1\n1 50\n50 50\n1 0\n",
+          "note": "the largest count against 1"
+        },
+        {
+          "input": "1\n1 6 2 2000\n1 2 3 4 5 6\n6 5 4 3 2 1\n0 0 0 0 0 1\n",
+          "note": "many words, one recipe, k far too large"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 1 3\n1 0\n0 1\n2 2\n0 3\n0 0\n",
+          "note": "an empty question: every match is 0, the order is by number"
+        },
+        {
+          "input": "1\n4 3 2 4\n0 0 0\n0 2 0\n1 0 0\n0 0 1\n1 0 0\n0 1 1\n",
+          "note": "an empty recipe comes before later recipes with match 0"
+        },
+        {
+          "input": "1\n5 3 1 4\n1 2 0\n0 1 1\n1 2 0\n3 0 1\n1 2 0\n1 1 0\n",
+          "note": "the same recipe three times"
+        },
+        {
+          "input": "1\n4 3 2 4\n5 1 0\n5 0 1\n5 0 0\n5 2 2\n3 1 0\n1 0 1\n",
+          "note": "a word that is in every recipe hardly counts, also in the question"
+        },
+        {
+          "input": "1\n3 4 2 3\n1 2 0 0\n0 1 1 0\n2 0 1 0\n1 0 0 3\n0 0 0 1\n",
+          "note": "the question has a word that no recipe has: it still makes the question longer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          5,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          7,
+          4,
+          3,
+          8,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          6,
+          5,
+          4,
+          7,
+          "zero"
+        ],
+        [
+          14,
+          40,
+          8,
+          6,
+          3,
+          8,
+          "tie"
+        ],
+        [
+          15,
+          40,
+          9,
+          7,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          8,
+          5,
+          4,
+          9,
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1500,
+          120,
+          100,
+          200,
+          "full"
+        ],
+        [
+          22,
+          4,
+          300,
+          150,
+          25,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1200,
+          130,
+          80,
+          250,
+          "twins"
+        ],
+        [
+          32,
+          20,
+          60,
+          80,
+          10,
+          60,
+          "twins"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out $r_w$ for a word that is in every recipe and for one that is in a single recipe. Which of the two should decide a search?",
+    "If each row is divided by its own length once, the match is only a sum of products. What must you divide by when the length is 0?",
+    "One matrix product of the unit questions and the turned unit recipes gives all matches, one row per question. Then sort every row by the rounded match falling and the recipe number rising, and cut at $m$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(Q · N · V)",
+      "space": "O((N + Q) · V)",
+      "summary": "For each question and each recipe walk over all words and work out the three sums of the cosine with plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(Q · N · V + Q · N log N)",
+      "space": "O((N + Q) · V + Q · N)",
+      "summary": "Weigh both tables with the rarity of the recipes, make every row one unit long, get all matches with one matrix product, and sort each row by two keys."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four recipes as arrows on two axes, the weight of paneer and the weight of pepper. Move the slider: the question arrow turns, and the bars show the cosine of its angle to each recipe. A long and a short arrow in one direction always match equally.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"turn","kind":"slider","label":{"en":"Angle of the question","hi-Latn":"Sawaal ka angle"},"values":["0","10","20","30","40","50","60","70","80","90"],"start":2}],"marks":[{"type":"line","points":[[0,1],[0.03333,0.9994],[0.06667,0.9978],[0.1,0.995],[0.1333,0.9911],[0.1667,0.986],[0.2,0.9798],[0.2333,0.9724],[0.2667,0.9638],[0.3,0.9539],[0.3333,0.9428],[0.3667,0.9304],[0.4,0.9165],[0.4333,0.9012],[0.4667,0.8844],[0.5,0.866],[0.5333,0.8459],[0.5667,0.8239],[0.6,0.8],[0.6333,0.7739],[0.6667,0.7454],[0.7,0.7141],[0.7333,0.6799],[0.7667,0.642],[0.8,0.6],[0.8333,0.5528],[0.8667,0.4989],[0.9,0.4359],[0.9333,0.359],[0.9667,0.256],[1,0]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.9,1.5],[0,0,0.95,0.75],[0,0,0.35,2.3]],"tone":"second"},{"type":"arrows","pairs":[[0,0,2.7,0.4]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2.9,0]],"tone":"main","dashed":true},{"type":"words","at":[2.75,0.18],"text":{"en":"tikka"},"tone":"mute"},{"type":"words","at":[2,1.3],"text":{"en":"curry"},"tone":"mute"},{"type":"words","at":[1.07,0.55],"text":{"en":"snack"},"tone":"mute"},{"type":"words","at":[0.43,2.44],"text":{"en":"rasam"},"tone":"mute"},{"type":"arrows","pairs":[[0,0,2.856,0.5036]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,2.725,0.9919]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,2.7,0.4],[0,0,0.35,2.3]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.9,1.5],[0,0,0.95,0.75]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2.511,1.45]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,2.222,1.864]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,1.864,2.222]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,2.7,0.4],[0,0,1.9,1.5],[0,0,0.95,0.75]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.35,2.3]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1.45,2.511]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,0.9919,2.725]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,0.5036,2.856]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,1.776e-16,2.9]],"tone":"main","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"The question is at 0 degrees. Closest: tikka, 8 degrees away, match 0.99.","hi-Latn":"Sawaal 0 degree par hai. Sabse paas: tikka, 8 degree door, match 0.99."},"panels":[{"type":"plot","x":[0,3.2],"y":[0,3.2],"marks":[0,1,2,3,4,5,6,7],"xLabel":"weight of paneer","yLabel":"weight of pepper","equal":true,"title":{"en":"Dashed arrow: the question","hi-Latn":"Dashed arrow: sawaal"}},{"type":"bars","names":["tikka","curry","snack","rasam"],"values":[0.9892,0.7849,0.7849,0.1504],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"Cosine with the question","hi-Latn":"Sawaal ke saath cosine"}}],"readouts":[{"label":"Question angle","value":"0","tone":"main"},{"label":"Best match","value":"0.99","tone":"good"}]}]},{"frames":[{"caption":{"en":"The question is at 10 degrees. Closest: tikka, 2 degrees away, match 1.00.","hi-Latn":"Sawaal 10 degree par hai. Sabse paas: tikka, 2 degree door, match 1.00."},"panels":[{"type":"plot","x":[0,3.2],"y":[0,3.2],"marks":[0,1,2,8,4,5,6,7],"xLabel":"weight of paneer","yLabel":"weight of pepper","equal":true,"title":{"en":"Dashed arrow: the question","hi-Latn":"Dashed arrow: sawaal"}},{"type":"bars","names":["tikka","curry","snack","rasam"],"values":[0.9996,0.8806,0.8806,0.3198],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"Cosine with the question","hi-Latn":"Sawaal ke saath cosine"}}],"readouts":[{"label":"Question angle","value":"10","tone":"main"},{"label":"Best match","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The question is at 20 degrees. Closest: tikka, 12 degrees away, match 0.98.","hi-Latn":"Sawaal 20 degree par hai. Sabse paas: tikka, 12 degree door, match 0.98."},"panels":[{"type":"plot","x":[0,3.2],"y":[0,3.2],"marks":[0,1,2,9,4,5,6,7],"xLabel":"weight of paneer","yLabel":"weight of pepper","equal":true,"title":{"en":"Dashed arrow: the question","hi-Latn":"Dashed arrow: sawaal"}},{"type":"bars","names":["tikka","curry","snack","rasam"],"values":[0.9797,0.9495,0.9495,0.4795],"range":[0,1],"tones":["good","second","second","second"],"title":{"en":"Cosine with the question","hi-Latn":"Sawaal ke saath cosine"}}],"readouts":[{"label":"Question angle","value":"20","tone":"main"},{"label":"Best match","value":"0.98","tone":"good"}]}]},{"frames":[{"caption":{"en":"The question is at 30 degrees. Closest: curry and snack, 8 degrees away, match 0.99.","hi-Latn":"Sawaal 30 degree par hai. Sabse paas: curry aur snack, 8 degree door, match 0.99."},"panels":[{"type":"plot","x":[0,3.2],"y":[0,3.2],"marks":[0,10,11,12,4,5,6,7],"xLabel":"weight of paneer","yLabel":"weight of pepper","equal":true,"title":{"en":"Dashed arrow: the question","hi-Latn":"Dashed arrow: sawaal"}},{"type":"bars","names":["tikka","curry","snack","rasam"],"values":[0.9299,0.9896,0.9896,0.6246],"range":[0,1],"tones":["second","good","good","second"],"title":{"en":"Cosine with the question","hi-Latn":"Sawaal ke saath cosine"}}],"readouts":[{"label":"Question angle","value":"30","tone":"main"},{"label":"Best match","value":"0.99","tone":"good"}]}]},{"frames":[{"caption":{"en":"The question is at 40 degrees. Closest: curry and snack, 2 degrees away, match 1.00.","hi-Latn":"Sawaal 40 degree par hai. Sabse paas: curry aur snack, 2 degree door, match 1.00."},"panels":[{"type":"plot","x":[0,3.2],"y":[0,3.2],"marks":[0,10,11,13,4,5,6,7],"xLabel":"weight of paneer","yLabel":"weight of pepper","equal":true,"title":{"en":"Dashed arrow: the question","hi-Latn":"Dashed arrow: sawaal"}},{"type":"bars","names":["tikka","curry","snack","rasam"],"values":[0.852,0.9996,0.9996,0.7507],"range":[0,1],"tones":["second","good","good","second"],"title":{"en":"Cosine with the question","hi-Latn":"Sawaal ke saath cosine"}}],"readouts":[{"label":"Question angle","value":"40","tone":"main"},{"label":"Best match","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The question is at 50 degrees. Closest: curry and snack, 12 degrees away, match 0.98.","hi-Latn":"Sawaal 50 degree par hai. Sabse paas: curry aur snack, 12 degree door, match 0.98."},"panels":[{"type":"plot","x":[0,3.2],"y":[0,3.2],"marks":[0,10,11,14,4,5,6,7],"xLabel":"weight of paneer","yLabel":"weight of pepper","equal":true,"title":{"en":"Dashed arrow: the question","hi-Latn":"Dashed arrow: sawaal"}},{"type":"bars","names":["tikka","curry","snack","rasam"],"values":[0.7481,0.9792,0.9792,0.854],"range":[0,1],"tones":["second","good","good","second"],"title":{"en":"Cosine with the question","hi-Latn":"Sawaal ke saath cosine"}}],"readouts":[{"label":"Question angle","value":"50","tone":"main"},{"label":"Best match","value":"0.98","tone":"good"}]}]},{"frames":[{"caption":{"en":"The question is at 60 degrees. Closest: rasam, 21 degrees away, match 0.93.","hi-Latn":"Sawaal 60 degree par hai. Sabse paas: rasam, 21 degree door, match 0.93."},"panels":[{"type":"plot","x":[0,3.2],"y":[0,3.2],"marks":[0,15,16,17,4,5,6,7],"xLabel":"weight of paneer","yLabel":"weight of pepper","equal":true,"title":{"en":"Dashed arrow: the question","hi-Latn":"Dashed arrow: sawaal"}},{"type":"bars","names":["tikka","curry","snack","rasam"],"values":[0.6215,0.9291,0.9291,0.9314],"range":[0,1],"tones":["second","second","second","good"],"title":{"en":"Cosine with the question","hi-Latn":"Sawaal ke saath cosine"}}],"readouts":[{"label":"Question angle","value":"60","tone":"main"},{"label":"Best match","value":"0.93","tone":"good"}]}]},{"frames":[{"caption":{"en":"The question is at 70 degrees. Closest: rasam, 11 degrees away, match 0.98.","hi-Latn":"Sawaal 70 degree par hai. Sabse paas: rasam, 11 degree door, match 0.98."},"panels":[{"type":"plot","x":[0,3.2],"y":[0,3.2],"marks":[0,15,16,18,4,5,6,7],"xLabel":"weight of paneer","yLabel":"weight of pepper","equal":true,"title":{"en":"Dashed arrow: the question","hi-Latn":"Dashed arrow: sawaal"}},{"type":"bars","names":["tikka","curry","snack","rasam"],"values":[0.476,0.8507,0.8507,0.9805],"range":[0,1],"tones":["second","second","second","good"],"title":{"en":"Cosine with the question","hi-Latn":"Sawaal ke saath cosine"}}],"readouts":[{"label":"Question angle","value":"70","tone":"main"},{"label":"Best match","value":"0.98","tone":"good"}]}]},{"frames":[{"caption":{"en":"The question is at 80 degrees. Closest: rasam, 1 degrees away, match 1.00.","hi-Latn":"Sawaal 80 degree par hai. Sabse paas: rasam, 1 degree door, match 1.00."},"panels":[{"type":"plot","x":[0,3.2],"y":[0,3.2],"marks":[0,15,16,19,4,5,6,7],"xLabel":"weight of paneer","yLabel":"weight of pepper","equal":true,"title":{"en":"Dashed arrow: the question","hi-Latn":"Dashed arrow: sawaal"}},{"type":"bars","names":["tikka","curry","snack","rasam"],"values":[0.3161,0.7465,0.7465,0.9997],"range":[0,1],"tones":["second","second","second","good"],"title":{"en":"Cosine with the question","hi-Latn":"Sawaal ke saath cosine"}}],"readouts":[{"label":"Question angle","value":"80","tone":"main"},{"label":"Best match","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The question is at 90 degrees. Closest: rasam, 9 degrees away, match 0.99.","hi-Latn":"Sawaal 90 degree par hai. Sabse paas: rasam, 9 degree door, match 0.99."},"panels":[{"type":"plot","x":[0,3.2],"y":[0,3.2],"marks":[0,15,16,20,4,5,6,7],"xLabel":"weight of paneer","yLabel":"weight of pepper","equal":true,"title":{"en":"Dashed arrow: the question","hi-Latn":"Dashed arrow: sawaal"}},{"type":"bars","names":["tikka","curry","snack","rasam"],"values":[0.1465,0.6196,0.6196,0.9886],"range":[0,1],"tones":["second","second","second","good"],"title":{"en":"Cosine with the question","hi-Latn":"Sawaal ke saath cosine"}}],"readouts":[{"label":"Question angle","value":"90","tone":"main"},{"label":"Best match","value":"0.99","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a TF-IDF search compare angles and not lengths?",
+    "back": "A long recipe has large weights in every word, so a plain sum of products favours it. Dividing each row by its length leaves only the direction: which words matter there, compared with each other."
+  },
+  "related": [
+    "ml-recipe-index-both-words",
+    "ml-review-words-that-stand-out"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Recipe book mein disha se search",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `N`, `V`, `Q` aur `k` se shuru hota hai. Phir `N` lines, har ek mein ek recipe ke `V` counts, phir `Q` lines, har ek mein ek sawaal ke `V` counts.",
+      "output_format": "Har sawaal ke liye ek line: har chuni hui recipe ka number aur 6 decimals ke saath uska match. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, V, Q, k ≤ 2000`\n- `the sum of (N + Q) · V over all cases ≤ 200000`\n- `the sum of Q · N over all cases ≤ 500000`\n- `the sum of Q · min(k, N) over all cases ≤ 20000`\n- `0 ≤ a count ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek recipe aur ek sawaal hamesha hota hai; zeros ki row ka match sabke saath 0 hai.",
+        "ties": "9 decimals tak round karne par barabar matches chhote recipe number ke kram mein aate hain.",
+        "floating": "Matches 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "$r_w$ nikaalo ek aise word ke liye jo har recipe mein hai aur ek jo sirf ek recipe mein hai. Dono mein se kise search ka faisla karna chahiye?",
+        "Agar har row ko ek baar uski apni lambai se divide kar do, to match sirf products ka sum hai. Lambai 0 ho to kis se divide karoge?",
+        "Unit questions aur ulte kiye hue unit recipes ka ek matrix product saare matches deta hai, har sawaal ki ek row. Phir har row ko round kiye match ke ghatte aur recipe number ke badhte kram mein sort karo, aur $m$ par kaato."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal aur har recipe ke liye saare words par chalo aur cosine ke teeno sums seedhe loops se nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono tables ko recipes ki rarity se weight do, har row ko ek unit lamba banao, saare matches ek matrix product se nikaalo, aur har row ko do keys se sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Recipe 2 mein sirf word 2 hai, jo sawaal ka word hai, isliye dono ek hi disha mein hain: match 1. Recipe 1 mein words 1 aur 2 ek ek baar hain aur dono do recipes mein hain, isliye uske weights barabar hain aur cosine 1 / root 2 hai."
+            },
+            {
+              "explanation": "Har word ek hi recipe mein hai, isliye saari rarity barabar hain. Sawaal ke do barabar weights hain; recipe 1 mein unmein se sirf ek hai, recipe 0 apne do words mein se ek baantti hai. `k` 5 hai, par recipes sirf 2 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar recipes do axes par arrows hain, paneer ka weight aur pepper ka weight. Slider chalao: sawaal ka arrow ghoomta hai, aur bars har recipe se uske angle ka cosine dikhate hain. Ek hi disha ke lambe aur chhote arrow ka match hamesha barabar hai."
+        }
+      ],
+      "revision_card": {
+        "front": "TF-IDF search lambai ki jagah angle kyon compare karta hai?",
+        "back": "Lambi recipe ke weights har word mein bade hote hain, isliye products ka seedha sum use aage kar deta hai. Har row ko uski lambai se divide karne par sirf disha bachti hai: wahan kaunse words ek doosre ke mukable zaroori hain."
+      }
+    }
+  }
+}
