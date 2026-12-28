@@ -4,8 +4,8 @@ A Next.js problem is a web problem whose setup says `"runs": "next"`. The learne
 `next build`, and served by `next start`. The checks then open its pages in Chromium and send it requests. The item, its texts, the levels, the
 hints and the "good checks" rules are those of [WEB-PROBLEM.md](WEB-PROBLEM.md); this page says only what is different.
 
-Two whole examples to copy: [web-next-study-rooms](examples/next/web-next-study-rooms/item.json) (a server and a client part) and
-[web-next-lending-shelf](examples/next/web-next-lending-shelf/item.json) (a route handler and a form action).
+Two whole examples to copy: [web-next-study-rooms](../../content/launch/W9/web-next-server-and-client/problems/web-next-study-rooms/item.json) (a server and a client part) and
+[web-next-lending-shelf](../../content/launch/W9/web-next-forms-and-actions/problems/web-next-lending-shelf/item.json) (a route handler and a form action).
 
 Learners cannot submit these yet: they need a bigger machine ([WEB-STUDIO.md](../learn/WEB-STUDIO.md)). Write and check them; do not import them.
 
@@ -37,7 +37,7 @@ Learners cannot submit these yet: they need a bigger machine ([WEB-STUDIO.md](..
 
 `reference` and `wrong` are laid over it as in any web problem. The starter must fail a check, but it should build.
 
-**Placement:** the folder and track for these problems are given by the coordinator; leave `placement` out until then.
+**Placement:** folder `content/launch/W9/<chapter>/problems/<slug>`, track `web-w9`, and the chapter's title as `module`.
 
 ## A check
 
@@ -115,7 +115,7 @@ The steps of a server problem ([SERVER-PROBLEM.md](SERVER-PROBLEM.md) has each i
 
 ```
 npm ci && npm run build
-node packages/webjudge/dist/check-cli.js --unsafe-local docs/content/examples/next/web-next-study-rooms
+node packages/webjudge/dist/check-cli.js --unsafe-local content/launch/W9/web-next-server-and-client/problems/web-next-study-rooms
 ```
 
 The first run installs Next.js beside the repository's own packages (400 MB, `packages/webjudge/next-kit`, from its own lock file). After that a problem with four wrong solutions takes about
