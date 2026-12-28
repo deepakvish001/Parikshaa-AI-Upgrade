@@ -10,6 +10,6 @@ Weights kram se jodon mein jaate hain. Jode ka **pehla** weight byte ka **low** 
 - `unpack4(data, n)`: `data` aisa hi `uint8` array hai. `n` weights unke sign ke saath return karo, padding ke bina.
 - `dot4(data, v, scale)`: `v` `n` inputs ka 1-D `int8` array hai. Ye number return karo, jahan $q_i$ wo weights hain jo `data` ke andar hain:
 
-$$scale \cdot \sum_{i=1}^{n} q_i \cdot v_i$$
+$$\mathrm{scale} \cdot \sum_{i=1}^{n} q_i \cdot v_i$$
 
 Sum bilkul exact hona chahiye: wo `int8` ki had se bahut bada ho sakta hai. Inputs ko mat badalna.

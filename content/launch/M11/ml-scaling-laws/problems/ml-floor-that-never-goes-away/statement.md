@@ -8,7 +8,7 @@ $$E = \sum_{j} w_j \left( y_j - c - a \cdot N_j^{-b} \right)^2$$
 
 The exponent $b$ must come from a given list `powers`. For each $b$ in the list, the best law is the pair $c \ge 0$, $a \ge 0$ with the smallest $E$. Then compare the exponents:
 
-- Let $E^*$ be the smallest error of all. Every error within $10^{-9}$ of $E^*$ counts as **equal** to it.
+- Let $E^{\star}$ be the smallest error of all. Every error within $10^{-9}$ of $E^{\star}$ counts as **equal** to it.
 - If the flat law $a = 0$ is among the equal ones, choose it, and report $b = 0$.
 - Otherwise choose the **smallest** $b$ among the equal ones.
 

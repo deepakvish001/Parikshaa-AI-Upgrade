@@ -5,9 +5,7 @@ Ek step mein har active chat ko ek naya token milta hai, lambai `d` ka ek vector
 1. Row vectors $q = x_r W_q$, $k = x_r W_k$, $v = x_r W_v$ nikalo.
 2. $k$ aur $v$ ko `K` aur `V` ki row $r$ ke slot `lens[r]` mein likho, phir `lens[r]` ko 1 badhao.
 3. $q$, har key aur har value ko `h` heads mein kaato: head 0 pehle $d/h$ numbers leta hai, head 1 agle $d/h$, aur aise hi aage. Head $c$ ke liye, **isi row** ke asli slots $j$ par (naya wala samet):
-
-$$o^{(c)} = \sum_{j} a_j v_j^{(c)}, \quad a_j = \frac{\exp(q^{(c)} \cdot k_j^{(c)} / \sqrt{d/h})}{\sum_{l} \exp(q^{(c)} \cdot k_l^{(c)} / \sqrt{d/h})}$$
-
+   $$o^{(c)} = \sum_{j} a_j v_j^{(c)}, \quad a_j = \frac{\exp(q^{(c)} \cdot k_j^{(c)} / \sqrt{d/h})}{\sum_{l} \exp(q^{(c)} \cdot k_l^{(c)} / \sqrt{d/h})}$$
 4. `h` heads ke outputs ko kram se jodkar lambai $d$ ka ek vector $o$ banao. Row ka output $o W_o$ hai.
 
 Jo row **active nahi** hai wo ruk chuki hai: uska output saara zero hai, aur `K`, `V` aur `lens` mein uska hissa waisa hi rehta hai.

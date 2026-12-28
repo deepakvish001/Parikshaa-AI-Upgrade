@@ -4,7 +4,7 @@ For N requests in rising order of time, the value for a whole number p from 1 to
 
 $$\text{rank} = \left\lceil \frac{p \cdot N}{100} \right\rceil$$
 
-counted from 1. No values are mixed or averaged: the answer is always a number from `values`.
+counted from 1. The answer is always one of the numbers in `values`.
 
 **The starter holds the team's program, and its report is wrong.** While there was one server, every number was right. Then a small second server was added. Now the report for the first sample says that 95 percent of the requests took at most 210 ms. But 10 of the 110 requests took 400 ms, and none took 210 ms.
 

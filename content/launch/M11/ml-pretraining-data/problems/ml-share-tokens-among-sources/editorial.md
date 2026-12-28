@@ -29,7 +29,7 @@ T = 10 and 90, E = 1, tau = 2, B = 60. Square roots 3.16 and 9.49 give shares 0.
 
 ### Brute force
 
-Share, mark the new full sources, share again. In the worst chain each round fills one source, so it takes m rounds of m steps: 10^10 for 10^5 sources.
+Share, mark the new full sources, share again. Each round costs m steps, and one full source can push the next one over, so the number of rounds depends on the sizes. This is right and usually quick.
 
 ### Optimal
 

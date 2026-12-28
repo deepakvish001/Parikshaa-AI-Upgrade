@@ -47,7 +47,7 @@ Input padho, `least_time` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(L log n + 60 · s · log n), where L is the number of all tokens hai aur extra space O(L) hai.
+Time complexity O(L log n + 60 · s · log n) hai, jahan L saare tokens ki ginti hai, aur extra space O(L) hai.
 
 Aam galti: Sirf running sums lena. Hisse ki pehli request ka us server par koi padosi nahi hai aur wo apni poori length ki padti hai.
 

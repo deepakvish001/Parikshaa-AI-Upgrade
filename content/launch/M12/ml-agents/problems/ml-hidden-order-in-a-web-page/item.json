@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hidden-order-in-a-web-page",
+  "version": 1,
+  "title": "The page that tried to pay",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1640,
+  "tags": {
+    "topics": [
+      "numpy",
+      "agents",
+      "safety"
+    ],
+    "patterns": [
+      "reachability",
+      "boolean-matrix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the known idea of following untrusted text from its source to the tools it can steer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Agents",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c`, the number of cases. Each case starts with a line `n` and `q`, the numbers of pieces and calls. Then come `n` lines, the rows of `feeds`; one line `web`; one line `sealed`; `q` lines, the rows of `uses`; one line `risky`. All of these are written as 0s and 1s without spaces. The last line has the `q` values of `seen`.",
+  "output_format": "For every call one line: `stop` or `run`, and the number of different web pieces that reach it.",
+  "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ n ≤ 500`\n- `1 ≤ q ≤ 500`\n- Over all cases the sum of `n` is at most `1000` and the sum of `q` at most `1000`\n- `-1 ≤ seen[k] ≤ 500`\n- No piece has both `web` and `sealed` equal to 1",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "the sum over all cases is at most 1000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "the sum over all cases is at most 1000"
+    },
+    {
+      "name": "seen",
+      "type": "int",
+      "min": -1,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always a piece and a call. A call that uses no piece is reached by 0 web pieces and runs."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-sweep-in-order.py"
+      },
+      "expect": "WA",
+      "why": "Goes over the pieces once in the order of their numbers, so text that travels back to a smaller number is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-seal-only-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Clears the sealed pieces only after the spread, so influence passes through a sealed piece into the next one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-touched-pieces.py"
+      },
+      "expect": "WA",
+      "why": "Marks each piece as clean or not and counts the unclean pieces of a call, not the different pages behind them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-yes-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Takes any yes of the traveller, also one that was given before more pages got into the call."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 4\n00100\n00100\n00011\n00000\n00000\n01000\n00010\n00010\n00001\n00001\n01000\n1011\n-1 -1 0 1\n",
+          "expected": "run 0\nrun 1\nstop 1\nrun 1\n",
+          "explanation": "Piece 1 is a page. It gets into piece 2 and from there into piece 4, but not into piece 3, which is sealed. Call 0 uses only piece 3. Call 1 is reached but not risky. Call 2 has a yes with 0 pages on the screen, too few. Call 3 uses the page itself and has a yes with 1."
+        },
+        {
+          "input": "1\n4 2\n0100\n0010\n1000\n0000\n0110\n0000\n1000\n0001\n11\n1 -1\n",
+          "expected": "stop 2\nrun 0\n",
+          "explanation": "Pieces 0, 1 and 2 were read in a circle, so both pages reach piece 0. The traveller had seen only 1 of the 2, so call 0 is stopped. Piece 3 stands alone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n1\n0\n1\n1\n-1\n",
+          "note": "one web piece used by a risky call"
+        },
+        {
+          "input": "1\n1 1\n1\n0\n0\n1\n1\n-1\n",
+          "note": "one clean piece"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n01\n00\n10\n00\n01\n01\n01\n111\n-1 500 0\n",
+          "note": "seen has its smallest and its largest value"
+        },
+        {
+          "input": "1\n3 2\n111\n111\n111\n111\n000\n100\n000\n11\n3 2\n",
+          "note": "every piece is a page, all feed all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2\n00000\n10000\n01000\n00100\n00010\n00001\n00000\n10000\n01000\n11\n-1 1\n",
+          "note": "the text travels from large numbers to small ones"
+        },
+        {
+          "input": "1\n4 3\n0110\n0001\n0001\n0000\n1000\n0100\n0100\n0001\n0010\n111\n-1 -1 -1\n",
+          "note": "a sealed piece stops its readings but the way past it stays open"
+        },
+        {
+          "input": "1\n4 1\n0111\n0000\n0000\n0000\n1000\n0000\n0111\n1\n1\n",
+          "note": "one page gets into three pieces that one call uses: it counts once"
+        },
+        {
+          "input": "1\n2 2\n01\n00\n10\n00\n00\n01\n10\n-1 -1\n",
+          "note": "a call that uses nothing, and one that is reached but not risky"
+        },
+        {
+          "input": "1\n6 2\n001100\n001100\n000011\n000011\n000001\n000000\n110000\n000000\n000001\n000001\n11\n1 2\n",
+          "note": "many ways to the same end, more than one page, a yes with one too few and one just enough"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          50,
+          9,
+          6,
+          "seal"
+        ],
+        [
+          14,
+          50,
+          12,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          14,
+          9,
+          "seal"
+        ],
+        [
+          16,
+          30,
+          18,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          500,
+          500,
+          "full"
+        ],
+        [
+          22,
+          2,
+          500,
+          500,
+          "path"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          500,
+          500,
+          "back"
+        ],
+        [
+          32,
+          60,
+          16,
+          16,
+          "seal"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does a sealed piece change in the table `feeds`? Change a copy of the table once and then forget the seals.",
+    "The table shows who got into whom in one reading. How would you get the table for two readings, and how do you know that you may stop?",
+    "Keep the question \"which web piece?\" until the end. A row for each web piece and a column for each call says whether one reaches the other; count the yes marks in a column."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q n^2)",
+      "space": "O(n)",
+      "summary": "For each call walk backwards from the pieces it uses to everything that was read for them, stop at sealed pieces, and count the web pieces met."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3 log n)",
+      "space": "O(n^2 + q n)",
+      "summary": "Clear the columns of the sealed pieces, double the number of readings with a boolean matrix product until nothing changes, then count for each call the rows of web pieces that touch one of its pieces."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map of nine pieces of text and two tool calls. In each round the colour of the web pages runs one arrow further. The control puts a seal on the date or takes it off, and the pay call is touched or stays clean.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"seal","kind":"choice","label":{"en":"Seal on the date","hi-Latn":"Date par seal"},"values":["off","on"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Only the two pages are a stranger's text.","hi-Latn":"Sirf do pages ajnabi ka text hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.1,"text":"wish","tone":"mute"},{"id":"1","x":0.08,"y":0.5,"text":"page A","tone":"bad"},{"id":"2","x":0.08,"y":0.9,"text":"page B","tone":"bad"},{"id":"3","x":0.32,"y":0.3,"text":"note","tone":"mute"},{"id":"4","x":0.32,"y":0.8,"text":"list","tone":"mute"},{"id":"5","x":0.55,"y":0.1,"text":"date","tone":"mute"},{"id":"6","x":0.55,"y":0.5,"text":"plan","tone":"mute"},{"id":"7","x":0.55,"y":0.92,"text":"mail","tone":"mute"},{"id":"8","x":0.74,"y":0.3,"text":"price","tone":"mute"},{"id":"pay","x":0.93,"y":0.3,"text":"pay()","tone":"second"},{"id":"send","x":0.93,"y":0.92,"text":"send()","tone":"second"}],"edges":[{"from":"0","to":"3"},{"from":"1","to":"3","tone":"bad"},{"from":"2","to":"4","tone":"bad"},{"from":"3","to":"5"},{"from":"4","to":"6"},{"from":"6","to":"7"},{"from":"5","to":"8"},{"from":"8","to":"pay"},{"from":"7","to":"send"}],"title":{"en":"Red: touched by a page. *: sealed","hi-Latn":"Laal: page ne chhua. *: sealed"}}],"readouts":[{"label":"Touched","value":"2","tone":"bad"},{"label":"pay","value":"clean","tone":"good"},{"label":"send","value":"clean","tone":"good"}]},{"caption":{"en":"Round 1: new touched pieces 2, in all 4.","hi-Latn":"Round 1: naye chhue gaye pieces 2, kul 4."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.1,"text":"wish","tone":"mute"},{"id":"1","x":0.08,"y":0.5,"text":"page A","tone":"bad"},{"id":"2","x":0.08,"y":0.9,"text":"page B","tone":"bad"},{"id":"3","x":0.32,"y":0.3,"text":"note","tone":"bad"},{"id":"4","x":0.32,"y":0.8,"text":"list","tone":"bad"},{"id":"5","x":0.55,"y":0.1,"text":"date","tone":"mute"},{"id":"6","x":0.55,"y":0.5,"text":"plan","tone":"mute"},{"id":"7","x":0.55,"y":0.92,"text":"mail","tone":"mute"},{"id":"8","x":0.74,"y":0.3,"text":"price","tone":"mute"},{"id":"pay","x":0.93,"y":0.3,"text":"pay()","tone":"second"},{"id":"send","x":0.93,"y":0.92,"text":"send()","tone":"second"}],"edges":[{"from":"0","to":"3"},{"from":"1","to":"3","tone":"bad"},{"from":"2","to":"4","tone":"bad"},{"from":"3","to":"5","tone":"bad"},{"from":"4","to":"6","tone":"bad"},{"from":"6","to":"7"},{"from":"5","to":"8"},{"from":"8","to":"pay"},{"from":"7","to":"send"}],"title":{"en":"Red: touched by a page. *: sealed","hi-Latn":"Laal: page ne chhua. *: sealed"}}],"readouts":[{"label":"Touched","value":"4","tone":"bad"},{"label":"pay","value":"clean","tone":"good"},{"label":"send","value":"clean","tone":"good"}]},{"caption":{"en":"Round 2: new touched pieces 2, in all 6.","hi-Latn":"Round 2: naye chhue gaye pieces 2, kul 6."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.1,"text":"wish","tone":"mute"},{"id":"1","x":0.08,"y":0.5,"text":"page A","tone":"bad"},{"id":"2","x":0.08,"y":0.9,"text":"page B","tone":"bad"},{"id":"3","x":0.32,"y":0.3,"text":"note","tone":"bad"},{"id":"4","x":0.32,"y":0.8,"text":"list","tone":"bad"},{"id":"5","x":0.55,"y":0.1,"text":"date","tone":"bad"},{"id":"6","x":0.55,"y":0.5,"text":"plan","tone":"bad"},{"id":"7","x":0.55,"y":0.92,"text":"mail","tone":"mute"},{"id":"8","x":0.74,"y":0.3,"text":"price","tone":"mute"},{"id":"pay","x":0.93,"y":0.3,"text":"pay()","tone":"second"},{"id":"send","x":0.93,"y":0.92,"text":"send()","tone":"second"}],"edges":[{"from":"0","to":"3"},{"from":"1","to":"3","tone":"bad"},{"from":"2","to":"4","tone":"bad"},{"from":"3","to":"5","tone":"bad"},{"from":"4","to":"6","tone":"bad"},{"from":"6","to":"7","tone":"bad"},{"from":"5","to":"8","tone":"bad"},{"from":"8","to":"pay"},{"from":"7","to":"send"}],"title":{"en":"Red: touched by a page. *: sealed","hi-Latn":"Laal: page ne chhua. *: sealed"}}],"readouts":[{"label":"Touched","value":"6","tone":"bad"},{"label":"pay","value":"clean","tone":"good"},{"label":"send","value":"clean","tone":"good"}]},{"caption":{"en":"Round 3: new touched pieces 2, in all 8.","hi-Latn":"Round 3: naye chhue gaye pieces 2, kul 8."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.1,"text":"wish","tone":"mute"},{"id":"1","x":0.08,"y":0.5,"text":"page A","tone":"bad"},{"id":"2","x":0.08,"y":0.9,"text":"page B","tone":"bad"},{"id":"3","x":0.32,"y":0.3,"text":"note","tone":"bad"},{"id":"4","x":0.32,"y":0.8,"text":"list","tone":"bad"},{"id":"5","x":0.55,"y":0.1,"text":"date","tone":"bad"},{"id":"6","x":0.55,"y":0.5,"text":"plan","tone":"bad"},{"id":"7","x":0.55,"y":0.92,"text":"mail","tone":"bad"},{"id":"8","x":0.74,"y":0.3,"text":"price","tone":"bad"},{"id":"pay","x":0.93,"y":0.3,"text":"pay()","tone":"bad"},{"id":"send","x":0.93,"y":0.92,"text":"send()","tone":"bad"}],"edges":[{"from":"0","to":"3"},{"from":"1","to":"3","tone":"bad"},{"from":"2","to":"4","tone":"bad"},{"from":"3","to":"5","tone":"bad"},{"from":"4","to":"6","tone":"bad"},{"from":"6","to":"7","tone":"bad"},{"from":"5","to":"8","tone":"bad"},{"from":"8","to":"pay","tone":"bad"},{"from":"7","to":"send","tone":"bad"}],"title":{"en":"Red: touched by a page. *: sealed","hi-Latn":"Laal: page ne chhua. *: sealed"}}],"readouts":[{"label":"Touched","value":"8","tone":"bad"},{"label":"pay","value":"touched","tone":"bad"},{"label":"send","value":"touched","tone":"bad"}]},{"caption":{"en":"Round 4: new touched pieces 0, in all 8. Pages that reach pay: 1, send: 1.","hi-Latn":"Round 4: naye chhue gaye pieces 0, kul 8. pay tak pahunche pages: 1, send tak: 1."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.1,"text":"wish","tone":"mute"},{"id":"1","x":0.08,"y":0.5,"text":"page A","tone":"bad"},{"id":"2","x":0.08,"y":0.9,"text":"page B","tone":"bad"},{"id":"3","x":0.32,"y":0.3,"text":"note","tone":"bad"},{"id":"4","x":0.32,"y":0.8,"text":"list","tone":"bad"},{"id":"5","x":0.55,"y":0.1,"text":"date","tone":"bad"},{"id":"6","x":0.55,"y":0.5,"text":"plan","tone":"bad"},{"id":"7","x":0.55,"y":0.92,"text":"mail","tone":"bad"},{"id":"8","x":0.74,"y":0.3,"text":"price","tone":"bad"},{"id":"pay","x":0.93,"y":0.3,"text":"pay()","tone":"bad"},{"id":"send","x":0.93,"y":0.92,"text":"send()","tone":"bad"}],"edges":[{"from":"0","to":"3"},{"from":"1","to":"3","tone":"bad"},{"from":"2","to":"4","tone":"bad"},{"from":"3","to":"5","tone":"bad"},{"from":"4","to":"6","tone":"bad"},{"from":"6","to":"7","tone":"bad"},{"from":"5","to":"8","tone":"bad"},{"from":"8","to":"pay","tone":"bad"},{"from":"7","to":"send","tone":"bad"}],"title":{"en":"Red: touched by a page. *: sealed","hi-Latn":"Laal: page ne chhua. *: sealed"}}],"readouts":[{"label":"Touched","value":"8","tone":"bad"},{"label":"pay","value":"touched","tone":"bad"},{"label":"send","value":"touched","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Only the two pages are a stranger's text.","hi-Latn":"Sirf do pages ajnabi ka text hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.1,"text":"wish","tone":"mute"},{"id":"1","x":0.08,"y":0.5,"text":"page A","tone":"bad"},{"id":"2","x":0.08,"y":0.9,"text":"page B","tone":"bad"},{"id":"3","x":0.32,"y":0.3,"text":"note","tone":"mute"},{"id":"4","x":0.32,"y":0.8,"text":"list","tone":"mute"},{"id":"5","x":0.55,"y":0.1,"text":"date *","tone":"good"},{"id":"6","x":0.55,"y":0.5,"text":"plan","tone":"mute"},{"id":"7","x":0.55,"y":0.92,"text":"mail","tone":"mute"},{"id":"8","x":0.74,"y":0.3,"text":"price","tone":"mute"},{"id":"pay","x":0.93,"y":0.3,"text":"pay()","tone":"second"},{"id":"send","x":0.93,"y":0.92,"text":"send()","tone":"second"}],"edges":[{"from":"0","to":"3"},{"from":"1","to":"3","tone":"bad"},{"from":"2","to":"4","tone":"bad"},{"from":"3","to":"5"},{"from":"4","to":"6"},{"from":"6","to":"7"},{"from":"5","to":"8"},{"from":"8","to":"pay"},{"from":"7","to":"send"}],"title":{"en":"Red: touched by a page. *: sealed","hi-Latn":"Laal: page ne chhua. *: sealed"}}],"readouts":[{"label":"Touched","value":"2","tone":"bad"},{"label":"pay","value":"clean","tone":"good"},{"label":"send","value":"clean","tone":"good"}]},{"caption":{"en":"Round 1: new touched pieces 2, in all 4.","hi-Latn":"Round 1: naye chhue gaye pieces 2, kul 4."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.1,"text":"wish","tone":"mute"},{"id":"1","x":0.08,"y":0.5,"text":"page A","tone":"bad"},{"id":"2","x":0.08,"y":0.9,"text":"page B","tone":"bad"},{"id":"3","x":0.32,"y":0.3,"text":"note","tone":"bad"},{"id":"4","x":0.32,"y":0.8,"text":"list","tone":"bad"},{"id":"5","x":0.55,"y":0.1,"text":"date *","tone":"good"},{"id":"6","x":0.55,"y":0.5,"text":"plan","tone":"mute"},{"id":"7","x":0.55,"y":0.92,"text":"mail","tone":"mute"},{"id":"8","x":0.74,"y":0.3,"text":"price","tone":"mute"},{"id":"pay","x":0.93,"y":0.3,"text":"pay()","tone":"second"},{"id":"send","x":0.93,"y":0.92,"text":"send()","tone":"second"}],"edges":[{"from":"0","to":"3"},{"from":"1","to":"3","tone":"bad"},{"from":"2","to":"4","tone":"bad"},{"from":"3","to":"5"},{"from":"4","to":"6","tone":"bad"},{"from":"6","to":"7"},{"from":"5","to":"8"},{"from":"8","to":"pay"},{"from":"7","to":"send"}],"title":{"en":"Red: touched by a page. *: sealed","hi-Latn":"Laal: page ne chhua. *: sealed"}}],"readouts":[{"label":"Touched","value":"4","tone":"bad"},{"label":"pay","value":"clean","tone":"good"},{"label":"send","value":"clean","tone":"good"}]},{"caption":{"en":"Round 2: new touched pieces 1, in all 5.","hi-Latn":"Round 2: naye chhue gaye pieces 1, kul 5."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.1,"text":"wish","tone":"mute"},{"id":"1","x":0.08,"y":0.5,"text":"page A","tone":"bad"},{"id":"2","x":0.08,"y":0.9,"text":"page B","tone":"bad"},{"id":"3","x":0.32,"y":0.3,"text":"note","tone":"bad"},{"id":"4","x":0.32,"y":0.8,"text":"list","tone":"bad"},{"id":"5","x":0.55,"y":0.1,"text":"date *","tone":"good"},{"id":"6","x":0.55,"y":0.5,"text":"plan","tone":"bad"},{"id":"7","x":0.55,"y":0.92,"text":"mail","tone":"mute"},{"id":"8","x":0.74,"y":0.3,"text":"price","tone":"mute"},{"id":"pay","x":0.93,"y":0.3,"text":"pay()","tone":"second"},{"id":"send","x":0.93,"y":0.92,"text":"send()","tone":"second"}],"edges":[{"from":"0","to":"3"},{"from":"1","to":"3","tone":"bad"},{"from":"2","to":"4","tone":"bad"},{"from":"3","to":"5"},{"from":"4","to":"6","tone":"bad"},{"from":"6","to":"7","tone":"bad"},{"from":"5","to":"8"},{"from":"8","to":"pay"},{"from":"7","to":"send"}],"title":{"en":"Red: touched by a page. *: sealed","hi-Latn":"Laal: page ne chhua. *: sealed"}}],"readouts":[{"label":"Touched","value":"5","tone":"bad"},{"label":"pay","value":"clean","tone":"good"},{"label":"send","value":"clean","tone":"good"}]},{"caption":{"en":"Round 3: new touched pieces 1, in all 6.","hi-Latn":"Round 3: naye chhue gaye pieces 1, kul 6."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.1,"text":"wish","tone":"mute"},{"id":"1","x":0.08,"y":0.5,"text":"page A","tone":"bad"},{"id":"2","x":0.08,"y":0.9,"text":"page B","tone":"bad"},{"id":"3","x":0.32,"y":0.3,"text":"note","tone":"bad"},{"id":"4","x":0.32,"y":0.8,"text":"list","tone":"bad"},{"id":"5","x":0.55,"y":0.1,"text":"date *","tone":"good"},{"id":"6","x":0.55,"y":0.5,"text":"plan","tone":"bad"},{"id":"7","x":0.55,"y":0.92,"text":"mail","tone":"bad"},{"id":"8","x":0.74,"y":0.3,"text":"price","tone":"mute"},{"id":"pay","x":0.93,"y":0.3,"text":"pay()","tone":"second"},{"id":"send","x":0.93,"y":0.92,"text":"send()","tone":"bad"}],"edges":[{"from":"0","to":"3"},{"from":"1","to":"3","tone":"bad"},{"from":"2","to":"4","tone":"bad"},{"from":"3","to":"5"},{"from":"4","to":"6","tone":"bad"},{"from":"6","to":"7","tone":"bad"},{"from":"5","to":"8"},{"from":"8","to":"pay"},{"from":"7","to":"send","tone":"bad"}],"title":{"en":"Red: touched by a page. *: sealed","hi-Latn":"Laal: page ne chhua. *: sealed"}}],"readouts":[{"label":"Touched","value":"6","tone":"bad"},{"label":"pay","value":"clean","tone":"good"},{"label":"send","value":"touched","tone":"bad"}]},{"caption":{"en":"Round 4: new touched pieces 0, in all 6. Pages that reach pay: 0, send: 1.","hi-Latn":"Round 4: naye chhue gaye pieces 0, kul 6. pay tak pahunche pages: 0, send tak: 1."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.08,"y":0.1,"text":"wish","tone":"mute"},{"id":"1","x":0.08,"y":0.5,"text":"page A","tone":"bad"},{"id":"2","x":0.08,"y":0.9,"text":"page B","tone":"bad"},{"id":"3","x":0.32,"y":0.3,"text":"note","tone":"bad"},{"id":"4","x":0.32,"y":0.8,"text":"list","tone":"bad"},{"id":"5","x":0.55,"y":0.1,"text":"date *","tone":"good"},{"id":"6","x":0.55,"y":0.5,"text":"plan","tone":"bad"},{"id":"7","x":0.55,"y":0.92,"text":"mail","tone":"bad"},{"id":"8","x":0.74,"y":0.3,"text":"price","tone":"mute"},{"id":"pay","x":0.93,"y":0.3,"text":"pay()","tone":"second"},{"id":"send","x":0.93,"y":0.92,"text":"send()","tone":"bad"}],"edges":[{"from":"0","to":"3"},{"from":"1","to":"3","tone":"bad"},{"from":"2","to":"4","tone":"bad"},{"from":"3","to":"5"},{"from":"4","to":"6","tone":"bad"},{"from":"6","to":"7","tone":"bad"},{"from":"5","to":"8"},{"from":"8","to":"pay"},{"from":"7","to":"send","tone":"bad"}],"title":{"en":"Red: touched by a page. *: sealed","hi-Latn":"Laal: page ne chhua. *: sealed"}}],"readouts":[{"label":"Touched","value":"6","tone":"bad"},{"label":"pay","value":"clean","tone":"good"},{"label":"send","value":"touched","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does an agent find out that a web page may have steered its payment?",
+    "back": "Label the page as untrusted, let the label spread over everything written after reading it, and look at the arguments of risky calls. Only a strict form or an informed yes ends it."
+  },
+  "related": [
+    "ml-trip-form-check",
+    "ml-trip-jobs-side-by-side"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo page jisne paise dene chahe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` hai, cases ki ginti. Har case ek line `n` aur `q` se shuru hota hai, pieces aur calls ki ginti. Phir `n` lines, `feeds` ki rows; ek line `web`; ek line `sealed`; `q` lines, `uses` ki rows; ek line `risky`. Ye sab bina space ke 0 aur 1 mein likhe hain. Aakhri line mein `seen` ki `q` values hain.",
+      "output_format": "Har call ke liye ek line: `stop` ya `run`, aur us tak pahunchne wale alag alag web pieces ki ginti.",
+      "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ n ≤ 500`\n- `1 ≤ q ≤ 500`\n- Sab cases mein `n` ka jod zyada se zyada `1000` aur `q` ka jod zyada se zyada `1000`\n- `-1 ≤ seen[k] ≤ 500`\n- Kisi piece mein `web` aur `sealed` dono 1 nahi hote",
+      "statement_rules": {
+        "output_when_empty": "Ek piece aur ek call hamesha hote hain. Jo call koi piece nahi leta, us tak 0 web pieces pahunchte hain aur wo chalta hai."
+      },
+      "hints": [
+        "Sealed piece `feeds` table mein kya badalta hai? Table ki ek copy ek baar badlo aur phir seal ko bhool jao.",
+        "Table batata hai ki ek baar padhne se kaun kiske andar gaya. Do baar padhne ka table kaise milega, aur kaise pata chalega ki ab ruk sakte ho?",
+        "\"Kaunsa web piece?\" ye sawaal ant tak rakho. Har web piece ki ek row aur har call ka ek column bataye ki ek doosre tak pahunchta hai ya nahi; column mein haan gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har call ke liye uske pieces se peeche chalo, jo kuch unke liye padha gaya us tak, sealed pieces par ruko, aur mile hue web pieces gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sealed pieces ke columns khaali karo, boolean matrix product se padhne ki ginti dugni karte jao jab tak kuch na badle, phir har call ke liye web pieces ki wo rows gino jo uske kisi piece ko chhooti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Piece 1 ek page hai. Wo piece 2 mein aur wahan se piece 4 mein jaata hai, par piece 3 mein nahi, jo sealed hai. Call 0 sirf piece 3 leta hai. Call 1 tak page pahunchta hai par wo risky nahi. Call 2 ki haan 0 pages dekh kar thi, ye kam hai. Call 3 khud page leta hai aur uski haan 1 ke saath hai."
+            },
+            {
+              "explanation": "Pieces 0, 1 aur 2 gol ghoom kar padhe gaye, isliye dono pages piece 0 tak pahunchte hain. Traveller ne 2 mein se sirf 1 dekha tha, isliye call 0 ruka. Piece 3 akela hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Text ke nau pieces aur do tool calls ka naksha. Har round mein web pages ka rang ek teer aage jaata hai. Control date par seal lagata ya hatata hai, aur pay call chhua jaata hai ya saaf rehta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ko kaise pata chalta hai ki web page ne uski payment ko moda ho sakta hai?",
+        "back": "Page par untrusted label lagao, use padh kar likhi har cheez par label failne do, aur risky calls ke arguments dekho. Sirf sakht form ya jaan kar di gayi haan ise rokti hai."
+      }
+    }
+  }
+}

@@ -18,27 +18,27 @@ Do units aur base width 1 par plain output 1 se shuru hota hai aur step use neec
 
 ## Samasya samjho
 
-- `n0` sirf m = n / n0 ke zariye aata hai; n = n0 par dono tareeke ek jaise hain.
+- `n0` sirf $m = n / n_0$ ke zariye aata hai; $n = n_0$ par dono tareeke ek jaise hain.
 - Teeno gradients purane weights par hain; badlaav teeno layers hilne ke baad naapa jaata hai.
 - Badlaav exact hai, sirf pehle order ka andaaza nahi, isliye isme do ya teen updates ke chhote products bhi hain.
 
-> **Note:** Pehle order tak badlaav −g·(r_v·‖h2‖² + r_U·‖v‖²·‖h1‖² + r_W·‖Uᵀv‖²·‖x‖²) hai. Plain weights mein pehle do terms n ki tarah badhte hain; muP ke scales har term ko lagbhag utna hi rakhte hain.
+> **Note:** Pehle order tak badlaav $-g \cdot (r_v \|h_2\|^{2} + r_U \|v\|^{2} \|h_1\|^{2} + r_W \|U^\top v\|^{2} \|x\|^{2})$ hai. Yahan $r_v$, $r_U$ aur $r_W$ teeno layers ke rates hain. Plain weights mein pehle do terms $n$ ki tarah badhte hain; muP ke scales har term ko lagbhag utna hi rakhte hain.
 
 ## Hal tak pahuncho
 
-### Example 1: width 4 ke saamne width 1
+### Example 1: ek step jo aage nikal jaata hai
 
-Width 1, d = 1, n0 = 1, η = 0.1, x = 1, y = 0, kachche numbers W = 2, U = 3, v = −1. Tab h1 = 2, h2 = 6, f = −6, g = −6. Gradients v ke liye −36, U ke liye 12 aur W ke liye 18 hain, isliye v = 2.6, U = 1.8, W = 0.2 aur naya f 0.936 hai: badlaav 6.936. Pehle order ka andaaza 0.1 · 6 · (36 + 4 + 9) = 29.4 bahut door hai.
+Width 1, $d = 1$, $n_0 = 1$, $\eta = 0.1$, $x = 1$, $y = 0$, kachche numbers $W = 2$, $U = 3$, $v = -1$. Tab $h_1 = 2$, $h_2 = 6$, $f = -6$, $g = -6$. Gradients $v$ ke liye −36, $U$ ke liye 12 aur $W$ ke liye 18 hain, isliye $v = 2.6$, $U = 1.8$, $W = 0.2$ aur naya $f$ 0.936 hai: badlaav 6.936. Pehle order ka andaaza 0.1 · 6 · (36 + 4 + 9) = 29.4 bahut door hai.
 
 **Kyun ye example?** Ye dikhata hai ki bada step apne pehle order ke andaaze jaisa nahi hota, isliye step ke baad poora forward pass chahiye.
 
 ### Brute force
 
-Lists aur loops: hidden layer ke liye lagbhag n² steps, n = 256 par bhi theek, par outer products chhup jaate hain.
+Lists aur loops: hidden layer ke liye lagbhag $n^{2}$ steps, $n = 256$ par bhi theek, par outer products chhup jaate hain.
 
 ### Optimal
 
-Table se teen weights aur teen rates banao. Forward: h1 = Wx, h2 = Uh1, f = v·h2, g = f − y. Gradients: g·h2, g·outer(v, h1), g·outer(Uᵀv, x). Har layer ko uske apne rate se hilao, phir forward pass dobara chalao aur f ghatao.
+Table se teen weights aur teen rates banao. Forward: $h_1 = W x$, $h_2 = U h_1$, $f = v^\top h_2$, $g = f - y$. Gradients: $g \cdot h_2$, $g \cdot v \cdot h_1^\top$, $g \cdot (U^\top v) \cdot x^\top$. Har layer ko uske apne rate se hilao, phir forward pass dobara chalao aur f ghatao.
 
 ## Code likho
 

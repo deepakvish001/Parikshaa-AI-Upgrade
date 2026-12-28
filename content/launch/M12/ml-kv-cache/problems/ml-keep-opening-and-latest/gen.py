@@ -8,7 +8,7 @@ seed, t, n, kind = A[0], A[1], A[2], A[3]
 out = [str(t)]
 for _ in range(t):
     r = n if kind == "full" else rng.randint(1, n)
-    d, m = (4, 2) if kind == "full" else (rng.randint(1, 5), rng.randint(1, 4))
+    d, m = (8, 8) if kind == "full" else (rng.randint(1, 5), rng.randint(1, 4))
     s, w = rng.randint(0, 3), rng.randint(1, 4)
     top = 2
     if kind == "full":

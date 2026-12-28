@@ -1,0 +1,480 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-odd-shirt-for-its-group",
+  "version": 1,
+  "title": "The shirt that does not fit its size",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "distances",
+      "outliers"
+    ],
+    "patterns": [
+      "mahalanobis-distance",
+      "quadratic-form",
+      "vectorisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a distance that knows the spread of the data (Mahalanobis, 1936), here with one centre for each group.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Vectors and distance",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `g` and `d`. Then come `g` lines with the centres, `d` lines with the table `m`, and `n` lines with the shirts: first the size (from 0 to `g - 1`), then the `d` measures.",
+  "output_format": "For every case two lines: the row number of the oddest shirt; then the `n` oddness values with 6 decimals. A difference up to `0.000002` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ g ≤ 20`\n- `1 ≤ d ≤ 40`\n- the sum of `n · d` over all cases is at most `100000`\n- every measure is from `0` to `200`, with at most 1 decimal\n- `m[i][j] = m[j][i]`, with at most 2 decimals\n- each `m[i][i]` is at most `100` and larger than the sum of the sizes of the other numbers in its row",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 40,
+      "note": "the sum of n * d over all cases is at most 100000"
+    },
+    {
+      "name": "centres",
+      "type": "float",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "m",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 0,
+      "max": 19
+    },
+    {
+      "name": "shirts",
+      "type": "float",
+      "min": 0,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one shirt. A size may have no shirt at all.",
+    "ties": "The smallest row number among the shirts within 0.000000001 of the largest oddness.",
+    "floating": "The oddness values are compared with a tolerance of 0.000002."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-diagonal-only.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the diagonal of the table, so it never learns which measures grow together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-centre-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Measures every shirt from the centre of the first size."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last of the equally odd shirts and not the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-distance-choice.py"
+      },
+      "expect": "WA",
+      "why": "The oddness values are right, but the shirt is chosen by its plain distance from the centre."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-shirt-with-every-shirt.py"
+      },
+      "expect": "FAIL",
+      "why": "Builds the n by n table only to read its diagonal; 20,000 shirts need 3 GB for that."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moves-the-shirts-themselves.py"
+      },
+      "expect": "WA",
+      "why": "Takes the centres away inside the array of the caller, so the stored measures are changed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 2\n40.0 60.0\n2.00 -1.00\n-1.00 2.00\n0 43.0 63.0\n0 43.0 57.0\n0 40.0 64.0\n",
+          "expected": "1\n4.242641 7.348469 5.656854\n",
+          "explanation": "Shirts 0 and 1 are both 3 and 3 away from the usual. Shirt 0 has both larger: 18 + 18 - 18 = 18. Shirt 1 has one larger and one smaller: 18 + 18 + 18 = 54, so it is the oddest."
+        },
+        {
+          "input": "1\n3 2 1\n10.0\n20.0\n0.25\n0 14.0\n1 14.0\n1 26.0\n",
+          "expected": "1\n2.000000 3.000000 3.000000\n",
+          "explanation": "With one measure the oddness is half of the gap here. The gaps are 4, 6 and 6, each from the centre of its own size. Rows 1 and 2 are equally odd, so row 1 is the answer."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n50.0\n1.00\n0 50.0\n",
+          "note": "one shirt that is exactly the usual one"
+        },
+        {
+          "input": "1\n1 1 1\n0.0\n0.01\n0 200.0\n",
+          "note": "one shirt, one measure"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2\n0.0 200.0\n100.00 -99.99\n-99.99 100.00\n0 200.0 0.0\n0 200.0 200.0\n",
+          "note": "the largest gap with the largest table"
+        },
+        {
+          "input": "1\n2 4 1\n10.0\n20.0\n30.0\n40.0\n4.00\n3 41.0\n3 38.0\n",
+          "note": "the last size is used and the others are empty"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2\n40.0 60.0\n50.0 70.0\n2.00 1.00\n1.00 2.00\n1 50.0 70.0\n0 40.0 60.0\n0 40.0 60.0\n1 50.0 70.0\n",
+          "note": "every shirt is the usual one: all are equally odd"
+        },
+        {
+          "input": "1\n2 2 2\n40.0 60.0\n50.0 70.0\n3.00 -2.50\n-2.50 3.00\n1 50.0 70.0\n0 50.0 70.0\n",
+          "note": "same shirt, two sizes: odd for one of them only"
+        },
+        {
+          "input": "1\n3 1 2\n100.0 60.0\n5.00 -4.90\n-4.90 5.00\n0 110.0 70.0\n0 104.0 56.0\n0 101.0 61.0\n",
+          "note": "the farthest shirt is not the oddest"
+        },
+        {
+          "input": "1\n3 1 3\n10.0 20.0 30.0\n3.00 1.00 -1.00\n1.00 4.00 0.50\n-1.00 0.50 2.00\n0 11.0 22.0 33.0\n0 14.0 18.0 30.0\n0 9.0 20.0 36.0\n",
+          "note": "as many shirts as measures: a wrong axis would not crash"
+        },
+        {
+          "input": "1\n4 1 2\n50.0 50.0\n2.00 0.50\n0.50 1.00\n0 53.0 52.0\n0 50.0 51.0\n0 49.0 50.0\n0 47.0 48.0\n",
+          "note": "a tie between the first and the last shirt, on opposite sides"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          6,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          6,
+          2,
+          2,
+          "tie"
+        ],
+        [
+          13,
+          60,
+          6,
+          3,
+          3,
+          "plain"
+        ],
+        [
+          14,
+          60,
+          6,
+          2,
+          3,
+          "strong"
+        ],
+        [
+          15,
+          40,
+          8,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          8,
+          1,
+          1,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          6,
+          5,
+          "full"
+        ],
+        [
+          22,
+          1,
+          2500,
+          20,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30,
+          400,
+          5,
+          4,
+          "strong"
+        ],
+        [
+          32,
+          40,
+          300,
+          5,
+          4,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First give every shirt its own centre. `centres[size]` makes an array with one row for each shirt, without a loop.",
+    "For one shirt with gap `z`, first work out `z` times the table: that is a list of `d` numbers. Then take its dot product with `z`.",
+    "For all shirts, `z @ m` has shape `(n, d)`, the same as `z`. You need row `r` of one only with row `r` of the other, so multiply place by place and add along each row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d^2)",
+      "space": "O(n)",
+      "summary": "Follow the double sum as it is written, for every shirt and every pair of measures."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d^2)",
+      "space": "O(n · d)",
+      "summary": "Subtract each shirt's own centre, multiply the gaps by the table once, and add the products with the gaps along each row; only n by d arrays are made."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Rings of equal oddness around the usual shirt. A shirt walks around the centre at one plain distance, and the second plot shows how its oddness goes up and down. A control sets how strongly chest and sleeve grow together.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"link","kind":"choice","label":{"en":"Chest-sleeve link","hi-Latn":"Chest-sleeve ka rishta"},"values":["none","some","strong"],"start":2}],"marks":[{"type":"line","points":[[1,0],[0.9848,0.1736],[0.9397,0.342],[0.866,0.5],[0.766,0.6428],[0.6428,0.766],[0.5,0.866],[0.342,0.9397],[0.1736,0.9848],[6.123e-17,1],[-0.1736,0.9848],[-0.342,0.9397],[-0.5,0.866],[-0.6428,0.766],[-0.766,0.6428],[-0.866,0.5],[-0.9397,0.342],[-0.9848,0.1736],[-1,1.225e-16],[-0.9848,-0.1736],[-0.9397,-0.342],[-0.866,-0.5],[-0.766,-0.6428],[-0.6428,-0.766],[-0.5,-0.866],[-0.342,-0.9397],[-0.1736,-0.9848],[-1.837e-16,-1],[0.1736,-0.9848],[0.342,-0.9397],[0.5,-0.866],[0.6428,-0.766],[0.766,-0.6428],[0.866,-0.5],[0.9397,-0.342],[0.9848,-0.1736],[1,-2.449e-16]],"tone":"mute","dashed":true},{"type":"line","points":[[2,0],[1.97,0.3473],[1.879,0.684],[1.732,1],[1.532,1.286],[1.286,1.532],[1,1.732],[0.684,1.879],[0.3473,1.97],[1.225e-16,2],[-0.3473,1.97],[-0.684,1.879],[-1,1.732],[-1.286,1.532],[-1.532,1.286],[-1.732,1],[-1.879,0.684],[-1.97,0.3473],[-2,2.449e-16],[-1.97,-0.3473],[-1.879,-0.684],[-1.732,-1],[-1.532,-1.286],[-1.286,-1.532],[-1,-1.732],[-0.684,-1.879],[-0.3473,-1.97],[-3.674e-16,-2],[0.3473,-1.97],[0.684,-1.879],[1,-1.732],[1.286,-1.532],[1.532,-1.286],[1.732,-1],[1.879,-0.684],[1.97,-0.3473],[2,-4.899e-16]],"tone":"mute"},{"type":"line","points":[[3,0],[2.954,0.5209],[2.819,1.026],[2.598,1.5],[2.298,1.928],[1.928,2.298],[1.5,2.598],[1.026,2.819],[0.5209,2.954],[1.837e-16,3],[-0.5209,2.954],[-1.026,2.819],[-1.5,2.598],[-1.928,2.298],[-2.298,1.928],[-2.598,1.5],[-2.819,1.026],[-2.954,0.5209],[-3,3.674e-16],[-2.954,-0.5209],[-2.819,-1.026],[-2.598,-1.5],[-2.298,-1.928],[-1.928,-2.298],[-1.5,-2.598],[-1.026,-2.819],[-0.5209,-2.954],[-5.511e-16,-3],[0.5209,-2.954],[1.026,-2.819],[1.5,-2.598],[1.928,-2.298],[2.298,-1.928],[2.598,-1.5],[2.819,-1.026],[2.954,-0.5209],[3,-7.348e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,2,0]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2,0]],"tone":"main","big":true},{"type":"line","points":[[0,2],[10,2],[20,2],[30,2],[40,2],[50,2],[60,2],[70,2],[80,2],[90,2],[100,2],[110,2],[120,2],[130,2],[140,2],[150,2],[160,2],[170,2],[180,2],[190,2],[200,2],[210,2],[220,2],[230,2],[240,2],[250,2],[260,2],[270,2],[280,2],[290,2],[300,2],[310,2],[320,2],[330,2],[340,2],[350,2],[360,2]],"tone":"mute"},{"type":"segments","pairs":[[0,2,360,2]],"tone":"second","dashed":true},{"type":"words","at":[180,0.8],"text":{"en":"dashed: plain distance 2","hi-Latn":"dashed: seedhi doori 2"},"tone":"second"},{"type":"dots","points":[[0,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.732,1]],"tone":"main"},{"type":"dots","points":[[1.732,1]],"tone":"main","big":true},{"type":"dots","points":[[30,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1,1.732]],"tone":"main"},{"type":"dots","points":[[1,1.732]],"tone":"main","big":true},{"type":"dots","points":[[60,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0,2]],"tone":"main"},{"type":"dots","points":[[90,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1,1.732]],"tone":"main"},{"type":"dots","points":[[-1,1.732]],"tone":"main","big":true},{"type":"dots","points":[[120,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.732,1]],"tone":"main"},{"type":"dots","points":[[-1.732,1]],"tone":"main","big":true},{"type":"dots","points":[[150,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-2,0]],"tone":"main"},{"type":"dots","points":[[-2,0]],"tone":"main","big":true},{"type":"dots","points":[[180,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1.732,-1]],"tone":"main"},{"type":"dots","points":[[-1.732,-1]],"tone":"main","big":true},{"type":"dots","points":[[210,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,-1,-1.732]],"tone":"main"},{"type":"dots","points":[[-1,-1.732]],"tone":"main","big":true},{"type":"dots","points":[[240,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0,-2]],"tone":"main"},{"type":"dots","points":[[0,-2]],"tone":"main","big":true},{"type":"dots","points":[[270,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1,-1.732]],"tone":"main"},{"type":"dots","points":[[1,-1.732]],"tone":"main","big":true},{"type":"dots","points":[[300,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.732,-1]],"tone":"main"},{"type":"dots","points":[[1.732,-1]],"tone":"main","big":true},{"type":"dots","points":[[330,2]],"tone":"main","big":true},{"type":"line","points":[[1,0.5],[0.9848,0.6428],[0.9397,0.766],[0.866,0.866],[0.766,0.9397],[0.6428,0.9848],[0.5,1],[0.342,0.9848],[0.1736,0.9397],[6.123e-17,0.866],[-0.1736,0.766],[-0.342,0.6428],[-0.5,0.5],[-0.6428,0.342],[-0.766,0.1736],[-0.866,3.331e-16],[-0.9397,-0.1736],[-0.9848,-0.342],[-1,-0.5],[-0.9848,-0.6428],[-0.9397,-0.766],[-0.866,-0.866],[-0.766,-0.9397],[-0.6428,-0.9848],[-0.5,-1],[-0.342,-0.9848],[-0.1736,-0.9397],[-1.837e-16,-0.866],[0.1736,-0.766],[0.342,-0.6428],[0.5,-0.5],[0.6428,-0.342],[0.766,-0.1736],[0.866,3.886e-16],[0.9397,0.1736],[0.9848,0.342],[1,0.5]],"tone":"mute","dashed":true},{"type":"line","points":[[2,1],[1.97,1.286],[1.879,1.532],[1.732,1.732],[1.532,1.879],[1.286,1.97],[1,2],[0.684,1.97],[0.3473,1.879],[1.225e-16,1.732],[-0.3473,1.532],[-0.684,1.286],[-1,1],[-1.286,0.684],[-1.532,0.3473],[-1.732,6.661e-16],[-1.879,-0.3473],[-1.97,-0.684],[-2,-1],[-1.97,-1.286],[-1.879,-1.532],[-1.732,-1.732],[-1.532,-1.879],[-1.286,-1.97],[-1,-2],[-0.684,-1.97],[-0.3473,-1.879],[-3.674e-16,-1.732],[0.3473,-1.532],[0.684,-1.286],[1,-1],[1.286,-0.684],[1.532,-0.3473],[1.732,7.772e-16],[1.879,0.3473],[1.97,0.684],[2,1]],"tone":"mute"},{"type":"line","points":[[3,1.5],[2.954,1.928],[2.819,2.298],[2.598,2.598],[2.298,2.819],[1.928,2.954],[1.5,3],[1.026,2.954],[0.5209,2.819],[1.837e-16,2.598],[-0.5209,2.298],[-1.026,1.928],[-1.5,1.5],[-1.928,1.026],[-2.298,0.5209],[-2.598,9.992e-16],[-2.819,-0.5209],[-2.954,-1.026],[-3,-1.5],[-2.954,-1.928],[-2.819,-2.298],[-2.598,-2.598],[-2.298,-2.819],[-1.928,-2.954],[-1.5,-3],[-1.026,-2.954],[-0.5209,-2.819],[-5.511e-16,-2.598],[0.5209,-2.298],[1.026,-1.928],[1.5,-1.5],[1.928,-1.026],[2.298,-0.5209],[2.598,1.166e-15],[2.819,0.5209],[2.954,1.026],[3,1.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,2,0]],"tone":"bad"},{"type":"dots","points":[[2,0]],"tone":"bad","big":true},{"type":"line","points":[[0,2.309],[10,2.103],[20,1.902],[30,1.739],[40,1.645],[50,1.645],[60,1.739],[70,1.902],[80,2.103],[90,2.309],[100,2.499],[110,2.655],[120,2.765],[130,2.821],[140,2.821],[150,2.765],[160,2.655],[170,2.499],[180,2.309],[190,2.103],[200,1.902],[210,1.739],[220,1.645],[230,1.645],[240,1.739],[250,1.902],[260,2.103],[270,2.309],[280,2.499],[290,2.655],[300,2.765],[310,2.821],[320,2.821],[330,2.765],[340,2.655],[350,2.499],[360,2.309]],"tone":"mute"},{"type":"dots","points":[[0,2.309]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,1.732,1]],"tone":"good"},{"type":"dots","points":[[1.732,1]],"tone":"good","big":true},{"type":"dots","points":[[30,1.739]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,1,1.732]],"tone":"good"},{"type":"dots","points":[[1,1.732]],"tone":"good","big":true},{"type":"dots","points":[[60,1.739]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,0,2]],"tone":"bad"},{"type":"dots","points":[[0,2]],"tone":"bad","big":true},{"type":"dots","points":[[90,2.309]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-1,1.732]],"tone":"bad"},{"type":"dots","points":[[-1,1.732]],"tone":"bad","big":true},{"type":"dots","points":[[120,2.765]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-1.732,1]],"tone":"bad"},{"type":"dots","points":[[-1.732,1]],"tone":"bad","big":true},{"type":"dots","points":[[150,2.765]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-2,0]],"tone":"bad"},{"type":"dots","points":[[-2,0]],"tone":"bad","big":true},{"type":"dots","points":[[180,2.309]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-1.732,-1]],"tone":"good"},{"type":"dots","points":[[-1.732,-1]],"tone":"good","big":true},{"type":"dots","points":[[210,1.739]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,-1,-1.732]],"tone":"good"},{"type":"dots","points":[[-1,-1.732]],"tone":"good","big":true},{"type":"dots","points":[[240,1.739]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,0,-2]],"tone":"bad"},{"type":"dots","points":[[0,-2]],"tone":"bad","big":true},{"type":"dots","points":[[270,2.309]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,1,-1.732]],"tone":"bad"},{"type":"dots","points":[[1,-1.732]],"tone":"bad","big":true},{"type":"dots","points":[[300,2.765]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,1.732,-1]],"tone":"bad"},{"type":"dots","points":[[1.732,-1]],"tone":"bad","big":true},{"type":"dots","points":[[330,2.765]],"tone":"bad","big":true},{"type":"line","points":[[1,0.8],[0.9848,0.892],[0.9397,0.957],[0.866,0.9928],[0.766,0.9985],[0.6428,0.9739],[0.5,0.9196],[0.342,0.8374],[0.1736,0.7298],[6.123e-17,0.6],[-0.1736,0.452],[-0.342,0.2902],[-0.5,0.1196],[-0.6428,-0.0546],[-0.766,-0.2272],[-0.866,-0.3928],[-0.9397,-0.5465],[-0.9848,-0.6837],[-1,-0.8],[-0.9848,-0.892],[-0.9397,-0.957],[-0.866,-0.9928],[-0.766,-0.9985],[-0.6428,-0.9739],[-0.5,-0.9196],[-0.342,-0.8374],[-0.1736,-0.7298],[-1.837e-16,-0.6],[0.1736,-0.452],[0.342,-0.2902],[0.5,-0.1196],[0.6428,0.0546],[0.766,0.2272],[0.866,0.3928],[0.9397,0.5465],[0.9848,0.6837],[1,0.8]],"tone":"mute","dashed":true},{"type":"line","points":[[2,1.6],[1.97,1.784],[1.879,1.914],[1.732,1.986],[1.532,1.997],[1.286,1.948],[1,1.839],[0.684,1.675],[0.3473,1.46],[1.225e-16,1.2],[-0.3473,0.9039],[-0.684,0.5804],[-1,0.2392],[-1.286,-0.1092],[-1.532,-0.4543],[-1.732,-0.7856],[-1.879,-1.093],[-1.97,-1.367],[-2,-1.6],[-1.97,-1.784],[-1.879,-1.914],[-1.732,-1.986],[-1.532,-1.997],[-1.286,-1.948],[-1,-1.839],[-0.684,-1.675],[-0.3473,-1.46],[-3.674e-16,-1.2],[0.3473,-0.9039],[0.684,-0.5804],[1,-0.2392],[1.286,0.1092],[1.532,0.4543],[1.732,0.7856],[1.879,1.093],[1.97,1.367],[2,1.6]],"tone":"mute"},{"type":"line","points":[[3,2.4],[2.954,2.676],[2.819,2.871],[2.598,2.978],[2.298,2.996],[1.928,2.922],[1.5,2.759],[1.026,2.512],[0.5209,2.189],[1.837e-16,1.8],[-0.5209,1.356],[-1.026,0.8706],[-1.5,0.3588],[-1.928,-0.1638],[-2.298,-0.6815],[-2.598,-1.178],[-2.819,-1.64],[-2.954,-2.051],[-3,-2.4],[-2.954,-2.676],[-2.819,-2.871],[-2.598,-2.978],[-2.298,-2.996],[-1.928,-2.922],[-1.5,-2.759],[-1.026,-2.512],[-0.5209,-2.189],[-5.511e-16,-1.8],[0.5209,-1.356],[1.026,-0.8706],[1.5,-0.3588],[1.928,0.1638],[2.298,0.6815],[2.598,1.178],[2.819,1.64],[2.954,2.051],[3,2.4]],"tone":"mute","dashed":true},{"type":"line","points":[[0,3.333],[10,2.841],[20,2.323],[30,1.847],[40,1.535],[50,1.535],[60,1.847],[70,2.323],[80,2.841],[90,3.333],[100,3.762],[110,4.102],[120,4.337],[130,4.457],[140,4.457],[150,4.337],[160,4.102],[170,3.762],[180,3.333],[190,2.841],[200,2.323],[210,1.847],[220,1.535],[230,1.535],[240,1.847],[250,2.323],[260,2.841],[270,3.333],[280,3.762],[290,4.102],[300,4.337],[310,4.457],[320,4.457],[330,4.337],[340,4.102],[350,3.762],[360,3.333]],"tone":"mute"},{"type":"dots","points":[[0,3.333]],"tone":"bad","big":true},{"type":"dots","points":[[30,1.847]],"tone":"good","big":true},{"type":"dots","points":[[60,1.847]],"tone":"good","big":true},{"type":"dots","points":[[90,3.333]],"tone":"bad","big":true},{"type":"dots","points":[[120,4.337]],"tone":"bad","big":true},{"type":"dots","points":[[150,4.337]],"tone":"bad","big":true},{"type":"dots","points":[[180,3.333]],"tone":"bad","big":true},{"type":"dots","points":[[210,1.847]],"tone":"good","big":true},{"type":"dots","points":[[240,1.847]],"tone":"good","big":true},{"type":"dots","points":[[270,3.333]],"tone":"bad","big":true},{"type":"dots","points":[[300,4.337]],"tone":"bad","big":true},{"type":"dots","points":[[330,4.337]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Chest +2.0 cm, sleeve +0.0 cm from the usual. The plain distance is always 2; the oddness here is 2.00.","hi-Latn":"Aam shirt se chest +2.0 cm, sleeve +0.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.00 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[0,1,2,3,4,5],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,7,8,9],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.00","tone":"main"}]},{"caption":{"en":"Chest +1.7 cm, sleeve +1.0 cm from the usual. The plain distance is always 2; the oddness here is 2.00.","hi-Latn":"Aam shirt se chest +1.7 cm, sleeve +1.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.00 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[0,1,2,10,4,11],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,7,8,12],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.00","tone":"main"}]},{"caption":{"en":"Chest +1.0 cm, sleeve +1.7 cm from the usual. The plain distance is always 2; the oddness here is 2.00.","hi-Latn":"Aam shirt se chest +1.0 cm, sleeve +1.7 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.00 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[0,1,2,13,4,14],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,7,8,15],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.00","tone":"main"}]},{"caption":{"en":"Chest +0.0 cm, sleeve +2.0 cm from the usual. The plain distance is always 2; the oddness here is 2.00.","hi-Latn":"Aam shirt se chest +0.0 cm, sleeve +2.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.00 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[0,1,2,16,4,9],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,7,8,17],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.00","tone":"main"}]},{"caption":{"en":"Chest -1.0 cm, sleeve +1.7 cm from the usual. The plain distance is always 2; the oddness here is 2.00.","hi-Latn":"Aam shirt se chest -1.0 cm, sleeve +1.7 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.00 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[0,1,2,18,4,19],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,7,8,20],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.00","tone":"main"}]},{"caption":{"en":"Chest -1.7 cm, sleeve +1.0 cm from the usual. The plain distance is always 2; the oddness here is 2.00.","hi-Latn":"Aam shirt se chest -1.7 cm, sleeve +1.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.00 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[0,1,2,21,4,22],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,7,8,23],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.00","tone":"main"}]},{"caption":{"en":"Chest -2.0 cm, sleeve +0.0 cm from the usual. The plain distance is always 2; the oddness here is 2.00.","hi-Latn":"Aam shirt se chest -2.0 cm, sleeve +0.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.00 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[0,1,2,24,4,25],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,7,8,26],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.00","tone":"main"}]},{"caption":{"en":"Chest -1.7 cm, sleeve -1.0 cm from the usual. The plain distance is always 2; the oddness here is 2.00.","hi-Latn":"Aam shirt se chest -1.7 cm, sleeve -1.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.00 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[0,1,2,27,4,28],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,7,8,29],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.00","tone":"main"}]},{"caption":{"en":"Chest -1.0 cm, sleeve -1.7 cm from the usual. The plain distance is always 2; the oddness here is 2.00.","hi-Latn":"Aam shirt se chest -1.0 cm, sleeve -1.7 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.00 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[0,1,2,30,4,31],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,7,8,32],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.00","tone":"main"}]},{"caption":{"en":"Chest +0.0 cm, sleeve -2.0 cm from the usual. The plain distance is always 2; the oddness here is 2.00.","hi-Latn":"Aam shirt se chest +0.0 cm, sleeve -2.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.00 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[0,1,2,33,4,34],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,7,8,35],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.00","tone":"main"}]},{"caption":{"en":"Chest +1.0 cm, sleeve -1.7 cm from the usual. The plain distance is always 2; the oddness here is 2.00.","hi-Latn":"Aam shirt se chest +1.0 cm, sleeve -1.7 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.00 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[0,1,2,36,4,37],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,7,8,38],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.00","tone":"main"}]},{"caption":{"en":"Chest +1.7 cm, sleeve -1.0 cm from the usual. The plain distance is always 2; the oddness here is 2.00.","hi-Latn":"Aam shirt se chest +1.7 cm, sleeve -1.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.00 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[0,1,2,39,4,40],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[6,7,8,41],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Chest +2.0 cm, sleeve +0.0 cm from the usual. The plain distance is always 2; the oddness here is 2.31.","hi-Latn":"Aam shirt se chest +2.0 cm, sleeve +0.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.31 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[42,43,44,45,4,46],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[47,7,8,48],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.31","tone":"bad"}]},{"caption":{"en":"Chest +1.7 cm, sleeve +1.0 cm from the usual. The plain distance is always 2; the oddness here is 1.74.","hi-Latn":"Aam shirt se chest +1.7 cm, sleeve +1.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 1.74 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[42,43,44,49,4,50],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[47,7,8,51],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"1.74","tone":"good"}]},{"caption":{"en":"Chest +1.0 cm, sleeve +1.7 cm from the usual. The plain distance is always 2; the oddness here is 1.74.","hi-Latn":"Aam shirt se chest +1.0 cm, sleeve +1.7 cm. Seedhi doori hamesha 2 hai; yahan oddness 1.74 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[42,43,44,52,4,53],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[47,7,8,54],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"1.74","tone":"good"}]},{"caption":{"en":"Chest +0.0 cm, sleeve +2.0 cm from the usual. The plain distance is always 2; the oddness here is 2.31.","hi-Latn":"Aam shirt se chest +0.0 cm, sleeve +2.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.31 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[42,43,44,55,4,56],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[47,7,8,57],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.31","tone":"bad"}]},{"caption":{"en":"Chest -1.0 cm, sleeve +1.7 cm from the usual. The plain distance is always 2; the oddness here is 2.76.","hi-Latn":"Aam shirt se chest -1.0 cm, sleeve +1.7 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.76 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[42,43,44,58,4,59],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[47,7,8,60],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.76","tone":"bad"}]},{"caption":{"en":"Chest -1.7 cm, sleeve +1.0 cm from the usual. The plain distance is always 2; the oddness here is 2.76.","hi-Latn":"Aam shirt se chest -1.7 cm, sleeve +1.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.76 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[42,43,44,61,4,62],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[47,7,8,63],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.76","tone":"bad"}]},{"caption":{"en":"Chest -2.0 cm, sleeve +0.0 cm from the usual. The plain distance is always 2; the oddness here is 2.31.","hi-Latn":"Aam shirt se chest -2.0 cm, sleeve +0.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.31 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[42,43,44,64,4,65],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[47,7,8,66],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.31","tone":"bad"}]},{"caption":{"en":"Chest -1.7 cm, sleeve -1.0 cm from the usual. The plain distance is always 2; the oddness here is 1.74.","hi-Latn":"Aam shirt se chest -1.7 cm, sleeve -1.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 1.74 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[42,43,44,67,4,68],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[47,7,8,69],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"1.74","tone":"good"}]},{"caption":{"en":"Chest -1.0 cm, sleeve -1.7 cm from the usual. The plain distance is always 2; the oddness here is 1.74.","hi-Latn":"Aam shirt se chest -1.0 cm, sleeve -1.7 cm. Seedhi doori hamesha 2 hai; yahan oddness 1.74 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[42,43,44,70,4,71],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[47,7,8,72],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"1.74","tone":"good"}]},{"caption":{"en":"Chest +0.0 cm, sleeve -2.0 cm from the usual. The plain distance is always 2; the oddness here is 2.31.","hi-Latn":"Aam shirt se chest +0.0 cm, sleeve -2.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.31 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[42,43,44,73,4,74],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[47,7,8,75],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.31","tone":"bad"}]},{"caption":{"en":"Chest +1.0 cm, sleeve -1.7 cm from the usual. The plain distance is always 2; the oddness here is 2.76.","hi-Latn":"Aam shirt se chest +1.0 cm, sleeve -1.7 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.76 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[42,43,44,76,4,77],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[47,7,8,78],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.76","tone":"bad"}]},{"caption":{"en":"Chest +1.7 cm, sleeve -1.0 cm from the usual. The plain distance is always 2; the oddness here is 2.76.","hi-Latn":"Aam shirt se chest +1.7 cm, sleeve -1.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 2.76 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[42,43,44,79,4,80],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[47,7,8,81],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"2.76","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Chest +2.0 cm, sleeve +0.0 cm from the usual. The plain distance is always 2; the oddness here is 3.33.","hi-Latn":"Aam shirt se chest +2.0 cm, sleeve +0.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 3.33 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[82,83,84,45,4,46],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[85,7,8,86],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"3.33","tone":"bad"}]},{"caption":{"en":"Chest +1.7 cm, sleeve +1.0 cm from the usual. The plain distance is always 2; the oddness here is 1.85.","hi-Latn":"Aam shirt se chest +1.7 cm, sleeve +1.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 1.85 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[82,83,84,49,4,50],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[85,7,8,87],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"1.85","tone":"good"}]},{"caption":{"en":"Chest +1.0 cm, sleeve +1.7 cm from the usual. The plain distance is always 2; the oddness here is 1.85.","hi-Latn":"Aam shirt se chest +1.0 cm, sleeve +1.7 cm. Seedhi doori hamesha 2 hai; yahan oddness 1.85 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[82,83,84,52,4,53],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[85,7,8,88],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"1.85","tone":"good"}]},{"caption":{"en":"Chest +0.0 cm, sleeve +2.0 cm from the usual. The plain distance is always 2; the oddness here is 3.33.","hi-Latn":"Aam shirt se chest +0.0 cm, sleeve +2.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 3.33 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[82,83,84,55,4,56],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[85,7,8,89],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"3.33","tone":"bad"}]},{"caption":{"en":"Chest -1.0 cm, sleeve +1.7 cm from the usual. The plain distance is always 2; the oddness here is 4.34.","hi-Latn":"Aam shirt se chest -1.0 cm, sleeve +1.7 cm. Seedhi doori hamesha 2 hai; yahan oddness 4.34 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[82,83,84,58,4,59],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[85,7,8,90],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"4.34","tone":"bad"}]},{"caption":{"en":"Chest -1.7 cm, sleeve +1.0 cm from the usual. The plain distance is always 2; the oddness here is 4.34.","hi-Latn":"Aam shirt se chest -1.7 cm, sleeve +1.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 4.34 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[82,83,84,61,4,62],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[85,7,8,91],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"4.34","tone":"bad"}]},{"caption":{"en":"Chest -2.0 cm, sleeve +0.0 cm from the usual. The plain distance is always 2; the oddness here is 3.33.","hi-Latn":"Aam shirt se chest -2.0 cm, sleeve +0.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 3.33 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[82,83,84,64,4,65],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[85,7,8,92],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"3.33","tone":"bad"}]},{"caption":{"en":"Chest -1.7 cm, sleeve -1.0 cm from the usual. The plain distance is always 2; the oddness here is 1.85.","hi-Latn":"Aam shirt se chest -1.7 cm, sleeve -1.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 1.85 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[82,83,84,67,4,68],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[85,7,8,93],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"1.85","tone":"good"}]},{"caption":{"en":"Chest -1.0 cm, sleeve -1.7 cm from the usual. The plain distance is always 2; the oddness here is 1.85.","hi-Latn":"Aam shirt se chest -1.0 cm, sleeve -1.7 cm. Seedhi doori hamesha 2 hai; yahan oddness 1.85 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[82,83,84,70,4,71],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[85,7,8,94],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"1.85","tone":"good"}]},{"caption":{"en":"Chest +0.0 cm, sleeve -2.0 cm from the usual. The plain distance is always 2; the oddness here is 3.33.","hi-Latn":"Aam shirt se chest +0.0 cm, sleeve -2.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 3.33 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[82,83,84,73,4,74],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[85,7,8,95],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"3.33","tone":"bad"}]},{"caption":{"en":"Chest +1.0 cm, sleeve -1.7 cm from the usual. The plain distance is always 2; the oddness here is 4.34.","hi-Latn":"Aam shirt se chest +1.0 cm, sleeve -1.7 cm. Seedhi doori hamesha 2 hai; yahan oddness 4.34 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[82,83,84,76,4,77],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[85,7,8,96],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"4.34","tone":"bad"}]},{"caption":{"en":"Chest +1.7 cm, sleeve -1.0 cm from the usual. The plain distance is always 2; the oddness here is 4.34.","hi-Latn":"Aam shirt se chest +1.7 cm, sleeve -1.0 cm. Seedhi doori hamesha 2 hai; yahan oddness 4.34 hai."},"panels":[{"type":"plot","x":[-4,4],"y":[-3.5,3.5],"marks":[82,83,84,79,4,80],"xLabel":"chest gap in cm","yLabel":"sleeve gap in cm","equal":true,"title":{"en":"Rings of oddness 1, 2, 3","hi-Latn":"Oddness 1, 2, 3 ke ghere"}},{"type":"plot","x":[0,360],"y":[0,5],"marks":[85,7,8,97],"xLabel":"direction in degrees","yLabel":"oddness","title":{"en":"Oddness in every direction","hi-Latn":"Har disha mein oddness"}}],"readouts":[{"label":"Oddness","value":"4.34","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get $z^\\top M z$ for every row $z$ of an `(n, d)` array without an n by n table?",
+    "back": "`((z @ m) * z).sum(axis=1)`. The product `z @ m` is n by d; only equal rows are needed together, so multiply place by place. Subtract the right centre first and take the root last."
+  },
+  "related": [
+    "ml-nearest-ink-on-the-shelf",
+    "ml-plank-shadow-on-a-line",
+    "ml-angle-between-two-tunes",
+    "ml-three-lengths-of-a-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo shirt jo apne size mein nahi baithti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `g` aur `d` wali line se shuru hota hai. Phir `g` lines mein centres, `d` lines mein table `m`, aur `n` lines mein shirts: pehle size (0 se `g - 1` tak), phir `d` naap.",
+      "output_format": "Har case ke liye do lines: sabse odd shirt ka row number; phir `n` oddness values 6 decimals ke saath. `0.000002` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ g ≤ 20`\n- `1 ≤ d ≤ 40`\n- sabhi cases mein `n · d` ka sum zyada se zyada `100000`\n- har naap `0` se `200` tak, zyada se zyada 1 decimal\n- `m[i][j] = m[j][i]`, zyada se zyada 2 decimals\n- har `m[i][i]` zyada se zyada `100` hai, aur apni row ke baaki numbers ke size ke sum se bada hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek shirt hamesha hoti hai. Kisi size mein ek bhi shirt na ho, ye ho sakta hai.",
+        "ties": "Sabse badi oddness se 0.000000001 ke andar wali shirts mein sabse chhota row number.",
+        "floating": "Oddness values 0.000002 ki chhoot ke saath dekhi jaati hain."
+      },
+      "hints": [
+        "Pehle har shirt ko uska apna centre do. `centres[size]` bina loop ke aisa array banata hai jisme har shirt ki ek row hai.",
+        "Ek shirt ka farq `z` ho, to pehle `z` guna table nikaalo: ye `d` numbers ki list hai. Phir `z` ke saath uska dot product lo.",
+        "Sab shirts ke liye `z @ m` ka shape `(n, d)` hai, jo `z` ka bhi hai. Ek ki row `r` sirf doosre ki row `r` se milni chahiye, isliye jagah dar jagah multiply karo aur har row mein jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Double sum jaisa likha hai waisa hi karo, har shirt aur naapon ke har jode ke liye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har shirt se uska apna centre ghatao, farq ko table se ek baar multiply karo, aur farq ke saath products ko har row mein jodo; sirf n by d ke arrays bante hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shirts 0 aur 1 dono aam naap se 3 aur 3 door hain. Shirt 0 mein dono bade hain: 18 + 18 - 18 = 18. Shirt 1 mein ek bada aur ek chhota hai: 18 + 18 + 18 = 54, isliye wahi sabse odd hai."
+            },
+            {
+              "explanation": "Ek hi naap ho to yahan oddness farq ki aadhi hai. Farq 4, 6 aur 6 hain, har ek apne size ke centre se. Rows 1 aur 2 barabar odd hain, isliye jawab row 1 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aam shirt ke chaaron taraf barabar oddness ke ghere. Ek shirt centre se ek hi seedhi doori par ghoomti hai, aur doosra plot dikhata hai ki uski oddness kaise badhti ghatti hai. Ek control tay karta hai ki chest aur sleeve kitna saath badhte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "`(n, d)` array ki har row $z$ ke liye $z^\\top M z$ bina n by n table ke kaise milta hai?",
+        "back": "`((z @ m) * z).sum(axis=1)`. Product `z @ m` n by d hai; sirf barabar rows saath chahiye, isliye jagah dar jagah multiply karo. Pehle sahi centre ghatao aur root ant mein lo."
+      }
+    }
+  }
+}
