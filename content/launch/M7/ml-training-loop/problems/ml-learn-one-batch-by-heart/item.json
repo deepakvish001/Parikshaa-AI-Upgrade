@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-learn-one-batch-by-heart",
+  "version": 1,
+  "title": "Can it learn these few rows by heart?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "training-loop",
+      "debugging",
+      "gradient-descent"
+    ],
+    "patterns": [
+      "gradient-descent",
+      "sanity-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, numbers and tests; the classic check of training on one small batch until its loss is almost zero.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The whole training loop",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `rate`, `bar` and `most`. Then come `n` lines, each with the `d` values of a row of `x` and then its `y`.",
+  "output_format": "For every case one line: the word, the number of steps and the loss with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 32`\n- `1 ≤ d ≤ 8`\n- `0 < rate ≤ 10`\n- `0 < bar ≤ 100`\n- `0 ≤ most ≤ 2000`, and the sum of `most` over all cases is at most `20000`\n- `-10 ≤ x ≤ 10`\n- `-100 ≤ y ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "bar",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The batch always has at least one row.",
+    "ties": "The three questions are asked in the given order, and the first true one decides.",
+    "floating": "The loss is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bias-sees-the-moved-weights.py"
+      },
+      "expect": "WA",
+      "why": "Works out the miss again after w has moved, so b takes its slope at a different place than w did."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-step-never-looked-at.py"
+      },
+      "expect": "WA",
+      "why": "Runs the loop for most rounds only, so the loss after the last step is never compared with the bar."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-to-divide-by-rows.py"
+      },
+      "expect": "WA",
+      "why": "Adds the slopes of all rows without dividing by their number, so the real rate grows with the batch."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 0.125 0.3 10\n1 2\n",
+          "expected": "learned 2 0.250000\n",
+          "explanation": "The loss starts at 4. After one step `w` and `b` are 0.5 and the loss is 1; after two steps they are 0.75, the answer is 1.5 and the loss is 0.25, under the bar 0.3."
+        },
+        {
+          "input": "2\n2 1 0.25 0.01 3\n1 0\n1 2\n1 1 0.1 0.01 50\n10 10\n",
+          "expected": "stuck 3 1.000000\nblown 2 13589544.960000\n",
+          "explanation": "In case 1 the same `x` has two different targets, 0 and 2. The best answer is 1 and the loss stays 1. In case 2 the rate is too large: the loss goes from 100 to 36864 and then above a million."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.1 0.5 5\n3 0\n",
+          "note": "the zero model is already right: no step is needed"
+        },
+        {
+          "input": "1\n1 1 0.1 0.5 0\n3 2\n",
+          "note": "no steps allowed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.25 0.001 1\n1 100\n",
+          "note": "one step lands exactly on the target"
+        },
+        {
+          "input": "1\n2 2 10 0.0001 2000\n10 -10 100\n-10 10 -100\n",
+          "note": "the largest rate and the largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.125 0.3 2\n1 2\n",
+          "note": "the loss gets under the bar exactly with the last step allowed"
+        },
+        {
+          "input": "1\n1 1 0.125 0.3 1\n1 2\n",
+          "note": "one step too few"
+        },
+        {
+          "input": "1\n3 2 0.25 0.01 40\n0 0 5\n0 0 5\n0 0 5\n",
+          "note": "all of x is zero: only b can learn"
+        },
+        {
+          "input": "1\n4 3 0.05 0.02 60\n1 -1 2 3\n1 -1 2 3\n1 -1 2 3\n1 -1 2 3\n",
+          "note": "every row the same"
+        },
+        {
+          "input": "1\n5 1 0.05 0.05 300\n-2 4\n-1 1\n0 0\n1 1\n2 4\n",
+          "note": "more rows than knobs and targets that do not fit a line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          60,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          80,
+          "heart"
+        ],
+        [
+          14,
+          30,
+          40,
+          "fight"
+        ],
+        [
+          15,
+          40,
+          30,
+          "wild"
+        ],
+        [
+          16,
+          30,
+          60,
+          "slow"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          40,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "heart"
+        ],
+        [
+          32,
+          60,
+          300,
+          "wild"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the model answer before the first step, when `w` and `b` are all 0? The loss of that answer already counts.",
+    "One round has two halves: work out the miss and the loss and ask the three questions; only then move `w` and `b`.",
+    "Let the step counter run from 0 to `most`, both included. Keep the miss `x @ w + b - y` in one variable and use it for both slopes before you change anything."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(most * n * d)",
+      "space": "O(n + d)",
+      "summary": "Work out every answer, miss and slope with plain loops, one number at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(most * n * d)",
+      "space": "O(n + d)",
+      "summary": "One matrix product gives all answers and one more gives all slopes; ask the three questions before every step, the step number 0 included."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four dots and the model's line on the left; on the right the loss after every step, on a scale of powers of ten. In a healthy run the line reaches all dots. When two dots disagree, or the rate is too small or too large, the loss does not come under the bar.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"run","kind":"choice","label":{"en":"The run","hi-Latn":"Run"},"values":["healthy","rows disagree","rate too small","rate too large"],"start":0}],"marks":[{"type":"line","points":[[-2,0],[2,0]],"tone":"main"},{"type":"segments","pairs":[[-1.5,-2,-1.5,0],[-0.5,-0.5,-0.5,0],[0.5,1,0.5,0],[1.5,2.5,1.5,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.5,-2],[-0.5,-0.5],[0.5,1],[1.5,2.5]],"tone":"second","big":true},{"type":"segments","pairs":[[0,-2,16,-2]],"tone":"good","dashed":true},{"type":"words","at":[11,-1.6],"text":{"en":"bar 0.01"},"tone":"mute"},{"type":"dots","points":[[0,0.4586]],"tone":"main","big":true},{"type":"line","points":[[-2,-1.4],[2,1.6]],"tone":"main"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-1.025],[-0.5,-0.5,-0.5,-0.275],[0.5,1,0.5,0.475],[1.5,2.5,1.5,1.225]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.4586],[1,-0.1393]],"tone":"main"},{"type":"dots","points":[[1,-0.1393]],"tone":"main","big":true},{"type":"line","points":[[-2,-2.09],[2,2.41]],"tone":"main"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-1.528],[-0.5,-0.5,-0.5,-0.4025],[0.5,1,0.5,0.7225],[1.5,2.5,1.5,1.847]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.4586],[1,-0.1393],[2,-0.7355]],"tone":"main"},{"type":"dots","points":[[2,-0.7355]],"tone":"main","big":true},{"type":"line","points":[[-2,-2.595],[2,3.03]],"tone":"main"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-1.892],[-0.5,-0.5,-0.5,-0.4855],[0.5,1,0.5,0.9207],[1.5,2.5,1.5,2.327]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.4586],[1,-0.1393],[2,-0.7355],[3,-1.329],[4,-1.92]],"tone":"main"},{"type":"dots","points":[[4,-1.92]],"tone":"main","big":true},{"type":"line","points":[[-2,-2.742],[2,3.234]],"tone":"good"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-1.995],[-0.5,-0.5,-0.5,-0.5013],[0.5,1,0.5,0.9929],[1.5,2.5,1.5,2.487]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.4586],[1,-0.1393],[2,-0.7355],[3,-1.329],[4,-1.92],[5,-2.505],[6,-3],[7,-3],[8,-3]],"tone":"good"},{"type":"dots","points":[[8,-3]],"tone":"good","big":true},{"type":"line","points":[[-2,-2.75],[2,3.25]],"tone":"good"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-2],[-0.5,-0.5,-0.5,-0.5001],[0.5,1,0.5,0.9999],[1.5,2.5,1.5,2.5]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.4586],[1,-0.1393],[2,-0.7355],[3,-1.329],[4,-1.92],[5,-2.505],[6,-3],[7,-3],[8,-3],[9,-3],[10,-3],[11,-3],[12,-3],[13,-3],[14,-3],[15,-3],[16,-3]],"tone":"good"},{"type":"dots","points":[[16,-3]],"tone":"good","big":true},{"type":"segments","pairs":[[-1.5,-2,-1.5,0],[0.5,-1.5,0.5,0],[0.5,1,0.5,0],[1.5,2.5,1.5,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.5,-2],[0.5,-1.5],[0.5,1],[1.5,2.5]],"tone":"second","big":true},{"type":"dots","points":[[0,0.5283]],"tone":"main","big":true},{"type":"line","points":[[-2,-1.3],[2,1.3]],"tone":"main"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-0.975],[0.5,-1.5,0.5,0.325],[0.5,1,0.5,0.325],[1.5,2.5,1.5,0.975]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5283],[1,0.253]],"tone":"main"},{"type":"dots","points":[[1,0.253]],"tone":"main","big":true},{"type":"line","points":[[-2,-2.015],[2,1.885]],"tone":"main"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-1.527],[0.5,-1.5,0.5,0.4225],[0.5,1,0.5,0.4225],[1.5,2.5,1.5,1.397]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5283],[1,0.253],[2,0.1358]],"tone":"main"},{"type":"dots","points":[[2,0.1358]],"tone":"main","big":true},{"type":"line","points":[[-2,-2.668],[2,2.275]],"tone":"main"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-2.05],[0.5,-1.5,0.5,0.4215],[0.5,1,0.5,0.4215],[1.5,2.5,1.5,1.657]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5283],[1,0.253],[2,0.1358],[3,0.09113],[4,0.07369]],"tone":"main"},{"type":"dots","points":[[4,0.07369]],"tone":"main","big":true},{"type":"line","points":[[-2,-3.007],[2,2.384]],"tone":"main"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-2.333],[0.5,-1.5,0.5,0.3627],[0.5,1,0.5,0.3627],[1.5,2.5,1.5,1.71]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5283],[1,0.253],[2,0.1358],[3,0.09113],[4,0.07369],[5,0.06654],[6,0.06351],[7,0.0622],[8,0.06164]],"tone":"main"},{"type":"dots","points":[[8,0.06164]],"tone":"main","big":true},{"type":"line","points":[[-2,-3.076],[2,2.394]],"tone":"main"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-2.392],[0.5,-1.5,0.5,0.3429],[0.5,1,0.5,0.3429],[1.5,2.5,1.5,1.711]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.5283],[1,0.253],[2,0.1358],[3,0.09113],[4,0.07369],[5,0.06654],[6,0.06351],[7,0.0622],[8,0.06164],[9,0.06139],[10,0.06128],[11,0.06123],[12,0.06121],[13,0.0612],[14,0.0612],[15,0.0612],[16,0.0612]],"tone":"main"},{"type":"dots","points":[[16,0.0612]],"tone":"main","big":true},{"type":"line","points":[[-2,-0.028],[2,0.032]],"tone":"main"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-0.0205],[-0.5,-0.5,-0.5,-0.0055],[0.5,1,0.5,0.0095],[1.5,2.5,1.5,0.0245]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.4586],[1,0.4499]],"tone":"main"},{"type":"dots","points":[[1,0.4499]],"tone":"main","big":true},{"type":"line","points":[[-2,-0.05572],[2,0.06368]],"tone":"main"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-0.04079],[-0.5,-0.5,-0.5,-0.01094],[0.5,1,0.5,0.01891],[1.5,2.5,1.5,0.04876]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.4586],[1,0.4499],[2,0.4413]],"tone":"main"},{"type":"dots","points":[[2,0.4413]],"tone":"main","big":true},{"type":"line","points":[[-2,-0.1103],[2,0.1261]],"tone":"main"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-0.08075],[-0.5,-0.5,-0.5,-0.02165],[0.5,1,0.5,0.03746],[1.5,2.5,1.5,0.09656]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.4586],[1,0.4499],[2,0.4413],[3,0.4326],[4,0.4239]],"tone":"main"},{"type":"dots","points":[[4,0.4239]],"tone":"main","big":true},{"type":"line","points":[[-2,-0.2162],[2,0.2473]],"tone":"main"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-0.1583],[-0.5,-0.5,-0.5,-0.04238],[0.5,1,0.5,0.0735],[1.5,2.5,1.5,0.1894]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.4586],[1,0.4499],[2,0.4413],[3,0.4326],[4,0.4239],[5,0.4152],[6,0.4065],[7,0.3978],[8,0.3891]],"tone":"main"},{"type":"dots","points":[[8,0.3891]],"tone":"main","big":true},{"type":"line","points":[[-2,-0.4155],[2,0.4758]],"tone":"main"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-0.3041],[-0.5,-0.5,-0.5,-0.08126],[0.5,1,0.5,0.1416],[1.5,2.5,1.5,0.3644]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.4586],[1,0.4499],[2,0.4413],[3,0.4326],[4,0.4239],[5,0.4152],[6,0.4065],[7,0.3978],[8,0.3891],[9,0.3804],[10,0.3717],[11,0.363],[12,0.3544],[13,0.3457],[14,0.337],[15,0.3283],[16,0.3196]],"tone":"main"},{"type":"dots","points":[[16,0.3196]],"tone":"main","big":true},{"type":"line","points":[[-1.256,-4],[0.9895,4]],"tone":"bad"},{"type":"segments","pairs":[[-1.5,-2,-1.5,-4],[-0.5,-0.5,-0.5,-1.306],[0.5,1,0.5,2.256],[1.5,2.5,1.5,4]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.4586],[1,0.7298]],"tone":"bad"},{"type":"dots","points":[[1,0.7298]],"tone":"bad","big":true},{"type":"line","points":[[-2,2.719],[2,-2.624]],"tone":"bad"},{"type":"segments","pairs":[[-1.5,-2,-1.5,2.051],[-0.5,-0.5,-0.5,0.7155],[0.5,1,0.5,-0.6205],[1.5,2.5,1.5,-1.956]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.4586],[1,0.7298],[2,1.004]],"tone":"bad"},{"type":"dots","points":[[2,1.004]],"tone":"bad","big":true},{"type":"line","points":[[-1.014,4],[1.058,-4]],"tone":"bad"},{"type":"segments","pairs":[[-1.5,-2,-1.5,4],[-0.5,-0.5,-0.5,2.017],[0.5,1,0.5,-1.845],[1.5,2.5,1.5,-4]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.4586],[1,0.7298],[2,1.004],[3,1.28],[4,1.556]],"tone":"bad"},{"type":"dots","points":[[4,1.556]],"tone":"bad","big":true},{"type":"line","points":[[-0.2184,4],[0.2345,-4]],"tone":"bad"},{"type":"segments","pairs":[[-1.5,-2,-1.5,4],[-0.5,-0.5,-0.5,4],[0.5,1,0.5,-4],[1.5,2.5,1.5,-4]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0.4586],[1,0.7298],[2,1.004],[3,1.28],[4,1.556],[5,1.832],[6,2.109],[7,2.385],[8,2.662]],"tone":"bad"},{"type":"dots","points":[[8,2.662]],"tone":"bad","big":true},{"type":"line","points":[[-0.0156,4],[0.01727,-4]],"tone":"bad"},{"type":"line","points":[[0,0.4586],[1,0.7298],[2,1.004],[3,1.28],[4,1.556],[5,1.832],[6,2.109],[7,2.385],[8,2.662],[9,2.939],[10,3.215],[11,3.492],[12,3.768],[13,4.045],[14,4.322],[15,4.598],[16,4.875]],"tone":"bad"},{"type":"dots","points":[[16,4.875]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"After 0 steps: w = 0.00, b = 0.00, loss 2.875. The bar is 0.01.","hi-Latn":"0 steps ke baad: w = 0.00, b = 0.00, loss 2.875. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[0,1,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,5],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"0"},{"label":"Loss","value":"2.875","tone":"main"},{"label":"Rate","value":"0.2"}]},{"caption":{"en":"After 1 steps: w = 0.75, b = 0.10, loss 0.7256. The bar is 0.01.","hi-Latn":"1 steps ke baad: w = 0.75, b = 0.10, loss 0.7256. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[6,7,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,8,9],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Loss","value":"0.7256","tone":"main"},{"label":"Rate","value":"0.2"}]},{"caption":{"en":"After 2 steps: w = 1.12, b = 0.16, loss 0.1839. The bar is 0.01.","hi-Latn":"2 steps ke baad: w = 1.12, b = 0.16, loss 0.1839. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[10,11,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,12,13],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Loss","value":"0.1839","tone":"main"},{"label":"Rate","value":"0.2"}]},{"caption":{"en":"After 4 steps: w = 1.41, b = 0.22, loss 0.01204. The bar is 0.01.","hi-Latn":"4 steps ke baad: w = 1.41, b = 0.22, loss 0.01204. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[14,15,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,16,17],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Loss","value":"0.01204","tone":"main"},{"label":"Rate","value":"0.2"}]},{"caption":{"en":"After 8 steps: w = 1.49, b = 0.25, loss 6.055e-05. Under the bar: learned by heart.","hi-Latn":"8 steps ke baad: w = 1.49, b = 0.25, loss 6.055e-05. Bar ke neeche: rat liya."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[18,19,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,20,21],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Loss","value":"6.055e-05","tone":"good"},{"label":"Rate","value":"0.2"}]},{"caption":{"en":"After 16 steps: w = 1.50, b = 0.25, loss 5.629e-09. Under the bar: learned by heart.","hi-Latn":"16 steps ke baad: w = 1.50, b = 0.25, loss 5.629e-09. Bar ke neeche: rat liya."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[22,23,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,24,25],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"16"},{"label":"Loss","value":"5.629e-09","tone":"good"},{"label":"Rate","value":"0.2"}]}]},{"frames":[{"caption":{"en":"After 0 steps: w = 0.00, b = 0.00, loss 3.375. The bar is 0.01.","hi-Latn":"0 steps ke baad: w = 0.00, b = 0.00, loss 3.375. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[0,26,27],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,28],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"0"},{"label":"Loss","value":"3.375","tone":"main"},{"label":"Rate","value":"0.2"}]},{"caption":{"en":"After 1 steps: w = 0.65, b = 0.00, loss 1.791. The bar is 0.01.","hi-Latn":"1 steps ke baad: w = 0.65, b = 0.00, loss 1.791. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[29,30,27],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,31,32],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Loss","value":"1.791","tone":"main"},{"label":"Rate","value":"0.2"}]},{"caption":{"en":"After 2 steps: w = 0.97, b = -0.06, loss 1.367. The bar is 0.01.","hi-Latn":"2 steps ke baad: w = 0.97, b = -0.06, loss 1.367. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[33,34,27],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,35,36],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Loss","value":"1.367","tone":"main"},{"label":"Rate","value":"0.2"}]},{"caption":{"en":"After 4 steps: w = 1.24, b = -0.20, loss 1.185. The bar is 0.01.","hi-Latn":"4 steps ke baad: w = 1.24, b = -0.20, loss 1.185. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[37,38,27],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,39,40],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Loss","value":"1.185","tone":"main"},{"label":"Rate","value":"0.2"}]},{"caption":{"en":"After 8 steps: w = 1.35, b = -0.31, loss 1.152. The bar is 0.01.","hi-Latn":"8 steps ke baad: w = 1.35, b = -0.31, loss 1.152. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[41,42,27],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,43,44],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Loss","value":"1.152","tone":"main"},{"label":"Rate","value":"0.2"}]},{"caption":{"en":"After 16 steps: w = 1.37, b = -0.34, loss 1.151. The bar is 0.01.","hi-Latn":"16 steps ke baad: w = 1.37, b = -0.34, loss 1.151. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[45,46,27],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,47,48],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"16"},{"label":"Loss","value":"1.151","tone":"main"},{"label":"Rate","value":"0.2"}]}]},{"frames":[{"caption":{"en":"After 0 steps: w = 0.00, b = 0.00, loss 2.875. The bar is 0.01.","hi-Latn":"0 steps ke baad: w = 0.00, b = 0.00, loss 2.875. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[0,1,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,5],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"0"},{"label":"Loss","value":"2.875","tone":"main"},{"label":"Rate","value":"0.004"}]},{"caption":{"en":"After 1 steps: w = 0.01, b = 0.00, loss 2.818. The bar is 0.01.","hi-Latn":"1 steps ke baad: w = 0.01, b = 0.00, loss 2.818. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[49,50,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,51,52],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Loss","value":"2.818","tone":"main"},{"label":"Rate","value":"0.004"}]},{"caption":{"en":"After 2 steps: w = 0.03, b = 0.00, loss 2.762. The bar is 0.01.","hi-Latn":"2 steps ke baad: w = 0.03, b = 0.00, loss 2.762. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[53,54,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,55,56],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Loss","value":"2.762","tone":"main"},{"label":"Rate","value":"0.004"}]},{"caption":{"en":"After 4 steps: w = 0.06, b = 0.01, loss 2.654. The bar is 0.01.","hi-Latn":"4 steps ke baad: w = 0.06, b = 0.01, loss 2.654. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[57,58,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,59,60],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Loss","value":"2.654","tone":"main"},{"label":"Rate","value":"0.004"}]},{"caption":{"en":"After 8 steps: w = 0.12, b = 0.02, loss 2.45. The bar is 0.01.","hi-Latn":"8 steps ke baad: w = 0.12, b = 0.02, loss 2.45. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[61,62,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,63,64],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Loss","value":"2.45","tone":"main"},{"label":"Rate","value":"0.004"}]},{"caption":{"en":"After 16 steps: w = 0.22, b = 0.03, loss 2.087. The bar is 0.01.","hi-Latn":"16 steps ke baad: w = 0.22, b = 0.03, loss 2.087. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[65,66,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,67,68],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"16"},{"label":"Loss","value":"2.087","tone":"main"},{"label":"Rate","value":"0.004"}]}]},{"frames":[{"caption":{"en":"After 0 steps: w = 0.00, b = 0.00, loss 2.875. The bar is 0.01.","hi-Latn":"0 steps ke baad: w = 0.00, b = 0.00, loss 2.875. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[0,1,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,5],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"0"},{"label":"Loss","value":"2.875","tone":"main"},{"label":"Rate","value":"0.95"}]},{"caption":{"en":"After 1 steps: w = 3.56, b = 0.47, loss 5.368. The bar is 0.01.","hi-Latn":"1 steps ke baad: w = 3.56, b = 0.47, loss 5.368. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[69,70,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,71,72],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"1"},{"label":"Loss","value":"5.368","tone":"bad"},{"label":"Rate","value":"0.95"}]},{"caption":{"en":"After 2 steps: w = -1.34, b = 0.05, loss 10.09. The bar is 0.01.","hi-Latn":"2 steps ke baad: w = -1.34, b = 0.05, loss 10.09. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[73,74,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,75,76],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"2"},{"label":"Loss","value":"10.09","tone":"bad"},{"label":"Rate","value":"0.95"}]},{"caption":{"en":"After 4 steps: w = -3.86, b = 0.09, loss 35.96. The bar is 0.01.","hi-Latn":"4 steps ke baad: w = -3.86, b = 0.09, loss 35.96. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[77,78,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,79,80],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Loss","value":"35.96","tone":"bad"},{"label":"Rate","value":"0.95"}]},{"caption":{"en":"After 8 steps: w = -17.67, b = 0.14, loss 459.1. The bar is 0.01.","hi-Latn":"8 steps ke baad: w = -17.67, b = 0.14, loss 459.1. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[81,82,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,83,84],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Loss","value":"459.1","tone":"bad"},{"label":"Rate","value":"0.95"}]},{"caption":{"en":"After 16 steps: w = -243.37, b = 0.20, loss 7.495e+04. The bar is 0.01.","hi-Latn":"16 steps ke baad: w = -243.37, b = 0.20, loss 7.495e+04. Bar 0.01 hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-4,4],"marks":[85,82,2],"xLabel":"x","yLabel":"y","title":{"en":"The model and the four rows","hi-Latn":"Model aur chaar rows"}},{"type":"plot","x":[0,16],"y":[-3,5],"marks":[3,4,86,87],"xLabel":"step","yLabel":"log10 of loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Step","value":"16"},{"label":"Loss","value":"7.495e+04","tone":"bad"},{"label":"Rate","value":"0.95"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the test \"learn one batch by heart\" tell you?",
+    "back": "A healthy loop brings the loss of a few rows almost to zero. If it stays up, look for a wrong slope, rows that disagree or a tiny rate. If it explodes, the rate is too large."
+  },
+  "related": [
+    "ml-batches-and-the-leftover",
+    "ml-square-or-plain-miss",
+    "ml-read-the-two-curves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya ye chand rows rat sakta hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `n`, `d`, `rate`, `bar` aur `most`. Phir `n` lines, har ek mein `x` ki row ki `d` values aur phir uska `y`.",
+      "output_format": "Har case ke liye ek line: word, steps ki ginti aur loss, 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 32`\n- `1 ≤ d ≤ 8`\n- `0 < rate ≤ 10`\n- `0 < bar ≤ 100`\n- `0 ≤ most ≤ 2000`, aur saare cases ke `most` ka sum zyada se zyada `20000`\n- `-10 ≤ x ≤ 10`\n- `-100 ≤ y ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Batch mein hamesha kam se kam ek row hoti hai.",
+        "ties": "Teeno sawaal diye gaye order mein pooche jaate hain, aur jo pehla sach ho wahi faisla karta hai.",
+        "floating": "Loss 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Pehle step se pehle, jab `w` aur `b` sab 0 hain, model kya jawab deta hai? Us jawab ka loss bhi gina jaata hai.",
+        "Ek round ke do hisse hain: miss aur loss nikalo aur teeno sawaal poocho; uske baad hi `w` aur `b` ko hilao.",
+        "Step counter ko 0 se `most` tak chalao, dono shaamil. Miss `x @ w + b - y` ko ek variable mein rakho aur kuch bhi badalne se pehle dono slopes usi se nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jawab, miss aur slope ko seedhe loops se nikalo, ek baar mein ek number."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix product saare jawab deta hai aur ek aur saare slopes; har step se pehle teeno sawaal poocho, step number 0 par bhi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Loss 4 se shuru hota hai. Ek step ke baad `w` aur `b` 0.5 hain aur loss 1; do steps ke baad wo 0.75 hain, jawab 1.5 hai aur loss 0.25, bar 0.3 ke neeche."
+            },
+            {
+              "explanation": "Case 1 mein ek hi `x` ke do alag targets hain, 0 aur 2. Sabse achha jawab 1 hai aur loss 1 par ruka rehta hai. Case 2 mein rate bahut bada hai: loss 100 se 36864 aur phir ek million ke upar jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein chaar dots aur model ki line hai; daayein har step ke baad ka loss, das ki powers wale scale par. Sahi run mein line saare dots tak pahunchti hai. Do dots aapas mein na maanein, ya rate bahut chhota ya bada ho, to loss bar ke neeche nahi aata."
+        }
+      ],
+      "revision_card": {
+        "front": "\"Ek batch rat lo\" wala test kya batata hai?",
+        "back": "Sahi loop chand rows ka loss lagbhag zero tak le aata hai. Upar hi ruka rahe to galat slope, aapas mein na maanne wali rows ya bahut chhota rate dhoondho. Phat jaaye to rate bahut bada hai."
+      }
+    }
+  }
+}

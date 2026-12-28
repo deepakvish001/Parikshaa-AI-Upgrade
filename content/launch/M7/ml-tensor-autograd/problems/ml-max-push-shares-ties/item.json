@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-max-push-shares-ties",
+  "version": 1,
+  "title": "Equal winners split the prize",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "backpropagation"
+    ],
+    "patterns": [
+      "max-backward",
+      "tie-sharing",
+      "keepdims"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic idea of the backward step of a maximum over an axis, with ties sharing the slope.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A tensor autograd",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `d`, the `d` lengths of the sheet and `q`. The next line holds its values, the last axis running fastest. Then come `q` questions of two lines: the axes and `keep` or `drop`; then the seed, one number for each maximum. The axes are `all`, a number, or numbers joined by commas such as `0,-1`.",
+  "output_format": "For every question one line with the maxima. After the questions of a case one line with the slopes of the sheet. All numbers have 6 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 4, every length ≥ 1`\n- `1 ≤ q ≤ 200`\n- `the numbers of a sheet ≤ 50000`\n- `the sum over all cases of (numbers of the sheet) · q ≤ 10000000`\n- `-1000 ≤ value, seed ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "seed",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A sheet always holds at least one number.",
+    "ties": "All numbers equal to the maximum of their group share the slope equally.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-winner-takes-all.py"
+      },
+      "expect": "WA",
+      "why": "Gives the whole slope to the first of the equal winners, as an argmax would."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-winner-full-slope.py"
+      },
+      "expect": "WA",
+      "why": "Every winner gets the full slope, so a group with ties hands out more slope than came in."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-count-for-the-sheet.py"
+      },
+      "expect": "WA",
+      "why": "Counts the winners of the whole sheet instead of the winners of each group."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-second-question-overwrites.py"
+      },
+      "expect": "WA",
+      "why": "Sets the slope instead of adding to it, so only the last maximum taken from the sheet counts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 3 1\n4 7 7 2 1 5\n1 drop\n1 10\n",
+          "expected": "7.000000 5.000000\n0.000000 0.500000 0.500000 0.000000 0.000000 10.000000\n",
+          "explanation": "The first row's maximum 7 comes twice, so its slope 1 is split into 0.5 and 0.5. The second row has one winner, the 5, and it takes all 10."
+        },
+        {
+          "input": "2\n2 2 2 2\n3 8 3 6\n-2 keep\n4 1\nall drop\n-5\n1 4 1\n-1 -1 -1 -3\n0 keep\n6\n",
+          "expected": "3.000000 8.000000\n8.000000\n2.000000 -4.000000 2.000000 0.000000\n-1.000000\n2.000000 2.000000 2.000000 0.000000\n",
+          "explanation": "In case 1 axis -2 gives one maximum a column: the two 3s share the slope 4, the 8 gets 1. The second question adds -5 to the 8, so it ends at -4. In case 2 three equal numbers share 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n5\n0 drop\n3\n",
+          "note": "one number"
+        },
+        {
+          "input": "1\n4 1 1 1 1 2\n-2\nall keep\n4\n-1,0 drop\n-1\n",
+          "note": "one number with four axes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 2\n1000 -1000 -1000 1000\n0 keep\n1000 -1000\n1 drop\n-1000 1000\n",
+          "note": "largest and smallest values"
+        },
+        {
+          "input": "1\n1 3 1\n0.01 0.02 0.02\n-1 drop\n0.01\n",
+          "note": "two decimals that differ in the last place"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 3 2 1\n4 4 4 4 4 4 4 4 4 4 4 4\nall drop\n6\n",
+          "note": "all values equal, three axes, one whole-sheet maximum"
+        },
+        {
+          "input": "1\n3 2 3 4 2\n1 5 2 5 0 5 1 1 2 2 2 2 9 1 1 9 3 3 9 0 0 0 0 0\n2,0 drop\n1 2 3\n-3,-1 keep\n10 20 30\n",
+          "note": "two axes at once, given out of order, on a sheet that is not a cube"
+        },
+        {
+          "input": "1\n2 3 3 2\n1 9 1 9 9 2 3 9 3\n0 drop\n3 6 9\n1 keep\n1 10 100\n",
+          "note": "a square sheet: the wrong axis would still fit"
+        },
+        {
+          "input": "1\n2 2 2 1\n-3 -1 -1 -7\n1 drop\n5 8\n",
+          "note": "negative numbers only, zero is not there to win"
+        },
+        {
+          "input": "1\n2 1 4 2\n2 2 1 2\n0 drop\n1 2 3 4\n-1 keep\n9\n",
+          "note": "an axis of length 1: every number wins alone"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          4,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          4,
+          2,
+          "same"
+        ],
+        [
+          14,
+          50,
+          5,
+          5,
+          "thin"
+        ],
+        [
+          15,
+          40,
+          4,
+          3,
+          "real"
+        ],
+        [
+          16,
+          60,
+          3,
+          6,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          200,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          50000,
+          200,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          6,
+          6,
+          "tie"
+        ],
+        [
+          32,
+          60,
+          5,
+          8,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Mark the winners first: which numbers of the sheet are equal to the maximum of their own group? That comparison is easy if the maxima keep their reduced axes.",
+    "How many winners does each group have? The same axes that gave the maxima can count the marks.",
+    "In the push, bring the incoming slope back to the shape with length 1 on the reduced axes, divide by the count, multiply by the marks and add."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · N)",
+      "space": "O(N)",
+      "summary": "Walk over the places one by one, put each into the group of its remaining axes, and share the slope among the places that hold the group's maximum."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q · N)",
+      "space": "O(N)",
+      "summary": "Keep the reduced axes at length 1, so the maxima, the count of winners and the incoming slope all broadcast against the sheet; the push is one line of array work."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A sheet of 3 rows and 4 columns. The slider raises one number, marked with a star, from 1 to 9. The winners of each group light up, and a plot shows what part of the slope the starred number gets.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"v","kind":"slider","label":{"en":"The starred number","hi-Latn":"Star wala number"},"values":["1","2","3","4","5","6","7","8","9"],"start":4},{"id":"kind","kind":"choice","label":{"en":"One maximum for","hi-Latn":"Ek maximum kiska"},"values":["each row","each column","whole sheet"],"start":0}],"marks":[{"type":"segments","pairs":[[0.5,0,9.5,0]],"tone":"mute"},{"type":"dots","points":[[1,0],[2,0],[3,0],[4,0],[5,0.5],[6,1],[7,1],[8,1],[9,1]],"tone":"mute"},{"type":"dots","points":[[1,0]],"tone":"main","big":true},{"type":"dots","points":[[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0.3333],[9,1]],"tone":"mute"},{"type":"dots","points":[[2,0]],"tone":"main","big":true},{"type":"dots","points":[[3,0]],"tone":"main","big":true},{"type":"dots","points":[[4,0]],"tone":"main","big":true},{"type":"dots","points":[[5,0.5]],"tone":"second","big":true},{"type":"dots","points":[[5,0]],"tone":"main","big":true},{"type":"dots","points":[[6,1]],"tone":"good","big":true},{"type":"dots","points":[[6,0]],"tone":"main","big":true},{"type":"dots","points":[[7,1]],"tone":"good","big":true},{"type":"dots","points":[[7,0]],"tone":"main","big":true},{"type":"dots","points":[[8,1]],"tone":"good","big":true},{"type":"dots","points":[[8,0.3333]],"tone":"second","big":true},{"type":"dots","points":[[9,1]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"The starred 1 is below its group's maximum 5: it gets no slope.","hi-Latn":"Star wala 1 apne group ke maximum 5 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","1*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["good","mute","mute","mute"],["good","mute","mute","mute"]],"title":{"en":"Winners of each row","hi-Latn":"Jeetne wale: each row"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,2],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 1 is below its group's maximum 5: it gets no slope.","hi-Latn":"Star wala 1 apne group ke maximum 5 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","1*","4"],["7","6","5","2"]],"tones":[["mute","good","mute","good"],["mute","mute","mute","mute"],["good","mute","good","mute"]],"title":{"en":"Winners of each column","hi-Latn":"Jeetne wale: each column"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,2],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 1 is below its group's maximum 8: it gets no slope.","hi-Latn":"Star wala 1 apne group ke maximum 8 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","1*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Winners of whole sheet","hi-Latn":"Jeetne wale: whole sheet"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,3,2],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 2 is below its group's maximum 5: it gets no slope.","hi-Latn":"Star wala 2 apne group ke maximum 5 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","2*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["good","mute","mute","mute"],["good","mute","mute","mute"]],"title":{"en":"Winners of each row","hi-Latn":"Jeetne wale: each row"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,4],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 2 is below its group's maximum 5: it gets no slope.","hi-Latn":"Star wala 2 apne group ke maximum 5 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","2*","4"],["7","6","5","2"]],"tones":[["mute","good","mute","good"],["mute","mute","mute","mute"],["good","mute","good","mute"]],"title":{"en":"Winners of each column","hi-Latn":"Jeetne wale: each column"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,4],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 2 is below its group's maximum 8: it gets no slope.","hi-Latn":"Star wala 2 apne group ke maximum 8 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","2*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Winners of whole sheet","hi-Latn":"Jeetne wale: whole sheet"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,3,4],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 3 is below its group's maximum 5: it gets no slope.","hi-Latn":"Star wala 3 apne group ke maximum 5 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","3*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["good","mute","mute","mute"],["good","mute","mute","mute"]],"title":{"en":"Winners of each row","hi-Latn":"Jeetne wale: each row"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,5],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 3 is below its group's maximum 5: it gets no slope.","hi-Latn":"Star wala 3 apne group ke maximum 5 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","3*","4"],["7","6","5","2"]],"tones":[["mute","good","mute","good"],["mute","mute","mute","mute"],["good","mute","good","mute"]],"title":{"en":"Winners of each column","hi-Latn":"Jeetne wale: each column"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,5],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 3 is below its group's maximum 8: it gets no slope.","hi-Latn":"Star wala 3 apne group ke maximum 8 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","3*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Winners of whole sheet","hi-Latn":"Jeetne wale: whole sheet"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,3,5],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 4 is below its group's maximum 5: it gets no slope.","hi-Latn":"Star wala 4 apne group ke maximum 5 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","4*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["good","mute","mute","mute"],["good","mute","mute","mute"]],"title":{"en":"Winners of each row","hi-Latn":"Jeetne wale: each row"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,6],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 4 is below its group's maximum 5: it gets no slope.","hi-Latn":"Star wala 4 apne group ke maximum 5 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","4*","4"],["7","6","5","2"]],"tones":[["mute","good","mute","good"],["mute","mute","mute","mute"],["good","mute","good","mute"]],"title":{"en":"Winners of each column","hi-Latn":"Jeetne wale: each column"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,6],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 4 is below its group's maximum 8: it gets no slope.","hi-Latn":"Star wala 4 apne group ke maximum 8 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","4*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Winners of whole sheet","hi-Latn":"Jeetne wale: whole sheet"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,3,6],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 5 wins together with 1 other: each gets 1/2 of the slope.","hi-Latn":"Star wala 5 aur 1 number saath jeete: har ek ko slope ka 1/2."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","5*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["second","mute","second","mute"],["good","mute","mute","mute"]],"title":{"en":"Winners of each row","hi-Latn":"Jeetne wale: each row"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,7],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.50","tone":"main"},{"label":"Winners in its group","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 5 wins together with 1 other: each gets 1/2 of the slope.","hi-Latn":"Star wala 5 aur 1 number saath jeete: har ek ko slope ka 1/2."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","5*","4"],["7","6","5","2"]],"tones":[["mute","good","mute","good"],["mute","mute","second","mute"],["good","mute","second","mute"]],"title":{"en":"Winners of each column","hi-Latn":"Jeetne wale: each column"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,7],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.50","tone":"main"},{"label":"Winners in its group","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 5 is below its group's maximum 8: it gets no slope.","hi-Latn":"Star wala 5 apne group ke maximum 8 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","5*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Winners of whole sheet","hi-Latn":"Jeetne wale: whole sheet"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,3,8],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 6 wins its group alone: it gets the whole slope.","hi-Latn":"Star wala 6 apne group mein akela jeeta: use poora slope."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","6*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["mute","mute","good","mute"],["good","mute","mute","mute"]],"title":{"en":"Winners of each row","hi-Latn":"Jeetne wale: each row"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,9],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"1.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 6 wins its group alone: it gets the whole slope.","hi-Latn":"Star wala 6 apne group mein akela jeeta: use poora slope."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","6*","4"],["7","6","5","2"]],"tones":[["mute","good","mute","good"],["mute","mute","good","mute"],["good","mute","mute","mute"]],"title":{"en":"Winners of each column","hi-Latn":"Jeetne wale: each column"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,9],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"1.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 6 is below its group's maximum 8: it gets no slope.","hi-Latn":"Star wala 6 apne group ke maximum 8 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","6*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Winners of whole sheet","hi-Latn":"Jeetne wale: whole sheet"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,3,10],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 7 wins its group alone: it gets the whole slope.","hi-Latn":"Star wala 7 apne group mein akela jeeta: use poora slope."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","7*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["mute","mute","good","mute"],["good","mute","mute","mute"]],"title":{"en":"Winners of each row","hi-Latn":"Jeetne wale: each row"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,11],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"1.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 7 wins its group alone: it gets the whole slope.","hi-Latn":"Star wala 7 apne group mein akela jeeta: use poora slope."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","7*","4"],["7","6","5","2"]],"tones":[["mute","good","mute","good"],["mute","mute","good","mute"],["good","mute","mute","mute"]],"title":{"en":"Winners of each column","hi-Latn":"Jeetne wale: each column"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,11],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"1.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 7 is below its group's maximum 8: it gets no slope.","hi-Latn":"Star wala 7 apne group ke maximum 8 se neeche hai: use koi slope nahi."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","7*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Winners of whole sheet","hi-Latn":"Jeetne wale: whole sheet"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,3,12],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.00","tone":"main"},{"label":"Winners in its group","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 8 wins its group alone: it gets the whole slope.","hi-Latn":"Star wala 8 apne group mein akela jeeta: use poora slope."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","8*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["mute","mute","good","mute"],["good","mute","mute","mute"]],"title":{"en":"Winners of each row","hi-Latn":"Jeetne wale: each row"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,13],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"1.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 8 wins its group alone: it gets the whole slope.","hi-Latn":"Star wala 8 apne group mein akela jeeta: use poora slope."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","8*","4"],["7","6","5","2"]],"tones":[["mute","good","mute","good"],["mute","mute","good","mute"],["good","mute","mute","mute"]],"title":{"en":"Winners of each column","hi-Latn":"Jeetne wale: each column"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,13],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"1.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 8 wins together with 2 other: each gets 1/3 of the slope.","hi-Latn":"Star wala 8 aur 2 number saath jeete: har ek ko slope ka 1/3."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","8*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["mute","mute","second","mute"],["mute","mute","mute","mute"]],"title":{"en":"Winners of whole sheet","hi-Latn":"Jeetne wale: whole sheet"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,3,14],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"0.33","tone":"main"},{"label":"Winners in its group","value":"3","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 9 wins its group alone: it gets the whole slope.","hi-Latn":"Star wala 9 apne group mein akela jeeta: use poora slope."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","9*","4"],["7","6","5","2"]],"tones":[["mute","second","mute","second"],["mute","mute","good","mute"],["good","mute","mute","mute"]],"title":{"en":"Winners of each row","hi-Latn":"Jeetne wale: each row"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,15],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"1.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 9 wins its group alone: it gets the whole slope.","hi-Latn":"Star wala 9 apne group mein akela jeeta: use poora slope."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","9*","4"],["7","6","5","2"]],"tones":[["mute","good","mute","good"],["mute","mute","good","mute"],["good","mute","mute","mute"]],"title":{"en":"Winners of each column","hi-Latn":"Jeetne wale: each column"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,1,15],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"1.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The starred 9 wins its group alone: it gets the whole slope.","hi-Latn":"Star wala 9 apne group mein akela jeeta: use poora slope."},"panels":[{"type":"cells","rows":[["3","8","2","8"],["5","1","9*","4"],["7","6","5","2"]],"tones":[["mute","mute","mute","mute"],["mute","mute","good","mute"],["mute","mute","mute","mute"]],"title":{"en":"Winners of whole sheet","hi-Latn":"Jeetne wale: whole sheet"}},{"type":"plot","x":[0.5,9.5],"y":[-0.1,1.15],"marks":[0,3,15],"xLabel":"value of the * number","yLabel":"its share"}],"readouts":[{"label":"Share of *","value":"1.00","tone":"main"},{"label":"Winners in its group","value":"1","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the push of a maximum over an axis do with the slope?",
+    "back": "Only the numbers equal to their group's maximum get it, and k equal winners get 1/k each. Keep the reduced axes at length 1 so that everything broadcasts."
+  },
+  "related": [
+    "ml-sum-mean-push-back",
+    "ml-shrink-undo-broadcast",
+    "ml-pick-rows-gather-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Barabar jeetne wale inaam baant lete hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `d`, sheet ki `d` lengths aur `q` se shuru hota hai. Agli line mein uski values hain, aakhri axis sabse tez chalta hai. Phir `q` sawaal, har ek do lines ka: axes aur `keep` ya `drop`; phir seed, har maximum ke liye ek number. Axes `all`, ek number, ya comma se jude numbers hain jaise `0,-1`.",
+      "output_format": "Har sawaal ke liye maxima ki ek line. Case ke sawaalon ke baad sheet ke slopes ki ek line. Saare numbers 6 decimals ke saath; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 4, every length ≥ 1`\n- `1 ≤ q ≤ 200`\n- `the numbers of a sheet ≤ 50000`\n- `the sum over all cases of (numbers of the sheet) · q ≤ 10000000`\n- `-1000 ≤ value, seed ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Sheet mein hamesha kam se kam ek number hota hai.",
+        "ties": "Apne group ke maximum ke barabar saare numbers slope barabar baantte hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle jeetne walon par nishaan lagao: sheet ke kaunse numbers apne group ke maximum ke barabar hain? Agar maxima apne reduce hue axes rakhein to ye tulna aasaan hai.",
+        "Har group mein kitne jeete? Jin axes ne maxima diye, wahi axes nishaan bhi gin sakte hain.",
+        "Push mein aane wale slope ko us shape mein lao jisme reduce hue axes ki length 1 hai, count se divide karo, nishaan se guna karo aur jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek jagah par chalo, use bache hue axes ke group mein daalo, aur slope ko un jagahon mein baanto jinme group ka maximum hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Reduce hue axes ko length 1 par rakho, taaki maxima, jeetne walon ki ginti aur aane wala slope sab sheet ke saamne broadcast hon; push ek line ka array kaam hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli row ka maximum 7 do baar aata hai, isliye uska slope 1 baant kar 0.5 aur 0.5 hota hai. Doosri row mein ek hi jeetne wala hai, 5, aur wo poora 10 leta hai."
+            },
+            {
+              "explanation": "Case 1 mein axis -2 har column ka ek maximum deta hai: dono 3 slope 4 baantte hain, 8 ko 1 milta hai. Doosra sawaal 8 par -5 jodta hai, isliye wo -4 par rukta hai. Case 2 mein teen barabar numbers 6 baantte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "3 rows aur 4 columns ki sheet. Slider ek number ko, jis par star hai, 1 se 9 tak badhata hai. Har group ke jeetne wale chamakte hain, aur plot dikhata hai ki star wale number ko slope ka kitna hissa milta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi axis par maximum ka push slope ke saath kya karta hai?",
+        "back": "Slope sirf un numbers ko milta hai jo apne group ke maximum ke barabar hain, aur k barabar jeetne walon ko 1/k. Reduce hue axes ko length 1 par rakho taaki sab broadcast ho."
+      }
+    }
+  }
+}

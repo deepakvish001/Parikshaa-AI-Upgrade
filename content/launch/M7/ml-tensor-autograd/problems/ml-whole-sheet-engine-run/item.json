@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-whole-sheet-engine-run",
+  "version": 1,
+  "title": "One slope for every leaf of the tape",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "backpropagation",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "reverse-mode",
+      "broadcasting",
+      "batched-matmul"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, op list, numbers and tests; the classic idea of a small tensor autograd engine run on a recorded program.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A tensor autograd",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `n`, then come `n` lines numbered from 0, each making one sheet: `leaf d`, its `d` lengths and its values; `add a b`, `mul a b`, `matmul a b`; `tanh a`, `exp a`; `sum a axis keep`, `max a axis keep`, where `axis` may be `all` and `keep` is 0 or 1; `reshape a` and the lengths; `turn a` and the axes; `pick a` and the rows; `glue axis` and the sheets. Here `a` and `b` are numbers of earlier lines.",
+  "output_format": "For every case one line with the numbers of the last sheet, then one line of slopes for each leaf, in the order of the lines. All numbers have 6 decimals; a difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40`\n- `a sheet has 0 to 4 axes, a leaf 1 to 4`\n- `all leaves of the input hold at most 60000 numbers`\n- `-100 ≤ leaf value ≤ 100, at most 2 decimals`\n- `every number and every slope stays under 1000000 in size`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No sheet is empty.",
+    "ties": "Equal winners of a maximum share its slope equally.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turn-applied-twice.py"
+      },
+      "expect": "WA",
+      "why": "Sends the slope through the same order of axes again instead of the order that undoes it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-sheet-overwritten.py"
+      },
+      "expect": "WA",
+      "why": "Sets the slopes of a product's parents instead of adding, so a sheet used in two places loses one of its paths."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-batch-axes-not-summed.py"
+      },
+      "expect": "WA",
+      "why": "When one factor serves the whole batch, takes the slope of the first batch entry only instead of the sum over the batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeated-rows-lose-slope.py"
+      },
+      "expect": "WA",
+      "why": "Adds with fancy indexing, so a row picked twice keeps only one of its slopes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-all-get-everything.py"
+      },
+      "expect": "WA",
+      "why": "Every equal winner of a maximum gets the full slope."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5\nleaf 2 2 1 1 2\nleaf 1 2 3 4\nmul 0 1\nadd 2 0\nsum 3 all 0\n",
+          "expected": "27.000000\n9.000000 9.000000\n3.000000 3.000000\n",
+          "explanation": "The product is 3, 4 and 6, 8; with line 0 added again the sum is 27. Each number of line 0 meets 3 and 4 in the product and is added to two numbers: 3 + 4 + 2 = 9. Each number of line 1 meets 1 and 2."
+        },
+        {
+          "input": "2\n4\nleaf 3 2 1 2 1 2 3 4\nleaf 2 2 1 5 6\nmatmul 0 1\nmax 2 all 1\n3\nleaf 2 2 2 1 2 3 4\nturn 0 1 0\npick 1 0 0 1\n",
+          "expected": "39.000000\n0.000000 0.000000 5.000000 6.000000\n3.000000 4.000000\n1.000000 3.000000 1.000000 3.000000 2.000000 4.000000\n2.000000 1.000000 2.000000 1.000000\n",
+          "explanation": "The two products are 17 and 39, and only the winner 39 sends slopes back. In case 2 the first row after the turn, 1 and 3, is picked twice, so these two numbers get slope 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nleaf 1 2 5 -5\n",
+          "note": "the last line is a leaf"
+        },
+        {
+          "input": "1\n3\nleaf 1 1 0.5\nleaf 1 2 7 8\ntanh 0\n",
+          "note": "one op on one number, and a leaf nobody uses"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\nleaf 4 1 2 3 2 1 2 3 4 5 6 7 8 9 10 11 12\nturn 0 2 3 0 1\nleaf 4 3 2 1 2 1 2 3 4 5 6 7 8 9 10 11 12\nmul 1 2\n",
+          "note": "four axes and a turn whose undoing is a different order"
+        },
+        {
+          "input": "1\n4\nleaf 2 2 2 100 -100 -100 100\nmatmul 0 0\nmax 1 0 0\nsum 2 -1 1\n",
+          "note": "the largest leaf values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\nleaf 3 2 1 2 1 2 -1 3\nleaf 2 2 2 1 0 2 -1\nmatmul 0 1\nmatmul 2 1\ntanh 3\nsum 4 all 0\n",
+          "note": "one weight sheet serves the whole batch, twice"
+        },
+        {
+          "input": "1\n4\nleaf 4 1 2 1 2 1 2 3 4\nleaf 4 3 1 2 1 1 -1 2 0 1 1\nmatmul 0 1\nexp 2\n",
+          "note": "batch axes of length 1 on both sides"
+        },
+        {
+          "input": "1\n4\nleaf 2 2 1 3 5\nglue 1 0 0 0\npick 1 -1 1 0\nmul 2 2\n",
+          "note": "the same sheet glued to itself, then picked with repeats"
+        },
+        {
+          "input": "1\n4\nleaf 3 2 3 2 1 4 1 4 0 4 7 7 7 2 5 7\nmax 0 -2 0\nleaf 1 2 10 100\nmul 1 2\n",
+          "note": "a maximum with ties over a middle axis, without keeping it"
+        },
+        {
+          "input": "1\n5\nleaf 2 2 3 1 2 3 4 5 6\nsum 0 all 0\nreshape 0 3 2\nmul 2 1\nsum 3 0 1\n",
+          "note": "a sum to a single number that is stretched again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          8,
+          "axes"
+        ],
+        [
+          14,
+          40,
+          8,
+          "batch"
+        ],
+        [
+          15,
+          40,
+          9,
+          "real"
+        ],
+        [
+          16,
+          40,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          16,
+          "wide",
+          60,
+          30,
+          30,
+          25
+        ],
+        [
+          22,
+          3,
+          16,
+          "wide",
+          100,
+          20,
+          8,
+          30
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          10,
+          "tie"
+        ],
+        [
+          32,
+          50,
+          10,
+          "batch"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not think about the whole tape. If every push alone is right and adds, the walk in reverse order does the rest.",
+    "After each push ask one question: does what I add have exactly the shape of the parent? For `add`, `mul` and `matmul` the ready `shrink` makes it so; for `sum` and `max` the lost axis must come back first.",
+    "`turn` needs the order of axes that undoes the first one, `pick` needs an add that respects repeats, and `glue` cuts the slope at the places where the sheets met."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(leaf numbers · tape)",
+      "space": "O(tape)",
+      "summary": "No push at all: for each leaf number run the whole tape forward with pairs (value, rate) and add up the rates of the last sheet."
+    },
+    {
+      "name": "optimal",
+      "time": "O(work of the way out)",
+      "space": "O(numbers of the tape)",
+      "summary": "One correct push for each op, each adding an array of its parent's exact shape; a single walk in reverse order then gives the slopes of all leaves together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A graph of seven sheets with their shapes. First the shapes on the way out, then the walk back: in each step one sheet sends its slope to its parents. A slider changes the size of the batch, and the table shows the slope that has gathered on the shared weights.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"slider","label":{"en":"Batch size","hi-Latn":"Batch ka size"},"values":["1","2","3","4"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Way out: a batch of 1 meets w twice, with h = tanh(x@w + b) between. The sum is -0.08.","hi-Latn":"Jaana: 1 ka batch w se do baar milta hai, beech mein h = tanh(x@w + b). Sum -0.08 hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 1x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"mute"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 1x1x2","tone":"mute"},{"id":"h","x":0.63,"y":0.2,"text":"h: 1x1x2","tone":"mute"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 1x1x2","tone":"mute"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"mute"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["0.00","0.00"],["0.00","0.00"]],"tones":[["mute","mute"],["mute","mute"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"1","tone":"main"},{"label":"Result","value":"-0.08","tone":"second"}]},{"caption":{"en":"The sum sends the slope 1 to each of the 2 numbers of h@w.","hi-Latn":"Sum, h@w ke 2 numbers mein se har ek ko slope 1 bhejta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 1x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"mute"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 1x1x2","tone":"mute"},{"id":"h","x":0.63,"y":0.2,"text":"h: 1x1x2","tone":"mute"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 1x1x2","tone":"good"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"main"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"main"}]},{"type":"cells","rows":[["0.00","0.00"],["0.00","0.00"]],"tones":[["mute","mute"],["mute","mute"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"1","tone":"main"},{"label":"Result","value":"-0.08","tone":"second"}]},{"caption":{"en":"h@w pays both parents. w's slope has one part for each batch entry (1), summed to 2x2.","hi-Latn":"h@w dono parents ko deta hai. w ke slope mein har batch entry (1) ka ek hissa hai, sab judkar 2x2."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 1x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"good"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 1x1x2","tone":"mute"},{"id":"h","x":0.63,"y":0.2,"text":"h: 1x1x2","tone":"good"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 1x1x2","tone":"main"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"second"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"main"},{"from":"w","to":"m2","tone":"main"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["0.69","0.69"],["-0.20","-0.20"]],"tones":[["good","good"],["good","good"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"1","tone":"main"},{"label":"Result","value":"-0.08","tone":"second"}]},{"caption":{"en":"b was stretched over the batch of 1, so its slope is summed back to 1x2: 0.10, 1.06.","hi-Latn":"b 1 ke batch par khincha tha, isliye uska slope judkar 1x2 hota hai: 0.10, 1.06."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 1x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"mute"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"good"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 1x1x2","tone":"good"},{"id":"h","x":0.63,"y":0.2,"text":"h: 1x1x2","tone":"main"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 1x1x2","tone":"second"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"second"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"main"},{"from":"b","to":"h","tone":"main"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["0.69","0.69"],["-0.20","-0.20"]],"tones":[["good","good"],["good","good"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"1","tone":"main"},{"label":"Result","value":"-0.08","tone":"second"}]},{"caption":{"en":"x@w brings w its second slope, and it is added to the first.","hi-Latn":"x@w, w ke liye doosra slope laata hai, aur wo pehle mein judta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 1x1x2","tone":"good"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"good"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 1x1x2","tone":"main"},{"id":"h","x":0.63,"y":0.2,"text":"h: 1x1x2","tone":"second"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 1x1x2","tone":"second"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"second"}],"edges":[{"from":"x","to":"m1","tone":"main"},{"from":"w","to":"m1","tone":"main"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["0.80","1.75"],["-0.15","0.33"]],"tones":[["good","good"],["good","good"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"1","tone":"main"},{"label":"Result","value":"-0.08","tone":"second"}]}]},{"frames":[{"caption":{"en":"Way out: a batch of 2 meets w twice, with h = tanh(x@w + b) between. The sum is 0.78.","hi-Latn":"Jaana: 2 ka batch w se do baar milta hai, beech mein h = tanh(x@w + b). Sum 0.78 hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 2x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"mute"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 2x1x2","tone":"mute"},{"id":"h","x":0.63,"y":0.2,"text":"h: 2x1x2","tone":"mute"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 2x1x2","tone":"mute"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"mute"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["0.00","0.00"],["0.00","0.00"]],"tones":[["mute","mute"],["mute","mute"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"2","tone":"main"},{"label":"Result","value":"0.78","tone":"second"}]},{"caption":{"en":"The sum sends the slope 1 to each of the 4 numbers of h@w.","hi-Latn":"Sum, h@w ke 4 numbers mein se har ek ko slope 1 bhejta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 2x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"mute"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 2x1x2","tone":"mute"},{"id":"h","x":0.63,"y":0.2,"text":"h: 2x1x2","tone":"mute"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 2x1x2","tone":"good"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"main"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"main"}]},{"type":"cells","rows":[["0.00","0.00"],["0.00","0.00"]],"tones":[["mute","mute"],["mute","mute"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"2","tone":"main"},{"label":"Result","value":"0.78","tone":"second"}]},{"caption":{"en":"h@w pays both parents. w's slope has one part for each batch entry (2), summed to 2x2.","hi-Latn":"h@w dono parents ko deta hai. w ke slope mein har batch entry (2) ka ek hissa hai, sab judkar 2x2."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 2x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"good"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 2x1x2","tone":"mute"},{"id":"h","x":0.63,"y":0.2,"text":"h: 2x1x2","tone":"good"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 2x1x2","tone":"main"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"second"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"main"},{"from":"w","to":"m2","tone":"main"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["0.73","0.73"],["0.58","0.58"]],"tones":[["good","good"],["good","good"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"2","tone":"main"},{"label":"Result","value":"0.78","tone":"second"}]},{"caption":{"en":"b was stretched over the batch of 2, so its slope is summed back to 1x2: 0.30, 1.49.","hi-Latn":"b 2 ke batch par khincha tha, isliye uska slope judkar 1x2 hota hai: 0.30, 1.49."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 2x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"mute"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"good"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 2x1x2","tone":"good"},{"id":"h","x":0.63,"y":0.2,"text":"h: 2x1x2","tone":"main"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 2x1x2","tone":"second"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"second"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"main"},{"from":"b","to":"h","tone":"main"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["0.73","0.73"],["0.58","0.58"]],"tones":[["good","good"],["good","good"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"2","tone":"main"},{"label":"Result","value":"0.78","tone":"second"}]},{"caption":{"en":"x@w brings w its second slope, and it is added to the first.","hi-Latn":"x@w, w ke liye doosra slope laata hai, aur wo pehle mein judta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 2x1x2","tone":"good"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"good"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 2x1x2","tone":"main"},{"id":"h","x":0.63,"y":0.2,"text":"h: 2x1x2","tone":"second"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 2x1x2","tone":"second"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"second"}],"edges":[{"from":"x","to":"m1","tone":"main"},{"from":"w","to":"m1","tone":"main"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["0.70","1.48"],["0.87","1.63"]],"tones":[["good","good"],["good","good"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"2","tone":"main"},{"label":"Result","value":"0.78","tone":"second"}]}]},{"frames":[{"caption":{"en":"Way out: a batch of 3 meets w twice, with h = tanh(x@w + b) between. The sum is -0.07.","hi-Latn":"Jaana: 3 ka batch w se do baar milta hai, beech mein h = tanh(x@w + b). Sum -0.07 hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 3x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"mute"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 3x1x2","tone":"mute"},{"id":"h","x":0.63,"y":0.2,"text":"h: 3x1x2","tone":"mute"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 3x1x2","tone":"mute"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"mute"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["0.00","0.00"],["0.00","0.00"]],"tones":[["mute","mute"],["mute","mute"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"3","tone":"main"},{"label":"Result","value":"-0.07","tone":"second"}]},{"caption":{"en":"The sum sends the slope 1 to each of the 6 numbers of h@w.","hi-Latn":"Sum, h@w ke 6 numbers mein se har ek ko slope 1 bhejta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 3x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"mute"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 3x1x2","tone":"mute"},{"id":"h","x":0.63,"y":0.2,"text":"h: 3x1x2","tone":"mute"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 3x1x2","tone":"good"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"main"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"main"}]},{"type":"cells","rows":[["0.00","0.00"],["0.00","0.00"]],"tones":[["mute","mute"],["mute","mute"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"3","tone":"main"},{"label":"Result","value":"-0.07","tone":"second"}]},{"caption":{"en":"h@w pays both parents. w's slope has one part for each batch entry (3), summed to 2x2.","hi-Latn":"h@w dono parents ko deta hai. w ke slope mein har batch entry (3) ka ek hissa hai, sab judkar 2x2."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 3x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"good"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 3x1x2","tone":"mute"},{"id":"h","x":0.63,"y":0.2,"text":"h: 3x1x2","tone":"good"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 3x1x2","tone":"main"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"second"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"main"},{"from":"w","to":"m2","tone":"main"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["0.80","0.80"],["-0.21","-0.21"]],"tones":[["good","good"],["good","good"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"3","tone":"main"},{"label":"Result","value":"-0.07","tone":"second"}]},{"caption":{"en":"b was stretched over the batch of 3, so its slope is summed back to 1x2: 0.50, 1.90.","hi-Latn":"b 3 ke batch par khincha tha, isliye uska slope judkar 1x2 hota hai: 0.50, 1.90."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 3x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"mute"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"good"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 3x1x2","tone":"good"},{"id":"h","x":0.63,"y":0.2,"text":"h: 3x1x2","tone":"main"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 3x1x2","tone":"second"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"second"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"main"},{"from":"b","to":"h","tone":"main"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["0.80","0.80"],["-0.21","-0.21"]],"tones":[["good","good"],["good","good"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"3","tone":"main"},{"label":"Result","value":"-0.07","tone":"second"}]},{"caption":{"en":"x@w brings w its second slope, and it is added to the first.","hi-Latn":"x@w, w ke liye doosra slope laata hai, aur wo pehle mein judta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 3x1x2","tone":"good"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"good"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 3x1x2","tone":"main"},{"id":"h","x":0.63,"y":0.2,"text":"h: 3x1x2","tone":"second"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 3x1x2","tone":"second"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"second"}],"edges":[{"from":"x","to":"m1","tone":"main"},{"from":"w","to":"m1","tone":"main"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["0.85","1.72"],["-0.10","0.47"]],"tones":[["good","good"],["good","good"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"3","tone":"main"},{"label":"Result","value":"-0.07","tone":"second"}]}]},{"frames":[{"caption":{"en":"Way out: a batch of 4 meets w twice, with h = tanh(x@w + b) between. The sum is -0.54.","hi-Latn":"Jaana: 4 ka batch w se do baar milta hai, beech mein h = tanh(x@w + b). Sum -0.54 hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 4x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"mute"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 4x1x2","tone":"mute"},{"id":"h","x":0.63,"y":0.2,"text":"h: 4x1x2","tone":"mute"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 4x1x2","tone":"mute"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"mute"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["0.00","0.00"],["0.00","0.00"]],"tones":[["mute","mute"],["mute","mute"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"4","tone":"main"},{"label":"Result","value":"-0.54","tone":"second"}]},{"caption":{"en":"The sum sends the slope 1 to each of the 8 numbers of h@w.","hi-Latn":"Sum, h@w ke 8 numbers mein se har ek ko slope 1 bhejta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 4x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"mute"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 4x1x2","tone":"mute"},{"id":"h","x":0.63,"y":0.2,"text":"h: 4x1x2","tone":"mute"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 4x1x2","tone":"good"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"main"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"main"}]},{"type":"cells","rows":[["0.00","0.00"],["0.00","0.00"]],"tones":[["mute","mute"],["mute","mute"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"4","tone":"main"},{"label":"Result","value":"-0.54","tone":"second"}]},{"caption":{"en":"h@w pays both parents. w's slope has one part for each batch entry (4), summed to 2x2.","hi-Latn":"h@w dono parents ko deta hai. w ke slope mein har batch entry (4) ka ek hissa hai, sab judkar 2x2."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 4x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"good"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 4x1x2","tone":"mute"},{"id":"h","x":0.63,"y":0.2,"text":"h: 4x1x2","tone":"good"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 4x1x2","tone":"main"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"second"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"main"},{"from":"w","to":"m2","tone":"main"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["1.59","1.59"],["-0.78","-0.78"]],"tones":[["good","good"],["good","good"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"4","tone":"main"},{"label":"Result","value":"-0.54","tone":"second"}]},{"caption":{"en":"b was stretched over the batch of 4, so its slope is summed back to 1x2: 0.58, 2.65.","hi-Latn":"b 4 ke batch par khincha tha, isliye uska slope judkar 1x2 hota hai: 0.58, 2.65."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 4x1x2","tone":"mute"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"mute"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"good"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 4x1x2","tone":"good"},{"id":"h","x":0.63,"y":0.2,"text":"h: 4x1x2","tone":"main"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 4x1x2","tone":"second"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"second"}],"edges":[{"from":"x","to":"m1","tone":"mute"},{"from":"w","to":"m1","tone":"mute"},{"from":"m1","to":"h","tone":"main"},{"from":"b","to":"h","tone":"main"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["1.59","1.59"],["-0.78","-0.78"]],"tones":[["good","good"],["good","good"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"4","tone":"main"},{"label":"Result","value":"-0.54","tone":"second"}]},{"caption":{"en":"x@w brings w its second slope, and it is added to the first.","hi-Latn":"x@w, w ke liye doosra slope laata hai, aur wo pehle mein judta hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0.1,"y":0.2,"text":"x: 4x1x2","tone":"good"},{"id":"w","x":0.1,"y":0.8,"text":"w: 2x2","tone":"good"},{"id":"b","x":0.9,"y":0.2,"text":"b: 1x2","tone":"mute"},{"id":"m1","x":0.36,"y":0.2,"text":"x@w: 4x1x2","tone":"main"},{"id":"h","x":0.63,"y":0.2,"text":"h: 4x1x2","tone":"second"},{"id":"m2","x":0.63,"y":0.8,"text":"h@w: 4x1x2","tone":"second"},{"id":"s","x":0.9,"y":0.8,"text":"sum: 1","tone":"second"}],"edges":[{"from":"x","to":"m1","tone":"main"},{"from":"w","to":"m1","tone":"main"},{"from":"m1","to":"h","tone":"mute"},{"from":"b","to":"h","tone":"mute"},{"from":"h","to":"m2","tone":"mute"},{"from":"w","to":"m2","tone":"mute"},{"from":"m2","to":"s","tone":"mute"}]},{"type":"cells","rows":[["1.75","3.63"],["-0.65","0.05"]],"tones":[["good","good"],["good","good"]],"title":{"en":"Slope on w so far","hi-Latn":"w par ab tak ka slope"}}],"readouts":[{"label":"Batch","value":"4","tone":"main"},{"label":"Result","value":"-0.54","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What one check catches most errors in the push of a tensor op?",
+    "back": "What you add must have exactly the parent's shape. Sum the axes that were stretched, bring back the axes that were reduced, undo the order of a turn, and always add."
+  },
+  "related": [
+    "ml-shrink-undo-broadcast",
+    "ml-sheet-matmul-push",
+    "ml-reshape-turn-glue-back",
+    "ml-max-push-shares-ties"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tape ke har leaf ke liye ek slope",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `n` se shuru hota hai, phir 0 se number ki hui `n` lines, har ek ek sheet banati hai: `leaf d`, uski `d` lengths aur uski values; `add a b`, `mul a b`, `matmul a b`; `tanh a`, `exp a`; `sum a axis keep`, `max a axis keep`, jahan `axis` `all` ho sakta hai aur `keep` 0 ya 1 hai; `reshape a` aur lengths; `turn a` aur axes; `pick a` aur rows; `glue axis` aur sheets. Yahan `a` aur `b` pehle ki lines ke number hain.",
+      "output_format": "Har case ke liye ek line aakhri sheet ke numbers ki, phir har leaf ke slopes ki ek line, lines ke kram mein. Saare numbers 6 decimals ke saath; `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40`\n- `a sheet has 0 to 4 axes, a leaf 1 to 4`\n- `all leaves of the input hold at most 60000 numbers`\n- `-100 ≤ leaf value ≤ 100, at most 2 decimals`\n- `every number and every slope stays under 1000000 in size`",
+      "statement_rules": {
+        "output_when_empty": "Koi sheet khaali nahi hoti.",
+        "ties": "Maximum ke barabar jeetne wale uska slope barabar baantte hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Poore tape ke baare mein mat socho. Agar har push akela sahi hai aur jodta hai, to ulte kram mein chalna baaki kaam kar deta hai.",
+        "Har push ke baad ek sawaal poochho: jo main jod raha hoon uska shape theek parent ka shape hai? `add`, `mul` aur `matmul` ke liye taiyaar `shrink` aisa kar deta hai; `sum` aur `max` ke liye khoya axis pehle wapas aana chahiye.",
+        "`turn` ko axes ka wo kram chahiye jo pehle wale ko ulta kare, `pick` ko aisa add jo dohraav ka dhyaan rakhe, aur `glue` slope ko wahan kaatta hai jahan sheets mili thi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Koi push nahi: har leaf number ke liye poora tape (value, rate) ke jodon ke saath aage chalao aur aakhri sheet ke rates jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har op ka ek sahi push, jo theek apne parent ke shape ka array jodta hai; phir ulte kram mein ek hi baar chalna saare leaves ke slopes ek saath deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Product 3, 4 aur 6, 8 hai; line 0 dobara judne par sum 27 hai. Line 0 ka har number product mein 3 aur 4 se milta hai aur do numbers mein judta hai: 3 + 4 + 2 = 9. Line 1 ka har number 1 aur 2 se milta hai."
+            },
+            {
+              "explanation": "Dono products 17 aur 39 hain, aur sirf jeetne wala 39 slope wapas bhejta hai. Case 2 mein turn ke baad pehli row, 1 aur 3, do baar uthti hai, isliye in do numbers ko slope 2 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat sheets ka graph, unke shapes ke saath. Pehle jaate waqt ke shapes, phir wapsi: har kadam mein ek sheet apna slope parents ko bhejti hai. Slider batch ka size badalta hai, aur table dikhati hai ki saajhe weights par kitna slope jama hua."
+        }
+      ],
+      "revision_card": {
+        "front": "Tensor op ke push mein kaunsi ek jaanch sabse zyada galtiyan pakadti hai?",
+        "back": "Jo tum jodte ho uska shape theek parent ka shape hona chahiye. Khinche hue axes ka sum lo, reduce hue axes wapas lao, turn ka kram ulta karo, aur hamesha jodo."
+      }
+    }
+  }
+}

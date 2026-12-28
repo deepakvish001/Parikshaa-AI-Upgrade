@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-epoch-loss-not-mean-of-means",
+  "version": 1,
+  "title": "The small page that shouts too loud",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "epoch",
+      "training-loop"
+    ],
+    "patterns": [
+      "weighted-mean",
+      "reshape"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own accounts-book story, numbers and tests; the classic idea of a weighted mean of the batch losses in an epoch.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The whole training loop",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `size`, `keep_last` (1 or 0), `epochs` and `step`; then all the values of `losses`.",
+  "output_format": "For every case two lines. First: the steps in one epoch, then the epoch and the batch of `step`. Second: the mean loss of every epoch with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, size ≤ 1000000`\n- `size ≤ n` when `keep_last` is `0`\n- `1 ≤ epochs ≤ 1000`\n- all cases together have at most `50000` steps\n- `1 ≤ step`, and `step` is at most the number of losses\n- `0 ≤ loss ≤ 1000`, at most `4` decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "keep_last",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "epochs",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "loss",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every epoch has at least one step, so there is always a mean.",
+    "ties": "Nothing can tie here.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-the-means.py"
+      },
+      "expect": "WA",
+      "why": "Averages the batch means as they are, so a row in the short batch counts for more than the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-every-row.py"
+      },
+      "expect": "WA",
+      "why": "Divides by all n rows even when the leftover rows were never used, so the loss looks too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-step-moves-on.py"
+      },
+      "expect": "WA",
+      "why": "Divides the step number without first counting from 0, so the last step of an epoch lands in the next one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 1 2 4\n1 2 6 1 1 4\n",
+          "expected": "3 2 1\n2.400000 1.600000\n",
+          "explanation": "Each epoch has batches of 2, 2 and 1 rows. Epoch 1: (2 + 4 + 6) / 5 = 2.4. Epoch 2: (2 + 2 + 4) / 5 = 1.6. Step 4 is the first batch of epoch 2."
+        },
+        {
+          "input": "2\n5 2 0 2 2\n1 3 2 5\n3 8 1 1 1\n0.75\n",
+          "expected": "2 1 2\n2.000000 3.500000\n1 1 1\n0.750000\n",
+          "explanation": "In case 1 the fifth row is not used, so each epoch has two full batches and the means are 2 and 3.5; step 2 still belongs to epoch 1. In case 2 all 3 rows fit in one short batch."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n0.5\n",
+          "note": "one row, one step"
+        },
+        {
+          "input": "1\n1 1 0 1 1\n1000\n",
+          "note": "one row, one step, nothing to drop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000 999999 1 2 4\n1 500 0 1000\n",
+          "note": "a very large batch and one single row after it"
+        },
+        {
+          "input": "1\n1000000 1000000 0 3 3\n4 5 6\n",
+          "note": "the largest size and the last step"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 3 1 2 2\n1 5 2 8\n",
+          "note": "rows divide evenly: both kinds of average agree"
+        },
+        {
+          "input": "1\n3 7 1 4 3\n4 3 2 1\n",
+          "note": "the size is larger than the number of rows"
+        },
+        {
+          "input": "1\n11 6 0 3 2\n9 6 3\n",
+          "note": "many rows left out in every epoch"
+        },
+        {
+          "input": "1\n4 1 1 2 8\n1 2 3 10 0 0 0 1\n",
+          "note": "batches of one row"
+        },
+        {
+          "input": "2\n7 3 1 3 6\n1 1 8 2 2 9 3 3 1\n7 3 0 3 4\n1 7 2 9 3 5\n",
+          "note": "the last step of an epoch in the middle"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          1,
+          "short"
+        ],
+        [
+          14,
+          40,
+          1,
+          "even"
+        ],
+        [
+          15,
+          40,
+          1,
+          "drop"
+        ],
+        [
+          16,
+          60,
+          50,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1,
+          "full"
+        ],
+        [
+          22,
+          4,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1,
+          "short"
+        ],
+        [
+          32,
+          60,
+          1,
+          "drop"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A batch of 2 rows has the mean loss 3. What is the total loss of its rows? Do the same for a batch of 1 row.",
+    "Turn every mean back into a total by multiplying with the number of rows in the batch. Add the totals of one epoch and divide by the rows used in it.",
+    "Give `losses` one row for each epoch and one column for each batch place. The row counts are the same in every epoch, so one list of counts serves all. For the place of a step, count from 0 first and add 1 at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps)",
+      "space": "O(steps)",
+      "summary": "Replay the training: take rows off a pile batch by batch, note each step's epoch and place, and keep a running total of loss and rows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps)",
+      "space": "O(steps)",
+      "summary": "Put the losses in a table of epochs by batches, multiply with the row count of each batch place and divide by the rows used; the step's place is a division with a remainder."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four batches of one epoch stand side by side as boxes, as wide as their number of rows and as tall as their mean loss. Two level lines, the true mean and the plain average of the batch means, move apart when a short batch with a high loss comes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"left","kind":"slider","label":{"en":"Rows in the last batch","hi-Latn":"Aakhri batch ki rows"},"values":["1","2","4","6","8"],"start":0}],"marks":[{"type":"rects","boxes":[[0,0,8,0.6]],"tone":"main"},{"type":"segments","pairs":[[0,0.6,32,0.6]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0,0.6,32,0.6]],"tone":"good"},{"type":"rects","boxes":[[0,0,8,0.6]],"tone":"mute"},{"type":"rects","boxes":[[8,0,16,0.9]],"tone":"main"},{"type":"segments","pairs":[[0,0.75,32,0.75]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0,0.75,32,0.75]],"tone":"good"},{"type":"rects","boxes":[[0,0,8,0.6],[8,0,16,0.9]],"tone":"mute"},{"type":"rects","boxes":[[16,0,24,0.5]],"tone":"main"},{"type":"segments","pairs":[[0,0.6667,32,0.6667]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0,0.6667,32,0.6667]],"tone":"good"},{"type":"rects","boxes":[[0,0,8,0.6],[8,0,16,0.9],[16,0,24,0.5]],"tone":"mute"},{"type":"rects","boxes":[[24,0,25,2.4]],"tone":"main"},{"type":"segments","pairs":[[0,1.1,32,1.1]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0,0.736,32,0.736]],"tone":"good"},{"type":"rects","boxes":[[24,0,26,2.4]],"tone":"main"},{"type":"segments","pairs":[[0,0.8,32,0.8]],"tone":"good"},{"type":"rects","boxes":[[24,0,28,2.4]],"tone":"main"},{"type":"segments","pairs":[[0,0.9143,32,0.9143]],"tone":"good"},{"type":"rects","boxes":[[24,0,30,2.4]],"tone":"main"},{"type":"segments","pairs":[[0,1.013,32,1.013]],"tone":"good"},{"type":"rects","boxes":[[24,0,32,2.4]],"tone":"main"},{"type":"segments","pairs":[[0,1.1,32,1.1]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Batch 1: rows 8, mean loss 0.6, total 4.8. All 8 rows so far: 4.8 / 8 = 0.600. Plain average of the means: 0.600.","hi-Latn":"Batch 1: rows 8, mean loss 0.6, total 4.8. Ab tak ki 8 rows: 4.8 / 8 = 0.600. Means ka seedha average: 0.600."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[0,1,2],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.600","tone":"good"},{"label":"Mean of means (dashed)","value":"0.600","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 2: rows 8, mean loss 0.9, total 7.2. All 16 rows so far: 12.0 / 16 = 0.750. Plain average of the means: 0.750.","hi-Latn":"Batch 2: rows 8, mean loss 0.9, total 7.2. Ab tak ki 16 rows: 12.0 / 16 = 0.750. Means ka seedha average: 0.750."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[3,4,5,6],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.750","tone":"good"},{"label":"Mean of means (dashed)","value":"0.750","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 3: rows 8, mean loss 0.5, total 4.0. All 24 rows so far: 16.0 / 24 = 0.667. Plain average of the means: 0.667.","hi-Latn":"Batch 3: rows 8, mean loss 0.5, total 4.0. Ab tak ki 24 rows: 16.0 / 24 = 0.667. Means ka seedha average: 0.667."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[7,8,9,10],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.667","tone":"good"},{"label":"Mean of means (dashed)","value":"0.667","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 4: rows 1, mean loss 2.4, total 2.4. All 25 rows so far: 18.4 / 25 = 0.736. Plain average of the means: 1.100.","hi-Latn":"Batch 4: rows 1, mean loss 2.4, total 2.4. Ab tak ki 25 rows: 18.4 / 25 = 0.736. Means ka seedha average: 1.100."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[11,12,13,14],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.736","tone":"good"},{"label":"Mean of means (dashed)","value":"1.100","tone":"bad"},{"label":"Apart by","value":"0.364"}]}]},{"frames":[{"caption":{"en":"Batch 1: rows 8, mean loss 0.6, total 4.8. All 8 rows so far: 4.8 / 8 = 0.600. Plain average of the means: 0.600.","hi-Latn":"Batch 1: rows 8, mean loss 0.6, total 4.8. Ab tak ki 8 rows: 4.8 / 8 = 0.600. Means ka seedha average: 0.600."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[0,1,2],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.600","tone":"good"},{"label":"Mean of means (dashed)","value":"0.600","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 2: rows 8, mean loss 0.9, total 7.2. All 16 rows so far: 12.0 / 16 = 0.750. Plain average of the means: 0.750.","hi-Latn":"Batch 2: rows 8, mean loss 0.9, total 7.2. Ab tak ki 16 rows: 12.0 / 16 = 0.750. Means ka seedha average: 0.750."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[3,4,5,6],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.750","tone":"good"},{"label":"Mean of means (dashed)","value":"0.750","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 3: rows 8, mean loss 0.5, total 4.0. All 24 rows so far: 16.0 / 24 = 0.667. Plain average of the means: 0.667.","hi-Latn":"Batch 3: rows 8, mean loss 0.5, total 4.0. Ab tak ki 24 rows: 16.0 / 24 = 0.667. Means ka seedha average: 0.667."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[7,8,9,10],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.667","tone":"good"},{"label":"Mean of means (dashed)","value":"0.667","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 4: rows 2, mean loss 2.4, total 4.8. All 26 rows so far: 20.8 / 26 = 0.800. Plain average of the means: 1.100.","hi-Latn":"Batch 4: rows 2, mean loss 2.4, total 4.8. Ab tak ki 26 rows: 20.8 / 26 = 0.800. Means ka seedha average: 1.100."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[11,15,13,16],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.800","tone":"good"},{"label":"Mean of means (dashed)","value":"1.100","tone":"bad"},{"label":"Apart by","value":"0.300"}]}]},{"frames":[{"caption":{"en":"Batch 1: rows 8, mean loss 0.6, total 4.8. All 8 rows so far: 4.8 / 8 = 0.600. Plain average of the means: 0.600.","hi-Latn":"Batch 1: rows 8, mean loss 0.6, total 4.8. Ab tak ki 8 rows: 4.8 / 8 = 0.600. Means ka seedha average: 0.600."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[0,1,2],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.600","tone":"good"},{"label":"Mean of means (dashed)","value":"0.600","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 2: rows 8, mean loss 0.9, total 7.2. All 16 rows so far: 12.0 / 16 = 0.750. Plain average of the means: 0.750.","hi-Latn":"Batch 2: rows 8, mean loss 0.9, total 7.2. Ab tak ki 16 rows: 12.0 / 16 = 0.750. Means ka seedha average: 0.750."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[3,4,5,6],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.750","tone":"good"},{"label":"Mean of means (dashed)","value":"0.750","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 3: rows 8, mean loss 0.5, total 4.0. All 24 rows so far: 16.0 / 24 = 0.667. Plain average of the means: 0.667.","hi-Latn":"Batch 3: rows 8, mean loss 0.5, total 4.0. Ab tak ki 24 rows: 16.0 / 24 = 0.667. Means ka seedha average: 0.667."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[7,8,9,10],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.667","tone":"good"},{"label":"Mean of means (dashed)","value":"0.667","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 4: rows 4, mean loss 2.4, total 9.6. All 28 rows so far: 25.6 / 28 = 0.914. Plain average of the means: 1.100.","hi-Latn":"Batch 4: rows 4, mean loss 2.4, total 9.6. Ab tak ki 28 rows: 25.6 / 28 = 0.914. Means ka seedha average: 1.100."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[11,17,13,18],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.914","tone":"good"},{"label":"Mean of means (dashed)","value":"1.100","tone":"bad"},{"label":"Apart by","value":"0.186"}]}]},{"frames":[{"caption":{"en":"Batch 1: rows 8, mean loss 0.6, total 4.8. All 8 rows so far: 4.8 / 8 = 0.600. Plain average of the means: 0.600.","hi-Latn":"Batch 1: rows 8, mean loss 0.6, total 4.8. Ab tak ki 8 rows: 4.8 / 8 = 0.600. Means ka seedha average: 0.600."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[0,1,2],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.600","tone":"good"},{"label":"Mean of means (dashed)","value":"0.600","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 2: rows 8, mean loss 0.9, total 7.2. All 16 rows so far: 12.0 / 16 = 0.750. Plain average of the means: 0.750.","hi-Latn":"Batch 2: rows 8, mean loss 0.9, total 7.2. Ab tak ki 16 rows: 12.0 / 16 = 0.750. Means ka seedha average: 0.750."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[3,4,5,6],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.750","tone":"good"},{"label":"Mean of means (dashed)","value":"0.750","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 3: rows 8, mean loss 0.5, total 4.0. All 24 rows so far: 16.0 / 24 = 0.667. Plain average of the means: 0.667.","hi-Latn":"Batch 3: rows 8, mean loss 0.5, total 4.0. Ab tak ki 24 rows: 16.0 / 24 = 0.667. Means ka seedha average: 0.667."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[7,8,9,10],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.667","tone":"good"},{"label":"Mean of means (dashed)","value":"0.667","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 4: rows 6, mean loss 2.4, total 14.4. All 30 rows so far: 30.4 / 30 = 1.013. Plain average of the means: 1.100.","hi-Latn":"Batch 4: rows 6, mean loss 2.4, total 14.4. Ab tak ki 30 rows: 30.4 / 30 = 1.013. Means ka seedha average: 1.100."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[11,19,13,20],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"1.013","tone":"good"},{"label":"Mean of means (dashed)","value":"1.100","tone":"bad"},{"label":"Apart by","value":"0.087"}]}]},{"frames":[{"caption":{"en":"Batch 1: rows 8, mean loss 0.6, total 4.8. All 8 rows so far: 4.8 / 8 = 0.600. Plain average of the means: 0.600.","hi-Latn":"Batch 1: rows 8, mean loss 0.6, total 4.8. Ab tak ki 8 rows: 4.8 / 8 = 0.600. Means ka seedha average: 0.600."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[0,1,2],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.600","tone":"good"},{"label":"Mean of means (dashed)","value":"0.600","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 2: rows 8, mean loss 0.9, total 7.2. All 16 rows so far: 12.0 / 16 = 0.750. Plain average of the means: 0.750.","hi-Latn":"Batch 2: rows 8, mean loss 0.9, total 7.2. Ab tak ki 16 rows: 12.0 / 16 = 0.750. Means ka seedha average: 0.750."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[3,4,5,6],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.750","tone":"good"},{"label":"Mean of means (dashed)","value":"0.750","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 3: rows 8, mean loss 0.5, total 4.0. All 24 rows so far: 16.0 / 24 = 0.667. Plain average of the means: 0.667.","hi-Latn":"Batch 3: rows 8, mean loss 0.5, total 4.0. Ab tak ki 24 rows: 16.0 / 24 = 0.667. Means ka seedha average: 0.667."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[7,8,9,10],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"0.667","tone":"good"},{"label":"Mean of means (dashed)","value":"0.667","tone":"bad"},{"label":"Apart by","value":"0.000"}]},{"caption":{"en":"Batch 4: rows 8, mean loss 2.4, total 19.2. All 32 rows so far: 35.2 / 32 = 1.100. Plain average of the means: 1.100.","hi-Latn":"Batch 4: rows 8, mean loss 2.4, total 19.2. Ab tak ki 32 rows: 35.2 / 32 = 1.100. Means ka seedha average: 1.100."},"panels":[{"type":"plot","x":[0,32],"y":[0,2.6],"marks":[11,21,13,22],"xLabel":"rows","yLabel":"loss","title":{"en":"Width: rows. Height: mean loss","hi-Latn":"Chaudai: rows. Oonchai: mean loss"}}],"readouts":[{"label":"True mean (solid)","value":"1.100","tone":"good"},{"label":"Mean of means (dashed)","value":"1.100","tone":"bad"},{"label":"Apart by","value":"0.000"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why is the average of the batch losses not the loss of the epoch?",
+    "back": "Batches can have different numbers of rows. Multiply each batch mean by its row count, add, and divide by the rows used."
+  },
+  "related": [
+    "ml-batches-and-the-leftover",
+    "ml-square-or-plain-miss",
+    "ml-read-the-two-curves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhota panna jo zyada zor se bolta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `size`, `keep_last` (1 ya 0), `epochs` aur `step`; phir `losses` ki saari values.",
+      "output_format": "Har case ke liye do lines. Pehli: ek epoch ke steps, phir `step` ka epoch aur batch. Doosri: har epoch ka mean loss, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, size ≤ 1000000`\n- `size ≤ n` jab `keep_last` `0` ho\n- `1 ≤ epochs ≤ 1000`\n- saare cases mein milakar zyada se zyada `50000` steps\n- `1 ≤ step`, aur `step` losses ki ginti se zyada nahi\n- `0 ≤ loss ≤ 1000`, zyada se zyada `4` decimals",
+      "statement_rules": {
+        "output_when_empty": "Har epoch mein kam se kam ek step hai, isliye mean hamesha hota hai.",
+        "ties": "Yahan tie hota hi nahi.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "2 rows ke batch ka mean loss 3 hai. Uski rows ka kul loss kitna hai? 1 row ke batch ke liye bhi yahi karo.",
+        "Har mean ko batch ki rows ki ginti se guna karke wapas total banao. Ek epoch ke totals jodo aur usme use hui rows se divide karo.",
+        "`losses` ko aisa rakho ki har epoch ki ek row ho aur har batch ki jagah ka ek column. Rows ki ginti har epoch mein ek jaisi hai, isliye ginti ki ek hi list sabke kaam aati hai. Step ki jagah ke liye pehle 0 se gino aur ant mein 1 jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Training ko dobara chalao: dher se batch dar batch rows uthao, har step ka epoch aur jagah note karo, aur loss aur rows ka running total rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Losses ko epochs aur batches ki table mein rakho, har batch ki rows ki ginti se guna karo aur use hui rows se divide karo; step ki jagah ek division aur uska remainder hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har epoch mein 2, 2 aur 1 rows ke batches hain. Epoch 1: (2 + 4 + 6) / 5 = 2.4. Epoch 2: (2 + 2 + 4) / 5 = 1.6. Step 4 epoch 2 ka pehla batch hai."
+            },
+            {
+              "explanation": "Case 1 mein paanchvi row use nahi hoti, isliye har epoch mein do poore batches hain aur means 2 aur 3.5 hain; step 2 abhi epoch 1 ka hi hai. Case 2 mein teeno rows, yaani 3, ek chhote batch mein aa jaati hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek epoch ke chaar batches box bankar saath khade hain, utne chaude jitni unki rows aur utne oonche jitna unka mean loss. Do seedhi lines, asli mean aur batch means ka seedha average, door ho jaati hain jab bade loss wala chhota batch aata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Batch losses ka average epoch ka loss kyun nahi hai?",
+        "back": "Batches mein rows ki ginti alag ho sakti hai. Har batch mean ko uski rows ki ginti se guna karo, jodo, aur use hui rows se divide karo."
+      }
+    }
+  }
+}

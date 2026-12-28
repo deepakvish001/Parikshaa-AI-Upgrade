@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-pick-rows-gather-back",
+  "version": 1,
+  "title": "The row that was called four times",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "embeddings",
+      "indexing"
+    ],
+    "patterns": [
+      "scatter-add",
+      "fancy-indexing",
+      "embedding-lookup"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic idea that the backward step of indexing adds slopes back to the picked places, repeats included.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A tensor autograd",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `d`, the `d` lengths of the sheet and `q`. The next line holds its values, the last axis running fastest. Then come `q` picks of three lines: the kind, the numbers picked, and the seed (one number for each number of the result). The kind is `rows b` and the lengths of `rows`, where `b` is the filler row or `none`, or it is `along axis` and the lengths of `index`. A `;` ends that line.",
+  "output_format": "For every pick one line with the numbers of the result. After the picks of a case one line with the slopes of the sheet. All numbers have 6 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 3, every length ≥ 1`\n- `1 ≤ q ≤ 20`\n- `the numbers of all sheets together ≤ 40000`\n- `the numbers of all results together ≤ 60000`\n- `-1000 ≤ value, seed ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "seed",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every pick takes at least one number.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-count-once.py"
+      },
+      "expect": "WA",
+      "why": "Adds with fancy indexing, so of several copies of one row only the last one leaves its slope."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-negative-filler-slips-through.py"
+      },
+      "expect": "WA",
+      "why": "Compares the raw numbers with the filler row, so the filler written as a negative number still gets a slope."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-filler-row-wiped.py"
+      },
+      "expect": "WA",
+      "why": "Adds everything and then sets the filler row to zero, which also throws away the slopes of other picks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-along-overwrites.py"
+      },
+      "expect": "WA",
+      "why": "Puts the slopes at the chosen places instead of adding them, so repeats and earlier picks are lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 2 1\n1 2 3 4 5 6\nrows none 4 ;\n2 0 2 -1\n1 1 2 0 10 1 100 1\n",
+          "expected": "5.000000 6.000000 1.000000 2.000000 5.000000 6.000000 5.000000 6.000000\n2.000000 0.000000 0.000000 0.000000 111.000000 3.000000\n",
+          "explanation": "Row 2 is picked three times, once as -1. Its slopes 1, 10 and 100 add to 111, and 1, 1, 1 to 3. Row 0 gets 2 and 0, row 1 was never picked."
+        },
+        {
+          "input": "1\n2 2 3 2\n1 2 3 4 5 6\nalong 1 2 2 ;\n2 2 0 1\n1 2 3 4\nrows 1 3 ;\n0 1 -1\n1 1 1 5 5 5 7 7 7\n",
+          "expected": "3.000000 3.000000 4.000000 5.000000\n1.000000 2.000000 3.000000 4.000000 5.000000 6.000000 4.000000 5.000000 6.000000\n1.000000 1.000000 4.000000 3.000000 4.000000 0.000000\n",
+          "explanation": "The first pick takes place 2 of row 0 twice, so it collects 1 + 2 = 3. In the second pick row 1 is the filler, also when it is written -1: only row 0 gets slope there, and the 3 and 4 from the first pick stay on row 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n5\nrows none 1 ;\n0\n3\n",
+          "note": "one number, one row"
+        },
+        {
+          "input": "1\n1 1 1\n-2\nalong -1 3 ;\n0 -1 0\n1 2 4\n",
+          "note": "one number, picked along its only axis"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 1\n1000 -1000 1000 -1000\nrows none 2 ;\n-2 -1\n1000 -1000 -1000 1000\n",
+          "note": "largest values, the first and the last row by their negative numbers"
+        },
+        {
+          "input": "1\n1 4 1\n0.01 0.02 0.03 0.04\nalong 0 6 ;\n1 1 1 1 1 -3\n0.01 0.01 0.01 0.01 0.01 0.01\n",
+          "note": "two decimals, one place many times"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 1\n1 2 3 4 5 6\nrows 2 3 ;\n2 -1 2\n1 2 3 4 5 6\n",
+          "note": "only the filler is picked"
+        },
+        {
+          "input": "1\n3 2 1 2 1\n1 2 3 4\nrows none 2 2 ;\n1 0 1 1\n1 2 3 4 5 6 7 8\n",
+          "note": "rows with two axes, sheet with three"
+        },
+        {
+          "input": "1\n2 3 3 1\n1 2 3 4 5 6 7 8 9\nalong 0 3 3 ;\n2 0 1 2 0 0 2 1 0\n1 2 3 4 5 6 7 8 9\n",
+          "note": "along the first axis of a square sheet: the wrong axis would still fit"
+        },
+        {
+          "input": "1\n3 2 3 2 1\n1 2 3 4 5 6 7 8 9 10 11 12\nalong -2 2 1 2 ;\n0 2 -1 -3\n1 2 3 4\n",
+          "note": "along the middle axis, written negative"
+        },
+        {
+          "input": "1\n2 2 2 3\n1 2 3 4\nrows none 2 ;\n0 1\n1 2 3 4\nrows 0 2 ;\n0 1\n9 9 9 9\nalong 1 2 1 ;\n1 1\n5 5\n",
+          "note": "the filler has a slope from an earlier pick, a later pick must leave it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          3,
+          5,
+          "blank"
+        ],
+        [
+          13,
+          40,
+          5,
+          4,
+          "rows"
+        ],
+        [
+          14,
+          50,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          4,
+          3,
+          "real"
+        ],
+        [
+          16,
+          60,
+          4,
+          3,
+          "blank"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          4,
+          "table"
+        ],
+        [
+          22,
+          1,
+          200,
+          5,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          4,
+          6,
+          "blank"
+        ],
+        [
+          32,
+          60,
+          5,
+          6,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forward is plain indexing. Backward asks the opposite: many places of the result point at one place of the sheet, and that place needs their sum.",
+    "`slope[rows] += ...` reads all the old numbers first and then writes, so a repeated row keeps only its last copy. NumPy has an unbuffered way to add at given places.",
+    "For `pick_along`, build one array of places for each axis: the usual counting numbers for the other axes, `index` for the chosen one. For the filler, turn negative rows into plain ones before you compare."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(numbers picked)",
+      "space": "O(N)",
+      "summary": "Compute the flat place in the sheet of every number of the result, copy it forward and add its slope back, one at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(numbers picked)",
+      "space": "O(numbers picked)",
+      "summary": "Index forward with whole arrays and add back at the same places with an unbuffered add, after dropping the copies of the filler row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven words of a sentence on the left, a table of four rows on the right, a line from each word to its row. Step by step each word sends its slope back, and the table of slopes fills up, either by adding or by overwriting.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"A repeated row","hi-Latn":"Dohraayi row"},"values":["add","overwrite"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Seven words picked their rows. Now every word brings a slope back.","hi-Latn":"Saat words ne apni rows uthayi. Ab har word ek slope wapas laata hai."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"mute"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"mute"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"mute"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"mute"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"mute"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"mute"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"mute"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"mute"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"mute"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"mute"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"mute"}],"edges":[{"from":"r0","to":"w0","tone":"mute"},{"from":"r1","to":"w1","tone":"mute"},{"from":"r3","to":"w2","tone":"mute"},{"from":"r0","to":"w3","tone":"mute"},{"from":"r2","to":"w4","tone":"mute"},{"from":"r3","to":"w5","tone":"mute"},{"from":"r0","to":"w6","tone":"mute"}]},{"type":"cells","rows":[["0.0","0.0"],["0.0","0.0"],["0.0","0.0"],["0.0","0.0"]],"tones":[[null,null],[null,null],[null,null],[null,null]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"0 of 7"},{"label":"Slope lost","value":"0.0","tone":"good"}]},{"caption":{"en":"Word 1, 'the', brings (0.5, 1.0): it is added to row 'the'.","hi-Latn":"Word 1, 'the', (0.5, 1.0) laaya: wo row 'the' mein juda."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"main"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"mute"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"mute"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"mute"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"mute"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"mute"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"mute"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"good"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"mute"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"mute"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"mute"}],"edges":[{"from":"r0","to":"w0","tone":"main"},{"from":"r1","to":"w1","tone":"mute"},{"from":"r3","to":"w2","tone":"mute"},{"from":"r0","to":"w3","tone":"mute"},{"from":"r2","to":"w4","tone":"mute"},{"from":"r3","to":"w5","tone":"mute"},{"from":"r0","to":"w6","tone":"mute"}]},{"type":"cells","rows":[["0.5","1.0"],["0.0","0.0"],["0.0","0.0"],["0.0","0.0"]],"tones":[["good","good"],[null,null],[null,null],[null,null]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"1 of 7"},{"label":"Slope lost","value":"0.0","tone":"good"}]},{"caption":{"en":"Word 2, 'cat', brings (2.0, -1.0): it is added to row 'cat'.","hi-Latn":"Word 2, 'cat', (2.0, -1.0) laaya: wo row 'cat' mein juda."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"second"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"main"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"mute"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"mute"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"mute"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"mute"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"mute"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"mute"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"good"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"mute"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"mute"}],"edges":[{"from":"r0","to":"w0","tone":"mute"},{"from":"r1","to":"w1","tone":"main"},{"from":"r3","to":"w2","tone":"mute"},{"from":"r0","to":"w3","tone":"mute"},{"from":"r2","to":"w4","tone":"mute"},{"from":"r3","to":"w5","tone":"mute"},{"from":"r0","to":"w6","tone":"mute"}]},{"type":"cells","rows":[["0.5","1.0"],["2.0","-1.0"],["0.0","0.0"],["0.0","0.0"]],"tones":[["good","good"],["good","good"],[null,null],[null,null]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"2 of 7"},{"label":"Slope lost","value":"0.0","tone":"good"}]},{"caption":{"en":"Word 3, 'and', brings (0.3, 0.2): it is added to row 'and'.","hi-Latn":"Word 3, 'and', (0.3, 0.2) laaya: wo row 'and' mein juda."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"second"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"second"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"main"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"mute"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"mute"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"mute"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"mute"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"mute"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"mute"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"mute"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"good"}],"edges":[{"from":"r0","to":"w0","tone":"mute"},{"from":"r1","to":"w1","tone":"mute"},{"from":"r3","to":"w2","tone":"main"},{"from":"r0","to":"w3","tone":"mute"},{"from":"r2","to":"w4","tone":"mute"},{"from":"r3","to":"w5","tone":"mute"},{"from":"r0","to":"w6","tone":"mute"}]},{"type":"cells","rows":[["0.5","1.0"],["2.0","-1.0"],["0.0","0.0"],["0.3","0.2"]],"tones":[["good","good"],["good","good"],[null,null],["good","good"]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"3 of 7"},{"label":"Slope lost","value":"0.0","tone":"good"}]},{"caption":{"en":"Word 4, 'the', brings (1.5, 0.5): it is added to row 'the'.","hi-Latn":"Word 4, 'the', (1.5, 0.5) laaya: wo row 'the' mein juda."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"second"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"second"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"second"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"main"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"mute"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"mute"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"mute"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"good"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"mute"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"mute"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"mute"}],"edges":[{"from":"r0","to":"w0","tone":"mute"},{"from":"r1","to":"w1","tone":"mute"},{"from":"r3","to":"w2","tone":"mute"},{"from":"r0","to":"w3","tone":"main"},{"from":"r2","to":"w4","tone":"mute"},{"from":"r3","to":"w5","tone":"mute"},{"from":"r0","to":"w6","tone":"mute"}]},{"type":"cells","rows":[["2.0","1.5"],["2.0","-1.0"],["0.0","0.0"],["0.3","0.2"]],"tones":[["good","good"],["good","good"],[null,null],["good","good"]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"4 of 7"},{"label":"Slope lost","value":"0.0","tone":"good"}]},{"caption":{"en":"Word 5, 'dog', brings (-1.0, 2.0): it is added to row 'dog'.","hi-Latn":"Word 5, 'dog', (-1.0, 2.0) laaya: wo row 'dog' mein juda."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"second"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"second"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"second"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"second"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"main"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"mute"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"mute"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"mute"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"mute"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"good"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"mute"}],"edges":[{"from":"r0","to":"w0","tone":"mute"},{"from":"r1","to":"w1","tone":"mute"},{"from":"r3","to":"w2","tone":"mute"},{"from":"r0","to":"w3","tone":"mute"},{"from":"r2","to":"w4","tone":"main"},{"from":"r3","to":"w5","tone":"mute"},{"from":"r0","to":"w6","tone":"mute"}]},{"type":"cells","rows":[["2.0","1.5"],["2.0","-1.0"],["-1.0","2.0"],["0.3","0.2"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"5 of 7"},{"label":"Slope lost","value":"0.0","tone":"good"}]},{"caption":{"en":"Word 6, 'and', brings (0.7, 0.4): it is added to row 'and'.","hi-Latn":"Word 6, 'and', (0.7, 0.4) laaya: wo row 'and' mein juda."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"second"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"second"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"second"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"second"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"second"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"main"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"mute"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"mute"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"mute"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"mute"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"good"}],"edges":[{"from":"r0","to":"w0","tone":"mute"},{"from":"r1","to":"w1","tone":"mute"},{"from":"r3","to":"w2","tone":"mute"},{"from":"r0","to":"w3","tone":"mute"},{"from":"r2","to":"w4","tone":"mute"},{"from":"r3","to":"w5","tone":"main"},{"from":"r0","to":"w6","tone":"mute"}]},{"type":"cells","rows":[["2.0","1.5"],["2.0","-1.0"],["-1.0","2.0"],["1.0","0.6"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"6 of 7"},{"label":"Slope lost","value":"0.0","tone":"good"}]},{"caption":{"en":"Word 7, 'the', brings (1.0, 1.0): it is added to row 'the'.","hi-Latn":"Word 7, 'the', (1.0, 1.0) laaya: wo row 'the' mein juda."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"second"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"second"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"second"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"second"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"second"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"second"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"main"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"good"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"mute"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"mute"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"mute"}],"edges":[{"from":"r0","to":"w0","tone":"mute"},{"from":"r1","to":"w1","tone":"mute"},{"from":"r3","to":"w2","tone":"mute"},{"from":"r0","to":"w3","tone":"mute"},{"from":"r2","to":"w4","tone":"mute"},{"from":"r3","to":"w5","tone":"mute"},{"from":"r0","to":"w6","tone":"main"}]},{"type":"cells","rows":[["3.0","2.5"],["2.0","-1.0"],["-1.0","2.0"],["1.0","0.6"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"7 of 7"},{"label":"Slope lost","value":"0.0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Seven words picked their rows. Now every word brings a slope back.","hi-Latn":"Saat words ne apni rows uthayi. Ab har word ek slope wapas laata hai."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"mute"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"mute"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"mute"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"mute"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"mute"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"mute"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"mute"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"mute"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"mute"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"mute"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"mute"}],"edges":[{"from":"r0","to":"w0","tone":"mute"},{"from":"r1","to":"w1","tone":"mute"},{"from":"r3","to":"w2","tone":"mute"},{"from":"r0","to":"w3","tone":"mute"},{"from":"r2","to":"w4","tone":"mute"},{"from":"r3","to":"w5","tone":"mute"},{"from":"r0","to":"w6","tone":"mute"}]},{"type":"cells","rows":[["0.0","0.0"],["0.0","0.0"],["0.0","0.0"],["0.0","0.0"]],"tones":[[null,null],[null,null],[null,null],[null,null]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"0 of 7"},{"label":"Slope lost","value":"0.0","tone":"good"}]},{"caption":{"en":"Word 1, 'the', brings (0.5, 1.0): it replaces row 'the'.","hi-Latn":"Word 1, 'the', (0.5, 1.0) laaya: wo row 'the' ki jagah aa gaya."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"main"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"mute"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"mute"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"mute"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"mute"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"mute"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"mute"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"good"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"mute"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"mute"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"mute"}],"edges":[{"from":"r0","to":"w0","tone":"main"},{"from":"r1","to":"w1","tone":"mute"},{"from":"r3","to":"w2","tone":"mute"},{"from":"r0","to":"w3","tone":"mute"},{"from":"r2","to":"w4","tone":"mute"},{"from":"r3","to":"w5","tone":"mute"},{"from":"r0","to":"w6","tone":"mute"}]},{"type":"cells","rows":[["0.5","1.0"],["0.0","0.0"],["0.0","0.0"],["0.0","0.0"]],"tones":[["good","good"],[null,null],[null,null],[null,null]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"1 of 7"},{"label":"Slope lost","value":"0.0","tone":"good"}]},{"caption":{"en":"Word 2, 'cat', brings (2.0, -1.0): it replaces row 'cat'.","hi-Latn":"Word 2, 'cat', (2.0, -1.0) laaya: wo row 'cat' ki jagah aa gaya."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"second"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"main"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"mute"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"mute"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"mute"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"mute"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"mute"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"mute"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"good"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"mute"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"mute"}],"edges":[{"from":"r0","to":"w0","tone":"mute"},{"from":"r1","to":"w1","tone":"main"},{"from":"r3","to":"w2","tone":"mute"},{"from":"r0","to":"w3","tone":"mute"},{"from":"r2","to":"w4","tone":"mute"},{"from":"r3","to":"w5","tone":"mute"},{"from":"r0","to":"w6","tone":"mute"}]},{"type":"cells","rows":[["0.5","1.0"],["2.0","-1.0"],["0.0","0.0"],["0.0","0.0"]],"tones":[["good","good"],["good","good"],[null,null],[null,null]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"2 of 7"},{"label":"Slope lost","value":"0.0","tone":"good"}]},{"caption":{"en":"Word 3, 'and', brings (0.3, 0.2): it replaces row 'and'.","hi-Latn":"Word 3, 'and', (0.3, 0.2) laaya: wo row 'and' ki jagah aa gaya."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"second"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"second"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"main"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"mute"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"mute"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"mute"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"mute"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"mute"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"mute"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"mute"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"good"}],"edges":[{"from":"r0","to":"w0","tone":"mute"},{"from":"r1","to":"w1","tone":"mute"},{"from":"r3","to":"w2","tone":"main"},{"from":"r0","to":"w3","tone":"mute"},{"from":"r2","to":"w4","tone":"mute"},{"from":"r3","to":"w5","tone":"mute"},{"from":"r0","to":"w6","tone":"mute"}]},{"type":"cells","rows":[["0.5","1.0"],["2.0","-1.0"],["0.0","0.0"],["0.3","0.2"]],"tones":[["good","good"],["good","good"],[null,null],["good","good"]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"3 of 7"},{"label":"Slope lost","value":"0.0","tone":"good"}]},{"caption":{"en":"Word 4, 'the', brings (1.5, 0.5): it replaces row 'the'.","hi-Latn":"Word 4, 'the', (1.5, 0.5) laaya: wo row 'the' ki jagah aa gaya."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"second"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"second"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"second"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"main"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"mute"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"mute"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"mute"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"good"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"mute"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"mute"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"mute"}],"edges":[{"from":"r0","to":"w0","tone":"mute"},{"from":"r1","to":"w1","tone":"mute"},{"from":"r3","to":"w2","tone":"mute"},{"from":"r0","to":"w3","tone":"main"},{"from":"r2","to":"w4","tone":"mute"},{"from":"r3","to":"w5","tone":"mute"},{"from":"r0","to":"w6","tone":"mute"}]},{"type":"cells","rows":[["1.5","0.5"],["2.0","-1.0"],["0.0","0.0"],["0.3","0.2"]],"tones":[["bad","bad"],["good","good"],[null,null],["good","good"]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"4 of 7"},{"label":"Slope lost","value":"1.5","tone":"bad"}]},{"caption":{"en":"Word 5, 'dog', brings (-1.0, 2.0): it replaces row 'dog'.","hi-Latn":"Word 5, 'dog', (-1.0, 2.0) laaya: wo row 'dog' ki jagah aa gaya."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"second"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"second"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"second"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"second"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"main"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"mute"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"mute"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"mute"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"mute"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"good"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"mute"}],"edges":[{"from":"r0","to":"w0","tone":"mute"},{"from":"r1","to":"w1","tone":"mute"},{"from":"r3","to":"w2","tone":"mute"},{"from":"r0","to":"w3","tone":"mute"},{"from":"r2","to":"w4","tone":"main"},{"from":"r3","to":"w5","tone":"mute"},{"from":"r0","to":"w6","tone":"mute"}]},{"type":"cells","rows":[["1.5","0.5"],["2.0","-1.0"],["-1.0","2.0"],["0.3","0.2"]],"tones":[["bad","bad"],["good","good"],["good","good"],["good","good"]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"5 of 7"},{"label":"Slope lost","value":"1.5","tone":"bad"}]},{"caption":{"en":"Word 6, 'and', brings (0.7, 0.4): it replaces row 'and'.","hi-Latn":"Word 6, 'and', (0.7, 0.4) laaya: wo row 'and' ki jagah aa gaya."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"second"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"second"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"second"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"second"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"second"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"main"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"mute"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"mute"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"mute"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"mute"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"good"}],"edges":[{"from":"r0","to":"w0","tone":"mute"},{"from":"r1","to":"w1","tone":"mute"},{"from":"r3","to":"w2","tone":"mute"},{"from":"r0","to":"w3","tone":"mute"},{"from":"r2","to":"w4","tone":"mute"},{"from":"r3","to":"w5","tone":"main"},{"from":"r0","to":"w6","tone":"mute"}]},{"type":"cells","rows":[["1.5","0.5"],["2.0","-1.0"],["-1.0","2.0"],["0.7","0.4"]],"tones":[["bad","bad"],["good","good"],["good","good"],["bad","bad"]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"6 of 7"},{"label":"Slope lost","value":"2.0","tone":"bad"}]},{"caption":{"en":"Word 7, 'the', brings (1.0, 1.0): it replaces row 'the'.","hi-Latn":"Word 7, 'the', (1.0, 1.0) laaya: wo row 'the' ki jagah aa gaya."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.18,"y":0.05,"text":"the","tone":"second"},{"id":"w1","x":0.18,"y":0.2,"text":"cat","tone":"second"},{"id":"w2","x":0.18,"y":0.35,"text":"and","tone":"second"},{"id":"w3","x":0.18,"y":0.5,"text":"the","tone":"second"},{"id":"w4","x":0.18,"y":0.65,"text":"dog","tone":"second"},{"id":"w5","x":0.18,"y":0.8,"text":"and","tone":"second"},{"id":"w6","x":0.18,"y":0.95,"text":"the","tone":"main"},{"id":"r0","x":0.82,"y":0.14,"text":"row the","tone":"good"},{"id":"r1","x":0.82,"y":0.38,"text":"row cat","tone":"mute"},{"id":"r2","x":0.82,"y":0.62,"text":"row dog","tone":"mute"},{"id":"r3","x":0.82,"y":0.86,"text":"row and","tone":"mute"}],"edges":[{"from":"r0","to":"w0","tone":"mute"},{"from":"r1","to":"w1","tone":"mute"},{"from":"r3","to":"w2","tone":"mute"},{"from":"r0","to":"w3","tone":"mute"},{"from":"r2","to":"w4","tone":"mute"},{"from":"r3","to":"w5","tone":"mute"},{"from":"r0","to":"w6","tone":"main"}]},{"type":"cells","rows":[["1.0","1.0"],["2.0","-1.0"],["-1.0","2.0"],["0.7","0.4"]],"tones":[["bad","bad"],["good","good"],["good","good"],["bad","bad"]],"rowNames":["the","cat","dog","and"],"colNames":["slope 1","slope 2"],"title":{"en":"Slopes of the table","hi-Latn":"Table ke slopes"}}],"readouts":[{"label":"Words done","value":"7 of 7"},{"label":"Slope lost","value":"4.0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An embedding row is picked four times in a batch. What does the push do, and which NumPy line gets it wrong?",
+    "back": "It adds all four slopes to that row, for example with `np.add.at`. `slope[rows] += s` keeps only the last copy of a repeated row."
+  },
+  "related": [
+    "ml-max-push-shares-ties",
+    "ml-sheet-matmul-push",
+    "ml-reshape-turn-glue-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo row chaar baar bulayi gayi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `d`, sheet ki `d` lengths aur `q` se shuru hota hai. Agli line mein uski values hain, aakhri axis sabse tez chalta hai. Phir `q` picks, har ek teen lines ka: kism, uthaye gaye numbers, aur seed (result ke har number ke liye ek number). Kism `rows b` aur `rows` ki lengths hai, jahan `b` filler row hai ya `none`, ya phir `along axis` aur `index` ki lengths. Us line ke ant mein `;` hai.",
+      "output_format": "Har pick ke liye result ke numbers ki ek line. Case ke picks ke baad sheet ke slopes ki ek line. Saare numbers 6 decimals ke saath; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 3, every length ≥ 1`\n- `1 ≤ q ≤ 20`\n- `the numbers of all sheets together ≤ 40000`\n- `the numbers of all results together ≤ 60000`\n- `-1000 ≤ value, seed ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Har pick kam se kam ek number uthata hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Aage jaana seedhi indexing hai. Wapsi ulta poochti hai: result ki kai jagah sheet ki ek jagah ki taraf ishaara karti hain, aur us jagah ko unka sum chahiye.",
+        "`slope[rows] += ...` pehle saare purane numbers padhta hai aur phir likhta hai, isliye dohraayi row mein sirf aakhri copy bachti hai. NumPy mein di hui jagahon par bina buffer ke jodne ka tareeka hai.",
+        "`pick_along` ke liye har axis ka ek jagah wala array banao: baaki axes ke liye aam ginti, chune hue axis ke liye `index`. Filler ke liye tulna se pehle negative rows ko seedhe numbers mein badlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Result ke har number ki sheet mein flat jagah nikalo, aage use copy karo aur wapsi mein uska slope jodo, ek ek karke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aage poore arrays se index karo aur wapsi mein unhi jagahon par bina buffer wala add chalao, filler row ki copies hatane ke baad."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 2 teen baar uthi, ek baar -1 likh kar. Uske slopes 1, 10 aur 100 milkar 111 hain, aur 1, 1, 1 milkar 3. Row 0 ko 2 aur 0 milta hai, row 1 kabhi nahi uthi."
+            },
+            {
+              "explanation": "Pehla pick row 0 ki jagah 2 ko do baar leta hai, isliye wahan 1 + 2 = 3 jama hota hai. Doosre pick mein row 1 filler hai, -1 likhne par bhi: wahan sirf row 0 ko slope milta hai, aur pehle pick ke 3 aur 4 row 1 par rehte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein sentence ke saat words, daayein chaar rows ki table, har word se uski row tak ek line. Kadam kadam par har word apna slope wapas bhejta hai, aur slopes ki table bharti hai, jod kar ya mita kar."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek batch mein embedding ki ek row chaar baar uthti hai. Push kya karta hai, aur NumPy ki kaunsi line galat hai?",
+        "back": "Wo chaaron slopes us row mein jodta hai, jaise `np.add.at` se. `slope[rows] += s` dohraayi row ki sirf aakhri copy rakhta hai."
+      }
+    }
+  }
+}
