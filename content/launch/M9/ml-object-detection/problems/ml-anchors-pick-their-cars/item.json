@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-anchors-pick-their-cars",
+  "version": 1,
+  "title": "Which box learns which car?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1580,
+  "tags": {
+    "topics": [
+      "numpy",
+      "matching",
+      "anchors",
+      "object-detection"
+    ],
+    "patterns": [
+      "threshold-matching",
+      "conflict-resolution"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tie rules, numbers and tests; the classic idea is the anchor matching of Faster R-CNN (Ren and others, 2015).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Object detection",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line of `A`, `G`, `low` and `high`. If `G` is above 0, then come `A` lines of `G` numbers, the table `iou`.",
+  "output_format": "For every case two lines: the `A` results of the anchors, then the `G` counts of the cars, or `none` if there are no cars.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ A ≤ 20000`\n- `0 ≤ G ≤ 500`\n- `the sum of A · max(G, 1) over all cases ≤ 120000`\n- `0 ≤ low ≤ high ≤ 1, at most 3 decimals`\n- `0 ≤ iou ≤ 1, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "G",
+      "type": "int",
+      "min": 0,
+      "max": 500,
+      "note": "the sum of A times max(G, 1) over all cases is at most 120000"
+    },
+    {
+      "name": "low",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "high",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "never below low"
+    },
+    {
+      "name": "iou",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without cars every anchor gets -1 and the second line is the word none.",
+    "ties": "The smallest car index in step 1, the smallest anchor index in step 2, and the smallest car index when two cars want one anchor with the same overlap."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cars-never-choose.py"
+      },
+      "expect": "WA",
+      "why": "Stops after step 1, so a car with no anchor above the high line is never learned."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-car-wins.py"
+      },
+      "expect": "WA",
+      "why": "Writes the cars in the order of their index, so two cars on one anchor are settled by index and not by overlap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-an-anchor-without-overlap.py"
+      },
+      "expect": "WA",
+      "why": "Lets a car that touches no anchor take anchor 0, because argmax of a column of zeros is 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-cars-go-to-the-later-one.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by the overlap alone, so among equal overlaps the car with the larger index is written last and stays."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 0.3 0.7\n0.8 0.1\n0.5 0.2\n0.1 0.4\n0 0.2\n",
+          "expected": "0 -2 1 -1\n1 1\n",
+          "explanation": "Step 1 gives 0, -2, -2, -1. Car 0 takes anchor 0, which it has already. The best anchor of car 1 is anchor 2 with 0.4, so anchor 2 goes from -2 to car 1."
+        },
+        {
+          "input": "2\n3 3 0.4 0.6\n0.5 0.55 0\n0.3 0.2 0\n0.1 0.1 0\n2 0 0.3 0.7\n",
+          "expected": "1 -1 -1\n0 1 0\n-1 -1\nnone\n",
+          "explanation": "Cars 0 and 1 both want anchor 0; car 1 has the larger overlap, 0.55, and car 0 gets nothing. Car 2 touches no anchor and takes none. The second case has no cars."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.3 0.7\n0\n",
+          "note": "one anchor, one car, no overlap"
+        },
+        {
+          "input": "1\n1 1 0.3 0.7\n0.001\n",
+          "note": "one anchor, one car, a weak overlap"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 0.3 0.7\n0.7 0.1\n0.3 0.2\n0.299 0.1\n0.9 0.8\n",
+          "note": "overlaps exactly on the two lines"
+        },
+        {
+          "input": "2\n3 2 0 0\n0 0\n0.5 0\n0 0\n3 2 1 1\n0.999 0.5\n1 1\n0.2 0.7\n",
+          "note": "both lines at 0 and both at 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 0.3 0.7\n0.4 0.6 0.6\n0.1 0.2 0.3\n0 0 0\n",
+          "note": "three cars want one anchor, two of them equally"
+        },
+        {
+          "input": "1\n2 2 0.3 0.7\n0.9 0.75\n0.95 0.2\n",
+          "note": "a car takes an anchor that step 1 gave to another car"
+        },
+        {
+          "input": "1\n3 2 0.2 0.5\n0.5 0.5\n0.5 0.5\n0.1 0.5\n",
+          "note": "equal values in a row and in a column"
+        },
+        {
+          "input": "1\n1 5 0.3 0.7\n0.2 0.8 0.5 0.8 0\n",
+          "note": "more cars than anchors"
+        },
+        {
+          "input": "2\n5 0 0 0\n3 2 0.3 0.7\n0 0\n0 0\n0 0\n",
+          "note": "no cars, then cars that touch nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          50,
+          5,
+          5,
+          "crowd"
+        ],
+        [
+          14,
+          60,
+          3,
+          6,
+          "crowd"
+        ],
+        [
+          15,
+          30,
+          8,
+          5,
+          "real"
+        ],
+        [
+          16,
+          60,
+          6,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12000,
+          10,
+          "full"
+        ],
+        [
+          22,
+          1,
+          300,
+          400,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          30,
+          "crowd"
+        ],
+        [
+          32,
+          60,
+          30,
+          50,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the two steps apart. Step 1 looks along the rows of the table, step 2 looks down its columns.",
+    "`argmax` returns the first of equal values, which is the tie rule of both steps. Note each car's anchor and its overlap before you write anything.",
+    "When several cars want one anchor, the last one written stays. So write the cars in such an order that the rightful one comes last, and leave out the cars whose best value is 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(A * G)",
+      "space": "O(A)",
+      "summary": "Follow the text with loops. For every anchor list the cars that want it and pick the rightful one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(A * G + G log G)",
+      "space": "O(A + G)",
+      "summary": "Label all anchors from the largest value of each row, then write the cars over their best anchors in rising order of overlap, so that the rightful car is written last."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of overlaps with six anchors as rows and three cars as columns. First each row lights up and the anchor gets its result, then each column lights up and the car takes its best anchor.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"high","kind":"choice","label":{"en":"High line","hi-Latn":"High line"},"values":["0.5","0.6","0.7"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Step 1, anchor 0: its best car is car 0. 0.82 is at least 0.5: it gets car 0.","hi-Latn":"Step 1, anchor 0: uski sabse achhi car 0 hai. 0.82, 0.5 se kam nahi: use car 0 milti hai."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[["main","second","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],[""],[""],[""],[""],[""]],"tones":[["good"],["mute"],["mute"],["mute"],["mute"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"1","tone":"good"},{"label":"Background","value":"0","tone":"bad"},{"label":"Left out","value":"0","tone":"third"}]},{"caption":{"en":"Step 1, anchor 1: its best car is car 0. 0.55 is at least 0.5: it gets car 0.","hi-Latn":"Step 1, anchor 1: uski sabse achhi car 0 hai. 0.55, 0.5 se kam nahi: use car 0 milti hai."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],["main","second","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["0"],[""],[""],[""],[""]],"tones":[["good"],["good"],["mute"],["mute"],["mute"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"2","tone":"good"},{"label":"Background","value":"0","tone":"bad"},{"label":"Left out","value":"0","tone":"third"}]},{"caption":{"en":"Step 1, anchor 2: its best car is car 1. 0.45 lies between 0.3 and 0.5: left out.","hi-Latn":"Step 1, anchor 2: uski sabse achhi car 1 hai. 0.45, 0.3 aur 0.5 ke beech hai: chhod diya."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],[null,null,null],["second","main","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["0"],["-2"],[""],[""],[""]],"tones":[["good"],["good"],["third"],["mute"],["mute"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"2","tone":"good"},{"label":"Background","value":"0","tone":"bad"},{"label":"Left out","value":"1","tone":"third"}]},{"caption":{"en":"Step 1, anchor 3: its best car is car 2. 0.26 is below 0.3: background.","hi-Latn":"Step 1, anchor 3: uski sabse achhi car 2 hai. 0.26, 0.3 se kam hai: background."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],[null,null,null],[null,null,null],["second","second","main"],[null,null,null],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["0"],["-2"],["-1"],[""],[""]],"tones":[["good"],["good"],["third"],["bad"],["mute"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"2","tone":"good"},{"label":"Background","value":"1","tone":"bad"},{"label":"Left out","value":"1","tone":"third"}]},{"caption":{"en":"Step 1, anchor 4: its best car is car 0. 0.61 is at least 0.5: it gets car 0.","hi-Latn":"Step 1, anchor 4: uski sabse achhi car 0 hai. 0.61, 0.5 se kam nahi: use car 0 milti hai."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","second","second"],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["0"],["-2"],["-1"],["0"],[""]],"tones":[["good"],["good"],["third"],["bad"],["good"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"3","tone":"good"},{"label":"Background","value":"1","tone":"bad"},{"label":"Left out","value":"1","tone":"third"}]},{"caption":{"en":"Step 1, anchor 5: its best car is car 2. 0.15 is below 0.3: background.","hi-Latn":"Step 1, anchor 5: uski sabse achhi car 2 hai. 0.15, 0.3 se kam hai: background."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","main"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["0"],["-2"],["-1"],["0"],["-1"]],"tones":[["good"],["good"],["third"],["bad"],["good"],["bad"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"3","tone":"good"},{"label":"Background","value":"2","tone":"bad"},{"label":"Left out","value":"1","tone":"third"}]},{"caption":{"en":"Step 2, car 0: It takes anchor 0 with 0.82. The result goes from 0 to 0.","hi-Latn":"Step 2, car 0: Wo anchor 0 leti hai, overlap 0.82. Result 0 se 0 ho gaya."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[["main",null,null],["second",null,null],["second",null,null],["second",null,null],["second",null,null],["second",null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["0"],["-2"],["-1"],["0"],["-1"]],"tones":[["good"],["good"],["third"],["bad"],["good"],["bad"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"3","tone":"good"},{"label":"Background","value":"2","tone":"bad"},{"label":"Left out","value":"1","tone":"third"}]},{"caption":{"en":"Step 2, car 1: It takes anchor 2 with 0.45. The result goes from -2 to 1.","hi-Latn":"Step 2, car 1: Wo anchor 2 leti hai, overlap 0.45. Result -2 se 1 ho gaya."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,"second",null],[null,"second",null],[null,"main",null],[null,"second",null],[null,"second",null],[null,"second",null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["0"],["1"],["-1"],["0"],["-1"]],"tones":[["good"],["good"],["good"],["bad"],["good"],["bad"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"4","tone":"good"},{"label":"Background","value":"2","tone":"bad"},{"label":"Left out","value":"0","tone":"third"}]},{"caption":{"en":"Step 2, car 2: It also wants anchor 2, but car 1 overlaps it more, 0.45 against 0.38. Car 2 goes without.","hi-Latn":"Step 2, car 2: Use bhi anchor 2 chahiye, par car 1 ka overlap zyada hai, 0.45 aur 0.38. Car 2 khaali reh gayi."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,"second"],[null,null,"second"],[null,null,"main"],[null,null,"second"],[null,null,"second"],[null,null,"second"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["0"],["1"],["-1"],["0"],["-1"]],"tones":[["good"],["good"],["good"],["bad"],["good"],["bad"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"4","tone":"good"},{"label":"Background","value":"2","tone":"bad"},{"label":"Left out","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Step 1, anchor 0: its best car is car 0. 0.82 is at least 0.6: it gets car 0.","hi-Latn":"Step 1, anchor 0: uski sabse achhi car 0 hai. 0.82, 0.6 se kam nahi: use car 0 milti hai."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[["main","second","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],[""],[""],[""],[""],[""]],"tones":[["good"],["mute"],["mute"],["mute"],["mute"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"1","tone":"good"},{"label":"Background","value":"0","tone":"bad"},{"label":"Left out","value":"0","tone":"third"}]},{"caption":{"en":"Step 1, anchor 1: its best car is car 0. 0.55 lies between 0.3 and 0.6: left out.","hi-Latn":"Step 1, anchor 1: uski sabse achhi car 0 hai. 0.55, 0.3 aur 0.6 ke beech hai: chhod diya."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],["main","second","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],[""],[""],[""],[""]],"tones":[["good"],["third"],["mute"],["mute"],["mute"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"1","tone":"good"},{"label":"Background","value":"0","tone":"bad"},{"label":"Left out","value":"1","tone":"third"}]},{"caption":{"en":"Step 1, anchor 2: its best car is car 1. 0.45 lies between 0.3 and 0.6: left out.","hi-Latn":"Step 1, anchor 2: uski sabse achhi car 1 hai. 0.45, 0.3 aur 0.6 ke beech hai: chhod diya."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],[null,null,null],["second","main","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],["-2"],[""],[""],[""]],"tones":[["good"],["third"],["third"],["mute"],["mute"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"1","tone":"good"},{"label":"Background","value":"0","tone":"bad"},{"label":"Left out","value":"2","tone":"third"}]},{"caption":{"en":"Step 1, anchor 3: its best car is car 2. 0.26 is below 0.3: background.","hi-Latn":"Step 1, anchor 3: uski sabse achhi car 2 hai. 0.26, 0.3 se kam hai: background."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],[null,null,null],[null,null,null],["second","second","main"],[null,null,null],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],["-2"],["-1"],[""],[""]],"tones":[["good"],["third"],["third"],["bad"],["mute"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"1","tone":"good"},{"label":"Background","value":"1","tone":"bad"},{"label":"Left out","value":"2","tone":"third"}]},{"caption":{"en":"Step 1, anchor 4: its best car is car 0. 0.61 is at least 0.6: it gets car 0.","hi-Latn":"Step 1, anchor 4: uski sabse achhi car 0 hai. 0.61, 0.6 se kam nahi: use car 0 milti hai."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","second","second"],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],["-2"],["-1"],["0"],[""]],"tones":[["good"],["third"],["third"],["bad"],["good"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"2","tone":"good"},{"label":"Background","value":"1","tone":"bad"},{"label":"Left out","value":"2","tone":"third"}]},{"caption":{"en":"Step 1, anchor 5: its best car is car 2. 0.15 is below 0.3: background.","hi-Latn":"Step 1, anchor 5: uski sabse achhi car 2 hai. 0.15, 0.3 se kam hai: background."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","main"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],["-2"],["-1"],["0"],["-1"]],"tones":[["good"],["third"],["third"],["bad"],["good"],["bad"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"2","tone":"good"},{"label":"Background","value":"2","tone":"bad"},{"label":"Left out","value":"2","tone":"third"}]},{"caption":{"en":"Step 2, car 0: It takes anchor 0 with 0.82. The result goes from 0 to 0.","hi-Latn":"Step 2, car 0: Wo anchor 0 leti hai, overlap 0.82. Result 0 se 0 ho gaya."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[["main",null,null],["second",null,null],["second",null,null],["second",null,null],["second",null,null],["second",null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],["-2"],["-1"],["0"],["-1"]],"tones":[["good"],["third"],["third"],["bad"],["good"],["bad"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"2","tone":"good"},{"label":"Background","value":"2","tone":"bad"},{"label":"Left out","value":"2","tone":"third"}]},{"caption":{"en":"Step 2, car 1: It takes anchor 2 with 0.45. The result goes from -2 to 1.","hi-Latn":"Step 2, car 1: Wo anchor 2 leti hai, overlap 0.45. Result -2 se 1 ho gaya."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,"second",null],[null,"second",null],[null,"main",null],[null,"second",null],[null,"second",null],[null,"second",null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],["1"],["-1"],["0"],["-1"]],"tones":[["good"],["third"],["good"],["bad"],["good"],["bad"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"3","tone":"good"},{"label":"Background","value":"2","tone":"bad"},{"label":"Left out","value":"1","tone":"third"}]},{"caption":{"en":"Step 2, car 2: It also wants anchor 2, but car 1 overlaps it more, 0.45 against 0.38. Car 2 goes without.","hi-Latn":"Step 2, car 2: Use bhi anchor 2 chahiye, par car 1 ka overlap zyada hai, 0.45 aur 0.38. Car 2 khaali reh gayi."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,"second"],[null,null,"second"],[null,null,"main"],[null,null,"second"],[null,null,"second"],[null,null,"second"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],["1"],["-1"],["0"],["-1"]],"tones":[["good"],["third"],["good"],["bad"],["good"],["bad"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"3","tone":"good"},{"label":"Background","value":"2","tone":"bad"},{"label":"Left out","value":"1","tone":"third"}]}]},{"frames":[{"caption":{"en":"Step 1, anchor 0: its best car is car 0. 0.82 is at least 0.7: it gets car 0.","hi-Latn":"Step 1, anchor 0: uski sabse achhi car 0 hai. 0.82, 0.7 se kam nahi: use car 0 milti hai."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[["main","second","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],[""],[""],[""],[""],[""]],"tones":[["good"],["mute"],["mute"],["mute"],["mute"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"1","tone":"good"},{"label":"Background","value":"0","tone":"bad"},{"label":"Left out","value":"0","tone":"third"}]},{"caption":{"en":"Step 1, anchor 1: its best car is car 0. 0.55 lies between 0.3 and 0.7: left out.","hi-Latn":"Step 1, anchor 1: uski sabse achhi car 0 hai. 0.55, 0.3 aur 0.7 ke beech hai: chhod diya."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],["main","second","second"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],[""],[""],[""],[""]],"tones":[["good"],["third"],["mute"],["mute"],["mute"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"1","tone":"good"},{"label":"Background","value":"0","tone":"bad"},{"label":"Left out","value":"1","tone":"third"}]},{"caption":{"en":"Step 1, anchor 2: its best car is car 1. 0.45 lies between 0.3 and 0.7: left out.","hi-Latn":"Step 1, anchor 2: uski sabse achhi car 1 hai. 0.45, 0.3 aur 0.7 ke beech hai: chhod diya."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],[null,null,null],["second","main","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],["-2"],[""],[""],[""]],"tones":[["good"],["third"],["third"],["mute"],["mute"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"1","tone":"good"},{"label":"Background","value":"0","tone":"bad"},{"label":"Left out","value":"2","tone":"third"}]},{"caption":{"en":"Step 1, anchor 3: its best car is car 2. 0.26 is below 0.3: background.","hi-Latn":"Step 1, anchor 3: uski sabse achhi car 2 hai. 0.26, 0.3 se kam hai: background."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],[null,null,null],[null,null,null],["second","second","main"],[null,null,null],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],["-2"],["-1"],[""],[""]],"tones":[["good"],["third"],["third"],["bad"],["mute"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"1","tone":"good"},{"label":"Background","value":"1","tone":"bad"},{"label":"Left out","value":"2","tone":"third"}]},{"caption":{"en":"Step 1, anchor 4: its best car is car 0. 0.61 lies between 0.3 and 0.7: left out.","hi-Latn":"Step 1, anchor 4: uski sabse achhi car 0 hai. 0.61, 0.3 aur 0.7 ke beech hai: chhod diya."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","second","second"],[null,null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],["-2"],["-1"],["-2"],[""]],"tones":[["good"],["third"],["third"],["bad"],["third"],["mute"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"1","tone":"good"},{"label":"Background","value":"1","tone":"bad"},{"label":"Left out","value":"3","tone":"third"}]},{"caption":{"en":"Step 1, anchor 5: its best car is car 2. 0.15 is below 0.3: background.","hi-Latn":"Step 1, anchor 5: uski sabse achhi car 2 hai. 0.15, 0.3 se kam hai: background."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","main"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],["-2"],["-1"],["-2"],["-1"]],"tones":[["good"],["third"],["third"],["bad"],["third"],["bad"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"1","tone":"good"},{"label":"Background","value":"2","tone":"bad"},{"label":"Left out","value":"3","tone":"third"}]},{"caption":{"en":"Step 2, car 0: It takes anchor 0 with 0.82. The result goes from 0 to 0.","hi-Latn":"Step 2, car 0: Wo anchor 0 leti hai, overlap 0.82. Result 0 se 0 ho gaya."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[["main",null,null],["second",null,null],["second",null,null],["second",null,null],["second",null,null],["second",null,null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],["-2"],["-1"],["-2"],["-1"]],"tones":[["good"],["third"],["third"],["bad"],["third"],["bad"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"1","tone":"good"},{"label":"Background","value":"2","tone":"bad"},{"label":"Left out","value":"3","tone":"third"}]},{"caption":{"en":"Step 2, car 1: It takes anchor 2 with 0.45. The result goes from -2 to 1.","hi-Latn":"Step 2, car 1: Wo anchor 2 leti hai, overlap 0.45. Result -2 se 1 ho gaya."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,"second",null],[null,"second",null],[null,"main",null],[null,"second",null],[null,"second",null],[null,"second",null]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],["1"],["-1"],["-2"],["-1"]],"tones":[["good"],["third"],["good"],["bad"],["third"],["bad"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"2","tone":"good"},{"label":"Background","value":"2","tone":"bad"},{"label":"Left out","value":"2","tone":"third"}]},{"caption":{"en":"Step 2, car 2: It also wants anchor 2, but car 1 overlaps it more, 0.45 against 0.38. Car 2 goes without.","hi-Latn":"Step 2, car 2: Use bhi anchor 2 chahiye, par car 1 ka overlap zyada hai, 0.45 aur 0.38. Car 2 khaali reh gayi."},"panels":[{"type":"cells","rows":[["0.82","0.10","0.00"],["0.55","0.35","0.00"],["0.12","0.45","0.38"],["0.05","0.20","0.26"],["0.61","0.00","0.04"],["0.00","0.08","0.15"]],"tones":[[null,null,"second"],[null,null,"second"],[null,null,"main"],[null,null,"second"],[null,null,"second"],[null,null,"second"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["car 0","car 1","car 2"],"title":{"en":"Overlap of anchors and cars","hi-Latn":"Anchors aur cars ka overlap"}},{"type":"cells","rows":[["0"],["-2"],["1"],["-1"],["-2"],["-1"]],"tones":[["good"],["third"],["good"],["bad"],["third"],["bad"]],"rowNames":["anchor 0","anchor 1","anchor 2","anchor 3","anchor 4","anchor 5"],"colNames":["result"],"title":{"en":"Car, -1 background, -2 left out","hi-Latn":"Car, -1 background, -2 chhoda"}}],"readouts":[{"label":"With a car","value":"2","tone":"good"},{"label":"Background","value":"2","tone":"bad"},{"label":"Left out","value":"2","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does every car also pick its best anchor, after the anchors have picked their cars?",
+    "back": "A small or odd-shaped car may have no anchor above the high line. Without this step no anchor would ever learn it."
+  },
+  "related": [
+    "ml-two-cars-one-overlap-table",
+    "ml-anchor-boxes-over-lot",
+    "ml-one-to-one-box-assignment"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsa box kaunsi car seekhega?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `A`, `G`, `low` aur `high` hain. Agar `G` 0 se upar hai, to phir `A` lines mein `G` numbers hain, yaani table `iou`.",
+      "output_format": "Har case ke liye do lines: anchors ke `A` results, phir cars ki `G` ginti, ya `none` agar koi car nahi hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ A ≤ 20000`\n- `0 ≤ G ≤ 500`\n- `the sum of A · max(G, 1) over all cases ≤ 120000`\n- `0 ≤ low ≤ high ≤ 1, at most 3 decimals`\n- `0 ≤ iou ≤ 1, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Cars na hon to har anchor ko -1 milta hai aur doosri line mein none likha hota hai.",
+        "ties": "Step 1 mein sabse chhota car index, step 2 mein sabse chhota anchor index, aur do cars ek anchor ko barabar overlap se chahein to sabse chhota car index."
+      },
+      "hints": [
+        "Dono steps alag karo. Step 1 table ki rows mein dekhta hai, step 2 uske columns mein.",
+        "`argmax` barabar values mein se pehli deta hai, aur dono steps ka tie rule yahi hai. Kuch likhne se pehle har car ka anchor aur uska overlap note kar lo.",
+        "Kai cars ek anchor chahein to jo sabse baad mein likhi jaaye wahi rehti hai. Isliye cars ko aise kram mein likho ki haqdaar car ant mein aaye, aur jin cars ki sabse badi value 0 hai unhe chhod do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Loops se text ko waise ka waisa karo. Har anchor ke liye use chahne wali cars ki list banao aur haqdaar car chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ki sabse badi value se saare anchors ko label karo, phir cars ko unke sabse achhe anchors par overlap ke badhte kram mein likho, taaki haqdaar car sabse baad mein likhi jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Step 1 se 0, -2, -2, -1 milta hai. Car 0 anchor 0 leti hai, jo pehle se uska hai. Car 1 ka sabse achha anchor 2 hai, overlap 0.4, isliye anchor 2 -2 se car 1 ho jaata hai."
+            },
+            {
+              "explanation": "Car 0 aur car 1 dono ko anchor 0 chahiye; car 1 ka overlap bada hai, 0.55, isliye car 0 ko kuch nahi milta. Car 2 kisi anchor ko nahi chhooti aur kuch nahi leti. Doosre case mein koi car nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Overlap ki ek table jismein chhe anchors rows hain aur teen cars columns. Pehle har row jalti hai aur anchor ko uska result milta hai, phir har column jalta hai aur car apna sabse achha anchor leti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Anchors ke apni car chunne ke baad har car apna sabse achha anchor kyun chunti hai?",
+        "back": "Chhoti ya ajeeb shape wali car ke liye shayad koi anchor high line se upar na ho. Is step ke bina use koi anchor kabhi nahi seekhega."
+      }
+    }
+  }
+}

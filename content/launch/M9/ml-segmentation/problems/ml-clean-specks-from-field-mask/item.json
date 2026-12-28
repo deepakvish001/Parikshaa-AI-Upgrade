@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-clean-specks-from-field-mask",
+  "version": 1,
+  "title": "Specks off the field mask",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "segmentation",
+      "image-processing"
+    ],
+    "patterns": [
+      "sliding-window",
+      "array-shifting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic morphology steps on a binary image, with our own border and anchor rules.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Segmentation",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `H W h w a b edge steps`. Then come `H` lines, the rows of the mask, and `h` lines, the rows of the element. A row is written as 0s and 1s without spaces.",
+  "output_format": "For every case `H` lines, the rows of the final mask, written the same way.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 1000, the sum of H · W over all cases ≤ 400000`\n- `1 ≤ h, w ≤ 15, the element may be larger than the mask`\n- `0 ≤ a < h, 0 ≤ b < w`\n- `the element has at least one 1`\n- `steps has 1 to 4 letters`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of H * W over all cases is at most 400000"
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 15
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 15
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 14
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 14
+    },
+    {
+      "name": "edge",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "steps",
+      "type": "string",
+      "min": 1,
+      "max": 4
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The mask always has at least one pixel; a mask of only 0s is allowed and is treated like any other."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-dilation-not-turned.py"
+      },
+      "expect": "WA",
+      "why": "Dilation reads at plus the offset like erosion does, so an element that is not symmetric paints on the wrong side."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-outside-always-zero.py"
+      },
+      "expect": "WA",
+      "why": "Always treats the pixels outside the mask as 0, whatever `edge` says."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-anchor-always-centre.py"
+      },
+      "expect": "WA",
+      "why": "Takes the middle of the element as its anchor instead of the given cell."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-changes-the-mask-it-reads.py"
+      },
+      "expect": "WA",
+      "why": "Uses the first mask again for every step, so the second step does not see what the first one did."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 5 1 2 0 0 0 ED\n01101\n00100\n11\n3 4 2 2 0 1 0 D\n0000\n0010\n0000\n10\n01\n",
+          "expected": "01100\n00000\n0000\n0100\n0010\n",
+          "explanation": "Case 1: erosion keeps only pixels whose right neighbour is 1 too, dilation grows the pair back, and the specks are gone. Case 2: the anchor is the top right cell, so the single 1 paints the pixel on its left and the one below it, not itself."
+        },
+        {
+          "input": "2\n2 4 1 3 0 1 1 E\n1101\n1111\n111\n2 4 1 2 0 0 1 DE\n0100\n0000\n11\n",
+          "expected": "1000\n1111\n1100\n0000\n",
+          "explanation": "Case 1: outside is 1, so the first pixel survives although its left neighbour is outside. Case 2: the outside pixels on the left paint column 0; the erosion then keeps a pixel when its right neighbour is 1 too, and the last column rests on the outside but holds 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0 0 0 E\n1\n1\n",
+          "note": "one pixel, one cell"
+        },
+        {
+          "input": "1\n1 1 1 2 0 0 1 D\n0\n11\n",
+          "note": "one empty pixel painted from outside"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 3 15 15 14 0 0 E\n111\n111\n100000000000001\n000000000000000\n000000000000000\n000000000000000\n000000000000000\n000000000000000\n000000000000000\n000000000000000\n000000000000000\n000000000000000\n000000000000000\n000000000000000\n000000000000000\n000000000000000\n100000000000000\n1 2 1 15 0 14 1 D\n00\n100000000000000\n",
+          "note": "the element is much larger than the mask"
+        },
+        {
+          "input": "1\n1 12 1 3 0 0 0 EDDE\n011101111011\n111\n",
+          "note": "four steps on one row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 5 1 3 0 0 0 D\n10000\n01000\n00100\n001\n3 5 1 3 0 0 0 E\n10010\n01001\n00100\n001\n",
+          "note": "the anchor cell is a 0: a step only moves the mask"
+        },
+        {
+          "input": "1\n4 6 3 3 1 1 0 E\n111111\n111111\n111111\n111111\n111\n111\n111\n",
+          "note": "all ones, outside 0: the border is eaten"
+        },
+        {
+          "input": "1\n4 6 3 3 1 1 1 D\n000000\n000000\n000000\n000000\n010\n111\n010\n",
+          "note": "all zeros, outside 1: the border is painted"
+        },
+        {
+          "input": "1\n7 1 2 1 0 0 0 DE\n0\n1\n0\n1\n1\n0\n0\n1\n1\n",
+          "note": "closing fills a hole, one column mask"
+        },
+        {
+          "input": "1\n5 5 2 2 1 1 0 DD\n00000\n00000\n00100\n00000\n00000\n11\n10\n",
+          "note": "same letters twice are two steps, not one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "open"
+        ],
+        [
+          13,
+          40,
+          6,
+          "close"
+        ],
+        [
+          14,
+          40,
+          5,
+          "inside"
+        ],
+        [
+          15,
+          30,
+          7,
+          "wide"
+        ],
+        [
+          16,
+          60,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          600,
+          "full"
+        ],
+        [
+          22,
+          12,
+          150,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          70,
+          "wide"
+        ],
+        [
+          32,
+          1,
+          1000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one 1 cell of the element instead of one pixel of the mask. For all pixels together, which old pixels does that cell look at?",
+    "One element cell looks at the whole old mask, moved by a fixed number of rows and columns. Erosion joins these moved masks with AND, dilation with OR.",
+    "Surround the mask with enough pixels of value `edge` so that every move is a plain slice. Check the direction: erosion reads at plus the offset, but a pixel is painted in dilation by the one at minus the offset."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps * H * W * h * w)",
+      "space": "O(H * W)",
+      "summary": "Do exactly what the two definitions say: test each pixel for erosion, and stamp the element on each 1, outside pixels too, for dilation."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps * H * W * k) in fast array steps, k the number of 1 cells",
+      "space": "O(H * W)",
+      "summary": "Pad the mask with `edge`, then for each 1 cell of the element join one shifted slice of the whole mask, with AND for erosion and OR for dilation."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left the mask that is read, with a three-cell corner-shaped element moving over it; on the right the new mask filling up. Play runs both steps of an opening or of a closing.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"what","kind":"choice","label":{"en":"Two steps","hi-Latn":"Do steps"},"values":["opening","closing"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Step 1, erosion at row 0, column 0: 1 of the 3 cells lie on a 1. All 3 are needed, so the new pixel is 0.","hi-Latn":"Step 1, erosion, row 0, column 0: 3 mein se 1 cells 1 par hain. Teeno chahiye, isliye naya pixel 0 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,0,1],[0,0,0,0,0,0,0,0,0]],"tones":[["main","bad",null,null,null,null,null,null,null],["bad",null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute",null,"mute","mute",null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute","mute","mute",null,null,"mute"],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[0,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["third",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after erosion","hi-Latn":"Erosion ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"20"},{"label":"Cells on a 1","value":"1 of 3","tone":"main"},{"label":"New pixel","value":"0","tone":"third"}]},{"caption":{"en":"Step 1, erosion at row 1, column 6: 2 of the 3 cells lie on a 1. All 3 are needed, so the new pixel is 0.","hi-Latn":"Step 1, erosion, row 1, column 6: 3 mein se 2 cells 1 par hain. Teeno chahiye, isliye naya pixel 0 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,0,1],[0,0,0,0,0,0,0,0,0]],"tones":[["mute",null,null,null,null,null,null,null,null],[null,null,"mute","mute","mute","mute","main","bad",null],[null,null,"mute","mute",null,"mute","main",null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute","mute","mute",null,null,"mute"],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,0,1,0,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"good","good",null,"good","third",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after erosion","hi-Latn":"Erosion ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"20"},{"label":"Cells on a 1","value":"2 of 3","tone":"main"},{"label":"New pixel","value":"0","tone":"third"}]},{"caption":{"en":"Step 1, erosion at row 2, column 6: 2 of the 3 cells lie on a 1. All 3 are needed, so the new pixel is 0.","hi-Latn":"Step 1, erosion, row 2, column 6: 3 mein se 2 cells 1 par hain. Teeno chahiye, isliye naya pixel 0 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,0,1],[0,0,0,0,0,0,0,0,0]],"tones":[["mute",null,null,null,null,null,null,null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute",null,"mute","main","bad",null],[null,null,"mute","mute","mute","mute","main",null,null],[null,null,"mute","mute","mute","mute",null,null,"mute"],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,0,1,0,0,0],[0,0,1,0,0,1,0,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"good","good",null,"good",null,null,null],[null,null,"good",null,null,"good","third",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after erosion","hi-Latn":"Erosion ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"20"},{"label":"Cells on a 1","value":"2 of 3","tone":"main"},{"label":"New pixel","value":"0","tone":"third"}]},{"caption":{"en":"Step 1, erosion at row 3, column 4: 3 of the 3 cells lie on a 1. All 3 are needed, so the new pixel is 1.","hi-Latn":"Step 1, erosion, row 3, column 4: 3 mein se 3 cells 1 par hain. Teeno chahiye, isliye naya pixel 1 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,0,1],[0,0,0,0,0,0,0,0,0]],"tones":[["mute",null,null,null,null,null,null,null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute",null,"mute","mute",null,null],[null,null,"mute","mute","main","main","mute",null,null],[null,null,"mute","mute","main","mute",null,null,"mute"],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,0,1,0,0,0],[0,0,1,0,0,1,0,0,0],[0,0,1,1,1,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"good","good",null,"good",null,null,null],[null,null,"good",null,null,"good",null,null,null],[null,null,"good","good","third",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after erosion","hi-Latn":"Erosion ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"20"},{"label":"Cells on a 1","value":"3 of 3","tone":"main"},{"label":"New pixel","value":"1","tone":"third"}]},{"caption":{"en":"Step 1, erosion at row 4, column 6: 0 of the 3 cells lie on a 1. All 3 are needed, so the new pixel is 0.","hi-Latn":"Step 1, erosion, row 4, column 6: 3 mein se 0 cells 1 par hain. Teeno chahiye, isliye naya pixel 0 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,0,1],[0,0,0,0,0,0,0,0,0]],"tones":[["mute",null,null,null,null,null,null,null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute",null,"mute","mute",null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute","mute","mute","bad","bad","mute"],[null,null,null,null,null,null,"bad",null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,0,1,0,0,0],[0,0,1,0,0,1,0,0,0],[0,0,1,1,1,1,0,0,0],[0,0,0,0,0,0,0,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"good","good",null,"good",null,null,null],[null,null,"good",null,null,"good",null,null,null],[null,null,"good","good","good","good",null,null,null],[null,null,null,null,null,null,"third",null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after erosion","hi-Latn":"Erosion ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"20"},{"label":"Cells on a 1","value":"0 of 3","tone":"main"},{"label":"New pixel","value":"0","tone":"third"}]},{"caption":{"en":"Step 1, erosion at row 5, column 8: 0 of the 3 cells lie on a 1. All 3 are needed, so the new pixel is 0.","hi-Latn":"Step 1, erosion, row 5, column 8: 3 mein se 0 cells 1 par hain. Teeno chahiye, isliye naya pixel 0 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,0,1],[0,0,0,0,0,0,0,0,0]],"tones":[["mute",null,null,null,null,null,null,null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute",null,"mute","mute",null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute","mute","mute",null,null,"mute"],[null,null,null,null,null,null,null,null,"bad"]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,0,1,0,0,0],[0,0,1,0,0,1,0,0,0],[0,0,1,1,1,1,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"good","good",null,"good",null,null,null],[null,null,"good",null,null,"good",null,null,null],[null,null,"good","good","good","good",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"third"]],"title":{"en":"New mask after erosion","hi-Latn":"Erosion ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"20"},{"label":"Cells on a 1","value":"0 of 3","tone":"main"},{"label":"New pixel","value":"0","tone":"third"}]},{"caption":{"en":"Step 2, dilation at row 0, column 0: 0 of the 3 pixels that can paint it are 1. One is enough, so it becomes 0.","hi-Latn":"Step 2, dilation, row 0, column 0: ise paint kar sakne wale 3 pixels mein 0 ke paas 1 hai. Ek kaafi hai, isliye ye 0 banta hai."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,0,1,0,0,0],[0,0,1,0,0,1,0,0,0],[0,0,1,1,1,1,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],"tones":[["bad",null,null,null,null,null,null,null,null],[null,null,"mute","mute",null,"mute",null,null,null],[null,null,"mute",null,null,"mute",null,null,null],[null,null,"mute","mute","mute","mute",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[0,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["third",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after dilation","hi-Latn":"Dilation ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"9"},{"label":"Cells on a 1","value":"0 of 3","tone":"main"},{"label":"New pixel","value":"0","tone":"third"}]},{"caption":{"en":"Step 2, dilation at row 1, column 6: 1 of the 3 pixels that can paint it are 1. One is enough, so it becomes 1.","hi-Latn":"Step 2, dilation, row 1, column 6: ise paint kar sakne wale 3 pixels mein 1 ke paas 1 hai. Ek kaafi hai, isliye ye 1 banta hai."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,0,1,0,0,0],[0,0,1,0,0,1,0,0,0],[0,0,1,1,1,1,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,"bad",null,null],[null,null,"mute","mute",null,"main","bad",null,null],[null,null,"mute",null,null,"mute",null,null,null],[null,null,"mute","mute","mute","mute",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"good","good","good","good","third",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after dilation","hi-Latn":"Dilation ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"9"},{"label":"Cells on a 1","value":"1 of 3","tone":"main"},{"label":"New pixel","value":"1","tone":"third"}]},{"caption":{"en":"Step 2, dilation at row 2, column 6: 1 of the 3 pixels that can paint it are 1. One is enough, so it becomes 1.","hi-Latn":"Step 2, dilation, row 2, column 6: ise paint kar sakne wale 3 pixels mein 1 ke paas 1 hai. Ek kaafi hai, isliye ye 1 banta hai."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,0,1,0,0,0],[0,0,1,0,0,1,0,0,0],[0,0,1,1,1,1,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"mute","mute",null,"mute","bad",null,null],[null,null,"mute",null,null,"main","bad",null,null],[null,null,"mute","mute","mute","mute",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good",null,"good","third",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after dilation","hi-Latn":"Dilation ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"9"},{"label":"Cells on a 1","value":"1 of 3","tone":"main"},{"label":"New pixel","value":"1","tone":"third"}]},{"caption":{"en":"Step 2, dilation at row 3, column 4: 2 of the 3 pixels that can paint it are 1. One is enough, so it becomes 1.","hi-Latn":"Step 2, dilation, row 3, column 4: ise paint kar sakne wale 3 pixels mein 2 ke paas 1 hai. Ek kaafi hai, isliye ye 1 banta hai."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,0,1,0,0,0],[0,0,1,0,0,1,0,0,0],[0,0,1,1,1,1,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"mute","mute",null,"mute",null,null,null],[null,null,"mute",null,"bad","mute",null,null,null],[null,null,"mute","main","main","mute",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good",null,"good","good",null,null],[null,null,"good","good","third",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after dilation","hi-Latn":"Dilation ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"9"},{"label":"Cells on a 1","value":"2 of 3","tone":"main"},{"label":"New pixel","value":"1","tone":"third"}]},{"caption":{"en":"Step 2, dilation at row 4, column 6: 0 of the 3 pixels that can paint it are 1. One is enough, so it becomes 0.","hi-Latn":"Step 2, dilation, row 4, column 6: ise paint kar sakne wale 3 pixels mein 0 ke paas 1 hai. Ek kaafi hai, isliye ye 0 banta hai."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,0,1,0,0,0],[0,0,1,0,0,1,0,0,0],[0,0,1,1,1,1,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"mute","mute",null,"mute",null,null,null],[null,null,"mute",null,null,"mute",null,null,null],[null,null,"mute","mute","mute","mute","bad",null,null],[null,null,null,null,null,"bad","bad",null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good",null,"good","good",null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good","good","good","third",null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after dilation","hi-Latn":"Dilation ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"9"},{"label":"Cells on a 1","value":"0 of 3","tone":"main"},{"label":"New pixel","value":"0","tone":"third"}]},{"caption":{"en":"Step 2, dilation at row 5, column 8: 0 of the 3 pixels that can paint it are 1. One is enough, so it becomes 0.","hi-Latn":"Step 2, dilation, row 5, column 8: ise paint kar sakne wale 3 pixels mein 0 ke paas 1 hai. Ek kaafi hai, isliye ye 0 banta hai."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,0,1,0,0,0],[0,0,1,0,0,1,0,0,0],[0,0,1,1,1,1,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"mute","mute",null,"mute",null,null,null],[null,null,"mute",null,null,"mute",null,null,null],[null,null,"mute","mute","mute","mute",null,null,null],[null,null,null,null,null,null,null,null,"bad"],[null,null,null,null,null,null,null,"bad","bad"]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[0,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,0,0],[0,0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good",null,"good","good",null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good","good","good",null,null,null],[null,null,null,null,null,null,null,null,"third"]],"title":{"en":"New mask after dilation","hi-Latn":"Dilation ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"9"},{"label":"Cells on a 1","value":"0 of 3","tone":"main"},{"label":"New pixel","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Step 1, dilation at row 0, column 0: 1 of the 3 pixels that can paint it are 1. One is enough, so it becomes 1.","hi-Latn":"Step 1, dilation, row 0, column 0: ise paint kar sakne wale 3 pixels mein 1 ke paas 1 hai. Ek kaafi hai, isliye ye 1 banta hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,0,1],[0,0,0,0,0,0,0,0,0]],"tones":[["main",null,null,null,null,null,null,null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute",null,"mute","mute",null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute","mute","mute",null,null,"mute"],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[1,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["third",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after dilation","hi-Latn":"Dilation ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"20"},{"label":"Cells on a 1","value":"1 of 3","tone":"main"},{"label":"New pixel","value":"1","tone":"third"}]},{"caption":{"en":"Step 1, dilation at row 1, column 6: 2 of the 3 pixels that can paint it are 1. One is enough, so it becomes 1.","hi-Latn":"Step 1, dilation, row 1, column 6: ise paint kar sakne wale 3 pixels mein 2 ke paas 1 hai. Ek kaafi hai, isliye ye 1 banta hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,0,1],[0,0,0,0,0,0,0,0,0]],"tones":[["mute",null,null,null,null,null,"bad",null,null],[null,null,"mute","mute","mute","main","main",null,null],[null,null,"mute","mute",null,"mute","mute",null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute","mute","mute",null,null,"mute"],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[1,1,0,0,0,0,0,0,0],[1,0,1,1,1,1,1,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null,null],["good",null,"good","good","good","good","third",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after dilation","hi-Latn":"Dilation ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"20"},{"label":"Cells on a 1","value":"2 of 3","tone":"main"},{"label":"New pixel","value":"1","tone":"third"}]},{"caption":{"en":"Step 1, dilation at row 2, column 6: 3 of the 3 pixels that can paint it are 1. One is enough, so it becomes 1.","hi-Latn":"Step 1, dilation, row 2, column 6: ise paint kar sakne wale 3 pixels mein 3 ke paas 1 hai. Ek kaafi hai, isliye ye 1 banta hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,0,1],[0,0,0,0,0,0,0,0,0]],"tones":[["mute",null,null,null,null,null,null,null,null],[null,null,"mute","mute","mute","mute","main",null,null],[null,null,"mute","mute",null,"main","main",null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute","mute","mute",null,null,"mute"],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[1,1,0,0,0,0,0,0,0],[1,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null,null],["good",null,"good","good","good","good","good","good",null],[null,null,"good","good","good","good","third",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after dilation","hi-Latn":"Dilation ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"20"},{"label":"Cells on a 1","value":"3 of 3","tone":"main"},{"label":"New pixel","value":"1","tone":"third"}]},{"caption":{"en":"Step 1, dilation at row 3, column 4: 2 of the 3 pixels that can paint it are 1. One is enough, so it becomes 1.","hi-Latn":"Step 1, dilation, row 3, column 4: ise paint kar sakne wale 3 pixels mein 2 ke paas 1 hai. Ek kaafi hai, isliye ye 1 banta hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,0,1],[0,0,0,0,0,0,0,0,0]],"tones":[["mute",null,null,null,null,null,null,null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute","bad","mute","mute",null,null],[null,null,"mute","main","main","mute","mute",null,null],[null,null,"mute","mute","mute","mute",null,null,"mute"],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[1,1,0,0,0,0,0,0,0],[1,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null,null],["good",null,"good","good","good","good","good","good",null],[null,null,"good","good","good","good","good","good",null],[null,null,"good","good","third",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after dilation","hi-Latn":"Dilation ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"20"},{"label":"Cells on a 1","value":"2 of 3","tone":"main"},{"label":"New pixel","value":"1","tone":"third"}]},{"caption":{"en":"Step 1, dilation at row 4, column 6: 2 of the 3 pixels that can paint it are 1. One is enough, so it becomes 1.","hi-Latn":"Step 1, dilation, row 4, column 6: ise paint kar sakne wale 3 pixels mein 2 ke paas 1 hai. Ek kaafi hai, isliye ye 1 banta hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,0,1],[0,0,0,0,0,0,0,0,0]],"tones":[["mute",null,null,null,null,null,null,null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute",null,"mute","mute",null,null],[null,null,"mute","mute","mute","mute","main",null,null],[null,null,"mute","mute","mute","main","bad",null,"mute"],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[1,1,0,0,0,0,0,0,0],[1,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null,null],["good",null,"good","good","good","good","good","good",null],[null,null,"good","good","good","good","good","good",null],[null,null,"good","good","good","good","good","good",null],[null,null,"good","good","good","good","third",null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after dilation","hi-Latn":"Dilation ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"20"},{"label":"Cells on a 1","value":"2 of 3","tone":"main"},{"label":"New pixel","value":"1","tone":"third"}]},{"caption":{"en":"Step 1, dilation at row 5, column 8: 1 of the 3 pixels that can paint it are 1. One is enough, so it becomes 1.","hi-Latn":"Step 1, dilation, row 5, column 8: ise paint kar sakne wale 3 pixels mein 1 ke paas 1 hai. Ek kaafi hai, isliye ye 1 banta hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,0,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,0,1],[0,0,0,0,0,0,0,0,0]],"tones":[["mute",null,null,null,null,null,null,null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute",null,"mute","mute",null,null],[null,null,"mute","mute","mute","mute","mute",null,null],[null,null,"mute","mute","mute","mute",null,null,"main"],[null,null,null,null,null,null,null,"bad","bad"]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[1,1,0,0,0,0,0,0,0],[1,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,0,1],[0,0,1,1,1,1,0,0,1]],"tones":[["good","good",null,null,null,null,null,null,null],["good",null,"good","good","good","good","good","good",null],[null,null,"good","good","good","good","good","good",null],[null,null,"good","good","good","good","good","good",null],[null,null,"good","good","good","good","good",null,"good"],[null,null,"good","good","good","good",null,null,"third"]],"title":{"en":"New mask after dilation","hi-Latn":"Dilation ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"20"},{"label":"Cells on a 1","value":"1 of 3","tone":"main"},{"label":"New pixel","value":"1","tone":"third"}]},{"caption":{"en":"Step 2, erosion at row 0, column 0: 3 of the 3 cells lie on a 1. All 3 are needed, so the new pixel is 1.","hi-Latn":"Step 2, erosion, row 0, column 0: 3 mein se 3 cells 1 par hain. Teeno chahiye, isliye naya pixel 1 hai."},"panels":[{"type":"cells","rows":[[1,1,0,0,0,0,0,0,0],[1,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,0,1],[0,0,1,1,1,1,0,0,1]],"tones":[["main","main",null,null,null,null,null,null,null],["main",null,"mute","mute","mute","mute","mute","mute",null],[null,null,"mute","mute","mute","mute","mute","mute",null],[null,null,"mute","mute","mute","mute","mute","mute",null],[null,null,"mute","mute","mute","mute","mute",null,"mute"],[null,null,"mute","mute","mute","mute",null,null,"mute"]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[1,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["third",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after erosion","hi-Latn":"Erosion ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"32"},{"label":"Cells on a 1","value":"3 of 3","tone":"main"},{"label":"New pixel","value":"1","tone":"third"}]},{"caption":{"en":"Step 2, erosion at row 1, column 6: 3 of the 3 cells lie on a 1. All 3 are needed, so the new pixel is 1.","hi-Latn":"Step 2, erosion, row 1, column 6: 3 mein se 3 cells 1 par hain. Teeno chahiye, isliye naya pixel 1 hai."},"panels":[{"type":"cells","rows":[[1,1,0,0,0,0,0,0,0],[1,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,0,1],[0,0,1,1,1,1,0,0,1]],"tones":[["mute","mute",null,null,null,null,null,null,null],["mute",null,"mute","mute","mute","mute","main","main",null],[null,null,"mute","mute","mute","mute","main","mute",null],[null,null,"mute","mute","mute","mute","mute","mute",null],[null,null,"mute","mute","mute","mute","mute",null,"mute"],[null,null,"mute","mute","mute","mute",null,null,"mute"]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null,null],[null,null,"good","good","good","good","third",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after erosion","hi-Latn":"Erosion ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"32"},{"label":"Cells on a 1","value":"3 of 3","tone":"main"},{"label":"New pixel","value":"1","tone":"third"}]},{"caption":{"en":"Step 2, erosion at row 2, column 6: 3 of the 3 cells lie on a 1. All 3 are needed, so the new pixel is 1.","hi-Latn":"Step 2, erosion, row 2, column 6: 3 mein se 3 cells 1 par hain. Teeno chahiye, isliye naya pixel 1 hai."},"panels":[{"type":"cells","rows":[[1,1,0,0,0,0,0,0,0],[1,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,0,1],[0,0,1,1,1,1,0,0,1]],"tones":[["mute","mute",null,null,null,null,null,null,null],["mute",null,"mute","mute","mute","mute","mute","mute",null],[null,null,"mute","mute","mute","mute","main","main",null],[null,null,"mute","mute","mute","mute","main","mute",null],[null,null,"mute","mute","mute","mute","mute",null,"mute"],[null,null,"mute","mute","mute","mute",null,null,"mute"]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,1,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good","good","good","third",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after erosion","hi-Latn":"Erosion ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"32"},{"label":"Cells on a 1","value":"3 of 3","tone":"main"},{"label":"New pixel","value":"1","tone":"third"}]},{"caption":{"en":"Step 2, erosion at row 3, column 4: 3 of the 3 cells lie on a 1. All 3 are needed, so the new pixel is 1.","hi-Latn":"Step 2, erosion, row 3, column 4: 3 mein se 3 cells 1 par hain. Teeno chahiye, isliye naya pixel 1 hai."},"panels":[{"type":"cells","rows":[[1,1,0,0,0,0,0,0,0],[1,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,0,1],[0,0,1,1,1,1,0,0,1]],"tones":[["mute","mute",null,null,null,null,null,null,null],["mute",null,"mute","mute","mute","mute","mute","mute",null],[null,null,"mute","mute","mute","mute","mute","mute",null],[null,null,"mute","mute","main","main","mute","mute",null],[null,null,"mute","mute","main","mute","mute",null,"mute"],[null,null,"mute","mute","mute","mute",null,null,"mute"]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good","third",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after erosion","hi-Latn":"Erosion ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"32"},{"label":"Cells on a 1","value":"3 of 3","tone":"main"},{"label":"New pixel","value":"1","tone":"third"}]},{"caption":{"en":"Step 2, erosion at row 4, column 6: 1 of the 3 cells lie on a 1. All 3 are needed, so the new pixel is 0.","hi-Latn":"Step 2, erosion, row 4, column 6: 3 mein se 1 cells 1 par hain. Teeno chahiye, isliye naya pixel 0 hai."},"panels":[{"type":"cells","rows":[[1,1,0,0,0,0,0,0,0],[1,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,0,1],[0,0,1,1,1,1,0,0,1]],"tones":[["mute","mute",null,null,null,null,null,null,null],["mute",null,"mute","mute","mute","mute","mute","mute",null],[null,null,"mute","mute","mute","mute","mute","mute",null],[null,null,"mute","mute","mute","mute","mute","mute",null],[null,null,"mute","mute","mute","mute","main","bad","mute"],[null,null,"mute","mute","mute","mute","bad",null,"mute"]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good","good","good","third",null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"New mask after erosion","hi-Latn":"Erosion ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"32"},{"label":"Cells on a 1","value":"1 of 3","tone":"main"},{"label":"New pixel","value":"0","tone":"third"}]},{"caption":{"en":"Step 2, erosion at row 5, column 8: 1 of the 3 cells lie on a 1. All 3 are needed, so the new pixel is 0.","hi-Latn":"Step 2, erosion, row 5, column 8: 3 mein se 1 cells 1 par hain. Teeno chahiye, isliye naya pixel 0 hai."},"panels":[{"type":"cells","rows":[[1,1,0,0,0,0,0,0,0],[1,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,0,1],[0,0,1,1,1,1,0,0,1]],"tones":[["mute","mute",null,null,null,null,null,null,null],["mute",null,"mute","mute","mute","mute","mute","mute",null],[null,null,"mute","mute","mute","mute","mute","mute",null],[null,null,"mute","mute","mute","mute","mute","mute",null],[null,null,"mute","mute","mute","mute","mute",null,"mute"],[null,null,"mute","mute","mute","mute",null,null,"main"]],"title":{"en":"Mask being read","hi-Latn":"Jo mask padha ja raha hai"}},{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,1,0,0],[0,0,1,1,1,1,0,0,0],[0,0,0,0,0,0,0,0,0]],"tones":[["good",null,null,null,null,null,null,null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good","good","good","good",null,null],[null,null,"good","good","good","good",null,null,null],[null,null,null,null,null,null,null,null,"third"]],"title":{"en":"New mask after erosion","hi-Latn":"Erosion ke baad naya mask"}}],"readouts":[{"label":"Ones before","value":"32"},{"label":"Cells on a 1","value":"1 of 3","tone":"main"},{"label":"New pixel","value":"0","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do opening and closing do to a mask, and why must dilation use the turned element?",
+    "back": "Opening (erosion, then dilation) removes parts the element does not fit in; closing fills gaps. Erosion reads at plus the offset, dilation at minus it, so the shape grows back in its old place."
+  },
+  "related": [
+    "ml-field-pixels-right-count",
+    "ml-count-parked-patches",
+    "ml-boundary-score-field-edge"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khet ke mask se dhabbe hatao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `H W h w a b edge steps` wali line se shuru hota hai. Phir `H` lines mein mask ki rows, aur `h` lines mein element ki rows. Row bina space ke 0 aur 1 mein likhi hai.",
+      "output_format": "Har case ke liye `H` lines, aakhri mask ki rows, usi tarah likhi hui.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 1000, the sum of H · W over all cases ≤ 400000`\n- `1 ≤ h, w ≤ 15, the element may be larger than the mask`\n- `0 ≤ a < h, 0 ≤ b < w`\n- `the element has at least one 1`\n- `steps has 1 to 4 letters`",
+      "statement_rules": {
+        "output_when_empty": "Mask mein hamesha kam se kam ek pixel hota hai; sirf 0 wala mask chalta hai aur uske saath kuch alag nahi hota."
+      },
+      "hints": [
+        "Mask ke ek pixel ki jagah element ke ek 1 wale cell ko dekho. Saare pixels ke liye ek saath, wo cell kaunse purane pixels ko dekhta hai?",
+        "Element ka ek cell poore purane mask ko dekhta hai, bas kuch tay rows aur columns khiska hua. Erosion in khiske hue masks ko AND se jodta hai, dilation OR se.",
+        "Mask ke chaaron taraf `edge` value ke itne pixels lagao ki har khiskaav ek seedha slice ban jaaye. Disha jaancho: erosion plus offset par padhta hai, par dilation mein pixel ko minus offset wala pixel paint karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono definitions jaisa kehti hain waisa hi karo: erosion ke liye har pixel jaancho, aur dilation ke liye har 1 par, bahar wale par bhi, element ka thappa lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mask ke chaaron taraf `edge` lagao, phir element ke har 1 wale cell ke liye poore mask ka ek khiska hua slice jodo, erosion mein AND se aur dilation mein OR se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: erosion sirf wo pixels rakhta hai jinka daayan padosi bhi 1 hai, dilation jodi ko wapas badha deta hai, aur dhabbe gayab. Case 2: anchor upar daayan cell hai, isliye akela 1 apne baayein aur apne neeche wale pixel ko paint karta hai, khud ko nahi."
+            },
+            {
+              "explanation": "Case 1: bahar 1 hai, isliye pehla pixel bachta hai jabki uska baayan padosi bahar hai. Case 2: baayein bahar ke pixels column 0 ko paint karte hain; phir erosion pixel tab rakhta hai jab daayan padosi bhi 1 ho, aur aakhri column bahar par tikta hai par khud 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein wo mask jise padha ja raha hai, uspar teen cells ka kone jaisa element chalta hai; daayein naya mask bharta hai. Play opening ya closing ke dono steps chalata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Opening aur closing mask ke saath kya karte hain, aur dilation mein element ulta kyun lagta hai?",
+        "back": "Opening (erosion, phir dilation) wo hisse hatata hai jinme element nahi samaata; closing khaali jagah bharta hai. Erosion plus offset par padhta hai, dilation minus par, isliye shape apni purani jagah wapas badhti hai."
+      }
+    }
+  }
+}

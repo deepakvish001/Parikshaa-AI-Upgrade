@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-cars-one-overlap-table",
+  "version": 1,
+  "title": "How much do two cars overlap?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1260,
+  "tags": {
+    "topics": [
+      "numpy",
+      "boxes",
+      "iou",
+      "object-detection"
+    ],
+    "patterns": [
+      "pairwise-table",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are intersection over union and its generalised form (Rezatofighi and others, 2019).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Object detection",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line of `n` and `m`. Then come `n` lines, the boxes of `a`, and `m` lines, the boxes of `b`. Each box is four numbers `x1 y1 x2 y2`.",
+  "output_format": "For every case `n` lines of `m` numbers, the IoU table, then `n` lines of `m` numbers, the GIoU table, all with 7 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 2000`\n- `the sum of n · m over all cases ≤ 30000`\n- `0 ≤ x1 ≤ x2 ≤ 5000, at most 2 decimals`\n- `0 ≤ y1 ≤ y2 ≤ 5000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of n times m over all cases is at most 30000"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": 0,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one box on each side. A union of 0 gives IoU 0, an outer box of area 0 gives GIoU equal to IoU.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-gaps-make-an-overlap.py"
+      },
+      "expect": "WA",
+      "why": "Does not stop the shared width and height at 0, so boxes apart on both axes get a positive shared area."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-both-areas.py"
+      },
+      "expect": "WA",
+      "why": "Forgets to take the shared area away once, so the union counts it twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-over-the-union.py"
+      },
+      "expect": "WA",
+      "why": "Divides the empty part of the outer box by the union instead of by the outer box."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-pixels-with-one-more.py"
+      },
+      "expect": "WA",
+      "why": "Adds 1 to each side as if the numbers were pixel places, so every area is too large."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2\n0 0 4 4\n2 2 6 6\n8 0 10 4\n",
+          "expected": "0.1428571 0.0000000\n-0.0793651 -0.4000000\n",
+          "explanation": "Box 1 of `b` shares a 2 by 2 square: 4 / 28. The outer box is 36, so 8 / 36 is taken away. Box 2 shares nothing; the outer box is 40 and the union 24, so GIoU is -16 / 40."
+        },
+        {
+          "input": "1\n1 3\n0 0 0 0\n0 0 0 0\n3 4 3 4\n3 0 5 4\n",
+          "expected": "0.0000000 0.0000000 0.0000000\n0.0000000 -1.0000000 -0.6000000\n",
+          "explanation": "The box of `a` is a single point. With the same point both areas are 0, so both scores are 0. With the point 3, 4 the union is 0 but the outer box is 12: 0 - 12 / 12. With the last box it is 0 - 12 / 20."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1 1 3 4\n1 1 3 4\n",
+          "note": "the same box twice"
+        },
+        {
+          "input": "1\n1 1\n0 0 2 2\n2 0 4 2\n",
+          "note": "two boxes that only touch"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n0 0 5000 5000\n4999.99 4999.99 5000 5000\n0 0 0.01 0.01\n0 0 5000 5000\n0 0 5000 0\n",
+          "note": "the largest box against the smallest ones"
+        },
+        {
+          "input": "1\n1 5\n2 2 6 5\n0 0 1 1\n2 2 6 5\n3 3 4 4\n0 0 9 9\n6 5 7 7\n",
+          "note": "one box against many: a row that is not a square table"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n0 0 1 1\n5 6 8 8\n3 3 4 4\n",
+          "note": "apart on both axes: two negative lengths"
+        },
+        {
+          "input": "1\n2 2\n0 0 10 10\n4 4 6 6\n4 4 6 6\n1 1 9 3\n",
+          "note": "one box inside the other"
+        },
+        {
+          "input": "1\n3 2\n2 2 2 8\n1 3 7 3\n4 4 4 4\n2 2 2 8\n0 0 5 5\n",
+          "note": "lines and points of area 0"
+        },
+        {
+          "input": "1\n2 2\n0 0 4 4\n0 6 4 9\n0 4.5 4 5.5\n10 0 11 4\n",
+          "note": "apart on one axis only"
+        },
+        {
+          "input": "1\n4 1\n0 0 3 3\n1 1 4 4\n2 2 5 5\n3 3 6 6\n1 1 4 4\n",
+          "note": "many against one: a single column"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          6,
+          "small"
+        ],
+        [
+          12,
+          40,
+          6,
+          3,
+          "small"
+        ],
+        [
+          13,
+          40,
+          5,
+          4,
+          "flat"
+        ],
+        [
+          14,
+          50,
+          3,
+          5,
+          "flat"
+        ],
+        [
+          15,
+          20,
+          7,
+          5,
+          "apart"
+        ],
+        [
+          16,
+          25,
+          6,
+          8,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          300,
+          "full"
+        ],
+        [
+          22,
+          1,
+          15,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          250,
+          120,
+          "apart"
+        ],
+        [
+          32,
+          60,
+          25,
+          20,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one axis first. Two pieces of a line share something only from the larger start to the smaller end.",
+    "When the boxes are apart, that length comes out negative. Make it 0 on each axis before you multiply. For the outer box take the smaller start and the larger end.",
+    "Give `a` the shape `(n, 1, 4)` and `b` the shape `(1, m, 4)`: every pair is then worked out at once. Divide only where the lower number is above 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * m)",
+      "space": "O(n * m)",
+      "summary": "Go through every pair with two loops and work out the shared area, the union and the outer box from single numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * m)",
+      "space": "O(n * m)",
+      "summary": "Let broadcasting pair every box of the first set with every box of the second, clamp the shared width and height at 0, and guard the two divisions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One box stands still and a second box slides past it. The outer box around both is drawn too. A plot below shows IoU stuck at 0 while the boxes are apart, and GIoU still moving.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"left","kind":"slider","label":{"en":"Moving box","hi-Latn":"Khisakta box"},"values":["0","6","12","18","24","30","36","42","48","54","60","66","72","78","84"],"start":2}],"marks":[{"type":"rects","boxes":[[0,10,64,34]],"tone":"mute"},{"type":"rects","boxes":[[40,10,64,30]],"tone":"second"},{"type":"rects","boxes":[[0,18,20,34]],"tone":"main"},{"type":"line","points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0],[16,0],[17,0],[18,0],[19,0],[20,0],[21,0.01523],[22,0.03093],[23,0.04712],[24,0.06383],[25,0.08108],[26,0.0989],[27,0.1173],[28,0.1364],[29,0.1561],[30,0.1765],[31,0.1976],[32,0.2195],[33,0.2422],[34,0.2658],[35,0.2903],[36,0.3158],[37,0.3423],[38,0.3699],[39,0.3986],[40,0.4286],[41,0.4286],[42,0.4286],[43,0.4286],[44,0.4286],[45,0.3986],[46,0.3699],[47,0.3423],[48,0.3158],[49,0.2903],[50,0.2658],[51,0.2422],[52,0.2195],[53,0.1976],[54,0.1765],[55,0.1561],[56,0.1364],[57,0.1173],[58,0.0989],[59,0.08108],[60,0.06383],[61,0.04712],[62,0.03093],[63,0.01523],[64,0],[65,0],[66,0],[67,0],[68,0],[69,0],[70,0],[71,0],[72,0],[73,0],[74,0],[75,0],[76,0],[77,0],[78,0],[79,0],[80,0],[81,0],[82,0],[83,0],[84,0]],"tone":"second"},{"type":"line","points":[[0,-0.4792],[1,-0.4709],[2,-0.4624],[3,-0.4536],[4,-0.4444],[5,-0.435],[6,-0.4253],[7,-0.4152],[8,-0.4048],[9,-0.3939],[10,-0.3827],[11,-0.3711],[12,-0.359],[13,-0.3464],[14,-0.3333],[15,-0.3197],[16,-0.3056],[17,-0.2908],[18,-0.2754],[19,-0.2593],[20,-0.2424],[21,-0.2212],[22,-0.1992],[23,-0.1765],[24,-0.1528],[25,-0.1283],[26,-0.1029],[27,-0.07638],[28,-0.04882],[29,-0.02012],[30,0.009804],[31,0.04104],[32,0.07368],[33,0.1078],[34,0.1436],[35,0.1811],[36,0.2206],[37,0.262],[38,0.3058],[39,0.3519],[40,0.4008],[41,0.4008],[42,0.4008],[43,0.4008],[44,0.4008],[45,0.3519],[46,0.3058],[47,0.262],[48,0.2206],[49,0.1811],[50,0.1436],[51,0.1078],[52,0.07368],[53,0.04104],[54,0.009804],[55,-0.02012],[56,-0.04882],[57,-0.07638],[58,-0.1029],[59,-0.1283],[60,-0.1528],[61,-0.1765],[62,-0.1992],[63,-0.2212],[64,-0.2424],[65,-0.2593],[66,-0.2754],[67,-0.2908],[68,-0.3056],[69,-0.3197],[70,-0.3333],[71,-0.3464],[72,-0.359],[73,-0.3711],[74,-0.3827],[75,-0.3939],[76,-0.4048],[77,-0.4152],[78,-0.4253],[79,-0.435],[80,-0.4444],[81,-0.4536],[82,-0.4624],[83,-0.4709],[84,-0.4792]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"second","big":true},{"type":"dots","points":[[0,-0.4792]],"tone":"main","big":true},{"type":"words","at":[98,0],"text":{"en":"IoU"},"tone":"second"},{"type":"words","at":[98,-0.4792],"text":{"en":"GIoU"},"tone":"main"},{"type":"rects","boxes":[[6,10,64,34]],"tone":"mute"},{"type":"rects","boxes":[[6,18,26,34]],"tone":"main"},{"type":"dots","points":[[6,0]],"tone":"second","big":true},{"type":"dots","points":[[6,-0.4253]],"tone":"main","big":true},{"type":"rects","boxes":[[12,10,64,34]],"tone":"mute"},{"type":"rects","boxes":[[12,18,32,34]],"tone":"main"},{"type":"dots","points":[[12,0]],"tone":"second","big":true},{"type":"dots","points":[[12,-0.359]],"tone":"main","big":true},{"type":"rects","boxes":[[18,10,64,34]],"tone":"mute"},{"type":"rects","boxes":[[18,18,38,34]],"tone":"main"},{"type":"dots","points":[[18,0]],"tone":"second","big":true},{"type":"dots","points":[[18,-0.2754]],"tone":"main","big":true},{"type":"rects","boxes":[[24,10,64,34]],"tone":"mute"},{"type":"rects","boxes":[[24,18,44,34]],"tone":"main"},{"type":"rects","boxes":[[40,18,44,30]],"tone":"good"},{"type":"dots","points":[[24,0.06383]],"tone":"second","big":true},{"type":"dots","points":[[24,-0.1528]],"tone":"main","big":true},{"type":"rects","boxes":[[30,10,64,34]],"tone":"mute"},{"type":"rects","boxes":[[30,18,50,34]],"tone":"main"},{"type":"rects","boxes":[[40,18,50,30]],"tone":"good"},{"type":"dots","points":[[30,0.1765]],"tone":"second","big":true},{"type":"dots","points":[[30,0.009804]],"tone":"main","big":true},{"type":"rects","boxes":[[36,10,64,34]],"tone":"mute"},{"type":"rects","boxes":[[36,18,56,34]],"tone":"main"},{"type":"rects","boxes":[[40,18,56,30]],"tone":"good"},{"type":"dots","points":[[36,0.3158]],"tone":"second","big":true},{"type":"dots","points":[[36,0.2206]],"tone":"main","big":true},{"type":"rects","boxes":[[40,10,64,34]],"tone":"mute"},{"type":"rects","boxes":[[42,18,62,34]],"tone":"main"},{"type":"rects","boxes":[[42,18,62,30]],"tone":"good"},{"type":"dots","points":[[42,0.4286]],"tone":"second","big":true},{"type":"dots","points":[[42,0.4008]],"tone":"main","big":true},{"type":"rects","boxes":[[40,10,68,34]],"tone":"mute"},{"type":"rects","boxes":[[48,18,68,34]],"tone":"main"},{"type":"rects","boxes":[[48,18,64,30]],"tone":"good"},{"type":"dots","points":[[48,0.3158]],"tone":"second","big":true},{"type":"dots","points":[[48,0.2206]],"tone":"main","big":true},{"type":"rects","boxes":[[40,10,74,34]],"tone":"mute"},{"type":"rects","boxes":[[54,18,74,34]],"tone":"main"},{"type":"rects","boxes":[[54,18,64,30]],"tone":"good"},{"type":"dots","points":[[54,0.1765]],"tone":"second","big":true},{"type":"dots","points":[[54,0.009804]],"tone":"main","big":true},{"type":"rects","boxes":[[40,10,80,34]],"tone":"mute"},{"type":"rects","boxes":[[60,18,80,34]],"tone":"main"},{"type":"rects","boxes":[[60,18,64,30]],"tone":"good"},{"type":"dots","points":[[60,0.06383]],"tone":"second","big":true},{"type":"dots","points":[[60,-0.1528]],"tone":"main","big":true},{"type":"rects","boxes":[[40,10,86,34]],"tone":"mute"},{"type":"rects","boxes":[[66,18,86,34]],"tone":"main"},{"type":"dots","points":[[66,0]],"tone":"second","big":true},{"type":"dots","points":[[66,-0.2754]],"tone":"main","big":true},{"type":"rects","boxes":[[40,10,92,34]],"tone":"mute"},{"type":"rects","boxes":[[72,18,92,34]],"tone":"main"},{"type":"dots","points":[[72,0]],"tone":"second","big":true},{"type":"dots","points":[[72,-0.359]],"tone":"main","big":true},{"type":"rects","boxes":[[40,10,98,34]],"tone":"mute"},{"type":"rects","boxes":[[78,18,98,34]],"tone":"main"},{"type":"dots","points":[[78,0]],"tone":"second","big":true},{"type":"dots","points":[[78,-0.4253]],"tone":"main","big":true},{"type":"rects","boxes":[[40,10,104,34]],"tone":"mute"},{"type":"rects","boxes":[[84,18,104,34]],"tone":"main"},{"type":"dots","points":[[84,0]],"tone":"second","big":true},{"type":"dots","points":[[84,-0.4792]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Nothing is shared, so IoU is 0. The outer box is 1536 and the union 800, so GIoU is -0.479: it still tells how far.","hi-Latn":"Kuch saanjha nahi, isliye IoU 0 hai. Bahar wala box 1536 aur union 800 hai, to GIoU -0.479 hai: wo doori ab bhi batata hai."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[0,1,2],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,5,6,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"IoU","value":"0.000","tone":"second"},{"label":"GIoU","value":"-0.479","tone":"main"}]}]},{"frames":[{"caption":{"en":"Nothing is shared, so IoU is 0. The outer box is 1392 and the union 800, so GIoU is -0.425: it still tells how far.","hi-Latn":"Kuch saanjha nahi, isliye IoU 0 hai. Bahar wala box 1392 aur union 800 hai, to GIoU -0.425 hai: wo doori ab bhi batata hai."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[9,1,10],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,11,12,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"IoU","value":"0.000","tone":"second"},{"label":"GIoU","value":"-0.425","tone":"main"}]}]},{"frames":[{"caption":{"en":"Nothing is shared, so IoU is 0. The outer box is 1248 and the union 800, so GIoU is -0.359: it still tells how far.","hi-Latn":"Kuch saanjha nahi, isliye IoU 0 hai. Bahar wala box 1248 aur union 800 hai, to GIoU -0.359 hai: wo doori ab bhi batata hai."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[13,1,14],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,15,16,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"IoU","value":"0.000","tone":"second"},{"label":"GIoU","value":"-0.359","tone":"main"}]}]},{"frames":[{"caption":{"en":"Nothing is shared, so IoU is 0. The outer box is 1104 and the union 800, so GIoU is -0.275: it still tells how far.","hi-Latn":"Kuch saanjha nahi, isliye IoU 0 hai. Bahar wala box 1104 aur union 800 hai, to GIoU -0.275 hai: wo doori ab bhi batata hai."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[17,1,18],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,19,20,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"IoU","value":"0.000","tone":"second"},{"label":"GIoU","value":"-0.275","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shared area 48, union 752, outer box 960. IoU is 0.064 and GIoU -0.153.","hi-Latn":"Saanjha area 48, union 752, bahar wala box 960. IoU 0.064 hai aur GIoU -0.153."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[21,1,22,23],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,24,25,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"48","tone":"good"},{"label":"IoU","value":"0.064","tone":"second"},{"label":"GIoU","value":"-0.153","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shared area 120, union 680, outer box 816. IoU is 0.176 and GIoU 0.010.","hi-Latn":"Saanjha area 120, union 680, bahar wala box 816. IoU 0.176 hai aur GIoU 0.010."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[26,1,27,28],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,29,30,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"120","tone":"good"},{"label":"IoU","value":"0.176","tone":"second"},{"label":"GIoU","value":"0.010","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shared area 192, union 608, outer box 672. IoU is 0.316 and GIoU 0.221.","hi-Latn":"Saanjha area 192, union 608, bahar wala box 672. IoU 0.316 hai aur GIoU 0.221."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[31,1,32,33],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,34,35,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"192","tone":"good"},{"label":"IoU","value":"0.316","tone":"second"},{"label":"GIoU","value":"0.221","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shared area 240, union 560, outer box 576. IoU is 0.429 and GIoU 0.401.","hi-Latn":"Saanjha area 240, union 560, bahar wala box 576. IoU 0.429 hai aur GIoU 0.401."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[36,1,37,38],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,39,40,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"240","tone":"good"},{"label":"IoU","value":"0.429","tone":"second"},{"label":"GIoU","value":"0.401","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shared area 192, union 608, outer box 672. IoU is 0.316 and GIoU 0.221.","hi-Latn":"Saanjha area 192, union 608, bahar wala box 672. IoU 0.316 hai aur GIoU 0.221."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[41,1,42,43],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,44,45,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"192","tone":"good"},{"label":"IoU","value":"0.316","tone":"second"},{"label":"GIoU","value":"0.221","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shared area 120, union 680, outer box 816. IoU is 0.176 and GIoU 0.010.","hi-Latn":"Saanjha area 120, union 680, bahar wala box 816. IoU 0.176 hai aur GIoU 0.010."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[46,1,47,48],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,49,50,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"120","tone":"good"},{"label":"IoU","value":"0.176","tone":"second"},{"label":"GIoU","value":"0.010","tone":"main"}]}]},{"frames":[{"caption":{"en":"Shared area 48, union 752, outer box 960. IoU is 0.064 and GIoU -0.153.","hi-Latn":"Saanjha area 48, union 752, bahar wala box 960. IoU 0.064 hai aur GIoU -0.153."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[51,1,52,53],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,54,55,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"48","tone":"good"},{"label":"IoU","value":"0.064","tone":"second"},{"label":"GIoU","value":"-0.153","tone":"main"}]}]},{"frames":[{"caption":{"en":"Nothing is shared, so IoU is 0. The outer box is 1104 and the union 800, so GIoU is -0.275: it still tells how far.","hi-Latn":"Kuch saanjha nahi, isliye IoU 0 hai. Bahar wala box 1104 aur union 800 hai, to GIoU -0.275 hai: wo doori ab bhi batata hai."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[56,1,57],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,58,59,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"IoU","value":"0.000","tone":"second"},{"label":"GIoU","value":"-0.275","tone":"main"}]}]},{"frames":[{"caption":{"en":"Nothing is shared, so IoU is 0. The outer box is 1248 and the union 800, so GIoU is -0.359: it still tells how far.","hi-Latn":"Kuch saanjha nahi, isliye IoU 0 hai. Bahar wala box 1248 aur union 800 hai, to GIoU -0.359 hai: wo doori ab bhi batata hai."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[60,1,61],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,62,63,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"IoU","value":"0.000","tone":"second"},{"label":"GIoU","value":"-0.359","tone":"main"}]}]},{"frames":[{"caption":{"en":"Nothing is shared, so IoU is 0. The outer box is 1392 and the union 800, so GIoU is -0.425: it still tells how far.","hi-Latn":"Kuch saanjha nahi, isliye IoU 0 hai. Bahar wala box 1392 aur union 800 hai, to GIoU -0.425 hai: wo doori ab bhi batata hai."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[64,1,65],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,66,67,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"IoU","value":"0.000","tone":"second"},{"label":"GIoU","value":"-0.425","tone":"main"}]}]},{"frames":[{"caption":{"en":"Nothing is shared, so IoU is 0. The outer box is 1536 and the union 800, so GIoU is -0.479: it still tells how far.","hi-Latn":"Kuch saanjha nahi, isliye IoU 0 hai. Bahar wala box 1536 aur union 800 hai, to GIoU -0.479 hai: wo doori ab bhi batata hai."},"panels":[{"type":"plot","x":[-4,108],"y":[0,44],"marks":[68,1,69],"xLabel":"x","yLabel":"y","title":{"en":"Grey: the smallest box around both","hi-Latn":"Grey: dono ke bahar sabse chhota box"}},{"type":"plot","x":[-4,108],"y":[-0.8,0.6],"marks":[3,4,70,71,7,8],"xLabel":"left edge of the moving box","yLabel":"score"}],"readouts":[{"label":"Shared","value":"0","tone":"good"},{"label":"IoU","value":"0.000","tone":"second"},{"label":"GIoU","value":"-0.479","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why use GIoU when we already have IoU?",
+    "back": "IoU is 0 for every pair that does not meet. GIoU takes away the empty share of the smallest box around both, so it falls further as the boxes move apart."
+  },
+  "related": [
+    "ml-parking-box-three-forms",
+    "ml-keep-one-box-per-car",
+    "ml-anchors-pick-their-cars"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do cars ek doosre ko kitna dhakti hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n` aur `m` hain. Phir `n` lines mein `a` ke boxes, aur `m` lines mein `b` ke boxes. Har box chaar numbers hai: `x1 y1 x2 y2`.",
+      "output_format": "Har case ke liye `m` numbers ki `n` lines, yaani IoU table, phir `m` numbers ki `n` lines, yaani GIoU table, sab 7 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 2000`\n- `the sum of n · m over all cases ≤ 30000`\n- `0 ≤ x1 ≤ x2 ≤ 5000, at most 2 decimals`\n- `0 ≤ y1 ≤ y2 ≤ 5000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Dono taraf kam se kam ek box hamesha hota hai. Union 0 ho to IoU 0 hai, aur bahar wale box ka area 0 ho to GIoU, IoU ke barabar hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle ek axis dekho. Line ke do tukde sirf bade start se chhote end tak kuch saanjha karte hain.",
+        "Boxes alag hon to ye lambai negative aati hai. Guna karne se pehle har axis par use 0 kar do. Bahar wale box ke liye chhota start aur bada end lo.",
+        "`a` ko shape `(n, 1, 4)` aur `b` ko shape `(1, m, 4)` do: tab har joda ek saath nikal aata hai. Sirf wahan divide karo jahan neeche ka number 0 se upar ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do loops se har jode par jao aur saade numbers se saanjha area, union aur bahar wala box nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Broadcasting se pehle set ke har box ko doosre set ke har box se jodo, saanjhi width aur height ko 0 se neeche na jaane do, aur dono divisions ko sambhalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`b` ka box 1 ek 2 by 2 square saanjha karta hai: 4 / 28. Bahar wala box 36 hai, isliye 8 / 36 ghatta hai. Box 2 kuch saanjha nahi karta; bahar wala box 40 aur union 24 hai, isliye GIoU -16 / 40 hai."
+            },
+            {
+              "explanation": "`a` ka box sirf ek point hai. Usi point ke saath dono area 0 hain, isliye dono scores 0 hain. Point 3, 4 ke saath union 0 hai par bahar wala box 12 hai: 0 - 12 / 12. Aakhri box ke saath 0 - 12 / 20 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek box khada hai aur doosra uske paas se khisakta hai. Dono ke bahar wala box bhi bana hai. Neeche ka plot dikhata hai ki boxes alag hon to IoU 0 par atka rehta hai, par GIoU badalta rehta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "IoU hote hue GIoU kyun lagate hain?",
+        "back": "Jo jode milte nahi unka IoU hamesha 0 hai. GIoU dono ke bahar wale sabse chhote box ka khaali hissa ghatata hai, isliye boxes door jaane par wo aur girta hai."
+      }
+    }
+  }
+}
