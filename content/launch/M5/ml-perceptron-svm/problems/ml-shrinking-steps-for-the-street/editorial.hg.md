@@ -33,7 +33,7 @@ Row 1 hai, label 1, `lam` 0.5 hai, isliye limit 1.414 hai. Step 1: size 2, weigh
 
 ### Brute force
 
-Steps, batch ki rows aur numbers par loops. Bade test mein lagbhag 5 million multiplication aur utne hi jod lagte hain, plain Python mein dheema.
+Steps, batch ki rows aur numbers par loops. Bade test mein lagbhag 5 million multiplication aur utne hi jod lagte hain. Plain Python ye kar leta hai, par NumPy kai guna tez hai.
 
 ### Optimal
 

@@ -33,7 +33,7 @@ The row is 1 with label 1, `lam` is 0.5, so the limit is 1.414. Step 1: size 2, 
 
 ### Brute force
 
-Loops over steps, batch rows and numbers. A large test needs about 5 million multiplications and as many additions, slow in plain Python.
+Loops over steps, batch rows and numbers. A large test needs about 5 million multiplications and as many additions. Plain Python can do that, but NumPy is many times faster.
 
 ### Optimal
 

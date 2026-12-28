@@ -23,13 +23,13 @@ Pehla pair 0, 0 se 0.5, 0.5 par jaata hai. Doosre pair mein dono 1 / 4 badhte ha
 - Seedhe ya upar mudte curve ki sabse achhi jagah interval ke sire par hoti hai.
 - Skip hua pair kuch nahi badalta, aur wo gina nahi jaata.
 
-> **Note:** $K$ mein dot products hon to mod $\eta$ ek squared distance hai, isliye tab wo kabhi negative nahi hota. Do barabar rows use 0 kar deti hain, aur haath se bhari table use negative kar sakti hai.
+> **Note:** $K$ mein dot products hon to bend $\eta$ ek squared distance hai, isliye tab wo kabhi negative nahi hota. Do barabar rows use 0 kar deti hain, aur haath se bhari table use negative kar sakti hai.
 
 ## Hal tak pahuncho
 
 ### Example 1: ek pair jo deewar se takrata hai
 
-Labels 1 aur -1 hain, $C$ 1 hai, multipliers 0.5 aur 0.2 hain, slope 3 aur mod 2. Choti 0.2 + 1.5 = 1.7 par hai. Farq -0.3 tay hai, isliye $H$ 0.7 hai. Pair 1 aur 0.7 par jaata hai.
+Labels 1 aur -1 hain, $C$ 1 hai, multipliers 0.5 aur 0.2 hain, slope 3 aur bend 2. Choti 0.2 + 1.5 = 1.7 par hai. Farq -0.3 tay hai, isliye $H$ 0.7 hai. Pair 1 aur 0.7 par jaata hai.
 
 **Kyun ye example?** Doosra multiplier akela 1 tak ja sakta tha; uska saathi use pehle rok deta hai.
 

@@ -2,7 +2,7 @@ Gaon ke mele mein chai ke stall aur khilone ke stall ek bade maidan par khade ha
 
 Gali apni beech ki line se batayi jaati hai
 
-$$a \cdot x + b \cdot y = c \quad \text{with} \quad a^2 + b^2 = 1$$
+$$a \cdot x + b \cdot y = c \quad \text{aur} \quad a^2 + b^2 = 1$$
 
 jahan $(a, b)$ **chai stalls ki taraf** dikhata hai. Isliye har chai stall ka $a x + b y - c \ge \frac{\text{width}}{2}$ hai aur har khilone stall ka $a x + b y - c \le -\frac{\text{width}}{2}$.
 

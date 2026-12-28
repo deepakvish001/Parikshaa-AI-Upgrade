@@ -1,4 +1,4 @@
-Ek flat dhoondhne wali app ke paas flats ki table hai. Har flat $d$ numbers ki ek row $x$ hai (size, floor wagairah) aur uska mahine ka kiraya $y$ hazaar rupaye mein hai. Sahi kiraya ek rule $w \cdot x + b$ par chalta hai, upar se thoda mol-bhaav. Par das mein se ek row tak bekaar ho sakti hai: kisi ne poore saal ka kiraya likh diya, ya teen mahine ka, ya ek zero chhod diya.
+Ek flat dhoondhne wali app ke paas flats ki table hai. Har flat $d$ numbers ki ek row $x$ hai (size, floor wagairah) aur uska mahine ka kiraya $y$ hazaar rupaye mein hai. Sahi kiraya ek rule $w \cdot x + b$ par chalta hai, upar se thoda mol-bhaav. Par das mein se ek row tak bekaar ho sakti hai: kisi ne likhne mein galti kar di, aur table mein kiraya bahut zyada ya bahut kam hai.
 
 App aisi cost use karti hai jo `tube` ($\epsilon$) tak ki har chook maaf karti hai aur sirf uske upar ka hissa ginti hai:
 

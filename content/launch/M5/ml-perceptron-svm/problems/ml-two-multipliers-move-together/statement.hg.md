@@ -1,4 +1,4 @@
-Ek program classifier ko **ek baar mein do multipliers** badal kar train karta hai. Row $k$ ka label $y_k$ (1 ya -1) hai aur multiplier $\alpha_k$, jahan $0 \le \alpha_k \le C$. Table $K$ batati hai ki do rows kitni milti julti hain; wo symmetric hai, par use kisi insaan ne bhara hai, isliye zaroori nahi ki wo asli dot products se bani ho. Program ko bada chahiye
+Ek program classifier ko **ek baar mein do multipliers** badal kar train karta hai. Row $k$ ka label $y_k$ (1 ya -1) hai aur multiplier $\alpha_k$, jahan $0 \le \alpha_k \le C$. Table $K$ batati hai ki do rows kitni milti julti hain; wo symmetric hai, par use kisi insaan ne bhara hai, isliye zaroori nahi ki wo asli dot products se bani ho. Program chahta hai ki ye bada ho:
 
 $$D(\alpha) = \sum_{k} \alpha_k - \frac{1}{2}\sum_{k}\sum_{m} \alpha_k\,\alpha_m\,y_k\,y_m\,K_{km}$$
 
@@ -6,7 +6,7 @@ Training beech mein ruk gayi. Tumhe us waqt ke multipliers, bias $b$ aur pairs k
 
 1. $k = i$ aur $k = j$ ke liye errors $E_k = \sum_m \alpha_m\,y_m\,K_{mk} + b - y_k$ lo, isi waqt ki values se.
 2. $\alpha_j$ ko hilao, aur uske saath $\alpha_i$ ko aise ki $y_i \alpha_i + y_j \alpha_j$ **waisa hi rahe**. Dono 0 aur $C$ ke beech rehne chahiye. Isse $\alpha_j$ ke liye $L$ se $H$ tak ka interval bachta hai.
-3. Is interval par $D$, $\alpha_j$ ka ek curve hai jiska mod $\eta = K_{ii} + K_{jj} - 2K_{ij}$ hai. $\alpha_j$ jab $s$ se badalta hai, to $D$ itna badalta hai:
+3. Is interval par $D$, $\alpha_j$ ka ek curve hai jiska bend $\eta = K_{ii} + K_{jj} - 2K_{ij}$ hai. $\alpha_j$ jab $s$ se badalta hai, to $D$ itna badalta hai:
 
 $$G(s) = y_j\,(E_i - E_j)\,s - \frac{\eta}{2}\,s^2$$
 

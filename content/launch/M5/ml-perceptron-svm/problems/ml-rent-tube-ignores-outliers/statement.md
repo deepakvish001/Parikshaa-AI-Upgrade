@@ -1,4 +1,4 @@
-A flat finder has a table of flats. Each flat is a row $x$ of $d$ numbers (its size, its floor and so on) and its monthly rent $y$ in thousand rupees. The fair rent follows a rule $w \cdot x + b$, plus a little bargaining. But up to one row in ten is absurd: someone typed the rent of a whole year, or of three months, or lost a zero.
+A flat finder has a table of flats. Each flat is a row $x$ of $d$ numbers (its size, its floor and so on) and its monthly rent $y$ in thousand rupees. The fair rent follows a rule $w \cdot x + b$, plus a little bargaining. But up to one row in ten is absurd: someone made a typing mistake, and the rent in the table is far too high or far too low.
 
 The finder uses a cost that forgives every miss up to `tube` ($\epsilon$) and charges only the part above it:
 

@@ -44,7 +44,7 @@ for _ in range(t):
     head = line().split()
     need(len(head) == 5, "n d m lam corner")
     n, d, m = int(head[0]), int(head[1]), int(head[2])
-    need(1 <= n <= 3000 and 1 <= d <= 30 and 1 <= m <= 300, "n, d and m are in range")
+    need(1 <= n <= 4000 and 1 <= d <= 30 and 1 <= m <= 900, "n, d and m are in range")
     need(0 <= float(head[3]) <= 10 and 0 <= float(head[4]) <= 1, "lam and corner are in range")
     total += n * d
     pairs += n * m
@@ -56,6 +56,6 @@ for _ in range(t):
         row = line().split()
         need(len(row) == d + 1, "a bias and d weights")
         quarters(row, 10)
-need(total <= 60000 and pairs <= 900000, "the sums are in range")
+need(total <= 100000 and pairs <= 3600000, "the sums are in range")
 
 need(AT == len(DATA), "extra lines at the end")

@@ -1,10 +1,10 @@
-Ek tutor exam mein pass (`1`) aur fail (`-1`) students ke beech ek border kheenchta hai. Student whole numbers ki ek row $x$ hai, jaise padhai ke ghante aur solve kiye papers. Border wo saare points hain jahan $w \cdot x + b = 0$ hai. Jis taraf $w \cdot x + b$ positive hai, wo pass wali side hai.
+Ek tutor exam mein pass (`1`) aur fail (`-1`) students ke beech ek border kheenchta hai. Student whole numbers ki ek row $x$ hai, jaise padhai ke ghante aur solve kiye papers. Border ki jagah weights $w$ (row ke har number ke liye ek) aur ek aur number $b$ se tay hoti hai: border wo saare points hain jahan $w \cdot x + b = 0$ hai. Jis taraf $w \cdot x + b$ positive hai, wo pass wali side hai.
 
 Student $i$ ki **signed distance** batati hai ki wo border se kitna door hai:
 
 $$m_i = \frac{y_i\,(w \cdot x_i + b)}{\|w\|}, \qquad \|w\| = \sqrt{\sum_j w_j^2}$$
 
-Ye sahi side par positive hai aur galat side par negative. Border ka **gap** saare students mein sabse chhota $m_i$ hai, isliye koi galat side par ho to gap negative hota hai.
+Yahan $x_i$ student ki row hai, $y_i$ uska label (`1` ya `-1`) aur $\|w\|$ yaani $w$ ki length. Signed distance sahi side par positive hai aur galat side par negative. Border ka **gap** saare students mein sabse chhota $m_i$ hai, isliye koi galat side par ho to gap negative hota hai.
 
 Tutor border ko bina ghumaye khiska bhi sakta hai: $w$ wahi rehta hai aur sirf $b$ badalta hai, kisi bhi real number par.
 

@@ -33,7 +33,7 @@ Fifteen flats lie close to 2 times the size plus 3. The rent 516 is ignored, so 
 
 - A miss up to `tube` is bargaining and costs nothing.
 - Only the average miss from the judge's rule counts, so any sensible method passes.
-- Absurd rents sit on both sides: 12 times too high or 10 times too low.
+- Absurd rents sit on both sides: 12 or 3 times too high, or 10 times too low.
 
 > **Note:** Do not hunt for the wrong rows by hand. A cost that grows slowly does the work, because each row outside the tube pulls with the same strength.
 
@@ -47,7 +47,7 @@ The rents are 10, 11, 12, 13 and 144. Their mean, the smallest squared miss, is 
 
 ### Brute force
 
-Fit, weigh each row by one over its miss, and fit again, with plain loops. Forty rounds on 60,000 numbers take many seconds.
+Fit, weigh each row by one over its miss, and fit again, with plain loops. Forty rounds on 60,000 numbers work, but NumPy does the same about ten times faster.
 
 ### Optimal
 
@@ -63,6 +63,6 @@ Read the input, call `fair_rents`, and print what it returns.
 
 The time complexity is O(rounds · n · d²) and the extra space is O(n · d).
 
-Common mistake: Cleaning once with the standard deviation. Rents 12 times too high blow it up, so rents 3 times too high look normal and stay.
+Common mistake: Cleaning once with the standard deviation. Rents 12 times too high blow it up, so rents 3 times too high look normal and stay. Cutting the dearest and cheapest rents is no better: a small flat typed 3 times too high looks like a big one, and honest big flats are thrown away.
 
 **Let the cost grow in a straight line and a few absurd rows lose their power.**

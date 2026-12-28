@@ -33,7 +33,7 @@ Border 1 sirf doosri row ka payment leta hai, phir bhi pehli row aadhe hisse se 
 
 ### Brute force
 
-Teen loops: borders, rows, numbers. Bade test mein 18 million multiplication lagte hain, plain Python mein bahut dheema.
+Teen loops: borders, rows, numbers. Bade test mein 90 million multiplication lagte hain, plain Python mein bahut dheema.
 
 ### Optimal
 

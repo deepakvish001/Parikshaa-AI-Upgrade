@@ -33,7 +33,7 @@ Pandrah flats 2 guna size plus 3 ke paas hain. Kiraya 516 ka asar nahi hota, isl
 
 - `tube` tak ki chook mol-bhaav hai aur muft hai.
 - Sirf judge ke rule se average chook ginti hai, isliye har samajhdaar tareeka pass hota hai.
-- Bekaar kiraye dono taraf hain: 12 guna zyada ya 10 guna kam.
+- Bekaar kiraye dono taraf hain: 12 ya 3 guna zyada, ya 10 guna kam.
 
 > **Note:** Galat rows ko haath se mat dhoondho. Dheere badhne wali cost khud ye kaam karti hai, kyunki tube ke bahar har row barabar zor se kheenchti hai.
 
@@ -47,7 +47,7 @@ Kiraye 10, 11, 12, 13 aur 144 hain. Inka mean, yaani sabse kam squared chook, 38
 
 ### Brute force
 
-Fit karo, har row ko 1 bhaag uski chook ka weight do, phir fit karo, plain loops se. 60,000 numbers par chaalees round mein bahut seconds lagte hain.
+Fit karo, har row ko 1 bhaag uski chook ka weight do, phir fit karo, plain loops se. 60,000 numbers par chaalees round chal jaate hain, par NumPy wahi kaam lagbhag das guna tez karta hai.
 
 ### Optimal
 
@@ -63,6 +63,6 @@ Input padho, `fair_rents` ko call karo, aur jo wo lautaye use print karo.
 
 Time complexity O(rounds · n · d²) hai aur extra space O(n · d) hai.
 
-Aam galti: Standard deviation se ek hi baar safai karna. 12 guna wale kiraye use phula dete hain, isliye 3 guna wale kiraye aam lagte hain aur reh jaate hain.
+Aam galti: Standard deviation se ek hi baar safai karna. 12 guna wale kiraye use phula dete hain, isliye 3 guna wale kiraye aam lagte hain aur reh jaate hain. Sabse mehnge aur sabse saste kiraye hata dena bhi kaam nahi aata: 3 guna likha chhota flat bade flat jaisa lagta hai, aur sahi kiraye wale bade flats nikal jaate hain.
 
 **Cost ko seedhi line mein badhne do, aur thodi bekaar rows ki taakat khatam ho jaati hai.**

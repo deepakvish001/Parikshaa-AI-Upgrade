@@ -33,7 +33,7 @@ Border 1 pays for the second row only, yet the first row also pushes with half a
 
 ### Brute force
 
-Three loops: borders, rows, numbers. A large test needs 18 million multiplications, too slow in plain Python.
+Three loops: borders, rows, numbers. A large test needs 90 million multiplications, too slow in plain Python.
 
 ### Optimal
 
