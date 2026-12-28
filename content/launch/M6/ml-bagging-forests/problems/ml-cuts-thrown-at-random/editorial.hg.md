@@ -38,7 +38,7 @@ Baarish 2, 4, 8 aur yields 10, 20, 60. 0.5000001 se cut 2 + 0.5 · 6 = 5 ke paas
 
 ### Brute force
 
-Har column ke liye rows ki lists baanto aur saare variance saade Python mein nikaalo. 4000 rows, 5 columns, 20 trees aur 8 levels par 3 million se zyada baar row dekhni padti hai, wo bhi kai baar.
+Har column ke liye rows ki lists baanto aur saare variance saade Python mein nikaalo. 20000 rows, 5 columns, 96 trees aur 4 levels par 38 million se zyada baar row dekhni padti hai, wo bhi kai baar.
 
 ### Optimal
 
