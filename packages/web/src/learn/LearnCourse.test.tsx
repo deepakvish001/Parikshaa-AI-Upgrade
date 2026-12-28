@@ -934,7 +934,7 @@ describe("Learn's settings (migration 0097): what the site's staff turned on", (
     serve((["aaj", "plan", "practice", "courses", "study-plans", "contests"] as const).map((id) => setting(id, "on")));
     renderLearn(SITE, { launch: "switch" });
     const tabs = within(screen.getByRole("navigation", { name: en(T.phoneNav) }));
-    await waitFor(() => expect(tabs.getAllByRole("link").map((l) => l.textContent)).toEqual(["Today", "My Prep", "Problems", "Courses", "Contests"]));
+    await waitFor(() => expect(tabs.getAllByRole("link").map((l) => l.textContent)).toEqual(["Today", "My Prep", "DSA", "Courses", "Contests"]));
     expect(tabs.queryByRole("button")).toBeNull();
   });
 

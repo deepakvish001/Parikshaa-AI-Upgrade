@@ -212,7 +212,7 @@ export function earlyReads(site: string, pathname: string, search: string, signe
       return [`/problems?family=${head}&${lang}`, ...shell, ...(signedIn ? ["/lists"] : [])];
     case "practice":
     case "sql":
-      return [`/problems?family=dsa&${lang}`, `/tracks?${lang}`, ...shell, ...(signedIn ? ["/lists"] : [])];
+      return [`/problems?family=dsa&${lang}`, ...(head === "sql" ? [] : [`/tracks?${lang}`]), ...shell, ...(signedIn ? ["/lists"] : [])];
     case "problems":
       return slug === null ? shell : [`/problems/${slug}?${lang}&embeds=1`, ...shell];
     case "lessons":
