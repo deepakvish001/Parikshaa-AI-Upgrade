@@ -1,0 +1,505 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shifted-photos-same-answer",
+  "version": 1,
+  "title": "Shifted photos, one shared answer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1640,
+  "tags": {
+    "topics": [
+      "numpy",
+      "augmentation",
+      "regularisation"
+    ],
+    "patterns": [
+      "index-arrays",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are pad-and-crop augmentation and averaging a model's predictions over several views.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Regularising networks",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line of six numbers: `n`, `height`, `width`, `pad`, `views` and `classes`. Then come `n` lines, one photo each, row after row. Then `n` lines, one for each photo, with its `views` triples `top left flip` one after another. Then `classes` lines, each with the `height * width` weights of a class, and one line with the `classes` biases.",
+  "output_format": "For every photo: one line for each of its views with the pixels, row after row, and then one line with the averaged chances, 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `1 ≤ height, width ≤ 32`\n- `0 ≤ pad ≤ 40`\n- `1 ≤ views ≤ 16`\n- `2 ≤ classes ≤ 10`\n- `0 ≤ pixel ≤ 255, whole numbers`\n- `0 ≤ top, left ≤ 2 · pad`\n- `-50 ≤ weight, bias ≤ 50`\n- `n · views · height · width, added over all cases, ≤ 60000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "height",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "pad",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    },
+    {
+      "name": "views",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "classes",
+      "type": "int",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "name": "pixel",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 0,
+      "max": 80
+    },
+    {
+      "name": "left",
+      "type": "int",
+      "min": 0,
+      "max": 80
+    },
+    {
+      "name": "flip",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    },
+    {
+      "name": "bias",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one view of every photo; with `pad` 0 the only window is the photo itself.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flips-before-the-cut.py"
+      },
+      "expect": "WA",
+      "why": "Turns the padded photo around first and cuts the window after it, so a flipped view moves to the wrong side."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-the-scores.py"
+      },
+      "expect": "WA",
+      "why": "Averages the scores of the views and takes the softmax once, which is not the average of the chances."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wraps-around-the-edge.py"
+      },
+      "expect": "WA",
+      "why": "Shifts the photo with wrap-around, so pixels that leave on one side come back on the other instead of zeros."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-of-big-scores.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of the scores as they are, which overflows for scores in the thousands and gives nan."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 3 1 2 2\n1 2 3 4 5 6\n0 2 0 1 1 1\n0 0 0 0 0 0\n0 0 0 1 0 0\n0 -2\n",
+          "expected": "0 0 0 2 3 0\n3 2 1 6 5 4\n0.25899310 0.74100690\n",
+          "explanation": "View 1 looks one row up and one column right of the photo; view 2 is its mirror image. Class 1 scores 2 - 2 = 0 and 6 - 2 = 4, so its chances are 0.5 and 0.982014."
+        },
+        {
+          "input": "1\n2 1 2 0 1 2\n1 3\n2 2\n0 0 1\n0 0 0\n1 0\n0 1\n0 0\n",
+          "expected": "3 1\n0.88079708 0.11920292\n2 2\n0.50000000 0.50000000\n",
+          "explanation": "Without a border only the flip can change a photo. The first view is (3, 1) with a lead of 2 for class 0; the second photo is a draw."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0 1 2\n5\n0 0 0\n0.1\n0.3\n0 0\n",
+          "note": "one pixel, no border"
+        },
+        {
+          "input": "1\n1 1 1 1 2 2\n5\n0 0 0 1 1 1\n0.1\n0.3\n0 0.5\n",
+          "note": "one pixel, the window misses it once and hits it once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2 40 3 2\n9 8 7 6\n0 0 0 80 80 1 40 40 0\n0.1 0.2 0.3 0.4\n0.4 0.3 0.2 0.1\n0.5 -0.5\n",
+          "note": "far shifts leave only zeros, and the largest border"
+        },
+        {
+          "input": "1\n2 1 3 1 2 3\n255 255 255\n255 0 255\n1 1 0 1 0 1\n1 2 0 0 0 1\n50 50 50\n-50 -50 -50\n50 50 49.5\n50 -50 50\n",
+          "note": "the largest scores of both signs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 4 1 2 2\n1 2 3 4 5 6 7 8\n1 2 3 4 5 6 7 8\n1 0 1 1 2 1\n0 0 1 2 2 1\n0.5 0 0 0 0 0 0 0\n0 0 0 0.5 0 0 0 0\n0 0\n",
+          "note": "a flip and a shift together, both directions"
+        },
+        {
+          "input": "2\n1 1 5 2 2 2\n1 2 3 4 5\n2 0 1 2 4 0\n0.1 0.2 0.3 0.4 0.5\n0.5 0.4 0.3 0.2 0.1\n0 0\n1 5 1 2 2 2\n1 2 3 4 5\n0 2 1 4 2 0\n0.1 0.2 0.3 0.4 0.5\n0.5 0.4 0.3 0.2 0.1\n0 0\n",
+          "note": "one row and one column"
+        },
+        {
+          "input": "1\n1 1 2 0 2 2\n9 0\n0 0 0 0 0 1\n1 0\n0 1\n0 1\n",
+          "note": "two views that disagree strongly"
+        },
+        {
+          "input": "1\n1 2 3 1 2 3\n200 200 200 200 200 200\n1 1 0 1 1 1\n10 10 10 10 10 10\n10 10 10 10 10 10.005\n10 10 10 10 10 9.995\n0 0 0\n",
+          "note": "all scores very large and close to each other"
+        },
+        {
+          "input": "1\n2 2 3 1 2 4\n0 0 0 0 0 0\n0 0 0 0 0 0\n0 0 0 1 1 1\n2 2 1 2 0 0\n1 2 3 4 5 6\n6 5 4 3 2 1\n1 1 1 1 1 1\n2 2 2 2 2 2\n0 1 2 3\n",
+          "note": "a black photo: only the biases speak"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          4,
+          5,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          3,
+          5,
+          3,
+          3,
+          4,
+          "mirror"
+        ],
+        [
+          13,
+          40,
+          4,
+          3,
+          6,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          3,
+          4,
+          4,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          3,
+          3,
+          4,
+          1,
+          3,
+          "loud"
+        ],
+        [
+          16,
+          40,
+          2,
+          5,
+          6,
+          2,
+          5,
+          "mirror"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          25,
+          20,
+          30,
+          6,
+          4,
+          "full"
+        ],
+        [
+          22,
+          5,
+          10,
+          12,
+          16,
+          4,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          4,
+          7,
+          9,
+          3,
+          4,
+          "mirror"
+        ],
+        [
+          32,
+          50,
+          5,
+          8,
+          6,
+          3,
+          5,
+          "loud"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Make one view of one photo by hand on paper. Which row and which column of the padded photo does each of its pixels come from?",
+    "A view needs `height` row numbers and `width` column numbers. The start only shifts them, and a flip only reverses the column numbers.",
+    "Build the row numbers for all views as `(n, views, height, 1)` and the column numbers as `(n, views, 1, width)`, and pick everything from the padded batch at once. Take each view's largest score off before `exp`, and average only at the very end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · views · height · width · classes)",
+      "space": "O(height · width)",
+      "summary": "Build each view pixel by pixel from the photo, putting 0 where the window looks outside it, and score it with plain sums."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · views · height · width · classes)",
+      "space": "O(n · views · height · width)",
+      "summary": "Work out the row and column numbers of all windows, pick every view from the padded batch in one step, score them with one matrix product and average the chances."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A padded photo of a small hook shape on the left, with a window that slides to a new place in every step. The view cut out by the window, sometimes in a mirror, is on the right. The readouts show the model's chance for this view and the average so far.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"reach","kind":"choice","label":{"en":"Size of the shifts","hi-Latn":"Kitna khiske"},"values":["small","large"],"start":0},{"id":"mirror","kind":"choice","label":{"en":"Mirror","hi-Latn":"Sheesha"},"values":["never","every second"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Window at row 2, column 2. The model's chance is 0.97, the average of 1 views 0.97.","hi-Latn":"Window row 2, column 2 par. Model ka chance 0.97 hai, 1 views ka average 0.97."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,7,7,7,0],[0,0,0,7,0],[0,0,7,0,0],[0,0,7,0,0]],"tones":[[null,null,null,null,null],[null,"second","second","second",null],[null,null,null,"second",null],[null,null,"second",null,null],[null,null,"second",null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.97","tone":"second"},{"label":"Average so far","value":"0.97","tone":"main"}]},{"caption":{"en":"Window at row 2, column 1. The model's chance is 0.64, the average of 2 views 0.81.","hi-Latn":"Window row 2, column 1 par. Model ka chance 0.64 hai, 2 views ka average 0.81."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,7,7,7],[0,0,0,0,7],[0,0,0,7,0],[0,0,0,7,0]],"tones":[[null,null,null,null,null],[null,null,"second","second","second"],[null,null,null,null,"second"],[null,null,null,"second",null],[null,null,null,"second",null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.64","tone":"second"},{"label":"Average so far","value":"0.81","tone":"main"}]},{"caption":{"en":"Window at row 1, column 2. The model's chance is 0.68, the average of 3 views 0.76.","hi-Latn":"Window row 1, column 2 par. Model ka chance 0.68 hai, 3 views ka average 0.76."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,7,7,7,0],[0,0,0,7,0],[0,0,7,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"second","second","second",null],[null,null,null,"second",null],[null,null,"second",null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.68","tone":"second"},{"label":"Average so far","value":"0.76","tone":"main"}]},{"caption":{"en":"Window at row 2, column 3. The model's chance is 0.64, the average of 4 views 0.73.","hi-Latn":"Window row 2, column 3 par. Model ka chance 0.64 hai, 4 views ka average 0.73."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[7,7,7,0,0],[0,0,7,0,0],[0,7,0,0,0],[0,7,0,0,0]],"tones":[[null,null,null,null,null],["second","second","second",null,null],[null,null,"second",null,null],[null,"second",null,null,null],[null,"second",null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.64","tone":"second"},{"label":"Average so far","value":"0.73","tone":"main"}]},{"caption":{"en":"Window at row 3, column 2. The model's chance is 0.64, the average of 5 views 0.72.","hi-Latn":"Window row 3, column 2 par. Model ka chance 0.64 hai, 5 views ka average 0.72."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,7,7,7,0],[0,0,0,7,0],[0,0,7,0,0],[0,0,7,0,0],[0,0,0,0,0]],"tones":[[null,"second","second","second",null],[null,null,null,"second",null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.64","tone":"second"},{"label":"Average so far","value":"0.72","tone":"main"}]},{"caption":{"en":"Window at row 1, column 1. The model's chance is 0.51, the average of 6 views 0.68.","hi-Latn":"Window row 1, column 1 par. Model ka chance 0.51 hai, 6 views ka average 0.68."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,0,7,7,7],[0,0,0,0,7],[0,0,0,7,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,"second","second","second"],[null,null,null,null,"second"],[null,null,null,"second",null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.51","tone":"second"},{"label":"Average so far","value":"0.68","tone":"main"}]},{"caption":{"en":"Window at row 2, column 2. The model's chance is 0.97, the average of 7 views 0.72.","hi-Latn":"Window row 2, column 2 par. Model ka chance 0.97 hai, 7 views ka average 0.72."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,7,7,7,0],[0,0,0,7,0],[0,0,7,0,0],[0,0,7,0,0]],"tones":[[null,null,null,null,null],[null,"second","second","second",null],[null,null,null,"second",null],[null,null,"second",null,null],[null,null,"second",null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.97","tone":"second"},{"label":"Average so far","value":"0.72","tone":"main"}]},{"caption":{"en":"Window at row 3, column 3. The model's chance is 0.47, the average of 8 views 0.69.","hi-Latn":"Window row 3, column 3 par. Model ka chance 0.47 hai, 8 views ka average 0.69."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[7,7,7,0,0],[0,0,7,0,0],[0,7,0,0,0],[0,7,0,0,0],[0,0,0,0,0]],"tones":[["second","second","second",null,null],[null,null,"second",null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.47","tone":"second"},{"label":"Average so far","value":"0.69","tone":"main"}]},{"caption":{"en":"Window at row 1, column 3. The model's chance is 0.51, the average of 9 views 0.67.","hi-Latn":"Window row 1, column 3 par. Model ka chance 0.51 hai, 9 views ka average 0.67."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[7,7,7,0,0],[0,0,7,0,0],[0,7,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["second","second","second",null,null],[null,null,"second",null,null],[null,"second",null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.51","tone":"second"},{"label":"Average so far","value":"0.67","tone":"main"}]},{"caption":{"en":"Window at row 3, column 1. The model's chance is 0.47, the average of 10 views 0.65.","hi-Latn":"Window row 3, column 1 par. Model ka chance 0.47 hai, 10 views ka average 0.65."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,7,7,7],[0,0,0,0,7],[0,0,0,7,0],[0,0,0,7,0],[0,0,0,0,0]],"tones":[[null,null,"second","second","second"],[null,null,null,null,"second"],[null,null,null,"second",null],[null,null,null,"second",null],[null,null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.47","tone":"second"},{"label":"Average so far","value":"0.65","tone":"main"}]}]},{"frames":[{"caption":{"en":"Window at row 2, column 2. The model's chance is 0.97, the average of 1 views 0.97.","hi-Latn":"Window row 2, column 2 par. Model ka chance 0.97 hai, 1 views ka average 0.97."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,7,7,7,0],[0,0,0,7,0],[0,0,7,0,0],[0,0,7,0,0]],"tones":[[null,null,null,null,null],[null,"second","second","second",null],[null,null,null,"second",null],[null,null,"second",null,null],[null,null,"second",null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.97","tone":"second"},{"label":"Average so far","value":"0.97","tone":"main"}]},{"caption":{"en":"Window at row 2, column 1, then turned around. The model's chance is 0.64, the average of 2 views 0.81.","hi-Latn":"Window row 2, column 1 par, phir palti hui. Model ka chance 0.64 hai, 2 views ka average 0.81."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[7,7,7,0,0],[7,0,0,0,0],[0,7,0,0,0],[0,7,0,0,0]],"tones":[[null,null,null,null,null],["second","second","second",null,null],["second",null,null,null,null],[null,"second",null,null,null],[null,"second",null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.64","tone":"second"},{"label":"Average so far","value":"0.81","tone":"main"}]},{"caption":{"en":"Window at row 1, column 2. The model's chance is 0.68, the average of 3 views 0.76.","hi-Latn":"Window row 1, column 2 par. Model ka chance 0.68 hai, 3 views ka average 0.76."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,7,7,7,0],[0,0,0,7,0],[0,0,7,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"second","second","second",null],[null,null,null,"second",null],[null,null,"second",null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.68","tone":"second"},{"label":"Average so far","value":"0.76","tone":"main"}]},{"caption":{"en":"Window at row 2, column 3, then turned around. The model's chance is 0.64, the average of 4 views 0.73.","hi-Latn":"Window row 2, column 3 par, phir palti hui. Model ka chance 0.64 hai, 4 views ka average 0.73."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,7,7,7],[0,0,7,0,0],[0,0,0,7,0],[0,0,0,7,0]],"tones":[[null,null,null,null,null],[null,null,"second","second","second"],[null,null,"second",null,null],[null,null,null,"second",null],[null,null,null,"second",null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.64","tone":"second"},{"label":"Average so far","value":"0.73","tone":"main"}]},{"caption":{"en":"Window at row 3, column 2. The model's chance is 0.64, the average of 5 views 0.72.","hi-Latn":"Window row 3, column 2 par. Model ka chance 0.64 hai, 5 views ka average 0.72."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,7,7,7,0],[0,0,0,7,0],[0,0,7,0,0],[0,0,7,0,0],[0,0,0,0,0]],"tones":[[null,"second","second","second",null],[null,null,null,"second",null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.64","tone":"second"},{"label":"Average so far","value":"0.72","tone":"main"}]},{"caption":{"en":"Window at row 1, column 1, then turned around. The model's chance is 0.35, the average of 6 views 0.65.","hi-Latn":"Window row 1, column 1 par, phir palti hui. Model ka chance 0.35 hai, 6 views ka average 0.65."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[7,7,7,0,0],[7,0,0,0,0],[0,7,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["second","second","second",null,null],["second",null,null,null,null],[null,"second",null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.35","tone":"second"},{"label":"Average so far","value":"0.65","tone":"main"}]},{"caption":{"en":"Window at row 2, column 2. The model's chance is 0.97, the average of 7 views 0.70.","hi-Latn":"Window row 2, column 2 par. Model ka chance 0.97 hai, 7 views ka average 0.70."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,7,7,7,0],[0,0,0,7,0],[0,0,7,0,0],[0,0,7,0,0]],"tones":[[null,null,null,null,null],[null,"second","second","second",null],[null,null,null,"second",null],[null,null,"second",null,null],[null,null,"second",null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.97","tone":"second"},{"label":"Average so far","value":"0.70","tone":"main"}]},{"caption":{"en":"Window at row 3, column 3, then turned around. The model's chance is 0.64, the average of 8 views 0.69.","hi-Latn":"Window row 3, column 3 par, phir palti hui. Model ka chance 0.64 hai, 8 views ka average 0.69."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,7,7,7],[0,0,7,0,0],[0,0,0,7,0],[0,0,0,7,0],[0,0,0,0,0]],"tones":[[null,null,"second","second","second"],[null,null,"second",null,null],[null,null,null,"second",null],[null,null,null,"second",null],[null,null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.64","tone":"second"},{"label":"Average so far","value":"0.69","tone":"main"}]},{"caption":{"en":"Window at row 1, column 3. The model's chance is 0.51, the average of 9 views 0.67.","hi-Latn":"Window row 1, column 3 par. Model ka chance 0.51 hai, 9 views ka average 0.67."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[7,7,7,0,0],[0,0,7,0,0],[0,7,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["second","second","second",null,null],[null,null,"second",null,null],[null,"second",null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.51","tone":"second"},{"label":"Average so far","value":"0.67","tone":"main"}]},{"caption":{"en":"Window at row 3, column 1, then turned around. The model's chance is 0.31, the average of 10 views 0.64.","hi-Latn":"Window row 3, column 1 par, phir palti hui. Model ka chance 0.31 hai, 10 views ka average 0.64."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[7,7,7,0,0],[7,0,0,0,0],[0,7,0,0,0],[0,7,0,0,0],[0,0,0,0,0]],"tones":[["second","second","second",null,null],["second",null,null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.31","tone":"second"},{"label":"Average so far","value":"0.64","tone":"main"}]}]},{"frames":[{"caption":{"en":"Window at row 2, column 2. The model's chance is 0.97, the average of 1 views 0.97.","hi-Latn":"Window row 2, column 2 par. Model ka chance 0.97 hai, 1 views ka average 0.97."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,7,7,7,0],[0,0,0,7,0],[0,0,7,0,0],[0,0,7,0,0]],"tones":[[null,null,null,null,null],[null,"second","second","second",null],[null,null,null,"second",null],[null,null,"second",null,null],[null,null,"second",null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.97","tone":"second"},{"label":"Average so far","value":"0.97","tone":"main"}]},{"caption":{"en":"Window at row 0, column 2. The model's chance is 0.56, the average of 2 views 0.76.","hi-Latn":"Window row 0, column 2 par. Model ka chance 0.56 hai, 2 views ka average 0.76."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,7,7,7,0],[0,0,0,7,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"second","second","second",null],[null,null,null,"second",null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.56","tone":"second"},{"label":"Average so far","value":"0.76","tone":"main"}]},{"caption":{"en":"Window at row 2, column 4. The model's chance is 0.51, the average of 3 views 0.68.","hi-Latn":"Window row 2, column 4 par. Model ka chance 0.51 hai, 3 views ka average 0.68."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[7,7,0,0,0],[0,7,0,0,0],[7,0,0,0,0],[7,0,0,0,0]],"tones":[[null,null,null,null,null],["second","second",null,null,null],[null,"second",null,null,null],["second",null,null,null,null],["second",null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.51","tone":"second"},{"label":"Average so far","value":"0.68","tone":"main"}]},{"caption":{"en":"Window at row 4, column 1. The model's chance is 0.75, the average of 4 views 0.70.","hi-Latn":"Window row 4, column 1 par. Model ka chance 0.75 hai, 4 views ka average 0.70."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,7],[0,0,0,7,0],[0,0,0,7,0],[0,0,0,0,0],[0,0,0,0,0]],"tones":[[null,null,null,null,"second"],[null,null,null,"second",null],[null,null,null,"second",null],[null,null,null,null,null],[null,null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.75","tone":"second"},{"label":"Average so far","value":"0.70","tone":"main"}]},{"caption":{"en":"Window at row 0, column 0. The model's chance is 0.47, the average of 5 views 0.65.","hi-Latn":"Window row 0, column 0 par. Model ka chance 0.47 hai, 5 views ka average 0.65."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,7,7],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"second","second"],[null,null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.47","tone":"second"},{"label":"Average so far","value":"0.65","tone":"main"}]},{"caption":{"en":"Window at row 4, column 4. The model's chance is 0.42, the average of 6 views 0.61.","hi-Latn":"Window row 4, column 4 par. Model ka chance 0.42 hai, 6 views ka average 0.61."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,7,0,0,0],[7,0,0,0,0],[7,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],"tones":[[null,"second",null,null,null],["second",null,null,null,null],["second",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.42","tone":"second"},{"label":"Average so far","value":"0.61","tone":"main"}]},{"caption":{"en":"Window at row 2, column 0. The model's chance is 0.56, the average of 7 views 0.61.","hi-Latn":"Window row 2, column 0 par. Model ka chance 0.56 hai, 7 views ka average 0.61."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,7,7],[0,0,0,0,0],[0,0,0,0,7],[0,0,0,0,7]],"tones":[[null,null,null,null,null],[null,null,null,"second","second"],[null,null,null,null,null],[null,null,null,null,"second"],[null,null,null,null,"second"]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.56","tone":"second"},{"label":"Average so far","value":"0.61","tone":"main"}]},{"caption":{"en":"Window at row 1, column 3. The model's chance is 0.51, the average of 8 views 0.59.","hi-Latn":"Window row 1, column 3 par. Model ka chance 0.51 hai, 8 views ka average 0.59."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[7,7,7,0,0],[0,0,7,0,0],[0,7,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["second","second","second",null,null],[null,null,"second",null,null],[null,"second",null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.51","tone":"second"},{"label":"Average so far","value":"0.59","tone":"main"}]},{"caption":{"en":"Window at row 0, column 4. The model's chance is 0.42, the average of 9 views 0.58.","hi-Latn":"Window row 0, column 4 par. Model ka chance 0.42 hai, 9 views ka average 0.58."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[7,7,0,0,0],[0,7,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["second","second",null,null,null],[null,"second",null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.42","tone":"second"},{"label":"Average so far","value":"0.58","tone":"main"}]},{"caption":{"en":"Window at row 4, column 2. The model's chance is 0.60, the average of 10 views 0.58.","hi-Latn":"Window row 4, column 2 par. Model ka chance 0.60 hai, 10 views ka average 0.58."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,7,0],[0,0,7,0,0],[0,0,7,0,0],[0,0,0,0,0],[0,0,0,0,0]],"tones":[[null,null,null,"second",null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,null,null,null],[null,null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.60","tone":"second"},{"label":"Average so far","value":"0.58","tone":"main"}]}]},{"frames":[{"caption":{"en":"Window at row 2, column 2. The model's chance is 0.97, the average of 1 views 0.97.","hi-Latn":"Window row 2, column 2 par. Model ka chance 0.97 hai, 1 views ka average 0.97."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,7,7,7,0],[0,0,0,7,0],[0,0,7,0,0],[0,0,7,0,0]],"tones":[[null,null,null,null,null],[null,"second","second","second",null],[null,null,null,"second",null],[null,null,"second",null,null],[null,null,"second",null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.97","tone":"second"},{"label":"Average so far","value":"0.97","tone":"main"}]},{"caption":{"en":"Window at row 0, column 2, then turned around. The model's chance is 0.56, the average of 2 views 0.76.","hi-Latn":"Window row 0, column 2 par, phir palti hui. Model ka chance 0.56 hai, 2 views ka average 0.76."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,7,7,7,0],[0,7,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"second","second","second",null],[null,"second",null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.56","tone":"second"},{"label":"Average so far","value":"0.76","tone":"main"}]},{"caption":{"en":"Window at row 2, column 4. The model's chance is 0.51, the average of 3 views 0.68.","hi-Latn":"Window row 2, column 4 par. Model ka chance 0.51 hai, 3 views ka average 0.68."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[7,7,0,0,0],[0,7,0,0,0],[7,0,0,0,0],[7,0,0,0,0]],"tones":[[null,null,null,null,null],["second","second",null,null,null],[null,"second",null,null,null],["second",null,null,null,null],["second",null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.51","tone":"second"},{"label":"Average so far","value":"0.68","tone":"main"}]},{"caption":{"en":"Window at row 4, column 1, then turned around. The model's chance is 0.60, the average of 4 views 0.66.","hi-Latn":"Window row 4, column 1 par, phir palti hui. Model ka chance 0.60 hai, 4 views ka average 0.66."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null],[null,"main","main","main","main","main",null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[7,0,0,0,0],[0,7,0,0,0],[0,7,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],"tones":[["second",null,null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.60","tone":"second"},{"label":"Average so far","value":"0.66","tone":"main"}]},{"caption":{"en":"Window at row 0, column 0. The model's chance is 0.47, the average of 5 views 0.62.","hi-Latn":"Window row 0, column 0 par. Model ka chance 0.47 hai, 5 views ka average 0.62."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,7,7],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"second","second"],[null,null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.47","tone":"second"},{"label":"Average so far","value":"0.62","tone":"main"}]},{"caption":{"en":"Window at row 4, column 4, then turned around. The model's chance is 0.42, the average of 6 views 0.59.","hi-Latn":"Window row 4, column 4 par, phir palti hui. Model ka chance 0.42 hai, 6 views ka average 0.59."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,7,0],[0,0,0,0,7],[0,0,0,0,7],[0,0,0,0,0],[0,0,0,0,0]],"tones":[[null,null,null,"second",null],[null,null,null,null,"second"],[null,null,null,null,"second"],[null,null,null,null,null],[null,null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.42","tone":"second"},{"label":"Average so far","value":"0.59","tone":"main"}]},{"caption":{"en":"Window at row 2, column 0. The model's chance is 0.56, the average of 7 views 0.58.","hi-Latn":"Window row 2, column 0 par. Model ka chance 0.56 hai, 7 views ka average 0.58."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],["main","main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,7,7],[0,0,0,0,0],[0,0,0,0,7],[0,0,0,0,7]],"tones":[[null,null,null,null,null],[null,null,null,"second","second"],[null,null,null,null,null],[null,null,null,null,"second"],[null,null,null,null,"second"]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.56","tone":"second"},{"label":"Average so far","value":"0.58","tone":"main"}]},{"caption":{"en":"Window at row 1, column 3, then turned around. The model's chance is 0.68, the average of 8 views 0.60.","hi-Latn":"Window row 1, column 3 par, phir palti hui. Model ka chance 0.68 hai, 8 views ka average 0.60."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,"main","main","main","main","main",null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,0,7,7,7],[0,0,7,0,0],[0,0,0,7,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,"second","second","second"],[null,null,"second",null,null],[null,null,null,"second",null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.68","tone":"second"},{"label":"Average so far","value":"0.60","tone":"main"}]},{"caption":{"en":"Window at row 0, column 4. The model's chance is 0.42, the average of 9 views 0.58.","hi-Latn":"Window row 0, column 4 par. Model ka chance 0.42 hai, 9 views ka average 0.58."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,"main","main","main","main","main"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[7,7,0,0,0],[0,7,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["second","second",null,null,null],[null,"second",null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.42","tone":"second"},{"label":"Average so far","value":"0.58","tone":"main"}]},{"caption":{"en":"Window at row 4, column 2, then turned around. The model's chance is 0.60, the average of 10 views 0.58.","hi-Latn":"Window row 4, column 2 par, phir palti hui. Model ka chance 0.60 hai, 10 views ka average 0.58."},"panels":[{"type":"cells","rows":[["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","",7,7,7,"","",""],["","","","","",7,"","",""],["","","","",7,"","","",""],["","","","",7,"","","",""],["","","","","","","","",""],["","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null],[null,null,"main","main","main","main","main",null,null]],"title":{"en":"Padded photo and window","hi-Latn":"Padded photo aur window"}},{"type":"cells","rows":[[0,7,0,0,0],[0,0,7,0,0],[0,0,7,0,0],[0,0,0,0,0],[0,0,0,0,0]],"tones":[[null,"second",null,null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,null,null,null],[null,null,null,null,null]],"title":{"en":"The view","hi-Latn":"View"}}],"readouts":[{"label":"This view","value":"0.60","tone":"second"},{"label":"Average so far","value":"0.58","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you cut many shifted and flipped windows from a batch without a loop?",
+    "back": "Pad once, then index with row numbers `(n, views, height, 1)` and column numbers `(n, views, 1, width)`; a flip reverses the column numbers. For one answer average the chances of the views, not the scores."
+  },
+  "related": [
+    "ml-patch-swap-fair-label",
+    "ml-two-photos-one-label"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khiski hui photos, ek mila hua jawab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case chhe numbers ki line se shuru hota hai: `n`, `height`, `width`, `pad`, `views` aur `classes`. Phir `n` lines, har ek mein ek photo, row ke baad row. Phir `n` lines, har photo ke liye ek, jisme uske `views` triples `top left flip` ek ke baad ek hain. Phir `classes` lines, har ek mein ek class ke `height * width` weights, aur ek line mein `classes` biases.",
+      "output_format": "Har photo ke liye: uske har view ki ek line, pixels row ke baad row, aur phir average chances ki ek line, 8 decimals. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `1 ≤ height, width ≤ 32`\n- `0 ≤ pad ≤ 40`\n- `1 ≤ views ≤ 16`\n- `2 ≤ classes ≤ 10`\n- `0 ≤ pixel ≤ 255, whole numbers`\n- `0 ≤ top, left ≤ 2 · pad`\n- `-50 ≤ weight, bias ≤ 50`\n- `n · views · height · width, added over all cases, ≤ 60000`",
+      "statement_rules": {
+        "output_when_empty": "Har photo ka kam se kam ek view hota hai; `pad` 0 ho to window photo khud hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Kaagaz par ek photo ka ek view haath se banao. Uska har pixel padded photo ki kaunsi row aur kaunse column se aata hai?",
+        "Ek view ko `height` row numbers aur `width` column numbers chahiye. Start unhe bas khiskaata hai, aur flip bas column numbers ko ulta karta hai.",
+        "Saare views ke row numbers `(n, views, height, 1)` aur column numbers `(n, views, 1, width)` shape mein banao, aur padded batch se sab kuch ek saath utha lo. `exp` se pehle har view ka sabse bada score ghatao, aur average sabse ant mein lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har view ko photo se pixel by pixel banao, jahan window baahar dekhe wahan 0 rakho, aur saade sums se score nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari windows ke row aur column numbers nikaalo, padded batch se har view ek step mein utha lo, ek matrix product se score karo aur chances ka average lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "View 1 photo se ek row upar aur ek column daayein dekhta hai; view 2 uski sheeshe wali image hai. Class 1 ka score 2 - 2 = 0 aur 6 - 2 = 4 hai, isliye chances 0.5 aur 0.982014 hain."
+            },
+            {
+              "explanation": "Border na ho to sirf flip photo ko badal sakta hai. Pehla view (3, 1) hai, class 0 ko 2 ki badhat; doosri photo barabari par hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein ek chhoti hook jaisi shape ki padded photo, jisme window har step mein nayi jagah khisakti hai. Daayein window se kata view hai, kabhi sheeshe wala. Readouts is view par model ka chance aur ab tak ka average dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Batch se kai khiski aur palti hui windows bina loop ke kaise kaat-te hain?",
+        "back": "Ek baar pad karo, phir row numbers `(n, views, height, 1)` aur column numbers `(n, views, 1, width)` se index karo; flip column numbers ko ulta karta hai. Ek jawab ke liye views ke chances ka average lo, scores ka nahi."
+      }
+    }
+  }
+}
