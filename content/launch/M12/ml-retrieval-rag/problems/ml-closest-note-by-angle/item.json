@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-closest-note-by-angle",
+  "version": 1,
+  "title": "Notes that point the same way",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1280,
+  "tags": {
+    "topics": [
+      "numpy",
+      "dense-search",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "cosine-similarity",
+      "top-k"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is search by the cosine between two vectors.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Retrieval and RAG",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `q` and `k`. Then come `n` lines with the notes and `q` lines with the questions, `d` whole numbers in each.",
+  "output_format": "For every question one line with `k` pairs, best first: the number of the note, then its closeness with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000`\n- `1 ≤ d ≤ 64`\n- `1 ≤ q ≤ 300`\n- `1 ≤ k ≤ min(n, 20)`\n- `-99 ≤ every number ≤ 99`\n- `the sum of (n + q) · d over all cases ≤ 120000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -99,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one note and one question; a vector of zeros has closeness 0 with everything.",
+    "ties": "After rounding to 9 decimals, the smaller note number comes first.",
+    "floating": "The closeness is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-long-notes-win.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the question's length only, so a long note beats a short one that points the right way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-from-the-back.py"
+      },
+      "expect": "WA",
+      "why": "Sorts in rising order and reads it backwards, so among equal notes the largest number comes first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-note-breaks-it.py"
+      },
+      "expect": "WA",
+      "why": "Divides 0 by 0 for a note of zeros; the result is not a number, and such notes go to the end of the order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 2 2\n9 0\n1 1\n3 4\n0 0\n1 2\n-1 0\n",
+          "expected": "2 0.983870 1 0.948683\n3 0.000000 2 -0.600000\n",
+          "explanation": "For (1, 2) the note (3, 4) gives 11 / (√5 · 5) = 0.983870 and (1, 1) gives 0.948683; the long note (9, 0) gives only 0.447214. For (-1, 0) the note of zeros has closeness 0, and that is the best one."
+        },
+        {
+          "input": "1\n3 2 1 3\n2 4\n5 -1\n1 2\n3 6\n",
+          "expected": "0 1.000000 2 1.000000 1 0.263117\n",
+          "explanation": "Notes 0 and 2 point exactly the way the question does, so the smaller number comes first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n-5\n7\n",
+          "note": "one note, one number"
+        },
+        {
+          "input": "1\n2 3 1 2\n1 2 3\n-4 0 9\n0 0 0\n",
+          "note": "the question has only zeros"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 2 3\n99 99 99 99\n-99 -99 -99 -99\n99 -99 99 -99\n99 99 99 98\n-99 99 -99 99\n",
+          "note": "largest values, all signs"
+        },
+        {
+          "input": "1\n5 1 2 5\n3\n-3\n0\n99\n-1\n2\n-50\n",
+          "note": "one number a vector: only the sign is left"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2 1 4\n3 1\n99 33\n6 2\n1 3\n30 10\n9 3\n12 4\n",
+          "note": "the same direction in many lengths"
+        },
+        {
+          "input": "1\n4 3 1 4\n-1 -2 -3\n0 0 0\n1 2 3\n0 0 0\n1 1 1\n",
+          "note": "a zero note stands between good and bad ones"
+        },
+        {
+          "input": "1\n3 3 1 3\n0 5 0\n0 0 7\n0 1 1\n4 0 0\n",
+          "note": "all closeness values are 0: right angles"
+        },
+        {
+          "input": "1\n3 3 3 1\n9 1 0\n0 2 2\n1 0 1\n1 0 0\n0 1 0\n0 0 1\n",
+          "note": "as many notes as numbers in a vector: a wrong axis stays hidden in the shape"
+        },
+        {
+          "input": "1\n2 2 1 2\n90 -20\n1 1\n2 3\n",
+          "note": "a long poor note against a short good one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          4,
+          4,
+          8,
+          "mid"
+        ],
+        [
+          12,
+          40,
+          8,
+          3,
+          4,
+          8,
+          "tiny"
+        ],
+        [
+          13,
+          40,
+          8,
+          3,
+          4,
+          8,
+          "zero"
+        ],
+        [
+          14,
+          40,
+          9,
+          4,
+          3,
+          9,
+          "scaled"
+        ],
+        [
+          15,
+          30,
+          6,
+          3,
+          5,
+          6,
+          "minus"
+        ],
+        [
+          16,
+          30,
+          15,
+          7,
+          5,
+          15,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          32,
+          300,
+          20,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1500,
+          64,
+          300,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          60,
+          3,
+          10,
+          20,
+          "zero"
+        ],
+        [
+          32,
+          40,
+          60,
+          3,
+          10,
+          20,
+          "scaled"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the note (1, 2) and the note (10, 20). Should one of them win for any question? Check that your formula agrees.",
+    "One matrix product gives the top of the fraction for all questions and notes. A column of question lengths times a row of note lengths gives the bottom.",
+    "Where the bottom is 0, put any other number there before you divide: the top is 0 as well. For the order, sort the negative values with a sort that keeps equal ones in their old order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n · (d + log n))",
+      "space": "O(n)",
+      "summary": "For each question work out the closeness to every note with a plain loop and sort the pairs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q · n · (d + log n))",
+      "space": "O(q · n)",
+      "summary": "One matrix product gives all sums of products; divide by the table of lengths with the zeros guarded, round, and sort each row with a stable sort."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five notes drawn as arrows of different lengths from one point. The question's arrow turns around, and bars show how close each note's direction is to it. A second control makes the question longer.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"length","kind":"choice","label":{"en":"Length of the question","hi-Latn":"Sawaal ki lambai"},"values":["1","2","3.5"],"start":1}],"marks":[{"type":"arrows","pairs":[[0,0,1.1,1.2],[0,0,0.4,3.1],[0,0,-2.6,1.6],[0,0,-1,-0.6]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,3.6,0.7]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1,0]],"tone":"main"},{"type":"words","at":[3.993,0.7763],"text":{"en":"A"},"tone":"good"},{"type":"words","at":[1.37,1.495],"text":{"en":"B"},"tone":"mute"},{"type":"words","at":[0.4512,3.497],"text":{"en":"C"},"tone":"mute"},{"type":"words","at":[-2.941,1.81],"text":{"en":"D"},"tone":"mute"},{"type":"words","at":[-1.343,-0.8058],"text":{"en":"E"},"tone":"mute"},{"type":"arrows","pairs":[[0,0,3.6,0.7],[0,0,0.4,3.1],[0,0,-2.6,1.6],[0,0,-1,-0.6]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.1,1.2]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.866,0.5]],"tone":"main"},{"type":"words","at":[3.993,0.7763],"text":{"en":"A"},"tone":"mute"},{"type":"words","at":[1.37,1.495],"text":{"en":"B"},"tone":"good"},{"type":"arrows","pairs":[[0,0,0.5,0.866]],"tone":"main"},{"type":"arrows","pairs":[[0,0,3.6,0.7],[0,0,1.1,1.2],[0,0,-2.6,1.6],[0,0,-1,-0.6]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.4,3.1]],"tone":"good"},{"type":"arrows","pairs":[[0,0,6.123e-17,1]],"tone":"main"},{"type":"words","at":[0.4512,3.497],"text":{"en":"C"},"tone":"good"},{"type":"arrows","pairs":[[0,0,3.6,0.7],[0,0,1.1,1.2],[0,0,0.4,3.1],[0,0,-1,-0.6]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-2.6,1.6]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.5,0.866]],"tone":"main"},{"type":"words","at":[-2.941,1.81],"text":{"en":"D"},"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.866,0.5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,3.6,0.7],[0,0,1.1,1.2],[0,0,0.4,3.1],[0,0,-2.6,1.6]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-1,-0.6]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1,1.225e-16]],"tone":"main"},{"type":"words","at":[-1.343,-0.8058],"text":{"en":"E"},"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.866,-0.5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.5,-0.866]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.837e-16,-1]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.5,-0.866]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.866,-0.5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2,0]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.732,1]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1,1.732]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.225e-16,2]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1,1.732]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.732,1]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-2,2.449e-16]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.732,-1]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1,-1.732]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-3.674e-16,-2]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1,-1.732]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.732,-1]],"tone":"main"},{"type":"arrows","pairs":[[0,0,3.5,0]],"tone":"main"},{"type":"arrows","pairs":[[0,0,3.031,1.75]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.75,3.031]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.143e-16,3.5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.75,3.031]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-3.031,1.75]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-3.5,4.286e-16]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-3.031,-1.75]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.75,-3.031]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-6.429e-16,-3.5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.75,-3.031]],"tone":"main"},{"type":"arrows","pairs":[[0,0,3.031,-1.75]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"The question points to 0 degrees. Note A is closest: 0.98. Bars below 0 point away.","hi-Latn":"Sawaal 0 degree ki taraf hai. Note A sabse paas hai: 0.98. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,2,3,4,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.9816,0.6757,0.128,-0.8517,-0.8575],"range":[-1,1],"tones":["good","second","second","bad","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"A","tone":"good"},{"label":"Closeness","value":"0.98","tone":"good"},{"label":"Question length","value":"1","tone":"main"}]},{"caption":{"en":"The question points to 30 degrees. Note B is closest: 0.95. Bars below 0 point away.","hi-Latn":"Sawaal 30 degree ki taraf hai. Note B sabse paas hai: 0.95. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[8,9,10,11,12,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.9455,0.9538,0.6067,-0.4755,-0.9999],"range":[-1,1],"tones":["second","good","second","bad","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"B","tone":"good"},{"label":"Closeness","value":"0.95","tone":"good"},{"label":"Question length","value":"1","tone":"main"}]},{"caption":{"en":"The question points to 60 degrees. Note B is closest: 0.98. Bars below 0 point away.","hi-Latn":"Sawaal 60 degree ki taraf hai. Note B sabse paas hai: 0.98. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[8,9,13,11,12,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.6561,0.9763,0.9229,0.02805,-0.8743],"range":[-1,1],"tones":["second","good","second","second","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"B","tone":"good"},{"label":"Closeness","value":"0.98","tone":"good"},{"label":"Question length","value":"1","tone":"main"}]},{"caption":{"en":"The question points to 90 degrees. Note C is closest: 0.99. Bars below 0 point away.","hi-Latn":"Sawaal 90 degree ki taraf hai. Note C sabse paas hai: 0.99. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[14,15,16,11,4,17,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.1909,0.7372,0.9918,0.5241,-0.5145],"range":[-1,1],"tones":["second","second","good","second","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"C","tone":"good"},{"label":"Closeness","value":"0.99","tone":"good"},{"label":"Question length","value":"1","tone":"main"}]},{"caption":{"en":"The question points to 120 degrees. Note D is closest: 0.88. Bars below 0 point away.","hi-Latn":"Sawaal 120 degree ki taraf hai. Note D sabse paas hai: 0.88. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[18,19,20,11,4,5,21,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.3255,0.3005,0.7949,0.8797,-0.01682],"range":[-1,1],"tones":["bad","second","second","good","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"D","tone":"good"},{"label":"Closeness","value":"0.88","tone":"good"},{"label":"Question length","value":"1","tone":"main"}]},{"caption":{"en":"The question points to 150 degrees. Note D is closest: 1.00. Bars below 0 point away.","hi-Latn":"Sawaal 150 degree ki taraf hai. Note D sabse paas hai: 1.00. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[18,19,22,11,4,5,21,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.7547,-0.2166,0.3851,0.9996,0.4854],"range":[-1,1],"tones":["bad","bad","second","good","second"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"D","tone":"good"},{"label":"Closeness","value":"1.00","tone":"good"},{"label":"Question length","value":"1","tone":"main"}]},{"caption":{"en":"The question points to 180 degrees. Note E is closest: 0.86. Bars below 0 point away.","hi-Latn":"Sawaal 180 degree ki taraf hai. Note E sabse paas hai: 0.86. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[23,24,25,11,4,5,6,26],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.9816,-0.6757,-0.128,0.8517,0.8575],"range":[-1,1],"tones":["bad","bad","bad","second","good"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"E","tone":"good"},{"label":"Closeness","value":"0.86","tone":"good"},{"label":"Question length","value":"1","tone":"main"}]},{"caption":{"en":"The question points to 210 degrees. Note E is closest: 1.00. Bars below 0 point away.","hi-Latn":"Sawaal 210 degree ki taraf hai. Note E sabse paas hai: 1.00. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[23,24,27,11,4,5,6,26],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.9455,-0.9538,-0.6067,0.4755,0.9999],"range":[-1,1],"tones":["bad","bad","bad","second","good"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"E","tone":"good"},{"label":"Closeness","value":"1.00","tone":"good"},{"label":"Question length","value":"1","tone":"main"}]},{"caption":{"en":"The question points to 240 degrees. Note E is closest: 0.87. Bars below 0 point away.","hi-Latn":"Sawaal 240 degree ki taraf hai. Note E sabse paas hai: 0.87. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[23,24,28,11,4,5,6,26],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.6561,-0.9763,-0.9229,-0.02805,0.8743],"range":[-1,1],"tones":["bad","bad","bad","bad","good"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"E","tone":"good"},{"label":"Closeness","value":"0.87","tone":"good"},{"label":"Question length","value":"1","tone":"main"}]},{"caption":{"en":"The question points to 270 degrees. Note E is closest: 0.51. Bars below 0 point away.","hi-Latn":"Sawaal 270 degree ki taraf hai. Note E sabse paas hai: 0.51. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[23,24,29,11,4,5,6,26],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.1909,-0.7372,-0.9918,-0.5241,0.5145],"range":[-1,1],"tones":["bad","bad","bad","bad","good"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"E","tone":"good"},{"label":"Closeness","value":"0.51","tone":"good"},{"label":"Question length","value":"1","tone":"main"}]},{"caption":{"en":"The question points to 300 degrees. Note A is closest: 0.33. Bars below 0 point away.","hi-Latn":"Sawaal 300 degree ki taraf hai. Note A sabse paas hai: 0.33. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,30,3,4,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.3255,-0.3005,-0.7949,-0.8797,0.01682],"range":[-1,1],"tones":["good","bad","bad","bad","second"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"A","tone":"good"},{"label":"Closeness","value":"0.33","tone":"good"},{"label":"Question length","value":"1","tone":"main"}]},{"caption":{"en":"The question points to 330 degrees. Note A is closest: 0.75. Bars below 0 point away.","hi-Latn":"Sawaal 330 degree ki taraf hai. Note A sabse paas hai: 0.75. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,31,3,4,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.7547,0.2166,-0.3851,-0.9996,-0.4854],"range":[-1,1],"tones":["good","second","bad","bad","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"A","tone":"good"},{"label":"Closeness","value":"0.75","tone":"good"},{"label":"Question length","value":"1","tone":"main"}]}]},{"frames":[{"caption":{"en":"The question points to 0 degrees. Note A is closest: 0.98. Bars below 0 point away.","hi-Latn":"Sawaal 0 degree ki taraf hai. Note A sabse paas hai: 0.98. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,32,3,4,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.9816,0.6757,0.128,-0.8517,-0.8575],"range":[-1,1],"tones":["good","second","second","bad","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"A","tone":"good"},{"label":"Closeness","value":"0.98","tone":"good"},{"label":"Question length","value":"2","tone":"main"}]},{"caption":{"en":"The question points to 30 degrees. Note B is closest: 0.95. Bars below 0 point away.","hi-Latn":"Sawaal 30 degree ki taraf hai. Note B sabse paas hai: 0.95. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[8,9,33,11,12,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.9455,0.9538,0.6067,-0.4755,-0.9999],"range":[-1,1],"tones":["second","good","second","bad","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"B","tone":"good"},{"label":"Closeness","value":"0.95","tone":"good"},{"label":"Question length","value":"2","tone":"main"}]},{"caption":{"en":"The question points to 60 degrees. Note B is closest: 0.98. Bars below 0 point away.","hi-Latn":"Sawaal 60 degree ki taraf hai. Note B sabse paas hai: 0.98. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[8,9,34,11,12,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.6561,0.9763,0.9229,0.02805,-0.8743],"range":[-1,1],"tones":["second","good","second","second","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"B","tone":"good"},{"label":"Closeness","value":"0.98","tone":"good"},{"label":"Question length","value":"2","tone":"main"}]},{"caption":{"en":"The question points to 90 degrees. Note C is closest: 0.99. Bars below 0 point away.","hi-Latn":"Sawaal 90 degree ki taraf hai. Note C sabse paas hai: 0.99. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[14,15,35,11,4,17,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.1909,0.7372,0.9918,0.5241,-0.5145],"range":[-1,1],"tones":["second","second","good","second","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"C","tone":"good"},{"label":"Closeness","value":"0.99","tone":"good"},{"label":"Question length","value":"2","tone":"main"}]},{"caption":{"en":"The question points to 120 degrees. Note D is closest: 0.88. Bars below 0 point away.","hi-Latn":"Sawaal 120 degree ki taraf hai. Note D sabse paas hai: 0.88. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[18,19,36,11,4,5,21,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.3255,0.3005,0.7949,0.8797,-0.01682],"range":[-1,1],"tones":["bad","second","second","good","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"D","tone":"good"},{"label":"Closeness","value":"0.88","tone":"good"},{"label":"Question length","value":"2","tone":"main"}]},{"caption":{"en":"The question points to 150 degrees. Note D is closest: 1.00. Bars below 0 point away.","hi-Latn":"Sawaal 150 degree ki taraf hai. Note D sabse paas hai: 1.00. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[18,19,37,11,4,5,21,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.7547,-0.2166,0.3851,0.9996,0.4854],"range":[-1,1],"tones":["bad","bad","second","good","second"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"D","tone":"good"},{"label":"Closeness","value":"1.00","tone":"good"},{"label":"Question length","value":"2","tone":"main"}]},{"caption":{"en":"The question points to 180 degrees. Note E is closest: 0.86. Bars below 0 point away.","hi-Latn":"Sawaal 180 degree ki taraf hai. Note E sabse paas hai: 0.86. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[23,24,38,11,4,5,6,26],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.9816,-0.6757,-0.128,0.8517,0.8575],"range":[-1,1],"tones":["bad","bad","bad","second","good"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"E","tone":"good"},{"label":"Closeness","value":"0.86","tone":"good"},{"label":"Question length","value":"2","tone":"main"}]},{"caption":{"en":"The question points to 210 degrees. Note E is closest: 1.00. Bars below 0 point away.","hi-Latn":"Sawaal 210 degree ki taraf hai. Note E sabse paas hai: 1.00. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[23,24,39,11,4,5,6,26],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.9455,-0.9538,-0.6067,0.4755,0.9999],"range":[-1,1],"tones":["bad","bad","bad","second","good"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"E","tone":"good"},{"label":"Closeness","value":"1.00","tone":"good"},{"label":"Question length","value":"2","tone":"main"}]},{"caption":{"en":"The question points to 240 degrees. Note E is closest: 0.87. Bars below 0 point away.","hi-Latn":"Sawaal 240 degree ki taraf hai. Note E sabse paas hai: 0.87. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[23,24,40,11,4,5,6,26],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.6561,-0.9763,-0.9229,-0.02805,0.8743],"range":[-1,1],"tones":["bad","bad","bad","bad","good"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"E","tone":"good"},{"label":"Closeness","value":"0.87","tone":"good"},{"label":"Question length","value":"2","tone":"main"}]},{"caption":{"en":"The question points to 270 degrees. Note E is closest: 0.51. Bars below 0 point away.","hi-Latn":"Sawaal 270 degree ki taraf hai. Note E sabse paas hai: 0.51. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[23,24,41,11,4,5,6,26],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.1909,-0.7372,-0.9918,-0.5241,0.5145],"range":[-1,1],"tones":["bad","bad","bad","bad","good"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"E","tone":"good"},{"label":"Closeness","value":"0.51","tone":"good"},{"label":"Question length","value":"2","tone":"main"}]},{"caption":{"en":"The question points to 300 degrees. Note A is closest: 0.33. Bars below 0 point away.","hi-Latn":"Sawaal 300 degree ki taraf hai. Note A sabse paas hai: 0.33. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,42,3,4,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.3255,-0.3005,-0.7949,-0.8797,0.01682],"range":[-1,1],"tones":["good","bad","bad","bad","second"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"A","tone":"good"},{"label":"Closeness","value":"0.33","tone":"good"},{"label":"Question length","value":"2","tone":"main"}]},{"caption":{"en":"The question points to 330 degrees. Note A is closest: 0.75. Bars below 0 point away.","hi-Latn":"Sawaal 330 degree ki taraf hai. Note A sabse paas hai: 0.75. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,43,3,4,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.7547,0.2166,-0.3851,-0.9996,-0.4854],"range":[-1,1],"tones":["good","second","bad","bad","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"A","tone":"good"},{"label":"Closeness","value":"0.75","tone":"good"},{"label":"Question length","value":"2","tone":"main"}]}]},{"frames":[{"caption":{"en":"The question points to 0 degrees. Note A is closest: 0.98. Bars below 0 point away.","hi-Latn":"Sawaal 0 degree ki taraf hai. Note A sabse paas hai: 0.98. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,44,3,4,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.9816,0.6757,0.128,-0.8517,-0.8575],"range":[-1,1],"tones":["good","second","second","bad","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"A","tone":"good"},{"label":"Closeness","value":"0.98","tone":"good"},{"label":"Question length","value":"3.5","tone":"main"}]},{"caption":{"en":"The question points to 30 degrees. Note B is closest: 0.95. Bars below 0 point away.","hi-Latn":"Sawaal 30 degree ki taraf hai. Note B sabse paas hai: 0.95. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[8,9,45,11,12,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.9455,0.9538,0.6067,-0.4755,-0.9999],"range":[-1,1],"tones":["second","good","second","bad","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"B","tone":"good"},{"label":"Closeness","value":"0.95","tone":"good"},{"label":"Question length","value":"3.5","tone":"main"}]},{"caption":{"en":"The question points to 60 degrees. Note B is closest: 0.98. Bars below 0 point away.","hi-Latn":"Sawaal 60 degree ki taraf hai. Note B sabse paas hai: 0.98. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[8,9,46,11,12,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.6561,0.9763,0.9229,0.02805,-0.8743],"range":[-1,1],"tones":["second","good","second","second","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"B","tone":"good"},{"label":"Closeness","value":"0.98","tone":"good"},{"label":"Question length","value":"3.5","tone":"main"}]},{"caption":{"en":"The question points to 90 degrees. Note C is closest: 0.99. Bars below 0 point away.","hi-Latn":"Sawaal 90 degree ki taraf hai. Note C sabse paas hai: 0.99. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[14,15,47,11,4,17,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.1909,0.7372,0.9918,0.5241,-0.5145],"range":[-1,1],"tones":["second","second","good","second","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"C","tone":"good"},{"label":"Closeness","value":"0.99","tone":"good"},{"label":"Question length","value":"3.5","tone":"main"}]},{"caption":{"en":"The question points to 120 degrees. Note D is closest: 0.88. Bars below 0 point away.","hi-Latn":"Sawaal 120 degree ki taraf hai. Note D sabse paas hai: 0.88. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[18,19,48,11,4,5,21,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.3255,0.3005,0.7949,0.8797,-0.01682],"range":[-1,1],"tones":["bad","second","second","good","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"D","tone":"good"},{"label":"Closeness","value":"0.88","tone":"good"},{"label":"Question length","value":"3.5","tone":"main"}]},{"caption":{"en":"The question points to 150 degrees. Note D is closest: 1.00. Bars below 0 point away.","hi-Latn":"Sawaal 150 degree ki taraf hai. Note D sabse paas hai: 1.00. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[18,19,49,11,4,5,21,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.7547,-0.2166,0.3851,0.9996,0.4854],"range":[-1,1],"tones":["bad","bad","second","good","second"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"D","tone":"good"},{"label":"Closeness","value":"1.00","tone":"good"},{"label":"Question length","value":"3.5","tone":"main"}]},{"caption":{"en":"The question points to 180 degrees. Note E is closest: 0.86. Bars below 0 point away.","hi-Latn":"Sawaal 180 degree ki taraf hai. Note E sabse paas hai: 0.86. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[23,24,50,11,4,5,6,26],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.9816,-0.6757,-0.128,0.8517,0.8575],"range":[-1,1],"tones":["bad","bad","bad","second","good"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"E","tone":"good"},{"label":"Closeness","value":"0.86","tone":"good"},{"label":"Question length","value":"3.5","tone":"main"}]},{"caption":{"en":"The question points to 210 degrees. Note E is closest: 1.00. Bars below 0 point away.","hi-Latn":"Sawaal 210 degree ki taraf hai. Note E sabse paas hai: 1.00. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[23,24,51,11,4,5,6,26],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.9455,-0.9538,-0.6067,0.4755,0.9999],"range":[-1,1],"tones":["bad","bad","bad","second","good"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"E","tone":"good"},{"label":"Closeness","value":"1.00","tone":"good"},{"label":"Question length","value":"3.5","tone":"main"}]},{"caption":{"en":"The question points to 240 degrees. Note E is closest: 0.87. Bars below 0 point away.","hi-Latn":"Sawaal 240 degree ki taraf hai. Note E sabse paas hai: 0.87. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[23,24,52,11,4,5,6,26],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.6561,-0.9763,-0.9229,-0.02805,0.8743],"range":[-1,1],"tones":["bad","bad","bad","bad","good"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"E","tone":"good"},{"label":"Closeness","value":"0.87","tone":"good"},{"label":"Question length","value":"3.5","tone":"main"}]},{"caption":{"en":"The question points to 270 degrees. Note E is closest: 0.51. Bars below 0 point away.","hi-Latn":"Sawaal 270 degree ki taraf hai. Note E sabse paas hai: 0.51. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[23,24,53,11,4,5,6,26],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[-0.1909,-0.7372,-0.9918,-0.5241,0.5145],"range":[-1,1],"tones":["bad","bad","bad","bad","good"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"E","tone":"good"},{"label":"Closeness","value":"0.51","tone":"good"},{"label":"Question length","value":"3.5","tone":"main"}]},{"caption":{"en":"The question points to 300 degrees. Note A is closest: 0.33. Bars below 0 point away.","hi-Latn":"Sawaal 300 degree ki taraf hai. Note A sabse paas hai: 0.33. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,54,3,4,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.3255,-0.3005,-0.7949,-0.8797,0.01682],"range":[-1,1],"tones":["good","bad","bad","bad","second"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"A","tone":"good"},{"label":"Closeness","value":"0.33","tone":"good"},{"label":"Question length","value":"3.5","tone":"main"}]},{"caption":{"en":"The question points to 330 degrees. Note A is closest: 0.75. Bars below 0 point away.","hi-Latn":"Sawaal 330 degree ki taraf hai. Note A sabse paas hai: 0.75. 0 se neeche ke bars ulti taraf hain."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,55,3,4,5,6,7],"equal":true},{"type":"bars","names":["A","B","C","D","E"],"values":[0.7547,0.2166,-0.3851,-0.9996,-0.4854],"range":[-1,1],"tones":["good","second","bad","bad","bad"],"title":{"en":"Closeness to the question","hi-Latn":"Sawaal se closeness"}}],"readouts":[{"label":"Closest","value":"A","tone":"good"},{"label":"Closeness","value":"0.75","tone":"good"},{"label":"Question length","value":"3.5","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why are both vectors divided by their lengths before a dense search, and what is the trap?",
+    "back": "The dot product grows with length, so long notes would win without being on topic. Divided by both lengths it measures only direction. A vector of zeros has no direction: guard the division, or it gives not-a-number."
+  },
+  "related": [
+    "ml-did-the-shelf-show-it",
+    "ml-only-open-near-rooms",
+    "ml-two-librarians-one-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi disha dikhane wale notes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d`, `q` aur `k` ki line se shuru hota hai. Phir `n` lines mein notes aur `q` lines mein sawaal hain, har line mein `d` whole numbers.",
+      "output_format": "Har sawaal ke liye ek line mein `k` jode, sabse achha pehle: note ka number, phir uski closeness 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000`\n- `1 ≤ d ≤ 64`\n- `1 ≤ q ≤ 300`\n- `1 ≤ k ≤ min(n, 20)`\n- `-99 ≤ every number ≤ 99`\n- `the sum of (n + q) · d over all cases ≤ 120000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek note aur ek sawaal hamesha hota hai; zeros wale vector ki closeness sabke saath 0 hai.",
+        "ties": "9 decimals tak round karne ke baad barabar ho to chhote number wala note pehle.",
+        "floating": "Closeness 0.000001 ki chhoot ke saath dekhi jaati hai."
+      },
+      "hints": [
+        "Note (1, 2) aur note (10, 20) lo. Kya kisi sawaal ke liye unmein se ek ko jeetna chahiye? Dekho ki tumhara formula bhi yahi kehta hai.",
+        "Ek matrix product se saare sawaalon aur notes ke fraction ka upar wala hissa mil jaata hai. Sawaalon ki lambai ka column guna notes ki lambai ki row neeche wala hissa deta hai.",
+        "Jahan neeche 0 ho, wahan divide karne se pehle koi aur number rakh do: upar bhi 0 hi hai. Kram ke liye negative values ko aise sort se lagao jo barabar walon ka purana kram rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye har note ki closeness seedhe loop se nikalo aur jodon ko sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix product se products ke saare sums milte hain; zeros ko bacha kar lambaiyon ki table se divide karo, round karo, aur har row ko stable sort se lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "(1, 2) ke liye note (3, 4) 11 / (√5 · 5) = 0.983870 deta hai aur (1, 1) 0.948683; lamba note (9, 0) sirf 0.447214 deta hai. (-1, 0) ke liye zeros wale note ki closeness 0 hai, aur wahi sabse achhi hai."
+            },
+            {
+              "explanation": "Note 0 aur note 2 bilkul sawaal ki disha mein hain, isliye chhota number pehle aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch notes ek point se nikalte alag alag lambai ke arrows hain. Sawaal ka arrow ghoomta hai, aur bars dikhate hain ki har note ki disha uske kitne paas hai. Doosra control sawaal ko lamba karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Dense search se pehle dono vectors ko unki lambai se divide kyon karte hain, aur isme phandaa kya hai?",
+        "back": "Dot product lambai ke saath badhta hai, isliye lambe notes bina kaam ke bhi jeet jaate. Dono lambaiyon se divide karne par sirf disha bachti hai. Zeros wale vector ki disha nahi hoti: division ko bachao, warna not-a-number aata hai."
+      }
+    }
+  }
+}

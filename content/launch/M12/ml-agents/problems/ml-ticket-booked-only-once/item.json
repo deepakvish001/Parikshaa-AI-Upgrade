@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ticket-booked-only-once",
+  "version": 1,
+  "title": "Two seats for one order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "agents",
+      "retries"
+    ],
+    "patterns": [
+      "idempotency-key",
+      "exponential-backoff"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own booking desk, broken program, numbers and tests; the general idea of safe retries over an unreliable network.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Agents",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c`, the number of cases. Each case starts with a line `n`, `trains`, `tries`, `base`, `cap`; then a line with the seats of the trains 0 to `trains - 1`; then `n` lines, one order each: the order number, the traveller, the train and a word of `tries` letters that says what happens to each call. `o`: the call and its reply arrive. `l`: the call arrives, the reply is lost. `n`: the call itself is lost. `d`: the server is down. The program around your function plays the server.",
+  "output_format": "For every order one line: the status, the ticket and the seconds waited. After the orders of a case one line `seats` and the number of seats the server gave away.",
+  "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ n ≤ 5000`, and the sum of `n` over all cases is at most `5000`\n- `1 ≤ trains ≤ 20` and `0 ≤ seats ≤ 5000`\n- `1 ≤ tries ≤ 12`\n- `1 ≤ base ≤ 100` and `1 ≤ cap ≤ 1000`\n- `1 ≤ order ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "trains",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "base",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "seats",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "order",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "who",
+      "type": "string",
+      "note": "1 to 10 small letters"
+    },
+    {
+      "name": "script",
+      "type": "string",
+      "note": "as many letters o, l, n, d as there are tries"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one order.",
+    "no_answer": "An order without a ticket prints 0 as its ticket."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-key-for-every-try.py"
+      },
+      "expect": "WA",
+      "why": "Puts the number of the try into the key, so the server takes a repeated call for a new wish."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-key-from-the-trip.py"
+      },
+      "expect": "WA",
+      "why": "Builds the key from the traveller and the train, so a second order for the same train gets the first ticket."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-after-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Waits after every try that did not work, even after the last one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-reply-decides.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the last try, so an earlier timeout that may have booked a seat is forgotten."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 4 10 25\n5 1\n71 asha 0 lnoo\n72 asha 0 oooo\n73 ravi 1 dddd\n74 ravi 1 ndld\n",
+          "expected": "booked 1 30\nbooked 2 0\nfailed 0 55\nunsure 0 55\nseats 3\n",
+          "explanation": "Order 71 gets its seat in the first call, but hears of it only in the third, after 10 + 20 seconds. Order 72 is a new wish of the same traveller. Four tries have three waits: 10 + 20 + 25. Order 74 holds a seat without knowing it."
+        },
+        {
+          "input": "1\n3 1 2 3 100\n1\n5 meena 0 nd\n9 john 0 lo\n4 meena 0 do\n",
+          "expected": "unsure 0 3\nbooked 1 3\nfull 0 3\nseats 1\n",
+          "explanation": "The first call of order 5 was lost on the way, but the desk cannot know that, so the status is `unsure`. Order 9 takes the only seat and gets the same ticket in its second call."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n1\n1 a 0 o\n",
+          "note": "one order, one try, a reply"
+        },
+        {
+          "input": "1\n1 1 1 50 50\n1\n1 a 0 l\n",
+          "note": "one try and it is lost: no wait"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 12 100 1000\n5000\n1000000 asha 0 dddddddddddd\n1 asha 0 lllllllllllo\n",
+          "note": "twelve tries with the largest base and cap"
+        },
+        {
+          "input": "1\n2 1 5 9 4\n3\n10 ravi 0 ddddd\n11 ravi 0 dddoo\n",
+          "note": "the cap is under the base"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 3 2 9\n0 2\n1 a 0 loo\n2 a 0 lll\n3 a 1 dlo\n",
+          "note": "a train without seats"
+        },
+        {
+          "input": "1\n3 1 2 1 1\n2\n30 asha 0 lo\n20 asha 0 lo\n10 asha 0 lo\n",
+          "note": "the same traveller orders the same train three times"
+        },
+        {
+          "input": "1\n3 1 4 5 10\n4\n1 a 0 nddd\n2 a 0 lddd\n3 a 0 dddd\n",
+          "note": "a timeout first, then only refusals"
+        },
+        {
+          "input": "1\n2 1 2 7 7\n1\n8 john 0 ll\n9 ravi 0 oo\n",
+          "note": "the last seat goes to an order that never learns of it"
+        },
+        {
+          "input": "2\n1 1 2 4 4\n1\n6 a 0 lo\n1 1 2 4 4\n1\n6 a 0 lo\n",
+          "note": "two cases do not share memory"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "tight"
+        ],
+        [
+          13,
+          40,
+          8,
+          "down"
+        ],
+        [
+          14,
+          50,
+          10,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          10,
+          "tight"
+        ],
+        [
+          16,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          5000,
+          "lossy"
+        ],
+        [
+          32,
+          50,
+          100,
+          "down"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one order with the letters `lo` and follow it by hand. What does the server know when the second call arrives?",
+    "Look at what the program sends as the key. The server can only recognise a call it has seen before if something in it stays the same, and two different orders must not look alike.",
+    "Then check the other complaints one by one: how large a single wait can grow, what happens after the last try, and what you really know when one of the tries timed out."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * tries)",
+      "space": "O(trains)",
+      "summary": "Do not play the talk with the server at all: read from the letters of each order when a seat is first asked for and when the first reply arrives."
+    },
+    {
+      "name": "optimal",
+      "time": "O(tries) for an order",
+      "space": "O(1)",
+      "summary": "Send one key made from the order number with every try, wait only between tries and never longer than the cap, and remember whether any try timed out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two lines, the desk above and the server below, with time running to the right. Every try is an arrow down and, if all goes well, an arrow back up. Lost messages end in a cross, and the waits between tries grow.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"story","kind":"choice","label":{"en":"What the network does","hi-Latn":"Network kya karta hai"},"values":["reply lost","call lost","never a reply"],"start":0}],"marks":[{"type":"segments","pairs":[[0,1,12.5,1],[0,0,12.5,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,1,1,0]],"tone":"good"},{"type":"arrows","pairs":[[1,0,1.5,0.5]],"tone":"bad","dashed":true},{"type":"dots","points":[[1.5,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[2,0.94,4,1.06]],"tone":"third"},{"type":"words","at":[3,1.17],"text":{"en":"2 s"},"tone":"third"},{"type":"arrows","pairs":[[1,0,1.5,0.5],[4,1,4.5,0.5]],"tone":"bad","dashed":true},{"type":"dots","points":[[1.5,0.5],[4.5,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[2,0.94,4,1.06],[6,0.94,10,1.06]],"tone":"third"},{"type":"words","at":[8,1.17],"text":{"en":"4 s"},"tone":"third"},{"type":"arrows","pairs":[[0,1,1,0],[10,1,11,0],[11,0,12,1]],"tone":"good"},{"type":"segments","pairs":[[0,1,19.5,1],[0,0,19.5,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,1,0.5,0.5]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.5,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,1,0.5,0.5],[4,1,5,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.5,0.5],[5,0]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,1,0.5,0.5],[4,1,5,0],[10,1,10.5,0.5]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.5,0.5],[5,0],[10.5,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[2,0.94,4,1.06],[6,0.94,10,1.06],[12,0.94,17,1.06]],"tone":"third"},{"type":"words","at":[14.5,1.17],"text":{"en":"5 s"},"tone":"third"},{"type":"arrows","pairs":[[17,1,18,0],[18,0,19,1]],"tone":"good"},{"type":"arrows","pairs":[[0,1,1,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,0]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[4,1,5,0]],"tone":"good"},{"type":"arrows","pairs":[[0,1,1,0],[5,0,5.5,0.5]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,0],[5.5,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,1,1,0],[5,0,5.5,0.5],[10,1,10.5,0.5]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,0],[5.5,0.5],[10.5,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[4,1,5,0],[17,1,18,0]],"tone":"good"},{"type":"arrows","pairs":[[0,1,1,0],[5,0,5.5,0.5],[10,1,10.5,0.5],[18,0,18.5,0.5]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,0],[5.5,0.5],[10.5,0.5],[18.5,0.5]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Try 1. It holds a seat now, but the reply is lost.","hi-Latn":"Try 1. Ab seat uske paas pakki hai, par jawab kho gaya."},"panels":[{"type":"plot","x":[-0.3,12.5],"y":[-0.25,1.35],"marks":[0,1,2,3],"xLabel":"seconds","title":{"en":"Desk above, server below","hi-Latn":"Desk upar, server neeche"}}],"readouts":[{"label":"Desk sees","value":"timeout","tone":"bad"},{"label":"Seat held at server","value":"yes","tone":"second"},{"label":"Waited","value":"0 s","tone":"third"}]},{"caption":{"en":"After 2 s, try 2. The call is lost on the way. The server knows nothing.","hi-Latn":"2 s baad try 2. Call raaste mein kho gaya. Server ko kuch nahi pata."},"panels":[{"type":"plot","x":[-0.3,12.5],"y":[-0.25,1.35],"marks":[0,4,5,1,6,7],"xLabel":"seconds","title":{"en":"Desk above, server below","hi-Latn":"Desk upar, server neeche"}}],"readouts":[{"label":"Desk sees","value":"timeout","tone":"bad"},{"label":"Seat held at server","value":"yes","tone":"second"},{"label":"Waited","value":"2 s","tone":"third"}]},{"caption":{"en":"After 4 s, try 3. It holds the seat already, and the reply arrives.","hi-Latn":"4 s baad try 3. Seat uske paas pehle se pakki hai, aur jawab pahunch gaya."},"panels":[{"type":"plot","x":[-0.3,12.5],"y":[-0.25,1.35],"marks":[0,8,5,9,10,6,7],"xLabel":"seconds","title":{"en":"Desk above, server below","hi-Latn":"Desk upar, server neeche"}}],"readouts":[{"label":"Desk sees","value":"booked","tone":"good"},{"label":"Seat held at server","value":"yes","tone":"second"},{"label":"Waited","value":"6 s","tone":"third"}]}]},{"frames":[{"caption":{"en":"Try 1. The call is lost on the way. The server knows nothing.","hi-Latn":"Try 1. Call raaste mein kho gaya. Server ko kuch nahi pata."},"panels":[{"type":"plot","x":[-0.3,19.5],"y":[-0.25,1.35],"marks":[11,12,13],"xLabel":"seconds","title":{"en":"Desk above, server below","hi-Latn":"Desk upar, server neeche"}}],"readouts":[{"label":"Desk sees","value":"timeout","tone":"bad"},{"label":"Seat held at server","value":"no","tone":"second"},{"label":"Waited","value":"0 s","tone":"third"}]},{"caption":{"en":"After 2 s, try 2. The server is down and says so. Nothing is booked.","hi-Latn":"2 s baad try 2. Server down hai aur bata deta hai. Kuch book nahi hua."},"panels":[{"type":"plot","x":[-0.3,19.5],"y":[-0.25,1.35],"marks":[11,4,5,14,15],"xLabel":"seconds","title":{"en":"Desk above, server below","hi-Latn":"Desk upar, server neeche"}}],"readouts":[{"label":"Desk sees","value":"down","tone":"bad"},{"label":"Seat held at server","value":"no","tone":"second"},{"label":"Waited","value":"2 s","tone":"third"}]},{"caption":{"en":"After 4 s, try 3. The call is lost on the way. The server knows nothing.","hi-Latn":"4 s baad try 3. Call raaste mein kho gaya. Server ko kuch nahi pata."},"panels":[{"type":"plot","x":[-0.3,19.5],"y":[-0.25,1.35],"marks":[11,8,5,9,16,17],"xLabel":"seconds","title":{"en":"Desk above, server below","hi-Latn":"Desk upar, server neeche"}}],"readouts":[{"label":"Desk sees","value":"timeout","tone":"bad"},{"label":"Seat held at server","value":"no","tone":"second"},{"label":"Waited","value":"6 s","tone":"third"}]},{"caption":{"en":"After 5 s, try 4. It holds a seat now, and the reply arrives.","hi-Latn":"5 s baad try 4. Ab seat uske paas pakki hai, aur jawab pahunch gaya."},"panels":[{"type":"plot","x":[-0.3,19.5],"y":[-0.25,1.35],"marks":[11,18,5,9,19,20,16,17],"xLabel":"seconds","title":{"en":"Desk above, server below","hi-Latn":"Desk upar, server neeche"}}],"readouts":[{"label":"Desk sees","value":"booked","tone":"good"},{"label":"Seat held at server","value":"yes","tone":"second"},{"label":"Waited","value":"11 s","tone":"third"}]}]},{"frames":[{"caption":{"en":"Try 1. The server is down and says so. Nothing is booked.","hi-Latn":"Try 1. Server down hai aur bata deta hai. Kuch book nahi hua."},"panels":[{"type":"plot","x":[-0.3,19.5],"y":[-0.25,1.35],"marks":[11,21,22],"xLabel":"seconds","title":{"en":"Desk above, server below","hi-Latn":"Desk upar, server neeche"}}],"readouts":[{"label":"Desk sees","value":"down","tone":"bad"},{"label":"Seat held at server","value":"no","tone":"second"},{"label":"Waited","value":"0 s","tone":"third"}]},{"caption":{"en":"After 2 s, try 2. It holds a seat now, but the reply is lost.","hi-Latn":"2 s baad try 2. Ab seat uske paas pakki hai, par jawab kho gaya."},"panels":[{"type":"plot","x":[-0.3,19.5],"y":[-0.25,1.35],"marks":[11,4,5,23,24,25],"xLabel":"seconds","title":{"en":"Desk above, server below","hi-Latn":"Desk upar, server neeche"}}],"readouts":[{"label":"Desk sees","value":"timeout","tone":"bad"},{"label":"Seat held at server","value":"yes","tone":"second"},{"label":"Waited","value":"2 s","tone":"third"}]},{"caption":{"en":"After 4 s, try 3. The call is lost on the way. The server knows nothing.","hi-Latn":"4 s baad try 3. Call raaste mein kho gaya. Server ko kuch nahi pata."},"panels":[{"type":"plot","x":[-0.3,19.5],"y":[-0.25,1.35],"marks":[11,8,5,9,23,26,27],"xLabel":"seconds","title":{"en":"Desk above, server below","hi-Latn":"Desk upar, server neeche"}}],"readouts":[{"label":"Desk sees","value":"timeout","tone":"bad"},{"label":"Seat held at server","value":"yes","tone":"second"},{"label":"Waited","value":"6 s","tone":"third"}]},{"caption":{"en":"After 5 s, try 4. It holds the seat already, but the reply is lost.","hi-Latn":"5 s baad try 4. Seat uske paas pehle se pakki hai, par jawab kho gaya."},"panels":[{"type":"plot","x":[-0.3,19.5],"y":[-0.25,1.35],"marks":[11,18,5,9,19,28,29,30],"xLabel":"seconds","title":{"en":"Desk above, server below","hi-Latn":"Desk upar, server neeche"}}],"readouts":[{"label":"Desk sees","value":"timeout","tone":"bad"},{"label":"Seat held at server","value":"yes","tone":"second"},{"label":"Waited","value":"11 s","tone":"third"}]},{"caption":{"en":"The tries are over. The desk never saw a ticket, yet the server holds a seat.","hi-Latn":"Tries khatam. Desk ne ticket kabhi nahi dekha, phir bhi server ke paas seat pakki hai."},"panels":[{"type":"plot","x":[-0.3,19.5],"y":[-0.25,1.35],"marks":[11,18,5,9,19,28,29,30],"xLabel":"seconds","title":{"en":"Desk above, server below","hi-Latn":"Desk upar, server neeche"}}],"readouts":[{"label":"Desk sees","value":"no ticket","tone":"bad"},{"label":"Seat held at server","value":"yes","tone":"second"},{"label":"Waited","value":"11 s","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A booking call timed out. How do you try again without booking twice?",
+    "back": "Send the same key with every try of one order, and another key for another order. Wait longer each time up to a cap, not after the last try. If a try timed out and no reply came later, the result is unknown, not failed."
+  },
+  "related": [
+    "ml-desk-loop-knows-when-to-stop",
+    "ml-trip-form-check"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek order par do seats",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` hai, cases ki ginti. Har case ek line `n`, `trains`, `tries`, `base`, `cap` se shuru hota hai; phir ek line trains 0 se `trains - 1` ki seats ki; phir `n` lines, har ek mein ek order: order number, yaatri, train aur `tries` letters ka ek word jo batata hai ki har call ka kya hota hai. `o`: call aur jawab dono pahunchte hain. `l`: call pahunchta hai, jawab kho jaata hai. `n`: call hi kho jaata hai. `d`: server down hai. Function ke aas paas ka program server banta hai.",
+      "output_format": "Har order ke liye ek line: status, ticket aur intezaar ke seconds. Case ke orders ke baad ek line `seats` aur server ne kitni seats di, uski ginti.",
+      "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ n ≤ 5000`, aur sab cases mein `n` ka jod zyada se zyada `5000`\n- `1 ≤ trains ≤ 20` aur `0 ≤ seats ≤ 5000`\n- `1 ≤ tries ≤ 12`\n- `1 ≤ base ≤ 100` aur `1 ≤ cap ≤ 1000`\n- `1 ≤ order ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek order hamesha hota hai.",
+        "no_answer": "Bina ticket wale order ka ticket 0 print hota hai."
+      },
+      "hints": [
+        "Letters `lo` wala ek order lo aur haath se chalo. Doosra call pahunchne par server ko kya pata hai?",
+        "Dekho program key mein kya bhejta hai. Server pehle dekhe hue call ko tabhi pehchaan sakta hai jab usme kuch wahi rahe, aur do alag orders ek jaise nahi dikhne chahiye.",
+        "Phir baaki shikayatein ek ek karke dekho: ek intezaar kitna bada ho sakta hai, aakhri try ke baad kya hota hai, aur ek try timeout hone par tum sach mein kya jaante ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Server se baatcheet chalao hi mat: har order ke letters se padho ki seat pehli baar kab maangi gayi aur pehla jawab kab aaya."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har try ke saath order number se bani ek hi key bhejo, sirf tries ke beech ruko aur cap se zyada kabhi nahi, aur yaad rakho ki koi try timeout hua ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Order 71 ko pehle hi call mein seat mil jaati hai, par pata teesre mein chalta hai, 10 + 20 seconds baad. Order 72 usi yaatri ki nayi ichchha hai. Chaar tries mein teen intezaar hain: 10 + 20 + 25. Order 74 ke paas seat hai aur use pata nahi."
+            },
+            {
+              "explanation": "Order 5 ka pehla call raaste mein kho gaya, par desk ye jaan nahi sakta, isliye status `unsure` hai. Order 9 akeli seat leta hai aur doosre call mein wahi ticket paata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do lines, upar desk aur neeche server, samay daayein taraf chalta hai. Har try neeche jaata ek teer hai aur sab theek ho to upar aata ek teer. Khoye messages cross par khatam hote hain, aur tries ke beech ka intezaar badhta jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Booking call timeout ho gaya. Dobara kaise try karein ki do baar book na ho?",
+        "back": "Ek order ke har try ke saath wahi key bhejo, aur doosre order ke liye doosri key. Har baar zyada ruko, cap tak, par aakhri try ke baad nahi. Koi try timeout hua aur baad mein jawab na aaya to result pata nahi hai, fail nahi."
+      }
+    }
+  }
+}

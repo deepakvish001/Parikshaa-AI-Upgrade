@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-find-calls-in-a-reply",
+  "version": 1,
+  "title": "The orders inside a chatty reply",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1210,
+  "tags": {
+    "topics": [
+      "numpy",
+      "agents",
+      "tool-calls",
+      "parsing"
+    ],
+    "patterns": [
+      "state-machine",
+      "bracket-matching"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own call format, story and tests; the general idea of matching brackets while skipping quoted text.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Agents",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of replies. Each of the next `t` lines is one reply, written as a JSON string. The program around your function turns it back into plain text.",
+  "output_format": "For every reply first the number of orders, then one line per order: the name, then the JSON of `args` with sorted keys, or the word `broken`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ length ≤ 1000` for every reply, in plain ASCII characters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "reply",
+      "type": "string",
+      "note": "a JSON string whose text has 0 to 1000 ASCII characters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A reply without an order prints 0 and nothing more.",
+    "ties": "Orders are found from left to right, so the earliest start is always taken first.",
+    "case": "Only the letters a to z and the underscore make a name."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-braces-in-quotes-count.py"
+      },
+      "expect": "WA",
+      "why": "Counts every brace, so a brace written inside a quoted text ends the body too early or too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-backslash.py"
+      },
+      "expect": "WA",
+      "why": "Takes the quote after a backslash as the end of the text, so the rest of the text is read as code."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-up-after-an-open-body.py"
+      },
+      "expect": "WA",
+      "why": "Stops reading when a body never closes and loses the good orders that come after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-inside-a-closed-body.py"
+      },
+      "expect": "WA",
+      "why": "Goes on right behind the opening brace every time, so a text that mentions an order counts as one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n\"Sure! @search{\\\"from\\\":\\\"Pune\\\",\\\"day\\\":3} I will look. @pay{\\\"note\\\":\\\"use {UPI} }\\\"}\"\n\"Hold on @book{\\\"seat\\\":4 and then @pay{\\\"to\\\":7}\"\n",
+          "expected": "2\nsearch {\"day\": 3, \"from\": \"Pune\"}\npay {\"note\": \"use {UPI} }\"}\n2\nbook broken\npay {\"to\": 7}\n",
+          "explanation": "In reply 1 the braces in the note are only letters. In reply 2 the body of `book` never closes, so reading goes on right after its brace and finds `pay`."
+        },
+        {
+          "input": "2\n\"@note{\\\"say\\\":\\\"he wrote \\\\\\\"}\\\\\\\" and @pay{}\\\"} me@home{\\\"x\\\":{\\\"y\\\":[]}}\"\n\"@Book{\\\"n\\\":1} @pay {\\\"n\\\":2} @book{n:3}\"\n",
+          "expected": "2\nnote {\"say\": \"he wrote \\\"}\\\" and @pay{}\"}\nhome {\"x\": {\"y\": []}}\n1\nbook broken\n",
+          "explanation": "In reply 1 `@pay{}` stands inside a closed body, so it is no order. In reply 2 the first has a capital letter, the second a space before the brace, and the third is not JSON."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n\"\"\n",
+          "note": "an empty reply"
+        },
+        {
+          "input": "1\n\"@a{}\"\n",
+          "note": "the shortest order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n\"@\"\n\"@pay\"\n\"@pay{\"\n\"@{}\"\n",
+          "note": "starts at the very end of the reply"
+        },
+        {
+          "input": "2\n\"@a{}@b{}@c{\\\"x\\\":{}}\"\n\"}@a{}}{@b{}\"\n",
+          "note": "orders without any space between them"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n\"@a{\\\"p\\\":\\\"x\\\\\\\\\\\"} @b{\\\"q\\\":1}\"\n\"@a{\\\"p\\\":\\\"x\\\\\\\"} @b{\\\"q\\\":1}\"\n",
+          "note": "an escaped backslash right before the closing quote"
+        },
+        {
+          "input": "2\n\"@a{@b{\\\"x\\\":1}} @c{}\"\n\"@a{\\\"x\\\":1,} @c{\\\"x\\\":[1,2}\"\n",
+          "note": "a body that closes but is not JSON, with an order inside it"
+        },
+        {
+          "input": "1\n\"@a{\\\"b\\\":{\\\"c\\\":{\\\"d\\\":{\\\"e\\\":\\\"}\\\"}}}} tail }}\"\n",
+          "note": "deep braces"
+        },
+        {
+          "input": "1\n\"@a{ @b{ @c{\\\"x\\\":1} @d{\"\n",
+          "note": "several starts that never close"
+        },
+        {
+          "input": "2\n\"@seat_map{\\\"n\\\":2} @_{} @pay9{\\\"n\\\":1} @@pay{\\\"n\\\":1}\"\n\"talk \\\" with a quote @a{\\\"k\\\":\\\"v\\\"} and \\\\@b{}\"\n",
+          "note": "a name with underscores and one cut by a digit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          80,
+          "quotes"
+        ],
+        [
+          13,
+          30,
+          80,
+          "broken"
+        ],
+        [
+          14,
+          40,
+          120,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          100,
+          "quotes"
+        ],
+        [
+          16,
+          40,
+          120,
+          "broken"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          1000,
+          "broken"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          990,
+          "open"
+        ],
+        [
+          32,
+          60,
+          900,
+          "quotes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Finding the start is easy. The hard part is to say where the body ends: the first `}` is often not the right one.",
+    "Read one character at a time and remember two things: how many braces are open, and whether you are inside a quoted text.",
+    "Inside a quoted text only two characters matter: a backslash, which makes you skip one more character, and the `\"` that ends it. If the reply ends first, continue the search just behind the `{`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n)",
+      "summary": "For every start try each closing brace in turn, cut out all quoted texts and see whether the braces that are left balance."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * s)",
+      "space": "O(n)",
+      "summary": "From each start walk forward once with a brace count and an inside-quotes flag; the count reaches zero at the closing brace. Here s is the number of starts that never close, plus one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A reader moves along one order. A strip shows the characters around it, and below a step line shows how many braces are open. Quoted stretches are shaded.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"text","kind":"choice","label":{"en":"Reply","hi-Latn":"Reply"},"values":["closes","never closes"],"start":0}],"marks":[{"type":"line","points":[[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[2,0],[2,0],[2,0],[3,0],[3,0],[3,0],[4,0],[4,0],[4,1],[5,1]],"tone":"main"},{"type":"dots","points":[[5,1]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,6,3]],"tone":"mute"},{"type":"line","points":[[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[2,0],[2,0],[2,0],[3,0],[3,0],[3,0],[4,0],[4,0],[4,1],[5,1],[5,1],[5,1],[6,1]],"tone":"main"},{"type":"dots","points":[[6,1]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,10,3]],"tone":"mute"},{"type":"line","points":[[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[2,0],[2,0],[2,0],[3,0],[3,0],[3,0],[4,0],[4,0],[4,1],[5,1],[5,1],[5,1],[6,1],[6,1],[6,1],[7,1],[7,1],[7,1],[8,1],[8,1],[8,1],[9,1],[9,1],[9,1],[10,1]],"tone":"main"},{"type":"dots","points":[[10,1]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,10,3],[11,0,12,3]],"tone":"mute"},{"type":"line","points":[[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[2,0],[2,0],[2,0],[3,0],[3,0],[3,0],[4,0],[4,0],[4,1],[5,1],[5,1],[5,1],[6,1],[6,1],[6,1],[7,1],[7,1],[7,1],[8,1],[8,1],[8,1],[9,1],[9,1],[9,1],[10,1],[10,1],[10,1],[11,1],[11,1],[11,1],[12,1]],"tone":"main"},{"type":"dots","points":[[12,1]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,10,3],[11,0,17,3]],"tone":"mute"},{"type":"line","points":[[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[2,0],[2,0],[2,0],[3,0],[3,0],[3,0],[4,0],[4,0],[4,1],[5,1],[5,1],[5,1],[6,1],[6,1],[6,1],[7,1],[7,1],[7,1],[8,1],[8,1],[8,1],[9,1],[9,1],[9,1],[10,1],[10,1],[10,1],[11,1],[11,1],[11,1],[12,1],[12,1],[12,1],[13,1],[13,1],[13,1],[14,1],[14,1],[14,1],[15,1],[15,1],[15,1],[16,1],[16,1],[16,1],[17,1]],"tone":"main"},{"type":"dots","points":[[17,1]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,10,3],[11,0,22,3]],"tone":"mute"},{"type":"line","points":[[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[2,0],[2,0],[2,0],[3,0],[3,0],[3,0],[4,0],[4,0],[4,1],[5,1],[5,1],[5,1],[6,1],[6,1],[6,1],[7,1],[7,1],[7,1],[8,1],[8,1],[8,1],[9,1],[9,1],[9,1],[10,1],[10,1],[10,1],[11,1],[11,1],[11,1],[12,1],[12,1],[12,1],[13,1],[13,1],[13,1],[14,1],[14,1],[14,1],[15,1],[15,1],[15,1],[16,1],[16,1],[16,1],[17,1],[17,1],[17,1],[18,1],[18,1],[18,1],[19,1],[19,1],[19,1],[20,1],[20,1],[20,1],[21,1],[21,1],[21,1],[22,1]],"tone":"main"},{"type":"dots","points":[[22,1]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,10,3],[11,0,22,3],[23,0,24,3]],"tone":"mute"},{"type":"line","points":[[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[2,0],[2,0],[2,0],[3,0],[3,0],[3,0],[4,0],[4,0],[4,1],[5,1],[5,1],[5,1],[6,1],[6,1],[6,1],[7,1],[7,1],[7,1],[8,1],[8,1],[8,1],[9,1],[9,1],[9,1],[10,1],[10,1],[10,1],[11,1],[11,1],[11,1],[12,1],[12,1],[12,1],[13,1],[13,1],[13,1],[14,1],[14,1],[14,1],[15,1],[15,1],[15,1],[16,1],[16,1],[16,1],[17,1],[17,1],[17,1],[18,1],[18,1],[18,1],[19,1],[19,1],[19,1],[20,1],[20,1],[20,1],[21,1],[21,1],[21,1],[22,1],[22,1],[22,1],[23,1],[23,1],[23,1],[24,1]],"tone":"main"},{"type":"dots","points":[[24,1]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,10,3],[11,0,22,3],[23,0,27,3]],"tone":"mute"},{"type":"line","points":[[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[2,0],[2,0],[2,0],[3,0],[3,0],[3,0],[4,0],[4,0],[4,1],[5,1],[5,1],[5,1],[6,1],[6,1],[6,1],[7,1],[7,1],[7,1],[8,1],[8,1],[8,1],[9,1],[9,1],[9,1],[10,1],[10,1],[10,1],[11,1],[11,1],[11,1],[12,1],[12,1],[12,1],[13,1],[13,1],[13,1],[14,1],[14,1],[14,1],[15,1],[15,1],[15,1],[16,1],[16,1],[16,1],[17,1],[17,1],[17,1],[18,1],[18,1],[18,1],[19,1],[19,1],[19,1],[20,1],[20,1],[20,1],[21,1],[21,1],[21,1],[22,1],[22,1],[22,1],[23,1],[23,1],[23,1],[24,1],[24,1],[24,1],[25,1],[25,1],[25,1],[26,1],[26,1],[26,1],[27,1],[27,1],[27,1],[28,1],[28,1],[28,2],[29,2]],"tone":"main"},{"type":"dots","points":[[29,2]],"tone":"main","big":true},{"type":"rects","boxes":[[5,0,10,3],[11,0,22,3],[23,0,27,3],[29,0,33,3]],"tone":"mute"},{"type":"line","points":[[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[2,0],[2,0],[2,0],[3,0],[3,0],[3,0],[4,0],[4,0],[4,1],[5,1],[5,1],[5,1],[6,1],[6,1],[6,1],[7,1],[7,1],[7,1],[8,1],[8,1],[8,1],[9,1],[9,1],[9,1],[10,1],[10,1],[10,1],[11,1],[11,1],[11,1],[12,1],[12,1],[12,1],[13,1],[13,1],[13,1],[14,1],[14,1],[14,1],[15,1],[15,1],[15,1],[16,1],[16,1],[16,1],[17,1],[17,1],[17,1],[18,1],[18,1],[18,1],[19,1],[19,1],[19,1],[20,1],[20,1],[20,1],[21,1],[21,1],[21,1],[22,1],[22,1],[22,1],[23,1],[23,1],[23,1],[24,1],[24,1],[24,1],[25,1],[25,1],[25,1],[26,1],[26,1],[26,1],[27,1],[27,1],[27,1],[28,1],[28,1],[28,2],[29,2],[29,2],[29,2],[30,2],[30,2],[30,2],[31,2],[31,2],[31,2],[32,2],[32,2],[32,2],[33,2],[33,2],[33,2],[34,2],[34,2],[34,2],[35,2],[35,2],[35,1],[36,1]],"tone":"main"},{"type":"dots","points":[[36,1]],"tone":"main","big":true},{"type":"line","points":[[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[2,0],[2,0],[2,0],[3,0],[3,0],[3,0],[4,0],[4,0],[4,1],[5,1],[5,1],[5,1],[6,1],[6,1],[6,1],[7,1],[7,1],[7,1],[8,1],[8,1],[8,1],[9,1],[9,1],[9,1],[10,1],[10,1],[10,1],[11,1],[11,1],[11,1],[12,1],[12,1],[12,1],[13,1],[13,1],[13,1],[14,1],[14,1],[14,1],[15,1],[15,1],[15,1],[16,1],[16,1],[16,1],[17,1],[17,1],[17,1],[18,1],[18,1],[18,1],[19,1],[19,1],[19,1],[20,1],[20,1],[20,1],[21,1],[21,1],[21,1],[22,1],[22,1],[22,1],[23,1],[23,1],[23,1],[24,1],[24,1],[24,1],[25,1],[25,1],[25,1],[26,1],[26,1],[26,1],[27,1],[27,1],[27,1],[28,1],[28,1],[28,2],[29,2],[29,2],[29,2],[30,2],[30,2],[30,2],[31,2],[31,2],[31,2],[32,2],[32,2],[32,2],[33,2],[33,2],[33,2],[34,2],[34,2],[34,2],[35,2],[35,2],[35,1],[36,1],[36,1],[36,0],[37,0]],"tone":"main"},{"type":"dots","points":[[37,0]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0,0],[0,0],[1,0],[1,0],[1,0],[2,0],[2,0],[2,0],[3,0],[3,0],[3,0],[4,0],[4,0],[4,1],[5,1],[5,1],[5,1],[6,1],[6,1],[6,1],[7,1],[7,1],[7,1],[8,1],[8,1],[8,1],[9,1],[9,1],[9,1],[10,1],[10,1],[10,1],[11,1],[11,1],[11,1],[12,1],[12,1],[12,1],[13,1],[13,1],[13,1],[14,1],[14,1],[14,1],[15,1],[15,1],[15,1],[16,1],[16,1],[16,1],[17,1],[17,1],[17,1],[18,1],[18,1],[18,1],[19,1],[19,1],[19,1],[20,1],[20,1],[20,1],[21,1],[21,1],[21,1],[22,1],[22,1],[22,1],[23,1],[23,1],[23,1],[24,1],[24,1],[24,1],[25,1],[25,1],[25,1],[26,1],[26,1],[26,1],[27,1],[27,1],[27,1],[28,1],[28,1],[28,2],[29,2],[29,2],[29,2],[30,2],[30,2],[30,2],[31,2],[31,2],[31,2],[32,2],[32,2],[32,2],[33,2],[33,2],[33,2],[34,2],[34,2],[34,2],[35,2],[35,2],[35,1],[36,1],[36,1],[36,1],[37,1],[37,1],[37,1],[38,1],[38,1],[38,1],[39,1]],"tone":"main"},{"type":"dots","points":[[39,1]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"A brace opens: 1 open now.","hi-Latn":"Ek brace khula: ab 1 khule hain."},"panels":[{"type":"cells","rows":[["@","p","a","y","{","\"","f","o","r","\"",":","\"","t","e","a"]],"tones":[[null,null,null,null,"main",null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]},{"type":"plot","x":[0,40],"y":[0,3],"marks":[0,1],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"4"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"no","tone":"second"}]},{"caption":{"en":"A quoted text begins at place 5.","hi-Latn":"Place 5 par quoted text shuru hota hai."},"panels":[{"type":"cells","rows":[["@","p","a","y","{","\"","f","o","r","\"",":","\"","t","e","a"]],"tones":[[null,null,null,null,null,"main",null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]},{"type":"plot","x":[0,40],"y":[0,3],"marks":[2,3,4],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"5"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"yes","tone":"second"}]},{"caption":{"en":"The quoted text ends. Braces count again.","hi-Latn":"Quoted text khatam. Ab braces phir gine jaate hain."},"panels":[{"type":"cells","rows":[["a","y","{","\"","f","o","r","\"",":","\"","t","e","a","_","}"]],"tones":[[null,null,null,null,null,null,null,"main",null,null,null,null,null,null,null]],"colNames":["2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]},{"type":"plot","x":[0,40],"y":[0,3],"marks":[5,6,7],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"9"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"no","tone":"second"}]},{"caption":{"en":"A quoted text begins at place 11.","hi-Latn":"Place 11 par quoted text shuru hota hai."},"panels":[{"type":"cells","rows":[["{","\"","f","o","r","\"",":","\"","t","e","a","_","}","_","b"]],"tones":[[null,null,null,null,null,null,null,"main",null,null,null,null,null,null,null]],"colNames":["4","5","6","7","8","9","10","11","12","13","14","15","16","17","18"]},{"type":"plot","x":[0,40],"y":[0,3],"marks":[8,9,10],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"11"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"yes","tone":"second"}]},{"caption":{"en":"This brace is inside a quoted text: still 1 open.","hi-Latn":"Ye brace quoted text ke andar hai: ab bhi 1 khule hain."},"panels":[{"type":"cells","rows":[["\"",":","\"","t","e","a","_","}","_","b","u","n","\"",",","\""]],"tones":[[null,null,null,null,null,null,null,"main",null,null,null,null,null,null,null]],"colNames":["9","10","11","12","13","14","15","16","17","18","19","20","21","22","23"]},{"type":"plot","x":[0,40],"y":[0,3],"marks":[11,12,13],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"16"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"yes","tone":"second"}]},{"caption":{"en":"The quoted text ends. Braces count again.","hi-Latn":"Quoted text khatam. Ab braces phir gine jaate hain."},"panels":[{"type":"cells","rows":[["a","_","}","_","b","u","n","\"",",","\"","t","o","\"",":","{"]],"tones":[[null,null,null,null,null,null,null,"main",null,null,null,null,null,null,null]],"colNames":["14","15","16","17","18","19","20","21","22","23","24","25","26","27","28"]},{"type":"plot","x":[0,40],"y":[0,3],"marks":[14,15,16],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"21"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"no","tone":"second"}]},{"caption":{"en":"A quoted text begins at place 23.","hi-Latn":"Place 23 par quoted text shuru hota hai."},"panels":[{"type":"cells","rows":[["}","_","b","u","n","\"",",","\"","t","o","\"",":","{","\"","i"]],"tones":[[null,null,null,null,null,null,null,"main",null,null,null,null,null,null,null]],"colNames":["16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]},{"type":"plot","x":[0,40],"y":[0,3],"marks":[17,18,19],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"23"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"yes","tone":"second"}]},{"caption":{"en":"A brace opens: 2 open now.","hi-Latn":"Ek brace khula: ab 2 khule hain."},"panels":[{"type":"cells","rows":[["\"",",","\"","t","o","\"",":","{","\"","i","d","\"",":","7","}"]],"tones":[[null,null,null,null,null,null,null,"main",null,null,null,null,null,null,null]],"colNames":["21","22","23","24","25","26","27","28","29","30","31","32","33","34","35"]},{"type":"plot","x":[0,40],"y":[0,3],"marks":[20,21,22],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"28"},{"label":"Open","value":"2","tone":"main"},{"label":"In quotes","value":"no","tone":"second"}]},{"caption":{"en":"A brace closes: 1 open now.","hi-Latn":"Ek brace band hua: ab 1 khule hain."},"panels":[{"type":"cells","rows":[["o","\"",":","{","\"","i","d","\"",":","7","}","}","_","o","k"]],"tones":[[null,null,null,null,null,null,null,null,null,null,"main",null,null,null,null]],"colNames":["25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]},{"type":"plot","x":[0,40],"y":[0,3],"marks":[23,24,25],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"35"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"no","tone":"second"}]},{"caption":{"en":"The count is back at 0: the body ends at place 36.","hi-Latn":"Ginti wapas 0 par: body place 36 par khatam hoti hai."},"panels":[{"type":"cells","rows":[["o","\"",":","{","\"","i","d","\"",":","7","}","}","_","o","k"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,"main",null,null,null]],"colNames":["25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]},{"type":"plot","x":[0,40],"y":[0,3],"marks":[23,26,27],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"36"},{"label":"Open","value":"0","tone":"good"},{"label":"In quotes","value":"no","tone":"second"}]}]},{"frames":[{"caption":{"en":"A brace opens: 1 open now.","hi-Latn":"Ek brace khula: ab 1 khule hain."},"panels":[{"type":"cells","rows":[["@","p","a","y","{","\"","f","o","r","\"",":","\"","t","e","a"]],"tones":[[null,null,null,null,"main",null,null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]},{"type":"plot","x":[0,39],"y":[0,3],"marks":[0,1],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"4"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"no","tone":"second"}]},{"caption":{"en":"A quoted text begins at place 5.","hi-Latn":"Place 5 par quoted text shuru hota hai."},"panels":[{"type":"cells","rows":[["@","p","a","y","{","\"","f","o","r","\"",":","\"","t","e","a"]],"tones":[[null,null,null,null,null,"main",null,null,null,null,null,null,null,null,null]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]},{"type":"plot","x":[0,39],"y":[0,3],"marks":[2,3,4],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"5"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"yes","tone":"second"}]},{"caption":{"en":"The quoted text ends. Braces count again.","hi-Latn":"Quoted text khatam. Ab braces phir gine jaate hain."},"panels":[{"type":"cells","rows":[["a","y","{","\"","f","o","r","\"",":","\"","t","e","a","_","{"]],"tones":[[null,null,null,null,null,null,null,"main",null,null,null,null,null,null,null]],"colNames":["2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]},{"type":"plot","x":[0,39],"y":[0,3],"marks":[5,6,7],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"9"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"no","tone":"second"}]},{"caption":{"en":"A quoted text begins at place 11.","hi-Latn":"Place 11 par quoted text shuru hota hai."},"panels":[{"type":"cells","rows":[["{","\"","f","o","r","\"",":","\"","t","e","a","_","{","_","b"]],"tones":[[null,null,null,null,null,null,null,"main",null,null,null,null,null,null,null]],"colNames":["4","5","6","7","8","9","10","11","12","13","14","15","16","17","18"]},{"type":"plot","x":[0,39],"y":[0,3],"marks":[8,9,10],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"11"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"yes","tone":"second"}]},{"caption":{"en":"This brace is inside a quoted text: still 1 open.","hi-Latn":"Ye brace quoted text ke andar hai: ab bhi 1 khule hain."},"panels":[{"type":"cells","rows":[["\"",":","\"","t","e","a","_","{","_","b","u","n","\"",",","\""]],"tones":[[null,null,null,null,null,null,null,"main",null,null,null,null,null,null,null]],"colNames":["9","10","11","12","13","14","15","16","17","18","19","20","21","22","23"]},{"type":"plot","x":[0,39],"y":[0,3],"marks":[11,12,13],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"16"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"yes","tone":"second"}]},{"caption":{"en":"The quoted text ends. Braces count again.","hi-Latn":"Quoted text khatam. Ab braces phir gine jaate hain."},"panels":[{"type":"cells","rows":[["a","_","{","_","b","u","n","\"",",","\"","t","o","\"",":","{"]],"tones":[[null,null,null,null,null,null,null,"main",null,null,null,null,null,null,null]],"colNames":["14","15","16","17","18","19","20","21","22","23","24","25","26","27","28"]},{"type":"plot","x":[0,39],"y":[0,3],"marks":[14,15,16],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"21"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"no","tone":"second"}]},{"caption":{"en":"A quoted text begins at place 23.","hi-Latn":"Place 23 par quoted text shuru hota hai."},"panels":[{"type":"cells","rows":[["{","_","b","u","n","\"",",","\"","t","o","\"",":","{","\"","i"]],"tones":[[null,null,null,null,null,null,null,"main",null,null,null,null,null,null,null]],"colNames":["16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]},{"type":"plot","x":[0,39],"y":[0,3],"marks":[17,18,19],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"23"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"yes","tone":"second"}]},{"caption":{"en":"A brace opens: 2 open now.","hi-Latn":"Ek brace khula: ab 2 khule hain."},"panels":[{"type":"cells","rows":[["\"",",","\"","t","o","\"",":","{","\"","i","d","\"",":","7","}"]],"tones":[[null,null,null,null,null,null,null,"main",null,null,null,null,null,null,null]],"colNames":["21","22","23","24","25","26","27","28","29","30","31","32","33","34","35"]},{"type":"plot","x":[0,39],"y":[0,3],"marks":[20,21,22],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"28"},{"label":"Open","value":"2","tone":"main"},{"label":"In quotes","value":"no","tone":"second"}]},{"caption":{"en":"A brace closes: 1 open now.","hi-Latn":"Ek brace band hua: ab 1 khule hain."},"panels":[{"type":"cells","rows":[["t","o","\"",":","{","\"","i","d","\"",":","7","}","_","o","k"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,"main",null,null,null]],"colNames":["24","25","26","27","28","29","30","31","32","33","34","35","36","37","38"]},{"type":"plot","x":[0,39],"y":[0,3],"marks":[23,24,25],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"35"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"no","tone":"second"}]},{"caption":{"en":"The reply is over and 1 brace is still open: a broken order.","hi-Latn":"Reply khatam aur 1 brace abhi khula hai: toota hua order."},"panels":[{"type":"cells","rows":[["t","o","\"",":","{","\"","i","d","\"",":","7","}","_","o","k"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null,null,null,"main"]],"colNames":["24","25","26","27","28","29","30","31","32","33","34","35","36","37","38"]},{"type":"plot","x":[0,39],"y":[0,3],"marks":[23,28,29],"xLabel":"place in the reply","yLabel":"open braces"}],"readouts":[{"label":"Place","value":"38"},{"label":"Open","value":"1","tone":"main"},{"label":"In quotes","value":"no","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find where a tool call's body ends in free text?",
+    "back": "Walk with two memories: how many braces are open and whether you are inside quotes. In quotes only the backslash and the closing quote matter. The body ends when the count is back at zero."
+  },
+  "related": [
+    "ml-trip-form-check",
+    "ml-desk-loop-knows-when-to-stop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baaton ke beech chhupe orders",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, replies ki ginti. Agli `t` lines mein har line ek reply hai, JSON string ke roop mein. Function ke aas paas ka program use wapas saade text mein badalta hai.",
+      "output_format": "Har reply ke liye pehle orders ki ginti, phir har order ki ek line: naam, phir `args` ka JSON sorted keys ke saath, ya word `broken`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ length ≤ 1000` har reply ke liye, saade ASCII characters mein",
+      "statement_rules": {
+        "output_when_empty": "Bina order wale reply par 0 print hota hai aur kuch nahi.",
+        "ties": "Orders baayein se daayein milte hain, isliye sabse pehli shuruaat hamesha pehle li jaati hai.",
+        "case": "Naam mein sirf a se z tak ke letters aur underscore hote hain."
+      },
+      "hints": [
+        "Shuruaat dhoondhna aasaan hai. Mushkil ye batana hai ki body kahan khatam hoti hai: pehla `}` aksar sahi wala nahi hota.",
+        "Ek ek character padho aur do baatein yaad rakho: kitne braces khule hain, aur kya tum quoted text ke andar ho.",
+        "Quoted text ke andar sirf do characters ka matlab hai: backslash, jis par ek aur character chhodna hai, aur wo `\"` jo text khatam karta hai. Reply pehle khatam ho jaaye to `{` ke theek baad se khoj jaari rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shuruaat ke liye har band brace ko baari baari aazmao, saare quoted text kaat do aur dekho ki bache hue braces barabar hain ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har shuruaat se ek baar aage chalo, brace ki ginti aur quotes ke andar hone ka flag lekar; ginti zero hote hi band karne wala brace mil jaata hai. Yahan s un shuruaaton ki ginti hai jo band nahi hoti, plus ek."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Reply 1 mein note ke andar ke braces sirf letters hain. Reply 2 mein `book` ki body kabhi band nahi hoti, isliye padhna uske brace ke theek baad se jaari rehta hai aur `pay` milta hai."
+            },
+            {
+              "explanation": "Reply 1 mein `@pay{}` ek band body ke andar hai, isliye wo order nahi hai. Reply 2 mein pehle mein capital letter hai, doosre mein brace se pehle space, aur teesra JSON nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek reader order ke saath aage badhta hai. Ek patti uske aas paas ke characters dikhati hai, aur neeche ek line dikhati hai ki kitne braces khule hain. Quoted hisse shaded hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Free text mein tool call ki body kahan khatam hoti hai, ye kaise milta hai?",
+        "back": "Do baatein yaad rakh kar chalo: kitne braces khule hain aur kya quotes ke andar ho. Quotes mein sirf backslash aur band karne wala quote matter karta hai. Ginti zero par lautte hi body khatam."
+      }
+    }
+  }
+}

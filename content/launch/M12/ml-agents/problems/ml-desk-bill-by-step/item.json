@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-desk-bill-by-step",
+  "version": 1,
+  "title": "Why the tenth step costs the most",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1290,
+  "tags": {
+    "topics": [
+      "numpy",
+      "agents",
+      "cost"
+    ],
+    "patterns": [
+      "prefix-sum",
+      "group-by"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own ledger, story and tests; the general way hosted models charge for input, cached and output tokens.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Agents",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `n`, `tools`, `start`, `block`; then `p_in`, `p_cache`, `p_out`; then the `n` values of `out`; the `n` values of `res`; the `n` values of `tool`.",
+  "output_format": "For every case two lines with 6 decimals: the bills of the steps, then the bills of the tools, in rupees. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- The sum of `n` over all cases is at most `20000`\n- `1 ≤ tools ≤ 50`\n- `1 ≤ start ≤ 20000`\n- `1 ≤ block ≤ 4096`\n- `0 ≤ out, res ≤ 2000`\n- `0 ≤ p_cache ≤ p_in ≤ 1000` and `0 ≤ p_out ≤ 5000`, whole numbers",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "tools",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "block",
+      "type": "int",
+      "min": 1,
+      "max": 4096
+    },
+    {
+      "name": "p_in",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "p_cache",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "p_out",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "out",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "res",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "tool",
+      "type": "int",
+      "min": 0,
+      "max": 49
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step.",
+    "floating": "All bills are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-its-own-answer.py"
+      },
+      "expect": "WA",
+      "why": "Uses the running sum without the shift, so a step also pays for reading its own answer and result."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cache-without-blocks.py"
+      },
+      "expect": "WA",
+      "why": "Treats everything the step before read as cached and forgets that only whole blocks are kept."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tool-counted-once.py"
+      },
+      "expect": "WA",
+      "why": "Adds with an index array, where a tool that ran several times keeps only its last bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cached-paid-twice.py"
+      },
+      "expect": "WA",
+      "why": "Charges the cached tokens at the full price and then at the cache price as well."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 1000 100\n200 20 1000\n50 30 40\n220 500 10\n1 0 1\n",
+          "expected": "0.250000 0.104000 0.184000\n0.104000 0.434000\n",
+          "explanation": "Step 1 reads 1000 fresh tokens and writes 50. Step 2 reads 1270, of which 1000 are cached. Step 3 reads 1800, of which 1200 are cached, because 1270 holds 12 whole blocks of 100. Tool 1 ran in steps 1 and 3."
+        },
+        {
+          "input": "1\n2 3 900 1024\n500 50 2000\n100 0\n400 700\n2 2\n",
+          "expected": "0.650000 0.700000\n0.000000 0.000000 1.350000\n",
+          "explanation": "The 900 tokens of step 1 do not fill one block of 1024, so step 2 finds nothing in the cache and pays the full price for 1400 tokens. Tools 0 and 1 never ran."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1000 100\n100 10 1000\n200\n300\n0\n",
+          "note": "one step, one tool"
+        },
+        {
+          "input": "1\n1 2 7000 1\n1000 0 0\n0\n2000\n1\n",
+          "note": "one step that writes nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 512 512\n800 80 900\n112 200 5\n400 312 5\n0 0 0\n",
+          "note": "the conversation is exactly one block, then exactly two"
+        },
+        {
+          "input": "1\n3 2 20000 4096\n1000 1000 5000\n2000 2000 2000\n2000 2000 2000\n0 1 0\n",
+          "note": "the largest prices and a cache that costs as much as fresh tokens"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1023 1024\n400 40 100\n300 300\n700 700\n0 0\n",
+          "note": "one token short of a block"
+        },
+        {
+          "input": "1\n4 2 3000 100\n600 0 1200\n10 20 30 40\n55 65 75 85\n0 0 0 1\n",
+          "note": "a free cache"
+        },
+        {
+          "input": "1\n4 4 2500 1000\n300 30 700\n0 0 0 0\n0 0 0 0\n3 3 1 3\n",
+          "note": "steps that add nothing to the conversation"
+        },
+        {
+          "input": "1\n3 2 777 1\n900 90 100\n33 44 55\n101 202 303\n1 1 0\n",
+          "note": "blocks of one token: all that was read before is cached"
+        },
+        {
+          "input": "1\n5 9 1500 64\n250 25 1000\n90 80 70 60 50\n500 400 300 200 100\n4 4 4 4 8\n",
+          "note": "many tools, one of them used again and again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          8,
+          "exact"
+        ],
+        [
+          14,
+          30,
+          10,
+          "one"
+        ],
+        [
+          15,
+          40,
+          10,
+          "big"
+        ],
+        [
+          16,
+          50,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          "one"
+        ],
+        [
+          32,
+          40,
+          500,
+          "exact"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down by hand what steps 1, 2 and 3 read. How does each number come from the one before?",
+    "What a step reads is a running sum that leaves the step's own tokens out. The cached part of a step needs only the number that the step before read.",
+    "Shift the running sum by one place, cut the shifted values down to whole blocks, and price the three parts as arrays. For the tools you need a sum per group that also works when one tool ran many times."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every step add up the whole conversation again from its beginning and price it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + tools)",
+      "space": "O(n + tools)",
+      "summary": "A running sum shifted by one gives what every step reads; shifted once more and cut to blocks it gives the cached part, and a grouped sum gives the tools' bills."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One stacked bar per step: tokens read from the cache, tokens read fresh and tokens written. A second plot shows the total bill growing as the steps go on. The control changes how cheap a cached token is.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cache","kind":"choice","label":{"en":"Price of a cached token","hi-Latn":"Cached token ka daam"},"values":["free","a tenth","full price"],"start":1}],"marks":[{"type":"rects","boxes":[[0.65,0,1.35,500]],"tone":"main"},{"type":"rects","boxes":[[0.65,500,1.35,560]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.24]],"tone":"good"},{"type":"dots","points":[[1,0.24]],"tone":"good","big":true},{"type":"rects","boxes":[[1.65,0,2.35,400]],"tone":"mute"},{"type":"rects","boxes":[[0.65,0,1.35,500],[1.65,400,2.35,860]],"tone":"main"},{"type":"rects","boxes":[[0.65,500,1.35,560],[1.65,860,2.35,950]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.24],[2,0.513]],"tone":"good"},{"type":"dots","points":[[2,0.513]],"tone":"good","big":true},{"type":"rects","boxes":[[1.65,0,2.35,400],[2.65,0,3.35,800]],"tone":"mute"},{"type":"rects","boxes":[[0.65,0,1.35,500],[1.65,400,2.35,860],[2.65,800,3.35,1100]],"tone":"main"},{"type":"rects","boxes":[[0.65,500,1.35,560],[1.65,860,2.35,950],[2.65,1100,3.35,1140]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.24],[2,0.513],[3,0.663]],"tone":"good"},{"type":"dots","points":[[3,0.663]],"tone":"good","big":true},{"type":"rects","boxes":[[1.65,0,2.35,400],[2.65,0,3.35,800],[3.65,0,4.35,1000]],"tone":"mute"},{"type":"rects","boxes":[[0.65,0,1.35,500],[1.65,400,2.35,860],[2.65,800,3.35,1100],[3.65,1000,4.35,1560]],"tone":"main"},{"type":"rects","boxes":[[0.65,500,1.35,560],[1.65,860,2.35,950],[2.65,1100,3.35,1140],[3.65,1560,4.35,1680]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.24],[2,0.513],[3,0.663],[4,1.011]],"tone":"good"},{"type":"dots","points":[[4,1.011]],"tone":"good","big":true},{"type":"rects","boxes":[[1.65,0,2.35,400],[2.65,0,3.35,800],[3.65,0,4.35,1000],[4.65,0,5.35,1400]],"tone":"mute"},{"type":"rects","boxes":[[0.65,0,1.35,500],[1.65,400,2.35,860],[2.65,800,3.35,1100],[3.65,1000,4.35,1560],[4.65,1400,5.35,1780]],"tone":"main"},{"type":"rects","boxes":[[0.65,500,1.35,560],[1.65,860,2.35,950],[2.65,1100,3.35,1140],[3.65,1560,4.35,1680],[4.65,1780,5.35,1850]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.24],[2,0.513],[3,0.663],[4,1.011],[5,1.23]],"tone":"good"},{"type":"dots","points":[[5,1.23]],"tone":"good","big":true},{"type":"rects","boxes":[[1.65,0,2.35,400],[2.65,0,3.35,800],[3.65,0,4.35,1000],[4.65,0,5.35,1400],[5.65,0,6.35,1600]],"tone":"mute"},{"type":"rects","boxes":[[0.65,0,1.35,500],[1.65,400,2.35,860],[2.65,800,3.35,1100],[3.65,1000,4.35,1560],[4.65,1400,5.35,1780],[5.65,1600,6.35,2230]],"tone":"main"},{"type":"rects","boxes":[[0.65,500,1.35,560],[1.65,860,2.35,950],[2.65,1100,3.35,1140],[3.65,1560,4.35,1680],[4.65,1780,5.35,1850],[5.65,2230,6.35,2280]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.24],[2,0.513],[3,0.663],[4,1.011],[5,1.23],[6,1.494]],"tone":"good"},{"type":"dots","points":[[6,1.494]],"tone":"good","big":true},{"type":"rects","boxes":[[1.65,0,2.35,400],[2.65,0,3.35,800],[3.65,0,4.35,1000],[4.65,0,5.35,1400],[5.65,0,6.35,1600],[6.65,0,7.35,2200]],"tone":"mute"},{"type":"rects","boxes":[[0.65,0,1.35,500],[1.65,400,2.35,860],[2.65,800,3.35,1100],[3.65,1000,4.35,1560],[4.65,1400,5.35,1780],[5.65,1600,6.35,2230],[6.65,2200,7.35,2480]],"tone":"main"},{"type":"rects","boxes":[[0.65,500,1.35,560],[1.65,860,2.35,950],[2.65,1100,3.35,1140],[3.65,1560,4.35,1680],[4.65,1780,5.35,1850],[5.65,2230,6.35,2280],[6.65,2480,7.35,2560]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.24],[2,0.513],[3,0.663],[4,1.011],[5,1.23],[6,1.494],[7,1.698]],"tone":"good"},{"type":"dots","points":[[7,1.698]],"tone":"good","big":true},{"type":"rects","boxes":[[1.65,0,2.35,400],[2.65,0,3.35,800],[3.65,0,4.35,1000],[4.65,0,5.35,1400],[5.65,0,6.35,1600],[6.65,0,7.35,2200],[7.65,0,8.35,2400]],"tone":"mute"},{"type":"rects","boxes":[[0.65,0,1.35,500],[1.65,400,2.35,860],[2.65,800,3.35,1100],[3.65,1000,4.35,1560],[4.65,1400,5.35,1780],[5.65,1600,6.35,2230],[6.65,2200,7.35,2480],[7.65,2400,8.35,2820]],"tone":"main"},{"type":"rects","boxes":[[0.65,500,1.35,560],[1.65,860,2.35,950],[2.65,1100,3.35,1140],[3.65,1560,4.35,1680],[4.65,1780,5.35,1850],[5.65,2230,6.35,2280],[6.65,2480,7.35,2560],[7.65,2820,8.35,2930]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.24],[2,0.513],[3,0.663],[4,1.011],[5,1.23],[6,1.494],[7,1.698],[8,1.989]],"tone":"good"},{"type":"dots","points":[[8,1.989]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,0.24],[2,0.525]],"tone":"good"},{"type":"dots","points":[[2,0.525]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,0.24],[2,0.525],[3,0.699]],"tone":"good"},{"type":"dots","points":[[3,0.699]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,0.24],[2,0.525],[3,0.699],[4,1.077]],"tone":"good"},{"type":"dots","points":[[4,1.077]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,0.24],[2,0.525],[3,0.699],[4,1.077],[5,1.338]],"tone":"good"},{"type":"dots","points":[[5,1.338]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,0.24],[2,0.525],[3,0.699],[4,1.077],[5,1.338],[6,1.65]],"tone":"good"},{"type":"dots","points":[[6,1.65]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,0.24],[2,0.525],[3,0.699],[4,1.077],[5,1.338],[6,1.65],[7,1.92]],"tone":"good"},{"type":"dots","points":[[7,1.92]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,0.24],[2,0.525],[3,0.699],[4,1.077],[5,1.338],[6,1.65],[7,1.92],[8,2.283]],"tone":"good"},{"type":"dots","points":[[8,2.283]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,0.24],[2,0.633]],"tone":"good"},{"type":"dots","points":[[2,0.633]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,0.24],[2,0.633],[3,1.023]],"tone":"good"},{"type":"dots","points":[[3,1.023]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,0.24],[2,0.633],[3,1.023],[4,1.671]],"tone":"good"},{"type":"dots","points":[[4,1.671]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,0.24],[2,0.633],[3,1.023],[4,1.671],[5,2.31]],"tone":"good"},{"type":"dots","points":[[5,2.31]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,0.24],[2,0.633],[3,1.023],[4,1.671],[5,2.31],[6,3.054]],"tone":"good"},{"type":"dots","points":[[6,3.054]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,0.24],[2,0.633],[3,1.023],[4,1.671],[5,2.31],[6,3.054],[7,3.918]],"tone":"good"},{"type":"dots","points":[[7,3.918]],"tone":"good","big":true},{"type":"line","points":[[0,0],[1,0.24],[2,0.633],[3,1.023],[4,1.671],[5,2.31],[6,3.054],[7,3.918],[8,4.929]],"tone":"good"},{"type":"dots","points":[[8,4.929]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 1 reads 500 tokens, 0 of them cached, and writes 60: Rs 0.240.","hi-Latn":"Step 1 500 tokens padhta hai, unme 0 cached, aur 60 likhta hai: Rs 0.240."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[0,1],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[2,3],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.240","tone":"main"},{"label":"So far","value":"Rs 0.240","tone":"good"}]},{"caption":{"en":"Step 2 reads 860 tokens, 400 of them cached, and writes 90: Rs 0.273.","hi-Latn":"Step 2 860 tokens padhta hai, unme 400 cached, aur 90 likhta hai: Rs 0.273."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[4,5,6],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[7,8],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.273","tone":"main"},{"label":"So far","value":"Rs 0.513","tone":"good"}]},{"caption":{"en":"Step 3 reads 1100 tokens, 800 of them cached, and writes 40: Rs 0.150.","hi-Latn":"Step 3 1100 tokens padhta hai, unme 800 cached, aur 40 likhta hai: Rs 0.150."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[9,10,11],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[12,13],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.150","tone":"main"},{"label":"So far","value":"Rs 0.663","tone":"good"}]},{"caption":{"en":"Step 4 reads 1560 tokens, 1000 of them cached, and writes 120: Rs 0.348.","hi-Latn":"Step 4 1560 tokens padhta hai, unme 1000 cached, aur 120 likhta hai: Rs 0.348."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[14,15,16],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[17,18],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.348","tone":"main"},{"label":"So far","value":"Rs 1.011","tone":"good"}]},{"caption":{"en":"Step 5 reads 1780 tokens, 1400 of them cached, and writes 70: Rs 0.219.","hi-Latn":"Step 5 1780 tokens padhta hai, unme 1400 cached, aur 70 likhta hai: Rs 0.219."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[19,20,21],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[22,23],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.219","tone":"main"},{"label":"So far","value":"Rs 1.230","tone":"good"}]},{"caption":{"en":"Step 6 reads 2230 tokens, 1600 of them cached, and writes 50: Rs 0.264.","hi-Latn":"Step 6 2230 tokens padhta hai, unme 1600 cached, aur 50 likhta hai: Rs 0.264."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[24,25,26],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[27,28],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.264","tone":"main"},{"label":"So far","value":"Rs 1.494","tone":"good"}]},{"caption":{"en":"Step 7 reads 2480 tokens, 2200 of them cached, and writes 80: Rs 0.204.","hi-Latn":"Step 7 2480 tokens padhta hai, unme 2200 cached, aur 80 likhta hai: Rs 0.204."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[29,30,31],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[32,33],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.204","tone":"main"},{"label":"So far","value":"Rs 1.698","tone":"good"}]},{"caption":{"en":"Step 8 reads 2820 tokens, 2400 of them cached, and writes 110: Rs 0.291.","hi-Latn":"Step 8 2820 tokens padhta hai, unme 2400 cached, aur 110 likhta hai: Rs 0.291."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[34,35,36],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[37,38],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.291","tone":"main"},{"label":"So far","value":"Rs 1.989","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 1 reads 500 tokens, 0 of them cached, and writes 60: Rs 0.240.","hi-Latn":"Step 1 500 tokens padhta hai, unme 0 cached, aur 60 likhta hai: Rs 0.240."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[0,1],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[2,3],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.240","tone":"main"},{"label":"So far","value":"Rs 0.240","tone":"good"}]},{"caption":{"en":"Step 2 reads 860 tokens, 400 of them cached, and writes 90: Rs 0.285.","hi-Latn":"Step 2 860 tokens padhta hai, unme 400 cached, aur 90 likhta hai: Rs 0.285."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[4,5,6],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[39,40],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.285","tone":"main"},{"label":"So far","value":"Rs 0.525","tone":"good"}]},{"caption":{"en":"Step 3 reads 1100 tokens, 800 of them cached, and writes 40: Rs 0.174.","hi-Latn":"Step 3 1100 tokens padhta hai, unme 800 cached, aur 40 likhta hai: Rs 0.174."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[9,10,11],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[41,42],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.174","tone":"main"},{"label":"So far","value":"Rs 0.699","tone":"good"}]},{"caption":{"en":"Step 4 reads 1560 tokens, 1000 of them cached, and writes 120: Rs 0.378.","hi-Latn":"Step 4 1560 tokens padhta hai, unme 1000 cached, aur 120 likhta hai: Rs 0.378."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[14,15,16],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[43,44],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.378","tone":"main"},{"label":"So far","value":"Rs 1.077","tone":"good"}]},{"caption":{"en":"Step 5 reads 1780 tokens, 1400 of them cached, and writes 70: Rs 0.261.","hi-Latn":"Step 5 1780 tokens padhta hai, unme 1400 cached, aur 70 likhta hai: Rs 0.261."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[19,20,21],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[45,46],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.261","tone":"main"},{"label":"So far","value":"Rs 1.338","tone":"good"}]},{"caption":{"en":"Step 6 reads 2230 tokens, 1600 of them cached, and writes 50: Rs 0.312.","hi-Latn":"Step 6 2230 tokens padhta hai, unme 1600 cached, aur 50 likhta hai: Rs 0.312."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[24,25,26],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[47,48],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.312","tone":"main"},{"label":"So far","value":"Rs 1.650","tone":"good"}]},{"caption":{"en":"Step 7 reads 2480 tokens, 2200 of them cached, and writes 80: Rs 0.270.","hi-Latn":"Step 7 2480 tokens padhta hai, unme 2200 cached, aur 80 likhta hai: Rs 0.270."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[29,30,31],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[49,50],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.270","tone":"main"},{"label":"So far","value":"Rs 1.920","tone":"good"}]},{"caption":{"en":"Step 8 reads 2820 tokens, 2400 of them cached, and writes 110: Rs 0.363.","hi-Latn":"Step 8 2820 tokens padhta hai, unme 2400 cached, aur 110 likhta hai: Rs 0.363."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[34,35,36],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[51,52],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.363","tone":"main"},{"label":"So far","value":"Rs 2.283","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 1 reads 500 tokens, 0 of them cached, and writes 60: Rs 0.240.","hi-Latn":"Step 1 500 tokens padhta hai, unme 0 cached, aur 60 likhta hai: Rs 0.240."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[0,1],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[2,3],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.240","tone":"main"},{"label":"So far","value":"Rs 0.240","tone":"good"}]},{"caption":{"en":"Step 2 reads 860 tokens, 400 of them cached, and writes 90: Rs 0.393.","hi-Latn":"Step 2 860 tokens padhta hai, unme 400 cached, aur 90 likhta hai: Rs 0.393."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[4,5,6],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[53,54],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.393","tone":"main"},{"label":"So far","value":"Rs 0.633","tone":"good"}]},{"caption":{"en":"Step 3 reads 1100 tokens, 800 of them cached, and writes 40: Rs 0.390.","hi-Latn":"Step 3 1100 tokens padhta hai, unme 800 cached, aur 40 likhta hai: Rs 0.390."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[9,10,11],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[55,56],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.390","tone":"main"},{"label":"So far","value":"Rs 1.023","tone":"good"}]},{"caption":{"en":"Step 4 reads 1560 tokens, 1000 of them cached, and writes 120: Rs 0.648.","hi-Latn":"Step 4 1560 tokens padhta hai, unme 1000 cached, aur 120 likhta hai: Rs 0.648."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[14,15,16],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[57,58],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.648","tone":"main"},{"label":"So far","value":"Rs 1.671","tone":"good"}]},{"caption":{"en":"Step 5 reads 1780 tokens, 1400 of them cached, and writes 70: Rs 0.639.","hi-Latn":"Step 5 1780 tokens padhta hai, unme 1400 cached, aur 70 likhta hai: Rs 0.639."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[19,20,21],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[59,60],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.639","tone":"main"},{"label":"So far","value":"Rs 2.310","tone":"good"}]},{"caption":{"en":"Step 6 reads 2230 tokens, 1600 of them cached, and writes 50: Rs 0.744.","hi-Latn":"Step 6 2230 tokens padhta hai, unme 1600 cached, aur 50 likhta hai: Rs 0.744."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[24,25,26],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[61,62],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.744","tone":"main"},{"label":"So far","value":"Rs 3.054","tone":"good"}]},{"caption":{"en":"Step 7 reads 2480 tokens, 2200 of them cached, and writes 80: Rs 0.864.","hi-Latn":"Step 7 2480 tokens padhta hai, unme 2200 cached, aur 80 likhta hai: Rs 0.864."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[29,30,31],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[63,64],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 0.864","tone":"main"},{"label":"So far","value":"Rs 3.918","tone":"good"}]},{"caption":{"en":"Step 8 reads 2820 tokens, 2400 of them cached, and writes 110: Rs 1.011.","hi-Latn":"Step 8 2820 tokens padhta hai, unme 2400 cached, aur 110 likhta hai: Rs 1.011."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0,3164],"marks":[34,35,36],"xLabel":"step","yLabel":"tokens","title":{"en":"From below: cached, fresh, written","hi-Latn":"Neeche se: cached, naye, likhe"}},{"type":"plot","x":[0,8],"y":[0,5.323],"marks":[65,66],"xLabel":"step","yLabel":"rupees so far"}],"readouts":[{"label":"This step","value":"Rs 1.011","tone":"main"},{"label":"So far","value":"Rs 4.929","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does the bill of an agent grow faster than its number of steps?",
+    "back": "Every step reads the whole conversation again. What step k reads is a running sum shifted by one, so the total grows with the square of the steps. Caching makes the old part cheaper, but only in whole blocks."
+  },
+  "related": [
+    "ml-desk-loop-knows-when-to-stop",
+    "ml-long-trip-short-memory"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dasvan step sabse mehnga kyun",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `n`, `tools`, `start`, `block`; phir `p_in`, `p_cache`, `p_out`; phir `out` ki `n` values; `res` ki `n` values; `tool` ki `n` values.",
+      "output_format": "Har case ke liye 6 decimals ke saath do lines: steps ke bill, phir tools ke bill, rupaye mein. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- Sab cases mein `n` ka jod zyada se zyada `20000`\n- `1 ≤ tools ≤ 50`\n- `1 ≤ start ≤ 20000`\n- `1 ≤ block ≤ 4096`\n- `0 ≤ out, res ≤ 2000`\n- `0 ≤ p_cache ≤ p_in ≤ 1000` aur `0 ≤ p_out ≤ 5000`, poore numbers",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step hamesha hota hai.",
+        "floating": "Saare bills 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Haath se likho ki step 1, 2 aur 3 kitna padhte hain. Har number pichhle number se kaise aata hai?",
+        "Step jitna padhta hai wo ek running sum hai jisme us step ke apne tokens nahi hote. Cached hisse ke liye sirf wo number chahiye jo pichhle step ne padha.",
+        "Running sum ko ek jagah khiskao, khiski hui values ko poore blocks tak kaato, aur teeno hisson ka daam arrays mein lagao. Tools ke liye group ka aisa jod chahiye jo ek tool ke kai baar chalne par bhi sahi rahe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step ke liye poori baatcheet shuru se dobara jodo aur uska daam lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek jagah khiska running sum batata hai har step kitna padhta hai; ek baar aur khiska kar blocks tak kaato to cached hissa milta hai, aur group ka jod tools ke bill deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Step 1 mein 1000 naye tokens padhe jaate hain aur 50 likhe. Step 2 mein 1270 padhe, jinme 1000 cached hain. Step 3 mein 1800 padhe, jinme 1200 cached hain, kyunki 1270 mein 100 ke 12 poore blocks hain. Tool 1 step 1 aur 3 mein chala."
+            },
+            {
+              "explanation": "Step 1 ke 900 tokens 1024 ka ek block bhi nahi bharte, isliye step 2 ko cache mein kuch nahi milta aur 1400 tokens ka poora daam lagta hai. Tool 0 aur 1 kabhi nahi chale."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Har step ka ek stacked bar: cache se padhe tokens, naye padhe tokens aur likhe tokens. Doosra plot dikhata hai ki steps ke saath kul bill kaise badhta hai. Control batata hai ki cached token kitna sasta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ka bill steps ki ginti se tez kyun badhta hai?",
+        "back": "Har step poori baatcheet dobara padhta hai. Step k jitna padhta hai wo ek jagah khiska running sum hai, isliye kul kharch steps ke square ki tarah badhta hai. Cache purana hissa sasta karta hai, par sirf poore blocks mein."
+      }
+    }
+  }
+}
