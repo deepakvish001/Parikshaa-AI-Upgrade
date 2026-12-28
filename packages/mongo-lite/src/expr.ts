@@ -177,7 +177,33 @@ function operator(name: string, arg: Val, scope: Scope): Fn {
       : `Expression ${name} takes at least ${o.min} arguments, and at most ${o.max}, but ${list.length} were passed in.`);
   }
   const args = list.map((x) => compile(x, scope));
+  // These stop at the first null, and never look at what comes after it.
+  // The parts that never change are worked out together beforehand: all of them, or, where the order counts, those side by side.
+  const runs = COMMUTES.has(name) ? [list.filter(fixed)] : name === "$concat" || name === "$concatArrays" ? besides(list) : [];
+  for (const same of runs) {
+    if (!scope.failures || same.length < 2 || same.length === list.length) continue;
+    try {
+      o.body(same.map((x) => compile(x, scope)({ root: {}, vars: undefined })), scope, { root: {}, vars: undefined });
+    } catch (e) {
+      if (!(e instanceof MongoError)) throw e;
+      scope.failures.push(e.code === 238 ? e : err(e.code, `Failed to optimize pipeline :: caused by :: ${e.message}`));
+    }
+  }
+  if (IN_TURN.has(name)) return (env) => o.body(inTurn(args, env) as unknown as Val[], scope, env);
   return (env) => o.body(args.map((f) => f(env)), scope, env);
+}
+function besides(list: Val[]): Val[][] {
+  const out: Val[][] = [[]];
+  for (const x of list) {
+    if (fixed(x)) out.at(-1)!.push(x);
+    else out.push([]);
+  }
+  return out;
+}
+const COMMUTES = new Set(["$add", "$multiply", "$setUnion", "$setIntersection"]);
+const IN_TURN = new Set(["$add", "$multiply", "$concat", "$concatArrays", "$setUnion", "$setIntersection", "$bitAnd", "$bitOr", "$bitXor"]);
+function* inTurn(args: Fn[], env: Env): Generator<Val> {
+  for (const f of args) yield f(env);
 }
 
 /** An operator that takes a document of named parts. */
@@ -366,8 +392,15 @@ const lazy = (name: string, f: (args: Fn[], env: Env) => Val, min = 0, max = Inf
     return (env) => f(args, env);
   };
 };
-lazy("$and", (args, env) => args.every((f) => isTrue(f(env))));
-lazy("$or", (args, env) => args.some((f) => isTrue(f(env))));
+for (const [name, stops] of [["$and", false], ["$or", true]] as const) {
+  SPECIAL[name] = (arg, scope) => {
+    const list = Array.isArray(arg) ? arg : [arg];
+    const args = list.map((x) => compile(x, scope));
+    // One part that never changes may settle it for every document: then the others are not looked at.
+    if (list.some((x, i) => fixed(x) && (!isDoc(x) || "$literal" in x) && isTrue(args[i]!({ root: {}, vars: undefined })) === stops)) return () => stops;
+    return (env) => args.some((f) => isTrue(f(env)) === stops) === stops;
+  };
+}
 lazy("$ifNull", (args, env) => {
   for (const f of args.slice(0, -1)) {
     const v = f(env);
@@ -633,8 +666,10 @@ SPECIAL["$zip"] = (arg, scope) => {
   const inputs: Fn[] = arg["inputs"].map((x: Val) => compile(x, scope));
   const defaults: Fn[] | undefined = arg["defaults"]?.map((x: Val) => compile(x, scope));
   return (env) => {
-    const lists = inputs.map((f) => f(env));
-    for (const l of lists) {
+    const lists: Val[] = [];
+    for (const f of inputs) {
+      const l = f(env);
+      lists.push(l);
       if (nil(l)) return null;
       if (!Array.isArray(l)) throw err(34468, `$zip found a non-array expression in input: ${show(l)}`);
     }

@@ -5,8 +5,8 @@ import { bind, compile, type Env, type Scope, userName } from "./expr.js";
 import { type Match, parse, type Seen } from "./match.js";
 import { parseProjection } from "./project.js";
 import { type Ask, explainFind, type Ordered, read } from "./plan.js";
-import { checkStages, type Context, matchOptions, pipeline, readSort, type Stage } from "./stages.js";
-import { Collection, type Index, indexName, makeIndex, Store, withId } from "./store.js";
+import { checkStages, type Context, joined, matchOptions, pipeline, readSort, type Stage } from "./stages.js";
+import { Collection, type Index, indexName, keysOf, makeIndex, Store, withId } from "./store.js";
 import { Blocked, Sessions, type Transaction } from "./transactions.js";
 import { fromFilter, NeedsId, parseUpdate, unchanged, type Update } from "./update.js";
 import { compare, type Doc, isDoc, isNumber, keyOf, Long, own, put, same, show, Timestamp, typeName, type Val } from "./values.js";
@@ -138,8 +138,9 @@ export class Engine {
   }
 
   /** What a pipeline begins from: its first `$match` and `$sort` are the collection's to answer, as a find would. */
-  private start(coll: Collection | undefined, stages: Doc[], ctx: Context, hint: Val): Ordered & { ask: Ask; taken: number } {
+  private start(coll: Collection | undefined, given: Doc[], ctx: Context, hint: Val): Ordered & { ask: Ask; taken: number } {
     let taken = 0;
+    const stages = joined(given);
     const first = own(stages[0] ?? {}, "$match");
     if (first !== undefined) taken++;
     const sort = own(stages[taken] ?? {}, "$sort");
@@ -259,17 +260,19 @@ export class Engine {
       const seen = new Map<string, Val>();
       const coll = this.collection(c, this.name(c));
       const found = this.read(coll, c.cmd["query"] ?? {}, ctx, { hint: c.cmd["hint"] });
+      // Where an index begins with the field the values are taken from its keys, in their order: what a document lacks is null there.
+      const index = coll?.indexes.find((i) => Object.keys(i.key)[0] === key && !i.partial && !i.sparse && i.key[key] !== "hashed" && !i.spec["hidden"]);
+      const keyed = index && !ctx.collated && (found.plan.kind === "index" ? found.plan.index === index : !Object.keys(found.ask.filter).length);
       for (const d of found.docs) {
-        for (const v of distinctValues(d, key.split("."))) {
+        for (const v of keyed ? keysOf(index, d).flatMap((k) => (Array.isArray(k[0]) ? k[0] : [k[0]])) : distinctValues(d, key.split("."))) {
           const k = keyOf(v, ctx.collated?.key);
           if (!seen.has(k)) seen.set(k, v);
         }
       }
       const values = [...seen.values()];
-      // Taken from an index on the field, they come in its order.
-      const plain = !coll?.indexes.some((i) => i.key[key] !== undefined && Object.keys(i.key)[0] === key && !i.partial && !i.sparse);
-      if (!plain && (found.plan.kind === "index" || !Object.keys(found.ask.filter).length)) values.sort((x, y) => compare(x, y));
-      return { values };
+      if (keyed) values.sort((x, y) => (Number(index.key[key]) < 0 ? -1 : 1) * compare(x, y));
+      // The key of an empty list is nothing at all, which a program reads as null.
+      return { values: values.map((v) => v ?? null) };
     },
 
     aggregate: (c) => {
@@ -674,7 +677,7 @@ export class Engine {
         pipeline(cmd["pipeline"], ctx);
         const s = this.start(coll, cmd["pipeline"], ctx, cmd["hint"]);
         found = s;
-        stages = cmd["pipeline"].slice(s.taken);
+        stages = joined(cmd["pipeline"]).slice(s.taken);
         break;
       }
       case "count": case "distinct":
@@ -692,20 +695,20 @@ export class Engine {
     }
     // The last stages of a pipeline that the server joins to the reading of the collection, by the names it gives them.
     let limit = shape.limit;
-    const joined: ((top: Doc) => Doc)[] = [];
+    const on: ((top: Doc) => Doc)[] = [];
     while (stages.length) {
       const [op, spec] = Object.entries(stages[0]!)[0]!;
       if (op === "$limit") {
-        if (!joined.length && !limit) limit = Number(spec);
-        else joined.push((inputStage) => ({ stage: "LIMIT", limitAmount: spec, inputStage }));
-      } else if (op === "$group") joined.push((inputStage) => ({ stage: "GROUP", inputStage }));
-      else if (op === "$sort") joined.push((inputStage) => ({ stage: "SORT", sortPattern: spec, inputStage }));
+        if (!on.length && !limit) limit = Number(spec);
+        else on.push((inputStage) => ({ stage: "LIMIT", limitAmount: spec, inputStage }));
+      } else if (op === "$group") on.push((inputStage) => ({ stage: "GROUP", inputStage }));
+      else if (op === "$sort") on.push((inputStage) => ({ stage: "SORT", sortPattern: spec, inputStage }));
       else break;
       stages = stages.slice(1);
     }
     const told = explainFind({ plan: found.plan, coll, ask: found.ask, found: found.docs.length, given: 0, ...shape, limit });
     let top = told.winningPlan;
-    for (const j of joined) top = j(top);
+    for (const j of on) top = j(top);
     if (kind === "count") top = { stage: "COUNT", inputStage: top };
     if (kind === "update" || kind.toLowerCase() === "findandmodify") top = { stage: kind === "findAndModify" && cmd["remove"] ? "DELETE" : "UPDATE", inputStage: top };
     if (kind === "delete") top = { stage: "DELETE", inputStage: top };
@@ -716,7 +719,7 @@ export class Engine {
     if (verbosity !== "queryPlanner") {
       let n = Math.max(0, found.docs.length - shape.skip);
       if (limit) n = Math.min(n, limit);
-      if (joined.length) n = pipeline(cmd["pipeline"].slice(0, cmd["pipeline"].length - stages.length), ctx)([...coll.docs.values()], ctx.vars).length;
+      if (on.length) n = pipeline(joined(cmd["pipeline"]).slice(0, joined(cmd["pipeline"]).length - stages.length), ctx)([...coll.docs.values()], ctx.vars).length;
       out["executionStats"] = { executionSuccess: true, nReturned: n, executionTimeMillis: 0, totalKeysExamined: told.keys, totalDocsExamined: told.docs, executionStages: top };
     }
     const wrapped = stages.length ? { explainVersion: "1", stages: [{ $cursor: { queryPlanner: out["queryPlanner"], ...(out["executionStats"] ? { executionStats: out["executionStats"] } : {}) } }, ...stages] } : out;
