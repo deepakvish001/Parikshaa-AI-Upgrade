@@ -1,0 +1,1103 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-sale-rules-behind-two-doors",
+  "version": 1,
+  "title": "One set of rules, two doors",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "service-layer",
+      "undo-on-failure"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Routers and layers",
+      "position": 7
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, rules, API, files, checks and editorial; the common idea of route, service and store is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "`till.js` never comes through `routes.js`. So where must a rule stand to hold for both, and what can the till do with a status?",
+    "What the store said a moment ago may be old: another sale, or an earlier line of the same sale, may have taken the copy. One of the store's functions looks and takes in one step, and tells you how it went.",
+    "Note each line once it is taken. Put the taking and the saving in one `try`; on any error put back what you noted and throw the same error on. In `routes.js` an error handler looks the code up in a table; a code that is not in it is `trouble`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "service.js",
+        "content": {
+          "$file": "start/service.js"
+        }
+      },
+      {
+        "path": "routes.js",
+        "content": {
+          "$file": "start/routes.js"
+        }
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "till.js",
+        "content": {
+          "$file": "start/till.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "books.json",
+        "content": {
+          "$file": "start/books.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "routes.js",
+      "content": {
+        "$file": "reference/routes.js"
+      }
+    },
+    {
+      "path": "service.js",
+      "content": {
+        "$file": "reference/service.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "trusts-the-first-look",
+      "why": "Counts the copies first and then does not look at what `take` answers: two sales at once, or one book in two lines, sell a copy that is not there.",
+      "files": [
+        {
+          "path": "service.js",
+          "content": {
+            "$file": "wrong/trusts-the-first-look/service.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-way-back",
+      "why": "Puts the books back when copies are short, but not when the store itself fails: a sale that was never saved has emptied the shelf.",
+      "files": [
+        {
+          "path": "service.js",
+          "content": {
+            "$file": "wrong/no-way-back/service.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rules-in-the-route",
+      "why": "Checks the lines in the route, so the till, which calls the service, sells no copies at all, or an empty sale.",
+      "files": [
+        {
+          "path": "routes.js",
+          "content": {
+            "$file": "wrong/rules-in-the-route/routes.js"
+          }
+        },
+        {
+          "path": "service.js",
+          "content": {
+            "$file": "wrong/rules-in-the-route/service.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tells-the-code",
+      "why": "Answers every error with its `code`. The store's errors have one too, and it goes out to the caller.",
+      "files": [
+        {
+          "path": "routes.js",
+          "content": {
+            "$file": "wrong/tells-the-code/routes.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-sale",
+      "hidden": false,
+      "title": {
+        "en": "Two titles sold at the counter",
+        "hg": "Counter par do titles biki"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 1,
+                "copies": 2
+              },
+              {
+                "bookId": 3,
+                "copies": 1
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "lines": [
+              {
+                "bookId": 1,
+                "copies": 2
+              },
+              {
+                "bookId": 3,
+                "copies": 1
+              }
+            ],
+            "total": 330
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].copies",
+          "is": [
+            2,
+            1,
+            5
+          ],
+          "say": {
+            "en": "The number of copies on the shelf is not right.",
+            "hg": "Shelf par copies ki ginti sahi nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 2,
+                "copies": 1
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "lines": [
+              {
+                "bookId": 2,
+                "copies": 1
+              }
+            ],
+            "total": 245
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 2,
+                "copies": 1
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "not-enough"
+          }
+        }
+      ]
+    },
+    {
+      "id": "four-refusals",
+      "hidden": false,
+      "title": {
+        "en": "Each broken rule has its status and code",
+        "hg": "Har toote niyam ka apna status aur code"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": []
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "empty-sale"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "empty-sale"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 1,
+                "copies": 0
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "bad-copies"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 1,
+                "copies": 1
+              },
+              {
+                "bookId": 8,
+                "copies": 1
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "no-such-book"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 1,
+                "copies": 5
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "not-enough"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].copies",
+          "is": [
+            4,
+            1,
+            6
+          ],
+          "say": {
+            "en": "The number of copies on the shelf is not right.",
+            "hg": "Shelf par copies ki ginti sahi nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-till",
+      "hidden": false,
+      "title": {
+        "en": "The till keeps the same rules",
+        "hg": "Till par bhi wahi niyam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/till",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "1x2 3x1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "SOLD 330"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/till",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "2x2"
+        },
+        {
+          "expect": "body",
+          "is": "NO not-enough"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/till",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "1x0"
+        },
+        {
+          "expect": "body",
+          "is": "NO bad-copies"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/till",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "7x1"
+        },
+        {
+          "expect": "body",
+          "is": "NO no-such-book"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/till",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": " "
+        },
+        {
+          "expect": "body",
+          "is": "NO empty-sale"
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].copies",
+          "is": [
+            2,
+            1,
+            5
+          ],
+          "say": {
+            "en": "The number of copies on the shelf is not right.",
+            "hg": "Shelf par copies ki ginti sahi nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "short-at-the-second",
+      "hidden": false,
+      "title": {
+        "en": "The second title is short: the first goes back",
+        "hg": "Doosra title kam hai: pehla wapas jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 1,
+                "copies": 3
+              },
+              {
+                "bookId": 2,
+                "copies": 2
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "not-enough"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].copies",
+          "is": [
+            4,
+            1,
+            6
+          ],
+          "say": {
+            "en": "The number of copies on the shelf is not right.",
+            "hg": "Shelf par copies ki ginti sahi nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/till",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "3x6 2x2"
+        },
+        {
+          "expect": "body",
+          "is": "NO not-enough"
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].copies",
+          "is": [
+            4,
+            1,
+            6
+          ],
+          "say": {
+            "en": "The number of copies on the shelf is not right.",
+            "hg": "Shelf par copies ki ginti sahi nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-last-copy",
+      "hidden": true,
+      "title": {
+        "en": "The last copy, asked for twice",
+        "hg": "Aakhri copy, do baar maangi gayi"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/sales",
+              "json": {
+                "lines": [
+                  {
+                    "bookId": 3,
+                    "copies": 1
+                  },
+                  {
+                    "bookId": 2,
+                    "copies": 1
+                  }
+                ]
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/sales",
+              "json": {
+                "lines": [
+                  {
+                    "bookId": 3,
+                    "copies": 1
+                  },
+                  {
+                    "bookId": 2,
+                    "copies": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 1,
+          "say": {
+            "en": "There was one copy, and both buyers were told that they have it.",
+            "hg": "Copy ek thi, aur dono kharidaaron ko bola gaya ki wo unhe mil gayi."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 1
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].copies",
+          "is": [
+            4,
+            0,
+            5
+          ],
+          "say": {
+            "en": "The number of copies on the shelf is not right.",
+            "hg": "Shelf par copies ki ginti sahi nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 1,
+                "copies": 3
+              },
+              {
+                "bookId": 1,
+                "copies": 2
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "not-enough"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].copies",
+          "is": [
+            4,
+            0,
+            5
+          ],
+          "say": {
+            "en": "The number of copies on the shelf is not right.",
+            "hg": "Shelf par copies ki ginti sahi nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-tenth-less",
+      "hidden": true,
+      "files": {
+        "books.json": "[{\"id\":20,\"title\":\"Gaban\",\"price\":47,\"copies\":100},{\"id\":9,\"title\":\"Nirmala\",\"price\":45,\"copies\":10}]"
+      },
+      "title": {
+        "en": "Other books: five copies, and several rules broken",
+        "hg": "Doosri kitaabein: paanch copies, aur kai niyam toote"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/till",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "20x3 9x1"
+        },
+        {
+          "expect": "body",
+          "is": "SOLD 186"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/till",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "20x3 9x2"
+        },
+        {
+          "expect": "body",
+          "is": "SOLD 207"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 9,
+                "copies": 5
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 20,
+                "copies": 1.5
+              },
+              {
+                "bookId": 77,
+                "copies": 1
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "bad-copies"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 20,
+                "copies": "2"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "bad-copies"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 20,
+                "copies": 99
+              },
+              {
+                "bookId": 77,
+                "copies": 1
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "no-such-book"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": "20x1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "empty-sale"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].copies",
+          "is": [
+            94,
+            2
+          ],
+          "say": {
+            "en": "The number of copies on the shelf is not right.",
+            "hg": "Shelf par copies ki ginti sahi nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-sale-is-not-saved",
+      "hidden": true,
+      "env": {
+        "STORE_BREAKS": "saveSale"
+      },
+      "title": {
+        "en": "The store fails when the sale is saved",
+        "hg": "Sale save karte waqt store fail"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 1,
+                "copies": 2
+              },
+              {
+                "bookId": 3,
+                "copies": 1
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "trouble"
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "register.db"
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].copies",
+          "is": [
+            4,
+            1,
+            6
+          ],
+          "say": {
+            "en": "The number of copies on the shelf is not right.",
+            "hg": "Shelf par copies ki ginti sahi nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/till",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "3x5"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].copies",
+          "is": [
+            4,
+            1,
+            6
+          ],
+          "say": {
+            "en": "The number of copies on the shelf is not right.",
+            "hg": "Shelf par copies ki ginti sahi nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fails-halfway",
+      "hidden": true,
+      "env": {
+        "STORE_BREAKS": "take 3"
+      },
+      "title": {
+        "en": "The store fails at the second title",
+        "hg": "Doosre title par store fail"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 1,
+                "copies": 2
+              },
+              {
+                "bookId": 3,
+                "copies": 1
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "trouble"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].copies",
+          "is": [
+            4,
+            1,
+            6
+          ],
+          "say": {
+            "en": "The number of copies on the shelf is not right.",
+            "hg": "Shelf par copies ki ginti sahi nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "lines": [
+              {
+                "bookId": 1,
+                "copies": 2
+              },
+              {
+                "bookId": 2,
+                "copies": 1
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 485
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].copies",
+          "is": [
+            2,
+            0,
+            6
+          ],
+          "say": {
+            "en": "The number of copies on the shelf is not right.",
+            "hg": "Shelf par copies ki ginti sahi nahi hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi niyam, do darwaze",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`till.js` kabhi `routes.js` se hokar nahi aata. To niyam kahan ho ki dono par chale, aur till status ka kya karega?",
+        "Store ne ek pal pehle jo bataya wo purana ho sakta hai: koi doosri sale, ya isi sale ki pehle wali line, copy le ja chuki ho sakti hai. Store ka ek function ek hi kadam me dekhta aur uthata hai, aur batata hai ki kya hua.",
+        "Har line uthne ke baad use note karo. Uthana aur save karna ek hi `try` me rakho; koi bhi error aaye to jo note kiya wo wapas rakho aur wahi error aage throw karo. `routes.js` me error handler code ko ek table me dhoondhta hai; jo code usme nahi wo `trouble` hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
