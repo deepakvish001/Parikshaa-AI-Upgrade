@@ -1,9 +1,12 @@
 import { spawnSync } from "node:child_process";
 import { mkdir } from "node:fs/promises";
-import { encodeWebFiles, type WebCheck } from "@parikshaa/core";
+import { encodeWebFiles, isNextSource, type WebCheck } from "@parikshaa/core";
 import { buildRunnerServer, explainSelfTest, sandboxSelfTest } from "@parikshaa/runner";
 import { chromiumPath } from "./browser.js";
 import { webJudge } from "./judge.js";
+import { nextInstalled } from "./next.js";
+import { nextJudge } from "./next-judge.js";
+import { localStage } from "./server/stage.js";
 
 /**
  * Start the web judge, by the code runner's own rules (packages/runner/src/main.ts): `RUNNER_ISOLATION` says where it
@@ -41,7 +44,15 @@ if (isolation === "gvisor") {
   if (!result.ok) fail(explainSelfTest(result, slots[0]!, workRoot));
 }
 
-const judge = webJudge(chromiumPath());
+const chromium = chromiumPath();
+const own = webJudge(() => chromium, isolation === "unsafe-none" ? localStage : undefined);
+// Next.js on a developer's machine alone, for our own content: its judge for learners is a container of its own.
+const next = isolation === "unsafe-none" && nextInstalled() ? nextJudge(chromium) : null;
+const judge: typeof own = (request, options) => {
+  if (!isNextSource(request.source)) return own(request, options);
+  if (next === null) throw new Error("This judge does not take Next.js projects");
+  return next(request, options);
+};
 // One page judged before anything is served: a judge whose browser cannot start would answer /health and fail every learner.
 const check: WebCheck = {
   title: { en: "Self-test", hg: "Self-test" },
