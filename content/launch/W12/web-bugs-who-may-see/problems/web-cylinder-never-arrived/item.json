@@ -1,0 +1,781 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-cylinder-never-arrived",
+  "version": 1,
+  "title": "Delivered, but it never came",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "role-check"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Who may see it",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Sign in as Raju, press 'Mark delivered' and look at the request in the Network tab. What happens when Rohit sends that very request without a button?",
+    "Go through the routes one by one and write down beside each who may call it. Then look at what the server itself does to hold that.",
+    "Refuse on the server, not on the page. In the change of a booking a customer may do one thing only, cancel, and only their own; whatever else they ask for is the office's. Then see which other route changes a booking without asking who it is."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "people.js",
+        "content": {
+          "$file": "start/people.js"
+        }
+      },
+      {
+        "path": "records.js",
+        "content": {
+          "$file": "start/records.js"
+        }
+      },
+      {
+        "path": "routes/bookings.js",
+        "content": {
+          "$file": "start/routes/bookings.js"
+        }
+      },
+      {
+        "path": "routes/office.js",
+        "content": {
+          "$file": "start/routes/office.js"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/app.js",
+        "content": {
+          "$file": "start/public/app.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/bookings.json",
+        "content": {
+          "$file": "start/data/bookings.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/people.json",
+        "content": {
+          "$file": "start/data/people.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "routes/bookings.js",
+      "content": {
+        "$file": "reference/routes/bookings.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "office-on-all",
+      "why": "Lets only the office use the whole PATCH, so customers can no longer cancel their own booking.",
+      "files": [
+        {
+          "path": "routes/bookings.js",
+          "content": {
+            "$file": "wrong/office-on-all/routes/bookings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-tick",
+      "why": "Repairs the change to delivered and leaves the van open to every customer.",
+      "files": [
+        {
+          "path": "routes/bookings.js",
+          "content": {
+            "$file": "wrong/only-the-tick/routes/bookings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "own-booking-rule",
+      "why": "Lets customers change only their own booking, so a customer can still mark their own as delivered.",
+      "files": [
+        {
+          "path": "routes/bookings.js",
+          "content": {
+            "$file": "wrong/own-booking-rule/routes/bookings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "anyone-cancels",
+      "why": "Goes by the role alone, so any customer can cancel another customer's booking.",
+      "files": [
+        {
+          "path": "routes/bookings.js",
+          "content": {
+            "$file": "wrong/anyone-cancels/routes/bookings.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "rohit-ticks-512",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Rohit marks Rekha's booking delivered",
+        "hg": "Rohit Rekha ki booking ko delivered likhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "30412",
+            "pin": "7185"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/512",
+          "json": {
+            "status": "delivered"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Office only"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "30877",
+            "pin": "4406"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "id": 512,
+            "status": "booked",
+            "van": "Van 2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "raju-at-work",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Raju sends a van and marks delivered",
+        "hg": "Raju van bhejta hai aur delivered likhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "90007",
+            "pin": "2230"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            498,
+            509,
+            512,
+            514
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/bookings/509/van",
+          "json": {
+            "van": "Van 1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "id": 509,
+            "van": "Van 1"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/509",
+          "json": {
+            "status": "delivered"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "id": 509,
+            "status": "delivered"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/509/history"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].by",
+          "is": "90007"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/509",
+          "json": {
+            "status": "cancelled"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/514",
+          "json": {
+            "status": "lost"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/514",
+          "json": {
+            "status": "cancelled"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "cancel-your-own",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Rekha cancels her own booking and books again",
+        "hg": "Rekha apni booking cancel karke phir se book karti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "30877",
+            "pin": "4406"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/512",
+          "json": {
+            "status": "cancelled"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": "cancelled"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/512",
+          "json": {
+            "status": "cancelled"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "has": {
+            "customer": "30877",
+            "status": "booked"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "own-delivery",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "A customer marks their own booking delivered",
+        "hg": "Customer apni hi booking ko delivered likhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "30655",
+            "pin": "1953"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/514",
+          "json": {
+            "status": "delivered"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "A customer marked a booking of their own as delivered. Only the office may do that.",
+            "hg": "Customer ne apni booking ko delivered likh diya. Ye sirf office kar sakta hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Office only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "id": 514,
+            "status": "booked"
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-van",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "A customer does the office's other work",
+        "hg": "Customer office ka doosra kaam karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "30412",
+            "pin": "7185"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/bookings/512/van",
+          "json": {
+            "van": "Van 1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "A customer asked for something only the office may do, and was not answered 403.",
+            "hg": "Customer ne wo maanga jo sirf office kar sakta hai, aur use 403 nahi mila."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Office only"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/bookings/509/van",
+          "json": {
+            "van": "Van 2"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Office only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/512/history"
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Office only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/office"
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Office only"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/office/stock",
+          "json": {
+            "full": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Office only"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "90007",
+            "pin": "2230"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "id": 512,
+            "van": "Van 2"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "id": 509,
+            "van": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/office"
+        },
+        {
+          "expect": "json",
+          "at": "$.full",
+          "is": 46
+        }
+      ]
+    },
+    {
+      "id": "cancel-anothers",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "A customer cancels somebody else's booking",
+        "hg": "Customer kisi aur ki booking cancel karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/514",
+          "json": {
+            "status": "cancelled"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "30877",
+            "pin": "4406"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/514",
+          "json": {
+            "status": "cancelled"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such booking"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/bookings/9999",
+          "json": {
+            "status": "cancelled"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "30655",
+            "pin": "1953"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "id": 514,
+            "status": "booked"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-neighbours-gas-bill",
+    "web-kitchen-new-volunteer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Delivered likha hai, par aaya nahi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Raju ban kar sign in karo, 'Mark delivered' dabao aur Network tab me request dekho. Rohit wahi request bina button ke bheje to kya hota hai?",
+        "Routes ko ek-ek karke dekho aur har ek ke saamne likho ki use kaun bula sakta hai. Phir dekho ki server khud ise rokne ke liye kya karta hai.",
+        "Mana server par karo, page par nahi. Booking badalne me customer sirf ek kaam kar sakta hai, cancel, aur wo bhi apni; baaki jo bhi maange wo office ka hai. Phir dekho ki aur kaun sa route bina ye poochhe booking badal deta hai ki saamne kaun hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
