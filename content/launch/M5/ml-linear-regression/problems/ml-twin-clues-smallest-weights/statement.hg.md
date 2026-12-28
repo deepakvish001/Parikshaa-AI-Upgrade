@@ -1,6 +1,6 @@
 Ek farm andaza lagata hai ki kitne beej ugenge. Uski table mein paani litre mein bhi hai aur baalti mein bhi, aur ek column "total" do aur columns ka jod hai. Aise columns wahi dohraate hain jo doosre pehle se kehte hain. Tab bahut saare alag weights bilkul ek jaisi predictions dete hain, aur sab barabar achhe hote hain.
 
-$X$ table hai jisme $n$ rows aur $d$ columns hain, $y$ ginti hai, aur $w$ weights hain. Yahan koi shuruaati weight nahi hai. **Best** weight vector wo hai jo $\|y - Xw\|^2$ ko jitna ho sake utna chhota karta hai.
+$X$ table hai jisme $n$ rows aur $d$ columns hain, $y$ mein uge hue beejon ki ginti hai, aur $w$ weights hain, har column ka ek. $Xw$ predictions hain. Numbers ki list $v$ ki lambai $\|v\|$ uske squares ke sum ka square root hai. Yahan koi shuruaati weight nahi hai. **Best** weight vector wo hai jo galtiyon ke squares ke sum $\|y - Xw\|^2$ ko jitna ho sake utna chhota karta hai.
 
 **`smallest_weights(X, y)` likho.** `X` ka shape `(n, d)` hai aur `y` ka shape `(n,)`. Teen cheezein return karo:
 

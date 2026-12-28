@@ -1,4 +1,4 @@
-Purani cycles bechne wali ek dukaan $d$ ishaaron se bhaav ka andaza lagana chahti hai, jaise umar aur haalat. Cycle $i$ ka andaza $\hat{y}_i = b + w_1 x_{i1} + \ldots + w_d x_{id}$ hai. Andaze kitne kharab hain, ye ek number batata hai, **loss**: saari $n$ cycles par galti ke square ka average.
+Purani cycles bechne wali ek dukaan $d$ ishaaron se bhaav ka andaza lagana chahti hai, jaise umar aur haalat. Cycle $i$ ka andaza $\hat{y}_i = b + w_1 x_{i1} + \ldots + w_d x_{id}$ hai. Yahan $x_{ij}$ cycle $i$ ka ishaara $j$ hai, $w_j$ us ishaare ka weight hai, aur $b$ base price hai. Andaze kitne kharab hain, ye ek number batata hai, **loss**: saari $n$ cycles par galti ke square ka average, jahan $y_i$ cycle $i$ ka asli bhaav hai.
 
 $$L = \frac{1}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i)^2$$
 

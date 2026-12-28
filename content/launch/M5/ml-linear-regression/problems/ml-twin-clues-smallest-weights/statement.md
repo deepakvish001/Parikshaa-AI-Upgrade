@@ -1,6 +1,6 @@
 A farm predicts how many seeds sprout. Its table has water in litres and also water in buckets, and a column "total" that is the sum of two others. Such columns repeat what others already say. Then many different weights give the very same predictions, and all of them are equally good.
 
-Let $X$ be the table with $n$ rows and $d$ columns, $y$ the counts, and $w$ the weights. There is no starting weight here. A **best** weight vector is one that makes $\|y - Xw\|^2$ as small as possible.
+Let $X$ be the table with $n$ rows and $d$ columns, $y$ the counts of sprouted seeds, and $w$ the weights, one for each column. $Xw$ are the predictions. The length $\|v\|$ of a list of numbers $v$ is the square root of the sum of its squares. There is no starting weight here. A **best** weight vector is one that makes the sum of squared misses $\|y - Xw\|^2$ as small as possible.
 
 **Write `smallest_weights(X, y)`.** `X` has shape `(n, d)` and `y` has shape `(n,)`. Return three things:
 

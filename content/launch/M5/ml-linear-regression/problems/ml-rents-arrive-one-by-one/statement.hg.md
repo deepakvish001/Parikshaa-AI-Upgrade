@@ -6,7 +6,7 @@ Line aam least squares hai, shuruaati weight ke saath: $\hat{y} = w_0 + \sum_j w
 
 - `RentBook(d)`: `d` features wale flats ki khaali kitaab;
 - `add(x, rent)`: ek flat likho, `x` `d` poore numbers ka 1-D array hai;
-- `remove(x, rent)`: ek flat kaato. Bilkul in numbers wala flat kitaab mein hota hai. Agar wo kai baar ho, to unme se sirf ek hatta hai;
+- `remove(x, rent)`: ek flat kitaab se kaat do. Bilkul in numbers wala flat kitaab mein hota hai. Agar wo kai baar ho, to unme se sirf ek hatta hai;
 - `predict(x)`: `x` features wale flat ka predicted rent return karo. Kitaab mein `d + 1` se kam flats hon to `None` return karo. Kitaab khaali hokar phir bhar bhi sakti hai.
 
 Jab bhi `predict` ke samay kitaab mein `d + 1` ya zyada flats hon, wo line ko ek hi tarah se tay karte hain.

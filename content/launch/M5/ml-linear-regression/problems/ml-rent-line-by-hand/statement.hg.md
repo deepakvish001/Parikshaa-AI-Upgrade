@@ -8,7 +8,7 @@ $$\text{slope} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})
 
 $$\text{intercept} = \bar{y} - \text{slope} \cdot \bar{x}$$
 
-Yahan $\sum$ ka matlab hai: ise saare flats par jodo.
+Yahan $x_i$ aur $y_i$ flat number $i$ ka size aur kiraya hain, aur $\sum$ ka matlab hai: ise saare flats par jodo.
 
 **`rent_line(size, rent)` likho.** Dono barabar lambai ke 1-D arrays hain, poore numbers ke. Slope aur intercept return karo. Agar saare size barabar hon, to fraction ka neeche wala hissa 0 hota hai; tab slope `0` hai aur intercept average kiraya hai.
 

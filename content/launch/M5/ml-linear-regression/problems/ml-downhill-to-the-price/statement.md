@@ -1,4 +1,4 @@
-A shop that sells used bicycles wants to guess prices from $d$ clues, such as age and condition. The guess for bicycle $i$ is $\hat{y}_i = b + w_1 x_{i1} + \ldots + w_d x_{id}$. How bad the guesses are is told by one number, the **loss**: the average squared miss over all $n$ bicycles.
+A shop that sells used bicycles wants to guess prices from $d$ clues, such as age and condition. The guess for bicycle $i$ is $\hat{y}_i = b + w_1 x_{i1} + \ldots + w_d x_{id}$. Here $x_{ij}$ is clue $j$ of bicycle $i$, $w_j$ is the weight of that clue, and $b$ is the base price. How bad the guesses are is told by one number, the **loss**: the average squared miss over all $n$ bicycles, where $y_i$ is the real price of bicycle $i$.
 
 $$L = \frac{1}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i)^2$$
 

@@ -35,7 +35,7 @@ Equations ko exact fractions se reduce karo. 60 columns par fractions saikdon di
 
 ### Optimal
 
-Patla SVD lo. Limit se upar wali singular values gino: wahi rank hai. `y` ko `U` ki rakhi dishaaon mein ghumao, rakhi values se divide karo aur `V` se wapas ghumao. Nishaan ke liye `V` ke rakhe hisse ki har row ke squares jodo; jod 1 ho to weight hil nahi sakta.
+Thin SVD lo. Limit se upar wali singular values gino: wahi rank hai. `y` ko `U` ki rakhi dishaaon mein ghumao, rakhi values se divide karo aur `V` se wapas ghumao. Nishaan ke liye `V` ke rakhe hisse ki har row ke squares jodo; jod 1 ho to weight hil nahi sakta.
 
 ## Code likho
 

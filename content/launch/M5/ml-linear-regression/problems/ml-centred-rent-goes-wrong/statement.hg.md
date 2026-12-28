@@ -2,7 +2,7 @@
 
 $$\text{rent} = b + w_1 x_1 + \ldots + w_d x_d$$
 
-Use $b$ aur weights aise chunne chahiye ki jaane hue kamron par galtiyon ke squares ka sum sabse kam ho. Program pehle data ko **centre** karta hai: har ishaare ke column se us ishaare ka average ghatata hai, aur kirayon se average kiraya. Is tarah jo weights milte hain wo sahi hain. Baaki sahi nahi hai:
+Yahan $x_1, \ldots, x_d$ ek kamre ke ishaare hain, $w_1, \ldots, w_d$ unke weights hain, aur $b$ base kiraya hai. Program ko $b$ aur weights aise chunne chahiye ki jaane hue kamron par galtiyon ke squares ka sum sabse kam ho. Program pehle data ko **centre** karta hai: har ishaare ke column se us ishaare ka average ghatata hai, aur kirayon se average kiraya. Is tarah jo weights milte hain wo sahi hain. Baaki sahi nahi hai:
 
 - Jis naye kamre ke baare mein **akele** poocho, use hamesha jaane hue kamron ka average kiraya milta hai, uske ishaare kuch bhi hon.
 - **Wahi** naya kamra doosre kamron ke saath poocho to uska kiraya badal jaata hai.

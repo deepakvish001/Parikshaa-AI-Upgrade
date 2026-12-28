@@ -8,7 +8,7 @@ $$\text{slope} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})
 
 $$\text{intercept} = \bar{y} - \text{slope} \cdot \bar{x}$$
 
-Here $\sum$ means: add this up over all flats.
+Here $x_i$ and $y_i$ are the size and the rent of flat number $i$, and $\sum$ means: add this up over all flats.
 
 **Write `rent_line(size, rent)`.** Both are 1-D arrays of whole numbers with the same length. Return the slope and the intercept. If all sizes are equal, the lower part of the fraction is 0; then the slope is `0` and the intercept is the average rent.
 

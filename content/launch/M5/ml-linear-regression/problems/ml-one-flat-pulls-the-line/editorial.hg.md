@@ -35,7 +35,7 @@ Har row hatakar dobara fit karo. 12,000 rows par ye 12,000 fits hain, har ek 12,
 
 ### Optimal
 
-Ones ka column jodo aur patla QR lo. `Q` ki har row ke squares ka jod uska pull hai. Leftover hai rent minus `Q` guna (`Q` palta hua, guna rents). Har leftover ko 1 minus uske pull se divide karo, siwaay jahan pull 1 hai.
+Ones ka column jodo aur thin QR lo. `Q` ki har row ke squares ka jod uska pull hai. Leftover hai rent minus `Q` guna (`Q` palta hua, guna rents). Har leftover ko 1 minus uske pull se divide karo, siwaay jahan pull 1 hai.
 
 ## Code likho
 
