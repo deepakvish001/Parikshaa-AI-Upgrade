@@ -147,6 +147,8 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
     }
     return true;
   };
+  /** Whether the keyboard can stop at it: rendered, though it may be transparent, as a link that shows itself only with the focus is. */
+  const rendered = (el: Element): boolean => el.checkVisibility({ visibilityProperty: true });
   const find = (on: WebTarget): Element[] => {
     const base = on.css !== undefined ? on.css : on.label !== undefined ? "input, select, textarea" : "body *";
     let all = [...document.querySelectorAll(base)];
@@ -254,7 +256,7 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
     if (at.tagName !== "INPUT" && at.tagName !== "TEXTAREA") return;
     const field = at as HTMLInputElement;
     if (field.type === "radio" && arrow) {
-      const group = ([...document.querySelectorAll("input[type=radio]")] as HTMLInputElement[]).filter((r) => r.name === field.name && r.form === field.form && !r.disabled && visible(r));
+      const group = ([...document.querySelectorAll("input[type=radio]")] as HTMLInputElement[]).filter((r) => r.name === field.name && r.form === field.form && !r.disabled && rendered(r));
       const next = group[(group.indexOf(field) + (key === "ArrowDown" || key === "ArrowRight" ? 1 : -1) + group.length) % group.length];
       if (next === undefined || next === field) return;
       next.focus();
@@ -286,7 +288,7 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
   const focusables = (): HTMLElement[] => {
     const modal = [...document.querySelectorAll("dialog")].filter((d) => d.matches(":modal")).at(-1);
     const all = ([...(modal ?? document).querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]")] as HTMLElement[]).filter((el) => {
-      if (el.tabIndex < 0 || el.matches(":disabled") || el.closest("[inert]") !== null || !visible(el)) return false;
+      if (el.tabIndex < 0 || el.matches(":disabled") || el.closest("[inert]") !== null || !rendered(el)) return false;
       const radio = el as HTMLInputElement;
       if (el.tagName !== "INPUT" || radio.type !== "radio" || radio.name === "") return true;
       const group = ([...document.querySelectorAll("input[type=radio]")] as HTMLInputElement[]).filter((r) => r.name === radio.name && r.form === radio.form && !r.disabled);

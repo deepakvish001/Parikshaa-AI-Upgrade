@@ -8,10 +8,18 @@ export type FromFrame =
   /** An uncaught error of the page's own script. */
   | { readonly kind: "crash"; readonly text: string; readonly file: string; readonly line: number }
   | { readonly kind: "answer"; readonly n: number; readonly answer: WebProbeAnswer }
-  /** A link to another page of the project. */
-  | { readonly kind: "open"; readonly path: string }
+  /** A link to another page of the project, and what goes there with it. */
+  | { readonly kind: "open"; readonly path: string; readonly arrive: Arrival }
   /** The page would have gone somewhere: for the check `stays`. */
   | { readonly kind: "left"; readonly how: "form" | "link" | "script" | "window"; readonly to: string };
+
+type Kept = readonly (readonly [string, string])[];
+/** What a browser takes from one page of a site to the next: the end of the address (`?…#…`), and both storages. */
+export interface Arrival {
+  readonly at: string;
+  readonly local: Kept;
+  readonly session: Kept;
+}
 
 /** What Studio asks of the preview. */
 export type ToFrame = { readonly kind: "ping"; readonly n: number } | { readonly kind: "ask"; readonly n: number; readonly op: WebProbeOp };
@@ -28,6 +36,8 @@ export interface ShimSetup {
   readonly guard: string;
   /** A check's page, not the live preview. */
   readonly check: boolean;
+  /** Where the page was opened from another: null for the first. */
+  readonly arrive: Arrival | null;
   /** The mark of a field its user has been through (`USED`). */
   readonly used: string;
   /** Our own modules' addresses (React): never named to the learner as a file. */
@@ -129,9 +139,20 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
     },
   });
 
-  // No storage in the sandbox (reading it throws): one that lasts this load.
-  const storage = (): Storage => {
-    const kept = new Map<string, string>();
+  // The address the link named. A history entry, not `location.hash`: a page that opens with one hears no hashchange.
+  if (setup.arrive !== null && setup.arrive.at !== "") {
+    try {
+      history.replaceState(null, "", setup.arrive.at);
+    } catch {
+      // A browser that lets a sandboxed page change nothing but the part after `#`.
+      location.hash = setup.arrive.at.replace(/^[^#]*/, "");
+    }
+  }
+
+  // No storage in the sandbox (reading it throws): one that lasts from page to page of the project, until the page is made afresh.
+  const local = new Map<string, string>(setup.arrive?.local);
+  const session = new Map<string, string>(setup.arrive?.session);
+  const storage = (kept: Map<string, string>): Storage => {
     const api = {
       getItem: (k: string) => kept.get(String(k)) ?? null,
       setItem: (k: string, v: string) => void kept.set(String(k), String(v)),
@@ -148,7 +169,8 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
       getOwnPropertyDescriptor: (_t, k) => (kept.has(String(k)) ? { value: kept.get(String(k)), enumerable: true, configurable: true, writable: true } : undefined),
     });
   };
-  for (const name of ["localStorage", "sessionStorage"]) Object.defineProperty(window, name, { value: storage(), configurable: true });
+  Object.defineProperty(window, "localStorage", { value: storage(local), configurable: true });
+  Object.defineProperty(window, "sessionStorage", { value: storage(session), configurable: true });
 
   window.alert = (text?: unknown) => log("info", `alert: ${String(text ?? "")}`);
   window.confirm = (text?: string) => (log("info", `confirm: ${String(text ?? "")} (the preview answers OK)`), true);
@@ -232,9 +254,12 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
       later(() => {
         for (const back of handlers) back();
         if (own) return;
-        tell({ kind: "left", how: link.target === "_blank" ? "window" : "link", to: href });
         const path = href.replace(/^\.?\//, "").replace(/[?#].*$/, "");
-        if (setup.paths.includes(path) && path.endsWith(".html")) tell({ kind: "open", path });
+        const at = /[?#].*$/.exec(href)?.[0] ?? "";
+        // To a place on this same page: a browser stays, and says `hashchange`.
+        if (path === setup.entry && at.startsWith("#") && location.search === "" && link.target !== "_blank") return void (location.hash = at);
+        tell({ kind: "left", how: link.target === "_blank" ? "window" : "link", to: href });
+        if (setup.paths.includes(path) && path.endsWith(".html")) tell({ kind: "open", path, arrive: { at, local: [...local], session: [...session] } });
         // In a check the page is left for good, as it is on the judge; the live preview only says so.
         else if (setup.check && link.target !== "_blank") document.documentElement.replaceChildren();
         else log("info", `The link would open ${href}. The preview stays on this page.`);
@@ -279,7 +304,10 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
     if (ask.kind === "ask" && ask.op !== undefined) {
       const answer = probe(ask.op);
       // A picture's or a sheet's address as the file says it, not as this frame loads it.
-      tell({ kind: "answer", n: ask.n, answer: JSON.parse(JSON.stringify(answer), (_k, v: unknown) => (typeof v === "string" ? readable(v) : v)) });
+      const say = () => tell({ kind: "answer", n: ask.n, answer: JSON.parse(JSON.stringify(answer), (_k, v: unknown) => (typeof v === "string" ? readable(v) : v)) });
+      // After what a deed brings about here (a form sent, a link followed, both a moment later): or the next deed would be asked of a page already left.
+      if (ask.op.op === "act") later(say, 0);
+      else say();
     }
   });
   window.addEventListener("load", () => tell({ kind: "loaded" }));
