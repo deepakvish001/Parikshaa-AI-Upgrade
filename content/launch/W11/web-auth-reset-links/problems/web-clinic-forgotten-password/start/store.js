@@ -4,11 +4,13 @@ import { setTimeout as wait } from "node:timers/promises";
 import { promisify } from "node:util";
 
 // The clinic's data. Every function answers with a promise, after a short wait, as a database does.
-const hash = promisify(scrypt);
+const scryptAsync = promisify(scrypt);
+// N is lighter than at work, so that the exercise is quick.
+const hash = (password, salt) => scryptAsync(password, salt, 32, { N: 4096 });
 
 async function hashed(password) {
   const salt = randomBytes(16);
-  return { salt, key: await hash(password, salt, 32) };
+  return { salt, key: await hash(password, salt) };
 }
 
 // ---- People: { id, name, email }
@@ -29,7 +31,7 @@ export async function personByEmail(email) {
 export async function checkPassword(email, password) {
   const found = people.find((p) => p.email === email.trim().toLowerCase());
   const kept = found?.password ?? (await hashed("nobody"));
-  const same = timingSafeEqual(kept.key, await hash(password, kept.salt, 32));
+  const same = timingSafeEqual(kept.key, await hash(password, kept.salt));
   return found && same ? open(found) : null;
 }
 

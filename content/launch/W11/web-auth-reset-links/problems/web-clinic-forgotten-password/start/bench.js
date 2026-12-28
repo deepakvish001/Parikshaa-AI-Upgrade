@@ -28,6 +28,6 @@ bench.post("/bench/clock", (req, res) => {
 
 // All letters, newest last.
 bench.get("/bench/outbox", async (req, res) => {
-  await wait(150); // the post takes a moment
+  await wait(100); // the post takes a moment
   res.json(letters.map((l) => ({ ...l, token: tokenIn(l.link), tokenLength: tokenIn(l.link)?.length ?? 0 })));
 });

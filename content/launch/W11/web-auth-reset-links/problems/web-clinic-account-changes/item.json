@@ -1,0 +1,1284 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-account-changes",
+  "version": 1,
+  "title": "A new password, a new address",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "asking-again",
+      "ending-sessions",
+      "proving-an-email"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own clinic, API, files, checks and editorial; the common idea of an account page that asks for the password again is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Reset links and codes",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A session proves that somebody logged in here once. It does not prove who sits at the computer now. What can the request bring along that only the owner knows?",
+    "After a new password, list everything that was opened with the old one: sessions in other browsers, this session's own id, reset links, a change of email that waits. `reset.js` shows how half of it is done.",
+    "The new address is only a wish until its letter comes back, so keep it with the link and not with the person. When the link comes back, `changeEmail` tells you by its answer whether the address was still free."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser",
+      "zod"
+    ],
+    "env": {
+      "SITE_URL": "https://neemtreeclinic.example"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "account.js",
+        "content": {
+          "$file": "start/account.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "reset.js",
+        "content": {
+          "$file": "start/reset.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bench.js",
+        "content": {
+          "$file": "start/bench.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "account.js",
+      "content": {
+        "$file": "reference/account.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "others-stay-in",
+      "why": "Gives this browser a new session and forgets the others: a stranger in another browser stays logged in.",
+      "files": [
+        {
+          "path": "account.js",
+          "content": {
+            "$file": "wrong/others-stay-in/account.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-session-id",
+      "why": "Ends the other sessions, but this one goes on under its old id, which may be known to somebody.",
+      "files": [
+        {
+          "path": "account.js",
+          "content": {
+            "$file": "wrong/same-session-id/account.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "links-live-on",
+      "why": "Leaves open links alone when the password changes: an email change that waits can still take the account away.",
+      "files": [
+        {
+          "path": "account.js",
+          "content": {
+            "$file": "wrong/links-live-on/account.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "changed-at-once",
+      "why": "Changes the email when it is asked for, before the letter at the new address has come back.",
+      "files": [
+        {
+          "path": "account.js",
+          "content": {
+            "$file": "wrong/changed-at-once/account.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "taken-not-seen",
+      "why": "Does not look at the answer of changeEmail, so it says 200 although the address went to somebody else.",
+      "files": [
+        {
+          "path": "account.js",
+          "content": {
+            "$file": "wrong/taken-not-seen/account.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "new-password",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "A new password, and this browser goes on",
+        "hg": "Naya password, aur ye browser chalta rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/password",
+          "json": {
+            "oldPassword": "tulsi-and-ginger",
+            "newPassword": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The browser that changed the password should stay logged in.",
+            "hg": "Jis browser ne password badla, wo login rehna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.email",
+          "is": "farida@post.example"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "asks-again",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Without the right password nothing changes",
+        "hg": "Sahi password ke bina kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/password",
+          "json": {
+            "oldPassword": "tulsi-and-ginger",
+            "newPassword": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/password",
+          "json": {
+            "oldPassword": "tulsi-and-pepper",
+            "newPassword": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/password",
+          "json": {
+            "oldPassword": "tulsi-and-ginger",
+            "newPassword": "nine-char"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/password",
+          "json": {
+            "oldPassword": "tulsi-and-ginger",
+            "newPassword": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/password",
+          "json": {
+            "newPassword": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/email",
+          "json": {
+            "password": "tulsi-and-pepper",
+            "email": "farida.s@post.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/email",
+          "json": {
+            "email": "farida.s@post.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.email",
+          "is": "farida@post.example"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "new-email",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "The new email counts when its letter comes back",
+        "hg": "Naya email tab chalta hai jab uski chitthi wapas aaye"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/email",
+          "json": {
+            "password": "tulsi-and-ginger",
+            "email": "farida.s@post.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "json",
+          "at": "$.email",
+          "is": "farida@post.example",
+          "say": {
+            "en": "The email has changed before the letter at the new address was confirmed.",
+            "hg": "Naye address ki chitthi confirm hone se pehle hi email badal gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox?to=farida.s@post.example",
+          "save": {
+            "t": "$[-1].token"
+          }
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[0].link",
+          "has": "https://neemtreeclinic.example/confirm-email?token="
+        },
+        {
+          "expect": "json",
+          "at": "$[0].tokenLength",
+          "min": 43
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox?to=farida@post.example"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[0].link",
+          "is": null
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm-email",
+          "json": {
+            "token": "{{t}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "email": "farida.s@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.email",
+          "is": "farida.s@post.example"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida.s@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "everybody-else-out",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "Every older session ends, other people stay",
+        "hg": "Har purana session khatam, doosre log login rehte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "monsoon-cricket"
+          },
+          "save": {
+            "lost": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "lata@post.example",
+            "password": "mango-in-may"
+          },
+          "save": {
+            "lata": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "monsoon-cricket"
+          },
+          "save": {
+            "here": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{lost}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/password",
+          "json": {
+            "oldPassword": "monsoon-cricket",
+            "newPassword": "rain-on-the-pitch"
+          },
+          "headers": {
+            "cookie": "{{here}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{lost}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Another browser is still logged in after the password change.",
+            "hg": "Password badalne ke baad bhi doosra browser login hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{here}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This browser's old session id still works. It should go on under a new one.",
+            "hg": "Is browser ki purani session id abhi bhi chal rahi hai. Use nayi id milni chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.email",
+          "is": "joseph@post.example"
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{lata}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "open-links-end",
+      "hidden": true,
+      "title": {
+        "en": "Open links end with the old password",
+        "hg": "Purane password ke saath khule links bhi khatam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "monsoon-cricket"
+          },
+          "save": {
+            "here": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/email",
+          "json": {
+            "password": "monsoon-cricket",
+            "email": "someone@post.example"
+          },
+          "headers": {
+            "cookie": "{{here}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox?to=someone@post.example",
+          "save": {
+            "change": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "joseph@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox?to=joseph@post.example",
+          "save": {
+            "reset": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "lata@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox?to=lata@post.example",
+          "save": {
+            "hers": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/password",
+          "json": {
+            "oldPassword": "monsoon-cricket",
+            "newPassword": "rain-on-the-pitch"
+          },
+          "headers": {
+            "cookie": "{{here}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm-email",
+          "json": {
+            "token": "{{change}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The change of email that was waiting still works after the password change.",
+            "hg": "Intezaar karta hua email badlaav password badalne ke baad bhi chal gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{reset}}",
+            "password": "door-by-the-lake"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The reset link from before still works after the password change.",
+            "hg": "Pehle ka reset link password badalne ke baad bhi chal gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "rain-on-the-pitch"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{hers}}",
+            "password": "door-by-the-lake"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        }
+      ]
+    },
+    {
+      "id": "somebody-was-first",
+      "hidden": true,
+      "title": {
+        "en": "Two people want the same address",
+        "hg": "Do log wahi address chahte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "monsoon-cricket"
+          },
+          "save": {
+            "joseph": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "lata@post.example",
+            "password": "mango-in-may"
+          },
+          "save": {
+            "lata": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/email",
+          "json": {
+            "password": "monsoon-cricket",
+            "email": "desk@post.example"
+          },
+          "headers": {
+            "cookie": "{{joseph}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox?to=desk@post.example",
+          "save": {
+            "his": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/email",
+          "json": {
+            "password": "mango-in-may",
+            "email": "desk@post.example"
+          },
+          "headers": {
+            "cookie": "{{lata}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox?to=desk@post.example",
+          "save": {
+            "hers": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm-email",
+          "json": {
+            "token": "{{hers}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm-email",
+          "json": {
+            "token": "{{his}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{joseph}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.email",
+          "is": "joseph@post.example"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "desk@post.example",
+            "password": "mango-in-may"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Lata Pawar"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/email",
+          "json": {
+            "password": "monsoon-cricket",
+            "email": "farida@post.example"
+          },
+          "headers": {
+            "cookie": "{{joseph}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202,
+          "say": {
+            "en": "An address that is taken gets the same 202: the answer must not tell who has an account.",
+            "hg": "Jo address kisi ka hai use bhi wahi 202 milta hai: jawab ye na bataye ki account kiska hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox?to=farida@post.example",
+          "save": {
+            "again": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm-email",
+          "json": {
+            "token": "{{again}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "link-of-an-hour",
+      "hidden": true,
+      "title": {
+        "en": "One link, one use, one hour",
+        "hg": "Ek link, ek baar, ek ghanta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "lata@post.example",
+            "password": "mango-in-may"
+          },
+          "save": {
+            "lata": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/email",
+          "json": {
+            "password": "mango-in-may",
+            "email": "lata.typo@post.example"
+          },
+          "headers": {
+            "cookie": "{{lata}}"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox?to=lata.typo@post.example",
+          "save": {
+            "typo": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/email",
+          "json": {
+            "password": "mango-in-may",
+            "email": "lata.p@post.example"
+          },
+          "headers": {
+            "cookie": "{{lata}}"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox?to=lata.p@post.example",
+          "save": {
+            "right": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm-email",
+          "json": {
+            "token": "{{typo}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The link to the first address still works after a second one was asked for.",
+            "hg": "Doosra address maangne ke baad bhi pehle address ka link chal gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "lata@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox?to=lata@post.example",
+          "save": {
+            "reset": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 840
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm-email",
+          "json": {
+            "token": "neem-tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm-email",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm-email",
+          "json": {
+            "token": "{{right}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm-email",
+          "json": {
+            "token": "{{right}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{reset}}",
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A reset link that went to the old address still works after the email has changed.",
+            "hg": "Purane address par gaya reset link email badalne ke baad bhi chal gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/email",
+          "json": {
+            "password": "mango-in-may",
+            "email": "lata.old@post.example"
+          },
+          "headers": {
+            "cookie": "{{lata}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox?to=lata.old@post.example",
+          "save": {
+            "a": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 3599
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm-email",
+          "json": {
+            "token": "{{a}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/account/email",
+          "json": {
+            "password": "mango-in-may",
+            "email": "lata.late@post.example"
+          },
+          "headers": {
+            "cookie": "{{lata}}"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox?to=lata.late@post.example",
+          "save": {
+            "b": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 3601
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm-email",
+          "json": {
+            "token": "{{b}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{lata}}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.email",
+          "is": "lata.old@post.example"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Naya password, naya address",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Session saabit karta hai ki yahan kabhi kisi ne login kiya tha. Wo ye saabit nahi karta ki computer par abhi kaun baitha hai. Request apne saath kya la sakti hai jo sirf maalik jaanta hai?",
+        "Naye password ke baad un sab cheezon ki list banao jo purane se khuli thi: doosre browsers ke sessions, is session ki apni id, reset links, intezaar karta hua email badlaav. Aadha kaam `reset.js` me dikhta hai.",
+        "Naya address tab tak sirf ek ichha hai jab tak uski chitthi wapas nahi aati, isliye use link ke saath rakho, insaan ke saath nahi. Link wapas aane par `changeEmail` apne jawab se batata hai ki address abhi khaali tha ya nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
