@@ -49,7 +49,7 @@ Input padho, `play_by_belief` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(kT + N) for N numbers in u hai aur extra space O(N) hai.
+Time complexity O(kT + N) hai, jahan u mein N numbers hain, aur extra space O(N) hai.
 
 Aam galti: Sabse bade average wale stall par khelna. Sunne mein theek lagta hai, par sabse achhe stall par ek shuruaati haar use hamesha ke liye door rakh sakti hai.
 

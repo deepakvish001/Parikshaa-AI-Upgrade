@@ -39,7 +39,7 @@ for _ in range(cases):
     need(len(head) == 6, "T, d, K, lag, alpha, ridge")
     T, d, K, lag = (int(v) for v in head[:4])
     alpha, ridge = float(head[4]), float(head[5])
-    need(1 <= T <= 5000 and 1 <= d <= 40 and 1 <= K <= 20 and 0 <= lag <= 5000, "a size is out of range")
+    need(1 <= T <= 5000 and 1 <= d <= 80 and 1 <= K <= 20 and 0 <= lag <= 5000, "a size is out of range")
     need(0 <= alpha <= 10 and 0.1 <= ridge <= 100, "alpha or ridge out of range")
     doors += T
     size += T * (d + K)

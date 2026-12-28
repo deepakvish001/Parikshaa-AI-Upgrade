@@ -1,6 +1,6 @@
 ## Samasya
 
-**Darwaza dar darwaza snack suggest karo, linear guess plus anjaan cheez ka bonus lekar, jabki ratings late aati hain.**
+**Darwaza dar darwaza snack suggest karo, linear guess mein anjaan cheez ka bonus jodkar, jabki ratings late aati hain.**
 
 ```text
 Input               Output
@@ -20,7 +20,7 @@ Darwaze 2 par 5 paane ke baad snack 2 sabse achha dikhta hai aur darwaze 3 par s
 - Jis darwaze ki slip nahi aayi wo abhi koi nishaan nahi chhodta, isliye uske snack ka bonus bada hi rehta hai.
 - Aakhri slips bhi print kiye thetas mein gini jaati hain.
 
-> **Note:** Bonus un directions mein bada hota hai jinme snack kabhi test nahi hua. Ek jaise gharon ki bahut slips robot ko alag ghar ke baare mein pakka nahi banati.
+> **Note:** Bonus un directions mein bada hota hai jinme snack kabhi test nahi hua. Ek jaise gharon ki bahut saari slips se bhi robot kisi alag ghar ke baare mein pakka nahi ho jaata.
 
 ## Hal tak pahuncho
 
