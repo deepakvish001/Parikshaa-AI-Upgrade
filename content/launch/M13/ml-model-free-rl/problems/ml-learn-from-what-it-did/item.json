@@ -1,0 +1,474 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-learn-from-what-it-did",
+  "version": 1,
+  "title": "The river game player learns by playing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "reinforcement-learning",
+      "control"
+    ],
+    "patterns": [
+      "temporal-difference",
+      "epsilon-greedy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own board game, numbers and tests; the classic on-policy one-step control update that uses the move really made next.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Learning without a model",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `S`, `A`, `start` and `n`, then a line with `alpha`, `gamma` and `eps`. Then come `S` lines of `goes`, `S` lines of `points`, and `n + 1` lines with `u` and `v`.",
+  "output_format": "For every case `S` lines with the `A` scores of each stone, 6 decimals, then a line with the number of games that ended. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 12, 1 ≤ A ≤ 5`\n- `1 ≤ n, the sum of n over all cases ≤ 40000`\n- `-50 ≤ points ≤ 50, whole numbers`\n- `0 ≤ u, v < 1, at most 4 decimals`\n- `0 < alpha ≤ 1, 0 ≤ gamma ≤ 0.99, 0 ≤ eps ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 11
+    },
+    {
+      "name": "goes",
+      "type": "int",
+      "min": -1,
+      "max": 11
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": -50,
+      "max": 50
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.99"
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one move to play.",
+    "ties": "Scores within 1e-9 of the best are equal; the move with the lowest number is taken.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plans-with-the-best-move.py"
+      },
+      "expect": "WA",
+      "why": "Puts the best score of the next stone into the target even when the player is about to try another move."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-picks-again-after-learning.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the next move a second time after the learning; on a move that stays on its stone the row has changed, so another move may be made than the one in the target."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-move-never-tries.py"
+      },
+      "expect": "WA",
+      "why": "Starts every new game with the best move and forgets that the first move is a choice with its own pair too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 0 6\n0.5 0.5 0.2\n1 2\n2 0\n-1 -1\n1 0\n2 0\n10 4\n0.9 0.55\n0.6 0.15\n0.1 0.8\n0.7 0.35\n0.1 0.3\n0.4 0.95\n0.8 0.6\n",
+          "expected": "1.000000 0.000000\n2.000000 0.000000\n0.000000 3.000000\n2\n",
+          "explanation": "Game 1 makes moves 0, 0 and then tries move 1: the scores become 0.5, 1 and 2. Now game 2. Stone 0 gets the target 1 + 0.5 · 1 = 1.5 and goes to 1. Stone 1 gets 2 + 0.5 · 2 = 3 and goes to 2. Stone 2 gets 4 and goes to 3. Move 0 on stone 2, worth 10 points, was never made."
+        },
+        {
+          "input": "1\n2 3 1 3\n0.5 0.5 0.5\n-1 1 1\n0 0 -1\n6 0 1\n2 3 -4\n0.7 0.1\n0.2 0.9\n0.6 0.45\n0.8 0.2\n",
+          "expected": "0.000000 0.000000 0.750000\n1.687500 0.000000 0.000000\n0\n",
+          "explanation": "Move 0 on stone 1 has the target 2: score 1. On stone 0 the pair (0.2, 0.9) tries move floor(2.7) = 2; its target is 1 + 0.5 · 1 = 1.5: score 0.75. Back on stone 1 the target is 2 + 0.5 · 0.75 = 2.375: score 1.6875. No game has ended."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 1\n0.5 0.9 0.5\n-1\n7\n0.3 0.4\n0.6 0.4\n",
+          "note": "one stone, one move that ends the game"
+        },
+        {
+          "input": "1\n1 1 0 3\n0.5 0.9 0\n0\n4\n0.3 0.4\n0.6 0.4\n0.6 0.4\n0.6 0.4\n",
+          "note": "one stone, one move that stays"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2 0 4\n0.5 0.9 1\n1 0\n-1 0\n5 -5\n9 2\n0.9999 0.7\n0.9999 0.2\n0.9999 0.9\n0.9999 0.1\n0.9999 0.6\n2 2 0 4\n0.5 0.9 0\n1 0\n-1 0\n5 -5\n9 2\n0 0.7\n0 0.2\n0 0.9\n0 0.1\n0 0.6\n",
+          "note": "eps 1: every move is a try; eps 0: u = 0 is still a best move"
+        },
+        {
+          "input": "1\n2 3 1 5\n1 0 0.5\n1 1 -1\n0 -1 1\n50 -50 3\n-50 50 0\n0.1 0.9\n0.7 0.5\n0.2 0.4\n0.6 0.1\n0.3 0.8\n0.9 0.3\n",
+          "note": "gamma 0 and alpha 1: the score is just the last points"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 0 4\n0.5 0.9 0.1\n0 -1\n-10 5\n0.5 0.2\n0.5 0.2\n0.5 0.2\n0.5 0.2\n0.5 0.2\n",
+          "note": "a move that stays on its stone loses its lead after the learning"
+        },
+        {
+          "input": "1\n2 2 0 7\n0.5 0.9 0.4\n1 1\n-1 -1\n0 0\n20 -20\n0.9 0.1\n0.9 0.1\n0.9 0.1\n0.1 0.7\n0.9 0.1\n0.1 0.7\n0.9 0.1\n0.1 0.7\n",
+          "note": "the try with a poor score must be in the target"
+        },
+        {
+          "input": "1\n2 3 0 4\n0.5 0.5 0.5\n-1 -1 1\n-1 -1 -1\n3 8 1\n2 2 2\n0.1 0.5\n0.1 0.9\n0.7 0.2\n0.2 0.45\n0.3 0.8\n",
+          "note": "the first move of a new game is a try"
+        },
+        {
+          "input": "1\n1 4 0 6\n1 0.5 0.5\n-1 -1 -1 -1\n2 6 6 6\n0.1 0.8\n0.1 0.55\n0.9 0.8\n0.1 0.3\n0.9 0.8\n0.9 0.8\n0.9 0.8\n",
+          "note": "equal best scores: the lowest number"
+        },
+        {
+          "input": "1\n2 3 0 6\n0.5 0.9 0\n1 1 1\n0 0 -1\n-4 -5 -6\n-1 -2 -3\n0.5 0.5\n0.5 0.5\n0.5 0.5\n0.5 0.5\n0.5 0.5\n0.5 0.5\n0.5 0.5\n",
+          "note": "only losses: untouched zeros look best"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          3,
+          3,
+          15,
+          "stay"
+        ],
+        [
+          13,
+          30,
+          5,
+          4,
+          12,
+          "try"
+        ],
+        [
+          14,
+          40,
+          2,
+          3,
+          10,
+          "short"
+        ],
+        [
+          15,
+          30,
+          1,
+          5,
+          12,
+          "stay"
+        ],
+        [
+          16,
+          20,
+          12,
+          5,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12,
+          5,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          8,
+          10,
+          4,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          3,
+          4,
+          900,
+          "stay"
+        ],
+        [
+          32,
+          40,
+          4,
+          5,
+          900,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write a small helper that takes a stone and a choice number and gives the move. Where in the loop is it called, and how often for each move?",
+    "Carry two things from one turn to the next: the stone and the move already chosen there. The target needs the score of that very move, even when it is a poor one.",
+    "On a turn that goes on, choose, learn, and keep the choice. On a turn that ends a game, learn first, then choose on `start`. Both use row `k + 1`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n A)",
+      "space": "O(S A + n)",
+      "summary": "Play the whole thing as a list of games with a dictionary of scores, writing each rule of the statement as its own small step."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n A)",
+      "space": "O(S A)",
+      "summary": "One loop over the moves that carries the stone and the chosen move; the next move is chosen before the learning when the game goes on, and after it when a new game starts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four stones of a river and the far bank, joined by arrows for the moves Hop and Step. The token's stone and the move it makes light up, and a table of scores beside it changes one cell for every move.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"eps","kind":"choice","label":{"en":"How often it tries","hi-Latn":"Kitni baar aazmata hai"},"values":["0","0.5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Stone 0: it takes its best, Hop, points +1. Next it will Hop on stone 2, worth 0.00. The score is now 0.50.","hi-Latn":"Pathar 0: wo apna best leta hai, Hop, points +1. Aage pathar 2 par Hop karega, score 0.00. Yahan ka score ab 0.50 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"main"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"main"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["0.50","0.00"],["0.00","0.00"],["0.00","0.00"],["0.00","0.00"]],"tones":[["main",null],[null,null],["second",null],[null,null]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"0","tone":"good"},{"label":"Best score on stone 0","value":"0.50","tone":"main"}]},{"caption":{"en":"Stone 2: it takes its best, Hop, points -6, and the game ends. The score is now -3.00.","hi-Latn":"Pathar 2: wo apna best leta hai, Hop, points -6, aur game khatam. Score ab -3.00 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"mute"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"main"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"main"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["0.50","0.00"],["0.00","0.00"],["-3.00","0.00"],["0.00","0.00"]],"tones":[[null,null],[null,null],["main",null],[null,null]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"1","tone":"good"},{"label":"Best score on stone 0","value":"0.50","tone":"main"}]},{"caption":{"en":"Stone 0: it takes its best, Hop, points +1. Next it will Step on stone 2, worth 0.00. The score is now 0.75.","hi-Latn":"Pathar 0: wo apna best leta hai, Hop, points +1. Aage pathar 2 par Step karega, score 0.00. Yahan ka score ab 0.75 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"main"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"main"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["0.75","0.00"],["0.00","0.00"],["-3.00","0.00"],["0.00","0.00"]],"tones":[["main",null],[null,null],[null,"second"],[null,null]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"1","tone":"good"},{"label":"Best score on stone 0","value":"0.75","tone":"main"}]},{"caption":{"en":"Stone 2: it takes its best, Step, points +1. Next it will Hop on stone 3, worth 0.00. The score is now 0.50.","hi-Latn":"Pathar 2: wo apna best leta hai, Step, points +1. Aage pathar 3 par Hop karega, score 0.00. Yahan ka score ab 0.50 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"mute"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"main"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"main"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["0.75","0.00"],["0.00","0.00"],["-3.00","0.50"],["0.00","0.00"]],"tones":[[null,null],[null,null],[null,"main"],["second",null]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"1","tone":"good"},{"label":"Best score on stone 0","value":"0.75","tone":"main"}]},{"caption":{"en":"Stone 3: it takes its best, Hop, points -3. Next it will Hop on stone 0, worth 0.75. The score is now -1.16.","hi-Latn":"Pathar 3: wo apna best leta hai, Hop, points -3. Aage pathar 0 par Hop karega, score 0.75. Yahan ka score ab -1.16 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"mute"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"main"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"main"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["0.75","0.00"],["0.00","0.00"],["-3.00","0.50"],["-1.16","0.00"]],"tones":[["second",null],[null,null],[null,null],["main",null]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"1","tone":"good"},{"label":"Best score on stone 0","value":"0.75","tone":"main"}]},{"caption":{"en":"Stone 0: it takes its best, Hop, points +1. Next it will Step on stone 2, worth 0.50. The score is now 1.10.","hi-Latn":"Pathar 0: wo apna best leta hai, Hop, points +1. Aage pathar 2 par Step karega, score 0.50. Yahan ka score ab 1.10 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"main"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"main"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["1.10","0.00"],["0.00","0.00"],["-3.00","0.50"],["-1.16","0.00"]],"tones":[["main",null],[null,null],[null,"second"],[null,null]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"1","tone":"good"},{"label":"Best score on stone 0","value":"1.10","tone":"main"}]},{"caption":{"en":"Stone 2: it takes its best, Step, points +1. Next it will Step on stone 3, worth 0.00. The score is now 0.75.","hi-Latn":"Pathar 2: wo apna best leta hai, Step, points +1. Aage pathar 3 par Step karega, score 0.00. Yahan ka score ab 0.75 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"mute"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"main"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"main"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["1.10","0.00"],["0.00","0.00"],["-3.00","0.75"],["-1.16","0.00"]],"tones":[[null,null],[null,null],[null,"main"],[null,"second"]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"1","tone":"good"},{"label":"Best score on stone 0","value":"1.10","tone":"main"}]},{"caption":{"en":"Stone 3: it takes its best, Step, points +9, and the game ends. The score is now 4.50.","hi-Latn":"Pathar 3: wo apna best leta hai, Step, points +9, aur game khatam. Score ab 4.50 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"mute"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"main"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"main"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["1.10","0.00"],["0.00","0.00"],["-3.00","0.75"],["-1.16","4.50"]],"tones":[[null,null],[null,null],[null,null],[null,"main"]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"2","tone":"good"},{"label":"Best score on stone 0","value":"1.10","tone":"main"}]},{"caption":{"en":"Stone 0: it takes its best, Hop, points +1. Next it will Step on stone 2, worth 0.75. The score is now 1.39.","hi-Latn":"Pathar 0: wo apna best leta hai, Hop, points +1. Aage pathar 2 par Step karega, score 0.75. Yahan ka score ab 1.39 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"main"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"main"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["1.39","0.00"],["0.00","0.00"],["-3.00","0.75"],["-1.16","4.50"]],"tones":[["main",null],[null,null],[null,"second"],[null,null]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"2","tone":"good"},{"label":"Best score on stone 0","value":"1.39","tone":"main"}]},{"caption":{"en":"Stone 2: it takes its best, Step, points +1. Next it will Step on stone 3, worth 4.50. The score is now 2.90.","hi-Latn":"Pathar 2: wo apna best leta hai, Step, points +1. Aage pathar 3 par Step karega, score 4.50. Yahan ka score ab 2.90 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"mute"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"main"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"main"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["1.39","0.00"],["0.00","0.00"],["-3.00","2.90"],["-1.16","4.50"]],"tones":[[null,null],[null,null],[null,"main"],[null,"second"]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"2","tone":"good"},{"label":"Best score on stone 0","value":"1.39","tone":"main"}]},{"caption":{"en":"Stone 3: it takes its best, Step, points +9, and the game ends. The score is now 6.75.","hi-Latn":"Pathar 3: wo apna best leta hai, Step, points +9, aur game khatam. Score ab 6.75 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"mute"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"main"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"main"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["1.39","0.00"],["0.00","0.00"],["-3.00","2.90"],["-1.16","6.75"]],"tones":[[null,null],[null,null],[null,null],[null,"main"]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"3","tone":"good"},{"label":"Best score on stone 0","value":"1.39","tone":"main"}]}]},{"frames":[{"caption":{"en":"Stone 0: it takes its best, Hop, points +1. Next it will Hop on stone 2, worth 0.00. The score is now 0.50.","hi-Latn":"Pathar 0: wo apna best leta hai, Hop, points +1. Aage pathar 2 par Hop karega, score 0.00. Yahan ka score ab 0.50 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"main"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"main"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["0.50","0.00"],["0.00","0.00"],["0.00","0.00"],["0.00","0.00"]],"tones":[["main",null],[null,null],["second",null],[null,null]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"0","tone":"good"},{"label":"Best score on stone 0","value":"0.50","tone":"main"}]},{"caption":{"en":"Stone 2: it takes its best, Hop, points -6, and the game ends. The score is now -3.00.","hi-Latn":"Pathar 2: wo apna best leta hai, Hop, points -6, aur game khatam. Score ab -3.00 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"mute"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"main"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"main"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["0.50","0.00"],["0.00","0.00"],["-3.00","0.00"],["0.00","0.00"]],"tones":[[null,null],[null,null],["main",null],[null,null]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"1","tone":"good"},{"label":"Best score on stone 0","value":"0.50","tone":"main"}]},{"caption":{"en":"Stone 0: it tries Hop, points +1. Next it will Hop on stone 2, worth -3.00. The score is now -0.60.","hi-Latn":"Pathar 0: wo aazmata hai Hop, points +1. Aage pathar 2 par Hop karega, score -3.00. Yahan ka score ab -0.60 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"main"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"main"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["-0.60","0.00"],["0.00","0.00"],["-3.00","0.00"],["0.00","0.00"]],"tones":[["main",null],[null,null],["second",null],[null,null]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"1","tone":"good"},{"label":"Best score on stone 0","value":"0.00","tone":"main"}]},{"caption":{"en":"Stone 2: it tries Hop, points -6, and the game ends. The score is now -4.50.","hi-Latn":"Pathar 2: wo aazmata hai Hop, points -6, aur game khatam. Score ab -4.50 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"mute"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"main"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"main"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["-0.60","0.00"],["0.00","0.00"],["-4.50","0.00"],["0.00","0.00"]],"tones":[[null,null],[null,null],["main",null],[null,null]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"2","tone":"good"},{"label":"Best score on stone 0","value":"0.00","tone":"main"}]},{"caption":{"en":"Stone 0: it tries Step, points +0. Next it will Hop on stone 1, worth 0.00. The score is now 0.00.","hi-Latn":"Pathar 0: wo aazmata hai Step, points +0. Aage pathar 1 par Hop karega, score 0.00. Yahan ka score ab 0.00 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"main"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"main"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["-0.60","0.00"],["0.00","0.00"],["-4.50","0.00"],["0.00","0.00"]],"tones":[[null,"main"],["second",null],[null,null],[null,null]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"2","tone":"good"},{"label":"Best score on stone 0","value":"0.00","tone":"main"}]},{"caption":{"en":"Stone 1: it takes its best, Hop, points +4. Next it will Step on stone 3, worth 0.00. The score is now 2.00.","hi-Latn":"Pathar 1: wo apna best leta hai, Hop, points +4. Aage pathar 3 par Step karega, score 0.00. Yahan ka score ab 2.00 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"mute"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"main"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"main"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["-0.60","0.00"],["2.00","0.00"],["-4.50","0.00"],["0.00","0.00"]],"tones":[[null,null],["main",null],[null,null],[null,"second"]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"2","tone":"good"},{"label":"Best score on stone 0","value":"0.00","tone":"main"}]},{"caption":{"en":"Stone 3: it tries Step, points +9, and the game ends. The score is now 4.50.","hi-Latn":"Pathar 3: wo aazmata hai Step, points +9, aur game khatam. Score ab 4.50 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"mute"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"main"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"main"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["-0.60","0.00"],["2.00","0.00"],["-4.50","0.00"],["0.00","4.50"]],"tones":[[null,null],[null,null],[null,null],[null,"main"]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"3","tone":"good"},{"label":"Best score on stone 0","value":"0.00","tone":"main"}]},{"caption":{"en":"Stone 0: it takes its best, Step, points +0. Next it will Hop on stone 1, worth 2.00. The score is now 0.90.","hi-Latn":"Pathar 0: wo apna best leta hai, Step, points +0. Aage pathar 1 par Hop karega, score 2.00. Yahan ka score ab 0.90 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"main"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"main"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["-0.60","0.90"],["2.00","0.00"],["-4.50","0.00"],["0.00","4.50"]],"tones":[[null,"main"],["second",null],[null,null],[null,null]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"3","tone":"good"},{"label":"Best score on stone 0","value":"0.90","tone":"main"}]},{"caption":{"en":"Stone 1: it tries Hop, points +4. Next it will Step on stone 3, worth 4.50. The score is now 5.03.","hi-Latn":"Pathar 1: wo aazmata hai Hop, points +4. Aage pathar 3 par Step karega, score 4.50. Yahan ka score ab 5.03 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"mute"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"main"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"main"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["-0.60","0.90"],["5.03","0.00"],["-4.50","0.00"],["0.00","4.50"]],"tones":[[null,null],["main",null],[null,null],[null,"second"]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"3","tone":"good"},{"label":"Best score on stone 0","value":"0.90","tone":"main"}]},{"caption":{"en":"Stone 3: it takes its best, Step, points +9, and the game ends. The score is now 6.75.","hi-Latn":"Pathar 3: wo apna best leta hai, Step, points +9, aur game khatam. Score ab 6.75 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"mute"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"main"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"mute"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"main"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["-0.60","0.90"],["5.03","0.00"],["-4.50","0.00"],["0.00","6.75"]],"tones":[[null,null],[null,null],[null,null],[null,"main"]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"4","tone":"good"},{"label":"Best score on stone 0","value":"0.90","tone":"main"}]},{"caption":{"en":"Stone 0: it takes its best, Step, points +0. Next it will Hop on stone 1, worth 5.03. The score is now 2.71.","hi-Latn":"Pathar 0: wo apna best leta hai, Step, points +0. Aage pathar 1 par Hop karega, score 5.03. Yahan ka score ab 2.71 hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.05,"y":0.5,"text":"0","tone":"main"},{"id":"1","x":0.3,"y":0.1,"text":"1","tone":"mute"},{"id":"2","x":0.5,"y":0.9,"text":"2","tone":"mute"},{"id":"3","x":0.62,"y":0.45,"text":"3","tone":"mute"},{"id":"4","x":0.95,"y":0.4,"text":"end","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"Hop","tone":"mute"},{"from":"0","to":"1","text":"Step","tone":"main"},{"from":"1","to":"3","text":"Hop","tone":"mute"},{"from":"1","to":"4","text":"Step","tone":"mute"},{"from":"2","to":"4","text":"Hop","tone":"mute"},{"from":"2","to":"3","text":"Step","tone":"mute"},{"from":"3","to":"0","text":"Hop","tone":"mute"},{"from":"3","to":"4","text":"Step","tone":"mute"}],"title":{"en":"The river","hi-Latn":"Nadi"}},{"type":"cells","rows":[["-0.60","2.71"],["5.03","0.00"],["-4.50","0.00"],["0.00","6.75"]],"tones":[[null,"main"],["second",null],[null,null],[null,null]],"rowNames":["stone 0","stone 1","stone 2","stone 3"],"colNames":["Hop","Step"],"title":{"en":"Scores","hi-Latn":"Scores"}}],"readouts":[{"label":"Games ended","value":"4","tone":"good"},{"label":"Best score on stone 0","value":"2.71","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What makes a control update on-policy (SARSA)?",
+    "back": "The target uses the score of the action that will really be taken next, tries included: r + gamma · Q[s', a']. Choose a' first, learn, then make exactly that a'. At the end of an episode the target is r alone."
+  },
+  "related": [
+    "ml-guess-from-the-next-guess",
+    "ml-average-over-next-moves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nadi wale game ka player khel kar seekhta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `S`, `A`, `start` aur `n` se shuru hota hai, phir ek line mein `alpha`, `gamma` aur `eps`. Phir `goes` ki `S` lines, `points` ki `S` lines, aur `u` aur `v` wali `n + 1` lines aati hain.",
+      "output_format": "Har case ke liye `S` lines, har pathar ke `A` scores 6 decimals ke saath, phir ek line mein khatam hue games ki ginti. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 12, 1 ≤ A ≤ 5`\n- `1 ≤ n, the sum of n over all cases ≤ 40000`\n- `-50 ≤ points ≤ 50, whole numbers`\n- `0 ≤ u, v < 1, at most 4 decimals`\n- `0 < alpha ≤ 1, 0 ≤ gamma ≤ 0.99, 0 ≤ eps ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek move hamesha khela jaata hai.",
+        "ties": "Best se 1e-9 ke andar ke scores barabar hain; sabse chhote number wala move liya jaata hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek chhota helper likho jo pathar aur choice number le kar move de. Loop mein wo kahan bulaya jaata hai, aur har move par kitni baar?",
+        "Ek turn se agle turn tak do cheezein le jao: pathar aur wahan pehle se chuna hua move. Target ko usi move ka score chahiye, chahe wo kamzor hi kyun na ho.",
+        "Game chalta rahe to chuno, seekho, aur choice ko rakho. Game khatam ho to pehle seekho, phir `start` par chuno. Dono row `k + 1` lete hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Scores ki dictionary ke saath poora khel games ki list ki tarah khelo, aur statement ka har niyam ek alag chhota step likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Moves par ek loop jo pathar aur chuna hua move saath rakhta hai; game chalta ho to agla move seekhne se pehle chuna jaata hai, aur naya game ho to seekhne ke baad."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Game 1 mein moves 0, 0 aur phir move 1 aazmaya jaata hai: scores 0.5, 1 aur 2 ho jaate hain. Game 2 mein pathar 0 ka target 1 + 0.5 · 1 = 1.5 hai aur score 1, pathar 1 ka target 2 + 0.5 · 2 = 3 aur score 2, pathar 2 ka target 4 aur score 3. Pathar 2 ka move 0, jo 10 points deta hai, kabhi khela hi nahi gaya."
+            },
+            {
+              "explanation": "Pathar 1 par move 0 ka target 2 hai: score 1. Pathar 0 par pair (0.2, 0.9) move floor(2.7) = 2 aazmata hai; uska target 1 + 0.5 · 1 = 1.5 hai: score 0.75. Wapas pathar 1 par target 2 + 0.5 · 0.75 = 2.375 hai: score 1.6875. Koi game khatam nahi hua."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Nadi ke chaar pathar aur doosra kinara, Hop aur Step moves ke arrows se jude. Token ka pathar aur uska move roshan hota hai, aur saath ki scores table mein har move par ek cell badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Control update on-policy (SARSA) kab hota hai?",
+        "back": "Target us action ka score leta hai jo sach mein aage liya jaayega, aazmaish ho tab bhi: r + gamma · Q[s', a']. Pehle a' chuno, seekho, phir wahi a' karo. Episode ke ant par target sirf r hai."
+      }
+    }
+  }
+}

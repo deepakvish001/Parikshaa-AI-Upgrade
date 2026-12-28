@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-value-plus-advantage-target",
+  "version": 1,
+  "title": "How good is the board, how good is the piece",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "reinforcement-learning",
+      "neural-networks"
+    ],
+    "patterns": [
+      "dueling-head",
+      "double-estimator",
+      "backpropagation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own board game, numbers and tests; the classic parts of a deep Q learner: a value and an advantage head, a slow second network for the target, and the Huber loss.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Learning without a model",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `B` and `A`, a line with `gamma` and `kappa`, and `B` lines, one for each turn. A turn's line holds, in this order: the `1 + A` numbers of `now`, the `A` values of `can`, `act`, the points, the flag, the `1 + A` numbers of `online_next`, the `1 + A` numbers of `target_next`, and the `A` values of `can_next`.",
+  "output_format": "For every case one line with the loss, then `B` lines: the target of the turn and the `1 + A` numbers of its gradient. All with 6 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B ≤ 1000`\n- `1 ≤ A ≤ 20`\n- `the sum of B · (1 + A) over all cases ≤ 20000`\n- `0 ≤ gamma ≤ 1, 0.1 ≤ kappa ≤ 10`\n- `-100 ≤ network outputs ≤ 100, at most 2 decimals`\n- `-100 ≤ points ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "kappa",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "output",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "flag",
+      "type": "int",
+      "min": 0,
+      "max": 2
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one turn; at least one animal can move on every board except the next board of a finished game.",
+    "ties": "The animal with the smallest number among the largest online scores.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-over-blocked-too.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean of the advantages over all animals, so numbers of blocked ones shift every score."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-target-network-chooses-too.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest score of the target network, so one network both chooses and gives the value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blocked-animal-chosen.py"
+      },
+      "expect": "WA",
+      "why": "Lets the online network choose a blocked animal on the next board."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clock-counts-as-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Treats a record that was only cut by the clock like a finished game and drops the future."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2\n0.5 1\n1 2 0 1 1 0 1 0 0 3 1 2 1 -1 1 1\n0 1 5 1 1 1 -1 1 0 0 0 0 0 0 0 0\n",
+          "expected": "1.312500\n2.500000 -0.250000 -0.125000 0.125000\n-1.000000 0.500000 -0.250000 0.250000\n",
+          "explanation": "Turn 1: animal 0 has the score 1 + 2 - 1 = 2. On the next board online chooses animal 0, the target network says 2 + 1 - 0 = 3, so y = 1 + 0.5 · 3 = 2.5, d = -0.5 and the cost is 0.125. Turn 2 ended the game: y = -1, the score is 0 + 5 - 3 = 2, d = 3 and the cost is 3 - 0.5 = 2.5. The mean is 1.3125."
+        },
+        {
+          "input": "1\n1 3\n1 2\n2 1 3 2 1 1 0 1 -2 0 0 4 0 2 1 5 -1 2 1 1 0\n",
+          "expected": "0.500000\n2.000000 1.000000 -0.500000 0.500000 0.000000\n",
+          "explanation": "Animal 2 is blocked on both boards. The score of animal 1 is 2 + 3 - 2 = 3. Online chooses animal 0; the target network gives 1 + 5 - 2 = 4, so y = -2 + 4 = 2 and d = 1. The blocked animal has gradient 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0.9 1\n2 5 1 0 1 0 3 7 4 -6 1\n",
+          "note": "one animal: its advantage cancels itself"
+        },
+        {
+          "input": "1\n1 1\n1 0.5\n-1 3 1 0 -2 1 9 9 9 9 0\n",
+          "note": "one animal, the game is over"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n1 10\n100 100 -100 1 1 0 -100 0 -100 100 -100 100 -100 100 1 1\n-100 -100 100 1 1 0 100 1 100 100 100 100 100 100 0 0\n",
+          "note": "largest numbers and the largest kappa"
+        },
+        {
+          "input": "1\n2 2\n0 2\n3 1 1 1 1 0 1 0 5 5 5 5 5 5 1 1\n-1 1 1 1 1 1 1 0 5 5 5 5 5 5 1 1\n",
+          "note": "the difference is exactly kappa, on both sides"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n0.5 1\n0 1 -1 1 1 0 0 2 1 2 0 6 1 3 1 1\n0 1 -1 1 1 0 0 1 1 2 0 6 1 3 1 1\n",
+          "note": "only the clock ran out: the future still counts"
+        },
+        {
+          "input": "1\n1 3\n1 5\n1 0 0 3 1 1 1 2 0 0 0 9 1 2 2 -4 1 6 1 1 1\n",
+          "note": "the networks disagree about the best animal"
+        },
+        {
+          "input": "1\n1 3\n0.5 1\n1 2 90 4 1 0 1 0 1 0 1 80 3 5 1 2 -70 4 1 0 1\n",
+          "note": "the best online animal is blocked, with a large number"
+        },
+        {
+          "input": "1\n1 4\n1 3\n0 0 0 0 0 1 1 1 1 3 0 0 2 1 4 4 4 0 7 1 3 -5 0 1 1 1\n",
+          "note": "equal online scores, different target scores"
+        },
+        {
+          "input": "1\n2 3\n0.9 0.5\n1 1 2 3 0 1 1 1 4 1 0 0 0 0 0 0 0 0 0 0 0\n1 1 2 3 0 1 1 2 4 0 2 1 0 3 1 3 1 -1 1 1 0\n",
+          "note": "a finished game with nobody free, beside a normal turn"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          4,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          5,
+          5,
+          "tight"
+        ],
+        [
+          14,
+          30,
+          5,
+          4,
+          "clock"
+        ],
+        [
+          15,
+          20,
+          6,
+          4,
+          "far"
+        ],
+        [
+          16,
+          30,
+          5,
+          3,
+          "over"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          950,
+          20,
+          "full"
+        ],
+        [
+          22,
+          3,
+          1000,
+          5,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          40,
+          10,
+          "tight"
+        ],
+        [
+          32,
+          40,
+          60,
+          6,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The same formula turns `now`, `online_next` and `target_next` into scores. What must it do on a board where nobody can move?",
+    "Write one helper that gets an output and its mask, with the number of free animals never below 1. Give blocked animals the score minus infinity only for the choice, not in the scores you calculate with.",
+    "For the gradient, first find what one unit more of $q_{act}$ costs: $d$ cut to the range from $-\\kappa$ to $\\kappa$, over `B`. Then $v$ moves $q_{act}$ by 1, and $a_j$ moves it by 1 if $j$ is `act`, minus $1/|L|$ if $j$ can move."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B A)",
+      "space": "O(B A)",
+      "summary": "Take the turns one by one with plain lists and write every formula out for single numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B A)",
+      "space": "O(B A)",
+      "summary": "One masked helper gives the scores of all three outputs; the choice, the target, the loss and the gradient are then a few array operations over the whole batch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of the next board with four animals. Row by row it fills: the online advantages, the online scores, the target scores. One column lights up as the choice. Below, a dot slides on the loss curve, which is round near 0 and straight far away.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"end","kind":"choice","label":{"en":"How the turn ended","hi-Latn":"Turn kaise khatam hua"},"values":["goes on","clock ran out","game over"],"start":0},{"id":"blocked","kind":"choice","label":{"en":"Blocked animal","hi-Latn":"Blocked jaanwar"},"values":["nobody","Horse"],"start":0}],"marks":[{"type":"line","points":[[-8,14],[-7.667,13.33],[-7.333,12.67],[-7,12],[-6.667,11.33],[-6.333,10.67],[-6,10],[-5.667,9.333],[-5.333,8.667],[-5,8],[-4.667,7.333],[-4.333,6.667],[-4,6],[-3.667,5.333],[-3.333,4.667],[-3,4],[-2.667,3.333],[-2.333,2.667],[-2,2],[-1.667,1.389],[-1.333,0.8889],[-1,0.5],[-0.6667,0.2222],[-0.3333,0.05556],[0,0],[0.3333,0.05556],[0.6667,0.2222],[1,0.5],[1.333,0.8889],[1.667,1.389],[2,2],[2.333,2.667],[2.667,3.333],[3,4],[3.333,4.667],[3.667,5.333],[4,6],[4.333,6.667],[4.667,7.333],[5,8],[5.333,8.667],[5.667,9.333],[6,10],[6.333,10.67],[6.667,11.33],[7,12],[7.333,12.67],[7.667,13.33],[8,14]],"tone":"mute"},{"type":"segments","pairs":[[3.35,0,3.35,4.7]],"tone":"second","dashed":true},{"type":"dots","points":[[3.35,4.7]],"tone":"main","big":true},{"type":"line","points":[[1.85,1.7],[4.85,7.7]],"tone":"bad"},{"type":"segments","pairs":[[-1,0,-1,0.5]],"tone":"second","dashed":true},{"type":"dots","points":[[-1,0.5]],"tone":"main","big":true},{"type":"line","points":[[-2.5,2],[0.5,-1]],"tone":"bad"},{"type":"segments","pairs":[[6.5,0,6.5,11]],"tone":"second","dashed":true},{"type":"dots","points":[[6.5,11]],"tone":"main","big":true},{"type":"line","points":[[5,8],[8,14]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"The game goes on. The mean advantage of the 4 free animals is 2.00.","hi-Latn":"Game chal raha hai. 4 khule jaanwaron ka mean advantage 2.00 hai."},"panels":[{"type":"cells","rows":[["2.0","7.0","1.0","-2.0"],[null,null,null,null],[null,null,null,null]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Online value","value":"3.0","tone":"main"}]},{"caption":{"en":"Online scores: value 3.0 plus advantage minus 2.00. The best free animal is Horse.","hi-Latn":"Online scores: value 3.0 plus advantage minus 2.00. Sabse achha khula jaanwar Horse hai."},"panels":[{"type":"cells","rows":[["2.0","7.0","1.0","-2.0"],["3.0","8.0","2.0","-1.0"],[null,null,null,null]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Choice","value":"Horse","tone":"good"}]},{"caption":{"en":"The target network has its own scores. For Horse it says 3.50, and only that number is used.","hi-Latn":"Target network ke apne scores hain. Horse ke liye wo 3.50 kehta hai, aur sirf yahi number kaam aata hai."},"panels":[{"type":"cells","rows":[["2.0","7.0","1.0","-2.0"],["3.0","8.0","2.0","-1.0"],["8.5","3.5","2.5","1.5"]],"tones":[[null,null,null,null],[null,"good",null,null],["main","good","main","main"]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Choice","value":"Horse","tone":"good"},{"label":"Its value","value":"3.50","tone":"second"}]},{"caption":{"en":"The target is 1.0 + 0.9 x 3.50 = 4.15. The guess was 7.5, the difference is +3.35: the straight part of the curve.","hi-Latn":"Target 1.0 + 0.9 x 3.50 = 4.15 hai. Andaza 7.5 tha, farq +3.35: curve ke seedhe hisse par."},"panels":[{"type":"cells","rows":[["2.0","7.0","1.0","-2.0"],["3.0","8.0","2.0","-1.0"],["8.5","3.5","2.5","1.5"]],"tones":[[null,null,null,null],[null,"good",null,null],["main","good","main","main"]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0,1,2],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Target","value":"4.15","tone":"second"},{"label":"Difference","value":"+3.35","tone":"main"},{"label":"Loss","value":"4.70","tone":"bad"}]},{"caption":{"en":"The slope here is +2.00. It never passes 2, however far the guess is off.","hi-Latn":"Yahan slope +2.00 hai. Andaza kitna bhi galat ho, slope 2 se aage nahi jaata."},"panels":[{"type":"cells","rows":[["2.0","7.0","1.0","-2.0"],["3.0","8.0","2.0","-1.0"],["8.5","3.5","2.5","1.5"]],"tones":[[null,null,null,null],[null,"good",null,null],["main","good","main","main"]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0,1,3,2],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Difference","value":"+3.35","tone":"main"},{"label":"Slope","value":"+2.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The game goes on. The mean advantage of the 3 free animals is 0.33.","hi-Latn":"Game chal raha hai. 3 khule jaanwaron ka mean advantage 0.33 hai."},"panels":[{"type":"cells","rows":[["2.0","blocked","1.0","-2.0"],[null,null,null,null],[null,null,null,null]],"tones":[["main","mute","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Online value","value":"3.0","tone":"main"}]},{"caption":{"en":"Online scores: value 3.0 plus advantage minus 0.33. The best free animal is Elephant.","hi-Latn":"Online scores: value 3.0 plus advantage minus 0.33. Sabse achha khula jaanwar Elephant hai."},"panels":[{"type":"cells","rows":[["2.0","blocked","1.0","-2.0"],["4.7","blocked","3.7","0.7"],[null,null,null,null]],"tones":[[null,"mute",null,null],["main","mute","main","main"],[null,null,null,null]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Choice","value":"Elephant","tone":"good"}]},{"caption":{"en":"The target network has its own scores. For Elephant it says 8.33, and only that number is used.","hi-Latn":"Target network ke apne scores hain. Elephant ke liye wo 8.33 kehta hai, aur sirf yahi number kaam aata hai."},"panels":[{"type":"cells","rows":[["2.0","blocked","1.0","-2.0"],["4.7","blocked","3.7","0.7"],["8.3","blocked","2.3","1.3"]],"tones":[[null,"mute",null,null],["good","mute",null,null],["good","mute","main","main"]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Choice","value":"Elephant","tone":"good"},{"label":"Its value","value":"8.33","tone":"second"}]},{"caption":{"en":"The target is 1.0 + 0.9 x 8.33 = 8.50. The guess was 7.5, the difference is -1.00: the round part of the curve.","hi-Latn":"Target 1.0 + 0.9 x 8.33 = 8.50 hai. Andaza 7.5 tha, farq -1.00: curve ke gol hisse par."},"panels":[{"type":"cells","rows":[["2.0","blocked","1.0","-2.0"],["4.7","blocked","3.7","0.7"],["8.3","blocked","2.3","1.3"]],"tones":[[null,"mute",null,null],["good","mute",null,null],["good","mute","main","main"]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0,4,5],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Target","value":"8.50","tone":"second"},{"label":"Difference","value":"-1.00","tone":"main"},{"label":"Loss","value":"0.50","tone":"bad"}]},{"caption":{"en":"The slope here is -1.00. It never passes 2, however far the guess is off.","hi-Latn":"Yahan slope -1.00 hai. Andaza kitna bhi galat ho, slope 2 se aage nahi jaata."},"panels":[{"type":"cells","rows":[["2.0","blocked","1.0","-2.0"],["4.7","blocked","3.7","0.7"],["8.3","blocked","2.3","1.3"]],"tones":[[null,"mute",null,null],["good","mute",null,null],["good","mute","main","main"]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0,4,6,5],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Difference","value":"-1.00","tone":"main"},{"label":"Slope","value":"-1.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Only the clock ran out, so the next board still counts. The mean advantage of the 4 free animals is 2.00.","hi-Latn":"Sirf ghadi ka time khatam hua, isliye agla board gina jaata hai. 4 khule jaanwaron ka mean advantage 2.00 hai."},"panels":[{"type":"cells","rows":[["2.0","7.0","1.0","-2.0"],[null,null,null,null],[null,null,null,null]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Online value","value":"3.0","tone":"main"}]},{"caption":{"en":"Online scores: value 3.0 plus advantage minus 2.00. The best free animal is Horse.","hi-Latn":"Online scores: value 3.0 plus advantage minus 2.00. Sabse achha khula jaanwar Horse hai."},"panels":[{"type":"cells","rows":[["2.0","7.0","1.0","-2.0"],["3.0","8.0","2.0","-1.0"],[null,null,null,null]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Choice","value":"Horse","tone":"good"}]},{"caption":{"en":"The target network has its own scores. For Horse it says 3.50, and only that number is used.","hi-Latn":"Target network ke apne scores hain. Horse ke liye wo 3.50 kehta hai, aur sirf yahi number kaam aata hai."},"panels":[{"type":"cells","rows":[["2.0","7.0","1.0","-2.0"],["3.0","8.0","2.0","-1.0"],["8.5","3.5","2.5","1.5"]],"tones":[[null,null,null,null],[null,"good",null,null],["main","good","main","main"]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Choice","value":"Horse","tone":"good"},{"label":"Its value","value":"3.50","tone":"second"}]},{"caption":{"en":"The target is 1.0 + 0.9 x 3.50 = 4.15. The guess was 7.5, the difference is +3.35: the straight part of the curve.","hi-Latn":"Target 1.0 + 0.9 x 3.50 = 4.15 hai. Andaza 7.5 tha, farq +3.35: curve ke seedhe hisse par."},"panels":[{"type":"cells","rows":[["2.0","7.0","1.0","-2.0"],["3.0","8.0","2.0","-1.0"],["8.5","3.5","2.5","1.5"]],"tones":[[null,null,null,null],[null,"good",null,null],["main","good","main","main"]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0,1,2],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Target","value":"4.15","tone":"second"},{"label":"Difference","value":"+3.35","tone":"main"},{"label":"Loss","value":"4.70","tone":"bad"}]},{"caption":{"en":"The slope here is +2.00. It never passes 2, however far the guess is off.","hi-Latn":"Yahan slope +2.00 hai. Andaza kitna bhi galat ho, slope 2 se aage nahi jaata."},"panels":[{"type":"cells","rows":[["2.0","7.0","1.0","-2.0"],["3.0","8.0","2.0","-1.0"],["8.5","3.5","2.5","1.5"]],"tones":[[null,null,null,null],[null,"good",null,null],["main","good","main","main"]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0,1,3,2],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Difference","value":"+3.35","tone":"main"},{"label":"Slope","value":"+2.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Only the clock ran out, so the next board still counts. The mean advantage of the 3 free animals is 0.33.","hi-Latn":"Sirf ghadi ka time khatam hua, isliye agla board gina jaata hai. 3 khule jaanwaron ka mean advantage 0.33 hai."},"panels":[{"type":"cells","rows":[["2.0","blocked","1.0","-2.0"],[null,null,null,null],[null,null,null,null]],"tones":[["main","mute","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Online value","value":"3.0","tone":"main"}]},{"caption":{"en":"Online scores: value 3.0 plus advantage minus 0.33. The best free animal is Elephant.","hi-Latn":"Online scores: value 3.0 plus advantage minus 0.33. Sabse achha khula jaanwar Elephant hai."},"panels":[{"type":"cells","rows":[["2.0","blocked","1.0","-2.0"],["4.7","blocked","3.7","0.7"],[null,null,null,null]],"tones":[[null,"mute",null,null],["main","mute","main","main"],[null,null,null,null]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Choice","value":"Elephant","tone":"good"}]},{"caption":{"en":"The target network has its own scores. For Elephant it says 8.33, and only that number is used.","hi-Latn":"Target network ke apne scores hain. Elephant ke liye wo 8.33 kehta hai, aur sirf yahi number kaam aata hai."},"panels":[{"type":"cells","rows":[["2.0","blocked","1.0","-2.0"],["4.7","blocked","3.7","0.7"],["8.3","blocked","2.3","1.3"]],"tones":[[null,"mute",null,null],["good","mute",null,null],["good","mute","main","main"]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Choice","value":"Elephant","tone":"good"},{"label":"Its value","value":"8.33","tone":"second"}]},{"caption":{"en":"The target is 1.0 + 0.9 x 8.33 = 8.50. The guess was 7.5, the difference is -1.00: the round part of the curve.","hi-Latn":"Target 1.0 + 0.9 x 8.33 = 8.50 hai. Andaza 7.5 tha, farq -1.00: curve ke gol hisse par."},"panels":[{"type":"cells","rows":[["2.0","blocked","1.0","-2.0"],["4.7","blocked","3.7","0.7"],["8.3","blocked","2.3","1.3"]],"tones":[[null,"mute",null,null],["good","mute",null,null],["good","mute","main","main"]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0,4,5],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Target","value":"8.50","tone":"second"},{"label":"Difference","value":"-1.00","tone":"main"},{"label":"Loss","value":"0.50","tone":"bad"}]},{"caption":{"en":"The slope here is -1.00. It never passes 2, however far the guess is off.","hi-Latn":"Yahan slope -1.00 hai. Andaza kitna bhi galat ho, slope 2 se aage nahi jaata."},"panels":[{"type":"cells","rows":[["2.0","blocked","1.0","-2.0"],["4.7","blocked","3.7","0.7"],["8.3","blocked","2.3","1.3"]],"tones":[[null,"mute",null,null],["good","mute",null,null],["good","mute","main","main"]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0,4,6,5],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Difference","value":"-1.00","tone":"main"},{"label":"Slope","value":"-1.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The game is over: the next board does not count, whoever is blocked there.","hi-Latn":"Game khatam hai: agla board nahi gina jaata, chahe wahan koi bhi blocked ho."},"panels":[{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Points","value":"1.0","tone":"main"}]},{"caption":{"en":"The target is 1.0. The guess was 7.5, the difference is +6.50: the straight part of the curve.","hi-Latn":"Target 1.0 hai. Andaza 7.5 tha, farq +6.50: curve ke seedhe hisse par."},"panels":[{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0,7,8],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Target","value":"1.00","tone":"second"},{"label":"Difference","value":"+6.50","tone":"main"},{"label":"Loss","value":"11.00","tone":"bad"}]},{"caption":{"en":"The slope here is +2.00. It never passes 2, however far the guess is off.","hi-Latn":"Yahan slope +2.00 hai. Andaza kitna bhi galat ho, slope 2 se aage nahi jaata."},"panels":[{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0,7,9,8],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Difference","value":"+6.50","tone":"main"},{"label":"Slope","value":"+2.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The game is over: the next board does not count, whoever is blocked there.","hi-Latn":"Game khatam hai: agla board nahi gina jaata, chahe wahan koi bhi blocked ho."},"panels":[{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Points","value":"1.0","tone":"main"}]},{"caption":{"en":"The target is 1.0. The guess was 7.5, the difference is +6.50: the straight part of the curve.","hi-Latn":"Target 1.0 hai. Andaza 7.5 tha, farq +6.50: curve ke seedhe hisse par."},"panels":[{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0,7,8],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Target","value":"1.00","tone":"second"},{"label":"Difference","value":"+6.50","tone":"main"},{"label":"Loss","value":"11.00","tone":"bad"}]},{"caption":{"en":"The slope here is +2.00. It never passes 2, however far the guess is off.","hi-Latn":"Yahan slope +2.00 hai. Andaza kitna bhi galat ho, slope 2 se aage nahi jaata."},"panels":[{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["online adv.","online score","target score"],"colNames":["Elephant","Horse","Monkey","Deer"],"title":{"en":"The next board","hi-Latn":"Agla board"}},{"type":"plot","x":[-8,8],"y":[-2,15],"marks":[0,7,9,8],"xLabel":"guess minus target","yLabel":"loss"}],"readouts":[{"label":"Difference","value":"+6.50","tone":"main"},{"label":"Slope","value":"+2.00","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the parts of a double DQN step with a dueling head?",
+    "back": "Score = value + advantage - mean advantage of the legal moves. The online network chooses the next move, the target network values it, no bootstrap after a true end, but one after a time-out. Huber loss: the slope is the error, cut at kappa."
+  },
+  "related": [
+    "ml-two-notebooks-of-scores",
+    "ml-replay-the-surprises",
+    "ml-value-leaks-past-home"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Board kitna achha, piece kitna achha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein `B` aur `A` ki ek line hai, `gamma` aur `kappa` ki ek line, aur `B` lines, har turn ki ek. Turn ki line mein isi kram mein hain: `now` ke `1 + A` numbers, `can` ki `A` values, `act`, points, flag, `online_next` ke `1 + A` numbers, `target_next` ke `1 + A` numbers, aur `can_next` ki `A` values.",
+      "output_format": "Har case ke liye ek line mein loss, phir `B` lines: turn ka target aur uske gradient ke `1 + A` numbers. Sab 6 decimals ke saath; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B ≤ 1000`\n- `1 ≤ A ≤ 20`\n- `the sum of B · (1 + A) over all cases ≤ 20000`\n- `0 ≤ gamma ≤ 1, 0.1 ≤ kappa ≤ 10`\n- `-100 ≤ network outputs ≤ 100, at most 2 decimals`\n- `-100 ≤ points ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek turn hamesha hota hai; khatam game ke agle board ko chhod kar har board par kam se kam ek jaanwar chal sakta hai.",
+        "ties": "Sabse bade online scores mein sabse chhote number wala jaanwar.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "`now`, `online_next` aur `target_next` ko ek hi formula scores mein badalta hai. Jis board par koi nahi chal sakta wahan use kya karna chahiye?",
+        "Ek helper likho jo output aur uska mask leta hai, aur chal sakne walon ki ginti ko 1 se neeche nahi jaane deta. Blocked jaanwar ko minus infinity score sirf chunne ke liye do, hisaab wale scores mein nahi.",
+        "Gradient ke liye pehle dekho ki $q_{act}$ ek unit badhe to kya kharch hai: $d$ ko $-\\kappa$ se $\\kappa$ tak kaat kar, `B` se bhaag. Phir $v$ $q_{act}$ ko 1 se badalta hai, aur $a_j$ use 1 se badalta hai agar $j$ `act` hai, minus $1/|L|$ agar $j$ chal sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Turns ko ek ek karke plain lists ke saath lo aur har formula ko akele numbers ke liye likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mask wala ek helper teeno outputs ke scores deta hai; phir choice, target, loss aur gradient poore batch par kuch array operations hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Turn 1: jaanwar 0 ka score 1 + 2 - 1 = 2 hai. Agle board par online jaanwar 0 chunta hai, target network 2 + 1 - 0 = 3 kehta hai, isliye y = 1 + 0.5 · 3 = 2.5, d = -0.5 aur cost 0.125. Turn 2 par game khatam: y = -1, score 0 + 5 - 3 = 2, d = 3 aur cost 3 - 0.5 = 2.5. Mean 1.3125 hai."
+            },
+            {
+              "explanation": "Jaanwar 2 dono boards par blocked hai. Jaanwar 1 ka score 2 + 3 - 2 = 3 hai. Online jaanwar 0 chunta hai; target network 1 + 5 - 2 = 4 deta hai, isliye y = -2 + 4 = 2 aur d = 1. Blocked jaanwar ka gradient 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Agle board ki table, chaar jaanwar. Row by row bharti hai: online advantages, online scores, target scores. Chuna hua column roshan hota hai. Neeche loss curve par ek dot hai; curve 0 ke paas gol hai aur door seedhi."
+        }
+      ],
+      "revision_card": {
+        "front": "Dueling head wale double DQN step ke hisse kaunse hain?",
+        "back": "Score = value + advantage - legal moves ka mean advantage. Online network agla move chunta hai, target network uski value deta hai; asli end ke baad kuch nahi judta, time-out ke baad judta hai. Huber loss: slope error hai, kappa par kaat kar."
+      }
+    }
+  }
+}

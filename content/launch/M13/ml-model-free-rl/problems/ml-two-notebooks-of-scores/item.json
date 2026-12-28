@@ -1,0 +1,465 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-notebooks-of-scores",
+  "version": 1,
+  "title": "One twin picks, the other names the price",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "reinforcement-learning",
+      "control"
+    ],
+    "patterns": [
+      "double-estimator",
+      "temporal-difference"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cave game, numbers and tests; the classic idea of two score tables, where one chooses the next move and the other gives its value.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Learning without a model",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `S`, `A` and `n`; a line with `alpha` and `gamma`; and `n` lines with `s a r z c`.",
+  "output_format": "For every case `S` lines, one for each cave: the `A` scores of `T0`, the `A` scores of `T1`, then the gap, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 50`\n- `1 ≤ A ≤ 10`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `0 < alpha ≤ 1, 0 ≤ gamma ≤ 1`\n- `-100 ≤ r ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "z",
+      "type": "int",
+      "min": -1,
+      "max": 49
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one log row; a cave that was never visited has zeros.",
+    "ties": "The rope with the smallest number among scores within 1e-9 of the best.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-the-own-price.py"
+      },
+      "expect": "WA",
+      "why": "The twin who chooses the rope also names its value, so each twin repeats Naina's mistake alone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-others-best.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest score of the other notebook instead of the score of the rope that was chosen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-maximum-before-average.py"
+      },
+      "expect": "WA",
+      "why": "Takes each twin's own maximum first and averages afterwards, so the two maxima may belong to different ropes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-value-after-the-exit.py"
+      },
+      "expect": "WA",
+      "why": "Treats -1 as a cave, and Python then reads the scores of the last cave after the player has left."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 5\n0.5 0.5\n1 0 8 -1 0\n1 0 8 -1 1\n0 1 2 1 0\n1 1 -4 -1 0\n0 1 2 1 1\n",
+          "expected": "0.000000 2.000000 0.000000 2.000000 1.750000\n4.000000 -2.000000 4.000000 0.000000 2.000000\n0.000000 0.000000 0.000000 0.000000 0.000000\n",
+          "explanation": "Rows 1 and 2 give both twins 4 for rope 0 of cave 1, while Naina goes to 4 and then 6. In row 3 Aman picks rope 0 of cave 1, Bela's price is 4, the target is 2 + 0.5 · 4 = 4 and his score 2. Row 5 does the same for Bela. Naina has 0.5 · 5 = 2.5 after row 3 and 3.75 after row 5."
+        },
+        {
+          "input": "1\n2 2 3\n1 1\n0 1 3 -1 0\n1 0 -8 -1 1\n0 1 5 1 1\n",
+          "expected": "0.000000 3.000000 0.000000 5.000000 1.000000\n0.000000 0.000000 -8.000000 0.000000 0.000000\n",
+          "explanation": "In row 3 Bela's scores in cave 1 are -8 and 0, so she picks rope 1. Aman's price for it is 0 and her target is 5. In cave 0 the twins' averages are 0 and 4 and Naina has 5: the gap is 1. In cave 1 the best average is 0, and so is Naina's best."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0.5 0.9\n0 0 10 -1 1\n",
+          "note": "one cave, one rope, one row"
+        },
+        {
+          "input": "1\n2 2 1\n1 1\n0 1 -7 1 0\n",
+          "note": "one row that stays in the game"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 6\n1 1\n1 0 100 -1 0\n1 0 -100 -1 1\n0 0 100 1 0\n0 1 100 1 1\n1 1 -100 0 0\n1 1 100 0 1\n",
+          "note": "largest gold, no discount, full steps"
+        },
+        {
+          "input": "1\n2 2 4\n0.25 0\n1 0 80 0 0\n0 1 40 1 0\n0 1 40 1 1\n1 0 -80 0 1\n",
+          "note": "gamma 0: the next cave does not count"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 6\n0.5 1\n0 0 4 0 0\n0 0 4 0 1\n0 1 6 0 0\n0 0 4 0 0\n0 1 6 0 1\n0 0 4 0 1\n",
+          "note": "a cave that leads to itself"
+        },
+        {
+          "input": "1\n2 3 6\n1 0.5\n1 0 10 -1 0\n1 2 10 -1 1\n1 0 2 -1 1\n0 0 1 1 0\n0 1 1 1 1\n0 2 0 1 0\n",
+          "note": "the twins disagree about the best rope"
+        },
+        {
+          "input": "1\n2 2 6\n0.5 1\n1 0 -8 -1 0\n1 1 -6 -1 0\n1 0 -4 -1 1\n0 0 -2 1 0\n0 0 -2 1 1\n0 1 -2 1 0\n",
+          "note": "all gold is negative, so untouched ropes look best"
+        },
+        {
+          "input": "1\n2 2 5\n0.5 1\n1 1 20 -1 0\n1 1 20 -1 1\n0 0 6 -1 0\n0 1 6 -1 1\n1 0 6 -1 0\n",
+          "note": "exits after the last cave has scores"
+        },
+        {
+          "input": "1\n2 3 6\n1 1\n1 1 5 -1 0\n1 2 5 -1 0\n1 1 1 -1 1\n1 2 9 -1 1\n0 0 0 1 0\n0 1 0 1 1\n",
+          "note": "equal scores in the chooser's row, different prices"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          4,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          4,
+          30,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          3,
+          3,
+          25,
+          "whole"
+        ],
+        [
+          14,
+          30,
+          5,
+          3,
+          30,
+          "end"
+        ],
+        [
+          15,
+          30,
+          4,
+          4,
+          30,
+          "never"
+        ],
+        [
+          16,
+          20,
+          3,
+          3,
+          20,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50,
+          10,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          20,
+          6,
+          2000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          6,
+          5,
+          480,
+          "never"
+        ],
+        [
+          32,
+          40,
+          5,
+          6,
+          480,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Three tables change along one walk through the log. For one row, which of them change, and which are only read?",
+    "Keep the twins' tables in a list `T`. Then `T[c]` learns and chooses, and `T[1 - c]` is only asked for one number.",
+    "Ask for the rope with `best_rope(T[c][z])` and look up exactly that rope in `T[1 - c][z]`, not the best one there. When `z` is `-1`, skip both steps. For the gap, average the two tables first and take the maximum after that."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n A)",
+      "space": "O(S A)",
+      "summary": "Play the log row by row with plain lists, looking through all ropes of the next cave by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n A)",
+      "space": "O(S A)",
+      "summary": "One walk through the log with three tables: the coin says which twin's table chooses and learns, and the other one only gives the value of the chosen rope."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ropes whose gold is pure luck, with a true average of 0. Two marks a rope show the twins' guesses, a box shows the rope Aman picks. Below, over many repeats, Naina's maximum rises above 0 while the price from the other twin stays near 0.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"ropes","kind":"choice","label":{"en":"Ropes in the cave","hi-Latn":"Gufa ki rassiyan"},"values":["2","4","8"],"start":2}],"marks":[{"type":"segments","pairs":[[0.4,0,2.6,0]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0.72,-11.4,1.28,11.4]],"tone":"good"},{"type":"dots","points":[[0.92,10],[1.92,10]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-10],[2.08,10]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[1,0,8,0]],"tone":"mute","dashed":true},{"type":"line","points":[[1,3.533],[2,2.758],[3,2.239],[4,1.892],[5,1.76],[6,1.594],[7,1.486],[8,1.39]],"tone":"bad"},{"type":"line","points":[[1,-0.3],[2,0.25],[3,-0.1222],[4,-0.15],[5,-0.28],[6,-0.1556],[7,-0.119],[8,-0.075]],"tone":"good"},{"type":"dots","points":[[1,3.533]],"tone":"bad","big":true},{"type":"dots","points":[[1,-0.3]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[1.72,-11.4,2.28,11.4]],"tone":"good"},{"type":"dots","points":[[0.92,0],[1.92,10]],"tone":"main","big":true},{"type":"dots","points":[[1.08,0],[2.08,10]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2,2.758]],"tone":"bad","big":true},{"type":"dots","points":[[2,0.25]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,3.333],[1.92,3.333]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-3.333],[2.08,3.333]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[3,2.239]],"tone":"bad","big":true},{"type":"dots","points":[[3,-0.1222]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,0],[1.92,5]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-5],[2.08,0]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[4,1.892]],"tone":"bad","big":true},{"type":"dots","points":[[4,-0.15]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,2],[1.92,2]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-2],[2.08,-2]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[5,1.76]],"tone":"bad","big":true},{"type":"dots","points":[[5,-0.28]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,0],[1.92,3.333]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-3.333],[2.08,0]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[6,1.594]],"tone":"bad","big":true},{"type":"dots","points":[[6,-0.1556]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,1.429],[1.92,4.286]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-4.286],[2.08,-1.429]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[7,1.486]],"tone":"bad","big":true},{"type":"dots","points":[[7,-0.119]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,2.5],[1.92,2.5]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-2.5],[2.08,0]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[8,1.39]],"tone":"bad","big":true},{"type":"dots","points":[[8,-0.075]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.4,0,4.6,0]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[3.72,-11.4,4.28,11.4]],"tone":"good"},{"type":"dots","points":[[0.92,-10],[1.92,-10],[2.92,-10],[3.92,10]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-10],[2.08,10],[3.08,-10],[4.08,10]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,6.917],[2,5.192],[3,4.178],[4,3.583],[5,3.207],[6,2.892],[7,2.7],[8,2.521]],"tone":"bad"},{"type":"line","points":[[1,0.4667],[2,0.3833],[3,0.2556],[4,0.3917],[5,0.2533],[6,0.3222],[7,0.2667],[8,0.1958]],"tone":"good"},{"type":"dots","points":[[1,6.917]],"tone":"bad","big":true},{"type":"dots","points":[[1,0.4667]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,-10],[1.92,0],[2.92,-10],[3.92,0]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-10],[2.08,10],[3.08,0],[4.08,0]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2,5.192]],"tone":"bad","big":true},{"type":"dots","points":[[2,0.3833]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,-3.333],[1.92,-3.333],[2.92,-3.333],[3.92,-3.333]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-3.333],[2.08,3.333],[3.08,3.333],[4.08,-3.333]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[3,4.178]],"tone":"bad","big":true},{"type":"dots","points":[[3,0.2556]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,-5],[1.92,0],[2.92,-5],[3.92,-5]],"tone":"main","big":true},{"type":"dots","points":[[1.08,0],[2.08,0],[3.08,5],[4.08,0]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[4,3.583]],"tone":"bad","big":true},{"type":"dots","points":[[4,0.3917]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,-2],[1.92,-2],[2.92,-2],[3.92,-2]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-2],[2.08,-2],[3.08,2],[4.08,-2]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[5,3.207]],"tone":"bad","big":true},{"type":"dots","points":[[5,0.2533]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[2.72,-11.4,3.28,11.4]],"tone":"good"},{"type":"dots","points":[[0.92,-3.333],[1.92,-3.333],[2.92,0],[3.92,-3.333]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-3.333],[2.08,0],[3.08,3.333],[4.08,-3.333]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[6,2.892]],"tone":"bad","big":true},{"type":"dots","points":[[6,0.3222]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,-4.286],[1.92,-1.429],[2.92,-1.429],[3.92,-1.429]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-4.286],[2.08,1.429],[3.08,1.429],[4.08,-4.286]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[7,2.7]],"tone":"bad","big":true},{"type":"dots","points":[[7,0.2667]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,-5],[1.92,-2.5],[2.92,-2.5],[3.92,0]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-2.5],[2.08,0],[3.08,0],[4.08,-5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[8,2.521]],"tone":"bad","big":true},{"type":"dots","points":[[8,0.1958]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.4,0,8.6,0]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.92,-10],[1.92,-10],[2.92,10],[3.92,-10],[4.92,10],[5.92,10],[6.92,-10],[7.92,10]],"tone":"main","big":true},{"type":"dots","points":[[1.08,10],[2.08,-10],[3.08,10],[4.08,-10],[5.08,-10],[6.08,-10],[7.08,10],[8.08,-10]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,8.867],[2,6.858],[3,5.628],[4,4.933],[5,4.477],[6,4.078],[7,3.731],[8,3.481]],"tone":"bad"},{"type":"line","points":[[1,0.06667],[2,0.1],[3,-0.1556],[4,0],[5,0.02667],[6,0.05],[7,0.0619],[8,-0.2417]],"tone":"good"},{"type":"dots","points":[[1,8.867]],"tone":"bad","big":true},{"type":"dots","points":[[1,0.06667]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,0],[1.92,0],[2.92,0],[3.92,0],[4.92,0],[5.92,0],[6.92,0],[7.92,0]],"tone":"main","big":true},{"type":"dots","points":[[1.08,0],[2.08,0],[3.08,10],[4.08,0],[5.08,-10],[6.08,-10],[7.08,0],[8.08,-10]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2,6.858]],"tone":"bad","big":true},{"type":"dots","points":[[2,0.1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,-3.333],[1.92,-3.333],[2.92,3.333],[3.92,3.333],[4.92,3.333],[5.92,-3.333],[6.92,3.333],[7.92,-3.333]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-3.333],[2.08,3.333],[3.08,10],[4.08,3.333],[5.08,-3.333],[6.08,-10],[7.08,3.333],[8.08,-3.333]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[3,5.628]],"tone":"bad","big":true},{"type":"dots","points":[[3,-0.1556]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[4.72,-11.4,5.28,11.4]],"tone":"good"},{"type":"dots","points":[[0.92,0],[1.92,0],[2.92,0],[3.92,0],[4.92,5],[5.92,0],[6.92,0],[7.92,-5]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-5],[2.08,5],[3.08,5],[4.08,5],[5.08,0],[6.08,-10],[7.08,5],[8.08,0]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[4,4.933]],"tone":"bad","big":true},{"type":"dots","points":[[4,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,-2],[1.92,2],[2.92,2],[3.92,2],[4.92,2],[5.92,-2],[6.92,2],[7.92,-6]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-6],[2.08,6],[3.08,6],[4.08,2],[5.08,-2],[6.08,-10],[7.08,6],[8.08,-2]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[5,4.477]],"tone":"bad","big":true},{"type":"dots","points":[[5,0.02667]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,-3.333],[1.92,0],[2.92,0],[3.92,3.333],[4.92,0],[5.92,0],[6.92,3.333],[7.92,-6.667]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-3.333],[2.08,3.333],[3.08,6.667],[4.08,3.333],[5.08,-3.333],[6.08,-10],[7.08,3.333],[8.08,-3.333]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[6,4.078]],"tone":"bad","big":true},{"type":"dots","points":[[6,0.05]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,-1.429],[1.92,1.429],[2.92,1.429],[3.92,1.429],[4.92,1.429],[5.92,1.429],[6.92,1.429],[7.92,-4.286]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-1.429],[2.08,1.429],[3.08,7.143],[4.08,4.286],[5.08,-4.286],[6.08,-10],[7.08,1.429],[8.08,-1.429]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[7,3.731]],"tone":"bad","big":true},{"type":"dots","points":[[7,0.0619]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.92,-2.5],[1.92,0],[2.92,2.5],[3.92,2.5],[4.92,0],[5.92,2.5],[6.92,0],[7.92,-5]],"tone":"main","big":true},{"type":"dots","points":[[1.08,-2.5],[2.08,2.5],[3.08,5],[4.08,5],[5.08,-2.5],[6.08,-7.5],[7.08,2.5],[8.08,0]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[8,3.481]],"tone":"bad","big":true},{"type":"dots","points":[[8,-0.2417]],"tone":"good","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Aman picks rope 1, his guess is 10.0. Bela's price for it is -10.0. On average Naina's best is 3.5 too high, the twins are off by 0.3.","hi-Latn":"Aman rassi 1 chunta hai, uska andaza 10.0. Bela ki keemat -10.0 hai. Average mein Naina ka best 3.5 zyada hai, twins ka farq 0.3."},"panels":[{"type":"plot","x":[0.4,2.6],"y":[-12,12],"marks":[0,1,2,3],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,5,6,7,8],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"10.0","tone":"main"},{"label":"Bela's price","value":"-10.0","tone":"second"},{"label":"Naina, average","value":"3.5","tone":"bad"}]},{"caption":{"en":"Aman picks rope 2, his guess is 10.0. Bela's price for it is 10.0. On average Naina's best is 2.8 too high, the twins are off by 0.2.","hi-Latn":"Aman rassi 2 chunta hai, uska andaza 10.0. Bela ki keemat 10.0 hai. Average mein Naina ka best 2.8 zyada hai, twins ka farq 0.2."},"panels":[{"type":"plot","x":[0.4,2.6],"y":[-12,12],"marks":[0,9,10,11],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,5,6,12,13],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"10.0","tone":"main"},{"label":"Bela's price","value":"10.0","tone":"second"},{"label":"Naina, average","value":"2.8","tone":"bad"}]},{"caption":{"en":"Aman picks rope 1, his guess is 3.3. Bela's price for it is -3.3. On average Naina's best is 2.2 too high, the twins are off by 0.1.","hi-Latn":"Aman rassi 1 chunta hai, uska andaza 3.3. Bela ki keemat -3.3 hai. Average mein Naina ka best 2.2 zyada hai, twins ka farq 0.1."},"panels":[{"type":"plot","x":[0.4,2.6],"y":[-12,12],"marks":[0,1,14,15],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,5,6,16,17],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"3.3","tone":"main"},{"label":"Bela's price","value":"-3.3","tone":"second"},{"label":"Naina, average","value":"2.2","tone":"bad"}]},{"caption":{"en":"Aman picks rope 2, his guess is 5.0. Bela's price for it is 0.0. On average Naina's best is 1.9 too high, the twins are off by 0.1.","hi-Latn":"Aman rassi 2 chunta hai, uska andaza 5.0. Bela ki keemat 0.0 hai. Average mein Naina ka best 1.9 zyada hai, twins ka farq 0.1."},"panels":[{"type":"plot","x":[0.4,2.6],"y":[-12,12],"marks":[0,9,18,19],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,5,6,20,21],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"5.0","tone":"main"},{"label":"Bela's price","value":"0.0","tone":"second"},{"label":"Naina, average","value":"1.9","tone":"bad"}]},{"caption":{"en":"Aman picks rope 1, his guess is 2.0. Bela's price for it is -2.0. On average Naina's best is 1.8 too high, the twins are off by 0.3.","hi-Latn":"Aman rassi 1 chunta hai, uska andaza 2.0. Bela ki keemat -2.0 hai. Average mein Naina ka best 1.8 zyada hai, twins ka farq 0.3."},"panels":[{"type":"plot","x":[0.4,2.6],"y":[-12,12],"marks":[0,1,22,23],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,5,6,24,25],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"2.0","tone":"main"},{"label":"Bela's price","value":"-2.0","tone":"second"},{"label":"Naina, average","value":"1.8","tone":"bad"}]},{"caption":{"en":"Aman picks rope 2, his guess is 3.3. Bela's price for it is 0.0. On average Naina's best is 1.6 too high, the twins are off by 0.2.","hi-Latn":"Aman rassi 2 chunta hai, uska andaza 3.3. Bela ki keemat 0.0 hai. Average mein Naina ka best 1.6 zyada hai, twins ka farq 0.2."},"panels":[{"type":"plot","x":[0.4,2.6],"y":[-12,12],"marks":[0,9,26,27],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,5,6,28,29],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"3.3","tone":"main"},{"label":"Bela's price","value":"0.0","tone":"second"},{"label":"Naina, average","value":"1.6","tone":"bad"}]},{"caption":{"en":"Aman picks rope 2, his guess is 4.3. Bela's price for it is -1.4. On average Naina's best is 1.5 too high, the twins are off by 0.1.","hi-Latn":"Aman rassi 2 chunta hai, uska andaza 4.3. Bela ki keemat -1.4 hai. Average mein Naina ka best 1.5 zyada hai, twins ka farq 0.1."},"panels":[{"type":"plot","x":[0.4,2.6],"y":[-12,12],"marks":[0,9,30,31],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,5,6,32,33],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"4.3","tone":"main"},{"label":"Bela's price","value":"-1.4","tone":"second"},{"label":"Naina, average","value":"1.5","tone":"bad"}]},{"caption":{"en":"Aman picks rope 1, his guess is 2.5. Bela's price for it is -2.5. On average Naina's best is 1.4 too high, the twins are off by 0.1.","hi-Latn":"Aman rassi 1 chunta hai, uska andaza 2.5. Bela ki keemat -2.5 hai. Average mein Naina ka best 1.4 zyada hai, twins ka farq 0.1."},"panels":[{"type":"plot","x":[0.4,2.6],"y":[-12,12],"marks":[0,1,34,35],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,5,6,36,37],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"2.5","tone":"main"},{"label":"Bela's price","value":"-2.5","tone":"second"},{"label":"Naina, average","value":"1.4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Aman picks rope 4, his guess is 10.0. Bela's price for it is 10.0. On average Naina's best is 6.9 too high, the twins are off by 0.5.","hi-Latn":"Aman rassi 4 chunta hai, uska andaza 10.0. Bela ki keemat 10.0 hai. Average mein Naina ka best 6.9 zyada hai, twins ka farq 0.5."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[-12,12],"marks":[38,39,40,41],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,42,43,44,45],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"10.0","tone":"main"},{"label":"Bela's price","value":"10.0","tone":"second"},{"label":"Naina, average","value":"6.9","tone":"bad"}]},{"caption":{"en":"Aman picks rope 2, his guess is 0.0. Bela's price for it is 10.0. On average Naina's best is 5.2 too high, the twins are off by 0.4.","hi-Latn":"Aman rassi 2 chunta hai, uska andaza 0.0. Bela ki keemat 10.0 hai. Average mein Naina ka best 5.2 zyada hai, twins ka farq 0.4."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[-12,12],"marks":[38,9,46,47],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,42,43,48,49],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"0.0","tone":"main"},{"label":"Bela's price","value":"10.0","tone":"second"},{"label":"Naina, average","value":"5.2","tone":"bad"}]},{"caption":{"en":"Aman picks rope 1, his guess is -3.3. Bela's price for it is -3.3. On average Naina's best is 4.2 too high, the twins are off by 0.3.","hi-Latn":"Aman rassi 1 chunta hai, uska andaza -3.3. Bela ki keemat -3.3 hai. Average mein Naina ka best 4.2 zyada hai, twins ka farq 0.3."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[-12,12],"marks":[38,1,50,51],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,42,43,52,53],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"-3.3","tone":"main"},{"label":"Bela's price","value":"-3.3","tone":"second"},{"label":"Naina, average","value":"4.2","tone":"bad"}]},{"caption":{"en":"Aman picks rope 2, his guess is 0.0. Bela's price for it is 0.0. On average Naina's best is 3.6 too high, the twins are off by 0.4.","hi-Latn":"Aman rassi 2 chunta hai, uska andaza 0.0. Bela ki keemat 0.0 hai. Average mein Naina ka best 3.6 zyada hai, twins ka farq 0.4."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[-12,12],"marks":[38,9,54,55],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,42,43,56,57],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"0.0","tone":"main"},{"label":"Bela's price","value":"0.0","tone":"second"},{"label":"Naina, average","value":"3.6","tone":"bad"}]},{"caption":{"en":"Aman picks rope 1, his guess is -2.0. Bela's price for it is -2.0. On average Naina's best is 3.2 too high, the twins are off by 0.3.","hi-Latn":"Aman rassi 1 chunta hai, uska andaza -2.0. Bela ki keemat -2.0 hai. Average mein Naina ka best 3.2 zyada hai, twins ka farq 0.3."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[-12,12],"marks":[38,1,58,59],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,42,43,60,61],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"-2.0","tone":"main"},{"label":"Bela's price","value":"-2.0","tone":"second"},{"label":"Naina, average","value":"3.2","tone":"bad"}]},{"caption":{"en":"Aman picks rope 3, his guess is 0.0. Bela's price for it is 3.3. On average Naina's best is 2.9 too high, the twins are off by 0.3.","hi-Latn":"Aman rassi 3 chunta hai, uska andaza 0.0. Bela ki keemat 3.3 hai. Average mein Naina ka best 2.9 zyada hai, twins ka farq 0.3."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[-12,12],"marks":[38,62,63,64],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,42,43,65,66],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"0.0","tone":"main"},{"label":"Bela's price","value":"3.3","tone":"second"},{"label":"Naina, average","value":"2.9","tone":"bad"}]},{"caption":{"en":"Aman picks rope 2, his guess is -1.4. Bela's price for it is 1.4. On average Naina's best is 2.7 too high, the twins are off by 0.3.","hi-Latn":"Aman rassi 2 chunta hai, uska andaza -1.4. Bela ki keemat 1.4 hai. Average mein Naina ka best 2.7 zyada hai, twins ka farq 0.3."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[-12,12],"marks":[38,9,67,68],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,42,43,69,70],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"-1.4","tone":"main"},{"label":"Bela's price","value":"1.4","tone":"second"},{"label":"Naina, average","value":"2.7","tone":"bad"}]},{"caption":{"en":"Aman picks rope 4, his guess is 0.0. Bela's price for it is -5.0. On average Naina's best is 2.5 too high, the twins are off by 0.2.","hi-Latn":"Aman rassi 4 chunta hai, uska andaza 0.0. Bela ki keemat -5.0 hai. Average mein Naina ka best 2.5 zyada hai, twins ka farq 0.2."},"panels":[{"type":"plot","x":[0.4,4.6],"y":[-12,12],"marks":[38,39,71,72],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,42,43,73,74],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"0.0","tone":"main"},{"label":"Bela's price","value":"-5.0","tone":"second"},{"label":"Naina, average","value":"2.5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Aman picks rope 3, his guess is 10.0. Bela's price for it is 10.0. On average Naina's best is 8.9 too high, the twins are off by 0.1.","hi-Latn":"Aman rassi 3 chunta hai, uska andaza 10.0. Bela ki keemat 10.0 hai. Average mein Naina ka best 8.9 zyada hai, twins ka farq 0.1."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-12,12],"marks":[75,62,76,77],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,78,79,80,81],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"10.0","tone":"main"},{"label":"Bela's price","value":"10.0","tone":"second"},{"label":"Naina, average","value":"8.9","tone":"bad"}]},{"caption":{"en":"Aman picks rope 1, his guess is 0.0. Bela's price for it is 0.0. On average Naina's best is 6.9 too high, the twins are off by 0.1.","hi-Latn":"Aman rassi 1 chunta hai, uska andaza 0.0. Bela ki keemat 0.0 hai. Average mein Naina ka best 6.9 zyada hai, twins ka farq 0.1."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-12,12],"marks":[75,1,82,83],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,78,79,84,85],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"0.0","tone":"main"},{"label":"Bela's price","value":"0.0","tone":"second"},{"label":"Naina, average","value":"6.9","tone":"bad"}]},{"caption":{"en":"Aman picks rope 3, his guess is 3.3. Bela's price for it is 10.0. On average Naina's best is 5.6 too high, the twins are off by 0.2.","hi-Latn":"Aman rassi 3 chunta hai, uska andaza 3.3. Bela ki keemat 10.0 hai. Average mein Naina ka best 5.6 zyada hai, twins ka farq 0.2."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-12,12],"marks":[75,62,86,87],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,78,79,88,89],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"3.3","tone":"main"},{"label":"Bela's price","value":"10.0","tone":"second"},{"label":"Naina, average","value":"5.6","tone":"bad"}]},{"caption":{"en":"Aman picks rope 5, his guess is 5.0. Bela's price for it is 0.0. On average Naina's best is 4.9 too high, the twins are off by 0.0.","hi-Latn":"Aman rassi 5 chunta hai, uska andaza 5.0. Bela ki keemat 0.0 hai. Average mein Naina ka best 4.9 zyada hai, twins ka farq 0.0."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-12,12],"marks":[75,90,91,92],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,78,79,93,94],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"5.0","tone":"main"},{"label":"Bela's price","value":"0.0","tone":"second"},{"label":"Naina, average","value":"4.9","tone":"bad"}]},{"caption":{"en":"Aman picks rope 2, his guess is 2.0. Bela's price for it is 6.0. On average Naina's best is 4.5 too high, the twins are off by 0.0.","hi-Latn":"Aman rassi 2 chunta hai, uska andaza 2.0. Bela ki keemat 6.0 hai. Average mein Naina ka best 4.5 zyada hai, twins ka farq 0.0."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-12,12],"marks":[75,9,95,96],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,78,79,97,98],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"2.0","tone":"main"},{"label":"Bela's price","value":"6.0","tone":"second"},{"label":"Naina, average","value":"4.5","tone":"bad"}]},{"caption":{"en":"Aman picks rope 4, his guess is 3.3. Bela's price for it is 3.3. On average Naina's best is 4.1 too high, the twins are off by 0.0.","hi-Latn":"Aman rassi 4 chunta hai, uska andaza 3.3. Bela ki keemat 3.3 hai. Average mein Naina ka best 4.1 zyada hai, twins ka farq 0.0."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-12,12],"marks":[75,39,99,100],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,78,79,101,102],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"3.3","tone":"main"},{"label":"Bela's price","value":"3.3","tone":"second"},{"label":"Naina, average","value":"4.1","tone":"bad"}]},{"caption":{"en":"Aman picks rope 2, his guess is 1.4. Bela's price for it is 1.4. On average Naina's best is 3.7 too high, the twins are off by 0.1.","hi-Latn":"Aman rassi 2 chunta hai, uska andaza 1.4. Bela ki keemat 1.4 hai. Average mein Naina ka best 3.7 zyada hai, twins ka farq 0.1."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-12,12],"marks":[75,9,103,104],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,78,79,105,106],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"1.4","tone":"main"},{"label":"Bela's price","value":"1.4","tone":"second"},{"label":"Naina, average","value":"3.7","tone":"bad"}]},{"caption":{"en":"Aman picks rope 3, his guess is 2.5. Bela's price for it is 5.0. On average Naina's best is 3.5 too high, the twins are off by 0.2.","hi-Latn":"Aman rassi 3 chunta hai, uska andaza 2.5. Bela ki keemat 5.0 hai. Average mein Naina ka best 3.5 zyada hai, twins ka farq 0.2."},"panels":[{"type":"plot","x":[0.4,8.6],"y":[-12,12],"marks":[75,62,107,108],"xLabel":"rope","yLabel":"gold","title":{"en":"Aman circles, Bela squares, truth 0","hi-Latn":"Aman gol, Bela chaukor, sach 0"}},{"type":"plot","x":[0.5,8.5],"y":[-2,12],"marks":[4,78,79,109,110],"xLabel":"pulls of each rope by each twin","yLabel":"best rope's gold","title":{"en":"Average of 600 repeats","hi-Latn":"600 baar ka average"}}],"readouts":[{"label":"Aman's guess","value":"2.5","tone":"main"},{"label":"Bela's price","value":"5.0","tone":"second"},{"label":"Naina, average","value":"3.5","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does taking the maximum over learned scores give values that are too high, and what do two tables change?",
+    "back": "The maximum prefers lucky errors. With two tables one chooses the move and the other, with errors of its own, gives the value: luck in one is not repeated in the other."
+  },
+  "related": [
+    "ml-learn-from-what-it-did",
+    "ml-value-leaks-past-home",
+    "ml-average-over-next-moves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek twin chunta hai, doosra keemat batata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein `S`, `A` aur `n` ki ek line hai; `alpha` aur `gamma` ki ek line; aur `n` lines jinme `s a r z c` hain.",
+      "output_format": "Har case ke liye `S` lines, har gufa ki ek: `T0` ke `A` scores, `T1` ke `A` scores, phir gap, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 50`\n- `1 ≤ A ≤ 10`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `0 < alpha ≤ 1, 0 ≤ gamma ≤ 1`\n- `-100 ≤ r ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek log row hamesha hoti hai; jis gufa mein koi nahi gaya wahan zeros hain.",
+        "ties": "Best se 1e-9 ke andar ke scores mein sabse chhote number wali rassi.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Log par ek hi chakkar mein teen tables badalti hain. Ek row ke liye unmein se kaun badalti hai, aur kaun sirf padhi jaati hai?",
+        "Twins ki tables ek list `T` mein rakho. Tab `T[c]` seekhti aur chunti hai, aur `T[1 - c]` se sirf ek number poocha jaata hai.",
+        "Rassi `best_rope(T[c][z])` se lo aur `T[1 - c][z]` mein theek usi rassi ko dekho, wahan ki best ko nahi. `z` `-1` ho to dono steps chhod do. Gap ke liye pehle dono tables ka average lo, maximum uske baad."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Log ko plain lists ke saath row by row chalao, aur agli gufa ki saari rassiyan haath se dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen tables ke saath log par ek chakkar: coin batata hai kis twin ki table chunti aur seekhti hai, aur doosri sirf chuni hui rassi ki value deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rows 1 aur 2 se dono twins ke paas gufa 1 ki rassi 0 ka score 4 hai, aur Naina 4 se 6 par jaati hai. Row 3 mein Aman gufa 1 ki rassi 0 chunta hai, Bela ki keemat 4 hai, target 2 + 0.5 · 4 = 4 aur uska score 2. Row 5 Bela ke liye yahi karti hai. Naina ke paas row 3 ke baad 0.5 · 5 = 2.5 aur row 5 ke baad 3.75 hai."
+            },
+            {
+              "explanation": "Row 3 mein Bela ke scores gufa 1 mein -8 aur 0 hain, isliye wo rassi 1 chunti hai. Aman ki keemat uske liye 0 hai aur Bela ka target 5. Gufa 0 mein twins ke average 0 aur 4 hain aur Naina ke paas 5: gap 1 hai. Gufa 1 mein best average 0 hai, aur Naina ka best bhi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aisi rassiyan jinka sona sirf luck hai, asli average 0. Har rassi par do nishaan twins ke andaze hain, box Aman ki chuni rassi hai. Neeche, bahut saari baar dohrane par, Naina ka maximum 0 se upar jaata hai aur doosre twin ki keemat 0 ke paas rehti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Seekhe hue scores par maximum lene se values zyada kyun aati hain, aur do tables kya badalti hain?",
+        "back": "Maximum lucky galtiyon ko pasand karta hai. Do tables mein ek move chunti hai aur doosri, jiski galtiyan alag hain, value deti hai: ek ka luck doosre mein nahi dohrata."
+      }
+    }
+  }
+}

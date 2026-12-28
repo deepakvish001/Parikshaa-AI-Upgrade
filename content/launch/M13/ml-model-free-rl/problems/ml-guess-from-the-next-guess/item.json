@@ -1,0 +1,443 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-guess-from-the-next-guess",
+  "version": 1,
+  "title": "How many minutes are left?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "reinforcement-learning",
+      "value-estimation"
+    ],
+    "patterns": [
+      "temporal-difference",
+      "online-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic one-step temporal-difference update of state values.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Learning without a model",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `S`, `n`, `alpha` and `gamma`; then a line with the `S` first guesses; then `n` lines, each with `s`, `r` and `z`.",
+  "output_format": "For every case two lines, all numbers with 6 decimals: the `S` guesses after the last move, then the average size of the surprise. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 40`\n- `1 ≤ n, the sum of n over all cases ≤ 50000`\n- `0 ≤ first guess ≤ 1000, whole numbers`\n- `1 ≤ r ≤ 100, whole numbers`\n- `0 < alpha ≤ 1, 0 ≤ gamma ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "guess",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 39
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "z",
+      "type": "int",
+      "min": -1,
+      "max": 39
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one place and one move.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-reads-the-last-place.py"
+      },
+      "expect": "WA",
+      "why": "Uses -1 as an index, so after the parcel is handed over the guess of the last place is added as if the trip went on there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-minutes-table.py"
+      },
+      "expect": "WA",
+      "why": "Copies the integer array as it is, so every new guess loses its part after the decimal point."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-surprises-cancel.py"
+      },
+      "expect": "WA",
+      "why": "Averages the surprises with their signs, so one too high and one too low look like no surprise at all."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4 0.5 1\n8 4 0\n0 6 1\n1 8 2\n0 5 1\n2 4 -1\n",
+          "expected": "10.000000 6.000000 2.000000\n3.000000\n",
+          "explanation": "Move 1: 6 + 4 − 8 = 2, so place 0 becomes 9. Move 2: 8 + 0 − 4 = 4, place 1 becomes 6. Move 3 already sees that 6: 5 + 6 − 9 = 2, place 0 becomes 10. Move 4 ends the trip: 4 − 0 = 4, place 2 becomes 2. The average of 2, 4, 2, 4 is 3."
+        },
+        {
+          "input": "2\n1 1 1 0.5\n0\n0 7 -1\n2 3 0.25 0.5\n4 0\n0 12 1\n1 8 -1\n0 13 1\n",
+          "expected": "7.000000\n7.000000\n8.000000 2.000000\n8.000000\n",
+          "explanation": "In case 2 the surprises are 12 + 0 − 4 = 8, then 8 − 0 = 8, then 13 + 0.5 · 2 − 6 = 8. A quarter of 8 is added each time: place 0 goes 4, 6, 8 and place 1 goes 0, 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.5 0.9\n9\n0 4 -1\n",
+          "note": "one place, one move, the trip ends"
+        },
+        {
+          "input": "1\n1 1 0.5 0.5\n10\n0 1 0\n",
+          "note": "one place, the robot stays there"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 3 0.5 0\n1000 1000\n0 100 1\n1 1 0\n0 50 -1\n2 3 1 1\n1000 1000\n0 100 1\n1 1 0\n0 50 -1\n",
+          "note": "gamma 0 looks only at the next minutes; alpha 1 forgets the old guess"
+        },
+        {
+          "input": "1\n2 2 0.001 1\n0 1000\n0 100 1\n1 100 -1\n",
+          "note": "a tiny alpha"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 0.5 1\n5 5 900\n0 3 1\n1 4 -1\n",
+          "note": "the last place has a large guess when a trip ends elsewhere"
+        },
+        {
+          "input": "1\n2 2 0.5 1\n10 0\n0 4 -1\n1 6 -1\n",
+          "note": "surprises of both signs that cancel"
+        },
+        {
+          "input": "1\n2 4 0.1 0.9\n7 3\n0 5 1\n1 3 -1\n0 5 1\n1 3 0\n",
+          "note": "guesses with parts of a minute"
+        },
+        {
+          "input": "1\n1 5 0.5 1\n0\n0 1 0\n0 1 0\n0 1 0\n0 1 0\n0 1 -1\n",
+          "note": "staying at one place again and again"
+        },
+        {
+          "input": "1\n3 6 0.5 1\n12 7 2\n0 5 1\n1 5 2\n2 2 -1\n0 5 1\n1 5 2\n2 2 -1\n",
+          "note": "a stream that is already right: no surprise"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          10,
+          "ends"
+        ],
+        [
+          13,
+          30,
+          6,
+          12,
+          "high"
+        ],
+        [
+          14,
+          40,
+          2,
+          9,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          1,
+          6,
+          "ends"
+        ],
+        [
+          16,
+          20,
+          8,
+          40,
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          40,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40,
+          50000,
+          "deep"
+        ],
+        [
+          32,
+          60,
+          10,
+          800,
+          "high"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the first two moves of sample 1 on paper. Which numbers of the table does one move read, and which one does it write?",
+    "A later move must see the guesses that earlier moves have already changed, so the moves go one after another through one table.",
+    "Make your own copy of the table that can hold parts of a minute. Treat `z = -1` on its own: as an index in Python, `-1` means the last place."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(S)",
+      "summary": "Keep the guesses in a dictionary with a place for the end that is always 0, and apply the rule of the statement move by move."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(S)",
+      "summary": "One pass over the moves with one float table; each move reads two guesses, writes one and adds the size of its surprise to a total."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A road of six places to the customer's door. A line shows the robot's guess of the minutes left at each place and a dashed line the true average. Trip after trip the guess climbs towards the dashed line, starting near the door.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"alpha","kind":"choice","label":{"en":"Share of the surprise","hi-Latn":"Surprise ka hissa"},"values":["0.2","0.5","1"],"start":1}],"marks":[{"type":"line","points":[[0,30],[1,24],[2,20],[3,13],[4,10],[5,5],[6,0]],"tone":"good","dashed":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0]],"tone":"main"},{"type":"dots","points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0]],"tone":"main"},{"type":"words","at":[4.4,34],"text":{"en":"dashed: true average","hi-Latn":"dashed: asli average"},"tone":"good"},{"type":"words","at":[6,4],"text":{"en":"no trip yet","hi-Latn":"abhi koi trip nahi"},"tone":"mute"},{"type":"line","points":[[0,1.4],[1,0.6],[2,1.8],[3,0.6],[4,0.8],[5,1.2],[6,0]],"tone":"main"},{"type":"dots","points":[[0,1.4],[1,0.6],[2,1.8],[3,0.6],[4,0.8],[5,1.2],[6,0]],"tone":"main"},{"type":"dots","points":[[1,5.333]],"tone":"bad"},{"type":"line","points":[[0,2.04],[1,1.84],[2,2.96],[3,1.44],[4,2.08],[5,1.76],[6,0]],"tone":"main"},{"type":"dots","points":[[0,2.04],[1,1.84],[2,2.96],[3,1.44],[4,2.08],[5,1.76],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.767]],"tone":"bad"},{"type":"line","points":[[0,3.2],[1,3.264],[2,3.456],[3,1.968],[4,3.016],[5,2.808],[6,0]],"tone":"main"},{"type":"dots","points":[[0,3.2],[1,3.264],[2,3.456],[3,1.968],[4,3.016],[5,2.808],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.767],[3,4.66]],"tone":"bad"},{"type":"line","points":[[0,5.013],[1,3.902],[2,4.758],[3,2.778],[4,3.574],[5,3.246],[6,0]],"tone":"main"},{"type":"dots","points":[[0,5.013],[1,3.902],[2,4.758],[3,2.778],[4,3.574],[5,3.246],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.767],[3,4.66],[4,4.633]],"tone":"bad"},{"type":"line","points":[[0,5.791],[1,4.874],[2,5.562],[3,3.937],[4,4.709],[5,3.197],[6,0]],"tone":"main"},{"type":"dots","points":[[0,5.791],[1,4.874],[2,5.562],[3,3.937],[4,4.709],[5,3.197],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.767],[3,4.66],[4,4.633],[5,4.08]],"tone":"bad"},{"type":"line","points":[[0,6.607],[1,5.611],[2,6.837],[3,4.291],[4,5.606],[5,3.558],[6,0]],"tone":"main"},{"type":"dots","points":[[0,6.607],[1,5.611],[2,6.837],[3,4.291],[4,5.606],[5,3.558],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.767],[3,4.66],[4,4.633],[5,4.08],[6,3.702]],"tone":"bad"},{"type":"line","points":[[0,7.808],[1,6.456],[2,8.128],[3,5.154],[4,5.997],[5,4.046],[6,0]],"tone":"main"},{"type":"dots","points":[[0,7.808],[1,6.456],[2,8.128],[3,5.154],[4,5.997],[5,4.046],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.767],[3,4.66],[4,4.633],[5,4.08],[6,3.702],[7,4.232]],"tone":"bad"},{"type":"line","points":[[0,8.338],[1,7.791],[2,8.933],[3,6.123],[4,6.807],[5,4.037],[6,0]],"tone":"main"},{"type":"dots","points":[[0,8.338],[1,7.791],[2,8.933],[3,6.123],[4,6.807],[5,4.037],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.767],[3,4.66],[4,4.633],[5,4.08],[6,3.702],[7,4.232],[8,3.714]],"tone":"bad"},{"type":"line","points":[[0,9.428],[1,9.219],[2,9.171],[3,6.66],[4,7.253],[5,4.63],[6,0]],"tone":"main"},{"type":"dots","points":[[0,9.428],[1,9.219],[2,9.171],[3,6.66],[4,7.253],[5,4.63],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.767],[3,4.66],[4,4.633],[5,4.08],[6,3.702],[7,4.232],[8,3.714],[9,3.61]],"tone":"bad"},{"type":"line","points":[[0,11.19],[1,9.81],[2,10.27],[3,7.378],[4,7.328],[5,4.704],[6,0]],"tone":"main"},{"type":"dots","points":[[0,11.19],[1,9.81],[2,10.27],[3,7.378],[4,7.328],[5,4.704],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.767],[3,4.66],[4,4.633],[5,4.08],[6,3.702],[7,4.232],[8,3.714],[9,3.61],[10,3.595]],"tone":"bad"},{"type":"line","points":[[0,11.91],[1,10.7],[2,10.89],[3,8.368],[4,8.003],[5,4.363],[6,0]],"tone":"main"},{"type":"dots","points":[[0,11.91],[1,10.7],[2,10.89],[3,8.368],[4,8.003],[5,4.363],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.767],[3,4.66],[4,4.633],[5,4.08],[6,3.702],[7,4.232],[8,3.714],[9,3.61],[10,3.595],[11,3.537]],"tone":"bad"},{"type":"line","points":[[0,12.67],[1,11.34],[2,11.99],[3,8.495],[4,8.475],[5,4.49],[6,0]],"tone":"main"},{"type":"dots","points":[[0,12.67],[1,11.34],[2,11.99],[3,8.495],[4,8.475],[5,4.49],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.767],[3,4.66],[4,4.633],[5,4.08],[6,3.702],[7,4.232],[8,3.714],[9,3.61],[10,3.595],[11,3.537],[12,2.681]],"tone":"bad"},{"type":"line","points":[[0,3.5],[1,1.5],[2,4.5],[3,1.5],[4,2],[5,3],[6,0]],"tone":"main"},{"type":"dots","points":[[0,3.5],[1,1.5],[2,4.5],[3,1.5],[4,2],[5,3],[6,0]],"tone":"main"},{"type":"line","points":[[0,4.5],[1,5.5],[2,6.5],[3,3.75],[4,5.5],[5,3.5],[6,0]],"tone":"main"},{"type":"dots","points":[[0,4.5],[1,5.5],[2,6.5],[3,3.75],[4,5.5],[5,3.5],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.417]],"tone":"bad"},{"type":"line","points":[[0,8],[1,9],[2,7.125],[3,5.625],[4,7],[5,5.25],[6,0]],"tone":"main"},{"type":"dots","points":[[0,8],[1,9],[2,7.125],[3,5.625],[4,7],[5,5.25],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.417],[3,4.25]],"tone":"bad"},{"type":"line","points":[[0,13],[1,9.562],[2,10.38],[3,7.812],[4,7.625],[5,5.125],[6,0]],"tone":"main"},{"type":"dots","points":[[0,13],[1,9.562],[2,10.38],[3,7.812],[4,7.625],[5,5.125],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.417],[3,4.25],[4,3.917]],"tone":"bad"},{"type":"line","points":[[0,13.78],[1,11.97],[2,12.09],[3,10.22],[4,9.375],[5,4.062],[6,0]],"tone":"main"},{"type":"dots","points":[[0,13.78],[1,11.97],[2,12.09],[3,10.22],[4,9.375],[5,4.062],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.417],[3,4.25],[4,3.917],[5,3.375]],"tone":"bad"},{"type":"line","points":[[0,15.38],[1,13.53],[2,15.16],[3,10.3],[4,9.719],[5,4.531],[6,0]],"tone":"main"},{"type":"dots","points":[[0,15.38],[1,13.53],[2,15.16],[3,10.3],[4,9.719],[5,4.531],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.417],[3,4.25],[4,3.917],[5,3.375],[6,2.37]],"tone":"bad"},{"type":"line","points":[[0,17.95],[1,15.84],[2,17.23],[3,11.51],[4,9.125],[5,5.266],[6,0]],"tone":"main"},{"type":"dots","points":[[0,17.95],[1,15.84],[2,17.23],[3,11.51],[4,9.125],[5,5.266],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.417],[3,4.25],[4,3.917],[5,3.375],[6,2.37],[7,3.167]],"tone":"bad"},{"type":"line","points":[[0,18.9],[1,19.04],[2,17.87],[3,12.32],[4,10.2],[5,4.633],[6,0]],"tone":"main"},{"type":"dots","points":[[0,18.9],[1,19.04],[2,17.87],[3,12.32],[4,10.2],[5,4.633],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.417],[3,4.25],[4,3.917],[5,3.375],[6,2.37],[7,3.167],[8,2.43]],"tone":"bad"},{"type":"line","points":[[0,21.97],[1,21.45],[2,17.09],[3,12.26],[4,9.914],[5,5.816],[6,0]],"tone":"main"},{"type":"dots","points":[[0,21.97],[1,21.45],[2,17.09],[3,12.26],[4,9.914],[5,5.816],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.417],[3,4.25],[4,3.917],[5,3.375],[6,2.37],[7,3.167],[8,2.43],[9,2.595]],"tone":"bad"},{"type":"line","points":[[0,26.21],[1,20.77],[2,18.67],[3,12.58],[4,9.365],[5,5.408],[6,0]],"tone":"main"},{"type":"dots","points":[[0,26.21],[1,20.77],[2,18.67],[3,12.58],[4,9.365],[5,5.408],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.417],[3,4.25],[4,3.917],[5,3.375],[6,2.37],[7,3.167],[8,2.43],[9,2.595],[10,2.597]],"tone":"bad"},{"type":"line","points":[[0,25.99],[1,21.72],[2,18.63],[3,13.48],[4,10.39],[5,4.204],[6,0]],"tone":"main"},{"type":"dots","points":[[0,25.99],[1,21.72],[2,18.63],[3,13.48],[4,10.39],[5,4.204],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.417],[3,4.25],[4,3.917],[5,3.375],[6,2.37],[7,3.167],[8,2.43],[9,2.595],[10,2.597],[11,1.443]],"tone":"bad"},{"type":"line","points":[[0,26.36],[1,21.68],[2,20.05],[3,12.43],[4,10.3],[5,4.602],[6,0]],"tone":"main"},{"type":"dots","points":[[0,26.36],[1,21.68],[2,20.05],[3,12.43],[4,10.3],[5,4.602],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.417],[3,4.25],[4,3.917],[5,3.375],[6,2.37],[7,3.167],[8,2.43],[9,2.595],[10,2.597],[11,1.443],[12,1.123]],"tone":"bad"},{"type":"line","points":[[0,7],[1,3],[2,9],[3,3],[4,4],[5,6],[6,0]],"tone":"main"},{"type":"dots","points":[[0,7],[1,3],[2,9],[3,3],[4,4],[5,6],[6,0]],"tone":"main"},{"type":"line","points":[[0,7],[1,14],[2,10],[3,8],[4,12],[5,4],[6,0]],"tone":"main"},{"type":"dots","points":[[0,7],[1,14],[2,10],[3,8],[4,12],[5,4],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.5]],"tone":"bad"},{"type":"line","points":[[0,20],[1,16],[2,12],[3,14],[4,9],[5,7],[6,0]],"tone":"main"},{"type":"dots","points":[[0,20],[1,16],[2,12],[3,14],[4,9],[5,7],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.5],[3,4.833]],"tone":"bad"},{"type":"line","points":[[0,25],[1,15],[2,22],[3,12],[4,10],[5,5],[6,0]],"tone":"main"},{"type":"dots","points":[[0,25],[1,15],[2,22],[3,12],[4,10],[5,5],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.5],[3,4.833],[4,3.5]],"tone":"bad"},{"type":"line","points":[[0,20],[1,26],[2,18],[3,15],[4,11],[5,3],[6,0]],"tone":"main"},{"type":"dots","points":[[0,20],[1,26],[2,18],[3,15],[4,11],[5,3],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.5],[3,4.833],[4,3.5],[5,4.333]],"tone":"bad"},{"type":"line","points":[[0,31],[1,21],[2,23],[3,12],[4,9],[5,5],[6,0]],"tone":"main"},{"type":"dots","points":[[0,31],[1,21],[2,23],[3,12],[4,9],[5,5],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.5],[3,4.833],[4,3.5],[5,4.333],[6,4.667]],"tone":"bad"},{"type":"line","points":[[0,28],[1,26],[2,21],[3,12],[4,9],[5,6],[6,0]],"tone":"main"},{"type":"dots","points":[[0,28],[1,26],[2,21],[3,12],[4,9],[5,6],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.5],[3,4.833],[4,3.5],[5,4.333],[6,4.667],[7,1.833]],"tone":"bad"},{"type":"line","points":[[0,30],[1,26],[2,19],[3,13],[4,12],[5,4],[6,0]],"tone":"main"},{"type":"dots","points":[[0,30],[1,26],[2,19],[3,13],[4,12],[5,4],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.5],[3,4.833],[4,3.5],[5,4.333],[6,4.667],[7,1.833],[8,1.667]],"tone":"bad"},{"type":"line","points":[[0,32],[1,25],[2,17],[3,14],[4,9],[5,7],[6,0]],"tone":"main"},{"type":"dots","points":[[0,32],[1,25],[2,17],[3,14],[4,9],[5,7],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.5],[3,4.833],[4,3.5],[5,4.333],[6,4.667],[7,1.833],[8,1.667],[9,2]],"tone":"bad"},{"type":"line","points":[[0,34],[1,20],[2,22],[3,12],[4,10],[5,5],[6,0]],"tone":"main"},{"type":"dots","points":[[0,34],[1,20],[2,22],[3,12],[4,10],[5,5],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.5],[3,4.833],[4,3.5],[5,4.333],[6,4.667],[7,1.833],[8,1.667],[9,2],[10,2.833]],"tone":"bad"},{"type":"line","points":[[0,25],[1,26],[2,18],[3,15],[4,11],[5,3],[6,0]],"tone":"main"},{"type":"dots","points":[[0,25],[1,26],[2,18],[3,15],[4,11],[5,3],[6,0]],"tone":"main"},{"type":"line","points":[[1,5.333],[2,4.5],[3,4.833],[4,3.5],[5,4.333],[6,4.667],[7,1.833],[8,1.667],[9,2],[10,2.833],[11,4.167]],"tone":"bad"},{"type":"line","points":[[1,5.333],[2,4.5],[3,4.833],[4,3.5],[5,4.333],[6,4.667],[7,1.833],[8,1.667],[9,2],[10,2.833],[11,4.167],[12,3.833]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Before the first trip every guess is 0 minutes.","hi-Latn":"Pehli trip se pehle har andaaza 0 minute hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,1,2,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[4],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"0.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 1 is over. The average surprise was 5.3 minutes; the guess at the start is 1.4.","hi-Latn":"Trip 1 khatam. Average surprise 5.3 minute tha; shuruaat ka andaaza 1.4 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,5,6,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[7],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"1.4","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 2 is over. The average surprise was 4.8 minutes; the guess at the start is 2.0.","hi-Latn":"Trip 2 khatam. Average surprise 4.8 minute tha; shuruaat ka andaaza 2.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,8,9,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[10],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"2.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 3 is over. The average surprise was 4.7 minutes; the guess at the start is 3.2.","hi-Latn":"Trip 3 khatam. Average surprise 4.7 minute tha; shuruaat ka andaaza 3.2 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,11,12,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[13],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"3.2","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 4 is over. The average surprise was 4.6 minutes; the guess at the start is 5.0.","hi-Latn":"Trip 4 khatam. Average surprise 4.6 minute tha; shuruaat ka andaaza 5.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,14,15,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[16],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"5.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 5 is over. The average surprise was 4.1 minutes; the guess at the start is 5.8.","hi-Latn":"Trip 5 khatam. Average surprise 4.1 minute tha; shuruaat ka andaaza 5.8 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,17,18,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[19],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"5.8","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 6 is over. The average surprise was 3.7 minutes; the guess at the start is 6.6.","hi-Latn":"Trip 6 khatam. Average surprise 3.7 minute tha; shuruaat ka andaaza 6.6 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,20,21,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[22],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"6.6","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 7 is over. The average surprise was 4.2 minutes; the guess at the start is 7.8.","hi-Latn":"Trip 7 khatam. Average surprise 4.2 minute tha; shuruaat ka andaaza 7.8 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,23,24,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[25],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"7.8","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 8 is over. The average surprise was 3.7 minutes; the guess at the start is 8.3.","hi-Latn":"Trip 8 khatam. Average surprise 3.7 minute tha; shuruaat ka andaaza 8.3 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,26,27,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[28],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"8.3","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 9 is over. The average surprise was 3.6 minutes; the guess at the start is 9.4.","hi-Latn":"Trip 9 khatam. Average surprise 3.6 minute tha; shuruaat ka andaaza 9.4 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,29,30,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[31],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"9.4","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 10 is over. The average surprise was 3.6 minutes; the guess at the start is 11.2.","hi-Latn":"Trip 10 khatam. Average surprise 3.6 minute tha; shuruaat ka andaaza 11.2 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,32,33,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[34],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"11.2","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 11 is over. The average surprise was 3.5 minutes; the guess at the start is 11.9.","hi-Latn":"Trip 11 khatam. Average surprise 3.5 minute tha; shuruaat ka andaaza 11.9 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,35,36,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[37],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"11.9","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 12 is over. The average surprise was 2.7 minutes; the guess at the start is 12.7.","hi-Latn":"Trip 12 khatam. Average surprise 2.7 minute tha; shuruaat ka andaaza 12.7 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,38,39,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[40],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"12.7","tone":"main"},{"label":"True average","value":"30","tone":"good"}]}]},{"frames":[{"caption":{"en":"Before the first trip every guess is 0 minutes.","hi-Latn":"Pehli trip se pehle har andaaza 0 minute hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,1,2,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[4],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"0.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 1 is over. The average surprise was 5.3 minutes; the guess at the start is 3.5.","hi-Latn":"Trip 1 khatam. Average surprise 5.3 minute tha; shuruaat ka andaaza 3.5 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,41,42,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[7],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"3.5","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 2 is over. The average surprise was 4.4 minutes; the guess at the start is 4.5.","hi-Latn":"Trip 2 khatam. Average surprise 4.4 minute tha; shuruaat ka andaaza 4.5 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,43,44,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[45],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"4.5","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 3 is over. The average surprise was 4.2 minutes; the guess at the start is 8.0.","hi-Latn":"Trip 3 khatam. Average surprise 4.2 minute tha; shuruaat ka andaaza 8.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,46,47,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[48],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"8.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 4 is over. The average surprise was 3.9 minutes; the guess at the start is 13.0.","hi-Latn":"Trip 4 khatam. Average surprise 3.9 minute tha; shuruaat ka andaaza 13.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,49,50,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[51],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"13.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 5 is over. The average surprise was 3.4 minutes; the guess at the start is 13.8.","hi-Latn":"Trip 5 khatam. Average surprise 3.4 minute tha; shuruaat ka andaaza 13.8 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,52,53,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[54],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"13.8","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 6 is over. The average surprise was 2.4 minutes; the guess at the start is 15.4.","hi-Latn":"Trip 6 khatam. Average surprise 2.4 minute tha; shuruaat ka andaaza 15.4 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,55,56,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[57],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"15.4","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 7 is over. The average surprise was 3.2 minutes; the guess at the start is 18.0.","hi-Latn":"Trip 7 khatam. Average surprise 3.2 minute tha; shuruaat ka andaaza 18.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,58,59,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[60],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"18.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 8 is over. The average surprise was 2.4 minutes; the guess at the start is 18.9.","hi-Latn":"Trip 8 khatam. Average surprise 2.4 minute tha; shuruaat ka andaaza 18.9 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,61,62,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[63],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"18.9","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 9 is over. The average surprise was 2.6 minutes; the guess at the start is 22.0.","hi-Latn":"Trip 9 khatam. Average surprise 2.6 minute tha; shuruaat ka andaaza 22.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,64,65,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[66],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"22.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 10 is over. The average surprise was 2.6 minutes; the guess at the start is 26.2.","hi-Latn":"Trip 10 khatam. Average surprise 2.6 minute tha; shuruaat ka andaaza 26.2 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,67,68,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[69],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"26.2","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 11 is over. The average surprise was 1.4 minutes; the guess at the start is 26.0.","hi-Latn":"Trip 11 khatam. Average surprise 1.4 minute tha; shuruaat ka andaaza 26.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,70,71,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[72],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"26.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 12 is over. The average surprise was 1.1 minutes; the guess at the start is 26.4.","hi-Latn":"Trip 12 khatam. Average surprise 1.1 minute tha; shuruaat ka andaaza 26.4 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,73,74,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[75],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"26.4","tone":"main"},{"label":"True average","value":"30","tone":"good"}]}]},{"frames":[{"caption":{"en":"Before the first trip every guess is 0 minutes.","hi-Latn":"Pehli trip se pehle har andaaza 0 minute hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,1,2,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[4],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"0.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 1 is over. The average surprise was 5.3 minutes; the guess at the start is 7.0.","hi-Latn":"Trip 1 khatam. Average surprise 5.3 minute tha; shuruaat ka andaaza 7.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,76,77,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[7],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"7.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 2 is over. The average surprise was 4.5 minutes; the guess at the start is 7.0.","hi-Latn":"Trip 2 khatam. Average surprise 4.5 minute tha; shuruaat ka andaaza 7.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,78,79,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[80],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"7.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 3 is over. The average surprise was 4.8 minutes; the guess at the start is 20.0.","hi-Latn":"Trip 3 khatam. Average surprise 4.8 minute tha; shuruaat ka andaaza 20.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,81,82,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[83],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"20.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 4 is over. The average surprise was 3.5 minutes; the guess at the start is 25.0.","hi-Latn":"Trip 4 khatam. Average surprise 3.5 minute tha; shuruaat ka andaaza 25.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,84,85,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[86],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"25.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 5 is over. The average surprise was 4.3 minutes; the guess at the start is 20.0.","hi-Latn":"Trip 5 khatam. Average surprise 4.3 minute tha; shuruaat ka andaaza 20.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,87,88,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[89],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"20.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 6 is over. The average surprise was 4.7 minutes; the guess at the start is 31.0.","hi-Latn":"Trip 6 khatam. Average surprise 4.7 minute tha; shuruaat ka andaaza 31.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,90,91,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[92],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"31.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 7 is over. The average surprise was 1.8 minutes; the guess at the start is 28.0.","hi-Latn":"Trip 7 khatam. Average surprise 1.8 minute tha; shuruaat ka andaaza 28.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,93,94,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[95],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"28.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 8 is over. The average surprise was 1.7 minutes; the guess at the start is 30.0.","hi-Latn":"Trip 8 khatam. Average surprise 1.7 minute tha; shuruaat ka andaaza 30.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,96,97,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[98],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"30.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 9 is over. The average surprise was 2.0 minutes; the guess at the start is 32.0.","hi-Latn":"Trip 9 khatam. Average surprise 2.0 minute tha; shuruaat ka andaaza 32.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,99,100,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[101],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"32.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 10 is over. The average surprise was 2.8 minutes; the guess at the start is 34.0.","hi-Latn":"Trip 10 khatam. Average surprise 2.8 minute tha; shuruaat ka andaaza 34.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,102,103,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[104],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"34.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 11 is over. The average surprise was 4.2 minutes; the guess at the start is 25.0.","hi-Latn":"Trip 11 khatam. Average surprise 4.2 minute tha; shuruaat ka andaaza 25.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,105,106,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[107],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"25.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]},{"caption":{"en":"Trip 12 is over. The average surprise was 3.8 minutes; the guess at the start is 31.0.","hi-Latn":"Trip 12 khatam. Average surprise 3.8 minute tha; shuruaat ka andaaza 31.0 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,40],"marks":[0,90,91,3],"xLabel":"place on the road (6 = door)","yLabel":"minutes left"},{"type":"plot","x":[0,12],"y":[0,8],"marks":[108],"xLabel":"trip","yLabel":"average surprise"}],"readouts":[{"label":"Guess at the start","value":"31.0","tone":"main"},{"label":"True average","value":"30","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does one-step temporal-difference learning correct a value?",
+    "back": "Target = reward + gamma · value of the next state (0 after the end). Move the old value a part alpha of the way to it. It uses the current guess of the next state, so it learns after each step and not only at the end."
+  },
+  "related": [
+    "ml-first-or-every-visit",
+    "ml-robot-one-step-lookahead"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ab kitne minute bache hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `S`, `n`, `alpha` aur `gamma` se shuru hota hai; phir ek line mein `S` pehle andaaze; phir `n` lines, har ek mein `s`, `r` aur `z`.",
+      "output_format": "Har case ke liye do lines, saare numbers 6 decimals ke saath: aakhri move ke baad ke `S` andaaze, phir surprise ka average size. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 40`\n- `1 ≤ n, the sum of n over all cases ≤ 50000`\n- `0 ≤ first guess ≤ 1000, whole numbers`\n- `1 ≤ r ≤ 100, whole numbers`\n- `0 < alpha ≤ 1, 0 ≤ gamma ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek jagah aur ek move hamesha hota hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Sample 1 ke pehle do moves kaagaz par karo. Ek move table ke kaunse numbers padhta hai, aur kaunsa likhta hai?",
+        "Baad ke move ko wo andaaze dikhne chahiye jo pehle ke moves badal chuke hain, isliye moves ek hi table par ek ke baad ek chalte hain.",
+        "Table ki apni copy banao jo minute ke hisse bhi rakh sake. `z = -1` ko alag se dekho: Python mein index ke roop mein `-1` ka matlab aakhri jagah hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Andaaze ek dictionary mein rakho jisme ant ki jagah hamesha 0 ho, aur statement ka niyam ek ek move par lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek float table ke saath moves par ek pass; har move do andaaze padhta hai, ek likhta hai aur apne surprise ka size total mein jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Move 1: 6 + 4 − 8 = 2, isliye jagah 0 ab 9 hai. Move 2: 8 + 0 − 4 = 4, jagah 1 ab 6 hai. Move 3 ko wo 6 dikhta hai: 5 + 6 − 9 = 2, jagah 0 ab 10 hai. Move 4 trip khatam karta hai: 4 − 0 = 4, jagah 2 ab 2 hai. 2, 4, 2, 4 ka average 3 hai."
+            },
+            {
+              "explanation": "Case 2 mein surprises hain 12 + 0 − 4 = 8, phir 8 − 0 = 8, phir 13 + 0.5 · 2 − 6 = 8. Har baar 8 ka chauthai judta hai: jagah 0 par 4, 6, 8 aur jagah 1 par 0, 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Customer ke darwaaze tak chhah jagahon ki sadak. Ek line har jagah par bache minutes ka andaaza dikhati hai aur ek dashed line asli average. Trip dar trip andaaza dashed line ki taraf badhta hai, darwaaze ke paas se shuru hokar."
+        }
+      ],
+      "revision_card": {
+        "front": "One-step temporal-difference learning value ko kaise theek karta hai?",
+        "back": "Target = reward + gamma · agli state ki value (ant ke baad 0). Purani value ko alpha hissa uski taraf khiskao. Ye agli state ka abhi ka andaaza leta hai, isliye har step ke baad seekhta hai, sirf ant mein nahi."
+      }
+    }
+  }
+}

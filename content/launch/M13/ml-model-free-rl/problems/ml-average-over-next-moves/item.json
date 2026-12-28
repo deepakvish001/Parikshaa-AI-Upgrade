@@ -1,0 +1,468 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-average-over-next-moves",
+  "version": 1,
+  "title": "Which card, and how often?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "reinforcement-learning",
+      "control"
+    ],
+    "patterns": [
+      "expected-update",
+      "epsilon-greedy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own card game, numbers and tests; the classic expected on-policy update over an epsilon-greedy policy.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Learning without a model",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `R`, `C` and `n`, then a line with `alpha`, `gamma` and `eps`. Then come `R` lines of `allowed` and `n` log rows of four whole numbers.",
+  "output_format": "For every case `R` lines with the scores, then `R` lines with the habit, `C` numbers in each line, 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ R ≤ 40, 1 ≤ C ≤ 20`\n- `1 ≤ n, the sum of n over all cases ≤ 30000`\n- `-100 ≤ r ≤ 100, whole numbers`\n- `0 < alpha ≤ 1, 0 ≤ gamma ≤ 0.99, 0 ≤ eps ≤ 1`\n- `allowed[s, c] = 1 for every log row`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 39
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 19
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "z",
+      "type": "int",
+      "min": -1,
+      "max": 39
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.99"
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one log row and one allowed card in each situation.",
+    "ties": "All allowed cards within 1e-9 of the highest allowed score share the part 1 - eps equally.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exactly-equal-only.py"
+      },
+      "expect": "WA",
+      "why": "Compares scores with ==, so two cards that reached the same score by different sums do not share the greedy part."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forbidden-zero-is-highest.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the highest score among all cards, so the 0 of a forbidden card beats allowed cards that are below 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plays-on-after-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Uses -1 as an index after the game is over, so the average of the last situation is added to the last points."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 3\n0.5 0.9 0.3\n1 1 1\n1 1 0\n0 0 4 1\n1 1 6 -1\n0 2 1 1\n",
+          "expected": "2.000000 0.000000 1.647500\n0.000000 3.000000 0.000000\n0.800000 0.100000 0.100000\n0.150000 0.850000 0.000000\n",
+          "explanation": "The first two rows give the scores 2 and 3. For the third, situation 1 has the chances 0.15 and 0.85, so its average is 0.85 · 3 = 2.55. The target is 1 + 0.9 · 2.55 = 3.295 and half of it is 1.6475. In situation 0 each card gets 0.1 and the best card 0.7 more."
+        },
+        {
+          "input": "1\n2 4 3\n1 0.5 0.4\n1 1 0 1\n1 0 0 0\n0 0 5 -1\n0 3 5 -1\n0 1 2 1\n",
+          "expected": "5.000000 2.000000 0.000000 5.000000\n0.000000 0.000000 0.000000 0.000000\n0.433333 0.133333 0.000000 0.433333\n1.000000 0.000000 0.000000 0.000000\n",
+          "explanation": "Cards 0 and 3 are both best with 5. The three allowed cards get 0.4 / 3 = 0.133333 each, and the two best 0.6 / 2 = 0.3 more. In situation 1 the only allowed card gets everything."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0.5 0.9 0.5\n1\n0 0 10 -1\n",
+          "note": "one situation, one card, the game is over"
+        },
+        {
+          "input": "1\n1 1 3\n0.5 0.9 0\n1\n0 0 10 0\n0 0 10 0\n0 0 10 0\n",
+          "note": "one card, the same situation again and again"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 3 3\n1 0.9 1\n1 1 0\n0 1 1\n1 1 30 -1\n1 2 -10 -1\n0 0 1 1\n2 3 3\n1 0.9 0\n1 1 0\n0 1 1\n1 1 30 -1\n1 2 -10 -1\n0 0 1 1\n",
+          "note": "eps 1: all allowed cards alike; eps 0: only the best"
+        },
+        {
+          "input": "1\n1 20 2\n0.5 0.5 0.3\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1\n0 19 100 -1\n0 19 100 0\n",
+          "note": "only the last of twenty cards is allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 3\n0.1 0 0.3\n1 1 1\n0 0 19 -1\n0 1 10 -1\n0 1 10 -1\n",
+          "note": "the same score 1.9 by one step and by two steps"
+        },
+        {
+          "input": "1\n2 3 4\n0.5 0.9 0.2\n1 1 0\n1 0 1\n0 0 -20 -1\n0 1 -60 -1\n1 0 4 0\n1 2 4 0\n",
+          "note": "every allowed card is below 0, a forbidden card is not"
+        },
+        {
+          "input": "1\n2 2 3\n1 0.5 0.5\n1 1\n1 1\n1 0 80 -1\n0 0 3 -1\n1 1 7 -1\n",
+          "note": "the last situation has a high score when games end"
+        },
+        {
+          "input": "1\n2 4 2\n0.5 0.9 0.3\n1 1 1 1\n0 1 1 0\n0 2 0 1\n1 1 0 0\n",
+          "note": "all scores stay 0: every allowed card is best"
+        },
+        {
+          "input": "1\n1 2 4\n0.5 0.9 0.4\n1 1\n0 0 10 0\n0 0 10 0\n0 1 40 0\n0 0 10 0\n",
+          "note": "a card that leads to its own situation"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          3,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          3,
+          5,
+          12,
+          "loss"
+        ],
+        [
+          13,
+          30,
+          4,
+          3,
+          12,
+          "try"
+        ],
+        [
+          14,
+          40,
+          2,
+          4,
+          14,
+          "path"
+        ],
+        [
+          15,
+          30,
+          3,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          10,
+          20,
+          40,
+          "loss"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40,
+          20,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          40,
+          12,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          6,
+          6,
+          60,
+          "path"
+        ],
+        [
+          32,
+          50,
+          6,
+          10,
+          600,
+          "loss"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one situation with three allowed cards and write its habit for `eps = 0.3` by hand. Check that the chances add up to 1.",
+    "Write one function that turns a row of scores and a row of `allowed` into chances. The learning needs it for situation `z`, and the final answer needs it for every situation.",
+    "A card that is not allowed still has the score 0 in the table. When all allowed cards are below 0, that 0 must not count as the highest score."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n C)",
+      "space": "O(R C)",
+      "summary": "Keep lists of the allowed cards, build the habit card by card from the two shares, and add up the average in a plain loop."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n C)",
+      "space": "O(R C)",
+      "summary": "One helper builds the chances of a situation with masks; each log row uses it once for the average, and at the end it is called for every situation."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four cards with their scores as bars, and below them the chance of each card. A slider changes how much is shared by all allowed cards; the steps add the first share, then the second, then show the average score.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"hand","kind":"choice","label":{"en":"Cards","hi-Latn":"Cards"},"values":["One best","Two best","Star not allowed"],"start":0},{"id":"eps","kind":"slider","label":{"en":"Shared by all (eps)","hi-Latn":"Sab mein banta (eps)"},"values":["0","0.2","0.4","0.7","1"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The part 0.00 is shared by the 4 allowed cards: 0.000 each. The part 1.00 is still to be given.","hi-Latn":"0.00 hissa 4 allowed cards mein bantta hai: har ek ko 0.000. 1.00 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0,0,0,0],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"0.00","tone":"main"}]},{"caption":{"en":"The part 1.00 goes to the best: Blue, 1.000 each. Now the chances add up to 1.","hi-Latn":"1.00 hissa best ko jaata hai: Blue, har ek ko 1.000. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0,1,0,0],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 8.00 on average. The best score alone is 8.","hi-Latn":"Is aadat se khelne par average 8.00 milta hai. Sirf best score 8 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0,1,0,0],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"8.00","tone":"main"},{"label":"Best score","value":"8","tone":"good"}]}]},{"frames":[{"caption":{"en":"The part 0.20 is shared by the 4 allowed cards: 0.050 each. The part 0.80 is still to be given.","hi-Latn":"0.20 hissa 4 allowed cards mein bantta hai: har ek ko 0.050. 0.80 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.05,0.05,0.05,0.05],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"0.20","tone":"main"}]},{"caption":{"en":"The part 0.80 goes to the best: Blue, 0.800 each. Now the chances add up to 1.","hi-Latn":"0.80 hissa best ko jaata hai: Blue, har ek ko 0.800. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.05,0.85,0.05,0.05],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 7.30 on average. The best score alone is 8.","hi-Latn":"Is aadat se khelne par average 7.30 milta hai. Sirf best score 8 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.05,0.85,0.05,0.05],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"7.30","tone":"main"},{"label":"Best score","value":"8","tone":"good"}]}]},{"frames":[{"caption":{"en":"The part 0.40 is shared by the 4 allowed cards: 0.100 each. The part 0.60 is still to be given.","hi-Latn":"0.40 hissa 4 allowed cards mein bantta hai: har ek ko 0.100. 0.60 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.1,0.1,0.1,0.1],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"0.40","tone":"main"}]},{"caption":{"en":"The part 0.60 goes to the best: Blue, 0.600 each. Now the chances add up to 1.","hi-Latn":"0.60 hissa best ko jaata hai: Blue, har ek ko 0.600. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.1,0.7,0.1,0.1],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 6.60 on average. The best score alone is 8.","hi-Latn":"Is aadat se khelne par average 6.60 milta hai. Sirf best score 8 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.1,0.7,0.1,0.1],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"6.60","tone":"main"},{"label":"Best score","value":"8","tone":"good"}]}]},{"frames":[{"caption":{"en":"The part 0.70 is shared by the 4 allowed cards: 0.175 each. The part 0.30 is still to be given.","hi-Latn":"0.70 hissa 4 allowed cards mein bantta hai: har ek ko 0.175. 0.30 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.175,0.175,0.175,0.175],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"0.70","tone":"main"}]},{"caption":{"en":"The part 0.30 goes to the best: Blue, 0.300 each. Now the chances add up to 1.","hi-Latn":"0.30 hissa best ko jaata hai: Blue, har ek ko 0.300. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.175,0.475,0.175,0.175],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 5.55 on average. The best score alone is 8.","hi-Latn":"Is aadat se khelne par average 5.55 milta hai. Sirf best score 8 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.175,0.475,0.175,0.175],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"5.55","tone":"main"},{"label":"Best score","value":"8","tone":"good"}]}]},{"frames":[{"caption":{"en":"The part 1.00 is shared by the 4 allowed cards: 0.250 each. The part 0.00 is still to be given.","hi-Latn":"1.00 hissa 4 allowed cards mein bantta hai: har ek ko 0.250. 0.00 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.25,0.25,0.25,0.25],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"The part 0.00 goes to the best: Blue, 0.000 each. Now the chances add up to 1.","hi-Latn":"0.00 hissa best ko jaata hai: Blue, har ek ko 0.000. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.25,0.25,0.25,0.25],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 4.50 on average. The best score alone is 8.","hi-Latn":"Is aadat se khelne par average 4.50 milta hai. Sirf best score 8 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[2,8,5,3],"range":[0,10],"tones":["second","good","second","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.25,0.25,0.25,0.25],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"4.50","tone":"main"},{"label":"Best score","value":"8","tone":"good"}]}]},{"frames":[{"caption":{"en":"The part 0.00 is shared by the 4 allowed cards: 0.000 each. The part 1.00 is still to be given.","hi-Latn":"0.00 hissa 4 allowed cards mein bantta hai: har ek ko 0.000. 1.00 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0,0,0,0],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"0.00","tone":"main"}]},{"caption":{"en":"The part 1.00 goes to the best: Red and Green, 0.500 each. Now the chances add up to 1.","hi-Latn":"1.00 hissa best ko jaata hai: Red aur Green, har ek ko 0.500. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.5,0,0.5,0],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 7.00 on average. The best score alone is 7.","hi-Latn":"Is aadat se khelne par average 7.00 milta hai. Sirf best score 7 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.5,0,0.5,0],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"7.00","tone":"main"},{"label":"Best score","value":"7","tone":"good"}]}]},{"frames":[{"caption":{"en":"The part 0.20 is shared by the 4 allowed cards: 0.050 each. The part 0.80 is still to be given.","hi-Latn":"0.20 hissa 4 allowed cards mein bantta hai: har ek ko 0.050. 0.80 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.05,0.05,0.05,0.05],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"0.20","tone":"main"}]},{"caption":{"en":"The part 0.80 goes to the best: Red and Green, 0.400 each. Now the chances add up to 1.","hi-Latn":"0.80 hissa best ko jaata hai: Red aur Green, har ek ko 0.400. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.45,0.05,0.45,0.05],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 6.50 on average. The best score alone is 7.","hi-Latn":"Is aadat se khelne par average 6.50 milta hai. Sirf best score 7 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.45,0.05,0.45,0.05],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"6.50","tone":"main"},{"label":"Best score","value":"7","tone":"good"}]}]},{"frames":[{"caption":{"en":"The part 0.40 is shared by the 4 allowed cards: 0.100 each. The part 0.60 is still to be given.","hi-Latn":"0.40 hissa 4 allowed cards mein bantta hai: har ek ko 0.100. 0.60 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.1,0.1,0.1,0.1],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"0.40","tone":"main"}]},{"caption":{"en":"The part 0.60 goes to the best: Red and Green, 0.300 each. Now the chances add up to 1.","hi-Latn":"0.60 hissa best ko jaata hai: Red aur Green, har ek ko 0.300. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.4,0.1,0.4,0.1],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 6.00 on average. The best score alone is 7.","hi-Latn":"Is aadat se khelne par average 6.00 milta hai. Sirf best score 7 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.4,0.1,0.4,0.1],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"6.00","tone":"main"},{"label":"Best score","value":"7","tone":"good"}]}]},{"frames":[{"caption":{"en":"The part 0.70 is shared by the 4 allowed cards: 0.175 each. The part 0.30 is still to be given.","hi-Latn":"0.70 hissa 4 allowed cards mein bantta hai: har ek ko 0.175. 0.30 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.175,0.175,0.175,0.175],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"0.70","tone":"main"}]},{"caption":{"en":"The part 0.30 goes to the best: Red and Green, 0.150 each. Now the chances add up to 1.","hi-Latn":"0.30 hissa best ko jaata hai: Red aur Green, har ek ko 0.150. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.325,0.175,0.325,0.175],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 5.25 on average. The best score alone is 7.","hi-Latn":"Is aadat se khelne par average 5.25 milta hai. Sirf best score 7 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.325,0.175,0.325,0.175],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"5.25","tone":"main"},{"label":"Best score","value":"7","tone":"good"}]}]},{"frames":[{"caption":{"en":"The part 1.00 is shared by the 4 allowed cards: 0.250 each. The part 0.00 is still to be given.","hi-Latn":"1.00 hissa 4 allowed cards mein bantta hai: har ek ko 0.250. 0.00 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.25,0.25,0.25,0.25],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"The part 0.00 goes to the best: Red and Green, 0.000 each. Now the chances add up to 1.","hi-Latn":"0.00 hissa best ko jaata hai: Red aur Green, har ek ko 0.000. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.25,0.25,0.25,0.25],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 4.50 on average. The best score alone is 7.","hi-Latn":"Is aadat se khelne par average 4.50 milta hai. Sirf best score 7 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star"],"values":[7,1,7,3],"range":[0,10],"tones":["good","second","good","second"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star"],"values":[0.25,0.25,0.25,0.25],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"4.50","tone":"main"},{"label":"Best score","value":"7","tone":"good"}]}]},{"frames":[{"caption":{"en":"The part 0.00 is shared by the 3 allowed cards: 0.000 each. The part 1.00 is still to be given.","hi-Latn":"0.00 hissa 3 allowed cards mein bantta hai: har ek ko 0.000. 1.00 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0,0,0,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"0.00","tone":"main"}]},{"caption":{"en":"The part 1.00 goes to the best: Blue, 1.000 each. Now the chances add up to 1.","hi-Latn":"1.00 hissa best ko jaata hai: Blue, har ek ko 1.000. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0,1,0,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 6.00 on average. The best score alone is 6.","hi-Latn":"Is aadat se khelne par average 6.00 milta hai. Sirf best score 6 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0,1,0,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"6.00","tone":"main"},{"label":"Best score","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"The part 0.20 is shared by the 3 allowed cards: 0.067 each. The part 0.80 is still to be given.","hi-Latn":"0.20 hissa 3 allowed cards mein bantta hai: har ek ko 0.067. 0.80 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0.06667,0.06667,0.06667,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"0.20","tone":"main"}]},{"caption":{"en":"The part 0.80 goes to the best: Blue, 0.800 each. Now the chances add up to 1.","hi-Latn":"0.80 hissa best ko jaata hai: Blue, har ek ko 0.800. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0.06667,0.8667,0.06667,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 5.60 on average. The best score alone is 6.","hi-Latn":"Is aadat se khelne par average 5.60 milta hai. Sirf best score 6 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0.06667,0.8667,0.06667,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"5.60","tone":"main"},{"label":"Best score","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"The part 0.40 is shared by the 3 allowed cards: 0.133 each. The part 0.60 is still to be given.","hi-Latn":"0.40 hissa 3 allowed cards mein bantta hai: har ek ko 0.133. 0.60 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0.1333,0.1333,0.1333,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"0.40","tone":"main"}]},{"caption":{"en":"The part 0.60 goes to the best: Blue, 0.600 each. Now the chances add up to 1.","hi-Latn":"0.60 hissa best ko jaata hai: Blue, har ek ko 0.600. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0.1333,0.7333,0.1333,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 5.20 on average. The best score alone is 6.","hi-Latn":"Is aadat se khelne par average 5.20 milta hai. Sirf best score 6 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0.1333,0.7333,0.1333,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"5.20","tone":"main"},{"label":"Best score","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"The part 0.70 is shared by the 3 allowed cards: 0.233 each. The part 0.30 is still to be given.","hi-Latn":"0.70 hissa 3 allowed cards mein bantta hai: har ek ko 0.233. 0.30 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0.2333,0.2333,0.2333,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"0.70","tone":"main"}]},{"caption":{"en":"The part 0.30 goes to the best: Blue, 0.300 each. Now the chances add up to 1.","hi-Latn":"0.30 hissa best ko jaata hai: Blue, har ek ko 0.300. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0.2333,0.5333,0.2333,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 4.60 on average. The best score alone is 6.","hi-Latn":"Is aadat se khelne par average 4.60 milta hai. Sirf best score 6 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0.2333,0.5333,0.2333,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"4.60","tone":"main"},{"label":"Best score","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"The part 1.00 is shared by the 3 allowed cards: 0.333 each. The part 0.00 is still to be given.","hi-Latn":"1.00 hissa 3 allowed cards mein bantta hai: har ek ko 0.333. 0.00 hissa abhi dena baaki hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0.3333,0.3333,0.3333,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"The part 0.00 goes to the best: Blue, 0.000 each. Now the chances add up to 1.","hi-Latn":"0.00 hissa best ko jaata hai: Blue, har ek ko 0.000. Ab chances ka sum 1 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0.3333,0.3333,0.3333,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Given so far","value":"1.00","tone":"main"}]},{"caption":{"en":"Playing by this habit gives 4.00 on average. The best score alone is 6.","hi-Latn":"Is aadat se khelne par average 4.00 milta hai. Sirf best score 6 hai."},"panels":[{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[4,6,2,0],"range":[0,10],"tones":["second","good","second","mute"],"title":{"en":"Score of each card","hi-Latn":"Har card ka score"}},{"type":"bars","names":["Red","Blue","Green","Star (no)"],"values":[0.3333,0.3333,0.3333,0],"range":[0,1],"tones":["main","main","main","mute"],"title":{"en":"Chance of each card","hi-Latn":"Har card ka chance"}}],"readouts":[{"label":"Average score","value":"4.00","tone":"main"},{"label":"Best score","value":"6","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does expected SARSA differ from SARSA?",
+    "back": "SARSA puts the score of the one next action into the target. Expected SARSA puts in the average over the policy, the sum of pi(a|s') · Q[s', a]. The luck of the next draw is gone. With epsilon 0 it is the Q-learning target."
+  },
+  "related": [
+    "ml-learn-from-what-it-did",
+    "ml-value-leaks-past-home"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsa card, aur kitni baar?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `R`, `C` aur `n` se shuru hota hai, phir ek line mein `alpha`, `gamma` aur `eps`. Phir `allowed` ki `R` lines aur log ki `n` rows aati hain, har row mein chaar whole numbers.",
+      "output_format": "Har case ke liye scores ki `R` lines, phir aadat ki `R` lines, har line mein `C` numbers, 6 decimals. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ R ≤ 40, 1 ≤ C ≤ 20`\n- `1 ≤ n, the sum of n over all cases ≤ 30000`\n- `-100 ≤ r ≤ 100, whole numbers`\n- `0 < alpha ≤ 1, 0 ≤ gamma ≤ 0.99, 0 ≤ eps ≤ 1`\n- `allowed[s, c] = 1 for every log row`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek log row aur har situation mein ek allowed card hamesha hota hai.",
+        "ties": "Sabse unche allowed score se 1e-9 ke andar ke saare allowed cards 1 - eps hissa barabar baantte hain.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Teen allowed cards wali ek situation lo aur `eps = 0.3` ke liye uski aadat haath se likho. Dekho ki chances ka sum 1 hai.",
+        "Ek function likho jo scores ki row aur `allowed` ki row ko chances mein badle. Seekhne ko wo situation `z` ke liye chahiye, aur final jawab ko har situation ke liye.",
+        "Jo card allowed nahi, uska score table mein phir bhi 0 hai. Jab saare allowed cards 0 se neeche hon, to us 0 ko sabse uncha score nahi ginna hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Allowed cards ki lists rakho, do hisson se ek ek card ki aadat banao, aur average ko seedhe loop mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek helper masks se situation ke chances banata hai; har log row average ke liye use ek baar leti hai, aur ant mein har situation ke liye use bulaya jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli do rows se scores 2 aur 3 bante hain. Teesri ke liye situation 1 ke chances 0.15 aur 0.85 hain, isliye uska average 0.85 · 3 = 2.55 hai. Target 1 + 0.9 · 2.55 = 3.295 hai aur uska aadha 1.6475. Situation 0 mein har card ko 0.1 milta hai aur best card ko 0.7 aur."
+            },
+            {
+              "explanation": "Card 0 aur 3 dono 5 ke saath best hain. Teen allowed cards ko 0.4 / 3 = 0.133333 milta hai, aur dono best ko 0.6 / 2 = 0.3 aur. Situation 1 mein akele allowed card ko sab milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar cards ke scores bars mein, aur unke neeche har card ka chance. Slider badalta hai ki kitna hissa saare allowed cards mein bante; steps pehle ek hissa, phir doosra jodte hain, aur phir average score dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Expected SARSA aur SARSA mein kya farq hai?",
+        "back": "SARSA target mein ek hi agle action ka score daalta hai. Expected SARSA policy par average daalta hai, yaani pi(a|s') · Q[s', a] ka sum. Agle draw ki kismat hat jaati hai. Epsilon 0 ho to ye Q-learning ka target hai."
+      }
+    }
+  }
+}
