@@ -224,9 +224,10 @@ describe("topicsToRead", () => {
     expect(read(["arrays"], [{ name: "Arrays", words: ["arrays"] }])).toEqual(["Arrays"]);
   });
 
-  it("gives an SQL problem its tags beside the names, without the stage and the subject, each once", () => {
-    expect(topicsToRead({ tags: ["sql", "s2", "joins", "group-by"] }, [])).toEqual(["joins", "group-by"]);
-    expect(topicsToRead({ tags: ["joins", "sorting"], languages: ["sql"] }, ["Sorting"])).toEqual(["Sorting", "joins"]);
+  it("gives an SQL problem the topics of its own, each once, and its tags where they belong to none", () => {
+    expect(topicsToRead({ tags: ["sql", "s2", "joins", "group-by"] }, [])).toEqual(["Joins", "Group by and aggregates"]);
+    expect(topicsToRead({ tags: ["sql", "s2", "my-topic"] }, [])).toEqual(["my-topic"]);
+    expect(topicsToRead({ tags: ["joins", "sorting"], languages: ["sql"] }, ["Sorting"])).toEqual(["Joins", "Sorting and limits"]);
     expect(topicsToRead({ tags: ["joins"], languages: ["cpp"] }, [])).toEqual([]);
   });
 });

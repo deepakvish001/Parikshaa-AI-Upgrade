@@ -1,4 +1,5 @@
 import { DEFAULT_NOTICE_SETTINGS, readNoticeSettings, type NoticeSettings } from "./learn-notices.js";
+import { sqlTopicsOf } from "./sql-topics.js";
 
 /**
  * Learn's settings (TUF-PARITY-PLAN §4 TP0 lane D, migration 0097): what a practice site's Learn shows and how its
@@ -620,12 +621,14 @@ export const readableTags = (tags: readonly string[]): readonly string[] => tags
 
 /**
  * A problem's topics as every page says them, each once: `names` (its patterns, by staff's list) and the plain ones. An
- * SQL problem's subjects (joins, grouping) are named by no list, so its tags stand beside the names. Of any other problem, tags also say its stage (`s1`), its types (`64-bit`) and
+ * SQL problem has topics of its own (sql-topics.ts); one with tags that belong to none of them shows its tags. Of any other problem, tags also say its stage (`s1`), its types (`64-bit`) and
  * what to watch for, which are no topics.
  */
 export function topicsToRead(problem: { readonly tags: readonly string[]; readonly languages?: readonly string[] }, names: readonly string[]): readonly string[] {
   const named = [...new Set([...names, ...patternsOfTags(problem.tags, PLAIN_TOPICS)])];
   if (problem.languages?.includes("sql") !== true && !problem.tags.includes("sql")) return named;
+  const own = sqlTopicsOf(problem.tags);
+  if (own.length > 0) return own;
   const said = new Set(named.map(tagSlug));
   return [...new Set([...named, ...readableTags(problem.tags).filter((tag) => !said.has(tagSlug(tag)))])];
 }
