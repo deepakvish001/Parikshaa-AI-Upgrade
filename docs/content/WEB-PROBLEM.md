@@ -123,6 +123,41 @@ Files may end in `.ts`, `.tsx` and `.jsx`. The item and the checks stay as they 
   and its like: `{"lacks": "@ts-"}` refuses them.
 - A wrong solution that does not build counts as caught, but teaches little: prefer one that builds and fails a check.
 
+## Node and Express
+
+A problem whose answer is a program, not a page (docs/learn/WEB-STUDIO.md, part three). **None is written for learners yet:** it has a switch of its own, off. The item is the same, but for:
+
+- `"setup": {"runtime": "node", "entry": "server.js", …}`. The scripts are `.js`: CommonJS, or `import` with a read-only `package.json` of `{"type": "module"}`. TypeScript is not taken yet.
+- **Packages:** Node's own, and `express` 5.3, `zod`, `jsonwebtoken`, `cookie-parser`. No other, and no `npm install`. Express 5: `app.get("/*rest", …)`, and an `async` handler that throws gives a 500 by itself.
+- **The program listens on `process.env.PORT`.** Say so in the starter: `app.listen(process.env.PORT)`. It has 10 s to listen, 5 s an answer, 256 MB.
+- **Each check starts the program afresh**, with the project's files as sent: memory is empty, and so is every file it wrote. State lives between the requests of one check.
+- The learner sees each request of a shown check, the answer and the program's log. A hidden check tells its verdict alone.
+
+A check has `title`, `steps` and, if wanted, `"env": {"JWT_SECRET": "…"}` and `"cookies": true` (cookies come back with the next request, as in a browser). Its steps:
+
+```json
+{"do": "request", "method": "POST", "path": "/orders", "json": {"item": "chai"}, "save": {"id": "$.id"}}
+{"do": "request", "method": "GET", "path": "/orders/{{id}}", "headers": {"Authorization": "Bearer {{token}}"}}
+{"do": "together", "requests": [{"method": "POST", "path": "/seats/4"}, {"method": "POST", "path": "/seats/4"}]}
+{"do": "restart"}
+{"expect": "status", "is": 201}
+{"expect": "statuses", "are": [201, 409]}
+{"expect": "header", "name": "location", "is": "/orders/{{id}}"}
+{"expect": "json", "at": "$.items[*].name", "is": ["chai"]}
+{"expect": "body", "has": "…"}
+{"expect": "log", "lacks": "secret"}
+{"expect": "running"}
+```
+
+- A body is one of `json`, `form` or `body`. `save` takes a path of the JSON answer or `"header:location"`. What was saved is `{{name}}` later; alone in a JSON value it keeps its type.
+- `json` holds `is` (the order of keys does not count, that of a list does), `has` (these keys, or this element, among others), `not`, `count`, `min`, `max`, `type` (`string`, `number`, `integer`, `boolean`, `array`,
+  `object`, `null`, `date`) or `absent`. Without `at`, the whole answer. A path: `$.a.b`, `$[0]`, `$[-1]`, `$.list[*].name`.
+- `status`, `header`, `json` and `body` speak of the last answer; after `together`, `nth` picks one, and `statuses` takes them in any order.
+- A program without a server: `{"do": "run", "args": ["add", "chai"], "stdin": "…"}`, then `output`, `exit`, `log` or `{"expect": "file", "file": "data.json", "json": {…}}`. Such a check sends no requests.
+
+Good checks of a server: ask for the status and for what the answer means, not for its exact words unless the statement gives them; send what is wrong as well (no body, a wrong type, an id there is not) and then `running`;
+never hold two requests to the same millisecond, nor an id to a form the statement does not say.
+
 ## Good checks
 
 - Check what a user can see or do, never how it was built. Two right answers written in different ways must both pass.

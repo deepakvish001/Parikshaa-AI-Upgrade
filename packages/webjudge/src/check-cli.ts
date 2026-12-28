@@ -1,8 +1,9 @@
 import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { encodeWebFiles, readWebCheck, webCheckProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
+import { encodeWebFiles, SERVER_LANGUAGE, serverCheckProblems, WEB_LANGUAGE, webCheckProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
 import { chromiumPath } from "./browser.js";
 import { webJudge } from "./judge.js";
+import { judgeServer } from "./server/judge.js";
 
 /**
  * For whoever writes a web problem: `node packages/webjudge/dist/check-cli.js <item folder>…`. Runs the reference (every
@@ -37,23 +38,25 @@ for (const folder of folders) {
   const dir = dirname(path);
   const item = JSON.parse(await readFile(path, "utf8")) as {
     slug: string;
-    setup: { entry: string; allow_new: boolean; files: (FileEntry & { read_only?: boolean })[] };
+    setup: { runtime?: "node"; entry: string; allow_new: boolean; files: (FileEntry & { read_only?: boolean })[] };
     reference: FileEntry[];
     wrong: { id: string; why: string; files: FileEntry[] }[];
     checks: { id: string; hidden: boolean; title: { en: string; hg: string }; width?: number; height?: number; steps: unknown[] }[];
   };
   process.stdout.write(`${item.slug}\n`);
+  const node = item.setup.runtime === "node";
   const starter = await files(dir, item.setup.files);
-  for (const p of webSetupProblems({ entry: item.setup.entry, allowNew: item.setup.allow_new, files: Object.entries(starter).map(([name, content]) => ({ path: name, content })) })) bad(`setup: ${p}`);
+  for (const p of webSetupProblems({ ...(node ? { runtime: "node" } : {}), entry: item.setup.entry, allowNew: item.setup.allow_new, files: Object.entries(starter).map(([name, content]) => ({ path: name, content })) })) bad(`setup: ${p}`);
   const reference = { ...starter, ...(await files(dir, item.reference)) };
+  let unread = false;
   const tests = item.checks.map(({ id, hidden: _hidden, ...check }) => {
-    for (const p of webCheckProblems(check)) bad(`check ${id}: ${p}`);
+    for (const p of node ? serverCheckProblems(check) : webCheckProblems(check)) (unread = true), bad(`check ${id}: ${p}`);
     return { id, input: JSON.stringify(check), expected: "" };
   });
-  if (tests.some((t) => readWebCheck(t.input) === null)) continue;
+  if (unread) continue;
   const run = async (name: string, project: WebFiles, mustPass: boolean, why = "") => {
     const began = Date.now();
-    const result = await judge({ language: "web", source: encodeWebFiles(project), tests, stop: { wallMs: 90_000, timeLimits: 99 } }, { workRoot, slot });
+    const result = await (node ? judgeServer : judge)({ language: node ? SERVER_LANGUAGE : WEB_LANGUAGE, source: encodeWebFiles(project), tests, stop: { wallMs: 90_000, timeLimits: 99 } }, { workRoot, slot });
     if (!result.compiled) {
       // A wrong answer (or a starter) with a type error is caught by the build.
       if (mustPass) return bad(`${name} does not build\n    ${result.compileOutput}`);
@@ -62,7 +65,7 @@ for (const folder of folders) {
     }
     const off = result.tests.filter((t) => t.status !== "passed");
     const say = (t: (typeof off)[number]) => {
-      const m = t.stdout === "" ? t.stderr : ((JSON.parse(t.stdout) as { message: { en: string } }).message.en ?? "");
+      const m = t.stdout === "" ? t.stderr : ((JSON.parse(t.stdout) as { message?: { en: string } }).message?.en ?? "");
       return `${t.id}${item.checks.find((c) => c.id === t.id)?.hidden === true ? " (hidden)" : ""}: ${m}`;
     };
     if (mustPass) {
