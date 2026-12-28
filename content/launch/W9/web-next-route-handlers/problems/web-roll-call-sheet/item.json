@@ -1,0 +1,332 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-roll-call-sheet",
+  "version": 1,
+  "title": "The roll call sheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "http",
+      "files"
+    ],
+    "patterns": [
+      "file-download",
+      "content-disposition",
+      "csv"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Route handlers",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/api/treks/[slug]/roll/route.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/api/treks/[slug]/roll/route.ts",
+        "content": {
+          "$file": "start/app/api/treks/[slug]/roll/route.ts"
+        }
+      },
+      {
+        "path": "lib/roll.ts",
+        "content": {
+          "$file": "start/lib/roll.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/api/treks/[slug]/roll/route.ts",
+      "content": {
+        "$file": "reference/app/api/treks/[slug]/roll/route.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "commas-as-they-are",
+      "why": "Joins the values without quotes, so a village with a comma becomes two columns.",
+      "files": [
+        {
+          "path": "app/api/treks/[slug]/roll/route.ts",
+          "content": {
+            "$file": "wrong/commas-as-they-are/app/api/treks/[slug]/roll/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quotes-not-doubled",
+      "why": "Puts quotes around the value but leaves the quotes inside as they are, so the value ends too early.",
+      "files": [
+        {
+          "path": "app/api/treks/[slug]/roll/route.ts",
+          "content": {
+            "$file": "wrong/quotes-not-doubled/app/api/treks/[slug]/roll/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "opens-in-the-tab",
+      "why": "Does not say that this is a file to keep, so the browser may show the text in place of the page.",
+      "files": [
+        {
+          "path": "app/api/treks/[slug]/roll/route.ts",
+          "content": {
+            "$file": "wrong/opens-in-the-tab/app/api/treks/[slug]/roll/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-name-for-all",
+      "why": "Gives every sheet the same file name, and a leader with three treks cannot tell them apart.",
+      "files": [
+        {
+          "path": "app/api/treks/[slug]/roll/route.ts",
+          "content": {
+            "$file": "wrong/one-name-for-all/app/api/treks/[slug]/roll/route.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "sheet",
+      "hidden": false,
+      "title": {
+        "en": "The sheet has a row for each walker",
+        "hg": "Sheet me har walker ki ek row hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/treks/chandni-pass/roll"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Name,Village,Note\nRitu Bisht,Sarola,\n"
+        },
+        {
+          "expect": "body",
+          "has": "Zoë D'Souza,\"Neelgaon, upper lane\",own tent",
+          "say": {
+            "en": "The village holds a comma: without quotes around it the row gets a column too many.",
+            "hg": "Village me comma hai: uske aas-paas quotes na hon to row me ek column zyada ho jaata hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-file",
+      "hidden": false,
+      "title": {
+        "en": "The browser is told to keep it as a file",
+        "hg": "Browser ko bataya jaata hai ki ise file ki tarah rakho"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/treks/chandni-pass/roll"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/csv"
+        },
+        {
+          "expect": "header",
+          "name": "content-disposition",
+          "has": "attachment"
+        },
+        {
+          "expect": "header",
+          "name": "content-disposition",
+          "has": "chandni-pass-roll.csv"
+        }
+      ]
+    },
+    {
+      "id": "no-trek",
+      "hidden": false,
+      "title": {
+        "en": "No such trek, no sheet",
+        "hg": "Aisa trek nahi, to sheet bhi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/treks/neel-valley/roll"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "header",
+          "name": "content-disposition",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "quotes",
+      "hidden": true,
+      "title": {
+        "en": "Quotes inside a note stay readable",
+        "hg": "Note ke andar ke quotes padhne layak rehte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/treks/chandni-pass/roll"
+        },
+        {
+          "expect": "body",
+          "has": "Anand Kumar,Sarola,\"known as \"\"Chhotu\"\"\""
+        },
+        {
+          "do": "request",
+          "path": "/api/treks/barfila-lake/roll"
+        },
+        {
+          "expect": "body",
+          "has": "Name,Village,Note\nSalma Sheikh,Upper Kheri,\"says \"\"no onions\"\", please\""
+        },
+        {
+          "expect": "header",
+          "name": "content-disposition",
+          "has": "barfila-lake-roll.csv"
+        }
+      ]
+    },
+    {
+      "id": "nobody",
+      "hidden": true,
+      "title": {
+        "en": "A trek without walkers has only the first line",
+        "hg": "Jis trek me koi nahi uski sirf pehli line hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/treks/moonal-ridge/roll"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Name,Village,Note"
+        },
+        {
+          "expect": "body",
+          "lacks": "undefined"
+        },
+        {
+          "expect": "body",
+          "lacks": "\""
+        },
+        {
+          "expect": "header",
+          "name": "content-disposition",
+          "has": "moonal-ridge-roll.csv"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "utf-8"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "`Response.json` is one way to answer. A `Response` can hold any text, if you say in the headers what it is.",
+    "One header says what kind of text it is, another says what the browser should do with it. The second one can carry a file name.",
+    "Write a small function for a single value: does it need quotes? Then a row is its values joined with commas, and the sheet is its rows joined with line breaks."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-beds-at-the-hut",
+    "web-trek-winter-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Haaziri ki sheet",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`Response.json` jawab dene ka ek tareeka hai. `Response` me koi bhi text ho sakta hai, bas headers me batao ki wo kya hai.",
+        "Ek header batata hai ki text kis kism ka hai, doosra batata hai ki browser uske saath kya kare. Doosre me file ka naam ho sakta hai.",
+        "Ek value ke liye chhota function likho: kya use quotes chahiye? Phir ek row uski values hain commas se judi hui, aur sheet uski rows hain line breaks se judi hui."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

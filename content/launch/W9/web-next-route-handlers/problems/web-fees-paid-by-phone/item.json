@@ -1,0 +1,543 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-fees-paid-by-phone",
+  "version": 1,
+  "title": "Fees paid by phone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "http",
+      "security"
+    ],
+    "patterns": [
+      "webhook",
+      "raw-body",
+      "hmac-signature",
+      "idempotency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Route handlers",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/api/payments/route.ts",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/api/payments/route.ts",
+        "content": {
+          "$file": "start/app/api/payments/route.ts"
+        }
+      },
+      {
+        "path": "lib/fees.ts",
+        "content": {
+          "$file": "start/lib/fees.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/seal.ts",
+        "content": {
+          "$file": "start/lib/seal.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/desk/seal/route.ts",
+        "content": {
+          "$file": "start/app/desk/seal/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/api/payments/route.ts",
+      "content": {
+        "$file": "reference/app/api/payments/route.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "seals-its-own-text",
+      "why": "Reads the body as JSON and seals what JSON.stringify makes of it; one space more in the message, and honest payments are refused.",
+      "files": [
+        {
+          "path": "app/api/payments/route.ts",
+          "content": {
+            "$file": "wrong/seals-its-own-text/app/api/payments/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "short-seal-crashes",
+      "why": "Hands seals of different length to timingSafeEqual, which throws: a wrong seal is answered with a 500.",
+      "files": [
+        {
+          "path": "app/api/payments/route.ts",
+          "content": {
+            "$file": "wrong/short-seal-crashes/app/api/payments/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-twice",
+      "why": "Notes every message that arrives, and the service sends the same one again when it is not sure.",
+      "files": [
+        {
+          "path": "app/api/payments/route.ts",
+          "content": {
+            "$file": "wrong/counts-twice/app/api/payments/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refuses-other-news",
+      "why": "Answers 400 to a kind of message it does not need, so the service sends it again and again.",
+      "files": [
+        {
+          "path": "app/api/payments/route.ts",
+          "content": {
+            "$file": "wrong/refuses-other-news/app/api/payments/route.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "paid",
+      "hidden": false,
+      "title": {
+        "en": "A sealed message is noted",
+        "hg": "Seal wala message likha jaata hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/seal",
+          "body": "{\"id\": \"pay-1\", \"kind\": \"paid\",  \"member\": \"Ritu Bisht\", \"rupees\": 1200}",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "save": {
+            "seal": "$.seal"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "body": "{\"id\": \"pay-1\", \"kind\": \"paid\",  \"member\": \"Ritu Bisht\", \"rupees\": 1200}",
+          "headers": {
+            "content-type": "application/json",
+            "x-seal": "{{seal}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "An honest message was refused. Is the seal worked out from the text exactly as it came?",
+            "hg": "Ek sachcha message mana kar diya gaya. Kya seal theek usi text se nikaali gayi jaisa wo aaya tha?"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Ritu Bisht: ₹1200"
+          ]
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "₹1200 have come in."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-seal",
+      "hidden": false,
+      "title": {
+        "en": "A message without a seal, or with another one, is refused",
+        "hg": "Bina seal ka, ya doosri seal wala message mana hota hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "json": {
+            "id": "pay-2",
+            "kind": "paid",
+            "member": "Nobody",
+            "rupees": 9000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Anybody could send this message, and it was believed.",
+            "hg": "Ye message koi bhi bhej sakta tha, aur use maan liya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/seal",
+          "body": "another text",
+          "save": {
+            "seal": "$.seal"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "json": {
+            "id": "pay-2",
+            "kind": "paid",
+            "member": "Nobody",
+            "rupees": 9000
+          },
+          "headers": {
+            "x-seal": "{{seal}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 0
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "₹0 have come in."
+          }
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "hidden": false,
+      "title": {
+        "en": "The same message twice counts once",
+        "hg": "Wahi message do baar aaye to ek hi baar ginta hai"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/seal",
+          "json": {
+            "id": "pay-3",
+            "kind": "paid",
+            "member": "Anand Kumar",
+            "rupees": 800
+          },
+          "save": {
+            "seal": "$.seal"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "json": {
+            "id": "pay-3",
+            "kind": "paid",
+            "member": "Anand Kumar",
+            "rupees": 800
+          },
+          "headers": {
+            "x-seal": "{{seal}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "json": {
+            "id": "pay-3",
+            "kind": "paid",
+            "member": "Anand Kumar",
+            "rupees": 800
+          },
+          "headers": {
+            "x-seal": "{{seal}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The second time the answer must be 200 too, or the service goes on sending.",
+            "hg": "Doosri baar bhi jawab 200 hona chahiye, warna service bhejti rahegi."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "₹800 have come in."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "odd-seals",
+      "hidden": true,
+      "title": {
+        "en": "A seal of another length does no harm",
+        "hg": "Kisi aur lambai ki seal kuch nahi bigaadti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "json": {
+            "id": "pay-4",
+            "kind": "paid",
+            "member": "Nobody",
+            "rupees": 1
+          },
+          "headers": {
+            "x-seal": "short"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "body": "not json",
+          "headers": {
+            "content-type": "text/plain"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "other-news",
+      "hidden": true,
+      "title": {
+        "en": "Other news is answered with 200 and changes nothing",
+        "hg": "Aur khabron ka jawab 200 hai, aur kuch nahi badalta"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/seal",
+          "json": {
+            "id": "ref-1",
+            "kind": "refunded",
+            "member": "Ritu Bisht",
+            "rupees": 1200
+          },
+          "save": {
+            "seal": "$.seal"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "json": {
+            "id": "ref-1",
+            "kind": "refunded",
+            "member": "Ritu Bisht",
+            "rupees": 1200
+          },
+          "headers": {
+            "x-seal": "{{seal}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "sealed-nonsense",
+      "hidden": true,
+      "title": {
+        "en": "Sealed, but not JSON",
+        "hg": "Seal hai, par JSON nahi"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/seal",
+          "body": "{\"id\": \"pay-5\", \"kind\"",
+          "save": {
+            "seal": "$.seal"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "body": "{\"id\": \"pay-5\", \"kind\"",
+          "headers": {
+            "x-seal": "{{seal}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/seal",
+          "body": "{ \"rupees\": 500,\n  \"member\": \"Zoë D'Souza\",\n  \"kind\": \"paid\",\n  \"id\": \"pay-6\" }\n",
+          "save": {
+            "good": "$.seal"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "body": "{ \"rupees\": 500,\n  \"member\": \"Zoë D'Souza\",\n  \"kind\": \"paid\",\n  \"id\": \"pay-6\" }\n",
+          "headers": {
+            "x-seal": "{{good}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Zoë D'Souza: ₹500"
+          }
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "A seal is made for one text, sign by sign. What happens to the spaces when a text is read as JSON and written again?",
+    "A body can be read only once. Read it as plain text, test the seal on that text, and turn the same text into JSON afterwards.",
+    "Then go in this order: seal, JSON, kind, fields, known `id`. Only the last step writes something."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-bird-sightings-desk",
+    "web-miles-or-kilometres"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Phone se di hui fees",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Seal ek hi text ke liye banti hai, sign dar sign. Text ko JSON ki tarah padhkar phir likho to spaces ka kya hota hai?",
+        "Body ek hi baar padhi ja sakti hai. Use seedhe text ki tarah padho, seal usi text par jaancho, aur baad me usi text ko JSON banao.",
+        "Phir is order me chalo: seal, JSON, kind, fields, pehle se pata `id`. Sirf aakhri kadam kuch likhta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

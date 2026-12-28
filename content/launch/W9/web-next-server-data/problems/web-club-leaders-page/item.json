@@ -1,0 +1,377 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-club-leaders-page",
+  "version": 1,
+  "title": "The leaders' page that never opens",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "http",
+      "react"
+    ],
+    "patterns": [
+      "shared-data-function",
+      "no-fetch-to-own-api"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Data on the server",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/page.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        }
+      },
+      {
+        "path": "app/api/leaders/route.ts",
+        "content": {
+          "$file": "start/app/api/leaders/route.ts"
+        }
+      },
+      {
+        "path": "lib/leaders.ts",
+        "content": {
+          "$file": "start/lib/leaders.ts"
+        }
+      },
+      {
+        "path": "lib/roster.ts",
+        "content": {
+          "$file": "start/lib/roster.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/desk/route.ts",
+        "content": {
+          "$file": "start/app/desk/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "lib/leaders.ts",
+      "content": {
+        "$file": "reference/lib/leaders.ts"
+      }
+    },
+    {
+      "path": "app/api/leaders/route.ts",
+      "content": {
+        "$file": "reference/app/api/leaders/route.ts"
+      }
+    },
+    {
+      "path": "app/page.tsx",
+      "content": {
+        "$file": "reference/app/page.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "reads-the-roster",
+      "why": "The page reads the roster by itself and forgets the rules, so a leader who is away is listed.",
+      "files": [
+        {
+          "path": "app/page.tsx",
+          "content": {
+            "$file": "wrong/reads-the-roster/app/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asked-from-the-browser",
+      "why": "Asks the API from the browser after the page has opened, so the HTML that the server sends has no leader in it.",
+      "files": [
+        {
+          "path": "app/page.tsx",
+          "content": {
+            "$file": "wrong/asked-from-the-browser/app/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drawn-once",
+      "why": "Drops the line that draws the page anew, so it keeps the list of the day it was built.",
+      "files": [
+        {
+          "path": "app/page.tsx",
+          "content": {
+            "$file": "wrong/drawn-once/app/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-rows",
+      "why": "Moves the rows on as they are; TypeScript does not mind, and the API gives out the phone numbers.",
+      "files": [
+        {
+          "path": "lib/leaders.ts",
+          "content": {
+            "$file": "wrong/whole-rows/lib/leaders.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "page",
+      "hidden": false,
+      "title": {
+        "en": "The page opens and lists the leaders",
+        "hg": "Page khulta hai aur leaders dikhata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The page answers with an error: look at how it gets its data.",
+            "hg": "Page error deta hai: dekho ki use data kaise milta hai."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Tashi Dorje (Upper Kheri), 67 treks",
+            "Kamla Negi (Sarola), 41 treks",
+            "Asha Rawat (Neelgaon), 23 treks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "hidden": false,
+      "title": {
+        "en": "The API answers as before",
+        "hg": "API pehle jaisa hi jawab deti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/leaders"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "name": "Tashi Dorje",
+              "village": "Upper Kheri",
+              "treks": 67
+            },
+            {
+              "name": "Kamla Negi",
+              "village": "Sarola",
+              "treks": 41
+            },
+            {
+              "name": "Asha Rawat",
+              "village": "Neelgaon",
+              "treks": 23
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from-the-server",
+      "hidden": false,
+      "title": {
+        "en": "The leaders are in the HTML that the server sends",
+        "hg": "Leaders us HTML me hain jo server bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "Kamla Negi",
+          "say": {
+            "en": "The HTML has no leaders in it: the server has to read them before it answers.",
+            "hg": "HTML me leaders nahi hain: server ko jawab dene se pehle unhe padhna hoga."
+          }
+        }
+      ]
+    },
+    {
+      "id": "changes",
+      "hidden": true,
+      "title": {
+        "en": "Page and API follow the roster",
+        "hg": "Page aur API roster ke saath badalte hain"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "name": "Imran Lone",
+            "away": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk",
+          "json": {
+            "name": "Tashi Dorje",
+            "away": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/leaders"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Imran Lone",
+            "Kamla Negi",
+            "Asha Rawat"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Imran Lone (Sarola), 58 treks",
+            "Kamla Negi (Sarola), 41 treks",
+            "Asha Rawat (Neelgaon), 23 treks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phones",
+      "hidden": true,
+      "title": {
+        "en": "No phone number leaves the office",
+        "hg": "Koi phone number office se bahar nahi jaata"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/leaders"
+        },
+        {
+          "expect": "body",
+          "lacks": "90000",
+          "say": {
+            "en": "The API gives out phone numbers.",
+            "hg": "API phone numbers de rahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "lacks": "away"
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "lacks": "90000",
+          "say": {
+            "en": "A phone number is in the page's source.",
+            "hg": "Page ke source me ek phone number hai."
+          }
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "The page and the API run in the same program. Does one of them really have to send the other a request?",
+    "What the page needs is not the API's answer but the work behind it. Give that work a name and a file.",
+    "Move reading, leaving out, sorting and picking the three fields into one `async` function in `lib/leaders.ts`. The route turns its result into JSON, the page into a list."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-trek-winter-register",
+    "web-hut-bookings-tonight"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Leaders ka page jo khulta hi nahi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page aur API ek hi program me chalte hain. Kya sach me ek ko doosre ko request bhejni zaroori hai?",
+        "Page ko API ka jawab nahi, uske peeche ka kaam chahiye. Us kaam ko ek naam aur ek file do.",
+        "Padhna, chhodna, sort karna aur teen fields chunna, sab `lib/leaders.ts` ke ek `async` function me le jao. Route uske result ko JSON banata hai, page list."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

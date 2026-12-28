@@ -1,0 +1,564 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-walks-by-month",
+  "version": 1,
+  "title": "Walks, month by month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "streaming"
+    ],
+    "patterns": [
+      "suspense-boundary",
+      "suspense-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Loading, streaming and errors",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/walks/page.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/walks/page.tsx",
+        "content": {
+          "$file": "start/app/walks/page.tsx"
+        }
+      },
+      {
+        "path": "components/walk-list.tsx",
+        "content": {
+          "$file": "start/components/walk-list.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "components/month-links.tsx",
+        "content": {
+          "$file": "start/components/month-links.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/months.ts",
+        "content": {
+          "$file": "start/lib/months.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/ask.ts",
+        "content": {
+          "$file": "start/lib/ask.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/walks.ts",
+        "content": {
+          "$file": "start/lib/walks.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/walks/route.ts",
+        "content": {
+          "$file": "start/app/api/walks/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/gate.ts",
+        "content": {
+          "$file": "start/lib/gate.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/gate/route.ts",
+        "content": {
+          "$file": "start/app/gate/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/visit/route.ts",
+        "content": {
+          "$file": "start/app/visit/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/walks/page.tsx",
+      "content": {
+        "$file": "reference/app/walks/page.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-key",
+      "why": "The first visit is right, but at a change of month the old walks stay until the new ones are there.",
+      "files": [
+        {
+          "path": "app/walks/page.tsx",
+          "content": {
+            "$file": "wrong/no-key/app/walks/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "key-on-the-list",
+      "why": "Puts the key on the list inside: the list is new, the boundary is not, and React keeps showing the old walks.",
+      "files": [
+        {
+          "path": "app/walks/page.tsx",
+          "content": {
+            "$file": "wrong/key-on-the-list/app/walks/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hides-the-whole-page",
+      "why": "Wraps heading and months too, so while the guide is looked for nobody can choose another month.",
+      "files": [
+        {
+          "path": "app/walks/page.tsx",
+          "content": {
+            "$file": "wrong/hides-the-whole-page/app/walks/page.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "walks",
+      "hidden": false,
+      "title": {
+        "en": "The walks of the month are listed",
+        "hg": "Mahine ke walks list me hain"
+      },
+      "path": "/walks",
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Walks in May"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Flower walk to Kesar Meadow",
+            "Bird walk before sunrise"
+          ]
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Asking the guide…"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "rest-first",
+      "hidden": false,
+      "title": {
+        "en": "Heading and months come before the walks",
+        "hg": "Heading aur mahine walks se pehle aate hain"
+      },
+      "fresh": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visit?path=/walks?month=june"
+        },
+        {
+          "expect": "json",
+          "at": "$.first",
+          "has": "Walks in June",
+          "say": {
+            "en": "While the guide was looked for, the visitor did not have the heading yet.",
+            "hg": "Jab guide ko dhoondha ja raha tha, visitor ke paas heading nahi thi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.first",
+          "has": "October"
+        },
+        {
+          "expect": "json",
+          "at": "$.first",
+          "has": "Asking the guide…"
+        },
+        {
+          "expect": "json",
+          "at": "$.first",
+          "lacks": "Mushroom walk"
+        },
+        {
+          "expect": "json",
+          "at": "$.later",
+          "has": "Mushroom walk"
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "hidden": false,
+      "title": {
+        "en": "At a change of month the old walks go at once",
+        "hg": "Mahina badalte hi purane walks chale jaate hain"
+      },
+      "path": "/walks?month=may",
+      "fresh": true,
+      "steps": [
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 2
+        },
+        {
+          "expect": "noErrors"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "json": {
+            "shut": true
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "June"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Asking the guide…"
+          },
+          "say": {
+            "en": "June was chosen and the guide has not answered, but the page still shows the walks of May.",
+            "hg": "June chuna gaya aur guide ne jawab nahi diya, par page ab bhi May ke walks dikha raha hai."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Walks in June"
+          }
+        },
+        {
+          "expect": "address",
+          "is": "/walks?month=june"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "json": {
+            "shut": false
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Rain walk with umbrellas",
+            "Mushroom walk",
+            "Night walk with torches"
+          ]
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "other-mind",
+      "hidden": true,
+      "title": {
+        "en": "Another month can be chosen while waiting",
+        "hg": "Wait karte hue doosra mahina chuna ja sakta hai"
+      },
+      "path": "/walks?month=may",
+      "fresh": true,
+      "steps": [
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "json": {
+            "shut": true
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "June"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Asking the guide…"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "October"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Walks in October"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Asking the guide…"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "json": {
+            "shut": false
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Clear sky walk to Moonal Ridge"
+          ]
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Asking the guide…"
+          }
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "there-and-back",
+      "hidden": true,
+      "title": {
+        "en": "Every change of month waits anew",
+        "hg": "Mahina har baar badalne par naya wait"
+      },
+      "path": "/walks?month=october",
+      "fresh": true,
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Clear sky walk to Moonal Ridge"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "json": {
+            "shut": true
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "May"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Asking the guide…"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Clear sky walk to Moonal Ridge"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "json": {
+            "shut": false
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "json": {
+            "shut": true
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "June"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Asking the guide…"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "Bird walk before sunrise"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/gate",
+          "json": {
+            "shut": false
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 3
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "One part of the page is slow, the rest is not. Say to React which part may come later, and what stands there until then.",
+    "That is enough for the first visit. At a change of month React sees the same boundary in the same place, with something in it already, and rather keeps the old picture.",
+    "Give the boundary itself, not the list inside it, something that is different for each month. Then it is a new one, and a new one starts with its fallback."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-treks-on-their-way",
+    "web-who-else-is-coming"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mahine ke hisaab se walks",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page ka ek hissa dheema hai, baaki nahi. React ko batao ki kaunsa hissa baad me aa sakta hai, aur tab tak wahan kya rahe.",
+        "Pehli visit ke liye itna kaafi hai. Mahina badalne par React usi jagah wahi boundary dekhta hai jisme pehle se kuch hai, aur purani tasveer rakhna pasand karta hai.",
+        "Boundary ko hi, andar ki list ko nahi, aisi cheez do jo har mahine alag ho. Tab wo nayi hai, aur nayi boundary apne fallback se shuru hoti hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
