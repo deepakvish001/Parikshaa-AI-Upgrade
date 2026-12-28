@@ -1,4 +1,4 @@
-Farida sells books at a counter that speaks HTTP, and on Sundays at a till that sends plain text. Both sell from one shelf, by the same rules. **Write `sell(lines)` in `service.js` and finish `routes.js`.**
+Farida sells books at a counter that speaks HTTP and a till that sends plain text. Both sell from one shelf, by the same rules. **Write `sell(lines)` in `service.js` and finish `routes.js`.**
 
 `sell` gets a list of `{bookId, copies}`, takes the books from the shelf, saves the sale and returns it. `till.js` calls it too, so it knows nothing of requests. For a broken rule it throws an error with a `code`, the highest in this table:
 
@@ -22,7 +22,7 @@ gives `201` and `{"id": 1, "lines": [...], "total": 330}`, the lines as they cam
 **The till:** `1x2 3x1`, sent to `POST /till`, gives `SOLD 330`, or `NO not-enough`.
 
 - One book may stand in two lines, and sales may come at the same moment. Never sell what is not there.
-- `store.js` can fail with an error of its own. The counter then answers `500` and `{"error": "trouble"}`, nothing of the store's error.
+- `store.js` can fail too. The counter then answers `500` and `{"error": "trouble"}`, nothing of the store's error.
 - After a sale that did not happen, every copy is back on the shelf.
 
 All other files are read-only; `server.js` listens on `process.env.PORT`. Every line is an object. You may import `express`.

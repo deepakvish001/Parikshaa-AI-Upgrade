@@ -1,4 +1,4 @@
-Farida kitabein ek counter par bechti hai jo HTTP bolta hai, aur Sunday ko ek till par jo plain text bhejta hai. Dono ek hi shelf se, ek hi niyam se bechte hain. **`service.js` me `sell(lines)` likho aur `routes.js` poora karo.**
+Farida kitabein ek counter par bechti hai jo HTTP bolta hai, aur ek till par jo plain text bhejta hai. Dono ek hi shelf se, ek hi niyam se bechte hain. **`service.js` me `sell(lines)` likho aur `routes.js` poora karo.**
 
 `sell` `{bookId, copies}` ki list leta hai, shelf se kitabein uthata hai, sale save karta hai aur use return karta hai. `till.js` bhi use call karta hai, isliye use request ka kuch pata nahi. Niyam toote to wo `code` wala error throw karta hai, is table me jo sabse upar ho:
 
@@ -22,7 +22,7 @@ deta hai `201` aur `{"id": 1, "lines": [...], "total": 330}`, lines waisi hi jai
 **Till:** `1x2 3x1`, `POST /till` par bheja gaya, `SOLD 330` deta hai, ya `NO not-enough`.
 
 - Ek kitab do lines me ho sakti hai, aur sales ek hi pal me aa sakti hain. Jo hai nahi wo bikta nahi.
-- `store.js` apne kisi error se fail ho sakta hai. Tab counter `500` aur `{"error": "trouble"}` deta hai, store ke error ka kuch nahi.
+- `store.js` bhi fail ho sakta hai. Tab counter `500` aur `{"error": "trouble"}` deta hai, store ke error ka kuch nahi.
 - Jo sale nahi hui, uske baad har copy shelf par wapas hai.
 
 Baaki saari files read-only hain; `server.js` `process.env.PORT` par sunta hai. Har line ek object hai. Aap `express` import kar sakte hain.
