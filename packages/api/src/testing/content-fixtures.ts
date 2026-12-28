@@ -1,4 +1,4 @@
-import { decodeWebFiles, readWebCheck, runWebCheck, type WebHost } from "@parikshaa/core";
+import { decodeRun, decodeWebFiles, readServerCheck, readWebCheck, runServerCheck, runWebCheck, type ServerHost, type WebHost } from "@parikshaa/core";
 import type { RunRequest, RunResult, TestResult } from "@parikshaa/runner";
 
 /**
@@ -459,14 +459,62 @@ export function webItem(over: Record<string, unknown> = {}) {
   };
 }
 
+/** A problem with a server side (docs/content/SERVER-PROBLEM.md), judged in a test by `webJudge`: its "server" is the answers `answers.json` lists by path. */
+export function serverItem(over: Record<string, unknown> = {}) {
+  const base = webItem();
+  const answers = (list: Record<string, unknown>) => `${JSON.stringify(list)}\n`;
+  const check = (id: string, hidden: boolean, path: string, is: unknown, more: object = {}) => ({ id, hidden, title: { en: `Answers ${path}`, hg: `${path} ka jawab` }, ...more, steps: [{ do: "request", path }, { expect: "json", is }] });
+  return {
+    ...base,
+    slug: "web-tiffin-orders-api",
+    title: "The tiffin orders API",
+    tags: { topics: ["express"], patterns: ["rest-api"] },
+    placement: [],
+    statement: "A tiffin service keeps its orders in a small API. **Finish the server** so that each of its addresses answers with the order it names, as JSON, on `process.env.PORT`.",
+    setup: {
+      runs: "server",
+      entry: "server.js",
+      start: "node server.js",
+      packages: ["express"],
+      env: { SHOP: "Asha" },
+      allow_new: false,
+      files: [{ path: "server.js", content: "// here\n" }, { path: "answers.json", content: "{}\n" }, { path: "store.js", content: "export const slow = 30;\n", read_only: true }],
+    },
+    reference: [{ path: "answers.json", content: answers({ "/1": 1, "/2": 2, "/3": 3, "/4": 4 }) }],
+    wrong: [
+      { id: "stops-early", why: "forgets the later orders", files: [{ path: "answers.json", content: answers({ "/1": 1, "/2": 2, "/3": 3 }) }] },
+      { id: "as-text", why: "answers with text", files: [{ path: "answers.json", content: answers({ "/1": "1", "/2": "2", "/3": "3", "/4": "4" }) }] },
+    ],
+    checks: [check("one", false, "/1", 1), check("two", false, "/2", 2), check("three", false, "/3", 3), check("four", true, "/4", 4, { files: { "hidden-data.txt": "the-hidden-orders" } }), check("again", true, "/1", 1)],
+    hints: ["Each address is one order.", "The number comes from the address.", "Send it as JSON, not as text."],
+    ...over,
+  };
+}
+
 /** The web judge for `webItem`'s checks: core's own reading of them, with no page behind it. */
 export const webJudge = async (request: RunRequest): Promise<RunResult> => {
   if (request.language !== "web") throw new Error(`the web judge was given ${request.language}`);
   const files = decodeWebFiles(request.source);
   if (files === null) return { compiled: false, compileOutput: "not files" };
   const host: WebHost = { probe: () => Promise.reject(new Error("no page here")), act: () => Promise.resolve(null), resize: () => Promise.resolve(), errors: () => [], left: () => null, sleep: () => Promise.resolve() };
+  const run = decodeRun(request.source);
+  const answers = JSON.parse(files["answers.json"] ?? "{}") as Record<string, unknown>;
+  const server: ServerHost = {
+    send: (sent) => Promise.resolve(sent.map((r) => (Object.hasOwn(answers, r.path) ? { status: 200, headers: [], body: JSON.stringify(answers[r.path]) } : { status: 404, headers: [], body: "null" }))),
+    restart: () => Promise.resolve(null),
+    run: () => Promise.resolve({ stdout: "", stderr: "", exit: 0 }),
+    log: () => `runs ${run?.start}`,
+    ended: () => null,
+    file: () => Promise.resolve(null),
+    find: () => Promise.resolve([]),
+    sleep: () => Promise.resolve(),
+  };
   const tests = await Promise.all(
     request.tests.map(async (t) => {
+      if (run !== null) {
+        const { ok, ...said } = await runServerCheck(readServerCheck(t.input)!, server, files, 0);
+        return { id: t.id, status: ok ? ("passed" as const) : ("wrong_answer" as const), timeMs: 5, memoryKb: null, stdout: JSON.stringify({ ...said, log: server.log() }), stderr: "" };
+      }
       const out = await runWebCheck(readWebCheck(t.input)!, host, files);
       return { id: t.id, status: out.ok ? ("passed" as const) : ("wrong_answer" as const), timeMs: 5, memoryKb: null, stdout: JSON.stringify({ step: out.step, message: out.message }), stderr: "" };
     }),

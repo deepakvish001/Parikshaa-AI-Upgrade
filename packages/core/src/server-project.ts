@@ -10,8 +10,9 @@ export type ServerRuns = "server" | "program";
 export const SERVER_PACKAGES = ["express", "zod", "jsonwebtoken", "cookie-parser", "mongodb"] as const;
 export type ServerPackage = (typeof SERVER_PACKAGES)[number];
 
-/** Documents by collection, in MongoDB's extended JSON (`{"$oid": …}`, `{"$date": …}`). */
-export type ServerSeed = Readonly<Record<string, readonly Readonly<Record<string, unknown>>[]>>;
+type SeedDocuments = readonly Readonly<Record<string, unknown>>[];
+/** Documents by collection, in MongoDB's extended JSON (`{"$oid": …}`, `{"$date": …}`); or with the collection's indexes and validator. */
+export type ServerSeed = Readonly<Record<string, SeedDocuments | { readonly docs?: SeedDocuments; readonly indexes?: SeedDocuments; readonly validator?: Readonly<Record<string, unknown>> }>>;
 
 /** What of a setup is about running it. */
 export interface ServerRun {
@@ -52,8 +53,14 @@ export function seedProblems(seed: unknown): string[] {
   let documents = 0;
   for (const [name, list] of Object.entries(seed)) {
     if (!/^[a-zA-Z][\w-]{0,60}$/.test(name)) out.push(`seed.${name.slice(0, 60)}: not a collection's name`);
-    if (!Array.isArray(list) || !list.every(isRecord)) out.push(`seed.${name.slice(0, 60)}: a list of documents`);
-    else documents += list.length;
+    const at = `seed.${name.slice(0, 60)}`;
+    const whole: Record<string, unknown> = isRecord(list) ? list : { docs: list };
+    const { docs = [], indexes = [], validator = {}, ...rest } = whole;
+    if (!Array.isArray(docs) || !docs.every(isRecord)) out.push(`${at}: a list of documents, or {docs, indexes, validator}`);
+    else documents += docs.length;
+    if (!Array.isArray(indexes) || !indexes.every((i) => isRecord(i) && isRecord(i["key"]))) out.push(`${at}.indexes: a list of {key, unique…}`);
+    if (!isRecord(validator)) out.push(`${at}.validator: an object`);
+    if (Object.keys(rest).length > 0) out.push(`${at}: only docs, indexes and validator`);
   }
   if (documents > SERVER_LIMITS.documents) out.push(`seed: over ${SERVER_LIMITS.documents} documents`);
   if (JSON.stringify(seed).length > SERVER_LIMITS.seedBytes) out.push(`seed: over ${SERVER_LIMITS.seedBytes / 1000} KB`);
