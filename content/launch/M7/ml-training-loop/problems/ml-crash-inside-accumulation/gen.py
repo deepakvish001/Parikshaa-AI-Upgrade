@@ -18,7 +18,7 @@ for _ in range(t):
         epochs = rng.randint(1, epochs)
     warm, half = rng.choice([1, 2, 5, 20]), rng.choice([1, 3, 10, 50])
     patience = rng.choice([1, 2, 3])
-    gain = rng.choice([0, 0.001, 0.05])
+    gain = rng.choice([0.0005, 0.001, 0.05])
     rate = rng.choice([0.02, 0.05, 0.1])
     clip = rng.choice([0.5, 2, 100])
     if kind == "patient":
