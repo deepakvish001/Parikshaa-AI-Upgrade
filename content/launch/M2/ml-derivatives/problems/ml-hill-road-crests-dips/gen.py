@@ -9,7 +9,7 @@ out = [str(t)]
 for _ in range(t):
     m = n if kind == "full" else rng.randint(3, n)
     top = 100000 if kind in ("full", "big") else rng.choice([1, 2, 5, 40])
-    d = "%.1f" % (rng.randint(5, 100) / 10)
+    d = "%.1f" % rng.choice([0.5, 1, 2, 4, 8])
     if kind in ("full", "walk", "flat"):
         steps = [-2, -1, 0, 1, 2] if kind == "walk" else [-1, 0, 0, 0, 0, 1] if kind == "flat" else [-40, -7, -1, 0, 0, 3, 9, 38]
         x = rng.randint(20000, 80000)

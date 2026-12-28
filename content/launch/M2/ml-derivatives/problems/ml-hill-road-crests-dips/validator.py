@@ -39,7 +39,7 @@ for _ in range(t):
     need(len(parts) == 2 and parts[0].isdigit(), "n and d")
     n, d = int(parts[0]), float(parts[1])
     need(3 <= n <= 50000, "n from 3 to 50000")
-    need(0.5 <= d <= 10 and ("." not in parts[1] or len(parts[1].split(".")[1]) == 1), "d from 0.5 to 10 with one decimal")
+    need(d in (0.5, 1, 2, 4, 8), "d is one of 0.5, 1, 2, 4, 8")
     total += n
     ints(n, 0, 100000)
 need(total <= 50000, "the sum of n is at most 50000")

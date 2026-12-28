@@ -10,4 +10,4 @@ Count three things:
 
 The first and the last reading are never a crest or a dip.
 
-**Write `road_shape(h, d)`.** `h` is an `int64` array of shape `(n,)` with at least 3 readings, `d` is a float. Return five values: the number of crests, of dips, of bends, then the place of the second slope with the largest size (sign left out), and that second slope with its sign. Places count from 0 along `h`, so the first inner reading is place 1. If several have the same size, take the first of them. Do not change `h`.
+**Write `road_shape(h, d)`.** `h` is an `int64` array of shape `(n,)` with at least 3 readings, `d` is a float, one of 0.5, 1, 2, 4 and 8. Return five values: the number of crests, of dips, of bends, then the place of the second slope with the largest size (sign left out), and that second slope with its sign. Places count from 0 along `h`, so the first inner reading is place 1. If several have exactly the same size (before any rounding), take the first of them. Do not change `h`.
