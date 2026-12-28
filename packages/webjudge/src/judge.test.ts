@@ -5,9 +5,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { encodeWebFiles, type WebCheck, type WebFiles, type WebStep } from "@parikshaa/core";
-import type { RunRequest, TestResult } from "@parikshaa/runner";
-import { chromiumPath } from "./browser.js";
+import { runDirectory, type RunRequest, type TestResult } from "@parikshaa/runner";
+import type { Project } from "./build.js";
+import { chromiumPath, startBrowser } from "./browser.js";
+import { PageHung } from "./cdp.js";
 import { webJudge } from "./judge.js";
+import { openPage, type OpenPage } from "./page.js";
 
 /**
  * The web judge in a real Chromium. The second half is written as a hostile learner would write it: each test is one
@@ -57,6 +60,98 @@ describe.skipIf(chromium === null)("the web judge", { timeout: 60_000 }, () => {
     // One that never stops loading itself holds nobody.
     const again = await judge({ "index.html": page(`<button>Go</button><script>setTimeout(() => location.reload(), 5)</script>`) }, [check({ do: "click", on: { css: "button" } }, { expect: "count", on: { css: "button" }, is: 1 })]);
     expect(again).toHaveLength(1);
+  });
+
+  describe("a page that goes away from under a question", () => {
+    const COUNTS = page(`<select><option>a</option><option>b</option></select><p></p><script>const say = () => { document.querySelector("p").textContent = sessionStorage.n ?? "0"; }; say(); document.querySelector("select").addEventListener("change", () => { sessionStorage.n = Number(sessionStorage.n ?? 0) + 1; say(); });</script>`);
+    /** The page open, and what comes between finding its world and asking there: `meanwhile` is given the way to load it anew, and the question itself. */
+    const opened = async (work: (page: OpenPage, between: (meanwhile: (anew: () => Promise<void>, ask: () => Promise<Record<string, any>>) => Promise<Record<string, any>>) => void) => Promise<void>) => {
+      const own = await runDirectory(workRoot, "web-", slot);
+      const browser = await startBrowser({ dir: own.dir, slot, path: chromium! });
+      try {
+        const { cdp } = browser;
+        const project: Project = { files: { "index.html": COUNTS }, modules: [], line: (_path, line) => line };
+        const it = await openPage(cdp, project, "index.html", { width: 800, height: 600 });
+        const real = cdp.send.bind(cdp);
+        await work(it, (meanwhile) => {
+          cdp.send = (method, params, options) => {
+            const ask = () => real(method, params, options);
+            if (method !== "Runtime.callFunctionOn") return ask();
+            const anew = async () => {
+              const cleared = new Promise<void>((resolve) => {
+                const off = cdp.on("Runtime.executionContextsCleared", () => (off(), resolve()));
+              });
+              await Promise.all([cleared, real("Page.reload", {}, options)]);
+            };
+            return meanwhile(anew, ask);
+          };
+        });
+        await it.close();
+      } finally {
+        await browser.stop();
+        await own.remove();
+      }
+    };
+    const count = async (it: OpenPage) => {
+      const seen = await it.probe({ op: "find", on: { css: "p" } });
+      return seen.kind === "found" ? seen.all[0]?.text : seen;
+    };
+
+    it("is asked again once the next one is there, however often it goes", async () => {
+      await opened(async (it, between) => {
+        let times = 0;
+        between(async (anew, ask) => {
+          if (times < 6) await anew();
+          times += 1;
+          return ask();
+        });
+        expect(await count(it)).toBe("0");
+        expect(times).toBe(7);
+      });
+    });
+
+    it("is given a deed that never reached it, once", async () => {
+      await opened(async (it, between) => {
+        let times = 0;
+        between(async (anew, ask) => {
+          // The first question of a deed is whether the page is there; the second is the deed.
+          if (++times === 2) await anew();
+          return ask();
+        });
+        expect(await it.act({ do: "select", on: { css: "select" }, value: "b" })).toBeNull();
+        expect(times).toBe(3);
+        expect(await count(it)).toBe("1");
+      });
+    });
+
+    it.each(["Execution context was destroyed.", "Inspected target navigated or closed"])("is not given twice a deed whose answer went with it: %s", async (lost) => {
+      await opened(async (it, between) => {
+        let times = 0;
+        between(async (anew, ask) => {
+          const answer = await ask();
+          if (++times !== 2) return answer;
+          await anew();
+          throw new Error(lost);
+        });
+        expect(await it.act({ do: "select", on: { css: "select" }, value: "b" })).toBeNull();
+        expect(times).toBe(2);
+        expect(await count(it)).toBe("1");
+      });
+    });
+
+    it("is stopped, as a loop that never ends is, when it always goes", async () => {
+      await opened(async (it, between) => {
+        between(async (anew, ask) => (await anew(), ask()));
+        await expect(it.probe({ op: "page" })).rejects.toBeInstanceOf(PageHung);
+      });
+    });
+
+    it("hears any other fault as the fault it is", async () => {
+      await opened(async (it, between) => {
+        between(() => Promise.reject(new Error("Invalid parameters")));
+        await expect(it.probe({ op: "page" })).rejects.toThrow("Invalid parameters");
+      });
+    });
   });
   it("clicks, types, presses and reads as a user does", async () => {
     const files = {
