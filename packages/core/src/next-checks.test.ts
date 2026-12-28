@@ -9,7 +9,7 @@ const LAYOUT = { path: "app/layout.tsx", content: "" };
 
 describe("a Next.js problem's files", () => {
   it("are the App Router's, and none that would change our project", () => {
-    for (const p of ["app/page.tsx", "app/api/items/[id]/route.ts", "app/(shop)/[...rest]/page.jsx", "app/@side/default.tsx", "app/[[...all]]/page.tsx", "app/_parts/row.module.css", "components/room-finder.tsx", "lib/db/store.ts", "public/logo.svg", "proxy.ts"]) expect([p, isNextPath(p)]).toEqual([p, true]);
+    for (const p of ["app/page.tsx", "app/api/items/[id]/route.ts", "app/(shop)/[...rest]/page.jsx", "app/@side/default.tsx", "app/[[...all]]/page.tsx", "app/_parts/row.module.css", "components/room-finder.tsx", "lib/db/store.ts", "public/logo.svg", "proxy.ts", "app/@modal/(.)photos/[id]/page.tsx", "app/(...)photos/page.tsx", "app/(..)[id]/page.tsx"]) expect([p, isNextPath(p)]).toEqual([p, true]);
     for (const p of ["package.json", "next.config.mjs", "tsconfig.json", ".env", "middleware.ts", "instrumentation.ts", "app/../next.config.ts", "/app/page.tsx", "app//page.tsx", "app/.next/x.js", "node_modules/next/index.js", "lib/a b.ts", "public/x.html", "app/[..]/page.tsx", "app/page.tsx\n"]) expect([p, isNextPath(p)]).toEqual([p, false]);
     expect(webFileKind("app/(shop)/[id]/page.tsx")).toBe("tsx");
     expect(nextFilesProblems({ "lib/a.ts": "", "lib/a.ts/b.ts": "" }).join()).toMatch(/lib\/a\.ts/);
@@ -44,13 +44,17 @@ describe("a Next.js problem's check", () => {
   it("opens the page only when a step needs it, and fills saved names into the browser's steps", async () => {
     const did: string[] = [];
     let at = "/";
-    const page = { open: (p: string) => (did.push(`open ${p}`), (at = p), Promise.resolve()), address: () => at, sleep: () => Promise.resolve() } as unknown as NextPage;
+    const page = { open: (p: string) => (did.push(`open ${p}`), (at = p), Promise.resolve()), address: () => at, back: () => (did.push("back"), Promise.resolve()), scripts: () => "const city = 1", sleep: () => Promise.resolve() } as unknown as NextPage;
     const host: NextHost = { page: () => (did.push("page"), Promise.resolve(page)), send: (r) => (did.push(r[0]!.path), Promise.resolve([{ status: 201, headers: [], body: '{"id":7}' }])), restart: () => Promise.resolve(null), log: () => "", ended: () => null, sleep: () => Promise.resolve() };
     const check = (steps: unknown[]) => runNextCheck({ title, steps } as NextCheck, host, {}, 100);
     expect((await check([{ do: "request", path: "/api", save: { id: "$.id" } }, { expect: "status", is: 201 }])).ok).toBe(true);
     expect(did).toEqual(["/api"]);
     expect((await check([{ do: "request", path: "/api", save: { id: "$.id" } }, { do: "open", path: "/items/{{id}}" }, { expect: "address", is: "/items/7" }])).ok).toBe(true);
     expect(did).toContain("open /items/7");
+    expect((await check([{ do: "back" }, { expect: "scripts", has: "city", lacks: "MARGIN" }])).ok).toBe(true);
+    expect(did).toContain("back");
+    expect(await check([{ expect: "scripts", lacks: "city" }])).toMatchObject({ ok: false, message: { en: expect.stringContaining("sent to the browser") } });
+    expect(problems([{ expect: "scripts" }, { do: "back", on: 1 }])).toMatch(/scripts: has or lacks[^]*back has no on/);
     expect(await check([{ expect: "address", has: "nowhere" }])).toMatchObject({ ok: false, step: 0, message: { en: expect.stringContaining("/items/7") } });
   });
 });

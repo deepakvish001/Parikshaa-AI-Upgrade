@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { isNextSource, readWebSetup, type CodeQuestion } from "@parikshaa/core";
 import type { RunRequest } from "@parikshaa/runner";
@@ -8,7 +8,8 @@ import { project, projectionProblems } from "./content-publish.js";
 import { ruleProblems } from "./content-rules.js";
 
 /** The examples of docs/content/NEXT-PROBLEM.md, as whoever writes a Next.js problem copies them: schema, rules, gates and publishing. */
-const at = new URL("../../../docs/content/examples/next/", import.meta.url);
+const at = new URL("../../../content/launch/W9/", import.meta.url);
+const EXAMPLES = ["web-next-server-and-client/problems/web-next-study-rooms", "web-next-forms-and-actions/problems/web-next-lending-shelf"];
 const filled = (value: unknown, dir: URL): unknown =>
   Array.isArray(value)
     ? value.map((v) => filled(v, dir))
@@ -19,7 +20,7 @@ const filled = (value: unknown, dir: URL): unknown =>
       : value;
 const load = (slug: string) => filled(JSON.parse(readFileSync(new URL(`${slug}/item.json`, at), "utf8")), new URL(`${slug}/`, at)) as Record<string, any>;
 
-describe.each(readdirSync(at))("%s", (slug) => {
+describe.each(EXAMPLES)("%s", (slug) => {
   it("meets the schema and the rules, which refuse what Next.js problems cannot have", () => {
     const item = load(slug);
     expect(schemaProblems("web-problem", item)).toEqual([]);
@@ -28,6 +29,9 @@ describe.each(readdirSync(at))("%s", (slug) => {
     expect(errors({ packages: ["express"] })).toMatch(/setup.packages/);
     expect(errors({ files: [...item["setup"].files, { path: "next.config.mjs", content: "" }] })).toMatch(/not a file a Next.js problem takes/);
     expect(errors({ runs: undefined })).toMatch(/entry/);
+    expect(errors({ cache_components: true, env: { NEXT_PUBLIC_CITY: "Pune", MARGIN: "18" } })).toBe("");
+    expect(errors({ env: { NODE_OPTIONS: "-r x", TURBO_X: "1", NEXT_RUNTIME: "edge" } })).toMatch(/NODE_OPTIONS[^]*TURBO_X[^]*NEXT_RUNTIME/);
+    expect(errors({ runs: undefined, entry: "index.html", cache_components: true })).toMatch(/cache_components: only for next/);
   });
 
   it("goes to the judge as a Next.js site, each time, and is published with its kind", async () => {

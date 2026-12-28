@@ -1,10 +1,10 @@
 import { chown, mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { decodeWebFiles, readNextCheck, runNextCheck, WEB_SCREEN, type NextHost, type ServerOutcome, type WebFiles } from "@parikshaa/core";
+import { decodeNextSettings, decodeWebFiles, readNextCheck, runNextCheck, WEB_SCREEN, type NextHost, type NextSettings, type ServerOutcome, type WebFiles } from "@parikshaa/core";
 import { StopTracker, sweep, type RunRequest, type RunResult, type SandboxOptions, type Slot, type TestResult } from "@parikshaa/runner";
 import { startBrowser, type Browser } from "./browser.js";
 import { BrowserGone, CdpTimeout, PageHung } from "./cdp.js";
-import { NEXT_ORIGIN, NextSite } from "./next.js";
+import { NEXT_ORIGIN, NextSite, type NextOptions } from "./next.js";
 import { openPage, type OpenPage } from "./page.js";
 import { shown } from "./server/judge.js";
 import type { Stage } from "./server/stage.js";
@@ -47,8 +47,8 @@ export class NextRun {
   }
 
   /** Builds a project on a stage, which stays its caller's to close: the errors when it does not build. */
-  static async make(files: WebFiles, chromium: string, options: SandboxOptions, stage: Stage, keeps = false, buildMs?: number): Promise<NextRun | { readonly errors: string }> {
-    const site = new NextSite(stage, keeps, buildMs);
+  static async make(files: WebFiles, settings: NextSettings, chromium: string, options: SandboxOptions, stage: Stage, how?: NextOptions): Promise<NextRun | { readonly errors: string }> {
+    const site = new NextSite(stage, settings, how);
     const errors = await site.build(files);
     return errors === null ? new NextRun(site, files, chromium, options) : { errors };
   }
@@ -141,7 +141,7 @@ export function nextJudge(chromium: string, stageOf: (options: SandboxOptions) =
     const stage = await stageOf(options);
     let run: NextRun | null = null;
     try {
-      const made = await NextRun.make(files, chromium, options, stage, false, buildMs);
+      const made = await NextRun.make(files, decodeNextSettings(request.source), chromium, options, stage, buildMs === undefined ? {} : { buildMs });
       if ("errors" in made) return { compiled: false, compileOutput: made.errors };
       run = made;
       const { tests, stop } = await run.checks(request.tests, request.stop);
