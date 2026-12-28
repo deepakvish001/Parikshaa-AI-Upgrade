@@ -4,8 +4,8 @@ The learner writes Node: an HTTP server (plain `node:http` or Express) or a prog
 editorials, wrong solutions and translations are as in [WEB-PROBLEM.md](WEB-PROBLEM.md); this page says only what differs. **From 28 Dec 2026 this form only grows: nothing here changes its meaning.**
 
 Two whole items, always valid, show every step but `db` (for which see "With a database"):
-[web-milk-ledger-bill](../../content/launch/W6/web-node-programs/problems/web-milk-ledger-bill) (a program: `run`, `output`, `exit`, `file`) and
-[web-lost-and-found-desk](../../content/launch/W7/web-express-first-api/problems/web-lost-and-found-desk) (Express: `request`, `together`, `restart`, cookies, `log`).
+[web-milk-ledger-bill](../../content/launch/W6/web-node-command-line/problems/web-milk-ledger-bill) (a program: `run`, `output`, `exit`, `file`) and
+[web-lost-and-found-desk](../../content/launch/W7/web-express-interview-rounds/problems/web-lost-and-found-desk) (Express: `request`, `together`, `restart`, cookies, `log`).
 
 ## Setup
 

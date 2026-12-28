@@ -4,7 +4,7 @@ import { encodeProject, encodeWebFiles, isNextSource, type ServerCheck, type Web
 import { buildRunnerServer, explainSelfTest, sandboxSelfTest, type SandboxOptions } from "@parikshaa/runner";
 import { chromiumPath } from "./browser.js";
 import { webJudge } from "./judge.js";
-import { nextInstalled } from "./next.js";
+import { nextInstalled, nextRoom } from "./next.js";
 import { nextJudge } from "./next-judge.js";
 import { sandboxStage } from "./server/sandbox.js";
 import { localStage, type Stage } from "./server/stage.js";
@@ -55,7 +55,7 @@ if (wanted !== "on" && wanted !== "off") fail("JUDGE_SERVERS is on or off");
 const stage: ((options: SandboxOptions) => Promise<Stage>) | undefined = isolation === "unsafe-none" ? () => localStage(workRoot) : wanted === "on" && (await serversWork()) ? sandboxStage : undefined;
 const own = webJudge(() => chromium, stage);
 // Next.js on a developer's machine alone, for our own content: its judge for learners is a container of its own.
-const next = isolation === "unsafe-none" && nextInstalled() ? nextJudge(chromium) : null;
+const next = isolation === "unsafe-none" && nextInstalled() ? nextJudge(chromium, (o) => localStage(o.workRoot, nextRoom())) : null;
 const judge: typeof own = (request, options) => {
   if (!isNextSource(request.source)) return own(request, options);
   if (next === null) throw new Error("This judge does not take Next.js projects");

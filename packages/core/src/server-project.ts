@@ -1,3 +1,4 @@
+import { nextSettingsOf, type NextSettings } from "./next-project.js";
 import type { WebFiles, WebSetup } from "./web-project.js";
 
 /**
@@ -92,8 +93,11 @@ export const serverRunOf = (setup: WebSetup): ServerRun | null =>
     ? null
     : { runs: setup.runs, start: setup.start!, packages: setup.packages!, ...(setup.env === undefined ? {} : { env: setup.env }), ...(setup.seed === undefined ? {} : { seed: setup.seed }) };
 
+/** How any project runs: a server's or a program's run, a Next.js site's settings, null for a page. */
+export const runOf = (setup: WebSetup): ServerRun | NextSettings | null => (setup.runs === "next" ? nextSettingsOf(setup) : serverRunOf(setup));
+
 /** What the judge is sent for a project: its files, and for one with a server side how it runs (the problem's word, never the learner's). */
-export const encodeProject = (files: WebFiles, run: ServerRun | { readonly runs: "next" } | null): string => JSON.stringify(run === null ? { files } : { files, run });
+export const encodeProject = (files: WebFiles, run: ServerRun | NextSettings | null): string => JSON.stringify(run === null ? { files } : { files, run });
 
 /** The running part of what the judge was sent; null for a page's project. */
 export function decodeRun(source: string): ServerRun | null {

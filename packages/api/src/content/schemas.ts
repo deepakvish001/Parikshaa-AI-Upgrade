@@ -3963,7 +3963,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
               "program",
               "next"
             ],
-            "description": "A server side (docs/content/SERVER-PROBLEM.md): a server that listens on process.env.PORT, or a program that runs to its end. Absent for a page. Or a Next.js site (docs/content/NEXT-PROBLEM.md), which takes none of start, packages, env and seed."
+            "description": "A server side (docs/content/SERVER-PROBLEM.md): a server that listens on process.env.PORT, or a program that runs to its end. Absent for a page. Or a Next.js site (docs/content/NEXT-PROBLEM.md), which takes none of start, packages and seed."
           },
           "start": {
             "type": "string",
@@ -4000,6 +4000,10 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
               ]
             },
             "description": "With runs: the problem has a MongoDB database (its address in MONGO_URL) that holds this when a check starts: by collection, a list of documents or {docs, indexes, validator}. Extended JSON."
+          },
+          "cache_components": {
+            "type": "boolean",
+            "description": "Next.js: turns on version 16's Cache Components (\"use cache\", cacheLife, cacheTag) for this problem."
           }
         },
         "description": "What the learner starts from. The starter must fail at least one check.",
