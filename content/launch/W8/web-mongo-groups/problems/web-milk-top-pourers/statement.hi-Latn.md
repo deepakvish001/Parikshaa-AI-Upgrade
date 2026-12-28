@@ -6,7 +6,7 @@ Har mahine ke aakhir me Panchganga milk cooperative har centre par ek board laga
 
 **`reports.js` me `topPourers({ from, to, atLeast, top })` poora karo.** Ye ek pipeline deta hai. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko aap badal nahi sakte.
 
-| | |
+| Naam | Matlab |
 |---|---|
 | `from`, `to` | pehla aur aakhri din, text me; dono dinon ke pours bhi gine jaate hain |
 | `atLeast` | litres ka ek number. Member board par tabhi aata hai jab us waqt ke uske saare litres ka jod itna ya isse zyada ho |
