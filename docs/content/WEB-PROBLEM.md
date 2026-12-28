@@ -80,6 +80,7 @@ by its label) · `{"text": "Total"}` (the innermost element holding it). Add `"t
 | `{"do": "type", "on": {"label": "Name"}, "text": "Asha", "clear": true}` | `clear` empties the field first |
 | `{"do": "press", "key": "Enter", "on": {…}}` | `Enter Escape Tab Shift+Tab Space Backspace Delete Home End ArrowUp…` or one character; without `on`, where the focus is |
 | `{"do": "select", "on": {…}, "value": "veg"}` | By the option's value or its text |
+| `{"do": "pointerDown", "on": {…}}`, then `{"do": "pointerMove", "to": {…}, "at": "bottom"}`, then `{"do": "pointerUp"}` | A press that is held: for dragging. `at` is `top` (3 px inside), `center` (unless given) or `bottom`, or `"x"` and `"y"` in px from `to`'s top left corner; `steps` is how many moves on the way (8). Other steps, expectations too, may stand between, but no click. Pointer events with `setPointerCapture` work, and so does `draggable` with `drop`. **Done only on Submit**, as a hover is. Nothing scrolls while it moves: `to` must be on the screen (give the check a `height`) |
 | `{"do": "wait", "ms": 300}` | At most 2000; rarely needed |
 | `{"do": "resize", "width": 360}` | |
 

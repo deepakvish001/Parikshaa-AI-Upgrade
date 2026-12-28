@@ -1,5 +1,5 @@
 import type { Built } from "@parikshaa/studio-kit";
-import type { WebAction, WebFiles, WebHost, WebLeaving, WebProbeAnswer, WebProbeOp } from "@parikshaa/core/web";
+import type { WebDeed, WebFiles, WebHost, WebLeaving, WebProbeAnswer, WebProbeOp } from "@parikshaa/core/web";
 import { buildPage } from "./build.ts";
 import type { FromFrame, ToFrame } from "./shim.ts";
 
@@ -54,7 +54,7 @@ export function readMessage(data: unknown, id: string): FromFrame | null {
     }
     case "answer": {
       const answer = data["answer"];
-      return Number.isInteger(n) && isRecord(answer) && ["found", "page", "a11y", "point", "done", "error"].includes(String(answer["kind"])) ? { kind: "answer", n: n as number, answer: answer as unknown as WebProbeAnswer } : null;
+      return Number.isInteger(n) && isRecord(answer) && ["found", "page", "a11y", "point", "place", "done", "error"].includes(String(answer["kind"])) ? { kind: "answer", n: n as number, answer: answer as unknown as WebProbeAnswer } : null;
     }
     default:
       return null;
@@ -195,7 +195,9 @@ export function openFrame(options: {
 export function frameHost(frame: PreviewFrame, box: { width(px: number): void }): WebHost {
   return {
     probe: (op) => frame.ask(op),
-    act: async (action: Extract<WebAction, { on?: unknown }>) => {
+    act: async (action: WebDeed) => {
+      // The judge's alone (`onlyOnJudge`): Run leaves such a check.
+      if (action.do === "pointerDown" || action.do === "pointerMove" || action.do === "pointerUp") return { kind: "error", why: "selector", detail: "only the judge has a pointer" };
       const answer = await frame.ask(
         action.do === "select"
           ? { op: "select", on: action.on, value: action.value }

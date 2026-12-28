@@ -13,8 +13,8 @@ const STUCK: WebWords = {
 /**
  * `page` is what the compiler made of `files`; a check that reads a file reads the learner's own.
  * Each check on a page of its own, one after another, as the judge does: what one leaves behind never reaches the next.
- * The page is laid out at the check's real size in a box a pixel wide: a frame wholly off the screen has its timers and
- * animation frames slowed by the browser.
+ * The page stands at the check's real size over the screen, unseen: a browser may stop the animation
+ * frames of a frame it does not paint, and tell it of no media query that changes (studio.css, `.sto-offstage`).
  */
 export async function runChecks(checks: readonly WebCheck[], files: WebFiles, page: Page, entry: string, told: (index: number, result: CheckResult) => void, stopped: () => boolean = () => false): Promise<void> {
   const before = document.activeElement;

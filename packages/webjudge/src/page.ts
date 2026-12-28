@@ -1,4 +1,4 @@
-import { WEB_CONTENT_TYPE, webFileKind, webProbeSource, type WebAction, type WebFiles, type WebHost, type WebLeaving, type WebProbeAnswer, type WebProbeOp } from "@parikshaa/core";
+import { WEB_CONTENT_TYPE, webFileKind, webProbeSource, type WebDeed, type WebFiles, type WebHost, type WebLeaving, type WebProbeAnswer, type WebProbeOp } from "@parikshaa/core";
 import type { Project } from "./build.js";
 import { CdpTimeout, PageHung, type Cdp } from "./cdp.js";
 
@@ -145,6 +145,10 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
         session,
       );
     })),
+    // A `draggable` element: the browser would hand the drag to the system, which is not here, so it hands it to us.
+    cdp.on("Input.dragIntercepted", mine(({ data }) => {
+      if (held !== null) held.drag = data;
+    })),
     cdp.on("Page.loadEventFired", mine(() => loaded())),
     // Out of memory, as a rule. What was asked of it is never answered, so the browser is given up whole.
     cdp.on("Inspector.targetCrashed", mine(() => cdp.close("The page crashed"))),
@@ -187,6 +191,7 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
       send("Inspector.enable"),
       send("Fetch.enable", { patterns: [{ urlPattern: "*" }] }),
       send("Page.setDownloadBehavior", { behavior: "deny" }).catch(() => undefined),
+      send("Input.setInterceptDrags", { enabled: true }),
       send("Emulation.setFocusEmulationEnabled", { enabled: true }),
       resize(size.width),
     ]);
@@ -221,6 +226,10 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
     }
   };
 
+  /** The pointer while a press is held: where it is, and what the browser is dragging, if the page let it start a drag of its own. */
+  let held: { x: number; y: number; drag: unknown; over: boolean } | null = null;
+  const EDGE = 3;
+  const drag = (type: "dragEnter" | "dragOver" | "drop", at: { readonly x: number; readonly y: number; readonly drag: unknown }) => send("Input.dispatchDragEvent", { type, x: at.x, y: at.y, data: at.drag });
   const mouse = (type: string, x: number, y: number, clickCount: number) =>
     send("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" ? "none" : "left", buttons: type === "mousePressed" ? 1 : 0, clickCount, pointerType: "mouse" });
   const press = async (name: string) => {
@@ -232,7 +241,39 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
   };
   const isError = (a: WebProbeAnswer): a is Rejected => a.kind === "error";
 
-  const act = async (action: Extract<WebAction, { on?: unknown }>): Promise<Rejected | null> => {
+  const act = async (action: WebDeed): Promise<Rejected | null> => {
+    if (action.do === "pointerMove") {
+      if (held === null) return null;
+      const at = await probe({ op: "place", on: action.to });
+      if (isError(at)) return at;
+      if (at.kind !== "place") return null;
+      const { rect } = at;
+      const x = rect.x + (action.x ?? rect.w / 2);
+      const y = rect.y + (action.y ?? (action.at === "top" ? Math.min(EDGE, rect.h / 2) : action.at === "bottom" ? rect.h - Math.min(EDGE, rect.h / 2) : rect.h / 2));
+      // A hand cannot leave the screen: the page has to be scrolled, or checked on a taller one.
+      if (x < 0 || y < 0 || x >= at.width || y >= at.height) return { kind: "error", why: "hidden", detail: "off the screen" };
+      const from = { x: held.x, y: held.y };
+      const steps = action.steps ?? 8;
+      for (let i = 1; i <= steps; i++) {
+        held.x = from.x + ((x - from.x) * i) / steps;
+        held.y = from.y + ((y - from.y) * i) / steps;
+        if (held.drag === null) await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: held.x, y: held.y, button: "left", buttons: 1, pointerType: "mouse" });
+        else {
+          if (!held.over) await drag("dragEnter", held);
+          held.over = true;
+          await drag("dragOver", held);
+        }
+      }
+      return null;
+    }
+    if (action.do === "pointerUp") {
+      if (held === null) return null;
+      const at = held;
+      held = null;
+      if (at.drag !== null) await drag("drop", at);
+      await mouse("mouseReleased", at.x, at.y, 1);
+      return null;
+    }
     if (action.do === "press") {
       if (action.on !== undefined) {
         const at = await probe({ op: "act", act: "focus", on: action.on });
@@ -269,6 +310,11 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
     if (at.covered !== null) return { kind: "error", why: "hidden", detail: at.covered };
     await mouse("mouseMoved", at.x, at.y, 0);
     if (action.do === "hover") return null;
+    if (action.do === "pointerDown") {
+      held = { x: at.x, y: at.y, drag: null, over: false };
+      await mouse("mousePressed", at.x, at.y, 1);
+      return null;
+    }
     for (let n = 1; n <= (action.do === "dblclick" ? 2 : 1); n++) {
       await mouse("mousePressed", at.x, at.y, n);
       await mouse("mouseReleased", at.x, at.y, n);
