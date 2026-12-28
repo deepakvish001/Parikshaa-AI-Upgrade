@@ -1,0 +1,1485 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-two-keys",
+  "version": 1,
+  "title": "Half a tiffin order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "dom",
+      "events",
+      "storage"
+    ],
+    "patterns": [
+      "all-or-nothing-write",
+      "version-check",
+      "focus-management"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of undoing a write that failed half way is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "State that is kept",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Think of the phone going off right after the first of the two writes. What do the two keys hold then, and how can the page notice it when it opens?",
+    "Let one small function look at both texts and say either \"this is an order\" or \"no trust\". For the save, ask yourself what has already changed when the second write is refused.",
+    "Keep both old texts before you write. If a write throws, put them back, and remove a key that was not there. Take over the new number only when both writes are done. And two versions that are both missing are equal too, but they are not a number."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "phones.html",
+        "content": {
+          "$file": "start/phones.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "phone.js",
+        "content": {
+          "$file": "start/phone.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "half-stays-behind",
+      "why": "Says \"Not saved\" but leaves the first write in place, so the old pair is cut in two.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/half-stays-behind/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trusts-any-pair",
+      "why": "Never compares the versions: the dish of one save is shown with the people of another.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/trusts-any-pair/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-version-matches",
+      "why": "Compares the versions but not that they are numbers; two missing ones are equal, and the old texts are trusted.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/missing-version-matches/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "number-moves-on",
+      "why": "Counts the version up before writing, so after a refused save a number is skipped.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/number-moves-on/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-saves",
+      "hidden": false,
+      "title": {
+        "en": "Two saves, versions 1 and 2",
+        "hg": "Do save, versions 1 aur 2"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "New phone"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "role": "radio",
+            "name": "Dal roti"
+          },
+          "say": {
+            "en": "The chosen dish should be Dal roti.",
+            "hg": "Chuni hui dish Dal roti honi chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#people"
+          },
+          "is": "2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Nothing saved yet"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "radio",
+            "name": "Bhindi paratha"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "One more"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#people"
+          },
+          "is": "3"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Not saved yet"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order: version 1"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"version\":1",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":1 under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"version\":1 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"menu\":\"Bhindi paratha\"",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"menu\":\"Bhindi paratha\" under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"menu\":\"Bhindi paratha\" dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"version\":1",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":1 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"version\":1 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"people\":3",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"people\":3 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"people\":3 dikhna chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "One less"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order: version 2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"version\":2",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":2 under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"version\":2 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"menu\":\"Bhindi paratha\"",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"menu\":\"Bhindi paratha\" under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"menu\":\"Bhindi paratha\" dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"version\":2",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":2 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"version\":2 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"people\":2",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"people\":2 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"people\":2 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "trusted-pair",
+      "hidden": false,
+      "title": {
+        "en": "Asha's order opens and goes on from version 4",
+        "hg": "Asha ka order khulta hai aur version 4 se aage badhta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Asha's phone"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "role": "radio",
+            "name": "Rajma chawal"
+          },
+          "say": {
+            "en": "The chosen dish should be Rajma chawal.",
+            "hg": "Chuni hui dish Rajma chawal honi chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#people"
+          },
+          "is": "3"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order: version 4"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "radio",
+            "name": "Sambar rice"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Not saved yet"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order: version 5"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"version\":5",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":5 under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"version\":5 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"menu\":\"Sambar rice\"",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"menu\":\"Sambar rice\" under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"menu\":\"Sambar rice\" dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"version\":5",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":5 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"version\":5 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"people\":3",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"people\":3 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"people\":3 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "cut-pair",
+      "hidden": false,
+      "title": {
+        "en": "Two different versions: neither is used",
+        "hg": "Do alag versions: koi use nahi hota"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone that went off"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order damaged, showing the usual one"
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "role": "radio",
+            "name": "Dal roti"
+          },
+          "say": {
+            "en": "The chosen dish should be Dal roti.",
+            "hg": "Chuni hui dish Dal roti honi chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#people"
+          },
+          "is": "2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order: version 1"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"version\":1",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":1 under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"version\":1 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"menu\":\"Dal roti\"",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"menu\":\"Dal roti\" under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"menu\":\"Dal roti\" dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"version\":1",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":1 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"version\":1 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"people\":2",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"people\":2 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"people\":2 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "full-phone",
+      "hidden": false,
+      "title": {
+        "en": "A full phone: not saved, nothing lost",
+        "hg": "Bhara hua phone: save nahi, kuch khoya nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Asha's phone"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "radio",
+            "name": "None"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "radio",
+            "name": "Bhindi paratha"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "One more"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Not saved: this phone is full"
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "role": "radio",
+            "name": "Bhindi paratha"
+          },
+          "say": {
+            "en": "The chosen dish should be Bhindi paratha.",
+            "hg": "Chuni hui dish Bhindi paratha honi chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#people"
+          },
+          "is": "4"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"version\":4",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":4 under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"version\":4 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"menu\":\"Rajma chawal\"",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"menu\":\"Rajma chawal\" under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"menu\":\"Rajma chawal\" dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"version\":4",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":4 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"version\":4 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"people\":3",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"people\":3 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"people\":3 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "room-for-one",
+      "hidden": true,
+      "title": {
+        "en": "Only one write fits: the old pair stays whole",
+        "hg": "Ek hi write ki jagah: purani jodi poori rehti hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Asha's phone"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "radio",
+            "name": "For one of the two"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "radio",
+            "name": "Sambar rice"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "One more"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Not saved: this phone is full"
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "role": "radio",
+            "name": "Sambar rice"
+          },
+          "say": {
+            "en": "The chosen dish should be Sambar rice.",
+            "hg": "Chuni hui dish Sambar rice honi chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#people"
+          },
+          "is": "4"
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"version\":4",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":4 under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"version\":4 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"menu\":\"Rajma chawal\"",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"menu\":\"Rajma chawal\" under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"menu\":\"Rajma chawal\" dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"version\":4",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":4 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"version\":4 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"people\":3",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"people\":3 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"people\":3 dikhna chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "radio",
+            "name": "Enough"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order: version 5"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"version\":5",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":5 under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"version\":5 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"menu\":\"Sambar rice\"",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"menu\":\"Sambar rice\" under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"menu\":\"Sambar rice\" dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"version\":5",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":5 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"version\":5 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"people\":4",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"people\":4 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"people\":4 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "one-write-new-phone",
+      "hidden": true,
+      "title": {
+        "en": "Only one write fits on a new phone",
+        "hg": "Naye phone par ek hi write ki jagah"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "New phone"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "radio",
+            "name": "For one of the two"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "One more"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Not saved: this phone is full"
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "is": "nothing yet",
+          "say": {
+            "en": "tiffin-menu was not there before the save, so it should not be there now.",
+            "hg": "Save se pehle tiffin-menu nahi thi, isliye ab bhi nahi honi chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "is": "nothing yet",
+          "say": {
+            "en": "tiffin-people was not there before the save, so it should not be there now.",
+            "hg": "Save se pehle tiffin-people nahi thi, isliye ab bhi nahi honi chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#people"
+          },
+          "is": "3"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "radio",
+            "name": "Enough"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order: version 1"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"version\":1",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":1 under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"version\":1 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-menu"
+          },
+          "has": "\"menu\":\"Dal roti\"",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"menu\":\"Dal roti\" under tiffin-menu.",
+            "hg": "\"Saved on this phone\" me tiffin-menu ke neeche \"menu\":\"Dal roti\" dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"version\":1",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"version\":1 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"version\":1 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved-people"
+          },
+          "has": "\"people\":3",
+          "say": {
+            "en": "\"Saved on this phone\" should show \"people\":3 under tiffin-people.",
+            "hg": "\"Saved on this phone\" me tiffin-people ke neeche \"people\":3 dikhna chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "leave-and-return",
+      "hidden": true,
+      "title": {
+        "en": "The order is there after leaving the page",
+        "hg": "Page chhodkar lautne par order wahi hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "radio",
+            "name": "Sambar rice"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "One more"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "One more"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order: version 1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "More phones"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Open the order page"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "role": "radio",
+            "name": "Sambar rice"
+          },
+          "say": {
+            "en": "The chosen dish should be Sambar rice.",
+            "hg": "Chuni hui dish Sambar rice honi chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#people"
+          },
+          "is": "4"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order: version 1"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order: version 2"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "other-phones",
+      "hidden": true,
+      "title": {
+        "en": "One key missing, broken or without a number",
+        "hg": "Ek key gayab, tooti ya bina number ki"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "More phones"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone with only the menu"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Open the order page"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order damaged, showing the usual one"
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "role": "radio",
+            "name": "Dal roti"
+          },
+          "say": {
+            "en": "The chosen dish should be Dal roti.",
+            "hg": "Chuni hui dish Dal roti honi chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#people"
+          },
+          "is": "2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "More phones"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone with broken text"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Open the order page"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order damaged, showing the usual one"
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "role": "radio",
+            "name": "Dal roti"
+          },
+          "say": {
+            "en": "The chosen dish should be Dal roti.",
+            "hg": "Chuni hui dish Dal roti honi chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#people"
+          },
+          "is": "2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "More phones"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone with null"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Open the order page"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order damaged, showing the usual one"
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "role": "radio",
+            "name": "Dal roti"
+          },
+          "say": {
+            "en": "The chosen dish should be Dal roti.",
+            "hg": "Chuni hui dish Dal roti honi chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#people"
+          },
+          "is": "2"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "More phones"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Phone from before versions"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Open the order page"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Saved order damaged, showing the usual one"
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "role": "radio",
+            "name": "Dal roti"
+          },
+          "say": {
+            "en": "The chosen dish should be Dal roti.",
+            "hg": "Chuni hui dish Dal roti honi chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#people"
+          },
+          "is": "2"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "one-to-six",
+      "hidden": true,
+      "title": {
+        "en": "From 1 to 6 with the keyboard",
+        "hg": "Keyboard se 1 se 6 tak"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Asha's phone"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "One less"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "One less"
+          },
+          "say": {
+            "en": "The focus should be on \"One less\" now.",
+            "hg": "Focus ab \"One less\" par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "One less"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#people"
+          },
+          "is": "1"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "One less"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "One more"
+          },
+          "say": {
+            "en": "The focus should be on \"One more\" now.",
+            "hg": "Focus ab \"One more\" par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "One more"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "One more"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "One more"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "One more"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "One more"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#people"
+          },
+          "is": "6"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "One more"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "One less"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "One less"
+          },
+          "say": {
+            "en": "The focus should be on \"One less\" now.",
+            "hg": "Focus ab \"One less\" par hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Two storage keys belong together. What do you do when the second write throws?",
+    "back": "Put back the raw texts read before the first write, and use `removeItem` for a key that was `null`."
+  },
+  "related": [
+    "web-mess-leave-days",
+    "web-hostel-complaint-draft",
+    "web-reading-hall-theme"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aadha tiffin order",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Socho ki do writes me se pehle ke theek baad phone band ho gaya. Tab dono keys me kya hai, aur page khulte waqt ise kaise pakad sakta hai?",
+        "Ek chhota function dono texts dekhe aur kahe \"ye order hai\" ya \"bharosa nahi\". Save ke liye khud se poochho ki doosra write mana hone tak kya badal chuka hai.",
+        "Likhne se pehle dono purane texts rakh lo. Write throw kare to unhe wapas rakho, aur jo key thi hi nahi use hata do. Naya number tabhi apnao jab dono writes ho jaayein. Aur do versions jo dono gayab hain wo bhi barabar hote hain, par wo number nahi hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Storage ki do keys saath ki hain. Doosra write throw kare to kya karoge?",
+        "back": "Pehle write se pehle padhe hue raw texts wapas rakho, aur jo key `null` thi uske liye `removeItem` karo."
+      }
+    }
+  }
+}
