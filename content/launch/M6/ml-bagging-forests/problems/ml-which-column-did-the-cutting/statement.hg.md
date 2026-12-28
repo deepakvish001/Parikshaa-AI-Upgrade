@@ -4,7 +4,7 @@ Har tree apne alag lucky draw par train hua: `counts[b][i]` batata hai ki tree `
 
 Tree $b$ ke node $v$ ke liye $W_v$ un nikli hui rows ki ginti hai jo wahan pahunchti hain, aur $\text{Var}_v$ unke bills ka variance ($W_v$ se bhaag). Split node $v$, jiske bachche $l$ aur $r$ hain, ye giraavat laata hai:
 
-$$g_v = \frac{W_v}{W_{root}} \left( \text{Var}_v - \frac{W_l}{W_v} \text{Var}_l - \frac{W_r}{W_v} \text{Var}_r \right)$$
+$$g_v = \frac{W_v}{W_{\text{root}}} \left( \text{Var}_v - \frac{W_l}{W_v} \text{Var}_l - \frac{W_r}{W_v} \text{Var}_r \right)$$
 
 Jis node mein koi row nahi, uska variance 0 hai, aur bina row wale split node ka $g_v = 0$ hai.
 
