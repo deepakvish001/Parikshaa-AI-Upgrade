@@ -1,0 +1,459 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-answers-that-change-with-company",
+  "version": 1,
+  "title": "One clip, two scores",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "batch-normalisation",
+      "inference"
+    ],
+    "patterns": [
+      "running-statistics",
+      "training-and-evaluation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic slip of using a network with batch normalisation in the wrong mode.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: training code",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `d`, `h`, `k` and `rate`. Then come `d` lines with the rows of `A`, one line with the `h` values of `v`, and a line with `c`. The running mean starts at 0 and the running variance at 1 for every unit. Then `k` events follow in order. An event is a line with a letter and `n`, and then `n` lines, one clip each: `L` is a learning batch, `S` is a batch to score.",
+  "output_format": "For every `S` event one line with its `n` scores. At the end of each case two more lines: the `h` running means and the `h` running variances. All numbers have 6 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d, h ≤ 8`\n- `1 ≤ k ≤ 200, 1 ≤ n ≤ 5000`\n- `the sum of n over all events and cases ≤ 12000`\n- `0.01 ≤ rate ≤ 0.9`\n- `|x| ≤ 10, |a|, |v|, |c| ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all events and cases is at most 12000"
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every batch has at least one clip. A case without an S event prints only its last two lines.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it normalises with the batch in front of it and also moves the running values while scoring."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-stops-the-moving.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the running values alone but still normalises with the statistics of the batch being scored."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-right-now-wrong-later.py"
+      },
+      "expect": "WA",
+      "why": "Scores with the running values but then still moves them, so the first batch is right and later ones drift."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-numbers-for-big-batches.py"
+      },
+      "expect": "WA",
+      "why": "Uses the running values only for a clip sent alone, which cures the visible symptom and leaves the cause."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 3 0.5\n2\n3\n10\nL 2\n1\n3\nS 1\n4\nS 2\n4\n0\n",
+          "expected": "21.384177\n21.384177 10.000000\n2.000000\n2.500000\n",
+          "explanation": "The learning batch gives H = 2 and 6: mean 4, variance 4, so the running values become 2 and 2.5. The clip 4 has h = 8, so u = 6 / 1.581142 = 3.7947257 and the score is 3 · 3.7947257 + 10, alone or in company. The program as found gives 10 to the lonely clip."
+        },
+        {
+          "input": "1\n2 2 2 0.1\n1 0\n0 1\n2 -1\n0\nS 3\n3 0\n0 4\n2 2\nS 1\n3 0\n",
+          "expected": "5.999970 -3.999980 1.999990\n5.999970\n0.000000 0.000000\n1.000000 1.000000\n",
+          "explanation": "Nothing was learnt yet: the mean is 0 and the variance 1 for both units. So each unit is almost the feature itself. Clip (3, 0) scores 2 · 3 and clip (2, 2) scores 4 - 2, a hair less because of the 0.00001. The first clip comes back alone and scores the same. The running values stay at 0 and 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.5\n1\n1\n0\nS 1\n2\n",
+          "note": "one clip, nothing learnt"
+        },
+        {
+          "input": "1\n1 1 2 0.9\n1\n2\n-1\nL 1\n5\nS 1\n7\n",
+          "note": "learn once, score once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 3 0.9\n10\n10\n10\n-10\nL 2\n10 10\n-10 -10\nS 2\n10 10\n-10 -10\nS 1\n10 9\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "1\n1 2 3 0.01\n0.01 -0.01\n1 1\n0\nL 1\n0.01\nS 2\n0.01\n-0.01\nS 1\n0.01\n",
+          "note": "smallest rate, smallest inputs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2 0.5\n1 -1\n4 5\n3\nL 2\n0\n2\nS 3\n3\n3\n3\n",
+          "note": "equal clips in one batch must not all get c"
+        },
+        {
+          "input": "1\n1 1 4 0.5\n1\n2\n1\nL 2\n2\n6\nS 2\n6\n0\nS 2\n6\n10\nS 1\n6\n",
+          "note": "the same clip with quiet and with loud company"
+        },
+        {
+          "input": "1\n1 1 4 0.5\n1\n1\n0\nL 2\n1\n3\nS 2\n9\n10\nL 2\n1\n3\nS 1\n4\n",
+          "note": "scoring between two learning batches must leave no trace"
+        },
+        {
+          "input": "1\n1 1 5 0.9\n1\n1\n0\nL 2\n4\n4\nL 2\n4\n4\nL 1\n4\nS 2\n4\n5\nS 1\n5\n",
+          "note": "a feature that never changes: the variance falls towards zero"
+        },
+        {
+          "input": "1\n2 2 2 0.3\n1 2\n3 -1\n1 1\n5\nL 1\n1 1\nL 3\n2 0\n0 2\n1 -1\n",
+          "note": "only learning, no scores asked"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          8,
+          5,
+          "alone"
+        ],
+        [
+          14,
+          30,
+          5,
+          6,
+          "company"
+        ],
+        [
+          15,
+          30,
+          9,
+          4,
+          "drift"
+        ],
+        [
+          16,
+          20,
+          12,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4,
+          3000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          200,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          6,
+          50,
+          "company"
+        ],
+        [
+          32,
+          40,
+          12,
+          30,
+          "drift"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Score one clip alone, then the same clip beside a very loud one. Which number inside `score` changes although the clip did not?",
+    "When the batch is a single clip, what is `H - mean`? Now compare the `mean` in the program with the `mean` in the formula.",
+    "`score` began as a copy of `learn`. Two things in it belong only to learning: the statistics of the present batch, and the lines that move the running values."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(all clips · d · h)",
+      "space": "O(all numbers)",
+      "summary": "Handle one clip and one unit at a time with plain loops; only a learning batch may touch the running values."
+    },
+    {
+      "name": "optimal",
+      "time": "O(all clips · d · h)",
+      "space": "O(n · h)",
+      "summary": "Normalise with the running mean and variance stored in the network, and drop the lines that change them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Our clip of loudness 6 is scored together with two others. A slider makes one of the others louder, and a choice switches between the program as found and as meant. A table shows the three clips, and a plot the score of our clip against the loudness of its neighbour.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"other","kind":"slider","label":{"en":"Neighbour's loudness","hi-Latn":"Padosi ki loudness"},"values":["0","1","2","3","4","5","6","7","8","9","10","12"],"start":3},{"id":"program","kind":"choice","label":{"en":"Program","hi-Latn":"Program"},"values":["as found","as meant"],"start":0}],"marks":[{"type":"line","points":[[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3],[10,3],[12,3]],"tone":"mute","dashed":true},{"type":"line","points":[[0,3.449],[1,3.596],[2,3.746],[3,3.828],[4,3.673],[5,3.138],[6,2.414],[7,1.784],[8,1.324],[9,1],[10,1],[12,1]],"tone":"bad"},{"type":"dots","points":[[0,3.449]],"tone":"bad","big":true},{"type":"line","points":[[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3],[10,3],[12,3]],"tone":"good"},{"type":"dots","points":[[0,3]],"tone":"good","big":true},{"type":"dots","points":[[1,3.596]],"tone":"bad","big":true},{"type":"dots","points":[[1,3]],"tone":"good","big":true},{"type":"dots","points":[[2,3.746]],"tone":"bad","big":true},{"type":"dots","points":[[2,3]],"tone":"good","big":true},{"type":"dots","points":[[3,3.828]],"tone":"bad","big":true},{"type":"dots","points":[[3,3]],"tone":"good","big":true},{"type":"dots","points":[[4,3.673]],"tone":"bad","big":true},{"type":"dots","points":[[4,3]],"tone":"good","big":true},{"type":"dots","points":[[5,3.138]],"tone":"bad","big":true},{"type":"dots","points":[[5,3]],"tone":"good","big":true},{"type":"dots","points":[[6,2.414]],"tone":"bad","big":true},{"type":"dots","points":[[6,3]],"tone":"good","big":true},{"type":"dots","points":[[7,1.784]],"tone":"bad","big":true},{"type":"dots","points":[[7,3]],"tone":"good","big":true},{"type":"dots","points":[[8,1.324]],"tone":"bad","big":true},{"type":"dots","points":[[8,3]],"tone":"good","big":true},{"type":"dots","points":[[9,1]],"tone":"bad","big":true},{"type":"dots","points":[[9,3]],"tone":"good","big":true},{"type":"dots","points":[[10,1]],"tone":"bad","big":true},{"type":"dots","points":[[10,3]],"tone":"good","big":true},{"type":"dots","points":[[12,1]],"tone":"bad","big":true},{"type":"dots","points":[[12,3]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"The neighbour has loudness 0. Our clip did not change, and its score is 3.45; it should be 3.00.","hi-Latn":"Padosi ki loudness 0 hai. Hamari clip nahi badli, aur uska score 3.45 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.45"],["3","1.00"],["0","1.00"]],"tones":[["main","bad"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,1,2],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.45","tone":"bad"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 0. Our clip did not change, and its score is 3.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 0 hai. Hamari clip nahi badli, aur uska score 3.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.00"],["3","1.00"],["0","1.00"]],"tones":[["main","good"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,3,4],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.00","tone":"good"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 1. Our clip did not change, and its score is 3.60; it should be 3.00.","hi-Latn":"Padosi ki loudness 1 hai. Hamari clip nahi badli, aur uska score 3.60 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.60"],["3","1.00"],["1","1.00"]],"tones":[["main","bad"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,1,5],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.60","tone":"bad"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 1. Our clip did not change, and its score is 3.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 1 hai. Hamari clip nahi badli, aur uska score 3.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.00"],["3","1.00"],["1","1.00"]],"tones":[["main","good"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,3,6],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.00","tone":"good"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 2. Our clip did not change, and its score is 3.75; it should be 3.00.","hi-Latn":"Padosi ki loudness 2 hai. Hamari clip nahi badli, aur uska score 3.75 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.75"],["3","1.00"],["2","1.00"]],"tones":[["main","bad"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,1,7],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.75","tone":"bad"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 2. Our clip did not change, and its score is 3.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 2 hai. Hamari clip nahi badli, aur uska score 3.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.00"],["3","1.00"],["2","1.00"]],"tones":[["main","good"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,3,8],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.00","tone":"good"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 3. Our clip did not change, and its score is 3.83; it should be 3.00.","hi-Latn":"Padosi ki loudness 3 hai. Hamari clip nahi badli, aur uska score 3.83 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.83"],["3","1.00"],["3","1.00"]],"tones":[["main","bad"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,1,9],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.83","tone":"bad"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 3. Our clip did not change, and its score is 3.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 3 hai. Hamari clip nahi badli, aur uska score 3.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.00"],["3","1.00"],["3","1.00"]],"tones":[["main","good"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,3,10],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.00","tone":"good"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 4. Our clip did not change, and its score is 3.67; it should be 3.00.","hi-Latn":"Padosi ki loudness 4 hai. Hamari clip nahi badli, aur uska score 3.67 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.67"],["3","1.00"],["4","1.00"]],"tones":[["main","bad"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,1,11],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.67","tone":"bad"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 4. Our clip did not change, and its score is 3.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 4 hai. Hamari clip nahi badli, aur uska score 3.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.00"],["3","1.00"],["4","1.00"]],"tones":[["main","good"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,3,12],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.00","tone":"good"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 5. Our clip did not change, and its score is 3.14; it should be 3.00.","hi-Latn":"Padosi ki loudness 5 hai. Hamari clip nahi badli, aur uska score 3.14 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.14"],["3","1.00"],["5","1.53"]],"tones":[["main","bad"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,1,13],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.14","tone":"bad"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 5. Our clip did not change, and its score is 3.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 5 hai. Hamari clip nahi badli, aur uska score 3.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.00"],["3","1.00"],["5","2.00"]],"tones":[["main","good"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,3,14],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.00","tone":"good"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 6. Our clip did not change, and its score is 2.41; it should be 3.00.","hi-Latn":"Padosi ki loudness 6 hai. Hamari clip nahi badli, aur uska score 2.41 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","2.41"],["3","1.00"],["6","2.41"]],"tones":[["main","bad"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,1,15],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"2.41","tone":"bad"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 6. Our clip did not change, and its score is 3.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 6 hai. Hamari clip nahi badli, aur uska score 3.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.00"],["3","1.00"],["6","3.00"]],"tones":[["main","good"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,3,16],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.00","tone":"good"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 7. Our clip did not change, and its score is 1.78; it should be 3.00.","hi-Latn":"Padosi ki loudness 7 hai. Hamari clip nahi badli, aur uska score 1.78 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","1.78"],["3","1.00"],["7","2.96"]],"tones":[["main","bad"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,1,17],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"1.78","tone":"bad"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 7. Our clip did not change, and its score is 3.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 7 hai. Hamari clip nahi badli, aur uska score 3.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.00"],["3","1.00"],["7","4.00"]],"tones":[["main","good"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,3,18],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.00","tone":"good"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 8. Our clip did not change, and its score is 1.32; it should be 3.00.","hi-Latn":"Padosi ki loudness 8 hai. Hamari clip nahi badli, aur uska score 1.32 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","1.32"],["3","1.00"],["8","3.27"]],"tones":[["main","bad"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,1,19],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"1.32","tone":"bad"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 8. Our clip did not change, and its score is 3.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 8 hai. Hamari clip nahi badli, aur uska score 3.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.00"],["3","1.00"],["8","5.00"]],"tones":[["main","good"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,3,20],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.00","tone":"good"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 9. Our clip did not change, and its score is 1.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 9 hai. Hamari clip nahi badli, aur uska score 1.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","1.00"],["3","1.00"],["9","3.45"]],"tones":[["main","bad"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,1,21],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"1.00","tone":"bad"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 9. Our clip did not change, and its score is 3.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 9 hai. Hamari clip nahi badli, aur uska score 3.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.00"],["3","1.00"],["9","6.00"]],"tones":[["main","good"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,3,22],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.00","tone":"good"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 10. Our clip did not change, and its score is 1.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 10 hai. Hamari clip nahi badli, aur uska score 1.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","1.00"],["3","1.00"],["10","3.56"]],"tones":[["main","bad"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,1,23],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"1.00","tone":"bad"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 10. Our clip did not change, and its score is 3.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 10 hai. Hamari clip nahi badli, aur uska score 3.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.00"],["3","1.00"],["10","7.00"]],"tones":[["main","good"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,3,24],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.00","tone":"good"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 12. Our clip did not change, and its score is 1.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 12 hai. Hamari clip nahi badli, aur uska score 1.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","1.00"],["3","1.00"],["12","3.67"]],"tones":[["main","bad"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,1,25],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"1.00","tone":"bad"},{"label":"Should be","value":"3.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The neighbour has loudness 12. Our clip did not change, and its score is 3.00; it should be 3.00.","hi-Latn":"Padosi ki loudness 12 hai. Hamari clip nahi badli, aur uska score 3.00 hai; 3.00 hona chahiye."},"panels":[{"type":"cells","rows":[["6","3.00"],["3","1.00"],["12","9.00"]],"tones":[["main","good"],[null,null],["second",null]],"rowNames":["our clip","clip 2","neighbour"],"colNames":["loudness","score"],"title":{"en":"The batch being scored","hi-Latn":"Score hone wala batch"}},{"type":"plot","x":[0,12.5],"y":[0,5],"marks":[0,3,26],"xLabel":"neighbour's loudness","yLabel":"our score","title":{"en":"Our clip, always loudness 6","hi-Latn":"Hamari clip, loudness hamesha 6"}}],"readouts":[{"label":"Our score","value":"3.00","tone":"good"},{"label":"Should be","value":"3.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A network with batch normalisation gives one input different answers in different batches. What was forgotten?",
+    "back": "Evaluation mode. In use, normalise with the stored running mean and variance, never with the batch, and do not move them."
+  },
+  "related": [
+    "ml-loss-that-will-not-sink",
+    "ml-always-one-batch-late"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek clip, do scores",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `d`, `h`, `k` aur `rate` se shuru hota hai. Phir `d` lines mein `A` ki rows, ek line mein `v` ki `h` values, aur ek line mein `c`. Har unit ka running mean 0 se aur running variance 1 se shuru hota hai. Phir kram mein `k` events hain. Event ek line hai jisme ek letter aur `n` hai, aur phir `n` lines, har ek mein ek clip: `L` learning batch hai, `S` score karne wala batch.",
+      "output_format": "Har `S` event ke liye ek line mein uske `n` scores. Har case ke ant mein do aur lines: `h` running means aur `h` running variances. Sab numbers 6 decimals ke saath; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d, h ≤ 8`\n- `1 ≤ k ≤ 200, 1 ≤ n ≤ 5000`\n- `the sum of n over all events and cases ≤ 12000`\n- `0.01 ≤ rate ≤ 0.9`\n- `|x| ≤ 10, |a|, |v|, |c| ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Har batch mein kam se kam ek clip hoti hai. Jis case mein koi S event nahi, wo sirf aakhri do lines print karta hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek clip ko akela score karo, phir usi clip ko ek bahut zor wali clip ke saath. Clip nahi badli, phir bhi `score` ke andar kaunsa number badalta hai?",
+        "Batch mein ek hi clip ho to `H - mean` kitna hai? Ab program ke `mean` ko formula ke `mean` se milao.",
+        "`score` ki shuruaat `learn` ki copy se hui thi. Usme do cheezein sirf learning ki hain: abhi ke batch ki statistics, aur wo lines jo running values ko khiskati hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Seedhe loops se ek baar mein ek clip aur ek unit lo; running values ko sirf learning batch chhoo sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Network mein rakhe running mean aur variance se normalise karo, aur unhe badalne wali lines hata do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Learning batch se H = 2 aur 6 milta hai: mean 4, variance 4, isliye running values 2 aur 2.5 ban jaati hain. Clip 4 ka h = 8 hai, isliye u = 6 / 1.581142 = 3.7947257 aur score 3 · 3.7947257 + 10 hai, akele ya saath mein. Mila hua program akeli clip ko 10 deta hai."
+            },
+            {
+              "explanation": "Abhi kuch seekha nahi gaya: dono units ka mean 0 aur variance 1 hai. Isliye har unit lagbhag feature hi hai. Clip (3, 0) ka score 2 · 3 hai aur clip (2, 2) ka 4 - 2, 0.00001 ki wajah se zara sa kam. Pehli clip akele wapas aati hai aur wahi score paati hai. Running values 0 aur 1 hi rehti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "6 loudness wali hamari clip do aur clips ke saath score hoti hai. Slider unmein se ek ko zyada zor ka banata hai, aur ek choice mile hue aur sahi program ke beech badalti hai. Table teeno clips dikhati hai, aur plot hamari clip ka score padosi ki loudness ke saamne."
+        }
+      ],
+      "revision_card": {
+        "front": "Batch normalisation wala network ek hi input ko alag batches mein alag jawab deta hai. Kya bhool gaye?",
+        "back": "Evaluation mode. Use ke samay rakhe hue running mean aur variance se normalise karo, batch se kabhi nahi, aur unhe khiskao bhi mat."
+      }
+    }
+  }
+}
