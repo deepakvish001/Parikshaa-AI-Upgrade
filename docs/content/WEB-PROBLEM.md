@@ -15,7 +15,7 @@ content/launch/W0/<chapter>/problems/<slug>/item.json
 ```
 
 Any string may be `{"$file": "statement.en.md"}`: the file's text, relative to `item.json`. Folders: W0 HTML pages, W1 CSS
-layout, W2 DOM and events, W3 Small components.
+layout, W2 DOM and events, W3 Small components, W4 TypeScript in the page, W5 React.
 
 ## item.json
 
@@ -50,7 +50,7 @@ layout, W2 DOM and events, W3 Small components.
 | `level`, `difficulty` | L0 and L1 are `easy`, L2 `medium`, L3 and L4 `hard` |
 | `slug` | Starts with `web-` (that is what puts it on the Web Problems page), then 3 to 5 plain words; its folder has the same name |
 | `placement` | `track` is the folder's (`web-w0` for W0), `module` is its chapter's **title** in `docs/content/curriculum/language-tracks.json`; `position` is 1, 2, … in the chapter, easiest first |
-| `setup.files` | At most 12 files, 60 KB each, 180 KB together. Names: lowercase, one folder at most, ending `.html .css .js .json .svg .txt`. The entry is `index.html`. No address outside the project works: no CDN, font or picture from the net |
+| `setup.files` | At most 12 files, 60 KB each, 180 KB together. Names: lowercase, one folder at most, ending `.html .css .js .jsx .ts .tsx .json .svg .txt`. The entry is `index.html`. No address outside the project works: no CDN, font or picture from the net |
 | `read_only` | The learner sees it and cannot change it; the judge puts it back. Not in `reference` or `wrong` |
 | `reference` | Only the files that differ; laid over `setup.files`. Passes every check |
 | `wrong` | 2 or more, each laid over the **reference**. Real mistakes. Each fails a check, and at least one is caught by a **hidden** check |
@@ -105,6 +105,22 @@ by its label) · `{"text": "Total"}` (the innermost element holding it). Add `"t
 Any step may have `"say": {"en": "…", "hg": "…"}`: what the learner reads when it fails, instead of the made sentence. Write one where the
 made sentence would name a selector the learner has not heard of.
 
+## TypeScript and React
+
+Files may end in `.ts`, `.tsx` and `.jsx`. The item and the checks stay as they are; the Studio and the judge build the project first, with the same TypeScript (6.0.3).
+
+- **The page names the source file:** `<script type="module" src="main.tsx"></script>`. Each file is served under its own name, as a plain module.
+- **Imports:** another file of the project (`./line`, with or without its ending), `react`, `react-dom`, `react-dom/client`. Nothing else: any other name is a build error. A style sheet is
+  linked in `index.html`, never imported.
+- **Types are `strict`.** `.ts` and `.tsx` are checked, in every file, the read-only ones too; `.js` and `.jsx` for syntax alone. **A project with a type error does not pass Submit**, though its
+  preview runs. So the reference has none, and a starter may hold the very errors the problem is about.
+- `null` checks bite: write `document.querySelector<HTMLSelectElement>("#day")!` in the files you give. The library is ES2022 with the DOM: no `toSorted`, no `Object.groupBy`.
+- **A build has limits** (12 s of processor time, 512 MB): ordinary code is nowhere near them, a type that calls itself hundreds of times is.
+- **React is 19.3.1, the production build.** No warnings in the console, not even for a missing `key`: a check has to show what goes wrong. `StrictMode` does nothing twice.
+- **To hold "no `any`, no `as`"** use `source` with `lacks`. It cuts the spaces at both ends and looks inside words, so `" as "` would refuse `last` and `case`: write longer pieces (`": any"`, `"<any"`,
+  `"as any"`, `"parcel as"`). Comments are taken out first, so `@ts-ignore` cannot be seen this way: do not promise that it is refused.
+- A wrong solution that does not build counts as caught, but teaches little: prefer one that builds and fails a check.
+
 ## Good checks
 
 - Check what a user can see or do, never how it was built. Two right answers written in different ways must both pass.
@@ -116,6 +132,8 @@ made sentence would name a selector the learner has not heard of.
 - The preview's frame can fetch nothing, and neither can the judge's page: give data in a read-only `.js` file, not in a `.json` one to `fetch`.
 - The preview gives project files addresses of its own, so a check never looks for `img[src="a.svg"]`: use the `alt`, a role or a class.
 - To see that something sticks or scrolls, focus an element low on the page and compare places with `placed`: there is no scroll step.
+
+- A label **around** a `<select>` takes the options' words into its name. Put `<label for>` beside it, or `{"label": "Day"}` finds nothing.
 
 ## Validate
 

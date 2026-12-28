@@ -1,0 +1,576 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-sunday-stall-order",
+  "version": 1,
+  "title": "The order at the Sunday stall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "forms"
+    ],
+    "patterns": [
+      "lifting-state",
+      "list-keys",
+      "controlled-input"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the public ideas of lifted state and list keys are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Lists and state they share",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The fields, the order of the rows and the price all need the same numbers. Look for the one component that stands above all of them.",
+    "Let the stall keep the plates of each dish, and give a row its number and a function to change it. The order of the rows can be worked out from that.",
+    "If the second digit lands in another dish, the rows are told apart by their place. Give each row something of its own that stays when it moves."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "menu.ts",
+        "content": {
+          "$file": "start/menu.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "dish-row.tsx",
+        "content": {
+          "$file": "start/dish-row.tsx"
+        }
+      },
+      {
+        "path": "stall.tsx",
+        "content": {
+          "$file": "start/stall.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "stall.tsx",
+      "content": {
+        "$file": "reference/stall.tsx"
+      }
+    },
+    {
+      "path": "dish-row.tsx",
+      "content": {
+        "$file": "reference/dish-row.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "key-by-place",
+      "why": "Rows have their place as the key, so the second digit goes to another dish.",
+      "files": [
+        {
+          "path": "stall.tsx",
+          "content": {
+            "$file": "wrong/key-by-place/stall.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "row-keeps-a-copy",
+      "why": "The row holds a copy of its number, and Clear the order does not reach it.",
+      "files": [
+        {
+          "path": "dish-row.tsx",
+          "content": {
+            "$file": "wrong/row-keeps-a-copy/dish-row.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu-order-lost",
+      "why": "The sorted rows are the state, so a dish set back to none does not return to its place in the menu.",
+      "files": [
+        {
+          "path": "stall.tsx",
+          "content": {
+            "$file": "wrong/menu-order-lost/stall.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "letters-break-it",
+      "why": "Turns the text into a number as it is, so a letter makes the total `NaN`.",
+      "files": [
+        {
+          "path": "dish-row.tsx",
+          "content": {
+            "$file": "wrong/letters-break-it/dish-row.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "Two dishes come to the top",
+        "hg": "Do dishes upar aati hain"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Nothing ordered yet"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vada pav"
+          },
+          "text": "2",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".dish-name"
+          },
+          "are": [
+            "Vada pav",
+            "Poha",
+            "Idli",
+            "Dhokla"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "2 plates, ₹40"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Idli"
+          },
+          "text": "3",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".dish-name"
+          },
+          "are": [
+            "Idli",
+            "Vada pav",
+            "Poha",
+            "Dhokla"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "5 plates, ₹160"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "wanted",
+      "hidden": false,
+      "title": {
+        "en": "Rows with plates are marked",
+        "hg": "Plates wali rows par nishaan"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Dhokla"
+          },
+          "text": "1",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".dish.wanted"
+          },
+          "is": 1
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".dish.wanted"
+          },
+          "has": "Dhokla"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "1 plate, ₹35"
+        }
+      ]
+    },
+    {
+      "id": "clear",
+      "hidden": false,
+      "title": {
+        "en": "Clear the order starts again",
+        "hg": "Clear the order phir se shuru karta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Poha"
+          },
+          "text": "4",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "4 plates, ₹120"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Clear the order"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "Nothing ordered yet"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".dish-name"
+          },
+          "are": [
+            "Poha",
+            "Idli",
+            "Vada pav",
+            "Dhokla"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".dish.wanted"
+          },
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "two-digits",
+      "hidden": true,
+      "title": {
+        "en": "Typing 12 stays in one field",
+        "hg": "12 likhte waqt field wahi rehta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Dhokla"
+          }
+        },
+        {
+          "do": "press",
+          "key": "1"
+        },
+        {
+          "do": "press",
+          "key": "2"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Dhokla"
+          },
+          "is": "12"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Dhokla"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Poha"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "12 plates, ₹420"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".dish-name"
+          },
+          "are": [
+            "Dhokla",
+            "Poha",
+            "Idli",
+            "Vada pav"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "back-to-none",
+      "hidden": true,
+      "title": {
+        "en": "A dish set to 0 goes back to its place",
+        "hg": "0 ki hui dish apni jagah lautti hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Poha"
+          },
+          "text": "1",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Dhokla"
+          },
+          "text": "2",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Poha"
+          },
+          "text": "0",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".dish-name"
+          },
+          "are": [
+            "Dhokla",
+            "Poha",
+            "Idli",
+            "Vada pav"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Poha"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "2 plates, ₹70"
+        }
+      ]
+    },
+    {
+      "id": "digits-only",
+      "hidden": true,
+      "title": {
+        "en": "Letters are ignored",
+        "hg": "Letters chhod diye jaate hain"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Idli"
+          },
+          "text": "a2b",
+          "clear": true
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Idli"
+          },
+          "is": "2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "2 plates, ₹80"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "fields-empty",
+      "hidden": true,
+      "title": {
+        "en": "Every field is empty after clearing",
+        "hg": "Clear ke baad har field khaali"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Idli"
+          },
+          "text": "5",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vada pav"
+          },
+          "text": "6",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Clear the order"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Idli"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Vada pav"
+          },
+          "is": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vada pav"
+          },
+          "text": "1",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "1 plate, ₹20"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Rows of a list change places while you type in one. What should their key be?",
+    "back": "Something of the item itself, such as its id. With the place as key, the focus and the field stay behind and another item takes them."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sunday stall ka order",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Fields, rows ka order aur daam, teeno ko wahi numbers chahiye. Wo ek component dhoondho jo in sabke upar hai.",
+        "Har dish ki plates stall ko rakhne do, aur row ko uska number aur use badalne ka function do. Rows ka order usi se nikal aata hai.",
+        "Agar doosra digit kisi aur dish me jaata hai, to rows apni jagah se pehchani ja rahi hain. Har row ko uski apni cheez do jo khiskne par bhi wahi rahe."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "List ki rows jagah badalti hain jab tum ek me likh rahe ho. Unki key kya ho?",
+        "back": "Item ki apni cheez, jaise uski id. Jagah ko key banao to focus aur field wahin reh jaate hain aur doosra item unhe le leta hai."
+      }
+    }
+  }
+}

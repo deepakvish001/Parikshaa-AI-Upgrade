@@ -763,6 +763,40 @@ export const FAMILY_TRACKS: Readonly<Record<OwnFamily, readonly FamilyTrack[]>> 
           "title_hg": "Cheezein sarkana"
         }
       ]
+    },
+    {
+      "folder": "W4",
+      "slug": "web-w4",
+      "prefix": "web-",
+      "title": "TypeScript in the page",
+      "title_hg": "Page me TypeScript",
+      "chapters": [
+        {
+          "title": "Unions and narrowing",
+          "title_hg": "Unions aur narrowing"
+        },
+        {
+          "title": "Helpers for any type",
+          "title_hg": "Har type ke liye helpers"
+        }
+      ]
+    },
+    {
+      "folder": "W5",
+      "slug": "web-w5",
+      "prefix": "web-",
+      "title": "React",
+      "title_hg": "React",
+      "chapters": [
+        {
+          "title": "State and what follows from it",
+          "title_hg": "State aur usse kya nikalta hai"
+        },
+        {
+          "title": "Lists and state they share",
+          "title_hg": "Lists aur saanjhi state"
+        }
+      ]
     }
   ]
 };
