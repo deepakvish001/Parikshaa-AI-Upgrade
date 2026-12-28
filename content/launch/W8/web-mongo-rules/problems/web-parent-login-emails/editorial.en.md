@@ -23,4 +23,4 @@ A document can come into the index later, by a change. When a closed login is op
 - **Unique without a condition.** Closed logins block their address for ever.
 - **`open` without `catch`.** The rule holds, but the answer is a `500`.
 
-The real MongoDB offers another way for the letters: an index with a collation of strength 2 takes capital and small letters as equal. The spaces would still be your work.
+There is another way for the letters: an index with a collation of strength 2 takes capital and small letters as equal. The spaces would still be your work.

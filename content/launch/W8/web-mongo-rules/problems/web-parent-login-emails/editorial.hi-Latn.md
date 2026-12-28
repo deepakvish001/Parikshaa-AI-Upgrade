@@ -23,4 +23,4 @@ Document baad me, kisi badlaav se bhi index me aa sakta hai. Band login khulta h
 - **Bina condition ke unique.** Band logins apna address hamesha ke liye rok lete hain.
 - **Bina `catch` ka `open`.** Rule chalta hai, par jawab `500` hota hai.
 
-Asli MongoDB letters ke liye ek aur raasta deta hai: strength 2 ki collation wala index capital aur small letters ko barabar maanta hai. Spaces ka kaam tab bhi aapka hai.
+Letters ke liye ek aur raasta bhi hai: strength 2 ki collation wala index capital aur small letters ko barabar maanta hai. Spaces ka kaam tab bhi aapka hai.
