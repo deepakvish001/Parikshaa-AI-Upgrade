@@ -22,7 +22,7 @@ The guideline is **equality, sort, range**: put them in the index in this order.
 
 ## Why not the range before the order?
 
-With `bench, status, minutes, takenOn` the block lies by length: all of 15 minutes, then all of 20. Inside each length the dates are in order, but not across them. The database has to collect **every** job that fits and sort them, only to give ten.
+With `bench, status, minutes, takenOn` the block lies by length: all of 15 minutes, then all of 20. Inside each length the dates are in order, but not across them. The database has to walk over **every** entry that fits and sort them all, only to give ten.
 
 ## Why not the order first?
 

@@ -1,6 +1,6 @@
 ## The idea
 
-The old program does the work first and chooses afterwards. For each of 1534 claims it fetches a part, makes a text of the date, and then throws away six of seven. After that it holds the whole month before the first line goes out. Turn it round: **choose, then work, a little at a time.**
+The old program does the work first and chooses afterwards. For each of the 911 claims that Vivo ever had it fetches a part and makes a text of the date, and then it throws away three of four. After that it holds the whole month before the first line goes out. Turn it round: **choose, then work, a little at a time.**
 
 ## Step by step
 

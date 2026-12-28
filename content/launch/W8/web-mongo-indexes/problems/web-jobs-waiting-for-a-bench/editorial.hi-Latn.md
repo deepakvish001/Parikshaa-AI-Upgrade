@@ -22,7 +22,7 @@ Guideline hai **equality, sort, range**: index me inhe isi order me rakho.
 
 ## Range order se pehle kyun nahi?
 
-`bench, status, minutes, takenOn` me block lambai se laga hai: pehle saare 15 minute wale, phir saare 20 wale. Har lambai ke andar dates order me hain, par sabko milakar nahi. Database ko fit hone wala **har** job jama karke sort karna padta hai, sirf das dene ke liye.
+`bench, status, minutes, takenOn` me block lambai se laga hai: pehle saare 15 minute wale, phir saare 20 wale. Har lambai ke andar dates order me hain, par sabko milakar nahi. Database ko fit hone wali **har** entry par chalkar un sab ko sort karna padta hai, sirf das dene ke liye.
 
 ## Order sabse pehle kyun nahi?
 
