@@ -69,11 +69,11 @@ The project's folder is the current folder, and the program may write there. The
 | `{"expect": "status", "is": 201}` | or `"oneOf": [400, 422]`, or `"not": 500` |
 | `{"expect": "header", "name": "location", "is": "/orders/{{id}}"}` | or `has`, `lacks` (any case), `"absent": true` |
 | `{"expect": "json", "at": "$.items[0].name", "is": "chai"}` | See below. `at` is the whole body unless given |
-| `{"expect": "body", "has": "…"}` | The body as text: `is`, `has`, `lacks`, and `"times": 2` with `has` |
+| `{"expect": "body", "has": "…"}` | The body as text: `is`, `has`, `lacks`, and `"times": 2` with `has`. For `is`, `\r\n` counts as `\n`, and spaces at line ends and empty lines at the end never count |
 | `{"expect": "log", "lacks": "4417"}` | All the program has written since the check began, `console.log` and errors: `has`, `lacks`, `times`. Waits up to a second for it |
 | `{"expect": "running"}` | The server has not stopped |
 | `{"expect": "file", …}` | As for a program, below |
-| `{"expect": "db", "in": "orders", "find": {"n": 2}, "count": 1}` | The documents a filter finds: `count`, `min`, `max`; `"has": {…}`: one of them holds these fields; `"lacks": "password"` or `{…}`: none does. Never compare an `_id` you did not save or seed |
+| `{"expect": "db", "in": "orders", "find": {"n": 2}, "count": 1}` | The documents a filter finds: `count`, `min`, `max`; `"has": {…}`: one of them holds these fields; `"lacks": "password"` or `{…}`: none does. Never compare an `_id` you did not save or seed; a saved one is asked as `"find": {"_id": {"$oid": "{{id}}"}}` |
 | `{"expect": "source", "file": "server.js", "lacks": "eval("}` | A file's own text without comments; only for a rule no request can show |
 
 They speak of the last request. **After a `together`** each holds for **every** answer; `"of": 0` picks one by its place; and `{"expect": "status", "is": 201, "times": 1}` says how many of them got it.
