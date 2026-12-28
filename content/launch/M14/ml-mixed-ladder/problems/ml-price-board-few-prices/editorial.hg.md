@@ -37,7 +37,7 @@ Labels ke har set ko board maan kar dekho. 2000 labels par 2^1999 sets hain.
 
 ### Optimal
 
-Sort karo. Sabse achhe board mein ek price baantne wali cheezein padosi hoti hain, aur unka price sabse chhota label hota hai. $S_0, S_1, S_2$ ek run par $w$, $wp$ aur $wp^2$ ke sums hon aur $q$ sabse chhota label, to loss $S_2 - 2 q S_1 + q^2 S_0$ hai. Ise saare runs ke liye rakho. Phir har naye price par, har ant ke liye aakhri run ki sabse achhi shuruaat lo. Ek round matlab table par ek jod aur ek minimum.
+Sort karo. Sabse achhe board mein ek price baantne wali cheezein padosi hoti hain, aur unka price sabse chhota label hota hai. $S_0, S_1, S_2$ ek run par $w$, $wp$ aur $wp^2$ ke sums hon aur $q$ sabse chhota label, to loss $S_2 - 2 q S_1 + q^2 S_0$ hai. Baayein se daayein har ant par jao. Ek ant ke liye teen array farq wahan khatam hone wale har run ka loss de dete hain. Ek chhoti table rakho jisme prices ki har ginti ki ek row aur har ant ka ek column ho. Har row mein upar wali row mein run losses jodo aur minimum lo: NumPy ye saari rows ke liye ek saath karta hai.
 
 ## Code likho
 
@@ -47,8 +47,8 @@ Input padho, `board_losses` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(k n^2) hai aur extra space O(n^2) hai.
+Time complexity O(k n^2) hai aur extra space O(k n) hai.
 
 Aam galti: Do prices ka sabse achha board rakh kar sirf teesra price jodna. Purane prices ko bhi hatna pad sakta hai.
 
-**Sort karo, har run ka loss ek baar nikalo, phir board ko ek ek price badhao.**
+**Sort karo, har run ka loss ek baar nikalo, aur table ki har row ko upar wali row se banao.**

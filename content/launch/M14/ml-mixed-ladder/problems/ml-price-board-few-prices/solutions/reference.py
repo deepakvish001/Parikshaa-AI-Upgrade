@@ -9,18 +9,14 @@ def board_losses(prices, sold, k):
     s0 = np.concatenate(([0], np.cumsum(w)))
     s1 = np.concatenate(([0], np.cumsum(w * p)))
     s2 = np.concatenate(([0], np.cumsum(w * p * p)))
-    a, b, c = (s[None, 1:] - s[:-1, None] for s in (s0, s1, s2))
-    low = p[:, None]
-    run = c - 2 * low * b + low * low * a
-    run[np.tril_indices(n, -1)] = 1 << 60
-    best = run[0].copy()
-    out = [int(best[-1])]
-    for _ in range(1, k):
-        if len(out) < n:
-            before = np.concatenate(([0], best[:-1]))
-            best = (run + before[:, None]).min(axis=0)
-        out.append(int(best[-1]))
-    return np.array(out, dtype=np.int64)
+    # best[c, j]: the smallest loss of the first j things with at most c prices
+    best = np.zeros((k + 1, n + 1), dtype=np.int64)
+    best[0, 1:] = 1 << 60
+    for j in range(1, n + 1):
+        low = p[:j]
+        run = (s2[j] - s2[:j]) - 2 * low * (s1[j] - s1[:j]) + low * low * (s0[j] - s0[:j])
+        best[1:, j] = (best[:-1, :j] + run).min(axis=1)
+    return best[1:, n].copy()
 
 
 def main():

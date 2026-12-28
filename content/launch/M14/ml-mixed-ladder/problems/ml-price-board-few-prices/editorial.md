@@ -37,7 +37,7 @@ Try every set of labels as the board. With 2000 labels there are 2^1999 sets.
 
 ### Optimal
 
-Sort. In a best board the things that share a price are neighbours, and their price is the lowest label. With $S_0, S_1, S_2$, the sums of $w$, $wp$ and $wp^2$ over a run with lowest label $q$, the loss is $S_2 - 2 q S_1 + q^2 S_0$. Store it for all runs. Then for each new price take, for every end, the best start of the last run. One round is one addition and one minimum over the table.
+Sort. In a best board the things that share a price are neighbours, and their price is the lowest label. With $S_0, S_1, S_2$, the sums of $w$, $wp$ and $wp^2$ over a run with lowest label $q$, the loss is $S_2 - 2 q S_1 + q^2 S_0$. Go through the ends from left to right. For one end, three array differences give the loss of every run that stops there. Keep a small table with one row for each number of prices and one column for each end. Row by row, add the run losses to the row above and take the minimum: NumPy does this for all rows at once.
 
 ## Writing The Solution
 
@@ -47,8 +47,8 @@ Read the input, call `board_losses`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O(k n^2) and the extra space is O(n^2).
+The time complexity is O(k n^2) and the extra space is O(k n).
 
 Common mistake: Keeping the best board of two and only adding a third price. The old prices may have to move.
 
-**Sort, price every run once, then grow the board one price at a time.**
+**Sort, price every run once, and let each row of the table grow from the row above.**
