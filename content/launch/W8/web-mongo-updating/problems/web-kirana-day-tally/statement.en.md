@@ -1,4 +1,4 @@
-At closing time Sharma aunty wants one card for the day: how many bills, how much money, the smallest and the biggest bill, and who made the first one. Reading all the bills again each evening takes too long, so the card is kept up to date with every sale.
+At closing time Sharma aunty wants one card for the day: how many bills, how much money, the smallest and the biggest bill, and who made the first one. The card is kept up to date with every sale.
 
 **Write `addSale(tallies, sale)` in `tally.js`.** `server.js` is ready and calls it for every `POST /sales`.
 

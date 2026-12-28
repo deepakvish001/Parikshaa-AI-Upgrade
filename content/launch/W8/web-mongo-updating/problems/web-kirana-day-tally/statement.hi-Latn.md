@@ -1,4 +1,4 @@
-Dukaan band karte waqt Sharma aunty ko din ka ek card chahiye: kitne bill bane, kitna paisa aaya, sabse chhota aur sabse bada bill, aur pehla bill kisne banaya. Har shaam saare bill dobara padhne me bahut time lagta hai, isliye card har sale ke saath update hota rehta hai.
+Dukaan band karte waqt Sharma aunty ko din ka ek card chahiye: kitne bill bane, kitna paisa aaya, sabse chhota aur sabse bada bill, aur pehla bill kisne banaya. Card har sale ke saath update hota rehta hai.
 
 **`tally.js` me `addSale(tallies, sale)` likho.** `server.js` taiyaar hai aur har `POST /sales` par ise bulata hai.
 

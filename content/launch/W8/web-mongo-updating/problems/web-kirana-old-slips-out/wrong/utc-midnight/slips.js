@@ -1,0 +1,12 @@
+export async function removeSlip(slips, id) {
+  const result = await slips.deleteOne({ _id: id });
+  return result.deletedCount === 1;
+}
+
+export async function removePaidBefore(slips, day) {
+  const midnight = new Date(day);
+  if (Number.isNaN(midnight.getTime())) return null;
+
+  const result = await slips.deleteMany({ paidOn: { $lt: midnight } });
+  return result.deletedCount;
+}

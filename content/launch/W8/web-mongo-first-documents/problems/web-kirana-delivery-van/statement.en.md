@@ -1,4 +1,4 @@
-Every morning a van stops at Sharma Kirana Store, and Imran types its list into a file. All of it should go into the collection `products` in one go.
+Every morning a van stops at Sharma Kirana Store, and Imran types its list into a file. All of it should go into the collection `products`.
 
 **Finish `unload(items)` in `unload.js`.** It gets the list, puts every item into `products` as it is, and returns how many went in. The ready file `run.js` reads the list and prints your number:
 

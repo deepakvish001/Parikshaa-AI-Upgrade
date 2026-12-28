@@ -1,0 +1,680 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-last-packet",
+  "version": 1,
+  "title": "The last packet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "condition-in-the-filter",
+      "find-one-and-update",
+      "before-or-after"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, routes, cards, checks and editorial; the common idea of taking stock only while there is enough is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Changing and deleting",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Between reading the card and changing it, another counter can sell. Who could look at the stock at the very moment of the change?",
+    "The filter of an update can hold more than the code. Let it find the card only while there are enough packets on it.",
+    "One method finds, changes and gives back the document in a single step, as it was before or as it is afterwards: choose for each function. When it finds nothing in `sell`, look up the card by its code alone to learn why."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "products": [
+        {
+          "_id": "0144",
+          "name": "Maggi 70 g",
+          "price": 14,
+          "stock": 20
+        },
+        {
+          "_id": "0081",
+          "name": "Good Day 75 g",
+          "price": 20,
+          "stock": 3
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "stock.js",
+        "content": {
+          "$file": "start/stock.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "stock.js",
+      "content": {
+        "$file": "reference/stock.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "looks-then-sells",
+      "why": "Reads the card, checks the stock in JavaScript and then takes away: buyers at the same moment all see 3 and all get a packet.",
+      "files": [
+        {
+          "path": "stock.js",
+          "content": {
+            "$file": "wrong/looks-then-sells/stock.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "too-few-is-404",
+      "why": "Takes null from the update for \"no such item\", so a card with too few packets is answered with 404.",
+      "files": [
+        {
+          "path": "stock.js",
+          "content": {
+            "$file": "wrong/too-few-is-404/stock.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "left-from-before",
+      "why": "Forgets that the document comes back as it was before the change, so left is too big.",
+      "files": [
+        {
+          "path": "stock.js",
+          "content": {
+            "$file": "wrong/left-from-before/stock.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "was-is-now",
+      "why": "Asks for the document after the change in recount too, so was is the new number.",
+      "files": [
+        {
+          "path": "stock.js",
+          "content": {
+            "$file": "wrong/was-is-now/stock.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-packets",
+      "hidden": false,
+      "title": {
+        "en": "Two of three packets are sold",
+        "hg": "Teen me se do packets bikte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/products/0081/sell",
+          "json": {
+            "n": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Good Day 75 g",
+            "left": 1
+          },
+          "say": {
+            "en": "There were 3 and 2 were sold, so left should be 1: the number after the sale.",
+            "hg": "3 the aur 2 bike, isliye left 1 hona chahiye: sale ke baad wala number."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0081"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0081",
+            "name": "Good Day 75 g",
+            "price": 20,
+            "stock": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "too-few",
+      "hidden": false,
+      "title": {
+        "en": "Four packets cannot be sold when there are three",
+        "hg": "Teen packets hon to chaar nahi bik sakte"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/products/0081/sell",
+          "json": {
+            "n": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "The item is there, but only 3 packets are left. The answer should be 409.",
+            "hg": "Item hai, par sirf 3 packets bache hain. Jawab 409 hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too few left",
+            "left": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0081"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0081",
+            "name": "Good Day 75 g",
+            "price": 20,
+            "stock": 3
+          },
+          "say": {
+            "en": "Nothing was sold, so the card should be exactly as before.",
+            "hg": "Kuch bika nahi, isliye card bilkul pehle jaisa hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-code",
+      "hidden": false,
+      "title": {
+        "en": "An unknown code gets a 404 from both routes",
+        "hg": "Anjaan code ko dono routes se 404"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/products/0999/sell",
+          "json": {
+            "n": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/products/0999/recount",
+          "json": {
+            "stock": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "db",
+          "in": "products",
+          "count": 2,
+          "say": {
+            "en": "An unknown code should not make a new card.",
+            "hg": "Anjaan code se naya card nahi banna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recounted",
+      "hidden": false,
+      "title": {
+        "en": "A recount says what the card said before",
+        "hg": "Recount batata hai ki card par pehle kya tha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/products/0144/recount",
+          "json": {
+            "stock": 18
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "was": 20,
+            "now": 18
+          },
+          "say": {
+            "en": "The card said 20 before, and says 18 now.",
+            "hg": "Card par pehle 20 tha, aur ab 18 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0144"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0144",
+            "name": "Maggi 70 g",
+            "price": 14,
+            "stock": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "down-to-zero",
+      "hidden": true,
+      "title": {
+        "en": "The last packet is sold, then there is none",
+        "hg": "Aakhri packet bikta hai, phir kuch nahi bachta"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": "0310",
+            "name": "Camphor 50 g",
+            "price": 60,
+            "stock": 0
+          },
+          {
+            "_id": "0311",
+            "name": "Agarbatti",
+            "price": 15,
+            "stock": 5,
+            "shelf": "B2"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/products/0311/sell",
+          "json": {
+            "n": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "There are 5 and 5 are wanted, so the sale is possible.",
+            "hg": "5 hain aur 5 hi chahiye, isliye sale ho sakti hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Agarbatti",
+            "left": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/products/0311/sell",
+          "json": {
+            "n": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too few left",
+            "left": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0311"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0311",
+            "name": "Agarbatti",
+            "price": 15,
+            "stock": 0,
+            "shelf": "B2"
+          },
+          "say": {
+            "en": "Nothing was sold, so the card should be exactly as before.",
+            "hg": "Kuch bika nahi, isliye card bilkul pehle jaisa hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/products/0310/sell",
+          "json": {
+            "n": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Too few left",
+            "left": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "at-once",
+      "hidden": true,
+      "title": {
+        "en": "Ten buyers at the same moment, three packets",
+        "hg": "Ek hi pal me das buyers, teen packets"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/products/0081/sell",
+              "json": {
+                "n": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/products/0081/sell",
+              "json": {
+                "n": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/products/0081/sell",
+              "json": {
+                "n": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/products/0081/sell",
+              "json": {
+                "n": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/products/0081/sell",
+              "json": {
+                "n": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/products/0081/sell",
+              "json": {
+                "n": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/products/0081/sell",
+              "json": {
+                "n": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/products/0081/sell",
+              "json": {
+                "n": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/products/0081/sell",
+              "json": {
+                "n": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/products/0081/sell",
+              "json": {
+                "n": 1
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "3 packets and 10 buyers: exactly 3 should be told that they got one.",
+            "hg": "3 packets aur 10 buyers: theek 3 ko hi packet milna chahiye."
+          },
+          "times": 3
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "The other 7 buyers should get a 409.",
+            "hg": "Baaki 7 buyers ko 409 milna chahiye."
+          },
+          "times": 7
+        },
+        {
+          "do": "request",
+          "path": "/products/0081"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0081",
+            "name": "Good Day 75 g",
+            "price": 20,
+            "stock": 0
+          },
+          "say": {
+            "en": "After 3 sales the card should say 0, not less.",
+            "hg": "3 sales ke baad card par 0 hona chahiye, usse kam nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "counted-again",
+      "hidden": true,
+      "title": {
+        "en": "Recount from zero and to zero",
+        "hg": "Zero se aur zero tak recount"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": "0420",
+            "name": "Kaju 100 g",
+            "price": 110,
+            "stock": 0
+          },
+          {
+            "_id": "0421",
+            "name": "Kishmish 100 g",
+            "price": 45,
+            "stock": 7
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/products/0420/recount",
+          "json": {
+            "stock": 6
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "was": 0,
+            "now": 6
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/products/0420/sell",
+          "json": {
+            "n": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Kaju 100 g",
+            "left": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/products/0421/recount",
+          "json": {
+            "stock": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "was": 7,
+            "now": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/products/0421"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "_id": "0421",
+            "name": "Kishmish 100 g",
+            "price": 45,
+            "stock": 0
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you make sure that stock never goes below zero, even with ten buyers at once?",
+    "back": "Put the condition into the filter of the update: `{ _id: id, stock: { $gte: n } }` with `$inc: { stock: -n }`. If it finds nothing, nothing is sold."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Aakhri packet",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Card padhne aur badalne ke beech doosra counter bech sakta hai. Theek badalte waqt stock ko kaun dekh sakta hai?",
+        "Update ke filter me code ke alawa bhi kuch ho sakta hai. Use card tabhi milne do jab us par kaafi packets hon.",
+        "Ek method ek hi kadam me document dhoondhta hai, badalta hai aur lauta deta hai, pehle wala ya baad wala: har function ke liye chuno. `sell` me kuch na mile to sirf code se card dekho ki wajah kya hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Das buyers ek saath aayein tab bhi stock zero se neeche na jaaye, ye kaise pakka karein?",
+        "back": "Condition ko update ke filter me daalo: `{ _id: id, stock: { $gte: n } }`, saath me `$inc: { stock: -n }`. Kuch na mile to kuch nahi bikta."
+      }
+    }
+  }
+}

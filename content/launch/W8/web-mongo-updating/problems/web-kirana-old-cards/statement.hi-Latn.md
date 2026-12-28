@@ -19,6 +19,6 @@ new: { name: "Match box", price: 2, stock: 40 }
 
 **Baaki har card naya card hai, aur usme kuch bhi nahi badalna chahiye**: uska `stock` aur `note` wahi rehta hai, aur use `tidiedAt` nahi milta.
 
-End me program print karta hai ki kitne cards naye roop me aaye, yahan `Tidied 1`. Imran ise agle hafte phir chala sakta hai. Tab jo cards ho chuke hain wo waise hi rehte hain, aur koi purana card na bacha ho to `Tidied 0` print hota hai.
+End me program print karta hai ki kitne cards naye roop me aaye, yahan `Tidied 1`. Doosri baar chalane par jo cards ho chuke hain wo waise hi rehte hain, aur koi purana card na bacha ho to `Tidied 0` print hota hai.
 
-Database se ek se zyada baar baat kar sakte ho. File use pehle se kholti aur band karti hai.
+Database se ek se zyada baar baat kar sakte ho.

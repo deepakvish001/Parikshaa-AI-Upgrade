@@ -19,6 +19,6 @@ new: { name: "Match box", price: 2, stock: 40 }
 
 **Every other card is a new card, and nothing in it may change**: it keeps its `stock` and its `note`, and it gets no `tidiedAt`.
 
-At the end the program prints how many cards it brought into the new form, here `Tidied 1`. Imran may well run it again next week. Cards that are done stay as they are then, and with no old card left it prints `Tidied 0`.
+At the end the program prints how many cards it brought into the new form, here `Tidied 1`. On a second run finished cards stay as they are, and with no old card left it prints `Tidied 0`.
 
-You may talk to the database more than once. The file already opens it and closes it.
+You may talk to the database more than once.
