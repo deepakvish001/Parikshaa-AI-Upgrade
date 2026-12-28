@@ -7,7 +7,7 @@ Notes ek ke baad ek sune jaate hain, baayein se daayein. Lambi dhun ko kai tukdo
 **`play_stretches(A, b, notes, left, right, start)` likho.**
 
 - `A` ki shape (K, m, m) hai aur `b` ki shape (K, m).
-- `notes` lambai `n` ka integer array hai: har note ki key.
+- `notes` lambai `n` ka integer array hai: har note ki key, 0 se K - 1 tak. Notes ki ginti bhi 0 se hai.
 - `left` aur `right` lambai `q` ke integer arrays hain. Tukda $i$ ye notes sunta hai: `left[i]`, `left[i] + 1`, ..., `right[i] - 1`. `right[i]` wala note **nahi** suna jaata.
 - `start` ki shape (q, m) hai: row $i$ tukde $i$ se pehle ki state hai.
 

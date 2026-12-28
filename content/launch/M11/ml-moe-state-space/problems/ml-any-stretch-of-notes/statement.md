@@ -7,7 +7,7 @@ The notes are heard one after another, from left to right. A long tune is studie
 **Write `play_stretches(A, b, notes, left, right, start)`.**
 
 - `A` has shape (K, m, m) and `b` has shape (K, m).
-- `notes` is an integer array of length `n`: the key of each note.
+- `notes` is an integer array of length `n`: the key of each note, from 0 to K - 1. The notes are numbered from 0 too.
 - `left` and `right` are integer arrays of length `q`. Piece $i$ hears the notes `left[i]`, `left[i] + 1`, ..., `right[i] - 1`. The note at `right[i]` is **not** heard.
 - `start` has shape (q, m): row $i$ is the state before piece $i$.
 
