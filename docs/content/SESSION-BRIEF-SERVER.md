@@ -27,8 +27,9 @@
   `dotenv`, `jest`, `supertest`, `nodemon`. An editorial may say in one line which package people use at work for what the learner has just built.
 - **Express is version 5:** an async route that throws reaches the error handler; `req.body` is `undefined` without a parser; `req.query` cannot be set; the rest of a path is `/files/*name`, an optional part `{/:id}`. Most answers on the net are for version 4.
 - **Next.js is version 16:** `proxy.ts`, not `middleware.ts`; `params`, `searchParams`, `cookies()` and `headers()` are awaited; `"use cache"`, `cacheLife`, `cacheTag`; `revalidateTag` takes a profile; a `@slot` needs a `default.tsx`. No font or picture from the net.
+- **Caching in Next.js** needs `cacheComponents` in a read-only `next.config.ts`. It changes what may be read outside `Suspense`: a problem says so where it matters, and no problem mixes it with the older `dynamic` and `revalidate` exports.
 - **MongoDB:** no text search, no geo, no change streams, no replica sets, and no true `explain`. In "Indexes and explain" the learner reads **saved** `explain` results given as files, writes the function that judges them, or makes the
-  index and the check reads the list of indexes. Show a slow query by the number of calls or documents, counted by a read-only helper, never by time.
+  index and the check reads the list of indexes. Validators, partial indexes and transactions are our own work in the database: try one small case of each before you plan the chapter. Show a slow query by the number of calls or documents, counted by a read-only helper, never by time.
 - **Story worlds** of everyday India, one for each lane, so that no two lanes tell the same: they are in the table. One or two lines of story; names, places and prices that could be real; money in paise or whole rupees; times with `+05:30`.
 
 ## A good check
@@ -67,7 +68,7 @@ name one or two of them, the hidden ones say only "a bug that your tests did not
 ## Full-stack bugs (W12)
 
 A small finished app of 5 to 10 files (routes, store, page), 150 to 300 lines, clean but for one or two bugs of the kind seen at work. The statement is **the report**: who, what they did, what they saw, what they expected, in their own words, and then the rules of the app in five
-lines. Never the file, never the word for the fault. The checks: the report itself, what worked before still works, and the same fault with other data. No comment, name or odd style gives the place away. The editorial walks the way: what I saw, what I asked next, where it was, how to see it sooner.
+lines. Never the file, never the word for the fault. The checks: the report itself, what worked before still works, and the same fault with other data. No comment, name or odd style gives the place away, **and the slug and title name the report, never the bug** (a slug cannot be changed later). The editorial walks the way: what I saw, what I asked next, where it was, how to see it sooner.
 Express and React from W4 to W8; no Next.js here.
 
 ## Lanes
@@ -98,5 +99,7 @@ Express and React from W4 to W8; no Next.js here.
 | 20 | `claude/web-s-20` | W12 | web-bugs-who-may-see 7, web-bugs-slow-and-falling 6, web-bugs-interview-rounds 7 | 20 | A gas agency, a homestay, a temple trust's kitchen |
 
 **Order:** 01 to 07 and 16 to 18 as soon as the Node judge is there; 08 to 11, 19 and 20 with the database; 12 to 15 with the Next.js builder. Lane 03 goes over two folders (W6 and W7).
+
+W10 ("How the internet works", another session) works out HTTP, cookies, CORS, caching and rate limits as plain functions. Here they are done on a running server: do not set the same exercise again.
 
 Left out on purpose, since the judge cannot hold them: WebSockets, GraphQL, Redis, queues of their own, ORMs, real mail, TLS, Kubernetes, text and geo search, change streams.
