@@ -22,5 +22,4 @@ By the door of the repair shop hangs a screen: which token is ready, and on whic
 
 - No two ready jobs have the same token, and each has a shelf.
 - `POST /jobs/K-0861/shelf` with `{"shelf": "D-9"}` makes a job ready, `POST /jobs/K-0861/given` takes it off. The next `GET /board` must show it.
-- Ask with `find`, not with `aggregate`: for an aggregation our practice database does not show this saving.
 - `prepare()` runs at every start. The other files are ready.

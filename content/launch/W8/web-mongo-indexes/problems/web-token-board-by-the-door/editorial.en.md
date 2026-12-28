@@ -26,7 +26,7 @@ All of them must stand in the index.
 
 **4. Order and limit in the question.** The entries are sorted already, so the database takes the first twelve and stops. Sorting in the program would need all ready jobs first.
 
-In `explain` you see it at once: `totalDocsExamined` is 0, and there is no `FETCH` above the `IXSCAN`. MongoDB itself can answer an `aggregate` with the same steps in this way too.
+In `explain` you see it at once: `totalDocsExamined` is 0, and there is no `FETCH` above the `IXSCAN`. An `aggregate` with the same steps is answered in this way too.
 
 ## When not
 

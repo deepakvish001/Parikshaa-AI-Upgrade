@@ -26,5 +26,5 @@ W-2509,2026-02-02,"Iyer, Meenakshi",Folder display 5,450
 | | Means | At most |
 |---|---|---|
 | `trips` | commands sent to the database | 20 |
-| `looked` | claims looked at to find those of the month | lines + 10 |
+| `looked` | claims looked at, and the parts that a `$lookup` reads for them | 2 × lines + 10 |
 | `held` | claims taken from the database and not yet written, at the worst moment | 100 |

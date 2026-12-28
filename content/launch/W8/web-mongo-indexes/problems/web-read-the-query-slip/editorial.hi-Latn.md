@@ -26,7 +26,7 @@ LIMIT        stops after 20
 | `IXSCAN` | index ka ek hissa chala gaya |
 | `FETCH` | key ke liye document laaya gaya |
 | `SORT` | result jama karke memory me sort hua, kyunki kisi index ne wo order nahi diya |
-| `EXPRESS_IXSCAN` | ek simple barabari ke liye chhota raasta, MongoDB 8.0 se; usse pehle `IDHACK`, sirf `_id` ke liye |
+| `EXPRESS_IXSCAN` | ek simple barabari ke liye chhota raasta, MongoDB 8.0 se. `IDHACK` purana wala hai, sirf `_id` ke liye, aur kabhi-kabhi ab bhi dikhta hai |
 
 ## Plan kab kharab hai?
 
