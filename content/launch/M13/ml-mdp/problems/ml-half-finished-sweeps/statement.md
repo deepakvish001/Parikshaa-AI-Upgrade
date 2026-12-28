@@ -10,6 +10,6 @@ where $\gamma$ is `gamma`. Between two games there is a short break, never long 
 
 Ties: in `hold`, among moves within 0.0000001 of the best take the lowest-numbered one. In `urgent`, among situations whose distance is within 0.0000001 of the largest take the lowest-numbered one.
 
-**Write `run_plan(P, R, gamma, V, plan)`.** `P` has the shape `(S, A, S)`, `R` the shape `(S, A)`, `V` holds the first scores, and `plan` is a list of pairs `(word, k)`. Return a list with one array for each job: the scores right after it. Do not change the inputs. An `urgent` job can be very long, so its single steps must be cheap.
+**Write `run_plan(P, R, gamma, V, plan)`.** `P` has the shape `(S, A, S)`, `R` the shape `(S, A)`, `V` holds the first scores, and `plan` is a list of pairs `(word, k)`. Return a list with one array for each job: the scores right after it. Do not change the inputs. An `urgent` job can be very long, so it pays to keep its single steps cheap.
 
 The program around your function reads the cases and prints the results.

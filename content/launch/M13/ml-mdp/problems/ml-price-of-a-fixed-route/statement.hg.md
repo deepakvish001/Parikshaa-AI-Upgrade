@@ -1,6 +1,6 @@
 Ek doodh ki van stop se stop jaati hai. Uski rule book tay hai: stop $s$ par driver rasta $a$ ko $\pi_{s,a}$ chance se leta hai (wo dice phenkta hai, taaki koi ek rasta kharab na ho). Phir rasta $a$ use stop $s'$ par $P_{s,a,s'}$ chance se le jaata hai, kyunki kuch raste kisi kisi din band hote hain.
 
-Maalik ek saath `K` sheets rakhta hai: kitne rupaye kamaye, kitne litre gire, kitne minute gaye, aur aise hi. Stop $s$ par rasta $a$ lene se sheet $k$ par number $R_{s,a,k}$ likha jaata hai. Jo ek trip baad likha jaaye wo sirf $\gamma$ guna ginta hai, do trip baad $\gamma^2$ guna, aur aise hi aage.
+Maalik ek saath `K` sheets rakhta hai: kitne rupaye kamaye, kitne litre gire, kitne minute gaye, aur aise hi. Stop $s$ par rasta $a$ lene se sheet $k$ par number $R_{s,a,k}$ likha jaata hai. Jo ek trip baad likha jaaye wo sirf $\gamma$ guna gina jaata hai, do trip baad $\gamma^2$ guna, aur aise hi aage.
 
 **End** stop par din khatam: kisi sheet par aur kuch nahi likha jaata.
 

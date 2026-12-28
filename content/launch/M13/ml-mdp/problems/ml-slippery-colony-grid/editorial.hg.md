@@ -20,7 +20,7 @@ Beech wale cell se upar deewar hai. Isliye move ka apna 0.8 takkar hai, aur sirf
 
 - Deewar ko number nahi milta, isliye state number row guna width plus column nahi hai.
 - Takkar par bhi `step` milta hai: wo bhi move hai, bas wahin khatam hota hai jahan shuru hua.
-- Ghar aur naala robot ke pahunchne par dete hain, uske baad kabhi nahi.
+- Ghar aur naale ke points robot ke pahunchne par milte hain, uske baad kabhi nahi.
 
 > **Note:** `P` ki har line ka jod 1 hona chahiye. Chhooti hui takkar pakadne ka ye jaldi wala test hai.
 

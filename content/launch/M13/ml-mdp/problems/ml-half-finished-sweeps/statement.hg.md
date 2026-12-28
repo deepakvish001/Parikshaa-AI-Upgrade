@@ -10,6 +10,6 @@ yahan $\gamma$ `gamma` hai. Do games ke beech chhota sa break hota hai, jisme ka
 
 Ties: `hold` mein sabse achhe se 0.0000001 ke andar wale moves mein sabse chhote number wala lo. `urgent` mein jin situations ki doori sabse badi se 0.0000001 ke andar ho, unmein sabse chhote number wali lo.
 
-**`run_plan(P, R, gamma, V, plan)` likho.** `P` ka shape `(S, A, S)` hai, `R` ka `(S, A)`, `V` mein pehle scores hain, aur `plan` jodiyon `(word, k)` ki list hai. Ek list return karo jisme har job ke liye ek array ho: us job ke theek baad ke scores. Inputs ko mat badalna. `urgent` job bahut lambi ho sakti hai, isliye uska ek ek step sasta hona chahiye.
+**`run_plan(P, R, gamma, V, plan)` likho.** `P` ka shape `(S, A, S)` hai, `R` ka `(S, A)`, `V` mein pehle scores hain, aur `plan` jodiyon `(word, k)` ki list hai. Ek list return karo jisme har job ke liye ek array ho: us job ke theek baad ke scores. Inputs ko mat badalna. `urgent` job bahut lambi ho sakti hai, isliye uska ek ek step sasta rakhna faayde ka hai.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

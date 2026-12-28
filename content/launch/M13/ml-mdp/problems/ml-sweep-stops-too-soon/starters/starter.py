@@ -6,15 +6,15 @@ CLOSE = 0.0000001
 
 def settle_scores(P, R, gamma, close):
     V = np.zeros(len(R))
-        while True:
-            new = (R + gamma * (P @ V)).max(axis=1)
-            change = (new - V).max()
-            V = new
-            if change <= close:
-                break
-        total = R + gamma * (P @ V)
-        levers = np.argmax(total >= total.max(axis=1, keepdims=True) - 0.001, axis=1)
-        return V, levers
+    while True:
+        new = (R + gamma * (P @ V)).max(axis=1)
+        change = (new - V).max()
+        V = new
+        if change <= close:
+            break
+    total = R + gamma * (P @ V)
+    levers = np.argmax(total >= total.max(axis=1, keepdims=True) - 0.001, axis=1)
+    return V, levers
 
 
 def main():

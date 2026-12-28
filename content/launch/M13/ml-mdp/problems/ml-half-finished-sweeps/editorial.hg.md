@@ -32,7 +32,7 @@ Hold ke moves 3 aur 6 dete hain, walk 4 aur 7 banata hai, aur ek urgent step sit
 
 ### Example 1: ant mein inaam
 
-Ek line mein teen situations, gamma 0.9. Situation 2 10 deti hai aur khud mein hi rehti hai, baaki 0 deti hain aur ek daayein le jaati hain. Zero se shuru karke ek walk 0, 1, 2 par jaata hai aur sirf situation 2 badal kar 10 hoti hai. Teen urgent steps alag chalte hain: situation 2 10 ho jaati hai. Ab situation 1 aur situation 2 dono 9 door hain. Chhota number jeetta hai, isliye situation 1 9 hoti hai, aur phir situation 2 19 hoti hai.
+Ek line mein teen situations, gamma 0.9. Situation 2 par 10 milte hain aur wo khud par hi lautti hai; baaki par 0 milta hai aur wo ek kadam daayein le jaati hain. Zero se shuru karke ek walk 0, 1, 2 par jaata hai aur sirf situation 2 ka score badal kar 10 hota hai. Teen urgent steps alag chalte hain: pehle situation 2 ka score 10 hota hai. Ab situation 1 aur situation 2 dono 9 door hain. Chhota number jeetta hai, isliye situation 1 ka score 9 hota hai, aur phir situation 2 ka 19.
 
 **Kyun ye example?** Ye tie ka niyam dikhata hai, aur ye ki naya score padosiyon ko urgent bana deta hai.
 
@@ -52,7 +52,7 @@ Input padho, `run_plan` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(k * S^2) for hold and walk, O(S^2 A + k * S A) for urgent hai aur extra space O(S^2 A) hai.
+Time complexity hold aur walk ke liye O(k * S^2) aur urgent ke liye O(S^2 A + k * S A) hai aur extra space O(S^2 A) hai.
 
 Aam galti: Urgent list ek baar bana kar usi par chalte jaana. Pehla badlaav hi kisi aur situation ko sabse urgent bana sakta hai.
 

@@ -6,7 +6,7 @@ where $\gamma$ is `gamma`. The function in the editor starts from zeros and swee
 
 **It breaks this promise.** The players report:
 
-- With a small `gamma` the scores look right. With `gamma` near 1 they are far off, and always on the same side.
+- With a small `gamma` the scores look right. With `gamma` near 1 they are wrong by much more than `close`, and always on the same side.
 - On a machine where every pull loses points, the scores are wrong even with a small `gamma`.
 
 **Find what is wrong and repair `settle_scores(P, R, gamma, close)`.** `P` has the shape `(S, A, S)` and `R` the shape `(S, A)`. Return the scores and the best levers. Among levers whose totals are within 0.001 of the best, return the lowest-numbered one. Do not change the inputs.

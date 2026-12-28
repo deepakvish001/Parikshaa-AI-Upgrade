@@ -1,6 +1,6 @@
 ## Samasya
 
-**Har turn ke liye uske coins aur usi game ke baad ke saare coins jodo, har coin utna chhota jitne turn door wo hai.**
+**Har turn ke liye uske coins aur usi game ke baad ke saare coins jodo; coin jitne turn door hai, uski keemat utni kam.**
 
 ```text
 Input        Output
@@ -18,7 +18,7 @@ Turn 1 mein abhi 2 coins hain aur ek turn baad 4 coins aadhi keemat par, isliye 
 ## Samasya samjho
 
 - `ends` aakhri turn ko hi mark karta hai, isliye uske coins usi game ke hain.
-- Log ke ant mein khula game wahin tak ginta hai jahan tak likha hai.
+- Log ke ant mein khula game wahin tak gina jaata hai jahan tak likha hai.
 - Coins poore numbers hain par keemat mein fraction aata hai, isliye jawab ko apna float array chahiye.
 
 > **Note:** `gamma` 0 ke paas ho to player sirf aaj dekhta hai, 1 ke paas ho to intezaar karta hai. Chapter ke aage ke saare tareeke isi sum ko bada karne ki koshish karte hain.

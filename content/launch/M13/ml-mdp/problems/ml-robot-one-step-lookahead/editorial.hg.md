@@ -58,6 +58,6 @@ Input padho, `look_ahead` ko call karo, aur jo wo lautaye use print karo.
 
 Time complexity O(S * A * S) hai aur extra space O(S * A * S) hai.
 
-Aam galti: Seedha `V` mein hi 0 likh dena. Bulane wale ko apni table abhi chahiye, aur agli call ko badli hui table milegi.
+Aam galti: Seedha `V` mein hi 0 likh dena. Jisne function ko call kiya use apni table aage bhi chahiye, aur agli call ko badli hui table milegi.
 
 **Pahunchne wali jagahon par reward plus discounted keemat ka average lo, aur home ke baad kuch mat milne do.**

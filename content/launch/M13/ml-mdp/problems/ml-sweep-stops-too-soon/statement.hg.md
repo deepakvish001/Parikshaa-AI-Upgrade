@@ -6,7 +6,7 @@ yahan $\gamma$ `gamma` hai. Editor ka function zero se shuru karta hai aur saari
 
 **Wo ye vaada todta hai.** Khiladi batate hain:
 
-- Chhote `gamma` par scores sahi lagte hain. `gamma` 1 ke paas ho to wo bahut door hote hain, aur hamesha ek hi taraf.
+- Chhote `gamma` par scores sahi lagte hain. `gamma` 1 ke paas ho to wo `close` se kahin zyada galat hote hain, aur hamesha ek hi taraf.
 - Jis machine mein har khinchav points ghatata hai, wahan chhote `gamma` par bhi scores galat hain.
 
 **Galti dhoondho aur `settle_scores(P, R, gamma, close)` ko theek karo.** `P` ka shape `(S, A, S)` hai aur `R` ka `(S, A)`. Scores aur sabse achhe levers return karo. Jin levers ka total sabse achhe se 0.001 ke andar ho, unmein se sabse chhote number wala return karo. Inputs ko mat badalna.

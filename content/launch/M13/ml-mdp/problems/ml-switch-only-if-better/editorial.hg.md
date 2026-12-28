@@ -35,11 +35,11 @@ Nukkad X par rukne se 1 milta hai, Y par 3, chalne se 0, gamma 0.5 hai, aur dono
 
 ### Brute force
 
-Saade loops elimination karte hain aur har move ka score nikaalte hain. 120 jagahon par ek elimination Python mein lagbhag do million steps hai, aur jagahon ki ek line ko sau se zyada rounds lag sakte hain.
+Saade loops elimination karte hain aur har move ka score nikaalte hain. 120 jagahon par ek elimination Python mein lagbhag 20 lakh steps hai, aur jagahon ki ek line ko sau se zyada rounds lag sakte hain.
 
 ### Optimal
 
-Aadatein tay hon to V linear equations maanta hai. `P` aur `R` ko aadaton se index karke matrix aur daayin side nikaalo, ek baar solve karo, phir `R + gamma * (P @ V)` mein har move ka score hai. Har row ke maximum ko abhi ki aadat ke score se milao aur sirf margin se zyada faayde wali rows badlo.
+Aadatein tay hon to V linear equations maanta hai. `P` aur `R` ko aadaton se index karke matrix aur right side nikaalo, ek baar solve karo, phir `R + gamma * (P @ V)` mein har move ka score hai. Har row ke maximum ko abhi ki aadat ke score se milao aur sirf margin se zyada faayde wali rows badlo.
 
 ## Code likho
 

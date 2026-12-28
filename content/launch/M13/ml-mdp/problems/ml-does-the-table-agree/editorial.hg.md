@@ -23,7 +23,7 @@ Square 1 par 6 likha hai, par uska plan wala move 6 points deta hai aur aadhi ba
 
 ## Samasya samjho
 
-- Har square par sirf plan wala move ginta hai, chahe doosra move behtar ho.
+- Har square par sirf plan wala move maayne rakhta hai, chahe doosra move behtar ho.
 - Gap ka koi sign nahi: zyada likhna aur kam likhna dono galat hain.
 - Faisla gap par hai, bound par nahi.
 
