@@ -1,0 +1,449 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-chat-words-never-seen",
+  "version": 1,
+  "title": "The word list that looks too good",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "unknown-words",
+      "perplexity"
+    ],
+    "patterns": [
+      "vocabulary-cutoff",
+      "honest-evaluation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are the unknown-word token and a perplexity that is fair between word lists of different sizes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "N-gram language models",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `W`, `N`, `M` and `q`; then the `N` words of `train`; then the `M` words of `test`; then the `q` values of `cuts`.",
+  "output_format": "For every case two lines: the `q` plain scores, then the `q` fair scores, with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ W ≤ 100000, the sum of W over all cases ≤ 200000`\n- `1 ≤ N ≤ 100000, the sum of N over all cases ≤ 100000`\n- `1 ≤ M ≤ 50000, the sum of M over all cases ≤ 50000`\n- `1 ≤ q ≤ 50`\n- `1 ≤ cut ≤ 200000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 200000"
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "cut",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no word is kept, every test word is outside and the plain score is 1.",
+    "case": "If every word is kept, W - K is 0, but then no test word is outside.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-is-not-kept.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a word only when it came more than cut times, so words that came exactly cut times are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-counted-once-a-word.py"
+      },
+      "expect": "WA",
+      "why": "Counts how many different rare words there are and not how often they came, so the unknown token looks too rare."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-among-seen-unknowns.py"
+      },
+      "expect": "WA",
+      "why": "Shares the unknown token only among the outside words that the test happens to use, which the model cannot know."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 9 7 2\n0 0 0 0 1 1 1 2 3\n0 1 0 2 3 4 5\n2 5\n",
+          "expected": "3.317617 1.000000\n7.325892 6.000000\n",
+          "explanation": "With cut 2 the words 0 and 1 stay, and `<unk>` has count 2: the shares are 5/12, 4/12 and 3/12. With cut 5 nothing stays, so the plain score is a perfect 1, but the fair one is 6: a blind guess among 6 words."
+        },
+        {
+          "input": "1\n3 4 4 1\n0 0 0 1\n0 0 2 1\n2\n",
+          "expected": "2.121320\n3.000000\n",
+          "explanation": "Only word 0 stays, with 4/6. Words 1 and 2 are outside: the plain score gives each 2/6, the fair one 1/6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0\n0\n1\n",
+          "note": "a language of one word, kept"
+        },
+        {
+          "input": "1\n1 1 1 1\n0\n0\n2\n",
+          "note": "a language of one word, thrown out"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 6 3 2\n0 1 2 0 1 2\n0 1 2\n1 2\n",
+          "note": "all words are kept: nothing is outside"
+        },
+        {
+          "input": "1\n100000 3 1 3\n5 5 99999\n0\n1 2 200000\n",
+          "note": "a language of 100000 words and one test word that never came"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 9 5 3\n0 0 0 1 1 1 2 2 3\n0 1 2 3 4\n3 2 1\n",
+          "note": "words that came exactly cut times are kept"
+        },
+        {
+          "input": "1\n8 12 6 3\n0 0 1 1 2 2 3 3 7 7 7 7\n0 1 2 3 7 4\n3 4 5\n",
+          "note": "rare words that came several times each"
+        },
+        {
+          "input": "1\n10 5 6 2\n0 0 0 1 2\n9 9 9 9 9 0\n1 3\n",
+          "note": "the same outside word many times in the test"
+        },
+        {
+          "input": "1\n4 7 3 4\n0 0 0 0 1 1 1\n1 0 1\n1 3 4 9\n",
+          "note": "the test has only known words"
+        },
+        {
+          "input": "1\n6 8 4 5\n5 5 5 4 4 3 0 0\n5 4 3 1\n3 1 2 1 4\n",
+          "note": "cuts out of order and twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          20,
+          10,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          12,
+          10,
+          5,
+          "flat"
+        ],
+        [
+          13,
+          30,
+          12,
+          15,
+          12,
+          5,
+          "new"
+        ],
+        [
+          14,
+          30,
+          6,
+          40,
+          10,
+          4,
+          "same"
+        ],
+        [
+          15,
+          30,
+          30,
+          60,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          3,
+          10,
+          6,
+          5,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          100000,
+          50000,
+          50,
+          "full"
+        ],
+        [
+          22,
+          4,
+          20000,
+          25000,
+          12000,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          1000,
+          100,
+          20,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          300,
+          1000,
+          200,
+          20,
+          "new"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Count every word of `train` once, with a place for all `W` words. What do you need from these counts for one `cut`?",
+    "For each `cut`, mark which words are kept. This gives $K$, $c_{unk}$, and for every test word whether it is kept or outside.",
+    "The fair score differs from the plain one only for outside words: each of them adds the log of $W - K$ to the sum of surprises."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * (W + N + M))",
+      "space": "O(W)",
+      "summary": "For each cut, build the kept list again, count the unknown words of train, and add up the logs of the test words one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N + q * (W + M))",
+      "space": "O(W + M)",
+      "summary": "Count train once. For each cut a mask over the counts gives K and the unknown count, and a mask over the test words picks the right probability for all of them at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two curves against the smallest count a word needs to stay in the list. The plain perplexity falls to 1 while the fair one climbs. Bars show how much of the new text is read as unknown.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cut","kind":"slider","label":{"en":"Smallest count to stay","hi-Latn":"Rehne ko kam se kam"},"values":["1","2","3","4","5","6","7","8","9","10","11","12"],"start":0}],"marks":[{"type":"line","points":[[1,17.6],[2,17.66],[3,18.07],[4,19.27],[5,20.26],[6,23.08],[7,24.94],[8,24.94],[9,28.09],[10,32.95],[11,32.95],[12,40]],"tone":"second"},{"type":"line","points":[[1,13.31],[2,10.91],[3,9.09],[4,7.095],[5,6.048],[6,4.048],[7,3.169],[8,3.169],[9,2.319],[10,1.583],[11,1.583],[12,1]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[1,13.31,1,17.6]],"tone":"mute"},{"type":"dots","points":[[1,17.6]],"tone":"second","big":true},{"type":"dots","points":[[1,13.31]],"tone":"bad","big":true},{"type":"words","at":[4,46],"text":{"en":"solid: fair","hi-Latn":"seedhi: fair"},"tone":"second"},{"type":"words","at":[9,46],"text":{"en":"dashed: plain","hi-Latn":"tooti: plain"},"tone":"bad"},{"type":"segments","pairs":[[2,10.91,2,17.66]],"tone":"mute"},{"type":"dots","points":[[2,17.66]],"tone":"second","big":true},{"type":"dots","points":[[2,10.91]],"tone":"bad","big":true},{"type":"segments","pairs":[[3,9.09,3,18.07]],"tone":"mute"},{"type":"dots","points":[[3,18.07]],"tone":"second","big":true},{"type":"dots","points":[[3,9.09]],"tone":"bad","big":true},{"type":"segments","pairs":[[4,7.095,4,19.27]],"tone":"mute"},{"type":"dots","points":[[4,19.27]],"tone":"second","big":true},{"type":"dots","points":[[4,7.095]],"tone":"bad","big":true},{"type":"segments","pairs":[[5,6.048,5,20.26]],"tone":"mute"},{"type":"dots","points":[[5,20.26]],"tone":"second","big":true},{"type":"dots","points":[[5,6.048]],"tone":"bad","big":true},{"type":"segments","pairs":[[6,4.048,6,23.08]],"tone":"mute"},{"type":"dots","points":[[6,23.08]],"tone":"second","big":true},{"type":"dots","points":[[6,4.048]],"tone":"bad","big":true},{"type":"segments","pairs":[[7,3.169,7,24.94]],"tone":"mute"},{"type":"dots","points":[[7,24.94]],"tone":"second","big":true},{"type":"dots","points":[[7,3.169]],"tone":"bad","big":true},{"type":"segments","pairs":[[8,3.169,8,24.94]],"tone":"mute"},{"type":"dots","points":[[8,24.94]],"tone":"second","big":true},{"type":"dots","points":[[8,3.169]],"tone":"bad","big":true},{"type":"segments","pairs":[[9,2.319,9,28.09]],"tone":"mute"},{"type":"dots","points":[[9,28.09]],"tone":"second","big":true},{"type":"dots","points":[[9,2.319]],"tone":"bad","big":true},{"type":"segments","pairs":[[10,1.583,10,32.95]],"tone":"mute"},{"type":"dots","points":[[10,32.95]],"tone":"second","big":true},{"type":"dots","points":[[10,1.583]],"tone":"bad","big":true},{"type":"segments","pairs":[[11,1.583,11,32.95]],"tone":"mute"},{"type":"dots","points":[[11,32.95]],"tone":"second","big":true},{"type":"dots","points":[[11,1.583]],"tone":"bad","big":true},{"type":"segments","pairs":[[12,1,12,40]],"tone":"mute"},{"type":"dots","points":[[12,40]],"tone":"second","big":true},{"type":"dots","points":[[12,1]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Cut 1 keeps 14 of 40 words. 9% of the new text is unknown. Plain says 13.3, fair says 17.6.","hi-Latn":"Cut 1 par 40 words mein se 14 rehte hain. Naye text ka 9% unknown hai. Plain 13.3 kehta hai, fair 17.6."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,50],"marks":[0,1,2,3,4,5,6],"xLabel":"smallest count to stay","yLabel":"perplexity"},{"type":"bars","names":["known","unknown"],"values":[91.43,8.571],"range":[0,100],"tones":["good","mute"],"title":{"en":"Percent of the new text","hi-Latn":"Naye text ka percent"}}],"readouts":[{"label":"Plain","value":"13.3","tone":"bad"},{"label":"Fair","value":"17.6","tone":"second"},{"label":"Words kept","value":"14","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cut 2 keeps 11 of 40 words. 14% of the new text is unknown. Plain says 10.9, fair says 17.7.","hi-Latn":"Cut 2 par 40 words mein se 11 rehte hain. Naye text ka 14% unknown hai. Plain 10.9 kehta hai, fair 17.7."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,50],"marks":[0,1,7,8,9,5,6],"xLabel":"smallest count to stay","yLabel":"perplexity"},{"type":"bars","names":["known","unknown"],"values":[85.71,14.29],"range":[0,100],"tones":["good","mute"],"title":{"en":"Percent of the new text","hi-Latn":"Naye text ka percent"}}],"readouts":[{"label":"Plain","value":"10.9","tone":"bad"},{"label":"Fair","value":"17.7","tone":"second"},{"label":"Words kept","value":"11","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cut 3 keeps 9 of 40 words. 20% of the new text is unknown. Plain says 9.1, fair says 18.1.","hi-Latn":"Cut 3 par 40 words mein se 9 rehte hain. Naye text ka 20% unknown hai. Plain 9.1 kehta hai, fair 18.1."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,50],"marks":[0,1,10,11,12,5,6],"xLabel":"smallest count to stay","yLabel":"perplexity"},{"type":"bars","names":["known","unknown"],"values":[80,20],"range":[0,100],"tones":["good","mute"],"title":{"en":"Percent of the new text","hi-Latn":"Naye text ka percent"}}],"readouts":[{"label":"Plain","value":"9.1","tone":"bad"},{"label":"Fair","value":"18.1","tone":"second"},{"label":"Words kept","value":"9","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cut 4 keeps 7 of 40 words. 29% of the new text is unknown. Plain says 7.1, fair says 19.3.","hi-Latn":"Cut 4 par 40 words mein se 7 rehte hain. Naye text ka 29% unknown hai. Plain 7.1 kehta hai, fair 19.3."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,50],"marks":[0,1,13,14,15,5,6],"xLabel":"smallest count to stay","yLabel":"perplexity"},{"type":"bars","names":["known","unknown"],"values":[71.43,28.57],"range":[0,100],"tones":["good","mute"],"title":{"en":"Percent of the new text","hi-Latn":"Naye text ka percent"}}],"readouts":[{"label":"Plain","value":"7.1","tone":"bad"},{"label":"Fair","value":"19.3","tone":"second"},{"label":"Words kept","value":"7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cut 5 keeps 6 of 40 words. 34% of the new text is unknown. Plain says 6.0, fair says 20.3.","hi-Latn":"Cut 5 par 40 words mein se 6 rehte hain. Naye text ka 34% unknown hai. Plain 6.0 kehta hai, fair 20.3."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,50],"marks":[0,1,16,17,18,5,6],"xLabel":"smallest count to stay","yLabel":"perplexity"},{"type":"bars","names":["known","unknown"],"values":[65.71,34.29],"range":[0,100],"tones":["good","mute"],"title":{"en":"Percent of the new text","hi-Latn":"Naye text ka percent"}}],"readouts":[{"label":"Plain","value":"6.0","tone":"bad"},{"label":"Fair","value":"20.3","tone":"second"},{"label":"Words kept","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cut 6 keeps 4 of 40 words. 49% of the new text is unknown. Plain says 4.0, fair says 23.1.","hi-Latn":"Cut 6 par 40 words mein se 4 rehte hain. Naye text ka 49% unknown hai. Plain 4.0 kehta hai, fair 23.1."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,50],"marks":[0,1,19,20,21,5,6],"xLabel":"smallest count to stay","yLabel":"perplexity"},{"type":"bars","names":["known","unknown"],"values":[51.43,48.57],"range":[0,100],"tones":["good","mute"],"title":{"en":"Percent of the new text","hi-Latn":"Naye text ka percent"}}],"readouts":[{"label":"Plain","value":"4.0","tone":"bad"},{"label":"Fair","value":"23.1","tone":"second"},{"label":"Words kept","value":"4","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cut 7 keeps 3 of 40 words. 57% of the new text is unknown. Plain says 3.2, fair says 24.9.","hi-Latn":"Cut 7 par 40 words mein se 3 rehte hain. Naye text ka 57% unknown hai. Plain 3.2 kehta hai, fair 24.9."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,50],"marks":[0,1,22,23,24,5,6],"xLabel":"smallest count to stay","yLabel":"perplexity"},{"type":"bars","names":["known","unknown"],"values":[42.86,57.14],"range":[0,100],"tones":["good","mute"],"title":{"en":"Percent of the new text","hi-Latn":"Naye text ka percent"}}],"readouts":[{"label":"Plain","value":"3.2","tone":"bad"},{"label":"Fair","value":"24.9","tone":"second"},{"label":"Words kept","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cut 8 keeps 3 of 40 words. 57% of the new text is unknown. Plain says 3.2, fair says 24.9.","hi-Latn":"Cut 8 par 40 words mein se 3 rehte hain. Naye text ka 57% unknown hai. Plain 3.2 kehta hai, fair 24.9."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,50],"marks":[0,1,25,26,27,5,6],"xLabel":"smallest count to stay","yLabel":"perplexity"},{"type":"bars","names":["known","unknown"],"values":[42.86,57.14],"range":[0,100],"tones":["good","mute"],"title":{"en":"Percent of the new text","hi-Latn":"Naye text ka percent"}}],"readouts":[{"label":"Plain","value":"3.2","tone":"bad"},{"label":"Fair","value":"24.9","tone":"second"},{"label":"Words kept","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cut 9 keeps 2 of 40 words. 69% of the new text is unknown. Plain says 2.3, fair says 28.1.","hi-Latn":"Cut 9 par 40 words mein se 2 rehte hain. Naye text ka 69% unknown hai. Plain 2.3 kehta hai, fair 28.1."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,50],"marks":[0,1,28,29,30,5,6],"xLabel":"smallest count to stay","yLabel":"perplexity"},{"type":"bars","names":["known","unknown"],"values":[31.43,68.57],"range":[0,100],"tones":["good","mute"],"title":{"en":"Percent of the new text","hi-Latn":"Naye text ka percent"}}],"readouts":[{"label":"Plain","value":"2.3","tone":"bad"},{"label":"Fair","value":"28.1","tone":"second"},{"label":"Words kept","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cut 10 keeps 1 of 40 words. 83% of the new text is unknown. Plain says 1.6, fair says 32.9.","hi-Latn":"Cut 10 par 40 words mein se 1 rehte hain. Naye text ka 83% unknown hai. Plain 1.6 kehta hai, fair 32.9."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,50],"marks":[0,1,31,32,33,5,6],"xLabel":"smallest count to stay","yLabel":"perplexity"},{"type":"bars","names":["known","unknown"],"values":[17.14,82.86],"range":[0,100],"tones":["good","mute"],"title":{"en":"Percent of the new text","hi-Latn":"Naye text ka percent"}}],"readouts":[{"label":"Plain","value":"1.6","tone":"bad"},{"label":"Fair","value":"32.9","tone":"second"},{"label":"Words kept","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cut 11 keeps 1 of 40 words. 83% of the new text is unknown. Plain says 1.6, fair says 32.9.","hi-Latn":"Cut 11 par 40 words mein se 1 rehte hain. Naye text ka 83% unknown hai. Plain 1.6 kehta hai, fair 32.9."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,50],"marks":[0,1,34,35,36,5,6],"xLabel":"smallest count to stay","yLabel":"perplexity"},{"type":"bars","names":["known","unknown"],"values":[17.14,82.86],"range":[0,100],"tones":["good","mute"],"title":{"en":"Percent of the new text","hi-Latn":"Naye text ka percent"}}],"readouts":[{"label":"Plain","value":"1.6","tone":"bad"},{"label":"Fair","value":"32.9","tone":"second"},{"label":"Words kept","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cut 12 keeps 0 of 40 words. 100% of the new text is unknown. Plain says 1.0, fair says 40.0.","hi-Latn":"Cut 12 par 40 words mein se 0 rehte hain. Naye text ka 100% unknown hai. Plain 1.0 kehta hai, fair 40.0."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,50],"marks":[0,1,37,38,39,5,6],"xLabel":"smallest count to stay","yLabel":"perplexity"},{"type":"bars","names":["known","unknown"],"values":[0,100],"range":[0,100],"tones":["good","mute"],"title":{"en":"Percent of the new text","hi-Latn":"Naye text ka percent"}}],"readouts":[{"label":"Plain","value":"1.0","tone":"bad"},{"label":"Fair","value":"40.0","tone":"second"},{"label":"Words kept","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why can plain perplexity fall when more words are read as unknown, and what is fair?",
+    "back": "Guessing \"unknown\" is easy, and a list with only that token scores a perfect 1. To be fair, divide the unknown token's probability by the number of words outside the list: the model must name the word."
+  },
+  "related": [
+    "ml-village-names-best-k",
+    "ml-chat-surprise-per-word"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shabdon ki list jo zyada hi achhi dikhti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `W`, `N`, `M` aur `q`; phir `train` ke `N` shabd; phir `test` ke `M` shabd; phir `cuts` ki `q` values.",
+      "output_format": "Har case ke liye do lines: `q` plain scores, phir `q` fair scores, 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ W ≤ 100000, the sum of W over all cases ≤ 200000`\n- `1 ≤ N ≤ 100000, the sum of N over all cases ≤ 100000`\n- `1 ≤ M ≤ 50000, the sum of M over all cases ≤ 50000`\n- `1 ≤ q ≤ 50`\n- `1 ≤ cut ≤ 200000`",
+      "statement_rules": {
+        "output_when_empty": "Koi shabd na rakha jaaye to test ka har shabd bahar hai aur plain score 1 hai.",
+        "case": "Har shabd rakha jaaye to W - K 0 hai, par tab test ka koi shabd bahar nahi hota.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "`train` ke har shabd ko ek baar gino, saare `W` shabdon ki jagah ke saath. Ek `cut` ke liye in counts se kya chahiye?",
+        "Har `cut` ke liye nishaan lagao ki kaunse shabd rakhe gaye. Isse $K$, $c_{unk}$, aur har test shabd ke liye pata chalta hai ki wo rakha hai ya bahar.",
+        "Fair score plain se sirf bahar wale shabdon mein alag hai: unmein se har ek surprise ke sum mein $W - K$ ka log jodta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cut ke liye rakhe shabdon ki list dobara banao, train ke unknown shabd gino, aur test shabdon ke logs ek ek karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Train ko ek baar gino. Har cut ke liye counts par mask se K aur unknown count milte hain, aur test shabdon par mask se sabki sahi probability ek saath milti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cut 2 par shabd 0 aur 1 rehte hain, aur `<unk>` ka count 2 hai: shares 5/12, 4/12 aur 3/12 hain. Cut 5 par kuch nahi rehta, isliye plain score poora 1 hai, par fair 6 hai: 6 shabdon mein andha andaaza."
+            },
+            {
+              "explanation": "Sirf shabd 0 rehta hai, 4/6 ke saath. Shabd 1 aur 2 bahar hain: plain score har ek ko 2/6 deta hai, fair 1/6."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "List mein rehne ke liye zaroori sabse kam count ke saamne do curves. Plain perplexity gir kar 1 ho jaati hai jabki fair wali chadhti hai. Bars dikhate hain ki naye text ka kitna hissa unknown padha gaya."
+        }
+      ],
+      "revision_card": {
+        "front": "Zyada shabd unknown padhne par plain perplexity kyun gir sakti hai, aur fair kya hai?",
+        "back": "\"Unknown\" ka andaaza aasaan hai, aur sirf us token wali list ka score poora 1 hai. Fair hone ke liye unknown token ki probability ko list ke bahar ke shabdon ki ginti se divide karo: model ko shabd ka naam batana hoga."
+      }
+    }
+  }
+}
