@@ -21,6 +21,8 @@ In this cassette shop you write a word and the store room says which songs it ha
 - Escape in the field or on a song empties the field and puts the focus there. An answer on its way then changes nothing.
 - If the song with the focus leaves the list, the focus goes to the field.
 
+For practice, tick **Stop the clock** below (`time.js`): timers then wait, and time goes on only with **200 ms later** and **1 second later**. These two leave the focus where it is.
+
 Submit does not pass with a type error.
 
 **Example.** Write `ra` and press Enter, then add `gini` and press Enter. The songs for `ragini` come first and stay: `3 songs found`. The store room was asked 2 times.
