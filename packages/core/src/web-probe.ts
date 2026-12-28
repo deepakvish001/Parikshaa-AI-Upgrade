@@ -299,6 +299,10 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
             const all = focusables();
             const i = all.indexOf(at);
             all[(i + (mod ? -1 : 1) + all.length) % Math.max(all.length, 1)]?.focus();
+          } else if (go && plain === "Escape") {
+            // What a browser does for a real key: the top modal dialog is asked, then closed.
+            const modal = [...document.querySelectorAll("dialog")].filter((d) => d.matches(":modal")).at(-1);
+            if (modal?.dispatchEvent(new Event("cancel", { cancelable: true })) === true) modal.close();
           } else if (go && (plain === "Enter" || plain === "Space")) {
             const button = at.matches("button, summary, input[type=submit], input[type=button], input[type=reset]") || (plain === "Enter" && at.matches("a[href]")) || (plain === "Space" && at.matches("input[type=checkbox], input[type=radio]"));
             if (button) at.click();
