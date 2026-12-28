@@ -1,0 +1,457 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-well-one-pull-one-push",
+  "version": 1,
+  "title": "A well with one pull and one push",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1720,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimisation",
+      "closed-form"
+    ],
+    "patterns": [
+      "piecewise-quadratic",
+      "candidate-points"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the exact minimiser of a quadratic with one absolute-value term, here with a sign that may turn and an interval.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Olympiad theory",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n` and `q`, a line with the `n` values of `a`, a line with the `n` values of `w`, and then `q` lines with `c`, `lam`, `lo` and `hi`.",
+  "output_format": "For every offer one line: the spot with 9 decimals and the cost with 6 decimals. The spot must lie in the interval, and both your printed cost and the true cost at your spot must be within `0.000001` of the smallest cost, absolute or relative.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000, the sum of n over all cases ≤ 30000`\n- `1 ≤ q ≤ 8000, the sum of q over all cases ≤ 8000`\n- `-1000000 ≤ a, c, lo, hi ≤ 1000000, at most 3 decimals, lo ≤ hi`\n- `0 ≤ w ≤ 100, whole numbers`\n- `-100000000 ≤ lam ≤ 100000000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 8000,
+      "note": "the sum over all cases is at most 8000"
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": -100000000,
+      "max": 100000000
+    },
+    {
+      "name": "lo",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "hi",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one house and one offer.",
+    "multiple_answers": "Any spot with the smallest cost is accepted.",
+    "floating": "Costs are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-picks-the-side-before-the-fence.py"
+      },
+      "expect": "WA",
+      "why": "Finds the best spot of the whole road first and pushes it into the interval afterwards, but with a negative lam the other dip may now be better."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slope-of-a-square-without-the-two.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the slope of the squared part is twice the weight, so the spot moves twice too far."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-multiplies-the-square-out.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the sum of w a squared and subtracts two huge numbers, so the digits that matter are lost far from zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-no-weight.py"
+      },
+      "expect": "WA",
+      "why": "With all weights zero the mean is zero over zero, and the not-a-number spreads into the answer."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\n0 10\n1 1\n8 4 0 10\n5.5 4 0 10\n4 -8 0 6\n",
+          "expected": "6.000000000 60.000000\n5.500000000 50.500000\n6.000000000 36.000000\n",
+          "explanation": "The houses alone cost 50 + 2(x - 5)^2. Offer 1 balances at x = 6: 52 + 4 * 2 = 60. In offer 2 the pull holds the well at the temple: 50.5. In offer 3 the well would run to 7 but the interval ends at 6: 52 - 8 * 2 = 36."
+        },
+        {
+          "input": "2\n1 1\n7\n0\n3 -2 0 10\n1 2\n2\n3\n9 0 4 6\n1 -6 -5 2\n",
+          "expected": "10.000000000 -14.000000\n4.000000000 12.000000\n2.000000000 -6.000000\n",
+          "explanation": "In case 1 no house counts, so the well goes to the far end: -2 * 7 = -14. In case 2 the first offer has no temple term and 4 is nearest to the house: 3 * 4 = 12. In the second, x = 2 costs 0 - 6 = -6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n3\n1\n3 5 0 9\n",
+          "note": "one house, one offer, the house itself"
+        },
+        {
+          "input": "1\n1 1\n0\n1\n0 0 4 4\n",
+          "note": "the interval is one point"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n-1000000 1000000\n100 100\n1000000 -100000000 -1000000 1000000\n-1000000 100000000 -1000000 1000000\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n2 4\n1 2\n0 0\n5 3 0 9\n5 0 0 9\n5 -3 0 9\n5 3 6 9\n",
+          "note": "weights all zero, all signs of lam"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n4 6\n1 1\n5.2 -20 4.9 20\n4.8 -20 -20 5.1\n",
+          "note": "the better dip is cut off by the interval"
+        },
+        {
+          "input": "1\n3 4\n1 2 3\n2 1 1\n10 6 0 4\n10 -6 0 4\n-10 6 0 4\n-10 -6 0 4\n",
+          "note": "the temple lies outside the interval, both sides, both signs"
+        },
+        {
+          "input": "1\n2 3\n0 10\n1 1\n7 8 0 10\n7 7.999 0 10\n7 8.001 0 10\n",
+          "note": "the pull is exactly as strong as needed to hold the well at the temple"
+        },
+        {
+          "input": "1\n2 1\n4 6\n1 1\n5 -12 0 10\n",
+          "note": "two dips equally deep"
+        },
+        {
+          "input": "1\n3 2\n999999.001 999999.002 999999.004\n7 5 3\n999999.003 0.01 999990 1000000\n999999.002 -0.01 999999 999999.005\n",
+          "note": "far from zero with houses close together"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          8,
+          "push"
+        ],
+        [
+          13,
+          40,
+          6,
+          8,
+          "pull"
+        ],
+        [
+          14,
+          30,
+          5,
+          6,
+          "zero"
+        ],
+        [
+          15,
+          50,
+          5,
+          10,
+          "tie"
+        ],
+        [
+          16,
+          20,
+          25,
+          12,
+          "push"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          8000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          1500,
+          400,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5,
+          6000,
+          1600,
+          "far"
+        ],
+        [
+          32,
+          60,
+          100,
+          150,
+          "push"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "However many houses there are, their part of the cost is one parabola. Which three numbers describe it completely?",
+    "Cut the road at `c`. On each side the absolute value is a plain straight line, so each side holds one parabola with its own lowest point, pushed back into the part of the interval on that side.",
+    "With a negative `lam` both sides can have a dip, and the interval can cut off the deeper one. So bring the lowest point of each side into its own piece first, add the ends and the kink, and only then compare true costs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(200 q n)",
+      "space": "O(n)",
+      "summary": "On each side of the temple the cost has a single dip, so narrow each side by thirds and add the cost over all houses every time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(q)",
+      "summary": "Reduce the houses to the total weight, the weighted mean and the cost at that mean; then each offer has only five possible best spots, and their true costs are compared for all offers at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The cost of the well along the road as a curve with a sharp corner at the temple. The temple walks from left to right, and the lowest point of the curve inside the allowed stretch jumps or sticks as it goes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"choice","label":{"en":"lam","hi-Latn":"lam"},"values":["-24","-10","10","24"],"start":1}],"marks":[{"type":"rects","boxes":[[1,-131,8.5,111]],"tone":"mute"},{"type":"line","points":[[0,106],[0.4,100.2],[0.5,99],[0.8,81.36],[1.2,58.96],[1.6,37.84],[2,18],[2.4,-0.56],[2.8,-17.84],[3.2,-33.84],[3.6,-48.56],[4,-62],[4.4,-74.16],[4.8,-85.04],[5.2,-94.64],[5.6,-103],[6,-110],[6.4,-115.8],[6.8,-120.2],[7.2,-123.4],[7.6,-125.4],[8,-126],[8.4,-125.4],[8.8,-123.4],[9.2,-120.2],[9.6,-115.8],[10,-110]],"tone":"main"},{"type":"segments","pairs":[[0.5,-131,0.5,111]],"tone":"second","dashed":true},{"type":"dots","points":[[2,-128],[5,-128],[8,-128]],"tone":"third","shape":"square"},{"type":"dots","points":[[8,-126]],"tone":"good","big":true},{"type":"line","points":[[0,82],[0.4,76.24],[0.8,71.76],[1.2,68.56],[1.5,67],[1.6,61.84],[2,42],[2.4,23.44],[2.8,6.16],[3.2,-9.84],[3.6,-24.56],[4,-38],[4.4,-50.16],[4.8,-61.04],[5.2,-70.64],[5.6,-78.96],[6,-86],[6.4,-91.76],[6.8,-96.24],[7.2,-99.44],[7.6,-101.4],[8,-102],[8.4,-101.4],[8.8,-99.44],[9.2,-96.24],[9.6,-91.76],[10,-86]],"tone":"main"},{"type":"segments","pairs":[[1.5,-131,1.5,111]],"tone":"second","dashed":true},{"type":"dots","points":[[8,-102]],"tone":"good","big":true},{"type":"line","points":[[0,58],[0.4,52.24],[0.8,47.76],[1.2,44.56],[1.6,42.64],[2,42],[2.4,42.64],[2.5,43],[2.8,30.16],[3.2,14.16],[3.6,-0.56],[4,-14],[4.4,-26.16],[4.8,-37.04],[5.2,-46.64],[5.6,-54.96],[6,-62],[6.4,-67.76],[6.8,-72.24],[7.2,-75.44],[7.6,-77.36],[8,-78],[8.4,-77.36],[8.8,-75.44],[9.2,-72.24],[9.6,-67.76],[10,-62]],"tone":"main"},{"type":"segments","pairs":[[2.5,-131,2.5,111]],"tone":"second","dashed":true},{"type":"dots","points":[[8,-78]],"tone":"good","big":true},{"type":"line","points":[[0,34],[0.4,28.24],[0.8,23.76],[1.2,20.56],[1.6,18.64],[2,18],[2.4,18.64],[2.8,20.56],[3.2,23.76],[3.5,27],[3.6,23.44],[4,10],[4.4,-2.16],[4.8,-13.04],[5.2,-22.64],[5.6,-30.96],[6,-38],[6.4,-43.76],[6.8,-48.24],[7.2,-51.44],[7.6,-53.36],[8,-54],[8.4,-53.36],[8.8,-51.44],[9.2,-48.24],[9.6,-43.76],[10,-38]],"tone":"main"},{"type":"segments","pairs":[[3.5,-131,3.5,111]],"tone":"second","dashed":true},{"type":"dots","points":[[8,-54]],"tone":"good","big":true},{"type":"line","points":[[0,10],[0.4,4.24],[0.8,-0.24],[1.2,-3.44],[1.6,-5.36],[2,-6],[2.4,-5.36],[2.8,-3.44],[3.2,-0.24],[3.6,4.24],[4,10],[4.4,17.04],[4.5,19],[4.8,10.96],[5.2,1.36],[5.6,-6.96],[6,-14],[6.4,-19.76],[6.8,-24.24],[7.2,-27.44],[7.6,-29.36],[8,-30],[8.4,-29.36],[8.8,-27.44],[9.2,-24.24],[9.6,-19.76],[10,-14]],"tone":"main"},{"type":"segments","pairs":[[4.5,-131,4.5,111]],"tone":"second","dashed":true},{"type":"dots","points":[[8,-30]],"tone":"good","big":true},{"type":"line","points":[[0,-14],[0.4,-19.76],[0.8,-24.24],[1.2,-27.44],[1.6,-29.36],[2,-30],[2.4,-29.36],[2.8,-27.44],[3.2,-24.24],[3.6,-19.76],[4,-14],[4.4,-6.96],[4.8,1.36],[5.2,10.96],[5.5,19],[5.6,17.04],[6,10],[6.4,4.24],[6.8,-0.24],[7.2,-3.44],[7.6,-5.36],[8,-6],[8.4,-5.36],[8.8,-3.44],[9.2,-0.24],[9.6,4.24],[10,10]],"tone":"main"},{"type":"segments","pairs":[[5.5,-131,5.5,111]],"tone":"second","dashed":true},{"type":"dots","points":[[2,-30]],"tone":"good","big":true},{"type":"line","points":[[0,-38],[0.4,-43.76],[0.8,-48.24],[1.2,-51.44],[1.6,-53.36],[2,-54],[2.4,-53.36],[2.8,-51.44],[3.2,-48.24],[3.6,-43.76],[4,-38],[4.4,-30.96],[4.8,-22.64],[5.2,-13.04],[5.6,-2.16],[6,10],[6.4,23.44],[6.5,27],[6.8,23.76],[7.2,20.56],[7.6,18.64],[8,18],[8.4,18.64],[8.8,20.56],[9.2,23.76],[9.6,28.24],[10,34]],"tone":"main"},{"type":"segments","pairs":[[6.5,-131,6.5,111]],"tone":"second","dashed":true},{"type":"dots","points":[[2,-54]],"tone":"good","big":true},{"type":"line","points":[[0,-62],[0.4,-67.76],[0.8,-72.24],[1.2,-75.44],[1.6,-77.36],[2,-78],[2.4,-77.36],[2.8,-75.44],[3.2,-72.24],[3.6,-67.76],[4,-62],[4.4,-54.96],[4.8,-46.64],[5.2,-37.04],[5.6,-26.16],[6,-14],[6.4,-0.56],[6.8,14.16],[7.2,30.16],[7.5,43],[7.6,42.64],[8,42],[8.4,42.64],[8.8,44.56],[9.2,47.76],[9.6,52.24],[10,58]],"tone":"main"},{"type":"segments","pairs":[[7.5,-131,7.5,111]],"tone":"second","dashed":true},{"type":"dots","points":[[2,-78]],"tone":"good","big":true},{"type":"line","points":[[0,-86],[0.4,-91.76],[0.8,-96.24],[1.2,-99.44],[1.6,-101.4],[2,-102],[2.4,-101.4],[2.8,-99.44],[3.2,-96.24],[3.6,-91.76],[4,-86],[4.4,-78.96],[4.8,-70.64],[5.2,-61.04],[5.6,-50.16],[6,-38],[6.4,-24.56],[6.8,-9.84],[7.2,6.16],[7.6,23.44],[8,42],[8.4,61.84],[8.5,67],[8.8,68.56],[9.2,71.76],[9.6,76.24],[10,82]],"tone":"main"},{"type":"segments","pairs":[[8.5,-131,8.5,111]],"tone":"second","dashed":true},{"type":"dots","points":[[2,-102]],"tone":"good","big":true},{"type":"line","points":[[0,-110],[0.4,-115.8],[0.8,-120.2],[1.2,-123.4],[1.6,-125.4],[2,-126],[2.4,-125.4],[2.8,-123.4],[3.2,-120.2],[3.6,-115.8],[4,-110],[4.4,-103],[4.8,-94.64],[5.2,-85.04],[5.6,-74.16],[6,-62],[6.4,-48.56],[6.8,-33.84],[7.2,-17.84],[7.6,-0.56],[8,18],[8.4,37.84],[8.8,58.96],[9.2,81.36],[9.5,99],[9.6,100.2],[10,106]],"tone":"main"},{"type":"segments","pairs":[[9.5,-131,9.5,111]],"tone":"second","dashed":true},{"type":"dots","points":[[2,-126]],"tone":"good","big":true},{"type":"rects","boxes":[[1,-38.25,8.5,118]],"tone":"mute"},{"type":"line","points":[[0,113],[0.4,101.6],[0.5,99],[0.8,85.56],[1.2,68.76],[1.6,53.24],[2,39],[2.4,26.04],[2.8,14.36],[3.2,3.96],[3.6,-5.16],[4,-13],[4.4,-19.56],[4.8,-24.84],[5.2,-28.84],[5.6,-31.56],[6,-33],[6.4,-33.16],[6.8,-32.04],[7.2,-29.64],[7.6,-25.96],[8,-21],[8.4,-14.76],[8.8,-7.24],[9.2,1.56],[9.6,11.64],[10,23]],"tone":"main"},{"type":"segments","pairs":[[0.5,-38.25,0.5,118]],"tone":"second","dashed":true},{"type":"dots","points":[[2,-35.25],[5,-35.25],[8,-35.25]],"tone":"third","shape":"square"},{"type":"dots","points":[[6.25,-33.25]],"tone":"good","big":true},{"type":"line","points":[[0,103],[0.4,91.64],[0.8,81.56],[1.2,72.76],[1.5,67],[1.6,63.24],[2,49],[2.4,36.04],[2.8,24.36],[3.2,13.96],[3.6,4.84],[4,-3],[4.4,-9.56],[4.8,-14.84],[5.2,-18.84],[5.6,-21.56],[6,-23],[6.4,-23.16],[6.8,-22.04],[7.2,-19.64],[7.6,-15.96],[8,-11],[8.4,-4.76],[8.8,2.76],[9.2,11.56],[9.6,21.64],[10,33]],"tone":"main"},{"type":"segments","pairs":[[1.5,-38.25,1.5,118]],"tone":"second","dashed":true},{"type":"dots","points":[[6.25,-23.25]],"tone":"good","big":true},{"type":"line","points":[[0,93],[0.4,81.64],[0.8,71.56],[1.2,62.76],[1.6,55.24],[2,49],[2.4,44.04],[2.5,43],[2.8,34.36],[3.2,23.96],[3.6,14.84],[4,7],[4.4,0.44],[4.8,-4.84],[5.2,-8.84],[5.6,-11.56],[6,-13],[6.4,-13.16],[6.8,-12.04],[7.2,-9.64],[7.6,-5.96],[8,-1],[8.4,5.24],[8.8,12.76],[9.2,21.56],[9.6,31.64],[10,43]],"tone":"main"},{"type":"segments","pairs":[[2.5,-38.25,2.5,118]],"tone":"second","dashed":true},{"type":"dots","points":[[6.25,-13.25]],"tone":"good","big":true},{"type":"line","points":[[0,83],[0.4,71.64],[0.8,61.56],[1.2,52.76],[1.6,45.24],[2,39],[2.4,34.04],[2.8,30.36],[3.2,27.96],[3.5,27],[3.6,24.84],[4,17],[4.4,10.44],[4.8,5.16],[5.2,1.16],[5.6,-1.56],[6,-3],[6.4,-3.16],[6.8,-2.04],[7.2,0.36],[7.6,4.04],[8,9],[8.4,15.24],[8.8,22.76],[9.2,31.56],[9.6,41.64],[10,53]],"tone":"main"},{"type":"segments","pairs":[[3.5,-38.25,3.5,118]],"tone":"second","dashed":true},{"type":"dots","points":[[6.25,-3.25]],"tone":"good","big":true},{"type":"line","points":[[0,73],[0.4,61.64],[0.8,51.56],[1.2,42.76],[1.6,35.24],[2,29],[2.4,24.04],[2.8,20.36],[3.2,17.96],[3.6,16.84],[4,17],[4.4,18.44],[4.5,19],[4.8,15.16],[5.2,11.16],[5.6,8.44],[6,7],[6.4,6.84],[6.8,7.96],[7.2,10.36],[7.6,14.04],[8,19],[8.4,25.24],[8.8,32.76],[9.2,41.56],[9.6,51.64],[10,63]],"tone":"main"},{"type":"segments","pairs":[[4.5,-38.25,4.5,118]],"tone":"second","dashed":true},{"type":"dots","points":[[6.25,6.75]],"tone":"good","big":true},{"type":"line","points":[[0,63],[0.4,51.64],[0.8,41.56],[1.2,32.76],[1.6,25.24],[2,19],[2.4,14.04],[2.8,10.36],[3.2,7.96],[3.6,6.84],[4,7],[4.4,8.44],[4.8,11.16],[5.2,15.16],[5.5,19],[5.6,18.44],[6,17],[6.4,16.84],[6.8,17.96],[7.2,20.36],[7.6,24.04],[8,29],[8.4,35.24],[8.8,42.76],[9.2,51.56],[9.6,61.64],[10,73]],"tone":"main"},{"type":"segments","pairs":[[5.5,-38.25,5.5,118]],"tone":"second","dashed":true},{"type":"dots","points":[[3.75,6.75]],"tone":"good","big":true},{"type":"line","points":[[0,53],[0.4,41.64],[0.8,31.56],[1.2,22.76],[1.6,15.24],[2,9],[2.4,4.04],[2.8,0.36],[3.2,-2.04],[3.6,-3.16],[4,-3],[4.4,-1.56],[4.8,1.16],[5.2,5.16],[5.6,10.44],[6,17],[6.4,24.84],[6.5,27],[6.8,27.96],[7.2,30.36],[7.6,34.04],[8,39],[8.4,45.24],[8.8,52.76],[9.2,61.56],[9.6,71.64],[10,83]],"tone":"main"},{"type":"segments","pairs":[[6.5,-38.25,6.5,118]],"tone":"second","dashed":true},{"type":"dots","points":[[3.75,-3.25]],"tone":"good","big":true},{"type":"line","points":[[0,43],[0.4,31.64],[0.8,21.56],[1.2,12.76],[1.6,5.24],[2,-1],[2.4,-5.96],[2.8,-9.64],[3.2,-12.04],[3.6,-13.16],[4,-13],[4.4,-11.56],[4.8,-8.84],[5.2,-4.84],[5.6,0.44],[6,7],[6.4,14.84],[6.8,23.96],[7.2,34.36],[7.5,43],[7.6,44.04],[8,49],[8.4,55.24],[8.8,62.76],[9.2,71.56],[9.6,81.64],[10,93]],"tone":"main"},{"type":"segments","pairs":[[7.5,-38.25,7.5,118]],"tone":"second","dashed":true},{"type":"dots","points":[[3.75,-13.25]],"tone":"good","big":true},{"type":"line","points":[[0,33],[0.4,21.64],[0.8,11.56],[1.2,2.76],[1.6,-4.76],[2,-11],[2.4,-15.96],[2.8,-19.64],[3.2,-22.04],[3.6,-23.16],[4,-23],[4.4,-21.56],[4.8,-18.84],[5.2,-14.84],[5.6,-9.56],[6,-3],[6.4,4.84],[6.8,13.96],[7.2,24.36],[7.6,36.04],[8,49],[8.4,63.24],[8.5,67],[8.8,72.76],[9.2,81.56],[9.6,91.64],[10,103]],"tone":"main"},{"type":"segments","pairs":[[8.5,-38.25,8.5,118]],"tone":"second","dashed":true},{"type":"dots","points":[[3.75,-23.25]],"tone":"good","big":true},{"type":"line","points":[[0,23],[0.4,11.64],[0.8,1.56],[1.2,-7.24],[1.6,-14.76],[2,-21],[2.4,-25.96],[2.8,-29.64],[3.2,-32.04],[3.6,-33.16],[4,-33],[4.4,-31.56],[4.8,-28.84],[5.2,-24.84],[5.6,-19.56],[6,-13],[6.4,-5.16],[6.8,3.96],[7.2,14.36],[7.6,26.04],[8,39],[8.4,53.24],[8.8,68.76],[9.2,85.56],[9.5,99],[9.6,101.6],[10,113]],"tone":"main"},{"type":"segments","pairs":[[9.5,-38.25,9.5,118]],"tone":"second","dashed":true},{"type":"dots","points":[[3.75,-33.25]],"tone":"good","big":true},{"type":"rects","boxes":[[1,13,8.5,218]],"tone":"mute"},{"type":"line","points":[[0,123],[0.4,103.6],[0.5,99],[0.8,91.56],[1.2,82.76],[1.6,75.24],[2,69],[2.4,64.04],[2.8,60.36],[3.2,57.96],[3.6,56.84],[4,57],[4.4,58.44],[4.8,61.16],[5.2,65.16],[5.6,70.44],[6,77],[6.4,84.84],[6.8,93.96],[7.2,104.4],[7.6,116],[8,129],[8.4,143.2],[8.8,158.8],[9.2,175.6],[9.6,193.6],[10,213]],"tone":"main"},{"type":"segments","pairs":[[0.5,13,0.5,218]],"tone":"second","dashed":true},{"type":"dots","points":[[2,16],[5,16],[8,16]],"tone":"third","shape":"square"},{"type":"dots","points":[[3.75,56.75]],"tone":"good","big":true},{"type":"line","points":[[0,133],[0.4,113.6],[0.8,95.56],[1.2,78.76],[1.5,67],[1.6,65.24],[2,59],[2.4,54.04],[2.8,50.36],[3.2,47.96],[3.6,46.84],[4,47],[4.4,48.44],[4.8,51.16],[5.2,55.16],[5.6,60.44],[6,67],[6.4,74.84],[6.8,83.96],[7.2,94.36],[7.6,106],[8,119],[8.4,133.2],[8.8,148.8],[9.2,165.6],[9.6,183.6],[10,203]],"tone":"main"},{"type":"segments","pairs":[[1.5,13,1.5,218]],"tone":"second","dashed":true},{"type":"dots","points":[[3.75,46.75]],"tone":"good","big":true},{"type":"line","points":[[0,143],[0.4,123.6],[0.8,105.6],[1.2,88.76],[1.6,73.24],[2,59],[2.4,46.04],[2.5,43],[2.8,40.36],[3.2,37.96],[3.6,36.84],[4,37],[4.4,38.44],[4.8,41.16],[5.2,45.16],[5.6,50.44],[6,57],[6.4,64.84],[6.8,73.96],[7.2,84.36],[7.6,96.04],[8,109],[8.4,123.2],[8.8,138.8],[9.2,155.6],[9.6,173.6],[10,193]],"tone":"main"},{"type":"segments","pairs":[[2.5,13,2.5,218]],"tone":"second","dashed":true},{"type":"dots","points":[[3.75,36.75]],"tone":"good","big":true},{"type":"line","points":[[0,153],[0.4,133.6],[0.8,115.6],[1.2,98.76],[1.6,83.24],[2,69],[2.4,56.04],[2.8,44.36],[3.2,33.96],[3.5,27],[3.6,26.84],[4,27],[4.4,28.44],[4.8,31.16],[5.2,35.16],[5.6,40.44],[6,47],[6.4,54.84],[6.8,63.96],[7.2,74.36],[7.6,86.04],[8,99],[8.4,113.2],[8.8,128.8],[9.2,145.6],[9.6,163.6],[10,183]],"tone":"main"},{"type":"segments","pairs":[[3.5,13,3.5,218]],"tone":"second","dashed":true},{"type":"dots","points":[[3.75,26.75]],"tone":"good","big":true},{"type":"line","points":[[0,163],[0.4,143.6],[0.8,125.6],[1.2,108.8],[1.6,93.24],[2,79],[2.4,66.04],[2.8,54.36],[3.2,43.96],[3.6,34.84],[4,27],[4.4,20.44],[4.5,19],[4.8,21.16],[5.2,25.16],[5.6,30.44],[6,37],[6.4,44.84],[6.8,53.96],[7.2,64.36],[7.6,76.04],[8,89],[8.4,103.2],[8.8,118.8],[9.2,135.6],[9.6,153.6],[10,173]],"tone":"main"},{"type":"segments","pairs":[[4.5,13,4.5,218]],"tone":"second","dashed":true},{"type":"dots","points":[[4.5,19]],"tone":"good","big":true},{"type":"line","points":[[0,173],[0.4,153.6],[0.8,135.6],[1.2,118.8],[1.6,103.2],[2,89],[2.4,76.04],[2.8,64.36],[3.2,53.96],[3.6,44.84],[4,37],[4.4,30.44],[4.8,25.16],[5.2,21.16],[5.5,19],[5.6,20.44],[6,27],[6.4,34.84],[6.8,43.96],[7.2,54.36],[7.6,66.04],[8,79],[8.4,93.24],[8.8,108.8],[9.2,125.6],[9.6,143.6],[10,163]],"tone":"main"},{"type":"segments","pairs":[[5.5,13,5.5,218]],"tone":"second","dashed":true},{"type":"dots","points":[[5.5,19]],"tone":"good","big":true},{"type":"line","points":[[0,183],[0.4,163.6],[0.8,145.6],[1.2,128.8],[1.6,113.2],[2,99],[2.4,86.04],[2.8,74.36],[3.2,63.96],[3.6,54.84],[4,47],[4.4,40.44],[4.8,35.16],[5.2,31.16],[5.6,28.44],[6,27],[6.4,26.84],[6.5,27],[6.8,33.96],[7.2,44.36],[7.6,56.04],[8,69],[8.4,83.24],[8.8,98.76],[9.2,115.6],[9.6,133.6],[10,153]],"tone":"main"},{"type":"segments","pairs":[[6.5,13,6.5,218]],"tone":"second","dashed":true},{"type":"dots","points":[[6.25,26.75]],"tone":"good","big":true},{"type":"line","points":[[0,193],[0.4,173.6],[0.8,155.6],[1.2,138.8],[1.6,123.2],[2,109],[2.4,96.04],[2.8,84.36],[3.2,73.96],[3.6,64.84],[4,57],[4.4,50.44],[4.8,45.16],[5.2,41.16],[5.6,38.44],[6,37],[6.4,36.84],[6.8,37.96],[7.2,40.36],[7.5,43],[7.6,46.04],[8,59],[8.4,73.24],[8.8,88.76],[9.2,105.6],[9.6,123.6],[10,143]],"tone":"main"},{"type":"segments","pairs":[[7.5,13,7.5,218]],"tone":"second","dashed":true},{"type":"dots","points":[[6.25,36.75]],"tone":"good","big":true},{"type":"line","points":[[0,203],[0.4,183.6],[0.8,165.6],[1.2,148.8],[1.6,133.2],[2,119],[2.4,106],[2.8,94.36],[3.2,83.96],[3.6,74.84],[4,67],[4.4,60.44],[4.8,55.16],[5.2,51.16],[5.6,48.44],[6,47],[6.4,46.84],[6.8,47.96],[7.2,50.36],[7.6,54.04],[8,59],[8.4,65.24],[8.5,67],[8.8,78.76],[9.2,95.56],[9.6,113.6],[10,133]],"tone":"main"},{"type":"segments","pairs":[[8.5,13,8.5,218]],"tone":"second","dashed":true},{"type":"dots","points":[[6.25,46.75]],"tone":"good","big":true},{"type":"line","points":[[0,213],[0.4,193.6],[0.8,175.6],[1.2,158.8],[1.6,143.2],[2,129],[2.4,116],[2.8,104.4],[3.2,93.96],[3.6,84.84],[4,77],[4.4,70.44],[4.8,65.16],[5.2,61.16],[5.6,58.44],[6,57],[6.4,56.84],[6.8,57.96],[7.2,60.36],[7.6,64.04],[8,69],[8.4,75.24],[8.8,82.76],[9.2,91.56],[9.5,99],[9.6,103.6],[10,123]],"tone":"main"},{"type":"segments","pairs":[[9.5,13,9.5,218]],"tone":"second","dashed":true},{"type":"dots","points":[[6.25,56.75]],"tone":"good","big":true},{"type":"rects","boxes":[[1,13,8.5,351]],"tone":"mute"},{"type":"line","points":[[0,130],[0.4,105],[0.5,99],[0.8,95.76],[1.2,92.56],[1.6,90.64],[2,90],[2.4,90.64],[2.8,92.56],[3.2,95.76],[3.6,100.2],[4,106],[4.4,113],[4.8,121.4],[5.2,131],[5.6,141.8],[6,154],[6.4,167.4],[6.8,182.2],[7.2,198.2],[7.6,215.4],[8,234],[8.4,253.8],[8.8,275],[9.2,297.4],[9.6,321],[10,346]],"tone":"main"},{"type":"segments","pairs":[[0.5,13,0.5,351]],"tone":"second","dashed":true},{"type":"dots","points":[[2,90]],"tone":"good","big":true},{"type":"line","points":[[0,154],[0.4,129],[0.8,105.4],[1.2,82.96],[1.5,67],[1.6,66.64],[2,66],[2.4,66.64],[2.8,68.56],[3.2,71.76],[3.6,76.24],[4,82],[4.4,89.04],[4.8,97.36],[5.2,107],[5.6,117.8],[6,130],[6.4,143.4],[6.8,158.2],[7.2,174.2],[7.6,191.4],[8,210],[8.4,229.8],[8.8,251],[9.2,273.4],[9.6,297],[10,322]],"tone":"main"},{"type":"segments","pairs":[[1.5,13,1.5,351]],"tone":"second","dashed":true},{"type":"dots","points":[[2,66]],"tone":"good","big":true},{"type":"line","points":[[0,178],[0.4,153],[0.8,129.4],[1.2,107],[1.6,85.84],[2,66],[2.4,47.44],[2.5,43],[2.8,44.56],[3.2,47.76],[3.6,52.24],[4,58],[4.4,65.04],[4.8,73.36],[5.2,82.96],[5.6,93.84],[6,106],[6.4,119.4],[6.8,134.2],[7.2,150.2],[7.6,167.4],[8,186],[8.4,205.8],[8.8,227],[9.2,249.4],[9.6,273],[10,298]],"tone":"main"},{"type":"segments","pairs":[[2.5,13,2.5,351]],"tone":"second","dashed":true},{"type":"dots","points":[[2.5,43]],"tone":"good","big":true},{"type":"line","points":[[0,202],[0.4,177],[0.8,153.4],[1.2,131],[1.6,109.8],[2,90],[2.4,71.44],[2.8,54.16],[3.2,38.16],[3.5,27],[3.6,28.24],[4,34],[4.4,41.04],[4.8,49.36],[5.2,58.96],[5.6,69.84],[6,82],[6.4,95.44],[6.8,110.2],[7.2,126.2],[7.6,143.4],[8,162],[8.4,181.8],[8.8,203],[9.2,225.4],[9.6,249],[10,274]],"tone":"main"},{"type":"segments","pairs":[[3.5,13,3.5,351]],"tone":"second","dashed":true},{"type":"dots","points":[[3.5,27]],"tone":"good","big":true},{"type":"line","points":[[0,226],[0.4,201],[0.8,177.4],[1.2,155],[1.6,133.8],[2,114],[2.4,95.44],[2.8,78.16],[3.2,62.16],[3.6,47.44],[4,34],[4.4,21.84],[4.5,19],[4.8,25.36],[5.2,34.96],[5.6,45.84],[6,58],[6.4,71.44],[6.8,86.16],[7.2,102.2],[7.6,119.4],[8,138],[8.4,157.8],[8.8,179],[9.2,201.4],[9.6,225],[10,250]],"tone":"main"},{"type":"segments","pairs":[[4.5,13,4.5,351]],"tone":"second","dashed":true},{"type":"line","points":[[0,250],[0.4,225],[0.8,201.4],[1.2,179],[1.6,157.8],[2,138],[2.4,119.4],[2.8,102.2],[3.2,86.16],[3.6,71.44],[4,58],[4.4,45.84],[4.8,34.96],[5.2,25.36],[5.5,19],[5.6,21.84],[6,34],[6.4,47.44],[6.8,62.16],[7.2,78.16],[7.6,95.44],[8,114],[8.4,133.8],[8.8,155],[9.2,177.4],[9.6,201],[10,226]],"tone":"main"},{"type":"segments","pairs":[[5.5,13,5.5,351]],"tone":"second","dashed":true},{"type":"line","points":[[0,274],[0.4,249],[0.8,225.4],[1.2,203],[1.6,181.8],[2,162],[2.4,143.4],[2.8,126.2],[3.2,110.2],[3.6,95.44],[4,82],[4.4,69.84],[4.8,58.96],[5.2,49.36],[5.6,41.04],[6,34],[6.4,28.24],[6.5,27],[6.8,38.16],[7.2,54.16],[7.6,71.44],[8,90],[8.4,109.8],[8.8,131],[9.2,153.4],[9.6,177],[10,202]],"tone":"main"},{"type":"segments","pairs":[[6.5,13,6.5,351]],"tone":"second","dashed":true},{"type":"dots","points":[[6.5,27]],"tone":"good","big":true},{"type":"line","points":[[0,298],[0.4,273],[0.8,249.4],[1.2,227],[1.6,205.8],[2,186],[2.4,167.4],[2.8,150.2],[3.2,134.2],[3.6,119.4],[4,106],[4.4,93.84],[4.8,82.96],[5.2,73.36],[5.6,65.04],[6,58],[6.4,52.24],[6.8,47.76],[7.2,44.56],[7.5,43],[7.6,47.44],[8,66],[8.4,85.84],[8.8,107],[9.2,129.4],[9.6,153],[10,178]],"tone":"main"},{"type":"segments","pairs":[[7.5,13,7.5,351]],"tone":"second","dashed":true},{"type":"dots","points":[[7.5,43]],"tone":"good","big":true},{"type":"line","points":[[0,322],[0.4,297],[0.8,273.4],[1.2,251],[1.6,229.8],[2,210],[2.4,191.4],[2.8,174.2],[3.2,158.2],[3.6,143.4],[4,130],[4.4,117.8],[4.8,107],[5.2,97.36],[5.6,89.04],[6,82],[6.4,76.24],[6.8,71.76],[7.2,68.56],[7.6,66.64],[8,66],[8.4,66.64],[8.5,67],[8.8,82.96],[9.2,105.4],[9.6,129],[10,154]],"tone":"main"},{"type":"segments","pairs":[[8.5,13,8.5,351]],"tone":"second","dashed":true},{"type":"dots","points":[[8,66]],"tone":"good","big":true},{"type":"line","points":[[0,346],[0.4,321],[0.8,297.4],[1.2,275],[1.6,253.8],[2,234],[2.4,215.4],[2.8,198.2],[3.2,182.2],[3.6,167.4],[4,154],[4.4,141.8],[4.8,131],[5.2,121.4],[5.6,113],[6,106],[6.4,100.2],[6.8,95.76],[7.2,92.56],[7.6,90.64],[8,90],[8.4,90.64],[8.8,92.56],[9.2,95.76],[9.5,99],[9.6,105],[10,130]],"tone":"main"},{"type":"segments","pairs":[[9.5,13,9.5,351]],"tone":"second","dashed":true},{"type":"dots","points":[[8,90]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Temple at 0.50, lam -24. The best spot is on a smooth part of the curve. x = 8.00, cost -126.0.","hi-Latn":"Mandir 0.50 par, lam -24. Best spot curve ke smooth hisse par hai. x = 8.00, cost -126.0."},"panels":[{"type":"plot","x":[0,10],"y":[-131,111],"marks":[0,1,2,3,4],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"0.50","tone":"second"},{"label":"best x","value":"8.00","tone":"good"},{"label":"cost","value":"-126.0","tone":"main"}]},{"caption":{"en":"Temple at 1.50, lam -24. The best spot is on a smooth part of the curve. x = 8.00, cost -102.0.","hi-Latn":"Mandir 1.50 par, lam -24. Best spot curve ke smooth hisse par hai. x = 8.00, cost -102.0."},"panels":[{"type":"plot","x":[0,10],"y":[-131,111],"marks":[0,5,6,3,7],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"1.50","tone":"second"},{"label":"best x","value":"8.00","tone":"good"},{"label":"cost","value":"-102.0","tone":"main"}]},{"caption":{"en":"Temple at 2.50, lam -24. The best spot is on a smooth part of the curve. x = 8.00, cost -78.0.","hi-Latn":"Mandir 2.50 par, lam -24. Best spot curve ke smooth hisse par hai. x = 8.00, cost -78.0."},"panels":[{"type":"plot","x":[0,10],"y":[-131,111],"marks":[0,8,9,3,10],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"2.50","tone":"second"},{"label":"best x","value":"8.00","tone":"good"},{"label":"cost","value":"-78.0","tone":"main"}]},{"caption":{"en":"Temple at 3.50, lam -24. The best spot is on a smooth part of the curve. x = 8.00, cost -54.0.","hi-Latn":"Mandir 3.50 par, lam -24. Best spot curve ke smooth hisse par hai. x = 8.00, cost -54.0."},"panels":[{"type":"plot","x":[0,10],"y":[-131,111],"marks":[0,11,12,3,13],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"3.50","tone":"second"},{"label":"best x","value":"8.00","tone":"good"},{"label":"cost","value":"-54.0","tone":"main"}]},{"caption":{"en":"Temple at 4.50, lam -24. The best spot is on a smooth part of the curve. x = 8.00, cost -30.0.","hi-Latn":"Mandir 4.50 par, lam -24. Best spot curve ke smooth hisse par hai. x = 8.00, cost -30.0."},"panels":[{"type":"plot","x":[0,10],"y":[-131,111],"marks":[0,14,15,3,16],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"4.50","tone":"second"},{"label":"best x","value":"8.00","tone":"good"},{"label":"cost","value":"-30.0","tone":"main"}]},{"caption":{"en":"Temple at 5.50, lam -24. The best spot jumped to the other dip. x = 2.00, cost -30.0.","hi-Latn":"Mandir 5.50 par, lam -24. Best spot doosre gaddhe mein kood gaya. x = 2.00, cost -30.0."},"panels":[{"type":"plot","x":[0,10],"y":[-131,111],"marks":[0,17,18,3,19],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"5.50","tone":"second"},{"label":"best x","value":"2.00","tone":"good"},{"label":"cost","value":"-30.0","tone":"main"}]},{"caption":{"en":"Temple at 6.50, lam -24. The best spot is on a smooth part of the curve. x = 2.00, cost -54.0.","hi-Latn":"Mandir 6.50 par, lam -24. Best spot curve ke smooth hisse par hai. x = 2.00, cost -54.0."},"panels":[{"type":"plot","x":[0,10],"y":[-131,111],"marks":[0,20,21,3,22],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"6.50","tone":"second"},{"label":"best x","value":"2.00","tone":"good"},{"label":"cost","value":"-54.0","tone":"main"}]},{"caption":{"en":"Temple at 7.50, lam -24. The best spot is on a smooth part of the curve. x = 2.00, cost -78.0.","hi-Latn":"Mandir 7.50 par, lam -24. Best spot curve ke smooth hisse par hai. x = 2.00, cost -78.0."},"panels":[{"type":"plot","x":[0,10],"y":[-131,111],"marks":[0,23,24,3,25],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"7.50","tone":"second"},{"label":"best x","value":"2.00","tone":"good"},{"label":"cost","value":"-78.0","tone":"main"}]},{"caption":{"en":"Temple at 8.50, lam -24. The best spot is on a smooth part of the curve. x = 2.00, cost -102.0.","hi-Latn":"Mandir 8.50 par, lam -24. Best spot curve ke smooth hisse par hai. x = 2.00, cost -102.0."},"panels":[{"type":"plot","x":[0,10],"y":[-131,111],"marks":[0,26,27,3,28],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"8.50","tone":"second"},{"label":"best x","value":"2.00","tone":"good"},{"label":"cost","value":"-102.0","tone":"main"}]},{"caption":{"en":"Temple at 9.50, lam -24. The best spot is on a smooth part of the curve. x = 2.00, cost -126.0.","hi-Latn":"Mandir 9.50 par, lam -24. Best spot curve ke smooth hisse par hai. x = 2.00, cost -126.0."},"panels":[{"type":"plot","x":[0,10],"y":[-131,111],"marks":[0,29,30,3,31],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"9.50","tone":"second"},{"label":"best x","value":"2.00","tone":"good"},{"label":"cost","value":"-126.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temple at 0.50, lam -10. The best spot is on a smooth part of the curve. x = 6.25, cost -33.2.","hi-Latn":"Mandir 0.50 par, lam -10. Best spot curve ke smooth hisse par hai. x = 6.25, cost -33.2."},"panels":[{"type":"plot","x":[0,10],"y":[-38.25,118],"marks":[32,33,34,35,36],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"0.50","tone":"second"},{"label":"best x","value":"6.25","tone":"good"},{"label":"cost","value":"-33.2","tone":"main"}]},{"caption":{"en":"Temple at 1.50, lam -10. The best spot is on a smooth part of the curve. x = 6.25, cost -23.2.","hi-Latn":"Mandir 1.50 par, lam -10. Best spot curve ke smooth hisse par hai. x = 6.25, cost -23.2."},"panels":[{"type":"plot","x":[0,10],"y":[-38.25,118],"marks":[32,37,38,35,39],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"1.50","tone":"second"},{"label":"best x","value":"6.25","tone":"good"},{"label":"cost","value":"-23.2","tone":"main"}]},{"caption":{"en":"Temple at 2.50, lam -10. The best spot is on a smooth part of the curve. x = 6.25, cost -13.2.","hi-Latn":"Mandir 2.50 par, lam -10. Best spot curve ke smooth hisse par hai. x = 6.25, cost -13.2."},"panels":[{"type":"plot","x":[0,10],"y":[-38.25,118],"marks":[32,40,41,35,42],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"2.50","tone":"second"},{"label":"best x","value":"6.25","tone":"good"},{"label":"cost","value":"-13.2","tone":"main"}]},{"caption":{"en":"Temple at 3.50, lam -10. The best spot is on a smooth part of the curve. x = 6.25, cost -3.2.","hi-Latn":"Mandir 3.50 par, lam -10. Best spot curve ke smooth hisse par hai. x = 6.25, cost -3.2."},"panels":[{"type":"plot","x":[0,10],"y":[-38.25,118],"marks":[32,43,44,35,45],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"3.50","tone":"second"},{"label":"best x","value":"6.25","tone":"good"},{"label":"cost","value":"-3.2","tone":"main"}]},{"caption":{"en":"Temple at 4.50, lam -10. The best spot is on a smooth part of the curve. x = 6.25, cost 6.8.","hi-Latn":"Mandir 4.50 par, lam -10. Best spot curve ke smooth hisse par hai. x = 6.25, cost 6.8."},"panels":[{"type":"plot","x":[0,10],"y":[-38.25,118],"marks":[32,46,47,35,48],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"4.50","tone":"second"},{"label":"best x","value":"6.25","tone":"good"},{"label":"cost","value":"6.8","tone":"main"}]},{"caption":{"en":"Temple at 5.50, lam -10. The best spot jumped to the other dip. x = 3.75, cost 6.8.","hi-Latn":"Mandir 5.50 par, lam -10. Best spot doosre gaddhe mein kood gaya. x = 3.75, cost 6.8."},"panels":[{"type":"plot","x":[0,10],"y":[-38.25,118],"marks":[32,49,50,35,51],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"5.50","tone":"second"},{"label":"best x","value":"3.75","tone":"good"},{"label":"cost","value":"6.8","tone":"main"}]},{"caption":{"en":"Temple at 6.50, lam -10. The best spot is on a smooth part of the curve. x = 3.75, cost -3.2.","hi-Latn":"Mandir 6.50 par, lam -10. Best spot curve ke smooth hisse par hai. x = 3.75, cost -3.2."},"panels":[{"type":"plot","x":[0,10],"y":[-38.25,118],"marks":[32,52,53,35,54],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"6.50","tone":"second"},{"label":"best x","value":"3.75","tone":"good"},{"label":"cost","value":"-3.2","tone":"main"}]},{"caption":{"en":"Temple at 7.50, lam -10. The best spot is on a smooth part of the curve. x = 3.75, cost -13.2.","hi-Latn":"Mandir 7.50 par, lam -10. Best spot curve ke smooth hisse par hai. x = 3.75, cost -13.2."},"panels":[{"type":"plot","x":[0,10],"y":[-38.25,118],"marks":[32,55,56,35,57],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"7.50","tone":"second"},{"label":"best x","value":"3.75","tone":"good"},{"label":"cost","value":"-13.2","tone":"main"}]},{"caption":{"en":"Temple at 8.50, lam -10. The best spot is on a smooth part of the curve. x = 3.75, cost -23.2.","hi-Latn":"Mandir 8.50 par, lam -10. Best spot curve ke smooth hisse par hai. x = 3.75, cost -23.2."},"panels":[{"type":"plot","x":[0,10],"y":[-38.25,118],"marks":[32,58,59,35,60],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"8.50","tone":"second"},{"label":"best x","value":"3.75","tone":"good"},{"label":"cost","value":"-23.2","tone":"main"}]},{"caption":{"en":"Temple at 9.50, lam -10. The best spot is on a smooth part of the curve. x = 3.75, cost -33.2.","hi-Latn":"Mandir 9.50 par, lam -10. Best spot curve ke smooth hisse par hai. x = 3.75, cost -33.2."},"panels":[{"type":"plot","x":[0,10],"y":[-38.25,118],"marks":[32,61,62,35,63],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"9.50","tone":"second"},{"label":"best x","value":"3.75","tone":"good"},{"label":"cost","value":"-33.2","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temple at 0.50, lam 10. The best spot is on a smooth part of the curve. x = 3.75, cost 56.8.","hi-Latn":"Mandir 0.50 par, lam 10. Best spot curve ke smooth hisse par hai. x = 3.75, cost 56.8."},"panels":[{"type":"plot","x":[0,10],"y":[13,218],"marks":[64,65,66,67,68],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"0.50","tone":"second"},{"label":"best x","value":"3.75","tone":"good"},{"label":"cost","value":"56.8","tone":"main"}]},{"caption":{"en":"Temple at 1.50, lam 10. The best spot is on a smooth part of the curve. x = 3.75, cost 46.8.","hi-Latn":"Mandir 1.50 par, lam 10. Best spot curve ke smooth hisse par hai. x = 3.75, cost 46.8."},"panels":[{"type":"plot","x":[0,10],"y":[13,218],"marks":[64,69,70,67,71],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"1.50","tone":"second"},{"label":"best x","value":"3.75","tone":"good"},{"label":"cost","value":"46.8","tone":"main"}]},{"caption":{"en":"Temple at 2.50, lam 10. The best spot is on a smooth part of the curve. x = 3.75, cost 36.8.","hi-Latn":"Mandir 2.50 par, lam 10. Best spot curve ke smooth hisse par hai. x = 3.75, cost 36.8."},"panels":[{"type":"plot","x":[0,10],"y":[13,218],"marks":[64,72,73,67,74],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"2.50","tone":"second"},{"label":"best x","value":"3.75","tone":"good"},{"label":"cost","value":"36.8","tone":"main"}]},{"caption":{"en":"Temple at 3.50, lam 10. The best spot is on a smooth part of the curve. x = 3.75, cost 26.8.","hi-Latn":"Mandir 3.50 par, lam 10. Best spot curve ke smooth hisse par hai. x = 3.75, cost 26.8."},"panels":[{"type":"plot","x":[0,10],"y":[13,218],"marks":[64,75,76,67,77],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"3.50","tone":"second"},{"label":"best x","value":"3.75","tone":"good"},{"label":"cost","value":"26.8","tone":"main"}]},{"caption":{"en":"Temple at 4.50, lam 10. The best spot sits right at the temple. x = 4.50, cost 19.0.","hi-Latn":"Mandir 4.50 par, lam 10. Best spot bilkul mandir par hai. x = 4.50, cost 19.0."},"panels":[{"type":"plot","x":[0,10],"y":[13,218],"marks":[64,78,79,67,80],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"4.50","tone":"second"},{"label":"best x","value":"4.50","tone":"good"},{"label":"cost","value":"19.0","tone":"main"}]},{"caption":{"en":"Temple at 5.50, lam 10. The best spot sits right at the temple. x = 5.50, cost 19.0.","hi-Latn":"Mandir 5.50 par, lam 10. Best spot bilkul mandir par hai. x = 5.50, cost 19.0."},"panels":[{"type":"plot","x":[0,10],"y":[13,218],"marks":[64,81,82,67,83],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"5.50","tone":"second"},{"label":"best x","value":"5.50","tone":"good"},{"label":"cost","value":"19.0","tone":"main"}]},{"caption":{"en":"Temple at 6.50, lam 10. The best spot is on a smooth part of the curve. x = 6.25, cost 26.8.","hi-Latn":"Mandir 6.50 par, lam 10. Best spot curve ke smooth hisse par hai. x = 6.25, cost 26.8."},"panels":[{"type":"plot","x":[0,10],"y":[13,218],"marks":[64,84,85,67,86],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"6.50","tone":"second"},{"label":"best x","value":"6.25","tone":"good"},{"label":"cost","value":"26.8","tone":"main"}]},{"caption":{"en":"Temple at 7.50, lam 10. The best spot is on a smooth part of the curve. x = 6.25, cost 36.8.","hi-Latn":"Mandir 7.50 par, lam 10. Best spot curve ke smooth hisse par hai. x = 6.25, cost 36.8."},"panels":[{"type":"plot","x":[0,10],"y":[13,218],"marks":[64,87,88,67,89],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"7.50","tone":"second"},{"label":"best x","value":"6.25","tone":"good"},{"label":"cost","value":"36.8","tone":"main"}]},{"caption":{"en":"Temple at 8.50, lam 10. The best spot is on a smooth part of the curve. x = 6.25, cost 46.8.","hi-Latn":"Mandir 8.50 par, lam 10. Best spot curve ke smooth hisse par hai. x = 6.25, cost 46.8."},"panels":[{"type":"plot","x":[0,10],"y":[13,218],"marks":[64,90,91,67,92],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"8.50","tone":"second"},{"label":"best x","value":"6.25","tone":"good"},{"label":"cost","value":"46.8","tone":"main"}]},{"caption":{"en":"Temple at 9.50, lam 10. The best spot is on a smooth part of the curve. x = 6.25, cost 56.8.","hi-Latn":"Mandir 9.50 par, lam 10. Best spot curve ke smooth hisse par hai. x = 6.25, cost 56.8."},"panels":[{"type":"plot","x":[0,10],"y":[13,218],"marks":[64,93,94,67,95],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"9.50","tone":"second"},{"label":"best x","value":"6.25","tone":"good"},{"label":"cost","value":"56.8","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temple at 0.50, lam 24. The best spot is on a smooth part of the curve. x = 2.00, cost 90.0.","hi-Latn":"Mandir 0.50 par, lam 24. Best spot curve ke smooth hisse par hai. x = 2.00, cost 90.0."},"panels":[{"type":"plot","x":[0,10],"y":[13,351],"marks":[96,97,98,67,99],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"0.50","tone":"second"},{"label":"best x","value":"2.00","tone":"good"},{"label":"cost","value":"90.0","tone":"main"}]},{"caption":{"en":"Temple at 1.50, lam 24. The best spot is on a smooth part of the curve. x = 2.00, cost 66.0.","hi-Latn":"Mandir 1.50 par, lam 24. Best spot curve ke smooth hisse par hai. x = 2.00, cost 66.0."},"panels":[{"type":"plot","x":[0,10],"y":[13,351],"marks":[96,100,101,67,102],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"1.50","tone":"second"},{"label":"best x","value":"2.00","tone":"good"},{"label":"cost","value":"66.0","tone":"main"}]},{"caption":{"en":"Temple at 2.50, lam 24. The best spot sits right at the temple. x = 2.50, cost 43.0.","hi-Latn":"Mandir 2.50 par, lam 24. Best spot bilkul mandir par hai. x = 2.50, cost 43.0."},"panels":[{"type":"plot","x":[0,10],"y":[13,351],"marks":[96,103,104,67,105],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"2.50","tone":"second"},{"label":"best x","value":"2.50","tone":"good"},{"label":"cost","value":"43.0","tone":"main"}]},{"caption":{"en":"Temple at 3.50, lam 24. The best spot sits right at the temple. x = 3.50, cost 27.0.","hi-Latn":"Mandir 3.50 par, lam 24. Best spot bilkul mandir par hai. x = 3.50, cost 27.0."},"panels":[{"type":"plot","x":[0,10],"y":[13,351],"marks":[96,106,107,67,108],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"3.50","tone":"second"},{"label":"best x","value":"3.50","tone":"good"},{"label":"cost","value":"27.0","tone":"main"}]},{"caption":{"en":"Temple at 4.50, lam 24. The best spot sits right at the temple. x = 4.50, cost 19.0.","hi-Latn":"Mandir 4.50 par, lam 24. Best spot bilkul mandir par hai. x = 4.50, cost 19.0."},"panels":[{"type":"plot","x":[0,10],"y":[13,351],"marks":[96,109,110,67,80],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"4.50","tone":"second"},{"label":"best x","value":"4.50","tone":"good"},{"label":"cost","value":"19.0","tone":"main"}]},{"caption":{"en":"Temple at 5.50, lam 24. The best spot sits right at the temple. x = 5.50, cost 19.0.","hi-Latn":"Mandir 5.50 par, lam 24. Best spot bilkul mandir par hai. x = 5.50, cost 19.0."},"panels":[{"type":"plot","x":[0,10],"y":[13,351],"marks":[96,111,112,67,83],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"5.50","tone":"second"},{"label":"best x","value":"5.50","tone":"good"},{"label":"cost","value":"19.0","tone":"main"}]},{"caption":{"en":"Temple at 6.50, lam 24. The best spot sits right at the temple. x = 6.50, cost 27.0.","hi-Latn":"Mandir 6.50 par, lam 24. Best spot bilkul mandir par hai. x = 6.50, cost 27.0."},"panels":[{"type":"plot","x":[0,10],"y":[13,351],"marks":[96,113,114,67,115],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"6.50","tone":"second"},{"label":"best x","value":"6.50","tone":"good"},{"label":"cost","value":"27.0","tone":"main"}]},{"caption":{"en":"Temple at 7.50, lam 24. The best spot sits right at the temple. x = 7.50, cost 43.0.","hi-Latn":"Mandir 7.50 par, lam 24. Best spot bilkul mandir par hai. x = 7.50, cost 43.0."},"panels":[{"type":"plot","x":[0,10],"y":[13,351],"marks":[96,116,117,67,118],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"7.50","tone":"second"},{"label":"best x","value":"7.50","tone":"good"},{"label":"cost","value":"43.0","tone":"main"}]},{"caption":{"en":"Temple at 8.50, lam 24. The best spot is on a smooth part of the curve. x = 8.00, cost 66.0.","hi-Latn":"Mandir 8.50 par, lam 24. Best spot curve ke smooth hisse par hai. x = 8.00, cost 66.0."},"panels":[{"type":"plot","x":[0,10],"y":[13,351],"marks":[96,119,120,67,121],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"8.50","tone":"second"},{"label":"best x","value":"8.00","tone":"good"},{"label":"cost","value":"66.0","tone":"main"}]},{"caption":{"en":"Temple at 9.50, lam 24. The best spot is on a smooth part of the curve. x = 8.00, cost 90.0.","hi-Latn":"Mandir 9.50 par, lam 24. Best spot curve ke smooth hisse par hai. x = 8.00, cost 90.0."},"panels":[{"type":"plot","x":[0,10],"y":[13,351],"marks":[96,122,123,67,124],"xLabel":"x (road)","yLabel":"f(x)"}],"readouts":[{"label":"temple c","value":"9.50","tone":"second"},{"label":"best x","value":"8.00","tone":"good"},{"label":"cost","value":"90.0","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you minimise a weighted sum of squares plus lam times one absolute value on an interval, even when lam is negative?",
+    "back": "Squash the squares into total weight, mean and the cost at the mean. Each side of the kink is a parabola: bring its lowest point into its own piece, add ends and kink, compare the true costs."
+  },
+  "related": [
+    "ml-same-net-lightest-weights",
+    "ml-steps-until-loss-stays-low"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuan: kisi ki khinch, kisi ka dhakka",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `n` aur `q` ki, ek line `a` ki `n` values ki, ek line `w` ki `n` values ki, aur phir `q` lines jinme `c`, `lam`, `lo` aur `hi` hain.",
+      "output_format": "Har offer ke liye ek line: spot 9 decimals ke saath aur cost 6 decimals ke saath. Spot interval mein hona chahiye, aur aapki chhapi cost aur aapke spot ki asli cost, dono sabse kam cost se `0.000001` ke andar hon, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000, the sum of n over all cases ≤ 30000`\n- `1 ≤ q ≤ 8000, the sum of q over all cases ≤ 8000`\n- `-1000000 ≤ a, c, lo, hi ≤ 1000000, at most 3 decimals, lo ≤ hi`\n- `0 ≤ w ≤ 100, whole numbers`\n- `-100000000 ≤ lam ≤ 100000000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ghar aur ek offer hamesha hota hai.",
+        "multiple_answers": "Sabse kam cost wala koi bhi spot chalega.",
+        "floating": "Cost 0.000001 ki chhoot ke saath dekhi jaati hai, absolute ya relative."
+      },
+      "hints": [
+        "Ghar kitne bhi hon, unka cost wala hissa ek hi parabola hai. Kaunse teen numbers use poora bata dete hain?",
+        "Sadak ko `c` par kaato. Har taraf absolute value ek seedhi line hai, isliye har taraf ek parabola hai jiska apna sabse neecha point hai, jise us taraf ke interval ke tukde ke andar laana hota hai.",
+        "Negative `lam` par dono taraf gaddha ho sakta hai, aur interval gehre wale ko kaat sakta hai. Isliye pehle har taraf ka neecha point uske apne tukde mein lao, dono ends aur kink jodo, aur tabhi asli costs compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Mandir ke har taraf cost ka ek hi gaddha hai, isliye har taraf ko teen hisson mein baant kar chhota karo aur har baar saare gharon par cost jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gharon ko kul weight, weighted mean aur us mean ki cost mein samet lo; phir har offer ke sirf paanch possible best spots hain, aur saare offers ke liye unki asli costs ek saath compare hoti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf gharon ki cost 50 + 2(x - 5)^2 hai. Offer 1 mein balance x = 6 par hai: 52 + 4 * 2 = 60. Offer 2 mein khinchav kuen ko mandir par hi rok leta hai: 50.5. Offer 3 mein kuan 7 tak jaana chahta hai par interval 6 par khatam hai: 52 - 8 * 2 = 36."
+            },
+            {
+              "explanation": "Case 1 mein koi ghar nahi gina jaata, isliye kuan sabse door wale kinare par jaata hai: -2 * 7 = -14. Case 2 ke pehle offer mein mandir ka hissa nahi hai aur 4 ghar ke sabse paas hai: 3 * 4 = 12. Doosre mein x = 2 ki cost 0 - 6 = -6 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Sadak par kuen ki cost ek curve hai jiska mandir par nukeela kona hai. Mandir baayein se daayein chalta hai, aur allowed hisse mein curve ka sabse neecha point kabhi chipakta hai, kabhi koodta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Weighted squares ka sum plus lam guna ek absolute value ko interval par kaise minimise karein, chahe lam negative ho?",
+        "back": "Squares ko total weight, mean aur mean ki cost mein samet lo. Kink ke har taraf ek parabola hai: uska neecha point usi tukde mein lao, ends aur kink jodo, asli costs compare karo."
+      }
+    }
+  }
+}

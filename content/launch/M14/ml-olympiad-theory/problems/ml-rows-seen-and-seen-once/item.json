@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rows-seen-and-seen-once",
+  "version": 1,
+  "title": "Rows seen at all, rows seen only once",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1830,
+  "tags": {
+    "topics": [
+      "numpy",
+      "bootstrap",
+      "expected-values",
+      "numerical-stability"
+    ],
+    "patterns": [
+      "linearity-of-expectation",
+      "log1p-expm1"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic idea is the expected number of distinct items in a weighted bootstrap sample.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Olympiad theory",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `g` and `m`; the `g` values of `c`; the `g` values of `w`.",
+  "output_format": "For every case one line: `D` and `S`, both printed as `%.9e`. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ g ≤ 30000, the sum of g over all cases ≤ 30000`\n- `0 ≤ m ≤ 1000000000000`\n- `1 ≤ c ≤ 1000000000000, whole numbers`\n- `0 ≤ w ≤ 1000000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "m",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000
+    },
+    {
+      "name": "c",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With m = 0 both answers are 0.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-powers-of-one-minus-tiny.py"
+      },
+      "expect": "WA",
+      "why": "Computes 1 - p first; for a chance near 1e-13 most digits are gone, and near 1e-17 the row seems never to be drawn."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rare-event-shortcut.py"
+      },
+      "expect": "WA",
+      "why": "Uses e to the minus m p, which is only a limit for small chances and is wrong for a heavy row or a small bag."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-draw-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Once a row has taken one draw, only m - 1 draws are left that must miss it, not m."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-by-kind.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the sum of the kinds' weights and forgets that every kind stands for many rows."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 2\n2\n1\n2 3\n1 2\n2 1\n",
+          "expected": "1.500000000e+00 1.000000000e+00\n2.031250000e+00 1.218750000e+00\n",
+          "explanation": "Case 1: two equal rows and two draws give the same row twice half of the time, so 1.5 rows are seen and 1 is seen once on average. In case 2 the chances are 0.5, 0.25, 0.25: D = 0.875 + 2 * 0.578125 and S = 0.375 + 2 * 0.421875."
+        },
+        {
+          "input": "2\n2 0\n3 1\n5 2\n1 1000000000000\n1000000000000\n7\n",
+          "expected": "0.000000000e+00 0.000000000e+00\n6.321205588e+11 3.678794412e+11\n",
+          "explanation": "No draws, no rows. In case 2 a trillion equal rows get a trillion draws: about 1 - 1/e of them are seen and about 1/e are seen exactly once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n5\n",
+          "note": "one row, one draw"
+        },
+        {
+          "input": "1\n1 1000000000000\n1\n1\n",
+          "note": "one row, many draws"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1000000000000\n1000000000000 1000000000000\n1000000 999999\n",
+          "note": "the largest numbers everywhere"
+        },
+        {
+          "input": "1\n2 1\n1000000000000 1000000000000\n1 1000000\n",
+          "note": "one draw from a huge table"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4\n1000000 1 2\n0 1 3\n",
+          "note": "rows of weight zero are never drawn"
+        },
+        {
+          "input": "2\n3 1\n5 1 7\n0 9 0\n3 6\n5 1 7\n0 9 0\n",
+          "note": "only one row can be drawn, the others weigh nothing"
+        },
+        {
+          "input": "1\n1 0\n1\n3\n",
+          "note": "no draws, with a sure row"
+        },
+        {
+          "input": "1\n2 1000\n1 1\n1000000 1\n",
+          "note": "one row takes nearly every draw"
+        },
+        {
+          "input": "2\n1 1000\n1000000000000\n1\n2 100000\n1000000000000 1000\n3 1000000\n",
+          "note": "few draws from very many rows: almost every draw is a new row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          4,
+          "small"
+        ],
+        [
+          12,
+          60,
+          7,
+          "small"
+        ],
+        [
+          13,
+          40,
+          5,
+          "heavy"
+        ],
+        [
+          14,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          3,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          15,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          1000,
+          "tiny"
+        ],
+        [
+          32,
+          60,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The rows get in each other's way, yet an average of a sum is the sum of the averages. What is the chance that one given row is never drawn?",
+    "With chance `p` a row stays unseen with $(1 - p)^m$ and is seen exactly once with $m p (1 - p)^{m-1}$. Add these over all rows, `c[i]` equal ones at a time.",
+    "For `p` near 1e-17 the computer thinks `1 - p` is 1. Work with the logarithm of `1 - p`, for which NumPy has a function that takes the small number itself, and there is a partner for \"e to the x, minus 1\". Then look at the one row whose chance is exactly 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(g) steps with 80-digit numbers",
+      "space": "O(g)",
+      "summary": "Take every kind with 80 decimal digits, so that one minus a tiny chance is kept exactly enough, and raise it to the power directly."
+    },
+    {
+      "name": "optimal",
+      "time": "O(g)",
+      "space": "O(g)",
+      "summary": "Add up each row's own chance to be seen, and to be seen once, and take the powers through log1p and expm1 so that tiny chances keep all their digits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight rows with how often each was drawn, one more draw in every step. Below, two smooth curves give the average number of rows seen and seen exactly once, and dots show this one bag beside them.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"weights","kind":"choice","label":{"en":"Weights","hi-Latn":"Weights"},"values":["even","uneven","one heavy"],"start":1}],"marks":[{"type":"line","points":[[0,0],[1,1],[2,1.875],[3,2.641],[4,3.311],[5,3.897],[6,4.41],[7,4.858],[8,5.251],[9,5.595],[10,5.895],[11,6.158],[12,6.389],[13,6.59],[14,6.766]],"tone":"second","dashed":true},{"type":"line","points":[[0,0],[1,1],[2,1.75],[3,2.297],[4,2.68],[5,2.931],[6,3.077],[7,3.142],[8,3.142],[9,3.092],[10,3.007],[11,2.894],[12,2.762],[13,2.618],[14,2.467]],"tone":"good","dashed":true},{"type":"dots","points":[[0,0]],"tone":"second","big":true},{"type":"dots","points":[[0,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,1]],"tone":"second","big":true},{"type":"dots","points":[[1,1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[2,2]],"tone":"second","big":true},{"type":"dots","points":[[2,2]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,3]],"tone":"second","big":true},{"type":"dots","points":[[3,3]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4,4]],"tone":"second","big":true},{"type":"dots","points":[[4,4]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,4]],"tone":"second","big":true},{"type":"dots","points":[[5,3]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,4]],"tone":"second","big":true},{"type":"dots","points":[[6,2]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[7,5]],"tone":"second","big":true},{"type":"dots","points":[[7,3]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[8,6]],"tone":"second","big":true},{"type":"dots","points":[[8,4]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[9,6]],"tone":"second","big":true},{"type":"dots","points":[[9,4]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[10,6]],"tone":"second","big":true},{"type":"dots","points":[[10,4]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[11,6]],"tone":"second","big":true},{"type":"dots","points":[[11,4]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[12,6]],"tone":"second","big":true},{"type":"dots","points":[[12,3]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[13,6]],"tone":"second","big":true},{"type":"dots","points":[[13,2]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[14,7]],"tone":"second","big":true},{"type":"dots","points":[[14,3]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,0],[1,1],[2,1.815],[3,2.487],[4,3.048],[5,3.522],[6,3.927],[7,4.276],[8,4.58],[9,4.846],[10,5.082],[11,5.293],[12,5.481],[13,5.651],[14,5.805]],"tone":"second","dashed":true},{"type":"line","points":[[0,0],[1,1],[2,1.63],[3,2.016],[4,2.245],[5,2.37],[6,2.428],[7,2.443],[8,2.431],[9,2.401],[10,2.36],[11,2.313],[12,2.262],[13,2.208],[14,2.154]],"tone":"good","dashed":true},{"type":"dots","points":[[6,5]],"tone":"second","big":true},{"type":"dots","points":[[6,4]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[7,6]],"tone":"second","big":true},{"type":"dots","points":[[7,5]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[8,7]],"tone":"second","big":true},{"type":"dots","points":[[8,6]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[9,7]],"tone":"second","big":true},{"type":"dots","points":[[9,5]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[10,7]],"tone":"second","big":true},{"type":"dots","points":[[11,7]],"tone":"second","big":true},{"type":"dots","points":[[11,3]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[12,7]],"tone":"second","big":true},{"type":"dots","points":[[12,2]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[13,7]],"tone":"second","big":true},{"type":"dots","points":[[13,1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[14,1]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,0],[1,1],[2,1.273],[3,1.434],[4,1.577],[5,1.714],[6,1.847],[7,1.978],[8,2.106],[9,2.232],[10,2.355],[11,2.475],[12,2.592],[13,2.707],[14,2.82]],"tone":"second","dashed":true},{"type":"line","points":[[0,0],[1,1],[2,0.545],[3,0.4846],[4,0.5698],[5,0.6854],[6,0.8029],[7,0.9164],[8,1.025],[9,1.129],[10,1.227],[11,1.321],[12,1.411],[13,1.496],[14,1.577]],"tone":"good","dashed":true},{"type":"dots","points":[[2,1]],"tone":"second","big":true},{"type":"dots","points":[[2,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,1]],"tone":"second","big":true},{"type":"dots","points":[[3,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4,2]],"tone":"second","big":true},{"type":"dots","points":[[4,1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,2]],"tone":"second","big":true},{"type":"dots","points":[[5,1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,3]],"tone":"second","big":true},{"type":"dots","points":[[7,3]],"tone":"second","big":true},{"type":"dots","points":[[7,2]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[8,3]],"tone":"second","big":true},{"type":"dots","points":[[8,2]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[9,3]],"tone":"second","big":true},{"type":"dots","points":[[9,1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[10,3]],"tone":"second","big":true},{"type":"dots","points":[[10,1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[11,4]],"tone":"second","big":true},{"type":"dots","points":[[11,2]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[12,4]],"tone":"second","big":true},{"type":"dots","points":[[13,4]],"tone":"second","big":true},{"type":"dots","points":[[14,4]],"tone":"second","big":true},{"type":"dots","points":[[14,2]],"tone":"good","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"The bag is empty. Seen 0 (average 0.00), seen once 0 (average 0.00).","hi-Latn":"Bag khaali hai. Dikhin 0 (average 0.00), ek baar 0 (average 0.00)."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,2,3],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"0","tone":"main"},{"label":"seen","value":"0","tone":"second"},{"label":"once","value":"0","tone":"good"}]},{"caption":{"en":"Draw 1 takes row 4, now 1 times. Seen 1 (average 1.00), seen once 1 (average 1.00).","hi-Latn":"Draw 1 mein row 4 uthi, ab tak 1 baar. Dikhin 1 (average 1.00), ek baar 1 (average 1.00)."},"panels":[{"type":"cells","rows":[[0,0,0,0,1,0,0,0]],"tones":[[null,null,null,null,"good",null,null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,4,5],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"1","tone":"main"},{"label":"seen","value":"1","tone":"second"},{"label":"once","value":"1","tone":"good"}]},{"caption":{"en":"Draw 2 takes row 5, now 1 times. Seen 2 (average 1.88), seen once 2 (average 1.75).","hi-Latn":"Draw 2 mein row 5 uthi, ab tak 1 baar. Dikhin 2 (average 1.88), ek baar 2 (average 1.75)."},"panels":[{"type":"cells","rows":[[0,0,0,0,1,1,0,0]],"tones":[[null,null,null,null,"good","good",null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,6,7],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"2","tone":"main"},{"label":"seen","value":"2","tone":"second"},{"label":"once","value":"2","tone":"good"}]},{"caption":{"en":"Draw 3 takes row 6, now 1 times. Seen 3 (average 2.64), seen once 3 (average 2.30).","hi-Latn":"Draw 3 mein row 6 uthi, ab tak 1 baar. Dikhin 3 (average 2.64), ek baar 3 (average 2.30)."},"panels":[{"type":"cells","rows":[[0,0,0,0,1,1,1,0]],"tones":[[null,null,null,null,"good","good","good",null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,8,9],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"3","tone":"main"},{"label":"seen","value":"3","tone":"second"},{"label":"once","value":"3","tone":"good"}]},{"caption":{"en":"Draw 4 takes row 7, now 1 times. Seen 4 (average 3.31), seen once 4 (average 2.68).","hi-Latn":"Draw 4 mein row 7 uthi, ab tak 1 baar. Dikhin 4 (average 3.31), ek baar 4 (average 2.68)."},"panels":[{"type":"cells","rows":[[0,0,0,0,1,1,1,1]],"tones":[[null,null,null,null,"good","good","good","good"]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,10,11],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"4","tone":"main"},{"label":"seen","value":"4","tone":"second"},{"label":"once","value":"4","tone":"good"}]},{"caption":{"en":"Draw 5 takes row 5, now 2 times. Seen 4 (average 3.90), seen once 3 (average 2.93).","hi-Latn":"Draw 5 mein row 5 uthi, ab tak 2 baar. Dikhin 4 (average 3.90), ek baar 3 (average 2.93)."},"panels":[{"type":"cells","rows":[[0,0,0,0,1,2,1,1]],"tones":[[null,null,null,null,"good","second","good","good"]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,12,13],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"5","tone":"main"},{"label":"seen","value":"4","tone":"second"},{"label":"once","value":"3","tone":"good"}]},{"caption":{"en":"Draw 6 takes row 7, now 2 times. Seen 4 (average 4.41), seen once 2 (average 3.08).","hi-Latn":"Draw 6 mein row 7 uthi, ab tak 2 baar. Dikhin 4 (average 4.41), ek baar 2 (average 3.08)."},"panels":[{"type":"cells","rows":[[0,0,0,0,1,2,1,2]],"tones":[[null,null,null,null,"good","second","good","second"]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,14,15],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"6","tone":"main"},{"label":"seen","value":"4","tone":"second"},{"label":"once","value":"2","tone":"good"}]},{"caption":{"en":"Draw 7 takes row 0, now 1 times. Seen 5 (average 4.86), seen once 3 (average 3.14).","hi-Latn":"Draw 7 mein row 0 uthi, ab tak 1 baar. Dikhin 5 (average 4.86), ek baar 3 (average 3.14)."},"panels":[{"type":"cells","rows":[[1,0,0,0,1,2,1,2]],"tones":[["good",null,null,null,"good","second","good","second"]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,16,17],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"7","tone":"main"},{"label":"seen","value":"5","tone":"second"},{"label":"once","value":"3","tone":"good"}]},{"caption":{"en":"Draw 8 takes row 3, now 1 times. Seen 6 (average 5.25), seen once 4 (average 3.14).","hi-Latn":"Draw 8 mein row 3 uthi, ab tak 1 baar. Dikhin 6 (average 5.25), ek baar 4 (average 3.14)."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,2,1,2]],"tones":[["good",null,null,"good","good","second","good","second"]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,18,19],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"8","tone":"main"},{"label":"seen","value":"6","tone":"second"},{"label":"once","value":"4","tone":"good"}]},{"caption":{"en":"Draw 9 takes row 7, now 3 times. Seen 6 (average 5.59), seen once 4 (average 3.09).","hi-Latn":"Draw 9 mein row 7 uthi, ab tak 3 baar. Dikhin 6 (average 5.59), ek baar 4 (average 3.09)."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,2,1,3]],"tones":[["good",null,null,"good","good","second","good","second"]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,20,21],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"9","tone":"main"},{"label":"seen","value":"6","tone":"second"},{"label":"once","value":"4","tone":"good"}]},{"caption":{"en":"Draw 10 takes row 5, now 3 times. Seen 6 (average 5.90), seen once 4 (average 3.01).","hi-Latn":"Draw 10 mein row 5 uthi, ab tak 3 baar. Dikhin 6 (average 5.90), ek baar 4 (average 3.01)."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,3,1,3]],"tones":[["good",null,null,"good","good","second","good","second"]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,22,23],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"10","tone":"main"},{"label":"seen","value":"6","tone":"second"},{"label":"once","value":"4","tone":"good"}]},{"caption":{"en":"Draw 11 takes row 7, now 4 times. Seen 6 (average 6.16), seen once 4 (average 2.89).","hi-Latn":"Draw 11 mein row 7 uthi, ab tak 4 baar. Dikhin 6 (average 6.16), ek baar 4 (average 2.89)."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,3,1,4]],"tones":[["good",null,null,"good","good","second","good","second"]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,24,25],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"11","tone":"main"},{"label":"seen","value":"6","tone":"second"},{"label":"once","value":"4","tone":"good"}]},{"caption":{"en":"Draw 12 takes row 0, now 2 times. Seen 6 (average 6.39), seen once 3 (average 2.76).","hi-Latn":"Draw 12 mein row 0 uthi, ab tak 2 baar. Dikhin 6 (average 6.39), ek baar 3 (average 2.76)."},"panels":[{"type":"cells","rows":[[2,0,0,1,1,3,1,4]],"tones":[["second",null,null,"good","good","second","good","second"]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,26,27],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"12","tone":"main"},{"label":"seen","value":"6","tone":"second"},{"label":"once","value":"3","tone":"good"}]},{"caption":{"en":"Draw 13 takes row 3, now 2 times. Seen 6 (average 6.59), seen once 2 (average 2.62).","hi-Latn":"Draw 13 mein row 3 uthi, ab tak 2 baar. Dikhin 6 (average 6.59), ek baar 2 (average 2.62)."},"panels":[{"type":"cells","rows":[[2,0,0,2,1,3,1,4]],"tones":[["second",null,null,"second","good","second","good","second"]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,28,29],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"13","tone":"main"},{"label":"seen","value":"6","tone":"second"},{"label":"once","value":"2","tone":"good"}]},{"caption":{"en":"Draw 14 takes row 1, now 1 times. Seen 7 (average 6.77), seen once 3 (average 2.47).","hi-Latn":"Draw 14 mein row 1 uthi, ab tak 1 baar. Dikhin 7 (average 6.77), ek baar 3 (average 2.47)."},"panels":[{"type":"cells","rows":[[2,1,0,2,1,3,1,4]],"tones":[["second","good",null,"second","good","second","good","second"]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[0,1,30,31],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"14","tone":"main"},{"label":"seen","value":"7","tone":"second"},{"label":"once","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"The bag is empty. Seen 0 (average 0.00), seen once 0 (average 0.00).","hi-Latn":"Bag khaali hai. Dikhin 0 (average 0.00), ek baar 0 (average 0.00)."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,2,3],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"0","tone":"main"},{"label":"seen","value":"0","tone":"second"},{"label":"once","value":"0","tone":"good"}]},{"caption":{"en":"Draw 1 takes row 2, now 1 times. Seen 1 (average 1.00), seen once 1 (average 1.00).","hi-Latn":"Draw 1 mein row 2 uthi, ab tak 1 baar. Dikhin 1 (average 1.00), ek baar 1 (average 1.00)."},"panels":[{"type":"cells","rows":[[0,0,1,0,0,0,0,0]],"tones":[[null,null,"good",null,null,null,null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,4,5],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"1","tone":"main"},{"label":"seen","value":"1","tone":"second"},{"label":"once","value":"1","tone":"good"}]},{"caption":{"en":"Draw 2 takes row 3, now 1 times. Seen 2 (average 1.81), seen once 2 (average 1.63).","hi-Latn":"Draw 2 mein row 3 uthi, ab tak 1 baar. Dikhin 2 (average 1.81), ek baar 2 (average 1.63)."},"panels":[{"type":"cells","rows":[[0,0,1,1,0,0,0,0]],"tones":[[null,null,"good","good",null,null,null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,6,7],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"2","tone":"main"},{"label":"seen","value":"2","tone":"second"},{"label":"once","value":"2","tone":"good"}]},{"caption":{"en":"Draw 3 takes row 4, now 1 times. Seen 3 (average 2.49), seen once 3 (average 2.02).","hi-Latn":"Draw 3 mein row 4 uthi, ab tak 1 baar. Dikhin 3 (average 2.49), ek baar 3 (average 2.02)."},"panels":[{"type":"cells","rows":[[0,0,1,1,1,0,0,0]],"tones":[[null,null,"good","good","good",null,null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,8,9],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"3","tone":"main"},{"label":"seen","value":"3","tone":"second"},{"label":"once","value":"3","tone":"good"}]},{"caption":{"en":"Draw 4 takes row 6, now 1 times. Seen 4 (average 3.05), seen once 4 (average 2.24).","hi-Latn":"Draw 4 mein row 6 uthi, ab tak 1 baar. Dikhin 4 (average 3.05), ek baar 4 (average 2.24)."},"panels":[{"type":"cells","rows":[[0,0,1,1,1,0,1,0]],"tones":[[null,null,"good","good","good",null,"good",null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,10,11],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"4","tone":"main"},{"label":"seen","value":"4","tone":"second"},{"label":"once","value":"4","tone":"good"}]},{"caption":{"en":"Draw 5 takes row 3, now 2 times. Seen 4 (average 3.52), seen once 3 (average 2.37).","hi-Latn":"Draw 5 mein row 3 uthi, ab tak 2 baar. Dikhin 4 (average 3.52), ek baar 3 (average 2.37)."},"panels":[{"type":"cells","rows":[[0,0,1,2,1,0,1,0]],"tones":[[null,null,"good","second","good",null,"good",null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,12,13],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"5","tone":"main"},{"label":"seen","value":"4","tone":"second"},{"label":"once","value":"3","tone":"good"}]},{"caption":{"en":"Draw 6 takes row 5, now 1 times. Seen 5 (average 3.93), seen once 4 (average 2.43).","hi-Latn":"Draw 6 mein row 5 uthi, ab tak 1 baar. Dikhin 5 (average 3.93), ek baar 4 (average 2.43)."},"panels":[{"type":"cells","rows":[[0,0,1,2,1,1,1,0]],"tones":[[null,null,"good","second","good","good","good",null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,34,35],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"6","tone":"main"},{"label":"seen","value":"5","tone":"second"},{"label":"once","value":"4","tone":"good"}]},{"caption":{"en":"Draw 7 takes row 0, now 1 times. Seen 6 (average 4.28), seen once 5 (average 2.44).","hi-Latn":"Draw 7 mein row 0 uthi, ab tak 1 baar. Dikhin 6 (average 4.28), ek baar 5 (average 2.44)."},"panels":[{"type":"cells","rows":[[1,0,1,2,1,1,1,0]],"tones":[["good",null,"good","second","good","good","good",null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,36,37],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"7","tone":"main"},{"label":"seen","value":"6","tone":"second"},{"label":"once","value":"5","tone":"good"}]},{"caption":{"en":"Draw 8 takes row 1, now 1 times. Seen 7 (average 4.58), seen once 6 (average 2.43).","hi-Latn":"Draw 8 mein row 1 uthi, ab tak 1 baar. Dikhin 7 (average 4.58), ek baar 6 (average 2.43)."},"panels":[{"type":"cells","rows":[[1,1,1,2,1,1,1,0]],"tones":[["good","good","good","second","good","good","good",null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,38,39],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"8","tone":"main"},{"label":"seen","value":"7","tone":"second"},{"label":"once","value":"6","tone":"good"}]},{"caption":{"en":"Draw 9 takes row 6, now 2 times. Seen 7 (average 4.85), seen once 5 (average 2.40).","hi-Latn":"Draw 9 mein row 6 uthi, ab tak 2 baar. Dikhin 7 (average 4.85), ek baar 5 (average 2.40)."},"panels":[{"type":"cells","rows":[[1,1,1,2,1,1,2,0]],"tones":[["good","good","good","second","good","good","second",null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,40,41],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"9","tone":"main"},{"label":"seen","value":"7","tone":"second"},{"label":"once","value":"5","tone":"good"}]},{"caption":{"en":"Draw 10 takes row 2, now 2 times. Seen 7 (average 5.08), seen once 4 (average 2.36).","hi-Latn":"Draw 10 mein row 2 uthi, ab tak 2 baar. Dikhin 7 (average 5.08), ek baar 4 (average 2.36)."},"panels":[{"type":"cells","rows":[[1,1,2,2,1,1,2,0]],"tones":[["good","good","second","second","good","good","second",null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,42,23],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"10","tone":"main"},{"label":"seen","value":"7","tone":"second"},{"label":"once","value":"4","tone":"good"}]},{"caption":{"en":"Draw 11 takes row 5, now 2 times. Seen 7 (average 5.29), seen once 3 (average 2.31).","hi-Latn":"Draw 11 mein row 5 uthi, ab tak 2 baar. Dikhin 7 (average 5.29), ek baar 3 (average 2.31)."},"panels":[{"type":"cells","rows":[[1,1,2,2,1,2,2,0]],"tones":[["good","good","second","second","good","second","second",null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,43,44],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"11","tone":"main"},{"label":"seen","value":"7","tone":"second"},{"label":"once","value":"3","tone":"good"}]},{"caption":{"en":"Draw 12 takes row 0, now 2 times. Seen 7 (average 5.48), seen once 2 (average 2.26).","hi-Latn":"Draw 12 mein row 0 uthi, ab tak 2 baar. Dikhin 7 (average 5.48), ek baar 2 (average 2.26)."},"panels":[{"type":"cells","rows":[[2,1,2,2,1,2,2,0]],"tones":[["second","good","second","second","good","second","second",null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,45,46],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"12","tone":"main"},{"label":"seen","value":"7","tone":"second"},{"label":"once","value":"2","tone":"good"}]},{"caption":{"en":"Draw 13 takes row 1, now 2 times. Seen 7 (average 5.65), seen once 1 (average 2.21).","hi-Latn":"Draw 13 mein row 1 uthi, ab tak 2 baar. Dikhin 7 (average 5.65), ek baar 1 (average 2.21)."},"panels":[{"type":"cells","rows":[[2,2,2,2,1,2,2,0]],"tones":[["second","second","second","second","good","second","second",null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,47,48],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"13","tone":"main"},{"label":"seen","value":"7","tone":"second"},{"label":"once","value":"1","tone":"good"}]},{"caption":{"en":"Draw 14 takes row 0, now 3 times. Seen 7 (average 5.80), seen once 1 (average 2.15).","hi-Latn":"Draw 14 mein row 0 uthi, ab tak 3 baar. Dikhin 7 (average 5.80), ek baar 1 (average 2.15)."},"panels":[{"type":"cells","rows":[[3,2,2,2,1,2,2,0]],"tones":[["second","second","second","second","good","second","second",null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[32,33,30,49],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"14","tone":"main"},{"label":"seen","value":"7","tone":"second"},{"label":"once","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The bag is empty. Seen 0 (average 0.00), seen once 0 (average 0.00).","hi-Latn":"Bag khaali hai. Dikhin 0 (average 0.00), ek baar 0 (average 0.00)."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,2,3],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"0","tone":"main"},{"label":"seen","value":"0","tone":"second"},{"label":"once","value":"0","tone":"good"}]},{"caption":{"en":"Draw 1 takes row 0, now 1 times. Seen 1 (average 1.00), seen once 1 (average 1.00).","hi-Latn":"Draw 1 mein row 0 uthi, ab tak 1 baar. Dikhin 1 (average 1.00), ek baar 1 (average 1.00)."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0]],"tones":[["good",null,null,null,null,null,null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,4,5],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"1","tone":"main"},{"label":"seen","value":"1","tone":"second"},{"label":"once","value":"1","tone":"good"}]},{"caption":{"en":"Draw 2 takes row 0, now 2 times. Seen 1 (average 1.27), seen once 0 (average 0.55).","hi-Latn":"Draw 2 mein row 0 uthi, ab tak 2 baar. Dikhin 1 (average 1.27), ek baar 0 (average 0.55)."},"panels":[{"type":"cells","rows":[[2,0,0,0,0,0,0,0]],"tones":[["second",null,null,null,null,null,null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,52,53],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"2","tone":"main"},{"label":"seen","value":"1","tone":"second"},{"label":"once","value":"0","tone":"good"}]},{"caption":{"en":"Draw 3 takes row 0, now 3 times. Seen 1 (average 1.43), seen once 0 (average 0.48).","hi-Latn":"Draw 3 mein row 0 uthi, ab tak 3 baar. Dikhin 1 (average 1.43), ek baar 0 (average 0.48)."},"panels":[{"type":"cells","rows":[[3,0,0,0,0,0,0,0]],"tones":[["second",null,null,null,null,null,null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,54,55],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"3","tone":"main"},{"label":"seen","value":"1","tone":"second"},{"label":"once","value":"0","tone":"good"}]},{"caption":{"en":"Draw 4 takes row 5, now 1 times. Seen 2 (average 1.58), seen once 1 (average 0.57).","hi-Latn":"Draw 4 mein row 5 uthi, ab tak 1 baar. Dikhin 2 (average 1.58), ek baar 1 (average 0.57)."},"panels":[{"type":"cells","rows":[[3,0,0,0,0,1,0,0]],"tones":[["second",null,null,null,null,"good",null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,56,57],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"4","tone":"main"},{"label":"seen","value":"2","tone":"second"},{"label":"once","value":"1","tone":"good"}]},{"caption":{"en":"Draw 5 takes row 0, now 4 times. Seen 2 (average 1.71), seen once 1 (average 0.69).","hi-Latn":"Draw 5 mein row 0 uthi, ab tak 4 baar. Dikhin 2 (average 1.71), ek baar 1 (average 0.69)."},"panels":[{"type":"cells","rows":[[4,0,0,0,0,1,0,0]],"tones":[["second",null,null,null,null,"good",null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,58,59],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"5","tone":"main"},{"label":"seen","value":"2","tone":"second"},{"label":"once","value":"1","tone":"good"}]},{"caption":{"en":"Draw 6 takes row 4, now 1 times. Seen 3 (average 1.85), seen once 2 (average 0.80).","hi-Latn":"Draw 6 mein row 4 uthi, ab tak 1 baar. Dikhin 3 (average 1.85), ek baar 2 (average 0.80)."},"panels":[{"type":"cells","rows":[[4,0,0,0,1,1,0,0]],"tones":[["second",null,null,null,"good","good",null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,60,15],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"6","tone":"main"},{"label":"seen","value":"3","tone":"second"},{"label":"once","value":"2","tone":"good"}]},{"caption":{"en":"Draw 7 takes row 0, now 5 times. Seen 3 (average 1.98), seen once 2 (average 0.92).","hi-Latn":"Draw 7 mein row 0 uthi, ab tak 5 baar. Dikhin 3 (average 1.98), ek baar 2 (average 0.92)."},"panels":[{"type":"cells","rows":[[5,0,0,0,1,1,0,0]],"tones":[["second",null,null,null,"good","good",null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,61,62],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"7","tone":"main"},{"label":"seen","value":"3","tone":"second"},{"label":"once","value":"2","tone":"good"}]},{"caption":{"en":"Draw 8 takes row 0, now 6 times. Seen 3 (average 2.11), seen once 2 (average 1.02).","hi-Latn":"Draw 8 mein row 0 uthi, ab tak 6 baar. Dikhin 3 (average 2.11), ek baar 2 (average 1.02)."},"panels":[{"type":"cells","rows":[[6,0,0,0,1,1,0,0]],"tones":[["second",null,null,null,"good","good",null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,63,64],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"8","tone":"main"},{"label":"seen","value":"3","tone":"second"},{"label":"once","value":"2","tone":"good"}]},{"caption":{"en":"Draw 9 takes row 5, now 2 times. Seen 3 (average 2.23), seen once 1 (average 1.13).","hi-Latn":"Draw 9 mein row 5 uthi, ab tak 2 baar. Dikhin 3 (average 2.23), ek baar 1 (average 1.13)."},"panels":[{"type":"cells","rows":[[6,0,0,0,1,2,0,0]],"tones":[["second",null,null,null,"good","second",null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,65,66],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"9","tone":"main"},{"label":"seen","value":"3","tone":"second"},{"label":"once","value":"1","tone":"good"}]},{"caption":{"en":"Draw 10 takes row 0, now 7 times. Seen 3 (average 2.35), seen once 1 (average 1.23).","hi-Latn":"Draw 10 mein row 0 uthi, ab tak 7 baar. Dikhin 3 (average 2.35), ek baar 1 (average 1.23)."},"panels":[{"type":"cells","rows":[[7,0,0,0,1,2,0,0]],"tones":[["second",null,null,null,"good","second",null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,67,68],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"10","tone":"main"},{"label":"seen","value":"3","tone":"second"},{"label":"once","value":"1","tone":"good"}]},{"caption":{"en":"Draw 11 takes row 3, now 1 times. Seen 4 (average 2.47), seen once 2 (average 1.32).","hi-Latn":"Draw 11 mein row 3 uthi, ab tak 1 baar. Dikhin 4 (average 2.47), ek baar 2 (average 1.32)."},"panels":[{"type":"cells","rows":[[7,0,0,1,1,2,0,0]],"tones":[["second",null,null,"good","good","second",null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,69,70],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"11","tone":"main"},{"label":"seen","value":"4","tone":"second"},{"label":"once","value":"2","tone":"good"}]},{"caption":{"en":"Draw 12 takes row 0, now 8 times. Seen 4 (average 2.59), seen once 2 (average 1.41).","hi-Latn":"Draw 12 mein row 0 uthi, ab tak 8 baar. Dikhin 4 (average 2.59), ek baar 2 (average 1.41)."},"panels":[{"type":"cells","rows":[[8,0,0,1,1,2,0,0]],"tones":[["second",null,null,"good","good","second",null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,71,46],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"12","tone":"main"},{"label":"seen","value":"4","tone":"second"},{"label":"once","value":"2","tone":"good"}]},{"caption":{"en":"Draw 13 takes row 0, now 9 times. Seen 4 (average 2.71), seen once 2 (average 1.50).","hi-Latn":"Draw 13 mein row 0 uthi, ab tak 9 baar. Dikhin 4 (average 2.71), ek baar 2 (average 1.50)."},"panels":[{"type":"cells","rows":[[9,0,0,1,1,2,0,0]],"tones":[["second",null,null,"good","good","second",null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,72,29],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"13","tone":"main"},{"label":"seen","value":"4","tone":"second"},{"label":"once","value":"2","tone":"good"}]},{"caption":{"en":"Draw 14 takes row 0, now 10 times. Seen 4 (average 2.82), seen once 2 (average 1.58).","hi-Latn":"Draw 14 mein row 0 uthi, ab tak 10 baar. Dikhin 4 (average 2.82), ek baar 2 (average 1.58)."},"panels":[{"type":"cells","rows":[[10,0,0,1,1,2,0,0]],"tones":[["second",null,null,"good","good","second",null,null]],"colNames":["row 0","row 1","row 2","row 3","row 4","row 5","row 6","row 7"],"title":{"en":"Times drawn","hi-Latn":"Kitni baar uthi"}},{"type":"plot","x":[0,14],"y":[0,8.4],"marks":[50,51,73,74],"xLabel":"draws m","yLabel":"rows"}],"readouts":[{"label":"m","value":"14","tone":"main"},{"label":"seen","value":"4","tone":"second"},{"label":"once","value":"2","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How many different rows does a weighted bag of m draws hold on average, and how many exactly once?",
+    "back": "Sum over rows: 1 - (1-p)^m and m p (1-p)^(m-1). The rows need not be independent. For tiny p use -expm1(m log1p(-p))."
+  },
+  "related": [
+    "ml-same-net-lightest-weights",
+    "ml-steps-until-loss-stays-low"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitni rows dikhin, kitni sirf ek baar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `g` aur `m`; `c` ki `g` values; `w` ki `g` values.",
+      "output_format": "Har case ke liye ek line: `D` aur `S`, dono `%.9e` form mein. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ g ≤ 30000, the sum of g over all cases ≤ 30000`\n- `0 ≤ m ≤ 1000000000000`\n- `1 ≤ c ≤ 1000000000000, whole numbers`\n- `0 ≤ w ≤ 1000000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "m = 0 ho to dono jawab 0 hain.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Rows ek doosre ki jagah leti hain, phir bhi sum ka average averages ka sum hota hai. Ek di hui row kabhi na uthe, iska chance kya hai?",
+        "Chance `p` wali row $(1 - p)^m$ se kabhi nahi dikhti aur $m p (1 - p)^{m-1}$ se theek ek baar dikhti hai. Ise saari rows par jodo, ek baar mein `c[i]` barabar wali.",
+        "`p` 1e-17 ke paas ho to computer `1 - p` ko 1 samajhta hai. `1 - p` ke logarithm se kaam karo, jiske liye NumPy mein chhota number seedha lene wala function hai, aur \"e ki power x, minus 1\" ke liye uska saathi bhi. Phir us akeli row ko dekho jiska chance theek 1 hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kind ko 80 decimal digits ke saath lo, taaki ek minus chhota chance sahi bacha rahe, aur seedha power lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ke dikhne ka aur ek baar dikhne ka apna chance jodo, aur powers log1p aur expm1 se lo taaki chhote chances ke saare digits bache rahein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: do barabar rows aur do draws mein aadhi baar wahi row do baar aati hai, isliye average mein 1.5 rows dikhti hain aur 1 theek ek baar. Case 2 mein chances 0.5, 0.25, 0.25 hain: D = 0.875 + 2 * 0.578125 aur S = 0.375 + 2 * 0.421875."
+            },
+            {
+              "explanation": "Draw nahi to row nahi. Case 2 mein ek trillion barabar rows par ek trillion draws hain: lagbhag 1 - 1/e rows dikhti hain aur lagbhag 1/e theek ek baar."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath rows aur har ek kitni baar uthi, har step mein ek draw aur. Neeche do smooth curves dikhate hain ki average mein kitni rows dikhin aur kitni theek ek baar, aur dots is ek bag ko unke saath dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "m draws ke weighted bag mein average kitni alag rows hoti hain, aur kitni theek ek baar?",
+        "back": "Rows par sum: 1 - (1-p)^m aur m p (1-p)^(m-1). Rows ka independent hona zaroori nahi. Chhote p ke liye -expm1(m log1p(-p)) lo."
+      }
+    }
+  }
+}

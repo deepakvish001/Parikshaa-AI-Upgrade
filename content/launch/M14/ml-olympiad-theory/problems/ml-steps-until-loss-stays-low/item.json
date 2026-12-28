@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-steps-until-loss-stays-low",
+  "version": 1,
+  "title": "When the loss goes low and stays low",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1890,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradient-descent",
+      "convergence"
+    ],
+    "patterns": [
+      "per-direction-analysis",
+      "binary-search-on-answer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic idea is the exact speed of gradient descent on a quadratic bowl, here measured by the loss and with the best fixed step for a given target.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Olympiad theory",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `q` and `eps`; the `n` curvatures; the `q` step sizes.",
+  "output_format": "For every case two lines: `best`, then the `q` counts. All are whole numbers and must be exact.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, 1 ≤ q ≤ 2000`\n- `the sum of n · q over all cases ≤ 400000`\n- `h is 0, or from 0.0001 to 10000`\n- `0.0001 ≤ eta ≤ 10000`\n- `0.000000001 ≤ eps ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.000000001"
+    },
+    {
+      "name": "h",
+      "type": "float",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "eta",
+      "type": "float",
+      "min": 0,
+      "max": 10000,
+      "note": "at least 0.0001"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the loss is low from the start and stays low, the count is 0.",
+    "no_answer": "The count of a step size is -1 when the loss does not stay at eps or below.",
+    "floating": "Rounding never decides an answer. An eta times h is exactly 2 or at least 0.0001 away from 2, and the exact counts before rounding up are at least 0.00001 away from a whole number."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-textbook-step-for-the-best.py"
+      },
+      "expect": "WA",
+      "why": "Takes the count of the step 2 / (smallest + largest), which is best for the distance in the long run, not for the loss at this target."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-two-extreme-curvatures.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the smallest and the largest curvature, but a small one starts low, so a direction in between may be the last to finish."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-low-at-the-start-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Answers 0 when the loss begins low, although a step that is too large makes it grow past the line later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-distance-in-place-of-loss.py"
+      },
+      "expect": "WA",
+      "why": "Asks when the distance to the lowest point is below eps and leaves out the curvature in front of the square."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-one-minus-a-tiny-step.py"
+      },
+      "expect": "WA",
+      "why": "Rounds 1 - x before the logarithm, so for a slow direction the ninth digit of the count is wrong."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3 0.5\n8 2\n0.2 0.15 0.25\n1 3 0.2\n2\n0.25 0.9 1\n",
+          "expected": "1\n3 1 -1\n1\n2 4 -1\n",
+          "explanation": "Case 1 with 0.2: both factors are 0.6 in size and 4 * 0.36^k passes 0.5 at k = 3. With 0.15 one step gives 4 * 0.04 = 0.16 and 1 * 0.49, both low, so best is 1. With 0.25 the steep side jumps from side to side for ever. In case 2 the losses are 0.25^k, 0.64^k and 1, and the step 0.5 needs one step."
+        },
+        {
+          "input": "2\n1 3 1\n0.5\n1 4 5\n2 1 0.1\n0 0\n3\n",
+          "expected": "0\n0 0 -1\n0\n0\n",
+          "explanation": "In case 1 the loss is at most 0.25 at the start. With 4 it stays there, but with 5 every step makes x 1.5 times larger and the loss passes 1. A flat floor has no loss at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.01\n1\n0.5\n",
+          "note": "one direction, one step size"
+        },
+        {
+          "input": "1\n1 1 0.001\n4\n0.25\n",
+          "note": "one direction, landing in one step"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 0.000000001\n10000 0.0001\n0.0001 0.00015\n",
+          "note": "the largest curvature and the smallest step"
+        },
+        {
+          "input": "1\n2 2 1000\n10000 1\n0.0001 0.0002\n",
+          "note": "the loss is allowed to be large"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 0.01\n3 3 3 3\n0.1 0.6\n",
+          "note": "the same curvature many times"
+        },
+        {
+          "input": "1\n3 2 0.05\n0.12 1 9\n0.1 0.05\n",
+          "note": "a direction in the middle finishes last"
+        },
+        {
+          "input": "1\n4 3 0.02\n0 5 0 1\n0.1 0.35 0.4\n",
+          "note": "flat directions cost nothing"
+        },
+        {
+          "input": "1\n2 3 0.001\n10 1\n0.199 0.1999 0.2\n",
+          "note": "just stable: the steep side falls slowly while it zigzags"
+        },
+        {
+          "input": "1\n3 4 3\n5 2 1\n0.1 0.4 0.41 3\n",
+          "note": "only quiet directions: small steps are fine, large ones are not"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          6,
+          "small"
+        ],
+        [
+          12,
+          40,
+          3,
+          6,
+          "quiet"
+        ],
+        [
+          13,
+          30,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          5,
+          6,
+          "small"
+        ],
+        [
+          16,
+          30,
+          1,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          200,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5000,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          40,
+          40,
+          "stiff"
+        ],
+        [
+          32,
+          60,
+          60,
+          60,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each coordinate walks alone: one step multiplies $x_i$ by the same number every time. Where in the ball must the worst start sit?",
+    "$F_k$ is the largest of $\\frac{h_i}{2} (1 - \\eta h_i)^{2k}$. A direction with a small curvature may be slow but starts low already, so every direction needs its own count, and the largest one wins.",
+    "For `best`, turn the question round: for a fixed `k`, each direction allows an interval of step sizes. Do all these intervals share a point? If `k` works then `k + 1` works too, so halve your way to the smallest `k`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k) for each step size, O(200 n k) for the best",
+      "space": "O(n)",
+      "summary": "Multiply the losses step by step until they are low; for the best count try k = 0, 1, 2, ... and search the step size with the smallest worst loss by thirds."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n q + n log K)",
+      "space": "O(n q)",
+      "summary": "Solve each direction for its own count with logarithms and take the largest; for the best step, test by intervals whether some step size serves all directions within k steps, and halve on k."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A long bowl seen from above with the path of gradient descent on it, and beside it the largest possible loss after every step against the wanted line. Other step sizes creep, zigzag or run away.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"eta","kind":"choice","label":{"en":"Step size","hi-Latn":"Step size"},"values":["0.1","0.25","0.4","0.48","0.52"],"start":0}],"marks":[{"type":"line","points":[[0.3162,0],[0.3008,0.04886],[0.2558,0.09294],[0.1859,0.1279],[0.09772,0.1504],[1.936e-17,0.1581],[-0.09772,0.1504],[-0.1859,0.1279],[-0.2558,0.09294],[-0.3008,0.04886],[-0.3162,1.936e-17],[-0.3008,-0.04886],[-0.2558,-0.09294],[-0.1859,-0.1279],[-0.09772,-0.1504],[-5.809e-17,-0.1581],[0.09772,-0.1504],[0.1859,-0.1279],[0.2558,-0.09294],[0.3008,-0.04886],[0.3162,-3.873e-17]],"tone":"mute"},{"type":"line","points":[[0.7746,0],[0.7367,0.1197],[0.6267,0.2276],[0.4553,0.3133],[0.2394,0.3683],[4.743e-17,0.3873],[-0.2394,0.3683],[-0.4553,0.3133],[-0.6267,0.2276],[-0.7367,0.1197],[-0.7746,4.743e-17],[-0.7367,-0.1197],[-0.6267,-0.2276],[-0.4553,-0.3133],[-0.2394,-0.3683],[-1.423e-16,-0.3873],[0.2394,-0.3683],[0.4553,-0.3133],[0.6267,-0.2276],[0.7367,-0.1197],[0.7746,-9.486e-17]],"tone":"mute"},{"type":"line","points":[[1.414,0],[1.345,0.2185],[1.144,0.4156],[0.8313,0.5721],[0.437,0.6725],[8.66e-17,0.7071],[-0.437,0.6725],[-0.8313,0.5721],[-1.144,0.4156],[-1.345,0.2185],[-1.414,8.66e-17],[-1.345,-0.2185],[-1.144,-0.4156],[-0.8313,-0.5721],[-0.437,-0.6725],[-2.598e-16,-0.7071],[0.437,-0.6725],[0.8313,-0.5721],[1.144,-0.4156],[1.345,-0.2185],[1.414,-1.732e-16]],"tone":"mute"},{"type":"dots","points":[[0.8,0.6]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-1.301,8,-1.301]],"tone":"second","dashed":true},{"type":"dots","points":[[0,0.301]],"tone":"bad"},{"type":"dots","points":[[0,-4.2]],"tone":"good","shape":"square"},{"type":"line","points":[[0.8,0.6],[0.72,0.36]],"tone":"main"},{"type":"dots","points":[[0.72,0.36]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,-0.1427]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.72,0.36],[0.648,0.216]],"tone":"main"},{"type":"dots","points":[[0.648,0.216]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,-0.1427],[2,-0.4841]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.72,0.36],[0.648,0.216],[0.5832,0.1296]],"tone":"main"},{"type":"dots","points":[[0.5832,0.1296]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,-0.1427],[2,-0.4841],[3,-0.5756]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.72,0.36],[0.648,0.216],[0.5832,0.1296],[0.5249,0.07776]],"tone":"main"},{"type":"dots","points":[[0.5249,0.07776]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,-0.1427],[2,-0.4841],[3,-0.5756],[4,-0.6671]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.72,0.36],[0.648,0.216],[0.5832,0.1296],[0.5249,0.07776],[0.4724,0.04666]],"tone":"main"},{"type":"dots","points":[[0.4724,0.04666]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,-0.1427],[2,-0.4841],[3,-0.5756],[4,-0.6671],[5,-0.7586]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.72,0.36],[0.648,0.216],[0.5832,0.1296],[0.5249,0.07776],[0.4724,0.04666],[0.4252,0.02799]],"tone":"main"},{"type":"dots","points":[[0.4252,0.02799]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,-0.1427],[2,-0.4841],[3,-0.5756],[4,-0.6671],[5,-0.7586],[6,-0.8501]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.72,0.36],[0.648,0.216],[0.5832,0.1296],[0.5249,0.07776],[0.4724,0.04666],[0.4252,0.02799],[0.3826,0.0168]],"tone":"main"},{"type":"dots","points":[[0.3826,0.0168]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,-0.1427],[2,-0.4841],[3,-0.5756],[4,-0.6671],[5,-0.7586],[6,-0.8501],[7,-0.9416]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.72,0.36],[0.648,0.216],[0.5832,0.1296],[0.5249,0.07776],[0.4724,0.04666],[0.4252,0.02799],[0.3826,0.0168],[0.3444,0.01008]],"tone":"main"},{"type":"dots","points":[[0.3444,0.01008]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,-0.1427],[2,-0.4841],[3,-0.5756],[4,-0.6671],[5,-0.7586],[6,-0.8501],[7,-0.9416],[8,-1.033]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.6,0]],"tone":"main"},{"type":"dots","points":[[0.6,0]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,-0.5509]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.6,0],[0.45,0]],"tone":"main"},{"type":"dots","points":[[0.45,0]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,-0.5509],[2,-0.8008]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.6,0],[0.45,0],[0.3375,0]],"tone":"main"},{"type":"dots","points":[[0.3375,0]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,-0.5509],[2,-0.8008],[3,-1.051]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.6,0],[0.45,0],[0.3375,0],[0.2531,0]],"tone":"main"},{"type":"dots","points":[[0.2531,0]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,-0.5509],[2,-0.8008],[3,-1.051],[4,-1.301]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.6,0],[0.45,0],[0.3375,0],[0.2531,0],[0.1898,0]],"tone":"main"},{"type":"dots","points":[[0.1898,0]],"tone":"main","big":true},{"type":"dots","points":[[5,-1.55]],"tone":"good","shape":"square"},{"type":"line","points":[[0.8,0.6],[0.6,0],[0.45,0],[0.3375,0],[0.2531,0],[0.1898,0],[0.1424,0]],"tone":"main"},{"type":"dots","points":[[0.1424,0]],"tone":"main","big":true},{"type":"dots","points":[[5,-1.55],[6,-1.8]],"tone":"good","shape":"square"},{"type":"line","points":[[0.8,0.6],[0.6,0],[0.45,0],[0.3375,0],[0.2531,0],[0.1898,0],[0.1424,0],[0.1068,0]],"tone":"main"},{"type":"dots","points":[[0.1068,0]],"tone":"main","big":true},{"type":"dots","points":[[5,-1.55],[6,-1.8],[7,-2.05]],"tone":"good","shape":"square"},{"type":"line","points":[[0.8,0.6],[0.6,0],[0.45,0],[0.3375,0],[0.2531,0],[0.1898,0],[0.1424,0],[0.1068,0],[0.08009,0]],"tone":"main"},{"type":"dots","points":[[0.08009,0]],"tone":"main","big":true},{"type":"dots","points":[[5,-1.55],[6,-1.8],[7,-2.05],[8,-2.3]],"tone":"good","shape":"square"},{"type":"line","points":[[0.8,0.6],[0.48,-0.36]],"tone":"main"},{"type":"dots","points":[[0.48,-0.36]],"tone":"main","big":true},{"type":"line","points":[[0.8,0.6],[0.48,-0.36],[0.288,0.216]],"tone":"main"},{"type":"dots","points":[[0.288,0.216]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,-0.1427],[2,-0.5864]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.48,-0.36],[0.288,0.216],[0.1728,-0.1296]],"tone":"main"},{"type":"dots","points":[[0.1728,-0.1296]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,-0.1427],[2,-0.5864],[3,-1.03]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.48,-0.36],[0.288,0.216],[0.1728,-0.1296],[0.1037,0.07776]],"tone":"main"},{"type":"dots","points":[[0.1037,0.07776]],"tone":"main","big":true},{"type":"dots","points":[[4,-1.474]],"tone":"good","shape":"square"},{"type":"line","points":[[0.8,0.6],[0.48,-0.36],[0.288,0.216],[0.1728,-0.1296],[0.1037,0.07776],[0.06221,-0.04666]],"tone":"main"},{"type":"dots","points":[[0.06221,-0.04666]],"tone":"main","big":true},{"type":"dots","points":[[4,-1.474],[5,-1.917]],"tone":"good","shape":"square"},{"type":"line","points":[[0.8,0.6],[0.48,-0.36],[0.288,0.216],[0.1728,-0.1296],[0.1037,0.07776],[0.06221,-0.04666],[0.03732,0.02799]],"tone":"main"},{"type":"dots","points":[[0.03732,0.02799]],"tone":"main","big":true},{"type":"dots","points":[[4,-1.474],[5,-1.917],[6,-2.361]],"tone":"good","shape":"square"},{"type":"line","points":[[0.8,0.6],[0.48,-0.36],[0.288,0.216],[0.1728,-0.1296],[0.1037,0.07776],[0.06221,-0.04666],[0.03732,0.02799],[0.02239,-0.0168]],"tone":"main"},{"type":"dots","points":[[0.02239,-0.0168]],"tone":"main","big":true},{"type":"dots","points":[[4,-1.474],[5,-1.917],[6,-2.361],[7,-2.805]],"tone":"good","shape":"square"},{"type":"line","points":[[0.8,0.6],[0.48,-0.36],[0.288,0.216],[0.1728,-0.1296],[0.1037,0.07776],[0.06221,-0.04666],[0.03732,0.02799],[0.02239,-0.0168],[0.01344,0.01008]],"tone":"main"},{"type":"dots","points":[[0.01344,0.01008]],"tone":"main","big":true},{"type":"dots","points":[[4,-1.474],[5,-1.917],[6,-2.361],[7,-2.805],[8,-3.249]],"tone":"good","shape":"square"},{"type":"line","points":[[0.8,0.6],[0.416,-0.552]],"tone":"main"},{"type":"dots","points":[[0.416,-0.552]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.2286]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.416,-0.552],[0.2163,0.5078]],"tone":"main"},{"type":"dots","points":[[0.2163,0.5078]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.2286],[2,0.1562]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.416,-0.552],[0.2163,0.5078],[0.1125,-0.4672]],"tone":"main"},{"type":"dots","points":[[0.1125,-0.4672]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.2286],[2,0.1562],[3,0.08376]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.416,-0.552],[0.2163,0.5078],[0.1125,-0.4672],[0.05849,0.4298]],"tone":"main"},{"type":"dots","points":[[0.05849,0.4298]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.2286],[2,0.1562],[3,0.08376],[4,0.01133]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.416,-0.552],[0.2163,0.5078],[0.1125,-0.4672],[0.05849,0.4298],[0.03042,-0.3954]],"tone":"main"},{"type":"dots","points":[[0.03042,-0.3954]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.2286],[2,0.1562],[3,0.08376],[4,0.01133],[5,-0.06109]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.416,-0.552],[0.2163,0.5078],[0.1125,-0.4672],[0.05849,0.4298],[0.03042,-0.3954],[0.01582,0.3638]],"tone":"main"},{"type":"dots","points":[[0.01582,0.3638]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.2286],[2,0.1562],[3,0.08376],[4,0.01133],[5,-0.06109],[6,-0.1335]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.416,-0.552],[0.2163,0.5078],[0.1125,-0.4672],[0.05849,0.4298],[0.03042,-0.3954],[0.01582,0.3638],[0.008225,-0.3347]],"tone":"main"},{"type":"dots","points":[[0.008225,-0.3347]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.2286],[2,0.1562],[3,0.08376],[4,0.01133],[5,-0.06109],[6,-0.1335],[7,-0.2059]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.416,-0.552],[0.2163,0.5078],[0.1125,-0.4672],[0.05849,0.4298],[0.03042,-0.3954],[0.01582,0.3638],[0.008225,-0.3347],[0.004277,0.3079]],"tone":"main"},{"type":"dots","points":[[0.004277,0.3079]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.2286],[2,0.1562],[3,0.08376],[4,0.01133],[5,-0.06109],[6,-0.1335],[7,-0.2059],[8,-0.2784]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.384,-0.648]],"tone":"main"},{"type":"dots","points":[[0.384,-0.648]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.3679]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.384,-0.648],[0.1843,0.6998]],"tone":"main"},{"type":"dots","points":[[0.1843,0.6998]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.3679],[2,0.4347]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.384,-0.648],[0.1843,0.6998],[0.08847,-0.7558]],"tone":"main"},{"type":"dots","points":[[0.08847,-0.7558]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.3679],[2,0.4347],[3,0.5016]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.384,-0.648],[0.1843,0.6998],[0.08847,-0.7558],[0.04247,0.8163]],"tone":"main"},{"type":"dots","points":[[0.04247,0.8163]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.3679],[2,0.4347],[3,0.5016],[4,0.5684]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.384,-0.648],[0.1843,0.6998],[0.08847,-0.7558],[0.04247,0.8163],[0.02038,-0.8816]],"tone":"main"},{"type":"dots","points":[[0.02038,-0.8816]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.3679],[2,0.4347],[3,0.5016],[4,0.5684],[5,0.6353]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.384,-0.648],[0.1843,0.6998],[0.08847,-0.7558],[0.04247,0.8163],[0.02038,-0.8816],[0.009784,0.9521]],"tone":"main"},{"type":"dots","points":[[0.009784,0.9521]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.3679],[2,0.4347],[3,0.5016],[4,0.5684],[5,0.6353],[6,0.7021]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.384,-0.648],[0.1843,0.6998],[0.08847,-0.7558],[0.04247,0.8163],[0.02038,-0.8816],[0.009784,0.9521],[0.004697,-1.028]],"tone":"main"},{"type":"dots","points":[[0.004697,-1.028]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.3679],[2,0.4347],[3,0.5016],[4,0.5684],[5,0.6353],[6,0.7021],[7,0.769]],"tone":"bad"},{"type":"line","points":[[0.8,0.6],[0.384,-0.648],[0.1843,0.6998],[0.08847,-0.7558],[0.04247,0.8163],[0.02038,-0.8816],[0.009784,0.9521],[0.004697,-1.028],[0.002254,1.111]],"tone":"main"},{"type":"dots","points":[[0.002254,1.111]],"tone":"main","big":true},{"type":"dots","points":[[0,0.301],[1,0.3679],[2,0.4347],[3,0.5016],[4,0.5684],[5,0.6353],[6,0.7021],[7,0.769],[8,0.8358]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Step 0: the largest loss is 2.0000, above 0.05. The steep side is the worst.","hi-Latn":"Step 0: sabse bada loss 2.0000 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,3],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,5,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.1","tone":"main"},{"label":"largest loss","value":"2.0000","tone":"bad"}]},{"caption":{"en":"Step 1: the largest loss is 0.7200, above 0.05. The steep side is the worst.","hi-Latn":"Step 1: sabse bada loss 0.7200 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,7,8],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,9,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.1","tone":"main"},{"label":"largest loss","value":"0.7200","tone":"bad"}]},{"caption":{"en":"Step 2: the largest loss is 0.3281, above 0.05. The flat side is the worst.","hi-Latn":"Step 2: sabse bada loss 0.3281 hai, 0.05 se upar. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,10,11],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,12,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.1","tone":"main"},{"label":"largest loss","value":"0.3281","tone":"bad"}]},{"caption":{"en":"Step 3: the largest loss is 0.2657, above 0.05. The flat side is the worst.","hi-Latn":"Step 3: sabse bada loss 0.2657 hai, 0.05 se upar. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,13,14],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,15,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.1","tone":"main"},{"label":"largest loss","value":"0.2657","tone":"bad"}]},{"caption":{"en":"Step 4: the largest loss is 0.2152, above 0.05. The flat side is the worst.","hi-Latn":"Step 4: sabse bada loss 0.2152 hai, 0.05 se upar. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,16,17],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,18,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.1","tone":"main"},{"label":"largest loss","value":"0.2152","tone":"bad"}]},{"caption":{"en":"Step 5: the largest loss is 0.1743, above 0.05. The flat side is the worst.","hi-Latn":"Step 5: sabse bada loss 0.1743 hai, 0.05 se upar. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,19,20],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,21,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.1","tone":"main"},{"label":"largest loss","value":"0.1743","tone":"bad"}]},{"caption":{"en":"Step 6: the largest loss is 0.1412, above 0.05. The flat side is the worst.","hi-Latn":"Step 6: sabse bada loss 0.1412 hai, 0.05 se upar. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,22,23],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,24,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.1","tone":"main"},{"label":"largest loss","value":"0.1412","tone":"bad"}]},{"caption":{"en":"Step 7: the largest loss is 0.1144, above 0.05. The flat side is the worst.","hi-Latn":"Step 7: sabse bada loss 0.1144 hai, 0.05 se upar. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,25,26],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,27,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.1","tone":"main"},{"label":"largest loss","value":"0.1144","tone":"bad"}]},{"caption":{"en":"Step 8: the largest loss is 0.0927, above 0.05. The flat side is the worst.","hi-Latn":"Step 8: sabse bada loss 0.0927 hai, 0.05 se upar. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,28,29],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,30,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.1","tone":"main"},{"label":"largest loss","value":"0.0927","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0: the largest loss is 2.0000, above 0.05. The steep side is the worst.","hi-Latn":"Step 0: sabse bada loss 2.0000 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,3],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,5,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.25","tone":"main"},{"label":"largest loss","value":"2.0000","tone":"bad"}]},{"caption":{"en":"Step 1: the largest loss is 0.2812, above 0.05. The flat side is the worst.","hi-Latn":"Step 1: sabse bada loss 0.2812 hai, 0.05 se upar. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,31,32],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,33,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.25","tone":"main"},{"label":"largest loss","value":"0.2812","tone":"bad"}]},{"caption":{"en":"Step 2: the largest loss is 0.1582, above 0.05. The flat side is the worst.","hi-Latn":"Step 2: sabse bada loss 0.1582 hai, 0.05 se upar. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,34,35],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,36,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.25","tone":"main"},{"label":"largest loss","value":"0.1582","tone":"bad"}]},{"caption":{"en":"Step 3: the largest loss is 0.0890, above 0.05. The flat side is the worst.","hi-Latn":"Step 3: sabse bada loss 0.0890 hai, 0.05 se upar. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,37,38],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,39,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.25","tone":"main"},{"label":"largest loss","value":"0.0890","tone":"bad"}]},{"caption":{"en":"Step 4: the largest loss is 0.0501, above 0.05. The flat side is the worst.","hi-Latn":"Step 4: sabse bada loss 0.0501 hai, 0.05 se upar. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,40,41],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,42,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.25","tone":"main"},{"label":"largest loss","value":"0.0501","tone":"bad"}]},{"caption":{"en":"Step 5: the largest loss is 0.0282, at or below 0.05. The flat side is the worst.","hi-Latn":"Step 5: sabse bada loss 0.0282 hai, 0.05 par ya neeche. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,43,44],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,42,45],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.25","tone":"main"},{"label":"largest loss","value":"0.0282","tone":"good"}]},{"caption":{"en":"Step 6: the largest loss is 0.0158, at or below 0.05. The flat side is the worst.","hi-Latn":"Step 6: sabse bada loss 0.0158 hai, 0.05 par ya neeche. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,46,47],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,42,48],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.25","tone":"main"},{"label":"largest loss","value":"0.0158","tone":"good"}]},{"caption":{"en":"Step 7: the largest loss is 0.0089, at or below 0.05. The flat side is the worst.","hi-Latn":"Step 7: sabse bada loss 0.0089 hai, 0.05 par ya neeche. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,49,50],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,42,51],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.25","tone":"main"},{"label":"largest loss","value":"0.0089","tone":"good"}]},{"caption":{"en":"Step 8: the largest loss is 0.0050, at or below 0.05. The flat side is the worst.","hi-Latn":"Step 8: sabse bada loss 0.0050 hai, 0.05 par ya neeche. Sabse buri side samtal hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,52,53],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,42,54],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.25","tone":"main"},{"label":"largest loss","value":"0.0050","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 0: the largest loss is 2.0000, above 0.05. The steep side is the worst.","hi-Latn":"Step 0: sabse bada loss 2.0000 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,3],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,5,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.4","tone":"main"},{"label":"largest loss","value":"2.0000","tone":"bad"}]},{"caption":{"en":"Step 1: the largest loss is 0.7200, above 0.05. The steep side is the worst.","hi-Latn":"Step 1: sabse bada loss 0.7200 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,55,56],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,9,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.4","tone":"main"},{"label":"largest loss","value":"0.7200","tone":"bad"}]},{"caption":{"en":"Step 2: the largest loss is 0.2592, above 0.05. The steep side is the worst.","hi-Latn":"Step 2: sabse bada loss 0.2592 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,57,58],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,59,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.4","tone":"main"},{"label":"largest loss","value":"0.2592","tone":"bad"}]},{"caption":{"en":"Step 3: the largest loss is 0.0933, above 0.05. The steep side is the worst.","hi-Latn":"Step 3: sabse bada loss 0.0933 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,60,61],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,62,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.4","tone":"main"},{"label":"largest loss","value":"0.0933","tone":"bad"}]},{"caption":{"en":"Step 4: the largest loss is 0.0336, at or below 0.05. The steep side is the worst.","hi-Latn":"Step 4: sabse bada loss 0.0336 hai, 0.05 par ya neeche. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,63,64],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,62,65],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.4","tone":"main"},{"label":"largest loss","value":"0.0336","tone":"good"}]},{"caption":{"en":"Step 5: the largest loss is 0.0121, at or below 0.05. The steep side is the worst.","hi-Latn":"Step 5: sabse bada loss 0.0121 hai, 0.05 par ya neeche. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,66,67],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,62,68],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.4","tone":"main"},{"label":"largest loss","value":"0.0121","tone":"good"}]},{"caption":{"en":"Step 6: the largest loss is 0.0044, at or below 0.05. The steep side is the worst.","hi-Latn":"Step 6: sabse bada loss 0.0044 hai, 0.05 par ya neeche. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,69,70],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,62,71],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.4","tone":"main"},{"label":"largest loss","value":"0.0044","tone":"good"}]},{"caption":{"en":"Step 7: the largest loss is 0.0016, at or below 0.05. The steep side is the worst.","hi-Latn":"Step 7: sabse bada loss 0.0016 hai, 0.05 par ya neeche. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,72,73],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,62,74],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.4","tone":"main"},{"label":"largest loss","value":"0.0016","tone":"good"}]},{"caption":{"en":"Step 8: the largest loss is 0.0006, at or below 0.05. The steep side is the worst.","hi-Latn":"Step 8: sabse bada loss 0.0006 hai, 0.05 par ya neeche. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,75,76],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,62,77],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.4","tone":"main"},{"label":"largest loss","value":"0.0006","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 0: the largest loss is 2.0000, above 0.05. The steep side is the worst.","hi-Latn":"Step 0: sabse bada loss 2.0000 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,3],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,5,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.48","tone":"main"},{"label":"largest loss","value":"2.0000","tone":"bad"}]},{"caption":{"en":"Step 1: the largest loss is 1.6928, above 0.05. The steep side is the worst.","hi-Latn":"Step 1: sabse bada loss 1.6928 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,78,79],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,80,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.48","tone":"main"},{"label":"largest loss","value":"1.6928","tone":"bad"}]},{"caption":{"en":"Step 2: the largest loss is 1.4328, above 0.05. The steep side is the worst.","hi-Latn":"Step 2: sabse bada loss 1.4328 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,81,82],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,83,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.48","tone":"main"},{"label":"largest loss","value":"1.4328","tone":"bad"}]},{"caption":{"en":"Step 3: the largest loss is 1.2127, above 0.05. The steep side is the worst.","hi-Latn":"Step 3: sabse bada loss 1.2127 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,84,85],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,86,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.48","tone":"main"},{"label":"largest loss","value":"1.2127","tone":"bad"}]},{"caption":{"en":"Step 4: the largest loss is 1.0264, above 0.05. The steep side is the worst.","hi-Latn":"Step 4: sabse bada loss 1.0264 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,87,88],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,89,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.48","tone":"main"},{"label":"largest loss","value":"1.0264","tone":"bad"}]},{"caption":{"en":"Step 5: the largest loss is 0.8688, above 0.05. The steep side is the worst.","hi-Latn":"Step 5: sabse bada loss 0.8688 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,90,91],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,92,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.48","tone":"main"},{"label":"largest loss","value":"0.8688","tone":"bad"}]},{"caption":{"en":"Step 6: the largest loss is 0.7353, above 0.05. The steep side is the worst.","hi-Latn":"Step 6: sabse bada loss 0.7353 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,93,94],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,95,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.48","tone":"main"},{"label":"largest loss","value":"0.7353","tone":"bad"}]},{"caption":{"en":"Step 7: the largest loss is 0.6224, above 0.05. The steep side is the worst.","hi-Latn":"Step 7: sabse bada loss 0.6224 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,96,97],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,98,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.48","tone":"main"},{"label":"largest loss","value":"0.6224","tone":"bad"}]},{"caption":{"en":"Step 8: the largest loss is 0.5268, above 0.05. The steep side is the worst.","hi-Latn":"Step 8: sabse bada loss 0.5268 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,99,100],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,101,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.48","tone":"main"},{"label":"largest loss","value":"0.5268","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0: the largest loss is 2.0000, above 0.05. The steep side is the worst.","hi-Latn":"Step 0: sabse bada loss 2.0000 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,3],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,5,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.52","tone":"main"},{"label":"largest loss","value":"2.0000","tone":"bad"}]},{"caption":{"en":"Step 1: the largest loss is 2.3328, above 0.05. The steep side is the worst.","hi-Latn":"Step 1: sabse bada loss 2.3328 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,102,103],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,104,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.52","tone":"main"},{"label":"largest loss","value":"2.3328","tone":"bad"}]},{"caption":{"en":"Step 2: the largest loss is 2.7210, above 0.05. The steep side is the worst.","hi-Latn":"Step 2: sabse bada loss 2.7210 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,105,106],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,107,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.52","tone":"main"},{"label":"largest loss","value":"2.7210","tone":"bad"}]},{"caption":{"en":"Step 3: the largest loss is 3.1737, above 0.05. The steep side is the worst.","hi-Latn":"Step 3: sabse bada loss 3.1737 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,108,109],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,110,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.52","tone":"main"},{"label":"largest loss","value":"3.1737","tone":"bad"}]},{"caption":{"en":"Step 4: the largest loss is 3.7019, above 0.05. The steep side is the worst.","hi-Latn":"Step 4: sabse bada loss 3.7019 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,111,112],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,113,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.52","tone":"main"},{"label":"largest loss","value":"3.7019","tone":"bad"}]},{"caption":{"en":"Step 5: the largest loss is 4.3178, above 0.05. The steep side is the worst.","hi-Latn":"Step 5: sabse bada loss 4.3178 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,114,115],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,116,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.52","tone":"main"},{"label":"largest loss","value":"4.3178","tone":"bad"}]},{"caption":{"en":"Step 6: the largest loss is 5.0363, above 0.05. The steep side is the worst.","hi-Latn":"Step 6: sabse bada loss 5.0363 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,117,118],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,119,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.52","tone":"main"},{"label":"largest loss","value":"5.0363","tone":"bad"}]},{"caption":{"en":"Step 7: the largest loss is 5.8744, above 0.05. The steep side is the worst.","hi-Latn":"Step 7: sabse bada loss 5.8744 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,120,121],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,122,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.52","tone":"main"},{"label":"largest loss","value":"5.8744","tone":"bad"}]},{"caption":{"en":"Step 8: the largest loss is 6.8519, above 0.05. The steep side is the worst.","hi-Latn":"Step 8: sabse bada loss 6.8519 hai, 0.05 se upar. Sabse buri side khadi hai."},"panels":[{"type":"plot","x":[-1.7,1.7],"y":[-1.7,1.7],"marks":[0,1,2,123,124],"xLabel":"flat side","yLabel":"steep side","equal":true},{"type":"plot","x":[0,8],"y":[-4.2,1.5],"marks":[4,125,6],"xLabel":"step k","yLabel":"log10 of largest loss"}],"readouts":[{"label":"eta","value":"0.52","tone":"main"},{"label":"largest loss","value":"6.8519","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How many steps does gradient descent need on a quadratic bowl from the worst start?",
+    "back": "Each direction shrinks alone: its loss is h/2 (1 - eta h)^(2k). Solve each for k with logarithms and take the largest. It never settles if some eta h passes 2. The best step depends on the target."
+  },
+  "related": [
+    "ml-well-one-pull-one-push",
+    "ml-kites-parted-by-a-string"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Loss kab neeche aata hai aur wahin rehta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `q` aur `eps`; `n` curvatures; `q` step sizes.",
+      "output_format": "Har case ke liye do lines: `best`, phir `q` counts. Sab poore numbers hain aur exact hone chahiye.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, 1 ≤ q ≤ 2000`\n- `the sum of n · q over all cases ≤ 400000`\n- `h is 0, or from 0.0001 to 10000`\n- `0.0001 ≤ eta ≤ 10000`\n- `0.000000001 ≤ eps ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Loss shuru se neeche ho aur neeche hi rahe to count 0 hai.",
+        "no_answer": "Loss eps par ya uske neeche na tike to us step size ka count -1 hai.",
+        "floating": "Rounding kabhi jawab tay nahi karti. eta guna h ya to theek 2 hai ya 2 se kam se kam 0.0001 door, aur upar round karne se pehle ke exact counts poore number se kam se kam 0.00001 door hain."
+      },
+      "hints": [
+        "Har coordinate akela chalta hai: ek step $x_i$ ko har baar usi number se multiply karta hai. Ball mein sabse bura start kahan hoga?",
+        "$F_k$, $\\frac{h_i}{2} (1 - \\eta h_i)^{2k}$ mein sabse bada hai. Chhoti curvature wali direction dheemi ho sakti hai par pehle se neeche hoti hai, isliye har direction ka apna count nikalo, aur sabse bada jeetta hai.",
+        "`best` ke liye sawaal ulta karo: fixed `k` par har direction step sizes ka ek interval deti hai. Kya in sabka koi common point hai? `k` chale to `k + 1` bhi chalta hai, isliye aadha karte hue sabse chhote `k` tak jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Losses ko step by step multiply karo jab tak neeche na aa jaayein; best count ke liye k = 0, 1, 2, ... try karo aur sabse kam worst loss wala step size teen hisson wali search se dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har direction ka count logarithm se nikalo aur sabse bada lo; best step ke liye intervals se dekho ki k steps mein koi step size saari directions ke liye chalta hai ya nahi, aur k par binary search karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein 0.2 par dono factors ka size 0.6 hai aur 4 * 0.36^k, k = 3 par 0.5 se neeche jaata hai. 0.15 par ek step ke baad 4 * 0.04 = 0.16 aur 1 * 0.49, dono neeche, isliye best 1 hai. 0.25 par khadi side hamesha idhar se udhar koodti hai. Case 2 mein losses 0.25^k, 0.64^k aur 1 hain, aur step 0.5 ko ek hi step chahiye."
+            },
+            {
+              "explanation": "Case 1 mein shuru mein loss zyada se zyada 0.25 hai. 4 par wahi rehta hai, par 5 par har step x ko 1.5 guna karta hai aur loss 1 ke paar chala jaata hai. Samtal zameen par loss hota hi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar se dikhta ek lamba katora aur uspar gradient descent ka raasta, aur saath mein har step ke baad sabse bada possible loss, chahi hui line ke saamne. Alag step size par raasta rengta hai, zigzag karta hai ya bhaag jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Quadratic katore par sabse bure start se gradient descent ko kitne steps chahiye?",
+        "back": "Har direction akeli ghatti hai: uska loss h/2 (1 - eta h)^(2k) hai. Har ek ko logarithm se k ke liye solve karo aur sabse bada lo. Koi eta h 2 ke paar ho to loss kabhi nahi tikta. Best step target par depend karta hai."
+      }
+    }
+  }
+}

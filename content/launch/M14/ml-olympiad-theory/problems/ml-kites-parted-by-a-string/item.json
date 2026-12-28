@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-kites-parted-by-a-string",
+  "version": 1,
+  "title": "One string, many ways to part the kites",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "capacity",
+      "linear-classifier",
+      "counting"
+    ],
+    "patterns": [
+      "recurrence-over-dimension",
+      "binomial-tail"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is Cover's count of the labelings a linear classifier can make, here with points the boundary is forced through and any wanted share.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Olympiad theory",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line with `n`, `d`, `g` and `q`.",
+  "output_format": "For every case one line: the logarithm and the share with 9 decimals, and the largest number of kites as a whole number. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000000`\n- `1 ≤ d ≤ 100000, the sum of d over all cases ≤ 1000000`\n- `0 ≤ g ≤ d`\n- `0.01 ≤ q ≤ 0.99, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 1000000"
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.01 to 0.99"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one kite; there may be no post.",
+    "ties": "A share less than 0.0000001 below q counts as reaching q.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-posts-cost-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Counts all cuts and forgets that every post the cut must touch takes one free direction away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-free-bias.py"
+      },
+      "expect": "WA",
+      "why": "Uses the count for cuts through the origin, but a bias gives one more free direction."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-toss-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Sums the binomials of n and not of n - 1, though the first kite only chooses between two sides."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-two-kites-a-direction.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the capacity of two examples per free parameter, which is the answer only for a share of one half."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2 0 0.5\n5 2 1 0.5\n",
+          "expected": "2.079441542 1.000000000 6\n2.302585093 0.312500000 4\n",
+          "explanation": "Three kites off one line can be parted in all 8 ways, ln 8 = 2.079. When the string must touch a post, a full turn over 5 kites meets each of them twice, so there are 10 partings of 32; with 4 kites it is 8 of 16, exactly one half."
+        },
+        {
+          "input": "2\n4 3 3 0.2\n10 2 0 0.9\n",
+          "expected": "0.693147181 0.125000000 3\n4.521788577 0.089843750 3\n",
+          "explanation": "Three posts in space fix the cut, so only its two colourings are left: 2 of 16, and 2 of 8 is still at least 0.2. In the plane 10 kites give 92 of 1024, and 4 kites give 14 of 16 = 0.875, already below 0.9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 0.5\n",
+          "note": "one kite on a line"
+        },
+        {
+          "input": "1\n1 1 1 0.5\n",
+          "note": "one kite, the cut is fixed by its post"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000 100000 0 0.5\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "2\n1000000 1 0 0.01\n1000000 1 1 0.99\n",
+          "note": "a million kites on a line and at a fixed cut"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n6 5 0 0.99\n7 5 0 0.99\n4 5 2 0.95\n",
+          "note": "as many kites as free directions, and one more"
+        },
+        {
+          "input": "3\n8 3 0 0.5\n4 2 0 0.875\n3 3 3 0.25\n",
+          "note": "the share is exactly q"
+        },
+        {
+          "input": "2\n70 59 0 0.99\n200 150 10 0.95\n",
+          "note": "a share only just below one"
+        },
+        {
+          "input": "4\n6 2 0 0.3\n6 2 1 0.3\n6 2 2 0.3\n2 2 2 0.3\n",
+          "note": "the plane, with and without posts"
+        },
+        {
+          "input": "2\n5000 3 0 0.01\n100000 40 7 0.02\n",
+          "note": "far more kites than directions: the share is nearly nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          8,
+          "edge"
+        ],
+        [
+          14,
+          60,
+          30,
+          "half"
+        ],
+        [
+          15,
+          40,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          3,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          20000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          100000,
+          "half"
+        ],
+        [
+          32,
+          60,
+          3000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Start in the plane with one post and turn the string around it. How many different partings do you meet in a full turn with 2, 3 and 4 kites?",
+    "Bring in one more kite. An old parting turns into two exactly when some cut that makes it can be moved until it touches the new kite, and then the new kite acts like one more post. Write this as a rule from `n` to `n + 1`.",
+    "The rule is the one of Pascal's triangle, so the count is twice a sum of the first `d + 1 - g` binomials of `n - 1`, and the share is the chance of few heads in `n - 1` fair tosses. Work with logarithms and ratios of neighbours, and halve your way to the last kite."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d) with long whole numbers",
+      "space": "O(d)",
+      "summary": "Build the counts kite by kite with the rule \"old partings plus the partings with the new kite as a post\", in exact whole numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d log d)",
+      "space": "O(d)",
+      "summary": "The count is twice a binomial tail; sum it from its largest term with neighbour ratios, use the other tail when that one is shorter, and find the last number of kites by halving, because the share only falls."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Kites as dots in a square, and a string that turns and shifts across them. Every time it parts the kites in a way not seen before, that parting is kept and counted against all colourings one could think of.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"string","kind":"choice","label":{"en":"String","hi-Latn":"Dor"},"values":["free","through a post"],"start":1},{"id":"n","kind":"choice","label":{"en":"Kites","hi-Latn":"Patang"},"values":["3","4","5"],"start":1}],"marks":[{"type":"segments","pairs":[[-1.091,-1.485,-1.104,1.495]],"tone":"main"},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95],[1,-0.45]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[-0.09038,-1.48,-0.1034,1.5]],"tone":"main"},{"type":"dots","points":[[0.7,0.95],[1,-0.45]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[-0.9,0.5]],"tone":"second","big":true},{"type":"segments","pairs":[[0.8576,-1.496,0.8446,1.484]],"tone":"main"},{"type":"dots","points":[[1,-0.45]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95]],"tone":"second","big":true},{"type":"segments","pairs":[[1.205,-1.495,1.192,1.485]],"tone":"main"},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95],[1,-0.45]],"tone":"second","big":true},{"type":"segments","pairs":[[1.229,-1.493,0.5793,1.497]],"tone":"main"},{"type":"dots","points":[[0.7,0.95]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[-0.9,0.5],[1,-0.45]],"tone":"second","big":true},{"type":"segments","pairs":[[1.491,-0.6854,-1.487,0.783]],"tone":"main"},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[1,-0.45]],"tone":"second","big":true},{"type":"segments","pairs":[[1.497,1.175,-1.486,0.334]],"tone":"main"},{"type":"dots","points":[[-0.9,0.5]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.7,0.95],[1,-0.45]],"tone":"second","big":true},{"type":"segments","pairs":[[0.5793,1.497,1.229,-1.493]],"tone":"main"},{"type":"dots","points":[[-0.9,0.5],[1,-0.45]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.7,0.95]],"tone":"second","big":true},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95],[1,-0.45],[-0.45,-0.95]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[-0.6695,-1.483,-0.6825,1.497]],"tone":"main"},{"type":"dots","points":[[0.7,0.95],[1,-0.45],[-0.45,-0.95]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[0.1315,-1.499,0.1185,1.481]],"tone":"main"},{"type":"dots","points":[[-0.9,0.5],[-0.45,-0.95]],"tone":"second","big":true},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95],[-0.45,-0.95]],"tone":"second","big":true},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95],[1,-0.45],[-0.45,-0.95]],"tone":"second","big":true},{"type":"dots","points":[[-0.9,0.5],[1,-0.45],[-0.45,-0.95]],"tone":"second","big":true},{"type":"segments","pairs":[[-0.282,-1.491,-1.207,1.489]],"tone":"main"},{"type":"dots","points":[[-0.45,-0.95]],"tone":"second","big":true},{"type":"dots","points":[[1,-0.45],[-0.45,-0.95]],"tone":"second","big":true},{"type":"dots","points":[[0.7,0.95],[1,-0.45],[-0.45,-0.95]],"tone":"second","big":true},{"type":"segments","pairs":[[1.494,-0.2743,-1.489,-1.316]],"tone":"main"},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95],[-0.45,-0.95]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[1.013,1.492,-0.7666,-1.499]],"tone":"main"},{"type":"dots","points":[[-0.9,0.5],[-0.45,-0.95]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[-0.9,0.5],[1,-0.45],[-0.45,-0.95]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[-1.207,1.489,-0.282,-1.491]],"tone":"main"},{"type":"dots","points":[[-0.45,-0.95]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[-1.487,0.783,1.491,-0.6854]],"tone":"main"},{"type":"dots","points":[[1,-0.45],[-0.45,-0.95]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95],[1,-0.45],[-0.45,-0.95],[0.15,0.3]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.7,0.95],[1,-0.45],[-0.45,-0.95],[0.15,0.3]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[-0.145,-1.481,-0.158,1.499]],"tone":"main"},{"type":"dots","points":[[0.7,0.95],[1,-0.45],[0.15,0.3]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[0.4343,-1.498,0.4213,1.482]],"tone":"main"},{"type":"dots","points":[[-0.9,0.5],[-0.45,-0.95],[0.15,0.3]],"tone":"second","big":true},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95],[-0.45,-0.95],[0.15,0.3]],"tone":"second","big":true},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95],[1,-0.45],[-0.45,-0.95],[0.15,0.3]],"tone":"second","big":true},{"type":"dots","points":[[-0.9,0.5],[1,-0.45],[-0.45,-0.95],[0.15,0.3]],"tone":"second","big":true},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95],[1,-0.45],[0.15,0.3]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[1.491,-0.8782,-1.216,1.495]],"tone":"main"},{"type":"dots","points":[[0.7,0.95],[0.15,0.3]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95],[0.15,0.3]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[1.495,0.04504,-1.492,0.6121]],"tone":"main"},{"type":"dots","points":[[1,-0.45],[-0.45,-0.95],[0.15,0.3]],"tone":"second","big":true},{"type":"dots","points":[[0.7,0.95],[1,-0.45],[-0.45,-0.95],[0.15,0.3]],"tone":"second","big":true},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95],[-0.45,-0.95],[0.15,0.3]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[1.146,1.492,-1.335,-1.491]],"tone":"main"},{"type":"dots","points":[[-0.9,0.5],[0.15,0.3]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[-0.9,0.5],[-0.45,-0.95],[0.15,0.3]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[0.7023,1.482,-0.6969,-1.485]],"tone":"main"},{"type":"dots","points":[[0.7,0.95],[1,-0.45],[0.15,0.3]],"tone":"second","big":true},{"type":"dots","points":[[-0.9,0.5],[1,-0.45],[-0.45,-0.95],[0.15,0.3]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95],[1,-0.45],[0.15,0.3]],"tone":"second","big":true},{"type":"segments","pairs":[[-1.216,1.495,1.491,-0.8782]],"tone":"main"},{"type":"dots","points":[[0.7,0.95],[0.15,0.3]],"tone":"second","big":true},{"type":"dots","points":[[-0.9,0.5],[0.7,0.95],[0.15,0.3]],"tone":"second","big":true},{"type":"segments","pairs":[[-1.492,0.6121,1.495,0.04504]],"tone":"main"},{"type":"dots","points":[[1,-0.45],[-0.45,-0.95],[0.15,0.3]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[-1.335,-1.491,1.146,1.492]],"tone":"main"},{"type":"dots","points":[[-0.9,0.5],[0.15,0.3]],"tone":"second","big":true},{"type":"segments","pairs":[[-0.09441,-1.48,-0.1074,1.5]],"tone":"main"},{"type":"dots","points":[[-0.1,-0.2]],"tone":"mute","shape":"cross","big":true},{"type":"segments","pairs":[[1.404,-1.496,-1.49,0.9977]],"tone":"main"},{"type":"segments","pairs":[[1.493,-0.5605,-1.491,0.1148]],"tone":"main"},{"type":"segments","pairs":[[1.075,1.494,-0.9998,-1.497]],"tone":"main"},{"type":"segments","pairs":[[-1.49,0.9977,1.404,-1.496]],"tone":"main"},{"type":"segments","pairs":[[-1.491,0.1148,1.493,-0.5605]],"tone":"main"},{"type":"segments","pairs":[[0.6802,1.492,-0.693,-1.486]],"tone":"main"},{"type":"segments","pairs":[[-0.9998,-1.497,1.075,1.494]],"tone":"main"},{"type":"segments","pairs":[[0.7331,1.489,-0.7353,-1.488]],"tone":"main"},{"type":"segments","pairs":[[-0.7353,-1.488,0.7331,1.489]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Parting 1: 3 red squares, 0 blue circles.","hi-Latn":"Parting 1: 3 red squares, 0 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[0,1],"equal":true},{"type":"bars","names":["made","all"],"values":[1,8],"range":[0,8],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"1","tone":"good"},{"label":"all colourings","value":"8","tone":"mute"}]},{"caption":{"en":"Parting 2: 2 red squares, 1 blue circles.","hi-Latn":"Parting 2: 2 red squares, 1 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[2,3,4],"equal":true},{"type":"bars","names":["made","all"],"values":[2,8],"range":[0,8],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"2","tone":"good"},{"label":"all colourings","value":"8","tone":"mute"}]},{"caption":{"en":"Parting 3: 1 red squares, 2 blue circles.","hi-Latn":"Parting 3: 1 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[5,6,7],"equal":true},{"type":"bars","names":["made","all"],"values":[3,8],"range":[0,8],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"3","tone":"good"},{"label":"all colourings","value":"8","tone":"mute"}]},{"caption":{"en":"Parting 4: 0 red squares, 3 blue circles.","hi-Latn":"Parting 4: 0 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[8,9],"equal":true},{"type":"bars","names":["made","all"],"values":[4,8],"range":[0,8],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"4","tone":"good"},{"label":"all colourings","value":"8","tone":"mute"}]},{"caption":{"en":"Parting 5: 1 red squares, 2 blue circles.","hi-Latn":"Parting 5: 1 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[10,11,12],"equal":true},{"type":"bars","names":["made","all"],"values":[5,8],"range":[0,8],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"5","tone":"good"},{"label":"all colourings","value":"8","tone":"mute"}]},{"caption":{"en":"Parting 6: 2 red squares, 1 blue circles.","hi-Latn":"Parting 6: 2 red squares, 1 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[13,14,15],"equal":true},{"type":"bars","names":["made","all"],"values":[6,8],"range":[0,8],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"6","tone":"good"},{"label":"all colourings","value":"8","tone":"mute"}]},{"caption":{"en":"Parting 7: 1 red squares, 2 blue circles.","hi-Latn":"Parting 7: 1 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[16,17,18],"equal":true},{"type":"bars","names":["made","all"],"values":[7,8],"range":[0,8],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"7","tone":"good"},{"label":"all colourings","value":"8","tone":"mute"}]},{"caption":{"en":"Parting 8: 2 red squares, 1 blue circles. No other one can be made.","hi-Latn":"Parting 8: 2 red squares, 1 blue circles. Iske alawa koi nahi ban sakti."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[19,20,21],"equal":true},{"type":"bars","names":["made","all"],"values":[8,8],"range":[0,8],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"8","tone":"good"},{"label":"all colourings","value":"8","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Parting 1: 4 red squares, 0 blue circles.","hi-Latn":"Parting 1: 4 red squares, 0 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[0,22],"equal":true},{"type":"bars","names":["made","all"],"values":[1,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"1","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 2: 3 red squares, 1 blue circles.","hi-Latn":"Parting 2: 3 red squares, 1 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[23,24,4],"equal":true},{"type":"bars","names":["made","all"],"values":[2,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"2","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 3: 2 red squares, 2 blue circles.","hi-Latn":"Parting 3: 2 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[25,3,26],"equal":true},{"type":"bars","names":["made","all"],"values":[3,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"3","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 4: 1 red squares, 3 blue circles.","hi-Latn":"Parting 4: 1 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[5,6,27],"equal":true},{"type":"bars","names":["made","all"],"values":[4,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"4","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 5: 0 red squares, 4 blue circles.","hi-Latn":"Parting 5: 0 red squares, 4 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[8,28],"equal":true},{"type":"bars","names":["made","all"],"values":[5,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"5","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 6: 1 red squares, 3 blue circles.","hi-Latn":"Parting 6: 1 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[10,11,29],"equal":true},{"type":"bars","names":["made","all"],"values":[6,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"6","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 7: 3 red squares, 1 blue circles.","hi-Latn":"Parting 7: 3 red squares, 1 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[30,1,31],"equal":true},{"type":"bars","names":["made","all"],"values":[7,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"7","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 8: 2 red squares, 2 blue circles.","hi-Latn":"Parting 8: 2 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[13,14,32],"equal":true},{"type":"bars","names":["made","all"],"values":[8,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"8","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 9: 1 red squares, 3 blue circles.","hi-Latn":"Parting 9: 1 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[16,17,33],"equal":true},{"type":"bars","names":["made","all"],"values":[9,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"9","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 10: 3 red squares, 1 blue circles.","hi-Latn":"Parting 10: 3 red squares, 1 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[34,35,15],"equal":true},{"type":"bars","names":["made","all"],"values":[10,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"10","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 11: 2 red squares, 2 blue circles.","hi-Latn":"Parting 11: 2 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[36,37,18],"equal":true},{"type":"bars","names":["made","all"],"values":[11,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"11","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 12: 3 red squares, 1 blue circles.","hi-Latn":"Parting 12: 3 red squares, 1 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[19,38,21],"equal":true},{"type":"bars","names":["made","all"],"values":[12,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"12","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 13: 1 red squares, 3 blue circles.","hi-Latn":"Parting 13: 1 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[39,40,9],"equal":true},{"type":"bars","names":["made","all"],"values":[13,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"13","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 14: 2 red squares, 2 blue circles. No other one can be made.","hi-Latn":"Parting 14: 2 red squares, 2 blue circles. Iske alawa koi nahi ban sakti."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[41,42,7],"equal":true},{"type":"bars","names":["made","all"],"values":[14,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"14","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Parting 1: 5 red squares, 0 blue circles.","hi-Latn":"Parting 1: 5 red squares, 0 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[0,43],"equal":true},{"type":"bars","names":["made","all"],"values":[1,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"1","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 2: 4 red squares, 1 blue circles.","hi-Latn":"Parting 2: 4 red squares, 1 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[23,44,4],"equal":true},{"type":"bars","names":["made","all"],"values":[2,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"2","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 3: 3 red squares, 2 blue circles.","hi-Latn":"Parting 3: 3 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[45,46,26],"equal":true},{"type":"bars","names":["made","all"],"values":[3,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"3","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 4: 2 red squares, 3 blue circles.","hi-Latn":"Parting 4: 2 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[47,3,48],"equal":true},{"type":"bars","names":["made","all"],"values":[4,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"4","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 5: 1 red squares, 4 blue circles.","hi-Latn":"Parting 5: 1 red squares, 4 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[5,6,49],"equal":true},{"type":"bars","names":["made","all"],"values":[5,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"5","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 6: 0 red squares, 5 blue circles.","hi-Latn":"Parting 6: 0 red squares, 5 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[8,50],"equal":true},{"type":"bars","names":["made","all"],"values":[6,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"6","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 7: 1 red squares, 4 blue circles.","hi-Latn":"Parting 7: 1 red squares, 4 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[10,11,51],"equal":true},{"type":"bars","names":["made","all"],"values":[7,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"7","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 8: 4 red squares, 1 blue circles.","hi-Latn":"Parting 8: 4 red squares, 1 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[30,52,31],"equal":true},{"type":"bars","names":["made","all"],"values":[8,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"8","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 9: 2 red squares, 3 blue circles.","hi-Latn":"Parting 9: 2 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[53,54,29],"equal":true},{"type":"bars","names":["made","all"],"values":[9,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"9","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 10: 3 red squares, 2 blue circles.","hi-Latn":"Parting 10: 3 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[13,55,32],"equal":true},{"type":"bars","names":["made","all"],"values":[10,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"10","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 11: 2 red squares, 3 blue circles.","hi-Latn":"Parting 11: 2 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[56,14,57],"equal":true},{"type":"bars","names":["made","all"],"values":[11,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"11","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 12: 1 red squares, 4 blue circles.","hi-Latn":"Parting 12: 1 red squares, 4 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[16,17,58],"equal":true},{"type":"bars","names":["made","all"],"values":[12,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"12","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 13: 4 red squares, 1 blue circles.","hi-Latn":"Parting 13: 4 red squares, 1 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[34,59,15],"equal":true},{"type":"bars","names":["made","all"],"values":[13,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"13","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 14: 2 red squares, 3 blue circles.","hi-Latn":"Parting 14: 2 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[60,61,33],"equal":true},{"type":"bars","names":["made","all"],"values":[14,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"14","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 15: 3 red squares, 2 blue circles.","hi-Latn":"Parting 15: 3 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[36,62,18],"equal":true},{"type":"bars","names":["made","all"],"values":[15,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"15","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 16: 2 red squares, 3 blue circles.","hi-Latn":"Parting 16: 2 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[63,37,64],"equal":true},{"type":"bars","names":["made","all"],"values":[16,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"16","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 17: 4 red squares, 1 blue circles.","hi-Latn":"Parting 17: 4 red squares, 1 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[19,65,21],"equal":true},{"type":"bars","names":["made","all"],"values":[17,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"17","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 18: 1 red squares, 4 blue circles.","hi-Latn":"Parting 18: 1 red squares, 4 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[39,40,66],"equal":true},{"type":"bars","names":["made","all"],"values":[18,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"18","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 19: 3 red squares, 2 blue circles.","hi-Latn":"Parting 19: 3 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[67,38,68],"equal":true},{"type":"bars","names":["made","all"],"values":[19,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"19","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 20: 2 red squares, 3 blue circles.","hi-Latn":"Parting 20: 2 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[41,42,69],"equal":true},{"type":"bars","names":["made","all"],"values":[20,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"20","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 21: 3 red squares, 2 blue circles.","hi-Latn":"Parting 21: 3 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[70,71,7],"equal":true},{"type":"bars","names":["made","all"],"values":[21,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"21","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 22: 3 red squares, 2 blue circles. No other one can be made.","hi-Latn":"Parting 22: 3 red squares, 2 blue circles. Iske alawa koi nahi ban sakti."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[72,24,73],"equal":true},{"type":"bars","names":["made","all"],"values":[22,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"22","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Parting 1: 2 red squares, 1 blue circles.","hi-Latn":"Parting 1: 2 red squares, 1 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[74,3,4,75],"equal":true},{"type":"bars","names":["made","all"],"values":[1,8],"range":[0,8],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"1","tone":"good"},{"label":"all colourings","value":"8","tone":"mute"}]},{"caption":{"en":"Parting 2: 3 red squares, 0 blue circles.","hi-Latn":"Parting 2: 3 red squares, 0 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[76,1,75],"equal":true},{"type":"bars","names":["made","all"],"values":[2,8],"range":[0,8],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"2","tone":"good"},{"label":"all colourings","value":"8","tone":"mute"}]},{"caption":{"en":"Parting 3: 2 red squares, 1 blue circles.","hi-Latn":"Parting 3: 2 red squares, 1 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[77,14,15,75],"equal":true},{"type":"bars","names":["made","all"],"values":[3,8],"range":[0,8],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"3","tone":"good"},{"label":"all colourings","value":"8","tone":"mute"}]},{"caption":{"en":"Parting 4: 1 red squares, 2 blue circles.","hi-Latn":"Parting 4: 1 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[78,17,18,75],"equal":true},{"type":"bars","names":["made","all"],"values":[4,8],"range":[0,8],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"4","tone":"good"},{"label":"all colourings","value":"8","tone":"mute"}]},{"caption":{"en":"Parting 5: 0 red squares, 3 blue circles.","hi-Latn":"Parting 5: 0 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[79,9,75],"equal":true},{"type":"bars","names":["made","all"],"values":[5,8],"range":[0,8],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"5","tone":"good"},{"label":"all colourings","value":"8","tone":"mute"}]},{"caption":{"en":"Parting 6: 1 red squares, 2 blue circles. No other one can be made.","hi-Latn":"Parting 6: 1 red squares, 2 blue circles. Iske alawa koi nahi ban sakti."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[80,6,7,75],"equal":true},{"type":"bars","names":["made","all"],"values":[6,8],"range":[0,8],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"6","tone":"good"},{"label":"all colourings","value":"8","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Parting 1: 2 red squares, 2 blue circles.","hi-Latn":"Parting 1: 2 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[74,3,26,75],"equal":true},{"type":"bars","names":["made","all"],"values":[1,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"1","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 2: 3 red squares, 1 blue circles.","hi-Latn":"Parting 2: 3 red squares, 1 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[76,1,31,75],"equal":true},{"type":"bars","names":["made","all"],"values":[2,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"2","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 3: 2 red squares, 2 blue circles.","hi-Latn":"Parting 3: 2 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[77,14,32,75],"equal":true},{"type":"bars","names":["made","all"],"values":[3,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"3","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 4: 1 red squares, 3 blue circles.","hi-Latn":"Parting 4: 1 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[78,17,33,75],"equal":true},{"type":"bars","names":["made","all"],"values":[4,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"4","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 5: 2 red squares, 2 blue circles.","hi-Latn":"Parting 5: 2 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[81,37,18,75],"equal":true},{"type":"bars","names":["made","all"],"values":[5,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"5","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 6: 1 red squares, 3 blue circles.","hi-Latn":"Parting 6: 1 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[79,40,9,75],"equal":true},{"type":"bars","names":["made","all"],"values":[6,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"6","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 7: 2 red squares, 2 blue circles.","hi-Latn":"Parting 7: 2 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[80,42,7,75],"equal":true},{"type":"bars","names":["made","all"],"values":[7,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"7","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]},{"caption":{"en":"Parting 8: 3 red squares, 1 blue circles. No other one can be made.","hi-Latn":"Parting 8: 3 red squares, 1 blue circles. Iske alawa koi nahi ban sakti."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[82,24,4,75],"equal":true},{"type":"bars","names":["made","all"],"values":[8,16],"range":[0,16],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"8","tone":"good"},{"label":"all colourings","value":"16","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Parting 1: 3 red squares, 2 blue circles.","hi-Latn":"Parting 1: 3 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[74,46,26,75],"equal":true},{"type":"bars","names":["made","all"],"values":[1,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"1","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 2: 4 red squares, 1 blue circles.","hi-Latn":"Parting 2: 4 red squares, 1 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[76,52,31,75],"equal":true},{"type":"bars","names":["made","all"],"values":[2,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"2","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 3: 3 red squares, 2 blue circles.","hi-Latn":"Parting 3: 3 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[77,55,32,75],"equal":true},{"type":"bars","names":["made","all"],"values":[3,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"3","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 4: 2 red squares, 3 blue circles.","hi-Latn":"Parting 4: 2 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[78,61,33,75],"equal":true},{"type":"bars","names":["made","all"],"values":[4,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"4","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 5: 1 red squares, 4 blue circles.","hi-Latn":"Parting 5: 1 red squares, 4 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[83,17,58,75],"equal":true},{"type":"bars","names":["made","all"],"values":[5,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"5","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 6: 2 red squares, 3 blue circles.","hi-Latn":"Parting 6: 2 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[81,37,64,75],"equal":true},{"type":"bars","names":["made","all"],"values":[6,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"6","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 7: 1 red squares, 4 blue circles.","hi-Latn":"Parting 7: 1 red squares, 4 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[79,40,66,75],"equal":true},{"type":"bars","names":["made","all"],"values":[7,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"7","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 8: 2 red squares, 3 blue circles.","hi-Latn":"Parting 8: 2 red squares, 3 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[80,42,69,75],"equal":true},{"type":"bars","names":["made","all"],"values":[8,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"8","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 9: 3 red squares, 2 blue circles.","hi-Latn":"Parting 9: 3 red squares, 2 blue circles."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[82,24,73,75],"equal":true},{"type":"bars","names":["made","all"],"values":[9,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"9","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]},{"caption":{"en":"Parting 10: 4 red squares, 1 blue circles. No other one can be made.","hi-Latn":"Parting 10: 4 red squares, 1 blue circles. Iske alawa koi nahi ban sakti."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-1.6,1.6],"marks":[84,44,4,75],"equal":true},{"type":"bars","names":["made","all"],"values":[10,32],"range":[0,32],"tones":["good","mute"]}],"readouts":[{"label":"made","value":"10","tone":"good"},{"label":"all colourings","value":"32","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In how many ways can a linear classifier with a bias label n points in general position in d dimensions?",
+    "back": "Twice the sum of the binomials of n - 1 from 0 to d. A point the boundary must touch removes one term. The share of 2^n is one half at n = 2(d + 1), and it falls faster around that place as d grows."
+  },
+  "related": [
+    "ml-steps-until-loss-stays-low",
+    "ml-rows-seen-and-seen-once"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek dor, patangon ko baantne ke kitne tareeke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line hai jisme `n`, `d`, `g` aur `q` hain.",
+      "output_format": "Har case ke liye ek line: logarithm aur share 9 decimals ke saath, aur patangon ki sabse badi ginti poore number mein. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000000`\n- `1 ≤ d ≤ 100000, the sum of d over all cases ≤ 1000000`\n- `0 ≤ g ≤ d`\n- `0.01 ≤ q ≤ 0.99, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek patang hamesha hoti hai; ho sakta hai koi khamba na ho.",
+        "ties": "Share q se 0.0000001 se kam neeche ho to q tak pahuncha hua maana jaata hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Plane mein ek khambe se shuru karo aur dor ko uske chaaron or ghumao. 2, 3 aur 4 patangon par poore chakkar mein kitni alag partings milti hain?",
+        "Ek patang aur lao. Purani parting do mein tab bat-ti hai jab use banane wala koi cut khisak kar nayi patang ko chhoo sake, aur tab nayi patang ek aur khambe jaisi hai. Ise `n` se `n + 1` ke rule ki tarah likho.",
+        "Rule Pascal's triangle wala hai, isliye ginti `n - 1` ke pehle `d + 1 - g` binomials ke sum ki dugni hai, aur share `n - 1` fair tosses mein kam heads aane ka chance hai. Logarithm aur padosi terms ke ratio se kaam karo, aur aakhri patang tak binary search se jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ginti ko patang dar patang banao, rule \"purani partings plus nayi patang ko khamba maan kar partings\" se, exact poore numbers mein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ginti ek binomial tail ki dugni hai; use sabse bade term se padosi ratios ke saath jodo, doosri tail chhoti ho to use lo, aur patangon ki aakhri ginti binary search se nikalo, kyunki share sirf ghatta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek line par na padi teen patang saare 8 tareekon se bat sakti hain, ln 8 = 2.079. Dor ko khamba chhoona ho to 5 patangon par poora chakkar har ek se do baar milta hai, isliye 32 mein se 10 partings hain; 4 patangon par 16 mein se 8, theek aadha."
+            },
+            {
+              "explanation": "Space mein teen khambe cut ko fix kar dete hain, isliye sirf uske do rang bachte hain: 16 mein se 2, aur 8 mein se 2 ab bhi 0.2 se kam nahi. Plane mein 10 patang 1024 mein se 92 deti hain, aur 4 patang 16 mein se 14 = 0.875, jo 0.9 se neeche hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek square mein patang dots ki tarah hain, aur ek dor unke aar paar ghoomti aur khisakti hai. Jab bhi wo patangon ko naye tareeke se baantti hai, wo parting ginti mein judti hai, saare sochne layak rangon ke saamne."
+        }
+      ],
+      "revision_card": {
+        "front": "Bias wala linear classifier d dimensions mein general position ke n points ko kitne tareekon se label kar sakta hai?",
+        "back": "n - 1 ke 0 se d tak ke binomials ke sum ka dugna. Boundary ko jis point ko chhoona hi ho, wo ek term hata deta hai. 2^n ka share n = 2(d + 1) par aadha hai, aur d badhne par wahan aur tezi se girta hai."
+      }
+    }
+  }
+}
