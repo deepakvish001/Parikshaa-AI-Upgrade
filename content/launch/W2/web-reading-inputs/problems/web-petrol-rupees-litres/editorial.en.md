@@ -31,7 +31,7 @@ Do the two fields call each other for ever? No. The `input` event comes when a *
 
 ## Common mistakes
 
-- **Always keeping the rupees.** It looks right until someone asks for 10 litres and then changes the fuel. He wants 10 litres still.
+- **Always keeping the rupees.** It looks right until someone asks for 10 litres and then changes the fuel. They still want 10 litres.
 - **Asking which field has the focus.** Someone may step into a field and leave it without typing. That is not a new order.
 - **Tidying up the typed field.** After the first `5` it would say `5.00`, and the next key lands behind that.
 - **No test for empty.** The other field says `0.00` or `NaN`.

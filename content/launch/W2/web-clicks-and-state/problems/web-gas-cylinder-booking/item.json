@@ -1,0 +1,1204 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-gas-cylinder-booking",
+  "version": 1,
+  "title": "One cylinder, not two",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "dom",
+      "events",
+      "accessibility"
+    ],
+    "patterns": [
+      "state-machine",
+      "guard-against-double-submit",
+      "callback"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, agency script, checks and editorial; the common idea of a button that must not send twice is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Clicks and state",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A click means something else while the card is waiting than before or after. What must each card know about itself?",
+    "Give each card its own state variable, and one function that sets it and writes the attribute, the button and the line.",
+    "In the click, first leave if the card is sending or booked. Then make it sending, and only after that call sendBooking. The function you hand over makes it booked or failed."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "agency.js",
+        "content": {
+          "$file": "start/agency.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "two-clicks-two-requests",
+      "why": "Sets `aria-disabled` but does not check the state in the click, so a double click sends two requests.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/two-clicks-two-requests/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "really-disabled",
+      "why": "Uses the attribute `disabled`, so the button loses the keyboard focus.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/really-disabled/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-state-for-all",
+      "why": "One variable for the whole page, so a second kitchen cannot book while the first is waiting.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/one-state-for-all/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "failed-is-the-end",
+      "why": "Only lets a card in the state ready through, so Try again does nothing.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/failed-is-the-end/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "sending-then-booked",
+      "hidden": false,
+      "title": {
+        "en": "A card waits and is then booked",
+        "hg": "Card intezaar karta hai, phir book hota hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"]"
+          },
+          "name": "data-state",
+          "is": "sending",
+          "say": {
+            "en": "The card Home kitchen must have `data-state=\"sending\"` now.",
+            "hg": "Card Home kitchen par ab `data-state=\"sending\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "is": "Sending"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .state"
+          },
+          "is": "Waiting for the agency"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#requests"
+          },
+          "is": "1 request",
+          "say": {
+            "en": "The agency must have got 1 request by now, no more and no less.",
+            "hg": "Agency ko ab tak 1 request milni chahiye, na zyada na kam."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"stall\"]"
+          },
+          "name": "data-state",
+          "is": "ready",
+          "say": {
+            "en": "The card Tea stall must have `data-state=\"ready\"` now.",
+            "hg": "Card Tea stall par ab `data-state=\"ready\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .book"
+          },
+          "is": "Book"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .state"
+          },
+          "is": "Not booked"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "false"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"]"
+          },
+          "name": "data-state",
+          "is": "booked",
+          "say": {
+            "en": "The card Home kitchen must have `data-state=\"booked\"` now.",
+            "hg": "Card Home kitchen par ab `data-state=\"booked\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "is": "Booked"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .state"
+          },
+          "is": "Booked, number 4071"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"stall\"]"
+          },
+          "name": "data-state",
+          "is": "ready",
+          "say": {
+            "en": "The card Tea stall must have `data-state=\"ready\"` now.",
+            "hg": "Card Tea stall par ab `data-state=\"ready\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .book"
+          },
+          "is": "Book"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .state"
+          },
+          "is": "Not booked"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "false"
+        }
+      ]
+    },
+    {
+      "id": "double-click",
+      "hidden": false,
+      "title": {
+        "en": "A double click sends one request",
+        "hg": "Double click se ek hi request jaati hai"
+      },
+      "steps": [
+        {
+          "do": "dblclick",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#requests"
+          },
+          "is": "1 request",
+          "say": {
+            "en": "The agency must have got 1 request by now, no more and no less.",
+            "hg": "Agency ko ab tak 1 request milni chahiye, na zyada na kam."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"stall\"]"
+          },
+          "name": "data-state",
+          "is": "sending",
+          "say": {
+            "en": "The card Tea stall must have `data-state=\"sending\"` now.",
+            "hg": "Card Tea stall par ab `data-state=\"sending\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .book"
+          },
+          "is": "Sending"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .state"
+          },
+          "is": "Waiting for the agency"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"stall\"]"
+          },
+          "name": "data-state",
+          "is": "booked",
+          "say": {
+            "en": "The card Tea stall must have `data-state=\"booked\"` now.",
+            "hg": "Card Tea stall par ab `data-state=\"booked\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .book"
+          },
+          "is": "Booked"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .state"
+          },
+          "is": "Booked, number 4072"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#requests"
+          },
+          "is": "1 request",
+          "say": {
+            "en": "The agency must have got 1 request by now, no more and no less.",
+            "hg": "Agency ko ab tak 1 request milni chahiye, na zyada na kam."
+          }
+        }
+      ]
+    },
+    {
+      "id": "try-again",
+      "hidden": false,
+      "title": {
+        "en": "After a failure it can be sent again",
+        "hg": "Fail hone ke baad phir bhej sakte hain"
+      },
+      "steps": [
+        {
+          "do": "dblclick",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#requests"
+          },
+          "is": "1 request",
+          "say": {
+            "en": "The agency must have got 1 request by now, no more and no less.",
+            "hg": "Agency ko ab tak 1 request milni chahiye, na zyada na kam."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"mess\"]"
+          },
+          "name": "data-state",
+          "is": "failed",
+          "say": {
+            "en": "The card School mess must have `data-state=\"failed\"` now.",
+            "hg": "Card School mess par ab `data-state=\"failed\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          },
+          "is": "Try again"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .state"
+          },
+          "is": "The line is busy"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "false"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"mess\"]"
+          },
+          "name": "data-state",
+          "is": "sending",
+          "say": {
+            "en": "The card School mess must have `data-state=\"sending\"` now.",
+            "hg": "Card School mess par ab `data-state=\"sending\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          },
+          "is": "Sending"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .state"
+          },
+          "is": "Waiting for the agency"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#requests"
+          },
+          "is": "2 requests",
+          "say": {
+            "en": "The agency must have got 2 requests by now, no more and no less.",
+            "hg": "Agency ko ab tak 2 requests milni chahiye, na zyada na kam."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"mess\"]"
+          },
+          "name": "data-state",
+          "is": "booked",
+          "say": {
+            "en": "The card School mess must have `data-state=\"booked\"` now.",
+            "hg": "Card School mess par ab `data-state=\"booked\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          },
+          "is": "Booked"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .state"
+          },
+          "is": "Booked, number 4073"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "id": "two-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Two kitchens can wait at the same time",
+        "hg": "Do kitchens ek saath intezaar kar sakte hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .book"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#requests"
+          },
+          "is": "2 requests",
+          "say": {
+            "en": "The agency must have got 2 requests by now, no more and no less.",
+            "hg": "Agency ko ab tak 2 requests milni chahiye, na zyada na kam."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"]"
+          },
+          "name": "data-state",
+          "is": "sending",
+          "say": {
+            "en": "The card Home kitchen must have `data-state=\"sending\"` now.",
+            "hg": "Card Home kitchen par ab `data-state=\"sending\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "is": "Sending"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .state"
+          },
+          "is": "Waiting for the agency"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"stall\"]"
+          },
+          "name": "data-state",
+          "is": "booked",
+          "say": {
+            "en": "The card Tea stall must have `data-state=\"booked\"` now.",
+            "hg": "Card Tea stall par ab `data-state=\"booked\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .book"
+          },
+          "is": "Booked"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .state"
+          },
+          "is": "Booked, number 4072"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"stall\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"]"
+          },
+          "name": "data-state",
+          "is": "booked",
+          "say": {
+            "en": "The card Home kitchen must have `data-state=\"booked\"` now.",
+            "hg": "Card Home kitchen par ab `data-state=\"booked\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "is": "Booked"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .state"
+          },
+          "is": "Booked, number 4071"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"mess\"]"
+          },
+          "name": "data-state",
+          "is": "ready",
+          "say": {
+            "en": "The card School mess must have `data-state=\"ready\"` now.",
+            "hg": "Card School mess par ab `data-state=\"ready\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          },
+          "is": "Book"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .state"
+          },
+          "is": "Not booked"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "false"
+        }
+      ]
+    },
+    {
+      "id": "keyboard-focus",
+      "hidden": true,
+      "title": {
+        "en": "Enter twice sends once, and the focus stays",
+        "hg": "Do baar Enter se ek request, aur focus wahin rehta hai"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#requests"
+          },
+          "is": "1 request",
+          "say": {
+            "en": "The agency must have got 1 request by now, no more and no less.",
+            "hg": "Agency ko ab tak 1 request milni chahiye, na zyada na kam."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "say": {
+            "en": "The keyboard focus must stay on the button.",
+            "hg": "Keyboard focus button par hi rehna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "name": "disabled",
+          "absent": true,
+          "say": {
+            "en": "The button must not have the attribute `disabled`.",
+            "hg": "Button par attribute `disabled` nahi hona chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"]"
+          },
+          "name": "data-state",
+          "is": "booked",
+          "say": {
+            "en": "The card Home kitchen must have `data-state=\"booked\"` now.",
+            "hg": "Card Home kitchen par ab `data-state=\"booked\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "is": "Booked"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .state"
+          },
+          "is": "Booked, number 4071"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "say": {
+            "en": "The keyboard focus must stay on the button.",
+            "hg": "Keyboard focus button par hi rehna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "name": "disabled",
+          "absent": true,
+          "say": {
+            "en": "The button must not have the attribute `disabled`.",
+            "hg": "Button par attribute `disabled` nahi hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#requests"
+          },
+          "is": "1 request",
+          "say": {
+            "en": "The agency must have got 1 request by now, no more and no less.",
+            "hg": "Agency ko ab tak 1 request milni chahiye, na zyada na kam."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"]"
+          },
+          "name": "data-state",
+          "is": "booked",
+          "say": {
+            "en": "The card Home kitchen must have `data-state=\"booked\"` now.",
+            "hg": "Card Home kitchen par ab `data-state=\"booked\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "is": "Booked"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .state"
+          },
+          "is": "Booked, number 4071"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "id": "booked-stays-booked",
+      "hidden": true,
+      "title": {
+        "en": "A booked card sends nothing more",
+        "hg": "Booked card aur kuch nahi bhejta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"]"
+          },
+          "name": "data-state",
+          "is": "booked",
+          "say": {
+            "en": "The card Home kitchen must have `data-state=\"booked\"` now.",
+            "hg": "Card Home kitchen par ab `data-state=\"booked\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "is": "Booked"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .state"
+          },
+          "is": "Booked, number 4071"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "do": "dblclick",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#requests"
+          },
+          "is": "1 request",
+          "say": {
+            "en": "The agency must have got 1 request by now, no more and no less.",
+            "hg": "Agency ko ab tak 1 request milni chahiye, na zyada na kam."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"]"
+          },
+          "name": "data-state",
+          "is": "booked",
+          "say": {
+            "en": "The card Home kitchen must have `data-state=\"booked\"` now.",
+            "hg": "Card Home kitchen par ab `data-state=\"booked\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "is": "Booked"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"home\"] .state"
+          },
+          "is": "Booked, number 4071"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"home\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "do": "dblclick",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#requests"
+          },
+          "is": "2 requests",
+          "say": {
+            "en": "The agency must have got 2 requests by now, no more and no less.",
+            "hg": "Agency ko ab tak 2 requests milni chahiye, na zyada na kam."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"mess\"]"
+          },
+          "name": "data-state",
+          "is": "sending",
+          "say": {
+            "en": "The card School mess must have `data-state=\"sending\"` now.",
+            "hg": "Card School mess par ab `data-state=\"sending\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          },
+          "is": "Sending"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .state"
+          },
+          "is": "Waiting for the agency"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "second-try-once",
+      "hidden": true,
+      "title": {
+        "en": "Try again also sends only once",
+        "hg": "Try again bhi ek hi baar bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"mess\"]"
+          },
+          "name": "data-state",
+          "is": "failed",
+          "say": {
+            "en": "The card School mess must have `data-state=\"failed\"` now.",
+            "hg": "Card School mess par ab `data-state=\"failed\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          },
+          "is": "Try again"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .state"
+          },
+          "is": "The line is busy"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "false"
+        },
+        {
+          "do": "dblclick",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#requests"
+          },
+          "is": "2 requests",
+          "say": {
+            "en": "The agency must have got 2 requests by now, no more and no less.",
+            "hg": "Agency ko ab tak 2 requests milni chahiye, na zyada na kam."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"mess\"]"
+          },
+          "name": "data-state",
+          "is": "sending",
+          "say": {
+            "en": "The card School mess must have `data-state=\"sending\"` now.",
+            "hg": "Card School mess par ab `data-state=\"sending\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          },
+          "is": "Sending"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .state"
+          },
+          "is": "Waiting for the agency"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".card[data-id=\"mess\"] .book"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you stop a double click from sending twice, without losing the keyboard focus?",
+    "back": "Keep a state for each item. Leave the click if it is sending or done, and set it to sending before the request goes out. Show it with aria-disabled, not disabled."
+  },
+  "related": [
+    "web-pandal-duty-slot",
+    "web-gully-over-scorer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek cylinder, do nahi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Intezaar ke waqt click ka matlab alag hai, pehle aur baad me alag. Har card ko apne baare me kya pata hona chahiye?",
+        "Har card ko apna state variable do, aur ek function jo use badle aur attribute, button aur line likhe.",
+        "Click me sabse pehle dekho: card sending ya booked hai to laut jao. Phir use sending banao, aur uske baad hi sendBooking bulao. Jo function tum dete ho, wo use booked ya failed banata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Double click do baar na bheje aur keyboard focus bhi na jaaye, ye kaise karoge?",
+        "back": "Har item ki ek state rakho. Sending ya done ho to click se laut jao, aur request bhejne se pehle state ko sending karo. Dikhane ke liye aria-disabled lagao, disabled nahi."
+      }
+    }
+  }
+}
