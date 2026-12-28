@@ -1,4 +1,4 @@
-Sheher ki bus company apne stops par posters lagati hai, har ek par ek short link, aur jaanna chahti hai ki har link par kitne log gaye. **`links.js` likho.** Baaki files locked hain: `store.js` ke `load()` aur `save(list)` links ko file me rakhte hain, `clock.js` ka `now()` time ms me deta hai, aur `POST /clock` use aage badhata hai.
+Sheher ke bus stops ke har poster par ek short link hai. Us par kitne log jaate hain? **`links.js` likho.** Baaki files locked hain: `store.js` ke `load()` aur `save(list)` links ko file me rakhte hain, `clock.js` ka `now()` time ms me deta hai, aur `POST /clock` use aage badhata hai.
 
 **`POST /links`** `{"url": "https://bus.example/fares", "stop": "Dadar TT"}`, header `X-Key: print-shop-2`
 

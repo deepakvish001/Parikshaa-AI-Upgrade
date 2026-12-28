@@ -1,4 +1,4 @@
-A city's bus company puts posters at its stops, each with a short link, and wants to know how many follow it. **Write `links.js`.** The other files are locked: `load()` and `save(list)` in `store.js` keep the links in a file, `now()` in `clock.js` gives the time in ms, and `POST /clock` moves it on.
+Each poster at a city's bus stops has a short link. How many people follow it? **Write `links.js`.** The rest is locked: `load()` and `save(list)` in `store.js` keep the links in a file, `now()` in `clock.js` gives the time in ms, and `POST /clock` moves it on.
 
 **`POST /links`** `{"url": "https://bus.example/fares", "stop": "Dadar TT"}`, header `X-Key: print-shop-2`
 
