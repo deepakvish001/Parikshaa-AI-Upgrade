@@ -21,6 +21,8 @@ Is cassette shop me tum ek word likhte ho aur store room batata hai ki uske paas
 - Field me ya song par Escape field khaali karta hai aur focus wahin rakhta hai. Raaste me jo answer hai wo phir kuch nahi badalta.
 - Jis song par focus hai wo list se chala jaaye, to focus field me jaata hai.
 
+Practice ke liye neeche **Stop the clock** par tick karo (`time.js`): tab timers rukte hain, aur waqt sirf **200 ms later** aur **1 second later** se aage badhta hai. Ye dono focus ko wahin rehne dete hain jahan wo hai.
+
 Type error ke saath Submit pass nahi hota.
 
 **Example.** `ra` likho aur Enter dabao, phir `gini` jodo aur Enter dabao. `ragini` ke songs pehle aate hain aur wahi rehte hain: `3 songs found`. Store room se 2 baar poocha gaya.

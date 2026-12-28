@@ -29,7 +29,7 @@ const timeFor = (word: string) => (word.length <= 3 ? 300 : 50);
 
 const asks: string[] = [];
 
-/** Songs with these letters in their name or film. The very first ask for "bijli" fails: the light is out up there. */
+/** Songs with these letters in their name or film, after 50 to 300 ms. The very first ask for "bijli" fails: the light is out up there. */
 export function findSongs(text: string): Promise<Song[]> {
   const word = text.trim().toLowerCase();
   const lightIsOut = word === "bijli" && !asks.includes(word);
