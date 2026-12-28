@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tray-layer-keeps-the-moves",
+  "version": 1,
+  "title": "The nearest layer that keeps the moves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2060,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-layers",
+      "symmetry"
+    ],
+    "patterns": [
+      "group-averaging",
+      "orbits",
+      "connected-components"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the projection of a linear layer onto the equivariant ones by averaging over a group.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Olympiad theory",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `a`, `b`, `g`. Then `g` lines follow, one move each: the `n` numbers $m_0, \\ldots, m_{n-1}$. Then come `n * a` lines of `n * b` whole numbers, the whole table of `W`: line `i * a + r`, column `j * b + c` holds entry `(r, c)` of $W_{ij}$. The last line of a case holds the input, `n * b` whole numbers, tray after tray.",
+  "output_format": "For every case a line with `free` and $D$ (8 decimals), then `n` lines: the `a` outputs of each tray with 8 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 300, 1 ≤ a, b ≤ 4, 0 ≤ g ≤ 4`\n- the sum of `n * n * a * b` over all cases is at most `100000`\n- every move is a rearrangement of `0 .. n-1`\n- the entries of `W` and of the input are whole numbers from `-99` to `99`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "name": "entry",
+      "type": "int",
+      "min": -99,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one tray; with no moves the layer stays as it is.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-average.py"
+      },
+      "expect": "WA",
+      "why": "Averages the layer with its image under each listed move once; moves done one after another make many more rearrangements that must be averaged too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-and-columns-apart.py"
+      },
+      "expect": "WA",
+      "why": "Lets the output tray and the input tray travel on their own, so it also ties blocks whose two trays never move together, such as a tray with itself and with its neighbour."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-move-after-another.py"
+      },
+      "expect": "WA",
+      "why": "Makes the layer keep the first move, then the second, and stops; repairing the second usually breaks the first again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-self-and-others.py"
+      },
+      "expect": "WA",
+      "why": "Uses the well-known answer for all orders, one block for a tray with itself and one for every other pair, although the given moves may allow far more."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1\n1 0\n1 2\n4 7\n10 1\n",
+          "expected": "2 20.00000000\n43.00000000\n34.00000000\n",
+          "explanation": "Swapping the two trays ties the two \"own\" weights, 1 and 7, and the two \"other\" weights, 2 and 4. Their means are 4 and 3. D = 9 + 1 + 1 + 9 = 20, and the outputs are 4*10 + 3*1 and 3*10 + 4*1."
+        },
+        {
+          "input": "2\n3 1 2 1\n1 2 0\n1 0 2 5 0 3\n6 1 4 0 1 2\n2 2 0 1 1 5\n1 0 0 1 2 0\n2 2 1 0\n1 2\n3 4\n5 6\n7 8\n1 -1\n",
+          "expected": "6 56.00000000\n9.00000000\n7.00000000\n7.33333333\n8 0.00000000\n-1.00000000 -1.00000000\n-1.00000000 -1.00000000\n",
+          "explanation": "Case 1: a turn of the ring ties the three blocks with the same step from input to output: 3 families, each a block of 1 row and 2 columns, so 6 free numbers. Case 2 has no move, so all 8 numbers are free and nothing changes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0\n5\n3\n",
+          "note": "one tray"
+        },
+        {
+          "input": "1\n1 1 3 0\n1 -2 3\n1 1 1\n",
+          "note": "one tray, a flat block, no move"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 1 1\n0 1 2\n1 2 3\n4 5 6\n7 8 9\n1 0 -1\n",
+          "note": "the move that moves nothing"
+        },
+        {
+          "input": "1\n2 2 1 1\n1 0\n99 -99\n-99 99\n99 99\n-99 -99\n99 -99\n",
+          "note": "largest entries"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 1 1\n1 0 2\n1 2 3\n4 5 6\n7 8 10\n1 2 4\n",
+          "note": "a move that leaves one tray where it is"
+        },
+        {
+          "input": "1\n3 1 1 2\n1 0 2\n0 2 1\n9 1 2\n3 0 4\n5 6 -3\n1 2 4\n",
+          "note": "two swaps that together make every order of three"
+        },
+        {
+          "input": "1\n6 1 1 2\n2 3 4 5 0 1\n3 4 5 0 1 2\n1 2 3 4 5 6\n0 1 0 2 0 3\n7 0 0 0 0 0\n1 1 1 1 1 9\n4 3 2 1 0 -1\n5 0 5 0 5 0\n1 2 3 4 5 6\n",
+          "note": "two moves that only together reach a turn by one: steps 2 and 3 on a ring of 6"
+        },
+        {
+          "input": "1\n5 1 2 1\n1 0 3 4 2\n1 2 3 4 5 6 7 8 9 10\n0 1 0 1 0 1 0 1 0 1\n5 5 5 5 5 0 0 0 0 0\n1 3 1 3 1 3 1 3 1 3\n9 8 7 6 5 4 3 2 1 0\n1 0 2 0 3 0 4 0 5 0\n",
+          "note": "cycles of different length in one move"
+        },
+        {
+          "input": "1\n2 3 1 2\n1 0\n1 0\n1 2\n3 4\n5 6\n7 8\n9 10\n11 12\n2 -3\n",
+          "note": "tall blocks and the same move given twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          1,
+          2,
+          "any"
+        ],
+        [
+          13,
+          40,
+          5,
+          2,
+          2,
+          "blocks"
+        ],
+        [
+          14,
+          40,
+          5,
+          1,
+          3,
+          "zigzag"
+        ],
+        [
+          15,
+          30,
+          5,
+          3,
+          1,
+          "mirror"
+        ],
+        [
+          16,
+          30,
+          5,
+          2,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          1,
+          1,
+          "fullring"
+        ],
+        [
+          22,
+          6,
+          60,
+          1,
+          4,
+          "fullmix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          1,
+          1,
+          "fullzigzag"
+        ],
+        [
+          32,
+          40,
+          24,
+          2,
+          2,
+          "any"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down what \"keeps the move\" says about two single blocks. Which block of `A` must equal the block $A_{ij}$?",
+    "A move sends the pair `(i, j)` to the pair $(m_i, m_j)$, and those two blocks must be equal. Follow such steps with all the moves: the pairs fall into families, and one family has one block.",
+    "With one common block per family, the least squared distance is a mean. The families are the connected parts of a graph on the `n * n` pairs; long chains need more than one pass over the moves."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(G n^2 a b) for G moves in all",
+      "space": "O(G n)",
+      "summary": "Build every rearrangement that the moves can make together, carry the whole table along each and take the mean; count the free numbers from the trays each rearrangement leaves in place."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 (g log n + a b)) a pass, few passes",
+      "space": "O(n^2 a b)",
+      "summary": "Give every pair of trays the smallest pair it can reach as its label, by jumps that double their length, until nothing changes; then put the mean block of each family in all its places."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A layer over five trays as a table of 25 weights. Step by step the trained table turns into the nearest layer that keeps the moves, for three different sets of moves: turning the ring, mirroring the row, and every order.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"moves","kind":"choice","label":{"en":"Moves","hi-Latn":"Moves"},"values":["turn the ring","mirror the row","every order"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The trained table, before any change.","hi-Latn":"Trained table, kisi badlaav se pehle."},"panels":[{"type":"cells","rows":[["6","1","-2","0","3"],["2","8","1","-1","4"],["0","3","5","2","-3"],["-4","1","0","9","2"],["1","-2","5","3","7"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"0 / 5","tone":"main"},{"label":"distance so far","value":"0.00","tone":"bad"}]},{"caption":{"en":"Step 1: 5 weights are now all 7.00.","hi-Latn":"Step 1: 5 weights ab sab 7.00 hain."},"panels":[{"type":"cells","rows":[["7.00","1","-2","0","3"],["2","7.00","1","-1","4"],["0","3","7.00","2","-3"],["-4","1","0","7.00","2"],["1","-2","5","3","7.00"]],"tones":[["main",null,null,null,null],[null,"main",null,null,null],[null,null,"main",null,null],[null,null,null,"main",null],[null,null,null,null,"main"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"1 / 5","tone":"main"},{"label":"distance so far","value":"10.00","tone":"bad"}]},{"caption":{"en":"Step 2: 5 weights are now all 1.40.","hi-Latn":"Step 2: 5 weights ab sab 1.40 hain."},"panels":[{"type":"cells","rows":[["7.00","1.40","-2","0","3"],["2","7.00","1.40","-1","4"],["0","3","7.00","1.40","-3"],["-4","1","0","7.00","1.40"],["1.40","-2","5","3","7.00"]],"tones":[["good","main",null,null,null],[null,"good","main",null,null],[null,null,"good","main",null],[null,null,null,"good","main"],["main",null,null,null,"good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"2 / 5","tone":"main"},{"label":"distance so far","value":"11.20","tone":"bad"}]},{"caption":{"en":"Step 3: 5 weights are now all -2.40.","hi-Latn":"Step 3: 5 weights ab sab -2.40 hain."},"panels":[{"type":"cells","rows":[["7.00","1.40","-2.40","0","3"],["2","7.00","1.40","-2.40","4"],["0","3","7.00","1.40","-2.40"],["-2.40","1","0","7.00","1.40"],["1.40","-2.40","5","3","7.00"]],"tones":[["good","good","main",null,null],[null,"good","good","main",null],[null,null,"good","good","main"],["main",null,null,"good","good"],["good","main",null,null,"good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"3 / 5","tone":"main"},{"label":"distance so far","value":"16.40","tone":"bad"}]},{"caption":{"en":"Step 4: 5 weights are now all 2.00.","hi-Latn":"Step 4: 5 weights ab sab 2.00 hain."},"panels":[{"type":"cells","rows":[["7.00","1.40","-2.40","2.00","3"],["2","7.00","1.40","-2.40","2.00"],["2.00","3","7.00","1.40","-2.40"],["-2.40","2.00","0","7.00","1.40"],["1.40","-2.40","2.00","3","7.00"]],"tones":[["good","good","good","main",null],[null,"good","good","good","main"],["main",null,"good","good","good"],["good","main",null,"good","good"],["good","good","main",null,"good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"4 / 5","tone":"main"},{"label":"distance so far","value":"38.40","tone":"bad"}]},{"caption":{"en":"Step 5: 5 weights are now all 2.20.","hi-Latn":"Step 5: 5 weights ab sab 2.20 hain."},"panels":[{"type":"cells","rows":[["7.00","1.40","-2.40","2.00","2.20"],["2.20","7.00","1.40","-2.40","2.00"],["2.00","2.20","7.00","1.40","-2.40"],["-2.40","2.00","2.20","7.00","1.40"],["1.40","-2.40","2.00","2.20","7.00"]],"tones":[["good","good","good","good","main"],["main","good","good","good","good"],["good","main","good","good","good"],["good","good","main","good","good"],["good","good","good","main","good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"5 / 5","tone":"main"},{"label":"distance so far","value":"45.20","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The trained table, before any change.","hi-Latn":"Trained table, kisi badlaav se pehle."},"panels":[{"type":"cells","rows":[["6","1","-2","0","3"],["2","8","1","-1","4"],["0","3","5","2","-3"],["-4","1","0","9","2"],["1","-2","5","3","7"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"0 / 13","tone":"main"},{"label":"distance so far","value":"0.00","tone":"bad"}]},{"caption":{"en":"Step 1: 2 weights are now all 6.50.","hi-Latn":"Step 1: 2 weights ab sab 6.50 hain."},"panels":[{"type":"cells","rows":[["6.50","1","-2","0","3"],["2","8","1","-1","4"],["0","3","5","2","-3"],["-4","1","0","9","2"],["1","-2","5","3","6.50"]],"tones":[["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"1 / 13","tone":"main"},{"label":"distance so far","value":"0.50","tone":"bad"}]},{"caption":{"en":"Step 2: 2 weights are now all 2.00.","hi-Latn":"Step 2: 2 weights ab sab 2.00 hain."},"panels":[{"type":"cells","rows":[["6.50","2.00","-2","0","3"],["2","8","1","-1","4"],["0","3","5","2","-3"],["-4","1","0","9","2"],["1","-2","5","2.00","6.50"]],"tones":[["good","main",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"main","good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"2 / 13","tone":"main"},{"label":"distance so far","value":"2.50","tone":"bad"}]},{"caption":{"en":"Step 3: 2 weights are now all 1.50.","hi-Latn":"Step 3: 2 weights ab sab 1.50 hain."},"panels":[{"type":"cells","rows":[["6.50","2.00","1.50","0","3"],["2","8","1","-1","4"],["0","3","5","2","-3"],["-4","1","0","9","2"],["1","-2","1.50","2.00","6.50"]],"tones":[["good","good","main",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"main","good","good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"3 / 13","tone":"main"},{"label":"distance so far","value":"27.00","tone":"bad"}]},{"caption":{"en":"Step 4: 2 weights are now all -1.00.","hi-Latn":"Step 4: 2 weights ab sab -1.00 hain."},"panels":[{"type":"cells","rows":[["6.50","2.00","1.50","-1.00","3"],["2","8","1","-1","4"],["0","3","5","2","-3"],["-4","1","0","9","2"],["1","-1.00","1.50","2.00","6.50"]],"tones":[["good","good","good","main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"main","good","good","good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"4 / 13","tone":"main"},{"label":"distance so far","value":"29.00","tone":"bad"}]},{"caption":{"en":"Step 5: 2 weights are now all 2.00.","hi-Latn":"Step 5: 2 weights ab sab 2.00 hain."},"panels":[{"type":"cells","rows":[["6.50","2.00","1.50","-1.00","2.00"],["2","8","1","-1","4"],["0","3","5","2","-3"],["-4","1","0","9","2"],["2.00","-1.00","1.50","2.00","6.50"]],"tones":[["good","good","good","good","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","good","good","good","good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"5 / 13","tone":"main"},{"label":"distance so far","value":"31.00","tone":"bad"}]},{"caption":{"en":"Step 6: 2 weights are now all 2.00.","hi-Latn":"Step 6: 2 weights ab sab 2.00 hain."},"panels":[{"type":"cells","rows":[["6.50","2.00","1.50","-1.00","2.00"],["2.00","8","1","-1","4"],["0","3","5","2","-3"],["-4","1","0","9","2.00"],["2.00","-1.00","1.50","2.00","6.50"]],"tones":[["good","good","good","good","good"],["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],["good","good","good","good","good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"6 / 13","tone":"main"},{"label":"distance so far","value":"31.00","tone":"bad"}]},{"caption":{"en":"Step 7: 2 weights are now all 8.50.","hi-Latn":"Step 7: 2 weights ab sab 8.50 hain."},"panels":[{"type":"cells","rows":[["6.50","2.00","1.50","-1.00","2.00"],["2.00","8.50","1","-1","4"],["0","3","5","2","-3"],["-4","1","0","8.50","2.00"],["2.00","-1.00","1.50","2.00","6.50"]],"tones":[["good","good","good","good","good"],["good","main",null,null,null],[null,null,null,null,null],[null,null,null,"main","good"],["good","good","good","good","good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"7 / 13","tone":"main"},{"label":"distance so far","value":"31.50","tone":"bad"}]},{"caption":{"en":"Step 8: 2 weights are now all 0.50.","hi-Latn":"Step 8: 2 weights ab sab 0.50 hain."},"panels":[{"type":"cells","rows":[["6.50","2.00","1.50","-1.00","2.00"],["2.00","8.50","0.50","-1","4"],["0","3","5","2","-3"],["-4","1","0.50","8.50","2.00"],["2.00","-1.00","1.50","2.00","6.50"]],"tones":[["good","good","good","good","good"],["good","good","main",null,null],[null,null,null,null,null],[null,null,"main","good","good"],["good","good","good","good","good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"8 / 13","tone":"main"},{"label":"distance so far","value":"32.00","tone":"bad"}]},{"caption":{"en":"Step 9: 2 weights are now all 0.00.","hi-Latn":"Step 9: 2 weights ab sab 0.00 hain."},"panels":[{"type":"cells","rows":[["6.50","2.00","1.50","-1.00","2.00"],["2.00","8.50","0.50","0.00","4"],["0","3","5","2","-3"],["-4","0.00","0.50","8.50","2.00"],["2.00","-1.00","1.50","2.00","6.50"]],"tones":[["good","good","good","good","good"],["good","good","good","main",null],[null,null,null,null,null],[null,"main","good","good","good"],["good","good","good","good","good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"9 / 13","tone":"main"},{"label":"distance so far","value":"34.00","tone":"bad"}]},{"caption":{"en":"Step 10: 2 weights are now all 0.00.","hi-Latn":"Step 10: 2 weights ab sab 0.00 hain."},"panels":[{"type":"cells","rows":[["6.50","2.00","1.50","-1.00","2.00"],["2.00","8.50","0.50","0.00","0.00"],["0","3","5","2","-3"],["0.00","0.00","0.50","8.50","2.00"],["2.00","-1.00","1.50","2.00","6.50"]],"tones":[["good","good","good","good","good"],["good","good","good","good","main"],[null,null,null,null,null],["main","good","good","good","good"],["good","good","good","good","good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"10 / 13","tone":"main"},{"label":"distance so far","value":"66.00","tone":"bad"}]},{"caption":{"en":"Step 11: 2 weights are now all -1.50.","hi-Latn":"Step 11: 2 weights ab sab -1.50 hain."},"panels":[{"type":"cells","rows":[["6.50","2.00","1.50","-1.00","2.00"],["2.00","8.50","0.50","0.00","0.00"],["-1.50","3","5","2","-1.50"],["0.00","0.00","0.50","8.50","2.00"],["2.00","-1.00","1.50","2.00","6.50"]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"],["main",null,null,null,"main"],["good","good","good","good","good"],["good","good","good","good","good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"11 / 13","tone":"main"},{"label":"distance so far","value":"70.50","tone":"bad"}]},{"caption":{"en":"Step 12: 2 weights are now all 2.50.","hi-Latn":"Step 12: 2 weights ab sab 2.50 hain."},"panels":[{"type":"cells","rows":[["6.50","2.00","1.50","-1.00","2.00"],["2.00","8.50","0.50","0.00","0.00"],["-1.50","2.50","5","2.50","-1.50"],["0.00","0.00","0.50","8.50","2.00"],["2.00","-1.00","1.50","2.00","6.50"]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"],["good","main",null,"main","good"],["good","good","good","good","good"],["good","good","good","good","good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"12 / 13","tone":"main"},{"label":"distance so far","value":"71.00","tone":"bad"}]},{"caption":{"en":"Step 13: 1 weight is now 5.00.","hi-Latn":"Step 13: 1 weight ab 5.00 hai."},"panels":[{"type":"cells","rows":[["6.50","2.00","1.50","-1.00","2.00"],["2.00","8.50","0.50","0.00","0.00"],["-1.50","2.50","5.00","2.50","-1.50"],["0.00","0.00","0.50","8.50","2.00"],["2.00","-1.00","1.50","2.00","6.50"]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"],["good","good","main","good","good"],["good","good","good","good","good"],["good","good","good","good","good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"13 / 13","tone":"main"},{"label":"distance so far","value":"71.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The trained table, before any change.","hi-Latn":"Trained table, kisi badlaav se pehle."},"panels":[{"type":"cells","rows":[["6","1","-2","0","3"],["2","8","1","-1","4"],["0","3","5","2","-3"],["-4","1","0","9","2"],["1","-2","5","3","7"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"0 / 2","tone":"main"},{"label":"distance so far","value":"0.00","tone":"bad"}]},{"caption":{"en":"Step 1: 5 weights are now all 7.00.","hi-Latn":"Step 1: 5 weights ab sab 7.00 hain."},"panels":[{"type":"cells","rows":[["7.00","1","-2","0","3"],["2","7.00","1","-1","4"],["0","3","7.00","2","-3"],["-4","1","0","7.00","2"],["1","-2","5","3","7.00"]],"tones":[["main",null,null,null,null],[null,"main",null,null,null],[null,null,"main",null,null],[null,null,null,"main",null],[null,null,null,null,"main"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"1 / 2","tone":"main"},{"label":"distance so far","value":"10.00","tone":"bad"}]},{"caption":{"en":"Step 2: 20 weights are now all 0.80.","hi-Latn":"Step 2: 20 weights ab sab 0.80 hain."},"panels":[{"type":"cells","rows":[["7.00","0.80","0.80","0.80","0.80"],["0.80","7.00","0.80","0.80","0.80"],["0.80","0.80","7.00","0.80","0.80"],["0.80","0.80","0.80","7.00","0.80"],["0.80","0.80","0.80","0.80","7.00"]],"tones":[["good","main","main","main","main"],["main","good","main","main","main"],["main","main","good","main","main"],["main","main","main","good","main"],["main","main","main","main","good"]],"rowNames":["to 0","to 1","to 2","to 3","to 4"],"colNames":["from 0","from 1","from 2","from 3","from 4"]}],"readouts":[{"label":"steps done","value":"2 / 2","tone":"main"},{"label":"distance so far","value":"115.20","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the nearest linear layer that respects given rearrangements of its positions?",
+    "back": "Tie the pairs (i, j) and (m[i], m[j]) for every move, follow the ties to whole families, and set each family to its mean. Free numbers: families times block size."
+  },
+  "related": [
+    "ml-same-net-lightest-weights",
+    "ml-tied-scores-any-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse paas ki layer jo moves ko maanti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n`, `a`, `b`, `g` se shuru hota hai. Phir `g` lines, har ek mein ek move: `n` numbers $m_0, \\ldots, m_{n-1}$. Phir `n * a` lines, har ek mein `n * b` whole numbers, `W` ki poori table: line `i * a + r`, column `j * b + c` mein $W_{ij}$ ki entry `(r, c)` hai. Case ki aakhri line input hai, `n * b` whole numbers, ek ke baad ek tray.",
+      "output_format": "Har case ke liye ek line `free` aur $D$ (8 decimals) ke saath, phir `n` lines: har tray ke `a` outputs, 8 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 300, 1 ≤ a, b ≤ 4, 0 ≤ g ≤ 4`\n- sab cases milakar `n * n * a * b` ka jod zyada se zyada `100000`\n- har move `0 .. n-1` ka ek naya kram hai\n- `W` aur input ki entries `-99` se `99` tak ke poore number hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek tray hamesha hoti hai; koi move na ho to layer waisi hi rehti hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Likho ki \"move ko maanna\" do akele blocks ke baare mein kya kehta hai. `A` ka kaunsa block $A_{ij}$ ke barabar hona zaroori hai?",
+        "Move pair `(i, j)` ko pair $(m_i, m_j)$ par bhejta hai, aur ye do blocks barabar hone chahiye. Saare moves ke saath aise kadam chalte raho: pairs parivaaron mein bant jaate hain, aur ek parivaar ka ek hi block hota hai.",
+        "Har parivaar ka ek hi block ho to sabse kam squared distance mean se milti hai. Parivaar `n * n` pairs ke graph ke jude hue hisse hain; lambi chain ko moves par ek se zyada chakkar chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Moves milkar jo bhi rearrangement bana sakte hain wo sab banao, poori table ko har ek ke saath le jao aur mean lo; free numbers un trays se gino jinhe har rearrangement apni jagah chhodta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har pair ko label do: wo sabse chhota pair jahan tak wo pahunch sakta hai, double hoti lambi chhalaangon se, jab tak kuch badalna band na ho; phir har parivaar ka mean block uski saari jagahon par rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do trays ko badalne se do \"apne\" weights, 1 aur 7, aur do \"doosre\" weights, 2 aur 4, bandh jaate hain. Unke mean 4 aur 3 hain. D = 9 + 1 + 1 + 9 = 20, aur outputs 4*10 + 3*1 aur 3*10 + 4*1 hain."
+            },
+            {
+              "explanation": "Case 1: ring ko ghumane se input se output tak barabar kadam wale teen blocks bandh jaate hain: 3 parivaar, har ek 1 row aur 2 columns ka block, isliye 6 free numbers. Case 2 mein koi move nahi, isliye saare 8 numbers free hain aur kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch trays wali layer, 25 weights ki table ke roop mein. Step by step trained table us sabse paas wali layer mein badalti hai jo moves ko maanti hai, teen alag moves ke liye: ring ghumana, row ka mirror, aur har order."
+        }
+      ],
+      "revision_card": {
+        "front": "Positions ke diye hue rearrangements ko maanne wali sabse paas ki linear layer kaise milti hai?",
+        "back": "Har move ke liye pairs (i, j) aur (m[i], m[j]) ko baandho, poore parivaar tak jao, aur har parivaar ko uske mean par rakho. Free numbers: parivaar guna block ka size."
+      }
+    }
+  }
+}

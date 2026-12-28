@@ -1,0 +1,478 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-milk-cans-before-tanker",
+  "version": 1,
+  "title": "Thirty-six thousand milk cans before the tanker leaves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "classification",
+      "large-data"
+    ],
+    "patterns": [
+      "quantile-binning",
+      "local-averaging",
+      "vectorisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data maker and bar; the classic idea of replacing all-pairs neighbour search by counts in cells.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Races on unseen data",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases, and `bar`. Each case starts with four whole numbers: two that are only a receipt number for the judge and carry no clue, then `n` and `m`. Then come `n` lines with three readings and the mark, and `m` lines with three readings.",
+  "output_format": "For every case one line with `m` marks, separated by spaces.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- `40 ≤ n ≤ 36000`\n- `10 ≤ m ≤ 36000`\n- the sum of `n` and the sum of `m` are each at most `36000`\n- `0 ≤ reading ≤ 999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "bar",
+      "type": "int",
+      "min": 60,
+      "max": 92
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 40,
+      "max": 36000,
+      "note": "the sum over all cases is at most 36000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 10,
+      "max": 36000,
+      "note": "the sum over all cases is at most 36000"
+    },
+    {
+      "name": "reading",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "mark",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one new can.",
+    "multiple_answers": "Any marks that reach the bar are accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-straight-cut.py"
+      },
+      "expect": "WA",
+      "why": "Fits one weighted sum of the three readings; a rule that flips and flips back cannot be one straight cut."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair-of-cans.py"
+      },
+      "expect": "TLE",
+      "why": "Measures every new can against every old one in blocks; right in idea, but 1.3 billion distances and picking the nearest take far too long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-boxes-of-equal-width.py"
+      },
+      "expect": "WA",
+      "why": "Cuts each meter at equal steps of the reading, so on days with mostly small numbers a few boxes hold nearly all cans and mix both marks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-first-cans.py"
+      },
+      "expect": "WA",
+      "why": "Saves time by looking at the first 2000 old cans only, which throws away most of what a full day knows."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 60\n5 1 40 10\n993 832 255 0\n548 463 695 1\n342 660 386 1\n697 7 113 0\n32 675 943 0\n299 449 793 1\n648 764 29 0\n167 12 60 1\n788 736 792 1\n549 945 931 0\n932 911 977 0\n484 970 777 0\n989 495 518 0\n10 434 539 0\n474 512 848 0\n808 306 531 1\n685 327 528 1\n863 408 894 0\n905 469 484 1\n540 322 307 1\n443 202 352 1\n252 779 549 1\n885 178 298 0\n737 669 156 1\n77 506 753 0\n578 593 437 1\n381 639 687 0\n686 973 400 0\n639 317 401 1\n974 329 457 0\n592 478 124 1\n391 947 807 0\n390 561 824 1\n33 324 927 0\n451 599 728 1\n552 348 909 1\n485 503 838 1\n770 185 804 0\n882 938 724 1\n530 727 830 1\n769 477 134\n821 538 417\n488 54 458\n405 551 45\n295 77 194\n145 65 845\n200 760 440\n224 807 839\n230 669 481\n544 168 382\n",
+          "expected": "1 1 1 1 1 0 1 0 1 1\n",
+          "explanation": "One case with 40 old and 10 new cans, and a bar of 60: at least 6 of the 10 marks must be right. These marks reach it; other marks that reach it are accepted too."
+        },
+        {
+          "input": "2 60\n8 1 40 12\n478 17 148 0\n842 1 317 0\n221 682 603 1\n750 875 559 1\n858 718 184 0\n771 650 448 1\n17 914 715 0\n433 291 740 1\n347 778 163 0\n663 874 868 0\n859 462 226 0\n623 298 850 0\n391 172 121 0\n388 35 350 0\n689 370 453 1\n418 716 34 0\n97 526 663 1\n472 190 854 1\n567 18 846 0\n507 334 187 1\n894 918 932 0\n769 757 142 0\n582 41 41 0\n244 944 55 0\n513 161 445 1\n234 577 310 1\n891 996 228 0\n345 511 307 1\n306 87 121 0\n370 212 255 1\n456 607 195 0\n621 418 438 1\n105 678 488 0\n235 872 439 0\n793 150 887 0\n456 753 254 1\n551 357 359 1\n264 220 66 1\n321 887 232 0\n235 461 965 0\n277 841 5\n343 265 544\n326 497 894\n659 65 749\n777 72 85\n520 343 98\n129 501 641\n650 510 404\n839 382 52\n860 993 56\n535 438 578\n961 718 21\n24 4 40 12\n793 466 393 1\n154 328 393 0\n754 212 393 1\n348 397 393 0\n115 144 393 0\n559 620 393 1\n631 339 393 1\n207 592 393 1\n817 793 393 1\n14 967 393 0\n544 209 393 0\n275 521 393 1\n613 396 393 1\n669 624 393 1\n217 957 393 0\n713 768 393 1\n74 944 393 0\n497 627 393 1\n334 652 393 1\n416 574 393 1\n96 537 393 1\n221 296 393 0\n607 4 393 0\n985 201 393 0\n459 27 393 0\n162 749 393 0\n527 168 393 1\n258 858 393 0\n163 599 393 0\n358 838 393 0\n119 44 393 0\n689 982 393 0\n432 83 393 0\n236 749 393 0\n485 285 393 1\n388 68 393 0\n329 804 393 1\n382 343 393 1\n568 375 393 0\n643 91 393 1\n702 545 393\n400 524 393\n304 944 393\n536 344 393\n528 702 393\n521 61 393\n6 950 393\n435 494 393\n549 785 393\n93 805 393\n287 592 393\n610 553 393\n",
+          "expected": "0 1 1 0 0 1 1 1 0 0 1 0\n1 1 0 1 1 0 0 1 1 0 1 1\n",
+          "explanation": "Two cases, scored together: 24 new cans, so at least 15 must be right. In the second case the third meter is stuck at one number."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 60\n15 1 40 10\n723 352 282 1\n116 489 73 1\n402 288 183 0\n120 153 868 0\n175 338 61 0\n102 791 301 0\n505 565 468 0\n340 800 581 1\n813 124 790 0\n433 976 583 1\n798 678 831 1\n442 46 684 0\n198 201 820 0\n0 382 689 0\n485 714 713 1\n131 930 414 0\n988 104 117 0\n973 513 268 0\n957 89 502 1\n740 431 734 1\n566 135 761 1\n876 253 691 0\n619 227 785 1\n61 18 758 0\n4 958 919 0\n273 825 605 1\n888 165 676 0\n830 130 44 1\n745 13 416 1\n545 104 823 0\n499 883 194 0\n982 651 961 0\n356 643 233 1\n558 938 320 1\n772 972 234 0\n341 934 636 1\n327 402 74 0\n613 187 268 0\n396 110 491 0\n627 21 551 0\n698 633 473\n290 490 791\n703 439 770\n497 722 730\n806 820 49\n0 67 253\n212 212 569\n437 106 941\n638 896 822\n254 732 788\n",
+          "note": "the smallest case"
+        },
+        {
+          "input": "1 60\n16 4 40 10\n489 384 474 1\n828 586 474 0\n641 828 474 1\n989 553 474 0\n765 62 474 0\n121 816 474 0\n833 85 474 0\n80 656 474 1\n447 394 474 1\n652 314 474 1\n813 676 474 0\n761 390 474 0\n740 437 474 1\n379 981 474 0\n190 255 474 1\n985 500 474 0\n38 228 474 1\n491 309 474 1\n425 516 474 1\n162 71 474 0\n518 399 474 1\n179 68 474 0\n31 762 474 0\n430 871 474 0\n58 339 474 1\n888 857 474 0\n752 294 474 0\n603 524 474 1\n895 892 474 0\n358 793 474 1\n181 766 474 0\n99 984 474 0\n61 10 474 0\n553 31 474 0\n57 611 474 0\n351 678 474 1\n947 243 474 0\n458 846 474 0\n134 150 474 0\n630 765 474 0\n603 302 474\n605 485 474\n573 586 474\n346 920 474\n365 238 474\n235 530 474\n509 620 474\n633 122 474\n250 503 474\n788 999 474\n",
+          "note": "one meter is stuck and nearly nothing is known"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          8,
+          75,
+          3,
+          1500,
+          10
+        ],
+        [
+          51,
+          6,
+          68,
+          1,
+          100,
+          1500
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          6,
+          80,
+          4,
+          400,
+          150
+        ],
+        [
+          62,
+          5,
+          80,
+          4,
+          1500,
+          300
+        ],
+        [
+          63,
+          4,
+          80,
+          5,
+          1500,
+          300
+        ],
+        [
+          64,
+          4,
+          80,
+          5,
+          1500,
+          300
+        ],
+        [
+          65,
+          8,
+          78,
+          1,
+          300,
+          150
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          8,
+          80,
+          1,
+          400,
+          150
+        ],
+        [
+          12,
+          8,
+          80,
+          1,
+          400,
+          150
+        ],
+        [
+          13,
+          4,
+          80,
+          2,
+          1500,
+          300
+        ],
+        [
+          14,
+          4,
+          80,
+          3,
+          1500,
+          300
+        ],
+        [
+          15,
+          4,
+          80,
+          3,
+          1500,
+          300
+        ],
+        [
+          16,
+          4,
+          80,
+          2,
+          1500,
+          300
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          92,
+          2,
+          36000,
+          36000
+        ],
+        [
+          22,
+          1,
+          92,
+          3,
+          36000,
+          36000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          92,
+          3,
+          36000,
+          36000
+        ],
+        [
+          32,
+          1,
+          92,
+          3,
+          36000,
+          36000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "Cans with nearly the same readings nearly always have the same right mark. One old mark may be wrong, but what do twenty nearby ones say together?",
+    "Comparing every new can with every old one is 1.3 billion pairs. Instead cut each meter's scale into parts, so that the cans fall into small boxes, and count the marks of each box once.",
+    "Choose the cuts so that each part of a scale holds equally many old cans (use ranks, not readings). Let a box also borrow votes from the boxes beside it, more of them when there are few old cans."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n m log n)",
+      "space": "O(n)",
+      "summary": "Turn each reading into its rank among the old cans, then let the nearest old cans (5 to 25 of them) vote for every new can."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log n + b^3)",
+      "space": "O(n + m + b^3)",
+      "summary": "Cut every meter into b = 24 parts with equally many old cans, add up +1 and -1 votes in the b^3 boxes, blur the votes into neighbouring boxes, and read each new can's mark from the sign of its box."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map of old milk cans by two meter readings, with circles and crosses for the two marks, and bars with the share of new cans that three simple rules get right. The slider adds more old cans.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"n","kind":"slider","label":{"en":"Old cans","hi-Latn":"Purane can"},"values":["20","40","80","160","320","640"],"start":2}],"marks":[{"type":"dots","points":[[0.6015,0.02869],[0.9483,0.6219],[0.369,0.5114],[0.138,0.788],[0.6704,0.5124],[0.3533,0.5916],[0.4671,0.2771],[0.08312,0.8959],[0.4299,0.1477],[0.6734,0.2022],[0.9014,0.2171]],"tone":"second"},{"type":"dots","points":[[0.1286,0.4993],[0.1479,0.9282],[0.07042,0.1298],[0.6628,0.2753],[0.8167,0.5491],[0.9809,0.2045],[0.5537,0.4836],[0.2353,0.8022],[0.8673,0.1288]],"tone":"third","shape":"cross"},{"type":"dots","points":[[0.04911,0.9474],[0.9824,0.1682],[0.7275,0.4824],[0.2576,0.3796],[0.247,0.4161],[0.1976,0.04548],[0.975,0.1899],[0.8877,0.1303],[0.7902,0.4231],[0.9671,0.01144],[0.0786,0.6201],[0.2572,0.4027],[0.9089,0.3438],[0.05125,0.143],[0.7578,0.4715],[0.2396,0.1285],[0.2233,0.2004],[0.9074,0.4078],[0.9798,0.9463],[0.2626,0.833],[0.8043,0.4404],[0.08377,0.1126],[0.2547,0.2799],[0.9361,0.428],[0.9141,0.7366],[0.3056,0.9613],[0.02715,0.8971],[0.4194,0.3377],[0.7467,0.2327],[0.8521,0.9185],[0.2895,0.8724],[0.2507,0.4455],[0.611,0.3511]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.04911,0.9474],[0.7275,0.4824],[0.2576,0.3796],[0.8338,0.06929],[0.1657,0.5865],[0.2572,0.4027],[0.9089,0.3438],[0.7578,0.4715],[0.1167,0.6381],[0.9798,0.9463],[0.2547,0.2799],[0.3824,0.902],[0.9141,0.7366],[0.02715,0.8971],[0.4194,0.3377],[0.4746,0.3998],[0.7467,0.2327],[0.8521,0.9185],[0.1978,0.5879]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.04911,0.9474],[0.9824,0.1682],[0.7275,0.4824],[0.247,0.4161],[0.4358,0.6878],[0.1976,0.04548],[0.975,0.1899],[0.8877,0.1303],[0.9671,0.01144],[0.2572,0.4027],[0.05125,0.143],[0.7578,0.4715],[0.2396,0.1285],[0.2233,0.2004],[0.9798,0.9463],[0.2626,0.833],[0.08377,0.1126],[0.2547,0.2799],[0.9141,0.7366],[0.3056,0.9613],[0.02715,0.8971],[0.4194,0.3377],[0.7467,0.2327],[0.8521,0.9185],[0.2895,0.8724],[0.2507,0.4455],[0.611,0.3511]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.6015,0.02869],[0.9483,0.6219],[0.369,0.5114],[0.138,0.788],[0.6704,0.5124],[0.3533,0.5916],[0.4671,0.2771],[0.08312,0.8959],[0.4299,0.1477],[0.6734,0.2022],[0.9014,0.2171],[0.3457,0.4689],[0.3393,0.01688],[0.1598,0.9964],[0.4597,0.691],[0.4663,0.1272],[0.7392,0.1957],[0.06192,0.5984],[0.8958,0.02694],[0.293,0.7271]],"tone":"second"},{"type":"dots","points":[[0.1286,0.4993],[0.1479,0.9282],[0.07042,0.1298],[0.6628,0.2753],[0.8167,0.5491],[0.9809,0.2045],[0.5537,0.4836],[0.2353,0.8022],[0.8673,0.1288],[0.03307,0.2008],[0.9061,0.6974],[0.05467,0.03405],[0.8459,0.5879],[0.3087,0.3174],[0.08924,0.1727],[0.02459,0.8391],[0.8051,0.1902],[0.0929,0.01796],[0.4932,0.8529],[0.2172,0.3152]],"tone":"third","shape":"cross"},{"type":"dots","points":[[0.538,0.1461],[0.9824,0.1682],[0.7275,0.4824],[0.975,0.1899],[0.8877,0.1303],[0.1715,0.6538],[0.1657,0.5865],[0.7902,0.4231],[0.9671,0.01144],[0.9089,0.3438],[0.7578,0.4715],[0.9074,0.4078],[0.1167,0.6381],[0.4572,0.02908],[0.9798,0.9463],[0.2626,0.833],[0.4405,0.1466],[0.8043,0.4404],[0.4462,0.2288],[0.9361,0.428],[0.9141,0.7366],[0.3056,0.9613],[0.7467,0.2327],[0.4399,0.07505],[0.3959,0.1511],[0.8521,0.9185],[0.2895,0.8724],[0.178,0.7111],[0.611,0.3511],[0.1978,0.5879]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.04911,0.9474],[0.7275,0.4824],[0.8338,0.06929],[0.1657,0.5865],[0.9671,0.01144],[0.0786,0.6201],[0.9089,0.3438],[0.5556,0.7748],[0.7578,0.4715],[0.2396,0.1285],[0.6854,0.989],[0.3824,0.902],[0.7957,0.7702],[0.3056,0.9613],[0.02715,0.8971],[0.4194,0.3377],[0.4746,0.3998],[0.8604,0.8061],[0.7467,0.2327],[0.2507,0.4455],[0.1978,0.5879]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.04911,0.9474],[0.9824,0.1682],[0.247,0.4161],[0.8877,0.1303],[0.9671,0.01144],[0.0786,0.6201],[0.2572,0.4027],[0.2626,0.833],[0.6534,0.7319],[0.6854,0.989],[0.7957,0.7702],[0.3056,0.9613],[0.02715,0.8971],[0.4194,0.3377],[0.8604,0.8061],[0.7467,0.2327],[0.2895,0.8724],[0.2507,0.4455],[0.611,0.3511]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.6015,0.02869],[0.9483,0.6219],[0.369,0.5114],[0.138,0.788],[0.6704,0.5124],[0.3533,0.5916],[0.4671,0.2771],[0.08312,0.8959],[0.4299,0.1477],[0.6734,0.2022],[0.9014,0.2171],[0.3457,0.4689],[0.3393,0.01688],[0.1598,0.9964],[0.4597,0.691],[0.4663,0.1272],[0.7392,0.1957],[0.06192,0.5984],[0.8958,0.02694],[0.293,0.7271],[0.7465,0.04001],[0.06744,0.404],[0.6615,0.6923],[0.7811,0.9275],[0.1497,0.6261],[0.7863,0.8947],[0.7592,0.03541],[0.3594,0.1631],[0.6364,0.1597],[0.4983,0.07867],[0.611,0.2317],[0.5553,0.637],[0.3248,0.6435],[0.7002,0.06675],[0.8064,0.6834],[0.7186,0.8046],[0.4978,0.2858],[0.6058,0.6025],[0.2398,0.6226],[0.3573,0.7347]],"tone":"second"},{"type":"dots","points":[[0.1286,0.4993],[0.1479,0.9282],[0.07042,0.1298],[0.6628,0.2753],[0.8167,0.5491],[0.9809,0.2045],[0.5537,0.4836],[0.2353,0.8022],[0.8673,0.1288],[0.03307,0.2008],[0.9061,0.6974],[0.05467,0.03405],[0.8459,0.5879],[0.3087,0.3174],[0.08924,0.1727],[0.02459,0.8391],[0.8051,0.1902],[0.0929,0.01796],[0.4932,0.8529],[0.2172,0.3152],[0.2581,0.9783],[0.941,0.3407],[0.436,0.3143],[0.2451,0.8452],[0.7418,0.5458],[0.1436,0.4431],[0.9988,0.144],[0.2443,0.3572],[0.06089,0.8704],[0.03864,0.1152],[0.3521,0.1307],[0.3152,0.3953],[0.9126,0.1157],[0.08616,0.5615],[0.9634,0.9073],[0.1439,0.4649],[0.04932,0.8019],[0.7604,0.2673],[0.7897,0.2492],[0.1379,0.3904]],"tone":"third","shape":"cross"},{"type":"dots","points":[[0.538,0.1461],[0.9824,0.1682],[0.7275,0.4824],[0.4812,0.3709],[0.975,0.1899],[0.8877,0.1303],[0.1715,0.6538],[0.1657,0.5865],[0.7902,0.4231],[0.9671,0.01144],[0.9089,0.3438],[0.7578,0.4715],[0.9074,0.4078],[0.1167,0.6381],[0.4572,0.02908],[0.9798,0.9463],[0.4405,0.1466],[0.8043,0.4404],[0.3879,0.6349],[0.4462,0.2288],[0.9361,0.428],[0.9141,0.7366],[0.3056,0.9613],[0.4746,0.3998],[0.7467,0.2327],[0.4399,0.07505],[0.3959,0.1511],[0.8521,0.9185],[0.178,0.7111],[0.611,0.3511],[0.1978,0.5879]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.04911,0.9474],[0.7275,0.4824],[0.4812,0.3709],[0.8338,0.06929],[0.9671,0.01144],[0.0786,0.6201],[0.5556,0.7748],[0.3824,0.902],[0.4746,0.3998],[0.8521,0.9185]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.1167,0.6381],[0.9798,0.9463],[0.2626,0.833],[0.3824,0.902],[0.9141,0.7366],[0.4194,0.3377],[0.7467,0.2327],[0.8521,0.9185],[0.611,0.3511]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.6015,0.02869],[0.9483,0.6219],[0.369,0.5114],[0.138,0.788],[0.6704,0.5124],[0.3533,0.5916],[0.4671,0.2771],[0.08312,0.8959],[0.4299,0.1477],[0.6734,0.2022],[0.9014,0.2171],[0.3457,0.4689],[0.3393,0.01688],[0.1598,0.9964],[0.4597,0.691],[0.4663,0.1272],[0.7392,0.1957],[0.06192,0.5984],[0.8958,0.02694],[0.293,0.7271],[0.7465,0.04001],[0.06744,0.404],[0.6615,0.6923],[0.7811,0.9275],[0.1497,0.6261],[0.7863,0.8947],[0.7592,0.03541],[0.3594,0.1631],[0.6364,0.1597],[0.4983,0.07867],[0.611,0.2317],[0.5553,0.637],[0.3248,0.6435],[0.7002,0.06675],[0.8064,0.6834],[0.7186,0.8046],[0.4978,0.2858],[0.6058,0.6025],[0.2398,0.6226],[0.3573,0.7347],[0.2904,0.7988],[0.4151,0.5532],[0.5491,0.0287],[0.9018,0.7555],[0.2988,0.6449],[0.3848,0.1532],[0.5658,0.06256],[0.5551,0.8146],[0.7055,0.8032],[0.4961,0.8813],[0.3713,0.09096],[0.6193,0.4549],[0.4284,0.852],[0.1378,0.6169],[0.4994,0.1341],[0.512,0.8621],[0.9745,0.04424],[0.2074,0.7142],[0.5415,0.288],[0.5077,0.07141],[0.386,0.7393],[0.6099,0.0292],[0.8749,0.915],[0.3651,0.8874],[0.1536,0.5752],[0.8092,0.9154],[0.448,0.1174],[0.9025,0.8704],[0.7207,0.325],[0.449,0.9676],[0.1683,0.5941],[0.399,0.1272],[0.5832,0.5188],[0.9363,0.7997],[0.4776,0.5238],[0.4665,0.7179],[0.436,0.3641],[0.6585,0.1629],[0.01133,0.5924],[0.5305,0.8658],[0.4159,0.7861],[0.5986,0.2262]],"tone":"second"},{"type":"dots","points":[[0.1286,0.4993],[0.1479,0.9282],[0.07042,0.1298],[0.6628,0.2753],[0.8167,0.5491],[0.9809,0.2045],[0.5537,0.4836],[0.2353,0.8022],[0.8673,0.1288],[0.03307,0.2008],[0.9061,0.6974],[0.05467,0.03405],[0.8459,0.5879],[0.3087,0.3174],[0.08924,0.1727],[0.02459,0.8391],[0.8051,0.1902],[0.0929,0.01796],[0.4932,0.8529],[0.2172,0.3152],[0.2581,0.9783],[0.941,0.3407],[0.436,0.3143],[0.2451,0.8452],[0.7418,0.5458],[0.1436,0.4431],[0.9988,0.144],[0.2443,0.3572],[0.06089,0.8704],[0.03864,0.1152],[0.3521,0.1307],[0.3152,0.3953],[0.9126,0.1157],[0.08616,0.5615],[0.9634,0.9073],[0.1439,0.4649],[0.04932,0.8019],[0.7604,0.2673],[0.7897,0.2492],[0.1379,0.3904],[0.6733,0.5184],[0.2576,0.9794],[0.09606,0.3249],[0.1549,0.7993],[0.7838,0.637],[0.3401,0.7498],[0.8765,0.6904],[0.7447,0.5596],[0.7829,0.4479],[0.1083,0.8757],[0.4138,0.5283],[0.1712,0.01147],[0.06757,0.4598],[0.9909,0.5361],[0.1201,0.4185],[0.2554,0.867],[0.7662,0.4362],[0.4055,0.7375],[0.9707,0.07959],[0.1591,0.3623],[0.05349,0.2195],[0.04501,0.452],[0.9291,0.4066],[0.7461,0.3653],[0.08642,0.6634],[0.9676,0.594],[0.6734,0.3733],[0.1831,0.2917],[0.6916,0.5022],[0.1661,0.4872],[0.1597,0.9375],[0.4886,0.332],[0.03237,0.3913],[0.9,0.9116],[0.3973,0.3995],[0.04158,0.7988],[0.246,0.02934],[0.01793,0.02728]],"tone":"third","shape":"cross"},{"type":"dots","points":[[0.9824,0.1682],[0.7275,0.4824],[0.975,0.1899],[0.8877,0.1303],[0.1715,0.6538],[0.1657,0.5865],[0.7902,0.4231],[0.9671,0.01144],[0.9089,0.3438],[0.7578,0.4715],[0.9074,0.4078],[0.1167,0.6381],[0.4572,0.02908],[0.9798,0.9463],[0.4405,0.1466],[0.8043,0.4404],[0.4462,0.2288],[0.9361,0.428],[0.9141,0.7366],[0.3056,0.9613],[0.7467,0.2327],[0.4399,0.07505],[0.3959,0.1511],[0.8521,0.9185],[0.178,0.7111],[0.611,0.3511],[0.1978,0.5879]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.04911,0.9474],[0.4812,0.3709],[0.8338,0.06929],[0.6314,0.549],[0.9671,0.01144],[0.0786,0.6201],[0.9141,0.7366],[0.8521,0.9185]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.6314,0.549],[0.0786,0.6201],[0.2396,0.1285],[0.9798,0.9463],[0.9141,0.7366],[0.7467,0.2327],[0.8521,0.9185],[0.611,0.3511]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.04911,0.9474],[0.538,0.1461],[0.9824,0.1682],[0.7275,0.4824],[0.975,0.1899],[0.8877,0.1303],[0.1715,0.6538],[0.1657,0.5865],[0.675,0.1254],[0.7902,0.4231],[0.9671,0.01144],[0.9089,0.3438],[0.7578,0.4715],[0.9074,0.4078],[0.1167,0.6381],[0.4572,0.02908],[0.9798,0.9463],[0.2626,0.833],[0.4405,0.1466],[0.8043,0.4404],[0.4462,0.2288],[0.9361,0.428],[0.9141,0.7366],[0.3056,0.9613],[0.7467,0.2327],[0.4399,0.07505],[0.7425,0.04215],[0.3959,0.1511],[0.8521,0.9185],[0.2895,0.8724],[0.178,0.7111],[0.611,0.3511],[0.1978,0.5879]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.4812,0.3709],[0.6314,0.549],[0.9671,0.01144],[0.0786,0.6201],[0.2626,0.833],[0.9141,0.7366],[0.8521,0.9185]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.4812,0.3709],[0.0786,0.6201],[0.3056,0.9613],[0.4746,0.3998],[0.7467,0.2327],[0.8521,0.9185],[0.2895,0.8724]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.538,0.1461],[0.9824,0.1682],[0.7275,0.4824],[0.4812,0.3709],[0.975,0.1899],[0.8877,0.1303],[0.1715,0.6538],[0.1657,0.5865],[0.7902,0.4231],[0.9671,0.01144],[0.9089,0.3438],[0.7578,0.4715],[0.9074,0.4078],[0.1167,0.6381],[0.4572,0.02908],[0.9798,0.9463],[0.2626,0.833],[0.4405,0.1466],[0.8043,0.4404],[0.4462,0.2288],[0.9361,0.428],[0.9141,0.7366],[0.3056,0.9613],[0.4746,0.3998],[0.7467,0.2327],[0.4399,0.07505],[0.3959,0.1511],[0.8521,0.9185],[0.2895,0.8724],[0.178,0.7111],[0.611,0.3511],[0.1978,0.5879]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.7902,0.4231],[0.9671,0.01144],[0.0786,0.6201],[0.9074,0.4078],[0.8043,0.4404],[0.3879,0.6349],[0.9141,0.7366],[0.3056,0.9613],[0.4194,0.3377],[0.7467,0.2327],[0.4399,0.07505],[0.8521,0.9185]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.4812,0.3709],[0.3824,0.902],[0.9141,0.7366],[0.4746,0.3998],[0.7467,0.2327],[0.178,0.7111]],"tone":"bad","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"20 old cans, one straight cut: 46 percent of the new cans are right.","hi-Latn":"20 purane can, ek seedhi kaat: 46 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[0,1,2],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[45.5,60.5,56],"range":[0,100],"tones":["main","mute","mute"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"46%","tone":"main"},{"label":"Pairs measured","value":"0","tone":"mute"}]},{"caption":{"en":"20 old cans, the nearest old can: 60 percent of the new cans are right.","hi-Latn":"20 purane can, sabse paas ka can: 60 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[0,1,3],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[45.5,60.5,56],"range":[0,100],"tones":["mute","main","mute"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"60%","tone":"main"},{"label":"Pairs measured","value":"8000","tone":"mute"}]},{"caption":{"en":"20 old cans, a vote of 9 near cans: 56 percent of the new cans are right.","hi-Latn":"20 purane can, paas ke 9 can ka vote: 56 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[0,1,4],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[45.5,60.5,56],"range":[0,100],"tones":["mute","mute","main"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"56%","tone":"main"},{"label":"Pairs measured","value":"8000","tone":"mute"}]}]},{"frames":[{"caption":{"en":"40 old cans, one straight cut: 60 percent of the new cans are right.","hi-Latn":"40 purane can, ek seedhi kaat: 60 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[5,6,7],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[59.5,63.25,66.5],"range":[0,100],"tones":["main","mute","mute"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"60%","tone":"main"},{"label":"Pairs measured","value":"0","tone":"mute"}]},{"caption":{"en":"40 old cans, the nearest old can: 63 percent of the new cans are right.","hi-Latn":"40 purane can, sabse paas ka can: 63 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[5,6,8],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[59.5,63.25,66.5],"range":[0,100],"tones":["mute","main","mute"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"63%","tone":"main"},{"label":"Pairs measured","value":"16000","tone":"mute"}]},{"caption":{"en":"40 old cans, a vote of 9 near cans: 66 percent of the new cans are right.","hi-Latn":"40 purane can, paas ke 9 can ka vote: 66 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[5,6,9],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[59.5,63.25,66.5],"range":[0,100],"tones":["mute","mute","main"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"66%","tone":"main"},{"label":"Pairs measured","value":"16000","tone":"mute"}]}]},{"frames":[{"caption":{"en":"80 old cans, one straight cut: 60 percent of the new cans are right.","hi-Latn":"80 purane can, ek seedhi kaat: 60 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[10,11,12],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[60,74.25,83.5],"range":[0,100],"tones":["main","mute","mute"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"60%","tone":"main"},{"label":"Pairs measured","value":"0","tone":"mute"}]},{"caption":{"en":"80 old cans, the nearest old can: 74 percent of the new cans are right.","hi-Latn":"80 purane can, sabse paas ka can: 74 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[10,11,13],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[60,74.25,83.5],"range":[0,100],"tones":["mute","main","mute"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"74%","tone":"main"},{"label":"Pairs measured","value":"32000","tone":"mute"}]},{"caption":{"en":"80 old cans, a vote of 9 near cans: 84 percent of the new cans are right.","hi-Latn":"80 purane can, paas ke 9 can ka vote: 84 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[10,11,14],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[60,74.25,83.5],"range":[0,100],"tones":["mute","mute","main"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"84%","tone":"main"},{"label":"Pairs measured","value":"32000","tone":"mute"}]}]},{"frames":[{"caption":{"en":"160 old cans, one straight cut: 62 percent of the new cans are right.","hi-Latn":"160 purane can, ek seedhi kaat: 62 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[15,16,17],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[62.5,80.75,83.25],"range":[0,100],"tones":["main","mute","mute"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"62%","tone":"main"},{"label":"Pairs measured","value":"0","tone":"mute"}]},{"caption":{"en":"160 old cans, the nearest old can: 81 percent of the new cans are right.","hi-Latn":"160 purane can, sabse paas ka can: 81 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[15,16,18],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[62.5,80.75,83.25],"range":[0,100],"tones":["mute","main","mute"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"81%","tone":"main"},{"label":"Pairs measured","value":"64000","tone":"mute"}]},{"caption":{"en":"160 old cans, a vote of 9 near cans: 83 percent of the new cans are right.","hi-Latn":"160 purane can, paas ke 9 can ka vote: 83 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[15,16,19],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[62.5,80.75,83.25],"range":[0,100],"tones":["mute","mute","main"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"83%","tone":"main"},{"label":"Pairs measured","value":"64000","tone":"mute"}]}]},{"frames":[{"caption":{"en":"320 old cans, one straight cut: 57 percent of the new cans are right.","hi-Latn":"320 purane can, ek seedhi kaat: 57 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[15,16,20],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[57,83,86],"range":[0,100],"tones":["main","mute","mute"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"57%","tone":"main"},{"label":"Pairs measured","value":"0","tone":"mute"}]},{"caption":{"en":"320 old cans, the nearest old can: 83 percent of the new cans are right.","hi-Latn":"320 purane can, sabse paas ka can: 83 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[15,16,21],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[57,83,86],"range":[0,100],"tones":["mute","main","mute"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"83%","tone":"main"},{"label":"Pairs measured","value":"128000","tone":"bad"}]},{"caption":{"en":"320 old cans, a vote of 9 near cans: 86 percent of the new cans are right.","hi-Latn":"320 purane can, paas ke 9 can ka vote: 86 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[15,16,22],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[57,83,86],"range":[0,100],"tones":["mute","mute","main"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"86%","tone":"main"},{"label":"Pairs measured","value":"128000","tone":"bad"}]}]},{"frames":[{"caption":{"en":"640 old cans, one straight cut: 58 percent of the new cans are right.","hi-Latn":"640 purane can, ek seedhi kaat: 58 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[15,16,23],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[58,79.5,91.25],"range":[0,100],"tones":["main","mute","mute"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"58%","tone":"main"},{"label":"Pairs measured","value":"0","tone":"mute"}]},{"caption":{"en":"640 old cans, the nearest old can: 80 percent of the new cans are right.","hi-Latn":"640 purane can, sabse paas ka can: 80 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[15,16,24],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[58,79.5,91.25],"range":[0,100],"tones":["mute","main","mute"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"80%","tone":"main"},{"label":"Pairs measured","value":"256000","tone":"bad"}]},{"caption":{"en":"640 old cans, a vote of 9 near cans: 91 percent of the new cans are right.","hi-Latn":"640 purane can, paas ke 9 can ka vote: 91 percent naye can sahi hain."},"panels":[{"type":"plot","x":[0,1],"y":[0,1],"marks":[15,16,25],"xLabel":"meter 1","yLabel":"meter 2","title":{"en":"Squares: new cans marked wrong","hi-Latn":"Square: galat bataye gaye naye can"}},{"type":"bars","names":["straight","nearest","9 near"],"values":[58,79.5,91.25],"range":[0,100],"tones":["mute","mute","main"],"title":{"en":"New cans right, percent","hi-Latn":"Sahi naye can, percent"}}],"readouts":[{"label":"Right","value":"91%","tone":"main"},{"label":"Pairs measured","value":"256000","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Nearest-neighbour voting is the right idea, but there are 36000 old and 36000 new rows. What gives nearly the same answer in a blink?",
+    "back": "Turn every column into ranks, cut the ranks into equal parts, count the votes of each box once and blur them into the boxes beside it. A new row only looks up its box."
+  },
+  "related": [
+    "ml-models-that-know-the-village",
+    "ml-transfers-to-phone-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tanker nikalne se pehle chhattees hazaar milk can",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t`, cases ki ginti, aur `bar` hai. Har case chaar whole numbers se shuru hota hai: pehle do sirf judge ke liye receipt number hain aur koi suraag nahi dete, phir `n` aur `m`. Phir `n` lines mein teen readings aur nishaan, aur `m` lines mein teen readings.",
+      "output_format": "Har case ke liye ek line mein `m` nishaan, beech mein space.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- `40 ≤ n ≤ 36000`\n- `10 ≤ m ≤ 36000`\n- `n` ka jod aur `m` ka jod, dono zyada se zyada `36000`\n- `0 ≤ reading ≤ 999`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek naya can hamesha hota hai.",
+        "multiple_answers": "Jo bhi nishaan bar tak pahunch jaayein, wo accept hain."
+      },
+      "hints": [
+        "Jin cans ki readings lagbhag ek jaisi hain, unka sahi nishaan bhi lagbhag hamesha ek hota hai. Ek purana nishaan galat ho sakta hai, par paas ke bees milkar kya kehte hain?",
+        "Har naye can ko har purane se milana 1.3 billion pairs hai. Iski jagah har meter ki scale ko hisson mein kaato, taaki cans chhote dibbon mein girein, aur har dibbe ke nishaan ek hi baar gino.",
+        "Kaat aise chuno ki scale ke har hisse mein barabar purane can hon (readings nahi, ranks lo). Dibba apne paas ke dibbon se bhi vote udhaar le, aur purane can kam hon to zyada."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har reading ko purane cans ke beech uske rank mein badlo, phir har naye can ke liye sabse paas ke purane cans (5 se 25) se vote karao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har meter ko b = 24 hisson mein kaato jinme barabar purane can hon, b^3 dibbon mein +1 aur -1 vote jodo, votes ko paas ke dibbon mein phailao, aur naye can ka nishaan uske dibbe ke sign se padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek case, 40 purane aur 10 naye can, bar 60: 10 mein se kam se kam 6 nishaan sahi hone chahiye. Ye nishaan wahan tak pahunchte hain; doosre nishaan jo pahunchein wo bhi accept hain."
+            },
+            {
+              "explanation": "Do cases, score ek saath: 24 naye can, isliye kam se kam 15 sahi hone chahiye. Doosre case mein teesra meter ek hi number par atka hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do meter readings ke hisaab se purane milk cans ka naksha, do nishaanon ke liye gole aur cross, aur bars jo dikhate hain ki teen simple rules kitne naye can sahi bataate hain. Slider purane can badhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Nearest-neighbour vote sahi soch hai, par 36000 purani aur 36000 nayi rows hain. Lagbhag wahi jawab pal bhar mein kaise mile?",
+        "back": "Har column ko ranks mein badlo, ranks ko barabar hisson mein kaato, har dibbe ke votes ek baar gino aur paas ke dibbon mein phailao. Nayi row bas apna dibba dekhti hai."
+      }
+    }
+  }
+}
