@@ -14,7 +14,7 @@ Isme har field ka naam likha hai. `{ ...pass, name: pass.holder }` likhoge to ja
 
 **2. Jo purana shape keh nahi sakta.** `/v1` me ek hi zone ki jagah hai. Do me se pehla dikhana aisa jhooth hai jo kisi ko dikhega bhi nahi. Isliye hum ek sach value chunte hain, `MANY`, aur use likh dete hain.
 
-**3. Andar aane ka raasta.** `price * 100` aur `[zone]`, phir wahi `createPass` jo `/v2` use karta hai. `zone` na ho to `[undefined]` banta hai aur price na ho to `NaN`; service dono ko mana karti hai, isliye niyam ek hi jagah rehte hain.
+**3. Andar aane ka raasta.** `Math.round(price * 100)` aur `[zone]`, phir wahi `createPass` jo `/v2` use karta hai. `zone` na ho to `[undefined]` banta hai aur price na ho to `NaN`; service dono ko mana karti hai, isliye niyam ek hi jagah rehte hain.
 
 **4. Error bhi shape ka hissa hai.** Service throw karti hai, aur Express 5 use aage bhej deta hai. Har version ka apna error function hai:
 

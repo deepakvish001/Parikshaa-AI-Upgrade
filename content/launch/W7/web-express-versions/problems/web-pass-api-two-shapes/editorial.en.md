@@ -14,7 +14,7 @@ It names every field. With `{ ...pass, name: pass.holder }` the old answer would
 
 **2. What the old shape cannot say.** `/v1` has room for one zone. Showing the first of two would be a lie that nobody notices. So we choose a value that is true, `MANY`, and write it down.
 
-**3. The way in.** `price * 100` and `[zone]`, then the same `createPass` as `/v2`. A missing `zone` becomes `[undefined]` and a missing price `NaN`; the service refuses both, so the rules stand in one place.
+**3. The way in.** `Math.round(price * 100)` and `[zone]`, then the same `createPass` as `/v2`. A missing `zone` becomes `[undefined]` and a missing price `NaN`; the service refuses both, so the rules stand in one place.
 
 **4. Errors belong to the shape too.** The service throws, and Express 5 passes it on. Each version has its own error function:
 
