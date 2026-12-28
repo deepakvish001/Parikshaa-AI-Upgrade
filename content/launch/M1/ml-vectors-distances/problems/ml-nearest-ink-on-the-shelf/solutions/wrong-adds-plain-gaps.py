@@ -21,8 +21,11 @@ def main():
         at += k * d
         dots = data[at:at + q * d].reshape(q, d).astype(np.uint8)
         at += q * d
+        inks_before, dots_before = inks.copy(), dots.copy()
         rows, far = closest_ink(inks, dots)
         out += ["%d %.6f" % (rows[i], far[i]) for i in range(q)]
+        if not (np.array_equal(inks, inks_before) and np.array_equal(dots, dots_before)):
+            out.append("the inputs were changed")
     print("\n".join(out))
 
 

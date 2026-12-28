@@ -8,4 +8,4 @@ It is 1 for the same direction, 0 for a right angle and -1 for opposite directio
 
 **Write `tune_angle(a, b)`.** Both are 1-D float arrays of the same length. Return the cosine and the angle in **degrees**, from 0 to 180. If one of the lists (or both) holds only zeros, it has no direction: return cosine `0` and angle `90`. Do not change the inputs.
 
-The program around your function reads the cases and prints the results.
+The program around your function reads the cases and prints the results. If you changed an input, it also prints the line `the inputs were changed`, and the answer is wrong.

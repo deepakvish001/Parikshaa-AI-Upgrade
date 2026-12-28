@@ -18,8 +18,11 @@ def main():
         a = np.array(data[at + 1:at + 1 + n], dtype=np.float64)
         b = np.array(data[at + 1 + n:at + 1 + 2 * n], dtype=np.float64)
         at += 1 + 2 * n
+        a_before, b_before = a.copy(), b.copy()
         c, angle = tune_angle(a, b)
         print("%.6f %.6f" % (c, angle))
+        if not (np.array_equal(a, a_before) and np.array_equal(b, b_before)):
+            print("the inputs were changed")
 
 
 main()

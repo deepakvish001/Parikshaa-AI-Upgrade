@@ -6,4 +6,6 @@ $$\text{dist}(q, x) = \sqrt{\sum_{j} (q_j - x_j)^2}$$
 
 **Write `closest_ink(inks, dots)`.** `inks` has shape `(k, d)` and `dots` has shape `(q, d)`. Both are arrays of type `uint8`, as scanners give them. Return two 1-D arrays of length `q`: for every dot the row number of its closest ink (counted from 0) and the distance to it. If several inks are equally close, take the **smallest** row number. Do not change the inputs.
 
-The program around your function reads the cases and prints the results. A loop over every dot, every ink and every channel in plain Python is too slow for the large tests, and an array of all differences, `q` by `k` by `d`, does not fit into the 1 GB of memory.
+The program around your function reads the cases and prints the results. If you changed an input, it also prints the line `the inputs were changed`, and the answer is wrong.
+
+A loop over every dot, every ink and every channel in plain Python is too slow for the large tests. An array of all differences as floats, `q` by `k` by `d`, can need more than 1 GB, and the judge gives 512 MB.

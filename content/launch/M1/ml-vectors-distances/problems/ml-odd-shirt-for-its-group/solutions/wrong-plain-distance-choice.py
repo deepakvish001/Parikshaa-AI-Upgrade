@@ -23,9 +23,13 @@ def main():
         at += d * d
         rows = data[at:at + n * (d + 1)].reshape(n, d + 1)
         at += n * (d + 1)
-        row, odd = odd_shirt(rows[:, 1:].copy(), rows[:, 0].astype(np.int64), centres, m)
+        given = rows[:, 1:].copy(), rows[:, 0].astype(np.int64), centres, m
+        before = [v.copy() for v in given]
+        row, odd = odd_shirt(*given)
         out.append("%d" % row)
         out.append(" ".join("%.6f" % v for v in odd))
+        if not all(np.array_equal(p, q) for p, q in zip(before, given)):
+            out.append("the inputs were changed")
     print("\n".join(out))
 
 

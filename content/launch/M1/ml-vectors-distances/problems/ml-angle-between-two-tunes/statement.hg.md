@@ -8,4 +8,4 @@ Ek hi disha ho to ye 1 hai, right angle par 0 aur ulti disha par -1.
 
 **`tune_angle(a, b)` likho.** Dono barabar lambai ke 1-D float arrays hain. Cosine aur angle **degrees** mein return karo, 0 se 180 tak. Agar ek list (ya dono) mein sirf zero hain, to uski koi disha nahi hai: cosine `0` aur angle `90` return karo. Inputs ko mat badalna.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Function ke aas paas ka program cases padhta hai aur result print karta hai. Agar tumne koi input badla, to wo `the inputs were changed` line bhi print karta hai, aur jawab galat hai.
