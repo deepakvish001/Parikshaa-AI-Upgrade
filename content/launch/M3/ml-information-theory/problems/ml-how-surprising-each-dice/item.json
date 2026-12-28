@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-how-surprising-each-dice",
+  "version": 1,
+  "title": "How surprising is each face",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "entropy",
+      "information-theory"
+    ],
+    "patterns": [
+      "entropy",
+      "normalise-counts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are the surprise of an outcome and entropy, from Shannon's theory of information.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Information theory",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `k`, the number of faces; then the `k` counts.",
+  "output_format": "For every case two lines: the `k` surprises, then `H`, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 50000`\n- `the sum of k over all cases ≤ 50000`\n- `0 ≤ count ≤ 1000000000, whole numbers`\n- `every case has at least one count above 0`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "count",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one throw, so there is always a share above 0.",
+    "no_answer": "A face with count 0 gets -1.0 and adds nothing to H.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-natural-logarithm.py"
+      },
+      "expect": "WA",
+      "why": "Uses the natural logarithm, so every answer is in other units and about 0.69 times too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-face-counts-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain mean of the surprises, as if rare faces came as often as common ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-one-to-every-count.py"
+      },
+      "expect": "WA",
+      "why": "Adds 1 to every count to get away from the logarithm of 0, which changes all the shares."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4\n8 4 2 2\n2\n5 0\n",
+          "expected": "1.000000 2.000000 3.000000 3.000000\n1.750000\n0.000000 -1.000000\n0.000000\n",
+          "explanation": "In case 1 the shares are 1/2, 1/4, 1/8, 1/8, so the average is 0.5 + 0.5 + 0.375 + 0.375 = 1.75. In case 2 the first face always comes: no surprise at all."
+        },
+        {
+          "input": "1\n2\n3 1\n",
+          "expected": "0.415037 2.000000\n0.811278\n",
+          "explanation": "The shares are 3/4 and 1/4. The surprises are 2 - 1.584963 = 0.415037 and 2, and H is 0.75 x 0.415037 + 0.25 x 2 = 0.811278."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1\n",
+          "note": "one face, one throw"
+        },
+        {
+          "input": "1\n2\n1 1\n",
+          "note": "two even faces"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "the largest counts, whose sum passes 32 bits"
+        },
+        {
+          "input": "1\n3\n1000000000 1 0\n",
+          "note": "the rarest face next to the largest count"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n0 3 0 5 0\n",
+          "note": "never-seen faces on both ends"
+        },
+        {
+          "input": "1\n6\n0 0 0 9 0 0\n",
+          "note": "only one face ever came, among many"
+        },
+        {
+          "input": "1\n8\n7 7 7 7 7 7 7 7\n",
+          "note": "eight even faces: exactly 3 bits"
+        },
+        {
+          "input": "2\n3\n1 2 5\n3\n100000000 200000000 500000000\n",
+          "note": "the same shares from small and large counts give the same answers"
+        },
+        {
+          "input": "1\n7\n994 1 1 1 1 1 1\n",
+          "note": "one common face and many rare ones: a plain mean is far off"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "small"
+        ],
+        [
+          12,
+          30,
+          8,
+          "small"
+        ],
+        [
+          13,
+          30,
+          9,
+          "even"
+        ],
+        [
+          14,
+          40,
+          6,
+          "big"
+        ],
+        [
+          15,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          7,
+          "rare"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "mix"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          50000,
+          "rare"
+        ],
+        [
+          32,
+          60,
+          800,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The formulas speak of shares, but you are given counts. What must you divide by first?",
+    "Work only on the faces that did come. The others already have a fixed answer, so begin with an array full of it.",
+    "One over the share is the total divided by the count. Take its base 2 logarithm for the faces seen, then add up share times surprise over the same faces."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "Walk over the faces one at a time, find each surprise with the plain logarithm and add share times surprise to a running total."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "Pick out the faces that were seen, take the logarithm of total over count for all of them in one array step, and sum share times surprise."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A falling curve shows the surprise for every share from 0 to 1, with one dot for the face six and one for each of the other faces. The slider loads the die towards six, and bars show how much each face gives to the average.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"six","kind":"slider","label":{"en":"Share of six (percent)","hi-Latn":"Six ka share (percent)"},"values":["1","3","6","10","17","25","35","45","55","65","75","85","92","97"],"start":4}],"marks":[{"type":"line","points":[[0.004,7.966],[0.0123,6.345],[0.0206,5.601],[0.0289,5.113],[0.0372,4.749],[0.0455,4.458],[0.0538,4.216],[0.0621,4.009],[0.0704,3.828],[0.0787,3.667],[0.087,3.523],[0.0953,3.391],[0.1036,3.271],[0.1119,3.16],[0.1202,3.056],[0.1285,2.96],[0.1368,2.87],[0.1451,2.785],[0.1534,2.705],[0.1617,2.629],[0.17,2.556],[0.1783,2.488],[0.1866,2.422],[0.1949,2.359],[0.2032,2.299],[0.2115,2.241],[0.2198,2.186],[0.2281,2.132],[0.2364,2.081],[0.2447,2.031],[0.253,1.983],[0.2613,1.936],[0.2696,1.891],[0.2779,1.847],[0.2862,1.805],[0.2945,1.764],[0.3028,1.724],[0.3111,1.685],[0.3194,1.647],[0.3277,1.61],[0.336,1.573],[0.3443,1.538],[0.3526,1.504],[0.3609,1.47],[0.3692,1.438],[0.3775,1.405],[0.3858,1.374],[0.3941,1.343],[0.4024,1.313],[0.4107,1.284],[0.419,1.255],[0.4273,1.227],[0.4356,1.199],[0.4439,1.172],[0.4522,1.145],[0.4605,1.119],[0.4688,1.093],[0.4771,1.068],[0.4854,1.043],[0.4937,1.018],[0.502,0.9942],[0.5103,0.9706],[0.5186,0.9473],[0.5269,0.9244],[0.5352,0.9018],[0.5435,0.8796],[0.5518,0.8578],[0.5601,0.8362],[0.5684,0.815],[0.5767,0.7941],[0.585,0.7735],[0.5933,0.7532],[0.6016,0.7331],[0.6099,0.7134],[0.6182,0.6939],[0.6265,0.6746],[0.6348,0.6556],[0.6431,0.6369],[0.6514,0.6184],[0.6597,0.6001],[0.668,0.5821],[0.6763,0.5643],[0.6846,0.5467],[0.6929,0.5293],[0.7012,0.5121],[0.7095,0.4951],[0.7178,0.4783],[0.7261,0.4618],[0.7344,0.4454],[0.7427,0.4291],[0.751,0.4131],[0.7593,0.3973],[0.7676,0.3816],[0.7759,0.3661],[0.7842,0.3507],[0.7925,0.3355],[0.8008,0.3205],[0.8091,0.3056],[0.8174,0.2909],[0.8257,0.2763],[0.834,0.2619],[0.8423,0.2476],[0.8506,0.2334],[0.8589,0.2194],[0.8672,0.2056],[0.8755,0.1918],[0.8838,0.1782],[0.8921,0.1647],[0.9004,0.1514],[0.9087,0.1381],[0.917,0.125],[0.9253,0.112],[0.9336,0.09912],[0.9419,0.08635],[0.9502,0.0737],[0.9585,0.06115],[0.9668,0.04871],[0.9751,0.03638],[0.9834,0.02415],[0.9917,0.01202],[1,0]],"tone":"mute"},{"type":"segments","pairs":[[0.198,0,0.198,2.336]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.01,0,0.01,6.644]],"tone":"main","dashed":true},{"type":"dots","points":[[0.198,2.336]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.01,6.644]],"tone":"main","big":true},{"type":"segments","pairs":[[0.194,0,0.194,2.366]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.03,0,0.03,5.059]],"tone":"main","dashed":true},{"type":"dots","points":[[0.194,2.366]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.03,5.059]],"tone":"main","big":true},{"type":"segments","pairs":[[0.188,0,0.188,2.411]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.06,0,0.06,4.059]],"tone":"main","dashed":true},{"type":"dots","points":[[0.188,2.411]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.06,4.059]],"tone":"main","big":true},{"type":"segments","pairs":[[0.18,0,0.18,2.474]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.1,0,0.1,3.322]],"tone":"main","dashed":true},{"type":"dots","points":[[0.18,2.474]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.1,3.322]],"tone":"main","big":true},{"type":"segments","pairs":[[0.166,0,0.166,2.591]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.17,0,0.17,2.556]],"tone":"main","dashed":true},{"type":"dots","points":[[0.166,2.591]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.17,2.556]],"tone":"main","big":true},{"type":"segments","pairs":[[0.15,0,0.15,2.737]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.25,0,0.25,2]],"tone":"main","dashed":true},{"type":"dots","points":[[0.15,2.737]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.25,2]],"tone":"main","big":true},{"type":"segments","pairs":[[0.13,0,0.13,2.943]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.35,0,0.35,1.515]],"tone":"main","dashed":true},{"type":"dots","points":[[0.13,2.943]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.35,1.515]],"tone":"main","big":true},{"type":"segments","pairs":[[0.11,0,0.11,3.184]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.45,0,0.45,1.152]],"tone":"main","dashed":true},{"type":"dots","points":[[0.11,3.184]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.45,1.152]],"tone":"main","big":true},{"type":"segments","pairs":[[0.09,0,0.09,3.474]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.55,0,0.55,0.8625]],"tone":"main","dashed":true},{"type":"dots","points":[[0.09,3.474]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.55,0.8625]],"tone":"main","big":true},{"type":"segments","pairs":[[0.07,0,0.07,3.837]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.65,0,0.65,0.6215]],"tone":"main","dashed":true},{"type":"dots","points":[[0.07,3.837]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.65,0.6215]],"tone":"main","big":true},{"type":"segments","pairs":[[0.05,0,0.05,4.322]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.75,0,0.75,0.415]],"tone":"main","dashed":true},{"type":"dots","points":[[0.05,4.322]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.75,0.415]],"tone":"main","big":true},{"type":"segments","pairs":[[0.03,0,0.03,5.059]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.85,0,0.85,0.2345]],"tone":"main","dashed":true},{"type":"dots","points":[[0.03,5.059]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.85,0.2345]],"tone":"main","big":true},{"type":"segments","pairs":[[0.016,0,0.016,5.966]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.92,0,0.92,0.1203]],"tone":"main","dashed":true},{"type":"dots","points":[[0.016,5.966]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.92,0.1203]],"tone":"main","big":true},{"type":"segments","pairs":[[0.006,0,0.006,7.381]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.97,0,0.97,0.04394]],"tone":"main","dashed":true},{"type":"dots","points":[[0.006,7.381]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.97,0.04394]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Six is rare here, so seeing it is big news. Six: share 0.01, surprise 6.64 bits.","hi-Latn":"Yahan six kam aata hai, isliye uska dikhna badi khabar hai. Six: share 0.01, surprise 6.64 bits."},"panels":[{"type":"plot","x":[0,1],"y":[0,8],"marks":[0,1,2,3,4],"xLabel":"share of the face","yLabel":"surprise (bits)","title":{"en":"Round dot: six. Square: any other face","hi-Latn":"Gol dot: six. Square: koi aur face"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.4626,0.4626,0.4626,0.4626,0.4626,0.06644],"range":[0,0.6],"tones":["second","second","second","second","second","main"],"title":{"en":"Share x surprise, face by face","hi-Latn":"Share x surprise, har face ka"}}],"readouts":[{"label":"Surprise of six","value":"6.64 bits","tone":"main"},{"label":"Surprise of another face","value":"2.34 bits","tone":"second"},{"label":"Average H","value":"2.380 bits","tone":"third"}]}]},{"frames":[{"caption":{"en":"Six is rare here, so seeing it is big news. Six: share 0.03, surprise 5.06 bits.","hi-Latn":"Yahan six kam aata hai, isliye uska dikhna badi khabar hai. Six: share 0.03, surprise 5.06 bits."},"panels":[{"type":"plot","x":[0,1],"y":[0,8],"marks":[0,5,6,7,8],"xLabel":"share of the face","yLabel":"surprise (bits)","title":{"en":"Round dot: six. Square: any other face","hi-Latn":"Gol dot: six. Square: koi aur face"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.459,0.459,0.459,0.459,0.459,0.1518],"range":[0,0.6],"tones":["second","second","second","second","second","main"],"title":{"en":"Share x surprise, face by face","hi-Latn":"Share x surprise, har face ka"}}],"readouts":[{"label":"Surprise of six","value":"5.06 bits","tone":"main"},{"label":"Surprise of another face","value":"2.37 bits","tone":"second"},{"label":"Average H","value":"2.447 bits","tone":"third"}]}]},{"frames":[{"caption":{"en":"Six is rare here, so seeing it is big news. Six: share 0.06, surprise 4.06 bits.","hi-Latn":"Yahan six kam aata hai, isliye uska dikhna badi khabar hai. Six: share 0.06, surprise 4.06 bits."},"panels":[{"type":"plot","x":[0,1],"y":[0,8],"marks":[0,9,10,11,12],"xLabel":"share of the face","yLabel":"surprise (bits)","title":{"en":"Round dot: six. Square: any other face","hi-Latn":"Gol dot: six. Square: koi aur face"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.4533,0.4533,0.4533,0.4533,0.4533,0.2435],"range":[0,0.6],"tones":["second","second","second","second","second","main"],"title":{"en":"Share x surprise, face by face","hi-Latn":"Share x surprise, har face ka"}}],"readouts":[{"label":"Surprise of six","value":"4.06 bits","tone":"main"},{"label":"Surprise of another face","value":"2.41 bits","tone":"second"},{"label":"Average H","value":"2.510 bits","tone":"third"}]}]},{"frames":[{"caption":{"en":"Six is rare here, so seeing it is big news. Six: share 0.10, surprise 3.32 bits.","hi-Latn":"Yahan six kam aata hai, isliye uska dikhna badi khabar hai. Six: share 0.10, surprise 3.32 bits."},"panels":[{"type":"plot","x":[0,1],"y":[0,8],"marks":[0,13,14,15,16],"xLabel":"share of the face","yLabel":"surprise (bits)","title":{"en":"Round dot: six. Square: any other face","hi-Latn":"Gol dot: six. Square: koi aur face"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.4453,0.4453,0.4453,0.4453,0.4453,0.3322],"range":[0,0.6],"tones":["second","second","second","second","second","main"],"title":{"en":"Share x surprise, face by face","hi-Latn":"Share x surprise, har face ka"}}],"readouts":[{"label":"Surprise of six","value":"3.32 bits","tone":"main"},{"label":"Surprise of another face","value":"2.47 bits","tone":"second"},{"label":"Average H","value":"2.559 bits","tone":"third"}]}]},{"frames":[{"caption":{"en":"All faces are nearly even: the average is at its highest. Six: share 0.17, surprise 2.56 bits.","hi-Latn":"Saare faces lagbhag barabar hain: average sabse upar hai. Six: share 0.17, surprise 2.56 bits."},"panels":[{"type":"plot","x":[0,1],"y":[0,8],"marks":[0,17,18,19,20],"xLabel":"share of the face","yLabel":"surprise (bits)","title":{"en":"Round dot: six. Square: any other face","hi-Latn":"Gol dot: six. Square: koi aur face"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.4301,0.4301,0.4301,0.4301,0.4301,0.4346],"range":[0,0.6],"tones":["second","second","second","second","second","main"],"title":{"en":"Share x surprise, face by face","hi-Latn":"Share x surprise, har face ka"}}],"readouts":[{"label":"Surprise of six","value":"2.56 bits","tone":"main"},{"label":"Surprise of another face","value":"2.59 bits","tone":"second"},{"label":"Average H","value":"2.585 bits","tone":"third"}]}]},{"frames":[{"caption":{"en":"Six is common, so it surprises less than the others. Six: share 0.25, surprise 2.00 bits.","hi-Latn":"Six aam hai, isliye baaki faces se kam chaunkata hai. Six: share 0.25, surprise 2.00 bits."},"panels":[{"type":"plot","x":[0,1],"y":[0,8],"marks":[0,21,22,23,24],"xLabel":"share of the face","yLabel":"surprise (bits)","title":{"en":"Round dot: six. Square: any other face","hi-Latn":"Gol dot: six. Square: koi aur face"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.4105,0.4105,0.4105,0.4105,0.4105,0.5],"range":[0,0.6],"tones":["second","second","second","second","second","main"],"title":{"en":"Share x surprise, face by face","hi-Latn":"Share x surprise, har face ka"}}],"readouts":[{"label":"Surprise of six","value":"2.00 bits","tone":"main"},{"label":"Surprise of another face","value":"2.74 bits","tone":"second"},{"label":"Average H","value":"2.553 bits","tone":"third"}]}]},{"frames":[{"caption":{"en":"Six is common, so it surprises less than the others. Six: share 0.35, surprise 1.51 bits.","hi-Latn":"Six aam hai, isliye baaki faces se kam chaunkata hai. Six: share 0.35, surprise 1.51 bits."},"panels":[{"type":"plot","x":[0,1],"y":[0,8],"marks":[0,25,26,27,28],"xLabel":"share of the face","yLabel":"surprise (bits)","title":{"en":"Round dot: six. Square: any other face","hi-Latn":"Gol dot: six. Square: koi aur face"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.3826,0.3826,0.3826,0.3826,0.3826,0.5301],"range":[0,0.6],"tones":["second","second","second","second","second","main"],"title":{"en":"Share x surprise, face by face","hi-Latn":"Share x surprise, har face ka"}}],"readouts":[{"label":"Surprise of six","value":"1.51 bits","tone":"main"},{"label":"Surprise of another face","value":"2.94 bits","tone":"second"},{"label":"Average H","value":"2.443 bits","tone":"third"}]}]},{"frames":[{"caption":{"en":"Six is common, so it surprises less than the others. Six: share 0.45, surprise 1.15 bits.","hi-Latn":"Six aam hai, isliye baaki faces se kam chaunkata hai. Six: share 0.45, surprise 1.15 bits."},"panels":[{"type":"plot","x":[0,1],"y":[0,8],"marks":[0,29,30,31,32],"xLabel":"share of the face","yLabel":"surprise (bits)","title":{"en":"Round dot: six. Square: any other face","hi-Latn":"Gol dot: six. Square: koi aur face"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.3503,0.3503,0.3503,0.3503,0.3503,0.5184],"range":[0,0.6],"tones":["second","second","second","second","second","main"],"title":{"en":"Share x surprise, face by face","hi-Latn":"Share x surprise, har face ka"}}],"readouts":[{"label":"Surprise of six","value":"1.15 bits","tone":"main"},{"label":"Surprise of another face","value":"3.18 bits","tone":"second"},{"label":"Average H","value":"2.270 bits","tone":"third"}]}]},{"frames":[{"caption":{"en":"Six is common, so it surprises less than the others. Six: share 0.55, surprise 0.86 bits.","hi-Latn":"Six aam hai, isliye baaki faces se kam chaunkata hai. Six: share 0.55, surprise 0.86 bits."},"panels":[{"type":"plot","x":[0,1],"y":[0,8],"marks":[0,33,34,35,36],"xLabel":"share of the face","yLabel":"surprise (bits)","title":{"en":"Round dot: six. Square: any other face","hi-Latn":"Gol dot: six. Square: koi aur face"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.3127,0.3127,0.3127,0.3127,0.3127,0.4744],"range":[0,0.6],"tones":["second","second","second","second","second","main"],"title":{"en":"Share x surprise, face by face","hi-Latn":"Share x surprise, har face ka"}}],"readouts":[{"label":"Surprise of six","value":"0.86 bits","tone":"main"},{"label":"Surprise of another face","value":"3.47 bits","tone":"second"},{"label":"Average H","value":"2.038 bits","tone":"third"}]}]},{"frames":[{"caption":{"en":"Six is common, so it surprises less than the others. Six: share 0.65, surprise 0.62 bits.","hi-Latn":"Six aam hai, isliye baaki faces se kam chaunkata hai. Six: share 0.65, surprise 0.62 bits."},"panels":[{"type":"plot","x":[0,1],"y":[0,8],"marks":[0,37,38,39,40],"xLabel":"share of the face","yLabel":"surprise (bits)","title":{"en":"Round dot: six. Square: any other face","hi-Latn":"Gol dot: six. Square: koi aur face"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.2686,0.2686,0.2686,0.2686,0.2686,0.404],"range":[0,0.6],"tones":["second","second","second","second","second","main"],"title":{"en":"Share x surprise, face by face","hi-Latn":"Share x surprise, har face ka"}}],"readouts":[{"label":"Surprise of six","value":"0.62 bits","tone":"main"},{"label":"Surprise of another face","value":"3.84 bits","tone":"second"},{"label":"Average H","value":"1.747 bits","tone":"third"}]}]},{"frames":[{"caption":{"en":"Six is common, so it surprises less than the others. Six: share 0.75, surprise 0.42 bits.","hi-Latn":"Six aam hai, isliye baaki faces se kam chaunkata hai. Six: share 0.75, surprise 0.42 bits."},"panels":[{"type":"plot","x":[0,1],"y":[0,8],"marks":[0,41,42,43,44],"xLabel":"share of the face","yLabel":"surprise (bits)","title":{"en":"Round dot: six. Square: any other face","hi-Latn":"Gol dot: six. Square: koi aur face"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.2161,0.2161,0.2161,0.2161,0.2161,0.3113],"range":[0,0.6],"tones":["second","second","second","second","second","main"],"title":{"en":"Share x surprise, face by face","hi-Latn":"Share x surprise, har face ka"}}],"readouts":[{"label":"Surprise of six","value":"0.42 bits","tone":"main"},{"label":"Surprise of another face","value":"4.32 bits","tone":"second"},{"label":"Average H","value":"1.392 bits","tone":"third"}]}]},{"frames":[{"caption":{"en":"Almost always six: a throw tells you very little. Six: share 0.85, surprise 0.23 bits.","hi-Latn":"Lagbhag hamesha six: ek throw se bahut kam pata chalta hai. Six: share 0.85, surprise 0.23 bits."},"panels":[{"type":"plot","x":[0,1],"y":[0,8],"marks":[0,45,46,47,48],"xLabel":"share of the face","yLabel":"surprise (bits)","title":{"en":"Round dot: six. Square: any other face","hi-Latn":"Gol dot: six. Square: koi aur face"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.1518,0.1518,0.1518,0.1518,0.1518,0.1993],"range":[0,0.6],"tones":["second","second","second","second","second","main"],"title":{"en":"Share x surprise, face by face","hi-Latn":"Share x surprise, har face ka"}}],"readouts":[{"label":"Surprise of six","value":"0.23 bits","tone":"main"},{"label":"Surprise of another face","value":"5.06 bits","tone":"second"},{"label":"Average H","value":"0.958 bits","tone":"third"}]}]},{"frames":[{"caption":{"en":"Almost always six: a throw tells you very little. Six: share 0.92, surprise 0.12 bits.","hi-Latn":"Lagbhag hamesha six: ek throw se bahut kam pata chalta hai. Six: share 0.92, surprise 0.12 bits."},"panels":[{"type":"plot","x":[0,1],"y":[0,8],"marks":[0,49,50,51,52],"xLabel":"share of the face","yLabel":"surprise (bits)","title":{"en":"Round dot: six. Square: any other face","hi-Latn":"Gol dot: six. Square: koi aur face"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.09545,0.09545,0.09545,0.09545,0.09545,0.1107],"range":[0,0.6],"tones":["second","second","second","second","second","main"],"title":{"en":"Share x surprise, face by face","hi-Latn":"Share x surprise, har face ka"}}],"readouts":[{"label":"Surprise of six","value":"0.12 bits","tone":"main"},{"label":"Surprise of another face","value":"5.97 bits","tone":"second"},{"label":"Average H","value":"0.588 bits","tone":"third"}]}]},{"frames":[{"caption":{"en":"Almost always six: a throw tells you very little. Six: share 0.97, surprise 0.04 bits.","hi-Latn":"Lagbhag hamesha six: ek throw se bahut kam pata chalta hai. Six: share 0.97, surprise 0.04 bits."},"panels":[{"type":"plot","x":[0,1],"y":[0,8],"marks":[0,53,54,55,56],"xLabel":"share of the face","yLabel":"surprise (bits)","title":{"en":"Round dot: six. Square: any other face","hi-Latn":"Gol dot: six. Square: koi aur face"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.04428,0.04428,0.04428,0.04428,0.04428,0.04263],"range":[0,0.6],"tones":["second","second","second","second","second","main"],"title":{"en":"Share x surprise, face by face","hi-Latn":"Share x surprise, har face ka"}}],"readouts":[{"label":"Surprise of six","value":"0.04 bits","tone":"main"},{"label":"Surprise of another face","value":"7.38 bits","tone":"second"},{"label":"Average H","value":"0.264 bits","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the surprise of an outcome and the entropy of a distribution?",
+    "back": "Surprise is log2(1/p): rare means many bits. Entropy is the average surprise, each outcome weighted by its own share p. An outcome with p = 0 adds nothing."
+  },
+  "related": [
+    "ml-wrong-codebook-extra-bits",
+    "ml-guessing-among-how-many"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har face kitna chaunkata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `k`, faces ki ginti; phir `k` counts.",
+      "output_format": "Har case ke liye do lines: `k` surprises, phir `H`, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 50000`\n- `the sum of k over all cases ≤ 50000`\n- `0 ≤ count ≤ 1000000000, whole numbers`\n- `every case has at least one count above 0`",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek throw hota hai, isliye koi share 0 se upar zaroor hai.",
+        "no_answer": "Count 0 wale face ko -1.0 milta hai aur wo H mein kuch nahi jodta.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Formula shares ki baat karta hai, par tumhe counts mile hain. Pehle kis se bhaag dena hoga?",
+        "Sirf un faces par kaam karo jo sach mein aaye. Baaki ka jawab pehle se tay hai, isliye usi jawab se bhare array se shuru karo.",
+        "Ek bata share ka matlab hai total bata count. Aaye hue faces ke liye iska base 2 logarithm lo, phir unhi faces par share guna surprise ko jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek face par jao, seedhe logarithm se uska surprise nikalo aur share guna surprise ko chalte total mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aaye hue faces ko chun lo, un sab ke liye total bata count ka logarithm ek hi array step mein lo, aur share guna surprise ka sum lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein shares 1/2, 1/4, 1/8, 1/8 hain, isliye average 0.5 + 0.5 + 0.375 + 0.375 = 1.75 hai. Case 2 mein pehla face hamesha aata hai: koi surprise nahi."
+            },
+            {
+              "explanation": "Shares 3/4 aur 1/4 hain. Surprise 2 - 1.584963 = 0.415037 aur 2 hain, aur H = 0.75 x 0.415037 + 0.25 x 2 = 0.811278."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Girta hua curve 0 se 1 tak ke har share ka surprise dikhata hai, ek dot face six ka aur ek baaki faces ka. Slider dice ko six ki taraf bhaari karta hai, aur bars dikhate hain ki average mein har face kitna deta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi outcome ka surprise aur distribution ki entropy kya hai?",
+        "back": "Surprise log2(1/p) hai: jo kam aata hai uske zyada bits. Entropy average surprise hai, jismein har outcome ka weight uska apna share p hai. p = 0 wala outcome kuch nahi jodta."
+      }
+    }
+  }
+}

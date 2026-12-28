@@ -1,0 +1,29 @@
+import sys
+import numpy as np
+
+
+def guess_sizes(chances, lengths):
+    surprise = -np.log(chances)
+    starts = np.cumsum(lengths) - lengths
+    sums = np.add.reduceat(surprise, starts)
+    each = np.exp(sums / lengths)
+    whole = np.exp(np.mean(sums / lengths))
+    return each, whole
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        m = int(data[at])
+        lengths = np.array(data[at + 1:at + 1 + m], dtype=np.int64)
+        at += 1 + m
+        n = int(lengths.sum())
+        chances = np.array(data[at:at + n], dtype=np.float64)
+        at += n
+        each, whole = guess_sizes(chances, lengths)
+        print(" ".join("%.6f" % x for x in each))
+        print("%.6f" % whole)
+
+
+main()

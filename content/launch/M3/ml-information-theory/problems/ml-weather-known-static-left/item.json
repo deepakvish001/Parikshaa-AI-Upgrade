@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-weather-known-static-left",
+  "version": 1,
+  "title": "Weather known, how much static is left",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "conditional-entropy",
+      "information-theory"
+    ],
+    "patterns": [
+      "joint-entropy",
+      "chain-rule",
+      "marginal-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are joint, marginal and conditional entropy.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Information theory",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `s`, `r` and `c`; then for each station come `r` lines with `c` counts each.",
+  "output_format": "For every station of every case one line: the five numbers in the order above, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 5000`\n- `1 ≤ r, c ≤ 300`\n- `the sum of s · r · c over all cases ≤ 100000`\n- `0 ≤ count ≤ 1000000, whole numbers`\n- `every station has at least one count above 0`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of s times r times c over all cases is at most 100000"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every station has at least one hour in its log.",
+    "no_answer": "A count of 0 and a row or column of zeros add 0 bits.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-and-columns-mixed.py"
+      },
+      "expect": "WA",
+      "why": "Adds up along the wrong axis, so weather and static change places in four of the five numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-mean-of-the-rows.py"
+      },
+      "expect": "WA",
+      "why": "Averages the entropy inside the rows without weights, so a kind of weather seen once counts as much as the usual one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-total-for-all-stations.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the total of all stations, so the shares of one station no longer add up to 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-times-minus-infinity.py"
+      },
+      "expect": "WA",
+      "why": "Takes the logarithm of a share of 0 as it stands; 0 times minus infinity is not a number and spoils the whole sum."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 3\n2 1 1\n0 0 4\n1 1 0\n3 3 0\n",
+          "expected": "1.750000 1.000000 1.298795 0.750000 0.451205\n1.811278 0.811278 1.000000 1.000000 0.811278\n",
+          "explanation": "Station 1 has shares 1/4, 1/8, 1/8 and 1/2. Its first row (weight 1/2) has 1.5 bits inside, its second row 0, so 0.75 bits of static are left. In station 2 weather says nothing about static: the full 1 bit is left."
+        },
+        {
+          "input": "1\n1 3 2\n1 1\n0 0\n2 0\n",
+          "expected": "1.500000 1.000000 0.811278 0.500000 0.688722\n",
+          "explanation": "The shares are 1/4, 1/4 and 1/2; the row of zeros adds nothing. Row sums are 1/2 and 1/2, column sums 3/4 and 1/4. The static left is 1.5 - 1 = 0.5 bits."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n5\n",
+          "note": "one cell"
+        },
+        {
+          "input": "1\n1 1 2\n1 3\n",
+          "note": "two levels of static, one kind of weather"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 4\n1000000 1000000 1000000 1000000\n1000000 1000000 1000000 1000000\n",
+          "note": "the largest counts, all even"
+        },
+        {
+          "input": "1\n1 3 2\n1000000 0\n0 1\n0 0\n",
+          "note": "one hour beside a million"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 1\n1\n2\n0\n5\n",
+          "note": "only one column: nothing to learn about static"
+        },
+        {
+          "input": "1\n1 4 3\n3 0 0\n2 0 0\n0 4 0\n0 0 7\n",
+          "note": "the weather fixes the static, but the static does not fix the weather"
+        },
+        {
+          "input": "1\n1 2 4\n400 0 0 0\n1 1 1 1\n",
+          "note": "a rare kind of weather is noisy, the usual one is not"
+        },
+        {
+          "input": "1\n3 2 3\n1 1 1\n1 1 1\n1000 0 2000\n0 3000 0\n1 0 0\n0 0 0\n",
+          "note": "stations with very different totals in one case"
+        },
+        {
+          "input": "1\n2 3 4\n0 0 0 0\n0 2 0 6\n0 0 0 0\n0 1 0 0\n0 0 0 0\n0 0 0 1\n",
+          "note": "zero rows and zero columns together"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          3,
+          4,
+          "small"
+        ],
+        [
+          12,
+          40,
+          2,
+          5,
+          2,
+          "small"
+        ],
+        [
+          13,
+          30,
+          3,
+          4,
+          5,
+          "free"
+        ],
+        [
+          14,
+          30,
+          3,
+          5,
+          4,
+          "tied"
+        ],
+        [
+          15,
+          40,
+          2,
+          4,
+          6,
+          "big"
+        ],
+        [
+          16,
+          40,
+          4,
+          2,
+          7,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1,
+          300,
+          299,
+          "full"
+        ],
+        [
+          22,
+          1,
+          5000,
+          4,
+          5,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          2,
+          50,
+          "full"
+        ],
+        [
+          32,
+          50,
+          40,
+          6,
+          8,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Three of the five numbers are the entropy of some list of shares. Write one helper that is safe when a share is 0, and think about which axes to add up for each list.",
+    "Think of learning a cell in two steps: first its row, then its place inside the row. How many bits does each step take, and how many both?",
+    "What is left about the static once the weather is known is the joint entropy with the weather's own entropy taken away. No row has to be divided by its sum."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s r c)",
+      "space": "O(r c)",
+      "summary": "For each station follow the definitions word by word: split the table into rows and columns, find the entropy inside each and average them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s r c)",
+      "space": "O(s r c)",
+      "summary": "Turn all tables into shares at once, find the joint and the two single entropies with one safe helper, and get both conditional ones by subtraction."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of weather against static, above a strip as long as the joint entropy. Step by step each row (or column) lights up and lays its piece on the strip, after the part for the known thing. The choices change what is known and how closely the two are linked.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"known","kind":"choice","label":{"en":"What is known","hi-Latn":"Kya pata hai"},"values":["weather","static"],"start":0},{"id":"table","kind":"choice","label":{"en":"Weather and static","hi-Latn":"Mausam aur static"},"values":["linked","separate"],"start":0}],"marks":[{"type":"rects","boxes":[[0,1.7,2.483,2.5]],"tone":"mute","labels":["joint: 2.48"]},{"type":"rects","boxes":[[0,0.3,1.5,1.1]],"tone":"second","labels":["weather: 1.50"]},{"type":"rects","boxes":[[1.5,0.3,1.906,1.1]],"tone":"main"},{"type":"rects","boxes":[[1.5,0.3,1.906,1.1],[1.906,0.3,2.281,1.1]],"tone":"main"},{"type":"rects","boxes":[[1.5,0.3,1.906,1.1],[1.906,0.3,2.281,1.1],[2.281,0.3,2.483,1.1]],"tone":"main"},{"type":"rects","boxes":[[0,1.7,3.25,2.5]],"tone":"mute","labels":["joint: 3.25"]},{"type":"rects","boxes":[[1.5,0.3,2.375,1.1]],"tone":"main"},{"type":"rects","boxes":[[1.5,0.3,2.375,1.1],[2.375,0.3,2.812,1.1]],"tone":"main"},{"type":"rects","boxes":[[1.5,0.3,2.375,1.1],[2.375,0.3,2.812,1.1],[2.812,0.3,3.25,1.1]],"tone":"main"},{"type":"rects","boxes":[[0,0.3,1.85,1.1]],"tone":"second","labels":["static: 1.85"]},{"type":"rects","boxes":[[1.85,0.3,2.108,1.1]],"tone":"main"},{"type":"rects","boxes":[[1.85,0.3,2.108,1.1],[2.108,0.3,2.358,1.1]],"tone":"main"},{"type":"rects","boxes":[[1.85,0.3,2.108,1.1],[2.108,0.3,2.358,1.1],[2.358,0.3,2.483,1.1]],"tone":"main"},{"type":"rects","boxes":[[0,0.3,1.75,1.1]],"tone":"second","labels":["static: 1.75"]},{"type":"rects","boxes":[[1.75,0.3,2.5,1.1]],"tone":"main"},{"type":"rects","boxes":[[1.75,0.3,2.5,1.1],[2.5,0.3,2.875,1.1]],"tone":"main"},{"type":"rects","boxes":[[1.75,0.3,2.5,1.1],[2.5,0.3,2.875,1.1],[2.875,0.3,3.062,1.1]],"tone":"main"},{"type":"rects","boxes":[[1.75,0.3,2.5,1.1],[2.5,0.3,2.875,1.1],[2.875,0.3,3.062,1.1],[3.062,0.3,3.25,1.1]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Learning the weather alone takes 1.50 bits. What is left about the static? Go group by group.","hi-Latn":"Sirf weather jaanne mein 1.50 bits lagte hain. static ka kitna bacha? Ek ek group dekho."},"panels":[{"type":"cells","rows":[[12,4,0,0],[2,4,2,0],[0,0,2,6]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[0,1],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: weather","value":"1.500","tone":"second"},{"label":"Left so far","value":"0.000","tone":"main"},{"label":"Joint","value":"2.483","tone":"mute"}]},{"caption":{"en":"Row dry: 0.81 bits inside it, and it has 16 of 32 hours, so its piece is 0.41.","hi-Latn":"Row dry: andar 0.81 bits, aur 16 ghante hain kul 32 mein se, isliye tukda 0.41 hai."},"panels":[{"type":"cells","rows":[[12,4,0,0],[2,4,2,0],[0,0,2,6]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[0,1,2],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: weather","value":"1.500","tone":"second"},{"label":"Left so far","value":"0.406","tone":"main"},{"label":"Joint","value":"2.483","tone":"mute"}]},{"caption":{"en":"Row cloud: 1.50 bits inside it, and it has 8 of 32 hours, so its piece is 0.38.","hi-Latn":"Row cloud: andar 1.50 bits, aur 8 ghante hain kul 32 mein se, isliye tukda 0.38 hai."},"panels":[{"type":"cells","rows":[[12,4,0,0],[2,4,2,0],[0,0,2,6]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[0,1,3],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: weather","value":"1.500","tone":"second"},{"label":"Left so far","value":"0.781","tone":"main"},{"label":"Joint","value":"2.483","tone":"mute"}]},{"caption":{"en":"Row rain: 0.81 bits inside it, and it has 8 of 32 hours, so its piece is 0.20.","hi-Latn":"Row rain: andar 0.81 bits, aur 8 ghante hain kul 32 mein se, isliye tukda 0.20 hai."},"panels":[{"type":"cells","rows":[[12,4,0,0],[2,4,2,0],[0,0,2,6]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[0,1,4],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: weather","value":"1.500","tone":"second"},{"label":"Left so far","value":"0.983","tone":"main"},{"label":"Joint","value":"2.483","tone":"mute"}]},{"caption":{"en":"The pieces add up to 0.98 bits. Without knowing the weather, the static would need 1.85.","hi-Latn":"Tukde jodkar 0.98 bits bante hain. weather pata na ho to static ko 1.85 lagte."},"panels":[{"type":"cells","rows":[[12,4,0,0],[2,4,2,0],[0,0,2,6]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[0,1,4],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: weather","value":"1.500","tone":"second"},{"label":"Left so far","value":"0.983","tone":"main"},{"label":"Joint","value":"2.483","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Learning the weather alone takes 1.50 bits. What is left about the static? Go group by group.","hi-Latn":"Sirf weather jaanne mein 1.50 bits lagte hain. static ka kitna bacha? Ek ek group dekho."},"panels":[{"type":"cells","rows":[[8,4,2,2],[4,2,1,1],[4,2,1,1]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[5,1],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: weather","value":"1.500","tone":"second"},{"label":"Left so far","value":"0.000","tone":"main"},{"label":"Joint","value":"3.250","tone":"mute"}]},{"caption":{"en":"Row dry: 1.75 bits inside it, and it has 16 of 32 hours, so its piece is 0.88.","hi-Latn":"Row dry: andar 1.75 bits, aur 16 ghante hain kul 32 mein se, isliye tukda 0.88 hai."},"panels":[{"type":"cells","rows":[[8,4,2,2],[4,2,1,1],[4,2,1,1]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[5,1,6],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: weather","value":"1.500","tone":"second"},{"label":"Left so far","value":"0.875","tone":"main"},{"label":"Joint","value":"3.250","tone":"mute"}]},{"caption":{"en":"Row cloud: 1.75 bits inside it, and it has 8 of 32 hours, so its piece is 0.44.","hi-Latn":"Row cloud: andar 1.75 bits, aur 8 ghante hain kul 32 mein se, isliye tukda 0.44 hai."},"panels":[{"type":"cells","rows":[[8,4,2,2],[4,2,1,1],[4,2,1,1]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[5,1,7],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: weather","value":"1.500","tone":"second"},{"label":"Left so far","value":"1.312","tone":"main"},{"label":"Joint","value":"3.250","tone":"mute"}]},{"caption":{"en":"Row rain: 1.75 bits inside it, and it has 8 of 32 hours, so its piece is 0.44.","hi-Latn":"Row rain: andar 1.75 bits, aur 8 ghante hain kul 32 mein se, isliye tukda 0.44 hai."},"panels":[{"type":"cells","rows":[[8,4,2,2],[4,2,1,1],[4,2,1,1]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[5,1,8],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: weather","value":"1.500","tone":"second"},{"label":"Left so far","value":"1.750","tone":"main"},{"label":"Joint","value":"3.250","tone":"mute"}]},{"caption":{"en":"The pieces add up to 1.75 bits. Without knowing the weather, the static would need 1.75.","hi-Latn":"Tukde jodkar 1.75 bits bante hain. weather pata na ho to static ko 1.75 lagte."},"panels":[{"type":"cells","rows":[[8,4,2,2],[4,2,1,1],[4,2,1,1]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[5,1,8],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: weather","value":"1.500","tone":"second"},{"label":"Left so far","value":"1.750","tone":"main"},{"label":"Joint","value":"3.250","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Learning the static alone takes 1.85 bits. What is left about the weather? Go group by group.","hi-Latn":"Sirf static jaanne mein 1.85 bits lagte hain. weather ka kitna bacha? Ek ek group dekho."},"panels":[{"type":"cells","rows":[[12,4,0,0],[2,4,2,0],[0,0,2,6]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[0,9],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: static","value":"1.850","tone":"second"},{"label":"Left so far","value":"0.000","tone":"main"},{"label":"Joint","value":"2.483","tone":"mute"}]},{"caption":{"en":"Column none: 0.59 bits inside it, and it has 14 of 32 hours, so its piece is 0.26.","hi-Latn":"Column none: andar 0.59 bits, aur 14 ghante hain kul 32 mein se, isliye tukda 0.26 hai."},"panels":[{"type":"cells","rows":[[12,4,0,0],[2,4,2,0],[0,0,2,6]],"tones":[["main",null,null,null],["main",null,null,null],["main",null,null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[0,9,10],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: static","value":"1.850","tone":"second"},{"label":"Left so far","value":"0.259","tone":"main"},{"label":"Joint","value":"2.483","tone":"mute"}]},{"caption":{"en":"Column low: 1.00 bits inside it, and it has 8 of 32 hours, so its piece is 0.25.","hi-Latn":"Column low: andar 1.00 bits, aur 8 ghante hain kul 32 mein se, isliye tukda 0.25 hai."},"panels":[{"type":"cells","rows":[[12,4,0,0],[2,4,2,0],[0,0,2,6]],"tones":[[null,"main",null,null],[null,"main",null,null],[null,"main",null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[0,9,11],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: static","value":"1.850","tone":"second"},{"label":"Left so far","value":"0.509","tone":"main"},{"label":"Joint","value":"2.483","tone":"mute"}]},{"caption":{"en":"Column mid: 1.00 bits inside it, and it has 4 of 32 hours, so its piece is 0.12.","hi-Latn":"Column mid: andar 1.00 bits, aur 4 ghante hain kul 32 mein se, isliye tukda 0.12 hai."},"panels":[{"type":"cells","rows":[[12,4,0,0],[2,4,2,0],[0,0,2,6]],"tones":[[null,null,"main",null],[null,null,"main",null],[null,null,"main",null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[0,9,12],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: static","value":"1.850","tone":"second"},{"label":"Left so far","value":"0.634","tone":"main"},{"label":"Joint","value":"2.483","tone":"mute"}]},{"caption":{"en":"Column high: 0.00 bits inside it, and it has 6 of 32 hours, so its piece is 0.00.","hi-Latn":"Column high: andar 0.00 bits, aur 6 ghante hain kul 32 mein se, isliye tukda 0.00 hai."},"panels":[{"type":"cells","rows":[[12,4,0,0],[2,4,2,0],[0,0,2,6]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[0,9,12],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: static","value":"1.850","tone":"second"},{"label":"Left so far","value":"0.634","tone":"main"},{"label":"Joint","value":"2.483","tone":"mute"}]},{"caption":{"en":"The pieces add up to 0.63 bits. Without knowing the static, the weather would need 1.50.","hi-Latn":"Tukde jodkar 0.63 bits bante hain. static pata na ho to weather ko 1.50 lagte."},"panels":[{"type":"cells","rows":[[12,4,0,0],[2,4,2,0],[0,0,2,6]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[0,9,12],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: static","value":"1.850","tone":"second"},{"label":"Left so far","value":"0.634","tone":"main"},{"label":"Joint","value":"2.483","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Learning the static alone takes 1.75 bits. What is left about the weather? Go group by group.","hi-Latn":"Sirf static jaanne mein 1.75 bits lagte hain. weather ka kitna bacha? Ek ek group dekho."},"panels":[{"type":"cells","rows":[[8,4,2,2],[4,2,1,1],[4,2,1,1]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[5,13],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: static","value":"1.750","tone":"second"},{"label":"Left so far","value":"0.000","tone":"main"},{"label":"Joint","value":"3.250","tone":"mute"}]},{"caption":{"en":"Column none: 1.50 bits inside it, and it has 16 of 32 hours, so its piece is 0.75.","hi-Latn":"Column none: andar 1.50 bits, aur 16 ghante hain kul 32 mein se, isliye tukda 0.75 hai."},"panels":[{"type":"cells","rows":[[8,4,2,2],[4,2,1,1],[4,2,1,1]],"tones":[["main",null,null,null],["main",null,null,null],["main",null,null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[5,13,14],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: static","value":"1.750","tone":"second"},{"label":"Left so far","value":"0.750","tone":"main"},{"label":"Joint","value":"3.250","tone":"mute"}]},{"caption":{"en":"Column low: 1.50 bits inside it, and it has 8 of 32 hours, so its piece is 0.38.","hi-Latn":"Column low: andar 1.50 bits, aur 8 ghante hain kul 32 mein se, isliye tukda 0.38 hai."},"panels":[{"type":"cells","rows":[[8,4,2,2],[4,2,1,1],[4,2,1,1]],"tones":[[null,"main",null,null],[null,"main",null,null],[null,"main",null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[5,13,15],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: static","value":"1.750","tone":"second"},{"label":"Left so far","value":"1.125","tone":"main"},{"label":"Joint","value":"3.250","tone":"mute"}]},{"caption":{"en":"Column mid: 1.50 bits inside it, and it has 4 of 32 hours, so its piece is 0.19.","hi-Latn":"Column mid: andar 1.50 bits, aur 4 ghante hain kul 32 mein se, isliye tukda 0.19 hai."},"panels":[{"type":"cells","rows":[[8,4,2,2],[4,2,1,1],[4,2,1,1]],"tones":[[null,null,"main",null],[null,null,"main",null],[null,null,"main",null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[5,13,16],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: static","value":"1.750","tone":"second"},{"label":"Left so far","value":"1.312","tone":"main"},{"label":"Joint","value":"3.250","tone":"mute"}]},{"caption":{"en":"Column high: 1.50 bits inside it, and it has 4 of 32 hours, so its piece is 0.19.","hi-Latn":"Column high: andar 1.50 bits, aur 4 ghante hain kul 32 mein se, isliye tukda 0.19 hai."},"panels":[{"type":"cells","rows":[[8,4,2,2],[4,2,1,1],[4,2,1,1]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[5,13,17],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: static","value":"1.750","tone":"second"},{"label":"Left so far","value":"1.500","tone":"main"},{"label":"Joint","value":"3.250","tone":"mute"}]},{"caption":{"en":"The pieces add up to 1.50 bits. Without knowing the static, the weather would need 1.50.","hi-Latn":"Tukde jodkar 1.50 bits bante hain. static pata na ho to weather ko 1.50 lagte."},"panels":[{"type":"cells","rows":[[8,4,2,2],[4,2,1,1],[4,2,1,1]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["dry","cloud","rain"],"colNames":["none","low","mid","high"],"title":{"en":"Hours in the log: 32 in all","hi-Latn":"Log ke ghante: kul 32"}},{"type":"plot","x":[0,3.6],"y":[0,2.8],"marks":[5,13,17],"xLabel":"bits","title":{"en":"Known part first, then what is left","hi-Latn":"Pehle pata hissa, phir jo bacha"}}],"readouts":[{"label":"Known: static","value":"1.750","tone":"second"},{"label":"Left so far","value":"1.500","tone":"main"},{"label":"Joint","value":"3.250","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do joint, single and conditional entropy fit together?",
+    "back": "H(X,Y) = H(X) + H(Y|X). Learning both is learning X, then what is left of Y. H(Y|X) averages the entropy inside each row with the row shares as weights, and is never above H(Y)."
+  },
+  "related": [
+    "ml-how-surprising-each-dice",
+    "ml-clue-useless-until-pair"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mausam pata hai, static kitna bacha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `s`, `r` aur `c` wali line se shuru hota hai; phir har station ke liye `r` lines, har ek mein `c` counts.",
+      "output_format": "Har case ke har station ke liye ek line: upar ke kram mein paanch numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 5000`\n- `1 ≤ r, c ≤ 300`\n- `the sum of s · r · c over all cases ≤ 100000`\n- `0 ≤ count ≤ 1000000, whole numbers`\n- `every station has at least one count above 0`",
+      "statement_rules": {
+        "output_when_empty": "Har station ke log mein kam se kam ek ghanta hai.",
+        "no_answer": "Count 0, aur zeros ki row ya column, 0 bits jodte hain.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Paanch mein se teen numbers kisi shares ki list ki entropy hain. Ek helper likho jo share 0 par bhi surakshit ho, aur socho ki har list ke liye kaunse axes ko jodna hai.",
+        "Cell ko do kadam mein jaanne ki socho: pehle uski row, phir row ke andar jagah. Har kadam mein kitne bits lagte hain, aur dono mein kitne?",
+        "Mausam pata hone ke baad static ka jo bacha, wo joint entropy mein se mausam ki apni entropy ghata kar milta hai. Kisi row ko uske sum se bhaag dena zaroori nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har station ke liye definitions ko shabd shabd chalao: table ko rows aur columns mein baanto, har ek ke andar ki entropy nikalo aur unka average lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari tables ko ek saath shares mein badlo, ek surakshit helper se joint aur dono akeli entropy nikalo, aur dono conditional ghata kar pao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Station 1 ke shares 1/4, 1/8, 1/8 aur 1/2 hain. Pehli row (weight 1/2) ke andar 1.5 bits hain, doosri mein 0, isliye static ke 0.75 bits bache. Station 2 mein mausam static ke baare mein kuch nahi batata: poora 1 bit bacha."
+            },
+            {
+              "explanation": "Shares 1/4, 1/4 aur 1/2 hain; zeros ki row kuch nahi jodti. Rows ke sum 1/2 aur 1/2, columns ke 3/4 aur 1/4 hain. Bacha hua static 1.5 - 1 = 0.5 bits hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Mausam aur static ki table, aur neeche joint entropy jitni lambi patti. Har kadam par ek row (ya column) chamakti hai aur patti par apna tukda rakhti hai, jo cheez pata hai uske hisse ke baad. Choices badalti hain ki kya pata hai aur dono kitne jude hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Joint, akeli aur conditional entropy aapas mein kaise judti hain?",
+        "back": "H(X,Y) = H(X) + H(Y|X). Dono jaanna matlab pehle X jaanna, phir Y ka jo bacha. H(Y|X) har row ke andar ki entropy ka average hai, row shares ke weight se, aur H(Y) se upar kabhi nahi jaata."
+      }
+    }
+  }
+}

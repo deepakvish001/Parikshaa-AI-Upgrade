@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-kl-both-ways-from-scores",
+  "version": 1,
+  "title": "Two players, two gaps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "kl-divergence",
+      "information-theory",
+      "softmax"
+    ],
+    "patterns": [
+      "log-softmax",
+      "kl-divergence",
+      "row-wise-vectorising"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are the KL divergence in its two directions and the log-softmax trick.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Information theory",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n` and `k`; then come the `n` rows of `A`, then the `n` rows of `B`, with `k` scores in each row.",
+  "output_format": "For every row of every case one line: `first` and `second`, both with 6 decimals. A difference up to `0.000001`, or up to `0.000001` of the value, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ k ≤ 1000`\n- `the sum of n · k over all cases ≤ 40000`\n- `-100000 ≤ score ≤ 100000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of n times k over all cases is at most 40000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one position and one move; with a single move both gaps are 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exponential-first.py"
+      },
+      "expect": "WA",
+      "why": "Makes the shares first and takes their logarithm after, so large scores overflow and small shares become 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shifts-by-one-maximum.py"
+      },
+      "expect": "WA",
+      "why": "Takes away the largest score of the whole table, so rows with much smaller scores turn into all zeros."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tiny-number-under-the-logarithm.py"
+      },
+      "expect": "WA",
+      "why": "Adds a tiny number to the shares before the logarithm, which caps a gap that should be in the hundreds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-weights-both-ways.py"
+      },
+      "expect": "WA",
+      "why": "Uses the first player's shares as weights in both gaps, so the second is only the first with its sign changed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2\n0 0\n2 1\n1000 0\n1 2\n1 3\n5 5 5\n-7 -7 -7\n",
+          "expected": "499.306853 0.693147\n0.462117 0.462117\n0.000000 0.000000\n",
+          "explanation": "In row 1 p is 1/2, 1/2 and q is almost 1 and e to the power -1000. So first is 0.5 x 1000 - 0.693147 and second is the logarithm of 2. In case 2 both players have three equal shares."
+        },
+        {
+          "input": "1\n1 3\n0 0 0\n1 0 0\n",
+          "expected": "0.119499 0.123284\n",
+          "explanation": "p is 1/3 three times; q is 0.576117, 0.211942, 0.211942. The logarithm of q's sum e + 2 is 1.551445, so first is 1.551445 - 1/3 - 1.098612 = 0.119499."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n3\n-8\n",
+          "note": "one position, one move"
+        },
+        {
+          "input": "1\n1 2\n1 0\n0 1\n",
+          "note": "one position, two moves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n100000 -100000\n100000 100000\n-100000 100000\n-100000 100000\n",
+          "note": "the largest scores with opposite signs"
+        },
+        {
+          "input": "1\n4 1\n100000\n-100000\n0\n0.5\n-100000\n100000\n0\n-0.5\n",
+          "note": "one move only, in many positions"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n50000 50001 50002\n-50000 -50001 -50002\n50002 50001 50000\n-50000 -50000 -50000\n",
+          "note": "a row of small scores beside a row of huge ones"
+        },
+        {
+          "input": "1\n2 4\n1 2 3 4\n800 801 802 803\n11 12 13 14\n-3 -2 -1 0\n",
+          "note": "the same shares from shifted scores: no gap"
+        },
+        {
+          "input": "1\n1 3\n2 2 0\n2 -750 0\n",
+          "note": "the second player never considers a move the first one likes"
+        },
+        {
+          "input": "1\n1 4\n900 0 0 0\n1 0 0 0\n",
+          "note": "the first player is fully sure, the second is not"
+        },
+        {
+          "input": "1\n4 2\n0 1\n1 0\n0.5 0.5\n3 -3\n0 0\n0 2\n0.5 -0.5\n-3 3\n",
+          "note": "more rows than columns"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          5,
+          "small"
+        ],
+        [
+          12,
+          30,
+          5,
+          3,
+          "whole"
+        ],
+        [
+          13,
+          30,
+          5,
+          4,
+          "shift"
+        ],
+        [
+          14,
+          30,
+          4,
+          6,
+          "wide"
+        ],
+        [
+          15,
+          30,
+          6,
+          4,
+          "near"
+        ],
+        [
+          16,
+          20,
+          3,
+          9,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          20000,
+          2,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2000,
+          20,
+          "far"
+        ],
+        [
+          32,
+          40,
+          60,
+          16,
+          "shift"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Add the same number to every score of a row. What happens to the shares of that row? You are free to choose that number.",
+    "The gaps need the logarithm of a share, not the share alone. Write that logarithm out from the formula: the exponential in the top part goes away.",
+    "Take each row's largest score away from the row. The logarithm of a share is then the shifted score minus the logarithm of the row's sum of exponentials. Only where a share is a weight do you apply the exponential."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k) with slow 50-digit numbers",
+      "space": "O(k)",
+      "summary": "Follow the formulas as they stand, but with decimal numbers of 50 digits whose exponent can be huge, so that no share is lost."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n k)",
+      "space": "O(n k)",
+      "summary": "Build the logarithms of the shares straight from the shifted scores, row by row, and use the shares only as weights of the difference of logarithms."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Shares of three moves for two players, side by side, over a plot with one curve for each gap. The slider changes the second player's score for move A, and a dot runs along each curve: one curve climbs much faster than the other.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"a","kind":"slider","label":{"en":"Second's score for A","hi-Latn":"A ko doosre ka score"},"values":["-8","-7","-6","-5","-4","-3","-2","-1","0","1","2","3","4","5","6","7","8","9","10"],"start":4}],"marks":[{"type":"rects","boxes":[[0.12,0,0.48,0.5741],[1.12,0,1.48,0.3482],[2.12,0,2.48,0.0777]],"tone":"main"},{"type":"rects","boxes":[[0.52,0,0.88,0.00006119],[1.52,0,1.88,0.8175],[2.52,0,2.88,0.1824]],"tone":"second"},{"type":"words","at":[0.5,1.05],"text":{"en":"move A"},"tone":"mute"},{"type":"words","at":[1.5,1.05],"text":{"en":"move B"},"tone":"mute"},{"type":"words","at":[2.5,1.05],"text":{"en":"move C"},"tone":"mute"},{"type":"line","points":[[-8,4.887],[-7.75,4.744],[-7.5,4.6],[-7.25,4.457],[-7,4.313],[-6.75,4.17],[-6.5,4.027],[-6.25,3.883],[-6,3.74],[-5.75,3.596],[-5.5,3.453],[-5.25,3.31],[-5,3.166],[-4.75,3.023],[-4.5,2.88],[-4.25,2.737],[-4,2.594],[-3.75,2.452],[-3.5,2.309],[-3.25,2.168],[-3,2.026],[-2.75,1.885],[-2.5,1.745],[-2.25,1.605],[-2,1.467],[-1.75,1.331],[-1.5,1.196],[-1.25,1.063],[-1,0.9337],[-0.75,0.8079],[-0.5,0.6866],[-0.25,0.571],[0,0.4622],[0.25,0.3616],[0.5,0.2706],[0.75,0.1906],[1,0.1233],[1.25,0.06973],[1.5,0.03101],[1.75,0.007716],[2,0],[2.25,0.007529],[2.5,0.02953],[2.75,0.0649],[3,0.1123],[3.25,0.1701],[3.5,0.2371],[3.75,0.3116],[4,0.3925],[4.25,0.4786],[4.5,0.5689],[4.75,0.6626],[5,0.759],[5.25,0.8576],[5.5,0.9579],[5.75,1.059],[6,1.162],[6.25,1.266],[6.5,1.37],[6.75,1.474],[7,1.58],[7.25,1.685],[7.5,1.791],[7.75,1.896],[8,2.002],[8.25,2.108],[8.5,2.215],[8.75,2.321],[9,2.427],[9.25,2.533],[9.5,2.64],[9.75,2.746],[10,2.853]],"tone":"main"},{"type":"line","points":[[-8,0.8529],[-7.75,0.8527],[-7.5,0.8525],[-7.25,0.8522],[-7,0.8519],[-6.75,0.8515],[-6.5,0.8509],[-6.25,0.8503],[-6,0.8495],[-5.75,0.8485],[-5.5,0.8472],[-5.25,0.8457],[-5,0.8437],[-4.75,0.8413],[-4.5,0.8384],[-4.25,0.8347],[-4,0.8302],[-3.75,0.8247],[-3.5,0.8179],[-3.25,0.8096],[-3,0.7995],[-2.75,0.7872],[-2.5,0.7723],[-2.25,0.7543],[-2,0.7328],[-1.75,0.7071],[-1.5,0.6768],[-1.25,0.6412],[-1,0.5999],[-0.75,0.5527],[-0.5,0.4995],[-0.25,0.4408],[0,0.3774],[0.25,0.311],[0.5,0.2438],[0.75,0.1787],[1,0.1193],[1.25,0.06908],[1.5,0.03113],[1.75,0.007772],[2,0],[2.25,0.007399],[2.5,0.02825],[2.75,0.05991],[3,0.09924],[3.25,0.1431],[3.5,0.1887],[3.75,0.2339],[4,0.2768],[4.25,0.3165],[4.5,0.3523],[4.75,0.3841],[5,0.4118],[5.25,0.4357],[5.5,0.4561],[5.75,0.4734],[6,0.4878],[6.25,0.4999],[6.5,0.51],[6.75,0.5183],[7,0.5251],[7.25,0.5307],[7.5,0.5353],[7.75,0.5391],[8,0.5421],[8.25,0.5446],[8.5,0.5466],[8.75,0.5482],[9,0.5495],[9.25,0.5506],[9.5,0.5515],[9.75,0.5522],[10,0.5527]],"tone":"second","dashed":true},{"type":"dots","points":[[-8,4.887]],"tone":"main","big":true},{"type":"dots","points":[[-8,0.8529]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.0001663],[1.52,0,1.88,0.8174],[2.52,0,2.88,0.1824]],"tone":"second"},{"type":"dots","points":[[-7,4.313]],"tone":"main","big":true},{"type":"dots","points":[[-7,0.8519]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.000452],[1.52,0,1.88,0.8172],[2.52,0,2.88,0.1823]],"tone":"second"},{"type":"dots","points":[[-6,3.74]],"tone":"main","big":true},{"type":"dots","points":[[-6,0.8495]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.001228],[1.52,0,1.88,0.8166],[2.52,0,2.88,0.1822]],"tone":"second"},{"type":"dots","points":[[-5,3.166]],"tone":"main","big":true},{"type":"dots","points":[[-5,0.8437]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.00333],[1.52,0,1.88,0.8149],[2.52,0,2.88,0.1818]],"tone":"second"},{"type":"dots","points":[[-4,2.594]],"tone":"main","big":true},{"type":"dots","points":[[-4,0.8302]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.009001],[1.52,0,1.88,0.8102],[2.52,0,2.88,0.1808]],"tone":"second"},{"type":"dots","points":[[-3,2.026]],"tone":"main","big":true},{"type":"dots","points":[[-3,0.7995]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.02409],[1.52,0,1.88,0.7979],[2.52,0,2.88,0.178]],"tone":"second"},{"type":"dots","points":[[-2,1.467]],"tone":"main","big":true},{"type":"dots","points":[[-2,0.7328]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.06289],[1.52,0,1.88,0.7662],[2.52,0,2.88,0.171]],"tone":"second"},{"type":"dots","points":[[-1,0.9337]],"tone":"main","big":true},{"type":"dots","points":[[-1,0.5999]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.1543],[1.52,0,1.88,0.6914],[2.52,0,2.88,0.1543]],"tone":"second"},{"type":"dots","points":[[0,0.4622]],"tone":"main","big":true},{"type":"dots","points":[[0,0.3774]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.3315],[1.52,0,1.88,0.5465],[2.52,0,2.88,0.122]],"tone":"second"},{"type":"dots","points":[[1,0.1233]],"tone":"main","big":true},{"type":"dots","points":[[1,0.1193]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.5741],[1.52,0,1.88,0.3482],[2.52,0,2.88,0.0777]],"tone":"second"},{"type":"dots","points":[[2,0]],"tone":"main","big":true},{"type":"dots","points":[[2,0]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.7856],[1.52,0,1.88,0.1753],[2.52,0,2.88,0.03911]],"tone":"second"},{"type":"dots","points":[[3,0.1123]],"tone":"main","big":true},{"type":"dots","points":[[3,0.09924]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.9088],[1.52,0,1.88,0.0746],[2.52,0,2.88,0.01664]],"tone":"second"},{"type":"dots","points":[[4,0.3925]],"tone":"main","big":true},{"type":"dots","points":[[4,0.2768]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.9644],[1.52,0,1.88,0.02912],[2.52,0,2.88,0.006498]],"tone":"second"},{"type":"dots","points":[[5,0.759]],"tone":"main","big":true},{"type":"dots","points":[[5,0.4118]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.9866],[1.52,0,1.88,0.01096],[2.52,0,2.88,0.002446]],"tone":"second"},{"type":"dots","points":[[6,1.162]],"tone":"main","big":true},{"type":"dots","points":[[6,0.4878]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.995],[1.52,0,1.88,0.004066],[2.52,0,2.88,0.0009073]],"tone":"second"},{"type":"dots","points":[[7,1.58]],"tone":"main","big":true},{"type":"dots","points":[[7,0.5251]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.9982],[1.52,0,1.88,0.001501],[2.52,0,2.88,0.0003348]],"tone":"second"},{"type":"dots","points":[[8,2.002]],"tone":"main","big":true},{"type":"dots","points":[[8,0.5421]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.9993],[1.52,0,1.88,0.0005527],[2.52,0,2.88,0.0001233]],"tone":"second"},{"type":"dots","points":[[9,2.427]],"tone":"main","big":true},{"type":"dots","points":[[9,0.5495]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.52,0,0.88,0.9998],[1.52,0,1.88,0.0002034],[2.52,0,2.88,0.00004539]],"tone":"second"},{"type":"dots","points":[[10,2.853]],"tone":"main","big":true},{"type":"dots","points":[[10,0.5527]],"tone":"second","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"The first player often picks A, the second almost never. The first gap keeps climbing (4.89), the second levels off (0.85).","hi-Latn":"Pehla player aksar A chunta hai, doosra lagbhag kabhi nahi. First chadhta jaata hai (4.89), second tham jaata hai (0.85)."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,1,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,7,8],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"4.887","tone":"main"},{"label":"Second gap","value":"0.853","tone":"second"}]}]},{"frames":[{"caption":{"en":"The first player often picks A, the second almost never. The first gap keeps climbing (4.31), the second levels off (0.85).","hi-Latn":"Pehla player aksar A chunta hai, doosra lagbhag kabhi nahi. First chadhta jaata hai (4.31), second tham jaata hai (0.85)."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,9,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,10,11],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"4.313","tone":"main"},{"label":"Second gap","value":"0.852","tone":"second"}]}]},{"frames":[{"caption":{"en":"The first player often picks A, the second almost never. The first gap keeps climbing (3.74), the second levels off (0.85).","hi-Latn":"Pehla player aksar A chunta hai, doosra lagbhag kabhi nahi. First chadhta jaata hai (3.74), second tham jaata hai (0.85)."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,12,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,13,14],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"3.740","tone":"main"},{"label":"Second gap","value":"0.849","tone":"second"}]}]},{"frames":[{"caption":{"en":"The first player often picks A, the second almost never. The first gap keeps climbing (3.17), the second levels off (0.84).","hi-Latn":"Pehla player aksar A chunta hai, doosra lagbhag kabhi nahi. First chadhta jaata hai (3.17), second tham jaata hai (0.84)."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,15,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,16,17],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"3.166","tone":"main"},{"label":"Second gap","value":"0.844","tone":"second"}]}]},{"frames":[{"caption":{"en":"The first player often picks A, the second almost never. The first gap keeps climbing (2.59), the second levels off (0.83).","hi-Latn":"Pehla player aksar A chunta hai, doosra lagbhag kabhi nahi. First chadhta jaata hai (2.59), second tham jaata hai (0.83)."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,18,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,19,20],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"2.594","tone":"main"},{"label":"Second gap","value":"0.830","tone":"second"}]}]},{"frames":[{"caption":{"en":"The first player often picks A, the second almost never. The first gap keeps climbing (2.03), the second levels off (0.80).","hi-Latn":"Pehla player aksar A chunta hai, doosra lagbhag kabhi nahi. First chadhta jaata hai (2.03), second tham jaata hai (0.80)."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,21,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,22,23],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"2.026","tone":"main"},{"label":"Second gap","value":"0.799","tone":"second"}]}]},{"frames":[{"caption":{"en":"The first player often picks A, the second almost never. The first gap keeps climbing (1.47), the second levels off (0.73).","hi-Latn":"Pehla player aksar A chunta hai, doosra lagbhag kabhi nahi. First chadhta jaata hai (1.47), second tham jaata hai (0.73)."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,24,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,25,26],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"1.467","tone":"main"},{"label":"Second gap","value":"0.733","tone":"second"}]}]},{"frames":[{"caption":{"en":"Move A has share 0.57 and 0.06. The gaps part: first 0.93, second 0.60.","hi-Latn":"Move A ka share 0.57 aur 0.06. Faasle alag hone lage: first 0.93, second 0.60."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,27,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,28,29],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"0.934","tone":"main"},{"label":"Second gap","value":"0.600","tone":"second"}]}]},{"frames":[{"caption":{"en":"Move A has share 0.57 and 0.15. The gaps part: first 0.46, second 0.38.","hi-Latn":"Move A ka share 0.57 aur 0.15. Faasle alag hone lage: first 0.46, second 0.38."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,30,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,31,32],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"0.462","tone":"main"},{"label":"Second gap","value":"0.377","tone":"second"}]}]},{"frames":[{"caption":{"en":"A small change of the score: the two gaps are nearly the same, 0.123 and 0.119.","hi-Latn":"Score mein chhota badlaav: dono faasle lagbhag ek jaise, 0.123 aur 0.119."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,33,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,34,35],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"0.123","tone":"main"},{"label":"Second gap","value":"0.119","tone":"second"}]}]},{"frames":[{"caption":{"en":"The players agree on every move: both gaps are 0.","hi-Latn":"Dono players har move par sehmat hain: dono faasle 0 hain."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,36,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,37,38],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"0.000","tone":"main"},{"label":"Second gap","value":"0.000","tone":"second"}]}]},{"frames":[{"caption":{"en":"A small change of the score: the two gaps are nearly the same, 0.112 and 0.099.","hi-Latn":"Score mein chhota badlaav: dono faasle lagbhag ek jaise, 0.112 aur 0.099."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,39,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,40,41],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"0.112","tone":"main"},{"label":"Second gap","value":"0.099","tone":"second"}]}]},{"frames":[{"caption":{"en":"Move A has share 0.57 and 0.91. The gaps part: first 0.39, second 0.28.","hi-Latn":"Move A ka share 0.57 aur 0.91. Faasle alag hone lage: first 0.39, second 0.28."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,42,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,43,44],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"0.393","tone":"main"},{"label":"Second gap","value":"0.277","tone":"second"}]}]},{"frames":[{"caption":{"en":"Move A has share 0.57 and 0.96. The gaps part: first 0.76, second 0.41.","hi-Latn":"Move A ka share 0.57 aur 0.96. Faasle alag hone lage: first 0.76, second 0.41."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,45,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,46,47],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"0.759","tone":"main"},{"label":"Second gap","value":"0.412","tone":"second"}]}]},{"frames":[{"caption":{"en":"The second player drops B and C, which the first still picks. The first gap climbs (1.16), the second levels off (0.49).","hi-Latn":"Doosra player B aur C chhod deta hai, pehla unhe chunta hai. First chadhta hai (1.16), second tham jaata hai (0.49)."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,48,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,49,50],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"1.162","tone":"main"},{"label":"Second gap","value":"0.488","tone":"second"}]}]},{"frames":[{"caption":{"en":"The second player drops B and C, which the first still picks. The first gap climbs (1.58), the second levels off (0.53).","hi-Latn":"Doosra player B aur C chhod deta hai, pehla unhe chunta hai. First chadhta hai (1.58), second tham jaata hai (0.53)."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,51,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,52,53],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"1.580","tone":"main"},{"label":"Second gap","value":"0.525","tone":"second"}]}]},{"frames":[{"caption":{"en":"The second player drops B and C, which the first still picks. The first gap climbs (2.00), the second levels off (0.54).","hi-Latn":"Doosra player B aur C chhod deta hai, pehla unhe chunta hai. First chadhta hai (2.00), second tham jaata hai (0.54)."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,54,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,55,56],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"2.002","tone":"main"},{"label":"Second gap","value":"0.542","tone":"second"}]}]},{"frames":[{"caption":{"en":"The second player drops B and C, which the first still picks. The first gap climbs (2.43), the second levels off (0.55).","hi-Latn":"Doosra player B aur C chhod deta hai, pehla unhe chunta hai. First chadhta hai (2.43), second tham jaata hai (0.55)."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,57,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,58,59],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"2.427","tone":"main"},{"label":"Second gap","value":"0.550","tone":"second"}]}]},{"frames":[{"caption":{"en":"The second player drops B and C, which the first still picks. The first gap climbs (2.85), the second levels off (0.55).","hi-Latn":"Doosra player B aur C chhod deta hai, pehla unhe chunta hai. First chadhta hai (2.85), second tham jaata hai (0.55)."},"panels":[{"type":"plot","x":[0,3],"y":[0,1.12],"marks":[0,60,2,3,4],"yLabel":"share","title":{"en":"Left bar: first player, right: second","hi-Latn":"Baayein: pehla player. Daayein: doosra"}},{"type":"plot","x":[-8,10],"y":[0,5.5],"marks":[5,6,61,62],"xLabel":"second player's score for move A","yLabel":"gap","title":{"en":"Solid: first gap. Dashed: second gap","hi-Latn":"Solid: first faasla. Dashed: second"}}],"readouts":[{"label":"First gap","value":"2.853","tone":"main"},{"label":"Second gap","value":"0.553","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why are KL(p||q) and KL(q||p) different, and how do you compute them from logits?",
+    "back": "The weights are the shares of the one that really plays. KL(p||q) is large when q nearly drops something p uses. From logits, subtract the row's maximum, take log-softmax directly, and use exp only for the weights."
+  },
+  "related": [
+    "ml-wrong-codebook-extra-bits",
+    "ml-menus-how-far-apart",
+    "ml-one-hill-two-towns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do players, do faasle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `k` wali line se shuru hota hai; phir `A` ki `n` rows, phir `B` ki `n` rows, har row mein `k` scores.",
+      "output_format": "Har case ki har row ke liye ek line: `first` aur `second`, dono 6 decimals ke saath. `0.000001` tak ka, ya value ke `0.000001` hisse tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ k ≤ 1000`\n- `the sum of n · k over all cases ≤ 40000`\n- `-100000 ≤ score ≤ 100000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek position aur ek move hamesha hai; ek hi move ho to dono faasle 0 hain.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, seedhi ya value ke hisaab se."
+      },
+      "hints": [
+        "Row ke har score mein ek hi number jod do. Us row ke shares ka kya hota hai? Wo number tum khud chun sakte ho.",
+        "Faaslon ko share ka logarithm chahiye, sirf share nahi. Us logarithm ko formula se khol kar likho: upar wala exponential gayab ho jaata hai.",
+        "Har row mein se us row ka sabse bada score ghatao. Tab share ka logarithm hai ghata hua score minus row ke exponentials ke sum ka logarithm. Exponential sirf wahan lagao jahan share weight hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Formulas ko jaisa hai waisa hi chalao, par 50 digits wale decimal numbers se jinka exponent bahut bada ho sakta hai, taaki koi share gum na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ghate hue scores se seedhe shares ke logarithm banao, har row ka alag, aur shares ko sirf logarithms ke farq ke weight ki tarah use karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1 mein p = 1/2, 1/2 hai aur q lagbhag 1 aur e ki power -1000. Isliye first = 0.5 x 1000 - 0.693147 aur second = 2 ka logarithm. Case 2 mein dono players ke teen barabar shares hain."
+            },
+            {
+              "explanation": "p teen baar 1/3 hai; q = 0.576117, 0.211942, 0.211942. q ke sum e + 2 ka logarithm 1.551445 hai, isliye first = 1.551445 - 1/3 - 1.098612 = 0.119499."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do players ke liye teen moves ke shares saath saath, aur neeche har faasle ka ek curve. Slider doosre player ka move A wala score badalta hai aur har curve par ek dot chalta hai: ek curve doosre se bahut tez chadhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "KL(p||q) aur KL(q||p) alag kyun hain, aur logits se kaise nikalte hain?",
+        "back": "Weight uske shares hain jo sach mein khel raha hai. KL(p||q) tab bada hota hai jab q wo cheez lagbhag chhod de jo p use karta hai. Logits se: row ka maximum ghatao, seedhe log-softmax lo, aur exp sirf weights ke liye lagao."
+      }
+    }
+  }
+}

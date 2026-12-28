@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-wrong-codebook-extra-bits",
+  "version": 1,
+  "title": "Last year's radio codebook",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "cross-entropy",
+      "information-theory"
+    ],
+    "patterns": [
+      "cross-entropy",
+      "masked-logarithm"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is cross-entropy as the cost of a code made for other shares.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Information theory",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `k`, the number of messages; the `k` counts of this year; the `k` counts of last year.",
+  "output_format": "For every case one line: `old` and `old - best`, both with 6 decimals. When there is no code, the line is `inf inf`. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 30000`\n- `the sum of k over all cases ≤ 30000`\n- `0 ≤ count ≤ 1000000000, whole numbers`\n- `each year has at least one count above 0`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "count",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Each year has at least one message, so both years have shares.",
+    "no_answer": "If a message of this year has count 0 last year, both numbers are inf.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swaps-the-two-years.py"
+      },
+      "expect": "WA",
+      "why": "Weights by last year's shares and takes the code lengths from this year's, so the two lists have changed places."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tiny-number-in-the-logarithm.py"
+      },
+      "expect": "WA",
+      "why": "Adds a tiny number so that the logarithm never fails, and so gives a finite cost for a message that has no code."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-only-of-sent-messages.py"
+      },
+      "expect": "WA",
+      "why": "Divides last year's counts by the sum over the messages still in use, so the old codes look shorter than they are."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-sent-breaks-it.py"
+      },
+      "expect": "WA",
+      "why": "Says there is no code whenever last year's list holds a 0, even if that message is not sent this year either."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3\n2 1 1\n2 4 2\n3\n1 1 0\n3 1 0\n",
+          "expected": "1.750000 0.250000\n1.207519 0.207519\n",
+          "explanation": "In case 1 p is 1/2, 1/4, 1/4 and the old codes have 2, 1 and 2 bits: 1 + 0.25 + 0.5 = 1.75, while the best book needs 1.5. In case 2 the third message is never sent, so its missing code does not matter."
+        },
+        {
+          "input": "2\n2\n3 1\n4 0\n2\n0 5\n6 2\n",
+          "expected": "inf inf\n2.000000 2.000000\n",
+          "explanation": "In case 1 the second message has no code in the old book. In case 2 only the second message is sent, its code has 2 bits, and a book for this year alone would need 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n4\n9\n",
+          "note": "one message in both years"
+        },
+        {
+          "input": "1\n2\n1 3\n3 1\n",
+          "note": "two messages, the years changed places"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n1000000000 1000000000 1000000000 1000000000\n1000000000 1 1000000000 1000000000\n",
+          "note": "the largest counts, whose sums pass 32 bits"
+        },
+        {
+          "input": "1\n3\n0 0 7\n1000000000 1000000000 1\n",
+          "note": "a message seen once last year is now the only one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n1 2 3 4\n10 20 30 40\n",
+          "note": "the same shares from other counts: nothing is wasted"
+        },
+        {
+          "input": "1\n5\n0 4 0 2 2\n0 1 0 1 6\n",
+          "note": "zero in both years is harmless, and the code is still there for the rest"
+        },
+        {
+          "input": "1\n4\n1000000 1000000 1 0\n5 5 0 5\n",
+          "note": "the only message without a code is the rarest one"
+        },
+        {
+          "input": "1\n4\n1 1 0 0\n1 1 7 7\n",
+          "note": "last year's messages that are gone still made the other codes longer"
+        },
+        {
+          "input": "1\n2\n0 3\n3 0\n",
+          "note": "no code at all in common"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "small"
+        ],
+        [
+          12,
+          40,
+          3,
+          "small"
+        ],
+        [
+          13,
+          30,
+          8,
+          "same"
+        ],
+        [
+          14,
+          40,
+          7,
+          "big"
+        ],
+        [
+          15,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          3000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          500,
+          "big"
+        ],
+        [
+          32,
+          60,
+          6,
+          "holes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two lists play two parts. Which one says how often you pay, and which one says how much you pay each time?",
+    "Drop the messages that were not sent this year before you take any logarithm. They cost nothing, even if last year's count is 0 too.",
+    "Among the messages that are left, a last year's count of 0 means there is no code, so answer at once. Otherwise both sums use this year's shares as weights."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k)",
+      "space": "O(1)",
+      "summary": "Walk over the messages, pay the old code's length for each one by this year's count, and do the same with this year's own lengths."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "Keep only the messages sent this year, stop if one of them has no old code, then weight the two arrays of code lengths by this year's shares."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four messages stand side by side as blocks. A block is as wide as the message's share this year and as tall as its code in the old book, so the total area is the bits paid. The slider moves last year's shares away from this year's, and the wasted part grows.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"far","kind":"slider","label":{"en":"How much shares moved","hi-Latn":"Shares kitne badle"},"values":["0","1","2","3","4","5","6","7","8","9","10"],"start":4}],"marks":[{"type":"rects","boxes":[[0,0,0.45,1.152]],"tone":"main"},{"type":"segments","pairs":[[0,1.152,0.45,1.152]],"tone":"good","dashed":true},{"type":"words","at":[0.225,1.502],"text":{"en":"A"},"tone":"mute"},{"type":"rects","boxes":[[0.45,0,0.75,1.737]],"tone":"main"},{"type":"segments","pairs":[[0.45,1.737,0.75,1.737]],"tone":"good","dashed":true},{"type":"words","at":[0.6,2.087],"text":{"en":"B"},"tone":"mute"},{"type":"rects","boxes":[[0.75,0,0.9,2.737]],"tone":"main"},{"type":"segments","pairs":[[0.75,2.737,0.9,2.737]],"tone":"good","dashed":true},{"type":"words","at":[0.825,3.087],"text":{"en":"C"},"tone":"mute"},{"type":"rects","boxes":[[0.9,0,1,3.322]],"tone":"main"},{"type":"segments","pairs":[[0.9,3.322,1,3.322]],"tone":"good","dashed":true},{"type":"words","at":[0.95,3.672],"text":{"en":"D"},"tone":"mute"},{"type":"rects","boxes":[[0,1.152,0.45,1.293]],"tone":"bad"},{"type":"words","at":[0.225,1.643],"text":{"en":"A"},"tone":"mute"},{"type":"rects","boxes":[[0.45,1.737,0.75,1.852]],"tone":"bad"},{"type":"words","at":[0.6,2.202],"text":{"en":"B"},"tone":"mute"},{"type":"rects","boxes":[[0.75,0,0.9,2.644]],"tone":"main"},{"type":"rects","boxes":[[0.9,0,1,2.69]],"tone":"main"},{"type":"rects","boxes":[[0,1.152,0.45,1.45]],"tone":"bad"},{"type":"words","at":[0.225,1.8],"text":{"en":"A"},"tone":"mute"},{"type":"rects","boxes":[[0.45,1.737,0.75,1.977]],"tone":"bad"},{"type":"words","at":[0.6,2.327],"text":{"en":"B"},"tone":"mute"},{"type":"rects","boxes":[[0.75,0,0.9,2.556]],"tone":"main"},{"type":"rects","boxes":[[0.9,0,1,2.252]],"tone":"main"},{"type":"rects","boxes":[[0,1.152,0.45,1.626]],"tone":"bad"},{"type":"words","at":[0.225,1.976],"text":{"en":"A"},"tone":"mute"},{"type":"rects","boxes":[[0.45,1.737,0.75,2.114]],"tone":"bad"},{"type":"words","at":[0.6,2.464],"text":{"en":"B"},"tone":"mute"},{"type":"rects","boxes":[[0.75,0,0.9,2.474]],"tone":"main"},{"type":"rects","boxes":[[0.9,0,1,1.916]],"tone":"main"},{"type":"rects","boxes":[[0,1.152,0.45,1.826]],"tone":"bad"},{"type":"words","at":[0.225,2.176],"text":{"en":"A"},"tone":"mute"},{"type":"rects","boxes":[[0.45,1.737,0.75,2.265]],"tone":"bad"},{"type":"words","at":[0.6,2.615],"text":{"en":"B"},"tone":"mute"},{"type":"rects","boxes":[[0.75,0,0.9,2.396]],"tone":"main"},{"type":"rects","boxes":[[0.9,0,1,1.644]],"tone":"main"},{"type":"rects","boxes":[[0,1.152,0.45,2.059]],"tone":"bad"},{"type":"words","at":[0.225,2.409],"text":{"en":"A"},"tone":"mute"},{"type":"rects","boxes":[[0.45,1.737,0.75,2.434]],"tone":"bad"},{"type":"words","at":[0.6,2.784],"text":{"en":"B"},"tone":"mute"},{"type":"rects","boxes":[[0.75,0,0.9,2.322]],"tone":"main"},{"type":"rects","boxes":[[0.9,0,1,1.415]],"tone":"main"},{"type":"rects","boxes":[[0,1.152,0.45,2.336]],"tone":"bad"},{"type":"words","at":[0.225,2.686],"text":{"en":"A"},"tone":"mute"},{"type":"rects","boxes":[[0.45,1.737,0.75,2.626]],"tone":"bad"},{"type":"words","at":[0.6,2.976],"text":{"en":"B"},"tone":"mute"},{"type":"rects","boxes":[[0.75,0,0.9,2.252]],"tone":"main"},{"type":"rects","boxes":[[0.9,0,1,1.218]],"tone":"main"},{"type":"rects","boxes":[[0,1.152,0.45,2.68]],"tone":"bad"},{"type":"words","at":[0.225,3.03],"text":{"en":"A"},"tone":"mute"},{"type":"rects","boxes":[[0.45,1.737,0.75,2.847]],"tone":"bad"},{"type":"words","at":[0.6,3.197],"text":{"en":"B"},"tone":"mute"},{"type":"rects","boxes":[[0.75,0,0.9,2.184]],"tone":"main"},{"type":"rects","boxes":[[0.9,0,1,1.044]],"tone":"main"},{"type":"rects","boxes":[[0,1.152,0.45,3.133]],"tone":"bad"},{"type":"words","at":[0.225,3.483],"text":{"en":"A"},"tone":"mute"},{"type":"rects","boxes":[[0.45,1.737,0.75,3.108]],"tone":"bad"},{"type":"words","at":[0.6,3.458],"text":{"en":"B"},"tone":"mute"},{"type":"rects","boxes":[[0.75,0,0.9,2.12]],"tone":"main"},{"type":"rects","boxes":[[0.9,0,1,0.889]],"tone":"main"},{"type":"rects","boxes":[[0,1.152,0.45,3.796]],"tone":"bad"},{"type":"words","at":[0.225,4.146],"text":{"en":"A"},"tone":"mute"},{"type":"rects","boxes":[[0.45,1.737,0.75,3.427]],"tone":"bad"},{"type":"words","at":[0.6,3.777],"text":{"en":"B"},"tone":"mute"},{"type":"rects","boxes":[[0.75,0,0.9,2.059]],"tone":"main"},{"type":"rects","boxes":[[0.9,0,1,0.749]],"tone":"main"},{"type":"rects","boxes":[[0,1.152,0.45,5.059]],"tone":"bad"},{"type":"words","at":[0.225,5.409],"text":{"en":"A"},"tone":"mute"},{"type":"rects","boxes":[[0.45,1.737,0.75,3.837]],"tone":"bad"},{"type":"words","at":[0.6,4.187],"text":{"en":"B"},"tone":"mute"},{"type":"rects","boxes":[[0.75,0,0.9,2]],"tone":"main"},{"type":"rects","boxes":[[0.9,0,1,0.6215]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Both years are alike: every block meets its dashed best height, so nothing is wasted.","hi-Latn":"Dono saal ek jaise: har block apni dashed sahi unchai par hai, kuch barbaad nahi."},"panels":[{"type":"plot","x":[0,1],"y":[0,6],"marks":[0,1,2,3,4,5,6,7,8,9,10,11],"xLabel":"share this year","yLabel":"bits in the old code","title":{"en":"Area = bits paid per message","hi-Latn":"Area = har message ke bits"}},{"type":"bars","names":["A now","A last","D now","D last"],"values":[0.45,0.45,0.1,0.1],"range":[0,0.7],"tones":["main","second","main","second"],"title":{"en":"Shares of A and D in the two years","hi-Latn":"Dono saal mein A aur D ke shares"}}],"readouts":[{"label":"Paid with old book","value":"1.782","tone":"main"},{"label":"Best book","value":"1.782","tone":"good"},{"label":"Wasted","value":"0.000","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A's code is 1.29 bits, not 1.15. Some codes got shorter (C, D), but on rarer messages: 0.02 bits wasted.","hi-Latn":"A ka code 1.29 bits hai, 1.15 nahi. Kuch code chhote hue (C, D), par kam aane wale messages ke: 0.02 bits barbaad."},"panels":[{"type":"plot","x":[0,1],"y":[0,6],"marks":[0,12,1,13,3,14,4,15,16,7,8,17,10,11],"xLabel":"share this year","yLabel":"bits in the old code","title":{"en":"Area = bits paid per message","hi-Latn":"Area = har message ke bits"}},{"type":"bars","names":["A now","A last","D now","D last"],"values":[0.45,0.408,0.1,0.155],"range":[0,0.7],"tones":["main","second","main","second"],"title":{"en":"Shares of A and D in the two years","hi-Latn":"Dono saal mein A aur D ke shares"}}],"readouts":[{"label":"Paid with old book","value":"1.803","tone":"main"},{"label":"Best book","value":"1.782","tone":"good"},{"label":"Wasted","value":"0.021","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A's code is 1.45 bits, not 1.15. Some codes got shorter (C, D), but on rarer messages: 0.07 bits wasted.","hi-Latn":"A ka code 1.45 bits hai, 1.15 nahi. Kuch code chhote hue (C, D), par kam aane wale messages ke: 0.07 bits barbaad."},"panels":[{"type":"plot","x":[0,1],"y":[0,6],"marks":[0,18,1,19,3,20,4,21,22,7,8,23,10,11],"xLabel":"share this year","yLabel":"bits in the old code","title":{"en":"Area = bits paid per message","hi-Latn":"Area = har message ke bits"}},{"type":"bars","names":["A now","A last","D now","D last"],"values":[0.45,0.366,0.1,0.21],"range":[0,0.7],"tones":["main","second","main","second"],"title":{"en":"Shares of A and D in the two years","hi-Latn":"Dono saal mein A aur D ke shares"}}],"readouts":[{"label":"Paid with old book","value":"1.854","tone":"main"},{"label":"Best book","value":"1.782","tone":"good"},{"label":"Wasted","value":"0.072","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A's code is 1.63 bits, not 1.15. Some codes got shorter (C, D), but on rarer messages: 0.15 bits wasted.","hi-Latn":"A ka code 1.63 bits hai, 1.15 nahi. Kuch code chhote hue (C, D), par kam aane wale messages ke: 0.15 bits barbaad."},"panels":[{"type":"plot","x":[0,1],"y":[0,6],"marks":[0,24,1,25,3,26,4,27,28,7,8,29,10,11],"xLabel":"share this year","yLabel":"bits in the old code","title":{"en":"Area = bits paid per message","hi-Latn":"Area = har message ke bits"}},{"type":"bars","names":["A now","A last","D now","D last"],"values":[0.45,0.324,0.1,0.265],"range":[0,0.7],"tones":["main","second","main","second"],"title":{"en":"Shares of A and D in the two years","hi-Latn":"Dono saal mein A aur D ke shares"}}],"readouts":[{"label":"Paid with old book","value":"1.929","tone":"main"},{"label":"Best book","value":"1.782","tone":"good"},{"label":"Wasted","value":"0.146","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A's code is 1.83 bits, not 1.15. Some codes got shorter (C, D), but on rarer messages: 0.24 bits wasted.","hi-Latn":"A ka code 1.83 bits hai, 1.15 nahi. Kuch code chhote hue (C, D), par kam aane wale messages ke: 0.24 bits barbaad."},"panels":[{"type":"plot","x":[0,1],"y":[0,6],"marks":[0,30,1,31,3,32,4,33,34,7,8,35,10,11],"xLabel":"share this year","yLabel":"bits in the old code","title":{"en":"Area = bits paid per message","hi-Latn":"Area = har message ke bits"}},{"type":"bars","names":["A now","A last","D now","D last"],"values":[0.45,0.282,0.1,0.32],"range":[0,0.7],"tones":["main","second","main","second"],"title":{"en":"Shares of A and D in the two years","hi-Latn":"Dono saal mein A aur D ke shares"}}],"readouts":[{"label":"Paid with old book","value":"2.025","tone":"main"},{"label":"Best book","value":"1.782","tone":"good"},{"label":"Wasted","value":"0.243","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A's code is 2.06 bits, not 1.15. Some codes got shorter (C, D), but on rarer messages: 0.36 bits wasted.","hi-Latn":"A ka code 2.06 bits hai, 1.15 nahi. Kuch code chhote hue (C, D), par kam aane wale messages ke: 0.36 bits barbaad."},"panels":[{"type":"plot","x":[0,1],"y":[0,6],"marks":[0,36,1,37,3,38,4,39,40,7,8,41,10,11],"xLabel":"share this year","yLabel":"bits in the old code","title":{"en":"Area = bits paid per message","hi-Latn":"Area = har message ke bits"}},{"type":"bars","names":["A now","A last","D now","D last"],"values":[0.45,0.24,0.1,0.375],"range":[0,0.7],"tones":["main","second","main","second"],"title":{"en":"Shares of A and D in the two years","hi-Latn":"Dono saal mein A aur D ke shares"}}],"readouts":[{"label":"Paid with old book","value":"2.147","tone":"main"},{"label":"Best book","value":"1.782","tone":"good"},{"label":"Wasted","value":"0.364","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A's code is 2.34 bits, not 1.15. Some codes got shorter (C, D), but on rarer messages: 0.52 bits wasted.","hi-Latn":"A ka code 2.34 bits hai, 1.15 nahi. Kuch code chhote hue (C, D), par kam aane wale messages ke: 0.52 bits barbaad."},"panels":[{"type":"plot","x":[0,1],"y":[0,6],"marks":[0,42,1,43,3,44,4,45,46,7,8,47,10,11],"xLabel":"share this year","yLabel":"bits in the old code","title":{"en":"Area = bits paid per message","hi-Latn":"Area = har message ke bits"}},{"type":"bars","names":["A now","A last","D now","D last"],"values":[0.45,0.198,0.1,0.43],"range":[0,0.7],"tones":["main","second","main","second"],"title":{"en":"Shares of A and D in the two years","hi-Latn":"Dono saal mein A aur D ke shares"}}],"readouts":[{"label":"Paid with old book","value":"2.299","tone":"main"},{"label":"Best book","value":"1.782","tone":"good"},{"label":"Wasted","value":"0.516","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A's code is 2.68 bits, not 1.15. Some codes got shorter (C, D), but on rarer messages: 0.71 bits wasted.","hi-Latn":"A ka code 2.68 bits hai, 1.15 nahi. Kuch code chhote hue (C, D), par kam aane wale messages ke: 0.71 bits barbaad."},"panels":[{"type":"plot","x":[0,1],"y":[0,6],"marks":[0,48,1,49,3,50,4,51,52,7,8,53,10,11],"xLabel":"share this year","yLabel":"bits in the old code","title":{"en":"Area = bits paid per message","hi-Latn":"Area = har message ke bits"}},{"type":"bars","names":["A now","A last","D now","D last"],"values":[0.45,0.156,0.1,0.485],"range":[0,0.7],"tones":["main","second","main","second"],"title":{"en":"Shares of A and D in the two years","hi-Latn":"Dono saal mein A aur D ke shares"}}],"readouts":[{"label":"Paid with old book","value":"2.492","tone":"main"},{"label":"Best book","value":"1.782","tone":"good"},{"label":"Wasted","value":"0.710","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A's code is 3.13 bits, not 1.15. Some codes got shorter (C, D), but on rarer messages: 0.97 bits wasted.","hi-Latn":"A ka code 3.13 bits hai, 1.15 nahi. Kuch code chhote hue (C, D), par kam aane wale messages ke: 0.97 bits barbaad."},"panels":[{"type":"plot","x":[0,1],"y":[0,6],"marks":[0,54,1,55,3,56,4,57,58,7,8,59,10,11],"xLabel":"share this year","yLabel":"bits in the old code","title":{"en":"Area = bits paid per message","hi-Latn":"Area = har message ke bits"}},{"type":"bars","names":["A now","A last","D now","D last"],"values":[0.45,0.114,0.1,0.54],"range":[0,0.7],"tones":["main","second","main","second"],"title":{"en":"Shares of A and D in the two years","hi-Latn":"Dono saal mein A aur D ke shares"}}],"readouts":[{"label":"Paid with old book","value":"2.749","tone":"main"},{"label":"Best book","value":"1.782","tone":"good"},{"label":"Wasted","value":"0.967","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A's code is 3.80 bits, not 1.15. Some codes got shorter (C, D), but on rarer messages: 1.34 bits wasted.","hi-Latn":"A ka code 3.80 bits hai, 1.15 nahi. Kuch code chhote hue (C, D), par kam aane wale messages ke: 1.34 bits barbaad."},"panels":[{"type":"plot","x":[0,1],"y":[0,6],"marks":[0,60,1,61,3,62,4,63,64,7,8,65,10,11],"xLabel":"share this year","yLabel":"bits in the old code","title":{"en":"Area = bits paid per message","hi-Latn":"Area = har message ke bits"}},{"type":"bars","names":["A now","A last","D now","D last"],"values":[0.45,0.072,0.1,0.595],"range":[0,0.7],"tones":["main","second","main","second"],"title":{"en":"Shares of A and D in the two years","hi-Latn":"Dono saal mein A aur D ke shares"}}],"readouts":[{"label":"Paid with old book","value":"3.120","tone":"main"},{"label":"Best book","value":"1.782","tone":"good"},{"label":"Wasted","value":"1.338","tone":"bad"}]}]},{"frames":[{"caption":{"en":"A's code is 5.06 bits, not 1.15. Some codes got shorter (C, D), but on rarer messages: 2.01 bits wasted.","hi-Latn":"A ka code 5.06 bits hai, 1.15 nahi. Kuch code chhote hue (C, D), par kam aane wale messages ke: 2.01 bits barbaad."},"panels":[{"type":"plot","x":[0,1],"y":[0,6],"marks":[0,66,1,67,3,68,4,69,70,7,8,71,10,11],"xLabel":"share this year","yLabel":"bits in the old code","title":{"en":"Area = bits paid per message","hi-Latn":"Area = har message ke bits"}},{"type":"bars","names":["A now","A last","D now","D last"],"values":[0.45,0.03,0.1,0.65],"range":[0,0.7],"tones":["main","second","main","second"],"title":{"en":"Shares of A and D in the two years","hi-Latn":"Dono saal mein A aur D ke shares"}}],"readouts":[{"label":"Paid with old book","value":"3.790","tone":"main"},{"label":"Best book","value":"1.782","tone":"good"},{"label":"Wasted","value":"2.007","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does cross-entropy between shares p and q mean?",
+    "back": "The average bits per message when messages come with shares p but the code was made for q: the sum of p log2(1/q). It is never below the entropy of p; the difference is the waste. It is infinite when q is 0 where p is not."
+  },
+  "related": [
+    "ml-how-surprising-each-dice",
+    "ml-kl-both-ways-from-scores",
+    "ml-dots-dashes-shortest-average"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pichhle saal ki radio codebook",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `k`, messages ki ginti; is saal ke `k` counts; pichhle saal ke `k` counts.",
+      "output_format": "Har case ke liye ek line: `old` aur `old - best`, dono 6 decimals ke saath. Code na ho to line `inf inf` hai. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 30000`\n- `the sum of k over all cases ≤ 30000`\n- `0 ≤ count ≤ 1000000000, whole numbers`\n- `each year has at least one count above 0`",
+      "statement_rules": {
+        "output_when_empty": "Har saal kam se kam ek message hai, isliye dono saal ke shares bante hain.",
+        "no_answer": "Agar is saal ke kisi message ka count pichhle saal 0 hai, to dono numbers inf hain.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Do lists ke do alag kaam hain. Kaunsi batati hai ki kitni baar dena hai, aur kaunsi batati hai ki har baar kitna?",
+        "Koi bhi logarithm lene se pehle un messages ko hata do jo is saal nahi bheje gaye. Unka kharch kuch nahi, chahe pichhle saal ka count bhi 0 ho.",
+        "Bache hue messages mein pichhle saal ka count 0 matlab code hi nahi, to turant jawab do. Warna dono sums mein weight is saal ke shares hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek message par jao, is saal ke count ke hisaab se purane code ki lambai jodo, aur yahi is saal ki apni lambai ke saath bhi karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf is saal bheje gaye messages rakho, unmein kisi ka purana code na ho to ruk jao, phir dono code lambaiyon ko is saal ke shares se weight do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein p = 1/2, 1/4, 1/4 hai aur purane code 2, 1 aur 2 bits ke: 1 + 0.25 + 0.5 = 1.75, jabki sabse achhi book ko 1.5 chahiye. Case 2 mein teesra message kabhi nahi jaata, isliye uska code na hona maayne nahi rakhta."
+            },
+            {
+              "explanation": "Case 1 mein doosre message ka purani book mein code hi nahi. Case 2 mein sirf doosra message jaata hai, uska code 2 bits ka hai, aur sirf is saal ki book ko 0 lagta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar messages blocks ki tarah saath khade hain. Block ki chaudai is saal ka share hai aur unchai purani book ka code, isliye kul area hi kharch hue bits hai. Slider pichhle saal ke shares ko is saal se door le jaata hai aur barbaad hissa badhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Shares p aur q ke beech cross-entropy ka matlab kya hai?",
+        "back": "Messages shares p se aate hain par code q ke liye bana tha, tab har message ke average bits: p log2(1/q) ka sum. Ye p ki entropy se kabhi kam nahi hota; farq hi barbaadi hai. Jahan q 0 hai par p nahi, wahan ye infinite hai."
+      }
+    }
+  }
+}
