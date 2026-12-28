@@ -1,0 +1,1324 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-harbour-auction-board",
+  "version": 1,
+  "title": "The bid board at the harbour",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "state",
+      "performance"
+    ],
+    "patterns": [
+      "split-context",
+      "stable-context-value",
+      "reducer-same-state"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; only React's public API is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Reducer and context",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at who reads what. The board and the total show the lots; the controls only send something and show no lot.",
+    "Hand down the lots and the calls apart from each other. The calls stay quiet only if they are the same ones after each bid, so they must not need the present lots.",
+    "React compares the old value with the new one: is it the same list? A new object or a copied list counts as a change, even when all in it is the same."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bench.ts",
+        "content": {
+          "$file": "start/bench.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lots.ts",
+        "content": {
+          "$file": "start/lots.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "harbour.tsx",
+        "content": {
+          "$file": "start/harbour.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "auction.tsx",
+        "content": {
+          "$file": "start/auction.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "auction.tsx",
+      "content": {
+        "$file": "reference/auction.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "all-in-one",
+      "why": "Lots and calls stand in one context, so each bid draws the controls too.",
+      "files": [
+        {
+          "path": "auction.tsx",
+          "content": {
+            "$file": "wrong/all-in-one/auction.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-box-each-time",
+      "why": "The lots are given in a new object at every draw, so the bell draws all that read them.",
+      "files": [
+        {
+          "path": "auction.tsx",
+          "content": {
+            "$file": "wrong/new-box-each-time/auction.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refused-but-copied",
+      "why": "A bid that does not count still makes a new list, and the board is drawn for nothing.",
+      "files": [
+        {
+          "path": "auction.tsx",
+          "content": {
+            "$file": "wrong/refused-but-copied/auction.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "remembers-the-morning",
+      "why": "The calls are made once around the first lots, so a second bid wipes out the first.",
+      "files": [
+        {
+          "path": "auction.tsx",
+          "content": {
+            "$file": "wrong/remembers-the-morning/auction.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "Two bids and a sale",
+        "hg": "Do bids aur ek bikri"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-pomfret"
+          },
+          "is": "No bid yet"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line-pomfret"
+          },
+          "is": "next from ₹3,000"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "pomfret"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Meena"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "3000",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-pomfret"
+          },
+          "is": "₹3,000"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line-pomfret"
+          },
+          "is": "Meena leads, next from ₹3,100"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "pomfret"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Salim"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "3050",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-pomfret"
+          },
+          "is": "₹3,000"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line-pomfret"
+          },
+          "is": "Meena leads, next from ₹3,100"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "pomfret"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Salim"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "3100",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-pomfret"
+          },
+          "is": "₹3,100"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line-pomfret"
+          },
+          "is": "Salim leads, next from ₹3,200"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close the lot"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line-pomfret"
+          },
+          "is": "Sold to Salim"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sold"
+          },
+          "is": "₹3,100"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#open"
+          },
+          "is": "Open lots: 2"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "quiet-controls",
+      "hidden": false,
+      "title": {
+        "en": "A bid does not draw the controls",
+        "hg": "Bid controls ko draw nahi karti"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "prawns"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Devi"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "2400",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mark"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-prawns"
+          },
+          "is": "₹2,400"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-board"
+          },
+          "lacks": "0 times"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-controls"
+          },
+          "is": "0 times",
+          "say": {
+            "en": "After a bid that counts: Controls should not be drawn again.",
+            "hg": "Gini gayi bid ke baad: Controls ko phir se draw nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bell",
+      "hidden": false,
+      "title": {
+        "en": "The bell draws only the page around",
+        "hg": "Bell sirf around ka page draw karti hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mark"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ring the bell"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#rung"
+          },
+          "is": "Bell rung 1 time"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-page"
+          },
+          "lacks": "0 times"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-board"
+          },
+          "is": "0 times",
+          "say": {
+            "en": "After the bell: Board should not be drawn again.",
+            "hg": "Bell ke baad: Board ko phir se draw nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-total"
+          },
+          "is": "0 times",
+          "say": {
+            "en": "After the bell: Total should not be drawn again.",
+            "hg": "Bell ke baad: Total ko phir se draw nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-controls"
+          },
+          "is": "0 times",
+          "say": {
+            "en": "After the bell: Controls should not be drawn again.",
+            "hg": "Bell ke baad: Controls ko phir se draw nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-lots",
+      "hidden": true,
+      "title": {
+        "en": "Bids for two lots stand side by side",
+        "hg": "Do lots ki bids saath rehti hain"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "pomfret"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Meena"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "3500",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "prawns"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Meena"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "2450",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "mackerel"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Thomas"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "1800",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-pomfret"
+          },
+          "is": "₹3,500"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line-pomfret"
+          },
+          "is": "Meena leads, next from ₹3,600"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-prawns"
+          },
+          "is": "₹2,450"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line-prawns"
+          },
+          "is": "Meena leads, next from ₹2,500"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close the lot"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-mackerel"
+          },
+          "is": "₹1,800"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line-mackerel"
+          },
+          "is": "Sold to Thomas"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-pomfret"
+          },
+          "is": "₹3,500"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "prawns"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Devi"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "2500",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close the lot"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sold"
+          },
+          "is": "₹4,300"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#open"
+          },
+          "is": "Open lots: 1"
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "hidden": true,
+      "title": {
+        "en": "Bids that do not count",
+        "hg": "Bids jo gini nahi jaati"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "mackerel"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Devi"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "1799",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-mackerel"
+          },
+          "is": "No bid yet"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "mackerel"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Devi"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "1800",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "mackerel"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Devi"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "1900",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-mackerel"
+          },
+          "is": "₹1,800"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line-mackerel"
+          },
+          "is": "Devi leads, next from ₹1,850"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "mackerel"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Salim"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "1849",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-mackerel"
+          },
+          "is": "₹1,800"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "mackerel"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Salim"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "1850",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-mackerel"
+          },
+          "is": "₹1,850"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close the lot"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "mackerel"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Meena"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "5000",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-mackerel"
+          },
+          "is": "₹1,850"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line-mackerel"
+          },
+          "is": "Sold to Salim"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "prawns"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close the lot"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#price-prawns"
+          },
+          "is": "No bid yet"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line-prawns"
+          },
+          "is": "Not sold"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sold"
+          },
+          "is": "₹1,850"
+        }
+      ]
+    },
+    {
+      "id": "nothing-changed",
+      "hidden": true,
+      "title": {
+        "en": "Nothing changed, nothing drawn",
+        "hg": "Kuch nahi badla, kuch draw nahi hua"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "pomfret"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Meena"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "3000",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "pomfret"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Salim"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "3099",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mark"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-board"
+          },
+          "is": "0 times",
+          "say": {
+            "en": "After a click that changes nothing: Board should not be drawn again.",
+            "hg": "Kuch na badalne wale click ke baad: Board ko phir se draw nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-total"
+          },
+          "is": "0 times",
+          "say": {
+            "en": "After a click that changes nothing: Total should not be drawn again.",
+            "hg": "Kuch na badalne wale click ke baad: Total ko phir se draw nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-controls"
+          },
+          "is": "0 times",
+          "say": {
+            "en": "After a click that changes nothing: Controls should not be drawn again.",
+            "hg": "Kuch na badalne wale click ke baad: Controls ko phir se draw nahi hona chahiye."
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "prawns"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close the lot"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line-prawns"
+          },
+          "is": "Not sold"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mark"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close the lot"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-board"
+          },
+          "is": "0 times",
+          "say": {
+            "en": "After a click that changes nothing: Board should not be drawn again.",
+            "hg": "Kuch na badalne wale click ke baad: Board ko phir se draw nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-total"
+          },
+          "is": "0 times",
+          "say": {
+            "en": "After a click that changes nothing: Total should not be drawn again.",
+            "hg": "Kuch na badalne wale click ke baad: Total ko phir se draw nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-controls"
+          },
+          "is": "0 times",
+          "say": {
+            "en": "After a click that changes nothing: Controls should not be drawn again.",
+            "hg": "Kuch na badalne wale click ke baad: Controls ko phir se draw nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#open"
+          },
+          "is": "Open lots: 2"
+        }
+      ]
+    },
+    {
+      "id": "closing-and-bell",
+      "hidden": true,
+      "title": {
+        "en": "Closing, then the bell",
+        "hg": "Lot band karna, phir bell"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Lot"
+          },
+          "value": "mackerel"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Buyer"
+          },
+          "value": "Thomas"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Bid in rupees"
+          },
+          "text": "2000",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the bid"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mark"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close the lot"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line-mackerel"
+          },
+          "is": "Sold to Thomas"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-total"
+          },
+          "lacks": "0 times"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-controls"
+          },
+          "is": "0 times",
+          "say": {
+            "en": "After closing a lot: Controls should not be drawn again.",
+            "hg": "Lot band karne ke baad: Controls ko phir se draw nahi hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mark"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ring the bell"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ring the bell"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-page"
+          },
+          "lacks": "0 times"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-board"
+          },
+          "is": "0 times",
+          "say": {
+            "en": "After the bell: Board should not be drawn again.",
+            "hg": "Bell ke baad: Board ko phir se draw nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-total"
+          },
+          "is": "0 times",
+          "say": {
+            "en": "After the bell: Total should not be drawn again.",
+            "hg": "Bell ke baad: Total ko phir se draw nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#drew-controls"
+          },
+          "is": "0 times",
+          "say": {
+            "en": "After the bell: Controls should not be drawn again.",
+            "hg": "Bell ke baad: Controls ko phir se draw nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sold"
+          },
+          "is": "₹2,000"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why put the state and the way to change it into two contexts?",
+    "back": "All who read a context are drawn when its value changes. A part that only sends then reads a value that never changes, such as `dispatch`, and stays quiet."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Harbour ka bid board",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dekho kaun kya padhta hai. Board aur total lots dikhate hain; controls sirf kuch bhejte hain, koi lot nahi dikhate.",
+        "Lots aur calls ko alag-alag neeche do. Calls tabhi shaant rehti hain jab har bid ke baad wahi hon, isliye unhe abhi ke lots ki zaroorat na ho.",
+        "React purani value ko nayi se compare karta hai: kya list wahi hai? Naya object ya copy ki hui list badlaav hi hai, chahe andar sab wahi ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "State aur use badalne ka tareeka do alag contexts me kyun?",
+        "back": "Context padhne wale sab draw hote hain jab uski value badalti hai. Jo part sirf bhejta hai, wo tab aisi value padhta hai jo kabhi nahi badalti, jaise `dispatch`, aur shaant rehta hai."
+      }
+    }
+  }
+}
