@@ -1,0 +1,24 @@
+import { showSlip, type Slip } from "./slip";
+
+/** The text of one field, without spaces around it. "" when the form has no such text. */
+function textOf(data: FormData, name: string): string {
+  const entry = data.get(name);
+  return typeof entry === "string" ? entry.trim() : "";
+}
+
+function readSlip(data: FormData): Slip {
+  return {
+    name: textOf(data, "name"),
+    guest: data.get("guest") === "" ? null : textOf(data, "guest"),
+    bring: data.getAll("bring").filter((entry) => typeof entry === "string"),
+    bus: data.get("bus") !== null,
+  };
+}
+
+/** Sends what the form holds to the slip beside it. */
+export function listen(form: HTMLFormElement): void {
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    showSlip(readSlip(new FormData(form)));
+  });
+}

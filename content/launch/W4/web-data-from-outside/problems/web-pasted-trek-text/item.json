@@ -1,0 +1,973 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-pasted-trek-text",
+  "version": 1,
+  "title": "A trek pasted as text",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "unknown",
+      "type-guard",
+      "result-type"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; only the public ideas of `unknown` and of functions that check a value are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Data that comes from outside",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write `const data: unknown = JSON.parse(text)` and read the new error. The compiler now asks the question that `any` kept quiet about.",
+    "Write one function that takes an `unknown` and answers yes or no: is it an object, is it not `null`, is each field there, and is each of the right type? Its return type tells the compiler what a yes means.",
+    "`JSON.parse` stops with an error on a broken text, so catch it there and return the first reason. In `showReading`, each of the two branches sets both places: one is filled and the other emptied."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "trek.ts",
+        "content": {
+          "$file": "start/trek.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "reading.ts",
+        "content": {
+          "$file": "start/reading.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reading.ts",
+      "content": {
+        "$file": "reference/reading.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "fields-are-there",
+      "why": "Asks only whether the three fields are there, not what they hold: km in quotes gives `7.57.5 km`.",
+      "files": [
+        {
+          "path": "reading.ts",
+          "content": {
+            "$file": "wrong/fields-are-there/reading.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "says-it-is-a-trek",
+      "why": "Silences the types with `as`: any object at all now passes for a trek, and `undefined` stands on the card.",
+      "files": [
+        {
+          "path": "reading.ts",
+          "content": {
+            "$file": "wrong/says-it-is-a-trek/reading.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-trek-refused",
+      "why": "Tests whether each value looks filled, so a trek with 0 seats left is no trek.",
+      "files": [
+        {
+          "path": "reading.ts",
+          "content": {
+            "$file": "wrong/full-trek-refused/reading.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-reason-stays",
+      "why": "Writes the reason but never clears it: a good text after a bad one shows the card and the old reason together.",
+      "files": [
+        {
+          "path": "reading.ts",
+          "content": {
+            "$file": "wrong/old-reason-stays/reading.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "good-text",
+      "hidden": false,
+      "title": {
+        "en": "A good text shows its card",
+        "hg": "Achha text apna card dikhata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#card h2"
+          },
+          "is": "Kalsubai Peak"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#card p",
+            "nth": 0
+          },
+          "is": "To the top: 6.5 km"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#card p",
+            "nth": 1
+          },
+          "is": "There and back: 13 km"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#card p",
+            "nth": 2
+          },
+          "is": "Seats left: 12"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "not-json",
+      "hidden": false,
+      "title": {
+        "en": "A text cut in half is not JSON",
+        "hg": "Aadha kata text JSON nahi hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cut in half"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This is not JSON."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#card *"
+          },
+          "is": 0
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "km-in-quotes",
+      "hidden": false,
+      "title": {
+        "en": "A number in quotes is a text",
+        "hg": "Quotes me number ek text hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "km in quotes"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This is JSON, but not a trek."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#card *"
+          },
+          "is": 0
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "bad-after-good",
+      "hidden": false,
+      "title": {
+        "en": "A bad text takes the old card away",
+        "hg": "Kharab text purana card hata deta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#card h2"
+          },
+          "is": "Kalsubai Peak"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cut in half"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This is not JSON."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#card *"
+          },
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "good-after-bad",
+      "hidden": true,
+      "title": {
+        "en": "A good text takes the old reason away",
+        "hg": "Achha text purani wajah hata deta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "km in quotes"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This is JSON, but not a trek."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#card *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Trek text"
+          },
+          "text": "{\"place\":\"Triund\",\"km\":9,\"seats\":3}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#card h2"
+          },
+          "is": "Triund"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#card p",
+            "nth": 0
+          },
+          "is": "To the top: 9 km"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#card p",
+            "nth": 1
+          },
+          "is": "There and back: 18 km"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#card p",
+            "nth": 2
+          },
+          "is": "Seats left: 3"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "no-seats-left",
+      "hidden": true,
+      "title": {
+        "en": "A full trek is still a trek",
+        "hg": "Bhara hua trek bhi trek hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Trek text"
+          },
+          "text": "{\"seats\":0,\"place\":\"Harishchandragad\",\"km\":8}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#card h2"
+          },
+          "is": "Harishchandragad"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#card p",
+            "nth": 0
+          },
+          "is": "To the top: 8 km"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#card p",
+            "nth": 1
+          },
+          "is": "There and back: 16 km"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#card p",
+            "nth": 2
+          },
+          "is": "Seats left: 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "no-object",
+      "hidden": true,
+      "title": {
+        "en": "JSON that is no object",
+        "hg": "Aisa JSON jo object nahi"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Trek text"
+          },
+          "text": "null",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This is JSON, but not a trek."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#card *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Trek text"
+          },
+          "text": "7",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This is JSON, but not a trek."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#card *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Trek text"
+          },
+          "text": "\"Triund\"",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This is JSON, but not a trek."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#card *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Trek text"
+          },
+          "text": "[{\"place\":\"Triund\",\"km\":9,\"seats\":3}]",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This is JSON, but not a trek."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#card *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Trek text"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This is not JSON."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#card *"
+          },
+          "is": 0
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "field-missing",
+      "hidden": true,
+      "title": {
+        "en": "A field is missing or wrong",
+        "hg": "Field gayab ya galat"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Trek text"
+          },
+          "text": "{}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This is JSON, but not a trek."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#card *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Trek text"
+          },
+          "text": "{\"place\":\"Triund\",\"km\":9}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This is JSON, but not a trek."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#card *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Trek text"
+          },
+          "text": "{\"place\":\"Triund\",\"km\":null,\"seats\":3}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This is JSON, but not a trek."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#card *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Trek text"
+          },
+          "text": "{\"place\":5,\"km\":9,\"seats\":3}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This is JSON, but not a trek."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#card *"
+          },
+          "is": 0
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Trek text"
+          },
+          "text": "{\"place\":\"Triund\",\"km\":9,\"seats\":\"3\"}",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show trek"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This is JSON, but not a trek."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#card *"
+          },
+          "is": 0
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "Nothing silences the types",
+        "hg": "Types ko kuch chup nahi karata"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "reading.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in reading.ts: look at the value instead.",
+            "hg": "reading.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "reading.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in reading.ts: look at the value instead.",
+            "hg": "reading.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "reading.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in reading.ts: look at the value instead.",
+            "hg": "reading.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "reading.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in reading.ts: look at the value instead.",
+            "hg": "reading.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "reading.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in reading.ts: look at the value instead.",
+            "hg": "reading.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "reading.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in reading.ts: look at the value instead.",
+            "hg": "reading.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "reading.ts",
+          "lacks": "!.",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in reading.ts: look at the value instead.",
+            "hg": "reading.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "reading.ts",
+          "lacks": "!)",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in reading.ts: look at the value instead.",
+            "hg": "reading.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "reading.ts",
+          "lacks": "!;",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in reading.ts: look at the value instead.",
+            "hg": "reading.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "reading.ts",
+          "lacks": ")!,",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in reading.ts: look at the value instead.",
+            "hg": "reading.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "reading.ts",
+          "lacks": "]!,",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in reading.ts: look at the value instead.",
+            "hg": "reading.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "reading.ts",
+          "lacks": ")! ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in reading.ts: look at the value instead.",
+            "hg": "reading.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "reading.ts",
+          "lacks": "]! ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in reading.ts: look at the value instead.",
+            "hg": "reading.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "reading.ts",
+          "has": ": unknown",
+          "say": {
+            "en": "Keep what `JSON.parse` gives as `unknown` in reading.ts.",
+            "hg": "reading.ts me `JSON.parse` jo deta hai use `unknown` rakho."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What type does `JSON.parse` give, and what should you make of it?",
+    "back": "It gives `any`, which switches every check off without a word. Keep it as `unknown`: then you must look at the value before you can use it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Text me aaya trek",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`const data: unknown = JSON.parse(text)` likho aur naya error padho. Jis sawaal par `any` chup tha, compiler ab wahi poochhta hai.",
+        "Ek function likho jo `unknown` leta hai aur haan ya na kehta hai: kya wo object hai, kya `null` nahi hai, kya har field hai, aur kya har ek sahi type ka hai? Uska return type compiler ko batata hai ki haan ka matlab kya hai.",
+        "Toote text par `JSON.parse` error ke saath rukta hai, isliye use wahin pakdo aur pehli wajah return karo. `showReading` me dono branch dono jagah set karti hain: ek bharti hai, doosri khaali hoti hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`JSON.parse` kaunsa type deta hai, aur uska kya karna chahiye?",
+        "back": "Wo `any` deta hai, jo bina bole har jaanch band kar deta hai. Use `unknown` rakho: tab value ko istemal se pehle dekhna hi padta hai."
+      }
+    }
+  }
+}

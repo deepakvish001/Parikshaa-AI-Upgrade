@@ -1,0 +1,865 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-hostel-locker-wall",
+  "version": 1,
+  "title": "The hostel locker wall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "dataset",
+      "event-delegation",
+      "instanceof"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; only the public ideas of the DOM and its types are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Types and the page",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Read the errors about `event.target`. What can be under the finger when a click lands on the wall: only a locker?",
+    "Ask first whether the target is an element, then look outwards from it for the locker. Between two lockers there is none, and that is a case of its own.",
+    "Everything in `dataset` is text or missing. Turn the number and the rent into numbers at once, with 0 for a missing rent, and sort by the difference of two numbers."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rent.ts",
+        "content": {
+          "$file": "start/rent.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "wall.ts",
+        "content": {
+          "$file": "start/wall.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "wall.ts",
+      "content": {
+        "$file": "reference/wall.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "zero-is-no-locker",
+      "why": "Leaves when the number is falsy, so locker 0 by the floor cannot be picked.",
+      "files": [
+        {
+          "path": "wall.ts",
+          "content": {
+            "$file": "wrong/zero-is-no-locker/wall.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sorted-like-words",
+      "why": "Sorts with a bare `sort()`, which compares as text and puts 10 before 9.",
+      "files": [
+        {
+          "path": "wall.ts",
+          "content": {
+            "$file": "wrong/sorted-like-words/wall.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-first-lockers",
+      "why": "Gives each locker of the first page its own listener, so the lockers by the stairs, which come later, do nothing.",
+      "files": [
+        {
+          "path": "wall.ts",
+          "content": {
+            "$file": "wrong/only-the-first-lockers/wall.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "says-it-is-a-locker",
+      "why": "Silences both errors with `as`. The page works, but nobody has asked what was clicked, and the compiler will not warn when the test after it is taken away.",
+      "files": [
+        {
+          "path": "wall.ts",
+          "content": {
+            "$file": "wrong/says-it-is-a-locker/wall.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "pick",
+      "hidden": false,
+      "title": {
+        "en": "A click picks a locker, another lets it go",
+        "hg": "Ek click locker chunta hai, doosra chhod deta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"4\"]"
+          },
+          "say": {
+            "en": "Locker 4 could not be clicked.",
+            "hg": "Locker 4 par click nahi ho paaya."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Locker 4: ₹40 a month"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-number=\"4\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "Locker 4 should have aria-pressed=\"true\" now.",
+            "hg": "Locker 4 par ab aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-number=\"5\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Locker 5 should have aria-pressed=\"false\" now.",
+            "hg": "Locker 5 par ab aria-pressed=\"false\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"4\"]"
+          },
+          "say": {
+            "en": "Locker 4 could not be clicked.",
+            "hg": "Locker 4 par click nahi ho paaya."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "No locker picked."
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-number=\"4\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Locker 4 should have aria-pressed=\"false\" now.",
+            "hg": "Locker 4 par ab aria-pressed=\"false\" hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "inside-the-button",
+      "hidden": false,
+      "title": {
+        "en": "A click on the number or the rent counts",
+        "hg": "Number ya rent par click bhi ginta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"5\"] b"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Locker 5: ₹40 a month"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"6\"] span"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Lockers 5, 6: ₹80 a month"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "small-to-large",
+      "hidden": false,
+      "title": {
+        "en": "Small numbers first, the rents added",
+        "hg": "Chhote number pehle, rent jude hue"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"10\"]"
+          },
+          "say": {
+            "en": "Locker 10 could not be clicked.",
+            "hg": "Locker 10 par click nahi ho paaya."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"9\"]"
+          },
+          "say": {
+            "en": "Locker 9 could not be clicked.",
+            "hg": "Locker 9 par click nahi ho paaya."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"2\"]"
+          },
+          "say": {
+            "en": "Locker 2 could not be clicked.",
+            "hg": "Locker 2 par click nahi ho paaya."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Lockers 2, 9, 10: ₹140 a month"
+        }
+      ]
+    },
+    {
+      "id": "between",
+      "hidden": true,
+      "title": {
+        "en": "A click between the lockers does nothing",
+        "hg": "Lockers ke beech ka click kuch nahi karta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#wall .row-name",
+            "nth": 0
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "No locker picked."
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"8\"]"
+          },
+          "say": {
+            "en": "Locker 8 could not be clicked.",
+            "hg": "Locker 8 par click nahi ho paaya."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#wall .row-name",
+            "nth": 1
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Locker 8: ₹50 a month"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-number=\"8\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "Locker 8 should have aria-pressed=\"true\" now.",
+            "hg": "Locker 8 par ab aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "locker-zero",
+      "hidden": true,
+      "title": {
+        "en": "Locker 0 is a locker",
+        "hg": "Locker 0 bhi locker hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"0\"]"
+          },
+          "say": {
+            "en": "Locker 0 could not be clicked.",
+            "hg": "Locker 0 par click nahi ho paaya."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Locker 0: ₹20 a month"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-number=\"0\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "Locker 0 should have aria-pressed=\"true\" now.",
+            "hg": "Locker 0 par ab aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"3\"]"
+          },
+          "say": {
+            "en": "Locker 3 could not be clicked.",
+            "hg": "Locker 3 par click nahi ho paaya."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Lockers 0, 3: ₹50 a month"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"0\"]"
+          },
+          "say": {
+            "en": "Locker 0 could not be clicked.",
+            "hg": "Locker 0 par click nahi ho paaya."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Locker 3: ₹30 a month"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-number=\"0\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Locker 0 should have aria-pressed=\"false\" now.",
+            "hg": "Locker 0 par ab aria-pressed=\"false\" hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-rent",
+      "hidden": true,
+      "title": {
+        "en": "A locker without a rent costs nothing",
+        "hg": "Bina rent wala locker muft hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"7\"]"
+          },
+          "say": {
+            "en": "Locker 7 could not be clicked.",
+            "hg": "Locker 7 par click nahi ho paaya."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Locker 7: ₹0 a month"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"11\"]"
+          },
+          "say": {
+            "en": "Locker 11 could not be clicked.",
+            "hg": "Locker 11 par click nahi ho paaya."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Lockers 7, 11: ₹60 a month"
+        }
+      ]
+    },
+    {
+      "id": "by-the-stairs",
+      "hidden": true,
+      "title": {
+        "en": "Lockers that come later answer too",
+        "hg": "Baad me aaye lockers bhi jawab dete hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"9\"]"
+          },
+          "say": {
+            "en": "Locker 9 could not be clicked.",
+            "hg": "Locker 9 par click nahi ho paaya."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show the lockers by the stairs"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"100\"]"
+          },
+          "say": {
+            "en": "Locker 100 could not be clicked.",
+            "hg": "Locker 100 par click nahi ho paaya."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Lockers 9, 100: ₹75 a month"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"101\"] b"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Lockers 9, 100, 101: ₹75 a month"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-number=\"101\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "Locker 101 should have aria-pressed=\"true\" now.",
+            "hg": "Locker 101 par ab aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-number=\"9\"]"
+          },
+          "say": {
+            "en": "Locker 9 could not be clicked.",
+            "hg": "Locker 9 par click nahi ho paaya."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Lockers 100, 101: ₹25 a month"
+        }
+      ]
+    },
+    {
+      "id": "with-keys",
+      "hidden": true,
+      "title": {
+        "en": "Enter and Space pick too",
+        "hg": "Enter aur Space se bhi chunta hai"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "css": "[data-number=\"1\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Locker 1: ₹30 a month"
+        },
+        {
+          "do": "press",
+          "key": "Space",
+          "on": {
+            "css": "[data-number=\"6\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#picked"
+          },
+          "is": "Lockers 1, 6: ₹70 a month"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No type error is silenced",
+        "hg": "Koi type error chup nahi karaya gaya"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "JSON.parse",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "= <HTML",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "(<HTML",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "!.",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "!)",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "!;",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": ")!.",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": ")!;",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": ")!,",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": ")! ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "]!.",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "]!;",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "]!,",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "]! ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": ")!)",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "wall.ts",
+          "lacks": "]!)",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in wall.ts, and the `!` after a value: let the types show what is wrong.",
+            "hg": "wall.ts me `any`, `as` aur `@ts-` comment mat lagao, aur value ke baad `!` bhi nahi: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What type does `button.dataset.rent` have, and what do you do before you add it up?",
+    "back": "`string | undefined`. Give the missing case a value with `??`, then turn the text into a number: `Number(button.dataset.rent ?? 0)`. `Number(undefined)` would be `NaN`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ki locker wall",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`event.target` ke errors padho. Jab click wall par girta hai to ungli ke neeche kya ho sakta hai: sirf locker?",
+        "Pehle poochho ki target element hai ya nahi, phir usse bahar ki taraf locker dhoondho. Do lockers ke beech koi locker nahi hota, aur wo apne aap me ek case hai.",
+        "`dataset` me sab kuch text hai ya gayab hai. Number aur rent ko turant numbers banao, rent gayab ho to 0, aur do numbers ke antar se sort karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`button.dataset.rent` ka type kya hai, aur jodne se pehle kya karna hai?",
+        "back": "`string | undefined`. Gayab case ko `??` se value do, phir text ko number banao: `Number(button.dataset.rent ?? 0)`. `Number(undefined)` `NaN` hota."
+      }
+    }
+  }
+}
