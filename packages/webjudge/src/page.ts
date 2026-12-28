@@ -32,6 +32,12 @@ const WORLD = "parikshaa-probe";
 const COMMAND_MS = 40_000;
 const MAX_ERRORS = 20;
 const SETS_OUT_MS = 1_500;
+/** The page went away from under a question: what the browser says of the first was never asked, of the others not surely. */
+const NEVER_ASKED = /^Cannot find context with specified id/;
+const PAGE_LEFT = /^(Cannot find context with specified id|Execution context was destroyed|Inspected target navigated or closed)/;
+/** One question outrun by this many pages, for this long: the page loads itself again without end. A slow machine is outrun once or twice. */
+const RESTLESS_PAGES = 20;
+const RESTLESS_MS = 5_000;
 
 type Rejected = Extract<WebProbeAnswer, { kind: "error" }>;
 
@@ -128,6 +134,8 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
   const errors: string[] = [];
   let loaded: () => void = () => undefined;
   let world: number | null = null;
+  /** How many documents have gone from this page. */
+  let gone = 0;
   /** Whether the page as it stands now is ready for a hand (only a site's has to be waited for). */
   let taken = site === undefined;
   let left: WebLeaving | null = null;
@@ -263,6 +271,7 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
     })),
     cdp.on("Runtime.executionContextsCleared", mine(() => {
       world = null;
+      gone += 1;
       taken = false;
     })),
     // A page it opens is a target of this context: shut before it can do anything.
@@ -332,21 +341,38 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
   const enter = async (): Promise<number> => {
     if (world !== null) return world;
     const { frameTree } = await send("Page.getFrameTree");
+    const of = gone;
     const { executionContextId } = await send("Page.createIsolatedWorld", { frameId: (frameTree as { frame: { id: string } }).frame.id, worldName: WORLD, grantUniveralAccess: false });
-    return (world = executionContextId as number);
+    // Kept only if its page still stands: the answer may come together with the news that it went.
+    if (of === gone) world = executionContextId as number;
+    return executionContextId as number;
   };
   const source = `function (op) { return ${webProbeSource()}(op); }`;
+  /**
+   * A question to the page. If the page goes away meanwhile, the next one is waited for and asked. A deed that may have
+   * reached the page that went is not done again: it counts, as a click does whose link has opened.
+   */
   const probe = async (op: WebProbeOp): Promise<WebProbeAnswer> => {
-    for (let attempt = 0; ; attempt++) {
+    const once = op.op === "select" || (op.op === "act" && op.act !== "focus");
+    const began = performance.now();
+    const before = gone;
+    for (;;) {
       try {
         const contextId = await enter();
         const { result, exceptionDetails } = await send("Runtime.callFunctionOn", { functionDeclaration: source, executionContextId: contextId, arguments: [{ value: op }], returnByValue: true });
         if (exceptionDetails !== undefined) throw new Error(`The probe failed: ${JSON.stringify(exceptionDetails).slice(0, 300)}`);
         return (result as { value: WebProbeAnswer }).value;
       } catch (error) {
-        // The page moved on between the two calls: its new document is asked once more.
-        if (error instanceof CdpTimeout || error instanceof PageHung || attempt >= 2 || !/context|navigated|Cannot find/i.test((error as Error).message)) throw error;
+        const said = (error as Error).message;
+        if (error instanceof BrowserGone || !PAGE_LEFT.test(said)) throw error;
+        if (once && !NEVER_ASKED.test(said)) return { kind: "done" };
         world = null;
+        const waited = performance.now() - began;
+        if (waited > RESTLESS_MS && gone - before >= RESTLESS_PAGES) throw new PageHung();
+        // No page came and went, and still none answers: the browser's fault, not the page's.
+        if (waited > COMMAND_MS) throw new CdpTimeout("Runtime.callFunctionOn");
+        if (coming !== null) await cdp.patient("load", coming.there);
+        else await new Promise((resolve) => setTimeout(resolve, 10));
       }
     }
   };
