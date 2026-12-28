@@ -1,6 +1,7 @@
-import { envProblems, seedProblems, type ServerRuns, type ServerSeed } from "./server-project.js";
-import { sourceProblem, type WebWords } from "./web-checks.js";
-import { isWebPath, type WebFiles } from "./web-project.js";
+import { envProblems, isServerPath, seedProblems, type ServerRuns, type ServerSeed } from "./server-project.js";
+import { isPageOwnStep, isSitePath, pageOwnProblems, type PageOwnStep } from "./page-steps.js";
+import { isWebStep, sourceProblem, webCheckProblems, type WebStep, type WebWords } from "./web-checks.js";
+import type { WebFiles } from "./web-project.js";
 
 /**
  * The checks of a problem with a server side (docs/content/SERVER-PROBLEM.md): data, never a program. One check starts
@@ -22,7 +23,7 @@ export interface ServerRequest {
   readonly json?: unknown;
   readonly form?: Readonly<Record<string, string>>;
   readonly body?: string;
-  /** Kept for later steps, by name: a place in the answer's JSON (`$.id`), `header:location`, or `body`. */
+  /** Kept for later steps, by name: a place in the answer's JSON (`$.id`), `header:location`, `cookie:sid` (its value alone), or `body`. */
   readonly save?: Readonly<Record<string, string>>;
 }
 
@@ -55,6 +56,8 @@ interface Value {
   /** A part of it: some of an object's fields, an element of a list, a piece of a text, a field's name. */
   readonly has?: unknown;
   readonly lacks?: unknown;
+  /** An object's fields, exactly these and no other, in any order. */
+  readonly fields?: readonly string[];
   /** With `is`: a list in any order. */
   readonly anyOrder?: true;
   /** A list's length. */
@@ -70,7 +73,7 @@ const TYPES: readonly string[] = ["string", "number", "integer", "boolean", "arr
 export type ServerExpectation =
   /** `times`: of the answers of a `together`, exactly so many. */
   | ({ readonly expect: "status"; readonly is?: number; readonly oneOf?: readonly number[]; readonly not?: number; readonly times?: number } & Of)
-  | ({ readonly expect: "header"; readonly name: string; readonly is?: string; readonly has?: string; readonly lacks?: string; readonly absent?: true } & Of)
+  | ({ readonly expect: "header"; readonly name: string; readonly is?: string; readonly oneOf?: readonly string[]; readonly has?: string; readonly lacks?: string; readonly absent?: true } & Of)
   | ({ readonly expect: "json"; readonly at?: string } & Value & Of)
   | ({ readonly expect: "body" } & Text & Of)
   /** All the server has written, to either stream, since the check began. */
@@ -85,7 +88,8 @@ export type ServerExpectation =
   | { readonly expect: "db"; readonly in: string; readonly find?: Readonly<Record<string, unknown>>; readonly count?: number; readonly min?: number; readonly max?: number; readonly has?: Readonly<Record<string, unknown>>; readonly lacks?: Readonly<Record<string, unknown>> | string }
   | { readonly expect: "source"; readonly file: string; readonly has?: string; readonly lacks?: string };
 
-export type ServerStep = (ServerAction | ServerExpectation) & { readonly say?: WebWords };
+/** A server's check may also open its pages in a browser: a web problem's steps, and `open`, `back`, `address` and `scripts`. */
+export type ServerStep = ((ServerAction | ServerExpectation | PageOwnStep) & { readonly say?: WebWords }) | WebStep;
 
 export interface ServerCheck {
   readonly title: WebWords;
@@ -97,6 +101,10 @@ export interface ServerCheck {
   readonly files?: WebFiles;
   /** In place of the setup's seed, whole. */
   readonly seed?: ServerSeed;
+  /** Of a check that looks at a page: where the browser opens (`/` unless given) at its first step there, and its screen. */
+  readonly path?: string;
+  readonly width?: number;
+  readonly height?: number;
   readonly steps: readonly ServerStep[];
 }
 
@@ -110,19 +118,19 @@ const SETTLE_MS = 1_000;
 // --- reading one -----------------------------------------------------------------------------------------------------
 
 const REQUEST = ["method", "path", "headers", "json", "form", "body", "save"];
-const VALUE = ["is", "not", "has", "lacks", "anyOrder", "count", "type", "min", "max", "absent"];
+const VALUE = ["is", "not", "has", "lacks", "fields", "anyOrder", "count", "type", "min", "max", "absent"];
 const TEXT = ["is", "has", "lacks", "times"];
 const ACTIONS: Readonly<Record<ServerAction["do"], readonly string[]>> = { request: REQUEST, together: ["requests"], restart: [], wait: ["ms"], run: ["args", "stdin"] };
 const EXPECTATIONS: Readonly<Record<ServerExpectation["expect"], readonly string[]>> = {
   status: ["is", "oneOf", "not", "times", "of"],
-  header: ["name", "is", "has", "lacks", "absent", "of"],
+  header: ["name", "is", "oneOf", "has", "lacks", "absent", "of"],
   json: ["at", ...VALUE, "of"],
   body: [...TEXT, "of"],
   log: ["has", "lacks", "times"],
   running: [],
   output: [...TEXT, "from"],
   exit: ["is", "not"],
-  file: ["path", "at", "absent", ...TEXT, "not", "anyOrder", "count", "type", "min", "max"],
+  file: ["path", "at", "absent", ...TEXT, "not", "fields", "anyOrder", "count", "type", "min", "max"],
   db: ["in", "find", "count", "min", "max", "has", "lacks"],
   source: ["file", "has", "lacks"],
 };
@@ -177,7 +185,7 @@ function requestProblems(r: unknown, say: (m: string) => void, saved: Set<string
     if (!isRecord(r["save"])) return say('save: {"id": "$.id"}');
     for (const [name, from] of Object.entries(r["save"])) {
       if (!NAME.test(name)) say(`save: ${name.slice(0, 40)} is not a name`);
-      if (!isText(from) || !(from === "body" || /^header:[A-Za-z0-9-]{1,60}$/.test(from) || readPlace(from) !== null)) say(`save.${name.slice(0, 40)}: $.a.place, header:name or body`);
+      if (!isText(from) || !(from === "body" || /^(?:header|cookie):[\w.-]{1,60}$/.test(from) || readPlace(from) !== null)) say(`save.${name.slice(0, 40)}: $.a.place, header:name, cookie:name or body`);
       saved.add(name);
     }
   }
@@ -187,7 +195,7 @@ function requestProblems(r: unknown, say: (m: string) => void, saved: Set<string
 export function serverCheckProblems(check: unknown, runs?: ServerRuns, hasSeed?: boolean): string[] {
   if (!isRecord(check)) return ["a check is an object"];
   const out: string[] = [];
-  for (const k of Object.keys(check)) if (!["title", "cookies", "env", "files", "seed", "steps"].includes(k)) out.push(`${k}: not a field of a server problem's check`);
+  for (const k of Object.keys(check)) if (!["title", "cookies", "env", "files", "seed", "steps", ...(runs === "program" ? [] : ["path", "width", "height"])].includes(k)) out.push(`${k}: not a field of a server problem's check`);
   if (!isWords(check["title"])) out.push("title: {en, hg}");
   if (check["cookies"] !== undefined && typeof check["cookies"] !== "boolean") out.push("cookies: true or false");
   if (check["env"] !== undefined) out.push(...envProblems(check["env"]));
@@ -195,9 +203,18 @@ export function serverCheckProblems(check: unknown, runs?: ServerRuns, hasSeed?:
     out.push(...seedProblems(check["seed"]));
     if (hasSeed === false) out.push("seed: the setup has none, so there is no database");
   }
-  if (check["files"] !== undefined && !(isRecord(check["files"]) && Object.entries(check["files"]).every(([p, t]) => isWebPath(p) && isText(t)))) out.push("files: an object of path to text");
+  if (check["files"] !== undefined && !(isRecord(check["files"]) && Object.entries(check["files"]).every(([p, t]) => isServerPath(p) && isText(t)))) out.push("files: an object of path to text");
   const steps = check["steps"];
   if (!Array.isArray(steps) || steps.length === 0 || steps.length > SERVER_CHECK_LIMITS.steps) return [...out, `steps: 1 to ${SERVER_CHECK_LIMITS.steps}`];
+
+  // Steps in the browser are read by the web problems' reader, in their places; it gets a harmless one for each of the others.
+  const page = steps.map((s: unknown) => (runs !== "program" && isRecord(s) && !isServerStep(s) && (isPageOwnStep(s) || isWebStep(s)) ? s : null));
+  if (page.some((s) => s !== null) || ["path", "width", "height"].some((k) => k in check)) {
+    if (page.every((s) => s === null)) out.push("path, width and height: for a check that looks at a page");
+    if (check["path"] !== undefined && (!isSitePath(check["path"]) || check["path"].startsWith("{"))) out.push("path: an address of the site, such as /orders");
+    const looks = page.map((s) => (s === null ? { expect: "fits" } : isPageOwnStep(s) ? { expect: "fits", ...(s["say"] === undefined ? {} : { say: s["say"] }) } : s));
+    out.push(...webCheckProblems({ title: { en: "x", hg: "x" }, ...(check["width"] === undefined ? {} : { width: check["width"] }), ...(check["height"] === undefined ? {} : { height: check["height"] }), steps: looks }));
+  }
 
   const saved = new Set<string>();
   /** What the last action left to look at. */
@@ -206,6 +223,11 @@ export function serverCheckProblems(check: unknown, runs?: ServerRuns, hasSeed?:
   steps.forEach((step: unknown, i) => {
     const say = (m: string) => out.push(`step ${i + 1}: ${m}`);
     if (!isRecord(step)) return say("an object");
+    if (page[i] !== null) {
+      for (const m of JSON.stringify(step).matchAll(SAVED)) if (!saved.has(m[1]!)) say(`{{${m[1]}}}: nothing was saved under this name before`);
+      if (isPageOwnStep(step)) pageOwnProblems(step).forEach(say);
+      return;
+    }
     const kind = isText(step["do"]) ? "do" : "expect";
     const name = String(step[kind]);
     const table: Readonly<Record<string, readonly string[]>> = kind === "do" ? ACTIONS : EXPECTATIONS;
@@ -226,6 +248,7 @@ export function serverCheckProblems(check: unknown, runs?: ServerRuns, hasSeed?:
     const value = () => {
       if (has("type") && !TYPES.includes(String(step["type"]))) say(`type: ${TYPES.join(", ")}`);
       if (has("anyOrder") && !(step["anyOrder"] === true && Array.isArray(step["is"]))) say("anyOrder: true, with is a list");
+      if (has("fields") && !(Array.isArray(step["fields"]) && step["fields"].every(isText))) say("fields: a list of names");
       counts("count"), numbers("min", "max");
     };
     const words = () => {
@@ -261,19 +284,20 @@ export function serverCheckProblems(check: unknown, runs?: ServerRuns, hasSeed?:
     }
     if (name === "header") {
       if (!isText(step["name"]) || !/^[A-Za-z0-9-]{1,60}$/.test(step["name"])) say("name: a header's");
-      some("is", "has", "lacks", "absent"), texts("is", "has", "lacks"), absent();
+      some("is", "oneOf", "has", "lacks", "absent"), texts("is", "has", "lacks"), absent();
+      if (has("oneOf") && !(Array.isArray(step["oneOf"]) && step["oneOf"].length > 0 && step["oneOf"].every(isText))) say("oneOf: a list of texts");
     }
     if (name === "json") some(...VALUE.filter((k) => k !== "anyOrder")), place(), value(), absent();
     if (name === "body" || name === "output" || name === "log") some(...TEXT.filter((k) => k !== "times" && fields.includes(k))), words();
     if (name === "output" && has("from") && step["from"] !== "stdout" && step["from"] !== "stderr") say("from: stdout or stderr");
     if (name === "exit") some("is", "not"), counts("is", "not");
     if (name === "file") {
-      if (!isText(step["path"]) || !isWebPath(step["path"])) say("path: a file's name in the project's folder");
-      some("is", "has", "lacks", "absent", ...(has("at") ? ["not", "count", "type", "min", "max"] : [])), place(), absent();
+      if (!isText(step["path"]) || !isServerPath(step["path"])) say("path: a file's name in the project's folder");
+      some("is", "has", "lacks", "absent", ...(has("at") ? ["not", "fields", "count", "type", "min", "max"] : [])), place(), absent();
       if (has("at")) value();
       else {
         words();
-        for (const k of ["not", "anyOrder", "count", "type", "min", "max"]) if (has(k)) say(`${k} goes with at`);
+        for (const k of ["not", "fields", "anyOrder", "count", "type", "min", "max"]) if (has(k)) say(`${k} goes with at`);
       }
     }
     if (name === "db") {
@@ -285,7 +309,7 @@ export function serverCheckProblems(check: unknown, runs?: ServerRuns, hasSeed?:
       some("count", "min", "max", "has", "lacks"), counts("count", "min", "max");
     }
     if (name === "source") {
-      if (!isText(step["file"]) || !isWebPath(step["file"])) say("file: one of the problem's files");
+      if (!isText(step["file"]) || !isServerPath(step["file"])) say("file: one of the problem's files");
       some("has", "lacks"), texts("has", "lacks");
     }
   });
@@ -312,7 +336,7 @@ export const OWN_STEPS = 10;
 export function ownServerCheck(ask: unknown, runs: ServerRuns): ServerCheck | { readonly problems: readonly string[] } {
   if (!isRecord(ask) || !Array.isArray(ask["steps"]) || ask["steps"].length === 0 || ask["steps"].length > OWN_STEPS) return { problems: [`steps: 1 to ${OWN_STEPS}`] };
   if (Object.keys(ask).some((k) => k !== "steps" && k !== "cookies")) return { problems: ["only cookies and steps"] };
-  if (!ask["steps"].every((s) => isRecord(s) && "do" in s && !("say" in s))) return { problems: ["steps: only what is to be done"] };
+  if (!ask["steps"].every((s) => isRecord(s) && "do" in s && !("say" in s) && isServerStep(s))) return { problems: ["steps: only what is to be done"] };
   // A check wants something expected: that nothing out there can fail.
   const check = { ...ask, title: { en: "Your request", hg: "Aapki request" }, steps: [...(ask["steps"] as unknown[]), runs === "server" ? { expect: "log", lacks: "\u0000\u0000" } : { expect: "exit", not: 256 }] };
   const problems = serverCheckProblems(check, runs);
@@ -363,7 +387,7 @@ export interface ServerHost {
   /** The documents a filter finds, in plain extended JSON (relaxed); it throws when the database refuses or has stopped. */
   find(collection: string, filter: Readonly<Record<string, unknown>>): Promise<readonly unknown[]>;
   sleep(ms: number): Promise<void>;
-  /** A step that is not a server problem's (a Next.js check's, for its browser: next-checks.ts), saved names filled in: what is wrong, or null. */
+  /** A step that is not a server problem's (its browser's: page-steps.ts), saved names filled in: what is wrong, or null. */
   other?(step: unknown): Promise<WebWords | null>;
 }
 
@@ -454,6 +478,10 @@ function valueProblem(what: string, got: unknown, step: Value): Bad {
   if ("not" in step && sameJson(got, step.not)) return words(`${what} should not be ${shown(step.not)}.`, `${what} ${shown(step.not)} nahi hona chahiye.`);
   if ("has" in step && !holdsJson(got, step.has)) return words(`${what} should hold ${shown(step.has)}; it is ${shown(got)}.`, `${what} me ${shown(step.has)} hona chahiye; abhi ${shown(got)} hai.`);
   if ("lacks" in step && holdsJson(got, step.lacks)) return words(`${what} should not hold ${shown(step.lacks)}.`, `${what} me ${shown(step.lacks)} nahi hona chahiye.`);
+  if (step.fields !== undefined) {
+    const names = isRecord(got) ? Object.keys(got) : null;
+    if (names === null || names.length !== step.fields.length || !step.fields.every((f) => names.includes(f))) return wanted(what, `the fields ${step.fields.join(", ")}`, names === null ? typeOf(got) : names.join(", ") || "none");
+  }
   if (step.count !== undefined && !(Array.isArray(got) && got.length === step.count)) return wanted(what, `a list of ${step.count}`, Array.isArray(got) ? `a list of ${got.length}` : typeOf(got));
   if (step.type !== undefined && !(typeOf(got) === step.type || (step.type === "integer" && Number.isInteger(got)))) return wanted(what, step.type, `${typeOf(got)} (${shown(got)})`);
   if (step.min !== undefined && !(typeof got === "number" && got >= step.min)) return wanted(what, `at least ${step.min}`, shown(got));
@@ -486,6 +514,9 @@ const headerOf = (a: ServerAnswer, name: string): string | undefined => {
   const all = a.headers.filter(([n]) => n === name.toLowerCase()).map(([, v]) => v);
   return all.length === 0 ? undefined : all.join(", ");
 };
+
+/** The value of a cookie an answer sets. */
+const cookieOf = (a: ServerAnswer, name: string): string | undefined => a.headers.find(([n, v]) => n === "set-cookie" && v.startsWith(`${name}=`))?.[1].slice(name.length + 1).split(";")[0];
 
 /** The cookies of a check, as a browser keeps them for one site: by name and path, gone when they expire. */
 class Jar {
@@ -574,7 +605,7 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
     for (const [i, r] of requests.entries()) {
       const answer = answers[i]!;
       for (const [name, from] of Object.entries(r.save ?? {})) {
-        const value = from === "body" ? answer.body : from.startsWith("header:") ? headerOf(answer, from.slice(7)) : valueAt(parsed(answer.body)?.value, from);
+        const value = from === "body" ? answer.body : from.startsWith("header:") ? headerOf(answer, from.slice(7)) : from.startsWith("cookie:") ? cookieOf(answer, from.slice(7)) : valueAt(parsed(answer.body)?.value, from);
         if (value === undefined) return words(`${line(sent[i]!)} answered ${answer.status} without ${from}, which the next steps need.`, `${line(sent[i]!)} ne ${answer.status} diya par ${from} nahi, jo aage chahiye.`);
         saved.set(name, value);
       }
@@ -607,8 +638,9 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
       const got = headerOf(answer, step.name);
       const name = `${what} header ${step.name}`;
       if (step.absent === true) return got === undefined ? null : words(`${name} should not be sent.`, `${name} nahi bhejna chahiye.`);
-      if (got === undefined) return step.is === undefined && step.has === undefined ? null : words(`${name} is not there.`, `${name} nahi hai.`);
+      if (got === undefined) return step.is === undefined && step.has === undefined && step.oneOf === undefined ? null : words(`${name} is not there.`, `${name} nahi hai.`);
       if (step.is !== undefined && got.trim() !== step.is.trim()) return wanted(name, quoted(step.is), quoted(got));
+      if (step.oneOf !== undefined && !step.oneOf.some((v) => v.trim() === got.trim())) return wanted(name, step.oneOf.map(quoted).join(" / "), quoted(got));
       // Names of types, tokens and cookies' options are written in either case.
       if (step.has !== undefined && !got.toLowerCase().includes(step.has.toLowerCase())) return words(`${name} should have ${quoted(step.has)}; it is ${quoted(got)}.`, `${name} me ${quoted(step.has)} hona chahiye; abhi ${quoted(got)} hai.`);
       return step.lacks !== undefined && got.toLowerCase().includes(step.lacks.toLowerCase()) ? words(`${name} should not have ${quoted(step.lacks)}.`, `${name} me ${quoted(step.lacks)} nahi hona chahiye.`) : null;
@@ -681,8 +713,11 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
 
   for (const [i, raw] of check.steps.entries()) {
     let wrong: Bad;
-    if (host.other !== undefined && !isServerStep(raw)) wrong = await host.other(fill(raw, saved));
-    else if ("do" in raw) wrong = await act(i, raw);
+    if (!isServerStep(raw)) {
+      if (host.other === undefined) throw new Error("This check looks at a page, and there is no browser here");
+      const { say: _say, ...rest } = raw;
+      wrong = await host.other(fill(rest, saved));
+    } else if ("do" in raw) wrong = await act(i, raw as ServerAction);
     else {
       const { say: _say, ...rest } = raw;
       const step = fill(rest as ServerExpectation, saved);

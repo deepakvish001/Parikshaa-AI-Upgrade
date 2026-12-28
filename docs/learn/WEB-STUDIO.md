@@ -209,6 +209,10 @@ The learner sees each request, the answer it got, and their own logs. The Reques
 Chosen: ours, which the official driver talks to as to any server. Its danger is being nearly right, so whatever it lacks is a clear error and never a silent wrong answer, and CI runs every reference against real MongoDB as well and
 compares. If that keeps finding faults, the plan stops there and goes back to the coordinator.
 
+**As built (28 Dec 2026):** [`packages/mongo-lite`](../../packages/mongo-lite/README.md), which also says what it has, what it lacks and how it is held to the real server. Not on mingo: against real MongoDB 9.0.9 its dates were
+silently wrong (a day cut in Asia/Kolkata, ISO weeks), and it compares lists by sorting them. The engine is our own, with `bson` alone under it. *Measured:* ready in under 0.1 s, 52 MB. `mongoose` 9 gives the same as on
+the real server in all 51 steps tried, so it can be given to learners.
+
 ### Packages
 
 Pinned in the lock file, in the image, read-only: `express` 5.3, `mongodb` 8, `zod`, `jsonwebtoken`, `cookie-parser`. `mongoose` only once it is proven on our server. Passwords by Node's own `scrypt`. No `npm install`; another name is an
@@ -304,7 +308,7 @@ What the learner writes: [../content/SERVER-PROBLEM.md](../content/SERVER-PROBLE
 - **One sandbox a submission** (`sandbox.ts`), four namespaces: network, processes, IPC, mounts. Every process joins it, each with a session of its own; every program has also a process and an IPC namespace of its own
   inside, so ending its first process ends all it started. `/tmp` is a disk of 64 MB in memory that goes with the submission; `/proc` shows only what is in there.
 - **Uids:** the slot's for the program, +1000 for the caller, +2000 for the database. The judge tells the caller what to send, one line at a time, and asks the database by a pipe of its own.
-- **Limits:** 256 MB for the program with all its children (looked at ten times a second, so a burst may pass it for a moment), 64 processes, 10 s of processor time, 10 s to start, 5 s a request, 25 s a check,
+- **Limits:** 192 MB that the program and all its children make their own, 128 MB of heap a process (Node's own program, some 110 MB, is one copy in memory and is not counted; looked at ten times a second, so a burst may pass it for a moment), 64 processes, 10 s of processor time, 10 s to start, 5 s a request, 25 s a check,
   60 s a submission, 1 MB of an answer or a log, 16 MB a file.
 - **`packages/webjudge/src/server/stage.ts`** has the other stage, without any sandbox, for whoever writes a problem.
 
@@ -318,7 +322,7 @@ Held to one CPU, as the container is, on a busy machine: 6.9 s that Submit, 2.0 
 **Switch:** `JUDGE_SERVERS=on` in the judge's container (`sudo WEB_JUDGE_SERVERS=on ./scripts/setup-server.sh`), off unless set. The judge tries one small server at start; if that fails it says so in its log, refuses servers (503) and judges
 pages as before. `webStudio` in Learn settings opens both kinds to learners: do not import W6 and later before this switch is on, or their Submit says the judge is not there.
 
-**Hostile tests:** `scripts/webjudge-gvisor.sh` (needs `runsc`), 22 of them, for each row of the table above; a step of CI. What they found and what was done: a fork bomb took 54 s to kill one process at a time (now one kill of a
+**Hostile tests:** `scripts/webjudge-gvisor.sh` (needs `runsc`), 26 of them, for each row of the table above; a step of CI. What they found and what was done: a fork bomb took 54 s to kill one process at a time (now one kill of a
 namespace); a child left stopped brought the kernel's SIGHUP on the judge itself (now no process shares its session); shared memory outlived a check (now its own IPC each time); U+2028 in an answer broke a line-by-line pipe.
 
 **Not done:** TypeScript in a server problem; the image under Docker with `runsc` (no Docker where this was written); a true load of many learners.

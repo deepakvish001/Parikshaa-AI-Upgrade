@@ -2,7 +2,7 @@ import type { Collated } from "./collation.js";
 import { MongoError } from "./errors.js";
 import { sortKey } from "./expr.js";
 import { type Match, parse, typeSet } from "./match.js";
-import { type Collection, type Index, keysOf } from "./store.js";
+import { type Collection, type Index, keysOf, makeIndex } from "./store.js";
 import { compare, type Doc, isDoc, isNumber, isRegex, keyOf, own, rank, same, typeName, type Val } from "./values.js";
 
 // Which index would serve a query, and the order documents then come in: the real server gives them in the index's order, and a
@@ -21,6 +21,8 @@ interface Bound {
   missing: boolean;
   /** The keys alone cannot settle it: `true` when the document must be read, "key" when the key itself can be asked. */
   more?: boolean | "key";
+  /** For "key": whether this key is right. */
+  right?: (key: Val) => boolean;
   /** Everything but some values: the scan stops at each of those. */
   holes?: boolean;
 }
@@ -94,15 +96,43 @@ function scan(coll: Collection, ask: Ask, backward: boolean, sorts: boolean): Or
 
 export function stable(docs: Doc[], sort: Doc, collated?: Collated): Doc[] {
   const paths = Object.keys(sort).map((k) => ({ path: k.split("."), dir: Number(sort[k]) < 0 ? -1 : 1 }));
-  const rows = docs.map((d) => ({ d, k: paths.map((p) => sortKey(d, p.path, p.dir, collated)) }));
-  rows.sort((a, b) => {
+  const order = (a: Val[], b: Val[]): number => {
     for (let i = 0; i < paths.length; i++) {
-      const c = compare(a.k[i], b.k[i], collated?.compare);
+      const c = compare(a[i], b[i], collated?.compare);
       if (c) return paths[i]!.dir * c;
     }
     return 0;
+  };
+  const rows = docs.map((d) => {
+    if (paths.length > 1 && noTwoLists(d, paths.map((p) => p.path)) > 1) return { d, k: together(d, sort, order) };
+    return { d, k: paths.map((p) => sortKey(d, p.path, p.dir, collated)) };
   });
+  rows.sort((a, b) => order(a.k, b.k));
   return rows.map((r) => r.d);
+}
+
+/** Several fields of the documents of one list: a document stands at its best element, and all the values are that one's. */
+function together(d: Doc, sort: Doc, order: (a: Val[], b: Val[]) => number): Val[] {
+  return keysOf(makeIndex({ key: sort, name: "sort" }), d).reduce((best, k) => (order(k, best) < 0 ? k : best));
+}
+
+/** Sorting by two lists at once has no meaning, and the server says so. Tells how many of the paths go through a list. */
+function noTwoLists(d: Doc, paths: string[][]): number {
+  let list: string | undefined;
+  let through = 0;
+  for (const path of paths) {
+    let v: Val = d;
+    for (let i = 0; i < path.length; i++) {
+      v = isDoc(v) ? own(v, path[i]!) : undefined;
+      if (!Array.isArray(v)) continue;
+      const at = path.slice(0, i + 1).join(".");
+      if (list !== undefined && list !== at) throw new MongoError(2, "cannot sort with keys that are parallel arrays");
+      list = at;
+      through++;
+      break;
+    }
+  }
+  return through;
 }
 
 function hint(coll: Collection, h: Val): Index | "natural" {
@@ -121,7 +151,8 @@ function use(index: Index, ask: Ask, forced: boolean, coll: Collection): IndexPl
   const multi = [...coll.docs.values()].some((d) => fields.some((f) => crossesList(d, f.split("."))));
   const all = boundsOf(ask.filter);
   const bounds = fields.map((f) => {
-    const mine = all.filter((b) => b.path === f);
+    // "Not null" cannot be told from the keys of a list: another element may be null.
+    const mine = all.filter((b) => b.path === f && !(multi && b.holes && !b.has(null)));
     if (!mine.length) return undefined;
     // Over a list each condition may be met by another element: only one of them can narrow the keys.
     return multi ? (mine.find((b) => b.points) ?? mine[0]) : both(mine);
@@ -199,6 +230,7 @@ function order(p: IndexPlan): (a: Entry, b: Entry) => number {
   };
 }
 
+const right = (p: IndexPlan, key: Val[]): boolean => p.bounds.every((b, i) => !b?.right || b.right(key[i]));
 const inside = (p: IndexPlan, key: Val[]): boolean => p.bounds.every((b, i) => !b || b.has(key[i]));
 
 /** The found documents as the scan meets them: each at the first of its keys. */
@@ -209,7 +241,8 @@ function arrange(found: Doc[], p: IndexPlan, ask: Ask, at: Map<Doc, number>): Do
     let first: Entry | undefined;
     const keys = keysOf(p.index, d);
     if (!keys.length) continue; // Not in the index: a hint for a sparse or partial one leaves such documents out.
-    for (const key of [...keys.filter((k) => inside(p, k)), ...(keys.some((k) => inside(p, k)) ? [] : keys)]) {
+    const met = keys.filter((k) => inside(p, k) && right(p, k));
+    for (const key of met.length ? met : keys) {
       const e = { d, key, at: at.get(d)! };
       if (!first || by(e, first) < 0) first = e;
     }
@@ -267,7 +300,12 @@ function boundsOf(filter: Doc, under = ""): Bound[] {
     const v = filter[k];
     if (k === "$and" && Array.isArray(v)) out.push(...v.flatMap((x) => (isDoc(x) ? boundsOf(x, under) : [])));
     else if (k === "$or" && Array.isArray(v)) out.push(...fromOr(v, under));
-    else if (k === "$expr") out.push(...fromExpr(v));
+    else if (k === "$nor" && Array.isArray(v)) {
+      for (const x of v) {
+        const k1 = isDoc(x) && Object.keys(x).length === 1 ? Object.keys(x)[0]! : "$";
+        if (!k1.startsWith("$")) out.push(...ofField(`${under}${k1}`, { $not: isDoc(x[k1]) && Object.keys(x[k1])[0]?.startsWith("$") ? x[k1] : { $eq: x[k1] } }));
+      }
+    } else if (k === "$expr") out.push(...fromExpr(v));
     else if (!k.startsWith("$")) out.push(...ofField(`${under}${k}`, v));
   }
   return out;
@@ -275,6 +313,7 @@ function boundsOf(filter: Doc, under = ""): Bound[] {
 
 /** `$or` of equalities on one field is `$in`. */
 function fromOr(list: Val[], under: string): Bound[] {
+  if (list.length === 1 && isDoc(list[0])) return boundsOf(list[0], under);
   const each = list.map((x) => (isDoc(x) && Object.keys(x).length === 1 ? boundsOf(x, under) : []));
   const path = each[0]?.[0]?.path;
   if (!path || !each.every((b) => b.length === 1 && b[0]!.path === path && b[0]!.points && !b[0]!.more)) return [];
@@ -303,6 +342,9 @@ function points(path: string, values: Val[]): Bound {
   };
 }
 
+/** What an index can still serve when it is turned round by `$not` or `$nor`. */
+const DENIED = new Set(["$eq", "$gt", "$gte", "$lt", "$lte", "$in", "$exists"]);
+
 function ofField(path: string, v: Val): Bound[] {
   if (isRegex(v)) return [regex(path, v.pattern, v.options)];
   if (!isDoc(v) || !Object.keys(v)[0]?.startsWith("$")) return [points(path, [v])];
@@ -322,10 +364,10 @@ function ofField(path: string, v: Val): Bound[] {
         out.push({ path, run: true, missing: false, has: (key) => rank(key) === r && !(Number.isNaN(key) && !Number.isNaN(x)) && holds(compare(key, x)), ...(Array.isArray(x) ? { more: true } : {}) });
         break;
       }
-      case "$ne": out.push(not(points(path, [x]))); break;
-      case "$nin": if (x.some(isRegex)) return []; out.push(not(points(path, x))); break;
+      case "$ne": if (!Array.isArray(x)) out.push(not(points(path, [x]))); break;
+      case "$nin": if (!x.length || x.some((y: Val) => isRegex(y) || Array.isArray(y))) return []; out.push(not(points(path, x))); break;
       case "$not": {
-        const inner = isRegex(x) ? [] : ofField(path, x);
+        const inner = isRegex(x) || Object.keys(x).length !== 1 || !DENIED.has(Object.keys(x)[0]!) ? [] : ofField(path, x);
         if (inner.length === 1 && !inner[0]!.more) out.push(not(inner[0]!));
         break;
       }
@@ -337,7 +379,7 @@ function ofField(path: string, v: Val): Bound[] {
         break;
       }
       case "$regex": out.push(isRegex(x) ? regex(path, x.pattern, x.options) : regex(path, x, v["$options"] ?? "")); break;
-      case "$mod": out.push({ path, run: true, missing: false, has: (key) => isNumber(key) || !isNumber(key), more: "key" }); break;
+      case "$mod": out.push({ path, run: true, missing: false, has: () => true, more: "key", right: keyTest({ $mod: x }) }); break;
       case "$all": if (x.length && !isDoc(x[0]) && !isRegex(x[0])) out.push({ ...points(path, [x[0]]), more: true }); break;
       case "$elemMatch":
         if (Object.keys(x)[0]?.startsWith("$") && !["$and", "$or", "$nor"].includes(Object.keys(x)[0]!)) {
@@ -354,6 +396,11 @@ function ofField(path: string, v: Val): Bound[] {
 
 const not = (b: Bound): Bound => ({ path: b.path, run: false, ...(b.points ? { holes: true } : {}), missing: !b.has(null), has: (key) => !b.has(key) });
 
+const keyTest = (ops: Doc): ((key: Val) => boolean) => {
+  const m = parse({ x: ops });
+  return (key) => m({ x: key });
+};
+
 function regex(path: string, pattern: string, options: string): Bound {
   const prefix = options === "" ? /^\^((?:\\[^a-zA-Z0-9]|[^\\^$.*+?()[\]{}|])+)/.exec(pattern) : null;
   let text = prefix?.[1] ?? "";
@@ -363,7 +410,7 @@ function regex(path: string, pattern: string, options: string): Bound {
   if (pattern.includes("|")) text = "";
   const start = text.replace(/\\(.)/g, "$1");
   const exact = start !== "" && pattern.length === 1 + text.length;
-  return { path, run: false, missing: false, has: (key) => (typeof key === "string" ? key.startsWith(start) : isRegex(key) && key.pattern === pattern), ...(exact ? {} : { more: "key" }) };
+  return { path, run: false, missing: false, has: (key) => (typeof key === "string" ? key.startsWith(start) : isRegex(key) && key.pattern === pattern), ...(exact ? {} : { more: "key", right: keyTest({ $regex: pattern, $options: options }) }) };
 }
 
 function both(list: Bound[]): Bound {
@@ -372,7 +419,7 @@ function both(list: Bound[]): Bound {
   const more = list.find((b) => b.more)?.more;
   return {
     path: list[0]!.path, run: list.every((b) => b.run), missing: list.every((b) => b.missing), has: (key) => list.every((b) => b.has(key)),
-    ...(fixed ? { points: fixed.points! } : {}), ...(more ? { more } : {}),
+    ...(fixed ? { points: fixed.points! } : {}), ...(more ? { more } : {}), right: (key) => list.every((b) => !b.right || b.right(key)),
   };
 }
 

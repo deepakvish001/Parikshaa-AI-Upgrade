@@ -2,7 +2,7 @@ import { MongoError, notHere } from "./errors.js";
 import { compileRegex, toRegExp } from "./regex.js";
 import { compileSchema } from "./schema.js";
 import {
-  type Collate, type Doc, type Val, compare, compareNumbers, isBinary, isDoc, isLong, isNumber, isRegex, own, rank, same, show, TYPE_NUMBERS, typeName,
+  type Collate, type Doc, type Val, compare, compareNumbers, compareStrings, isBinary, isDoc, isLong, isNumber, isRegex, own, rank, same, show, TYPE_NUMBERS, typeName,
 } from "./values.js";
 
 // A filter, as MongoDB reads one: `parse` turns it into a function of a document, or fails with the server's own error.
@@ -49,11 +49,12 @@ function inArray(list: Val[], path: string[], next: number, spread: boolean, vis
     const v = list[i];
     if (isDoc(v) && walk(v, path, spread, visit, next, index ?? i)) return true;
     if (i !== at) continue;
+    // Asked for by its number: this is not "the element that matched" of an update's `$`.
     if (next + 1 === path.length) {
-      if (visit(v, index ?? i, false)) return true;
+      if (visit(v, index, false)) return true;
     } else if (isDoc(v)) {
-      if (walk(v, path, spread, visit, next + 1, index ?? i)) return true;
-    } else if (Array.isArray(v) && inArray(v, path, next + 1, spread, visit, index ?? i)) return true;
+      if (walk(v, path, spread, visit, next + 1, index)) return true;
+    } else if (Array.isArray(v) && inArray(v, path, next + 1, spread, visit, index)) return true;
   }
   return false;
 }
@@ -62,16 +63,31 @@ const bad = (message: string, code = 2): MongoError => new MongoError(code, mess
 
 export function parse(filter: Val, options: MatchOptions = {}): Match {
   if (!isDoc(filter)) throw bad(`Expected field filterto be of type object`, 14);
-  const all: Match[] = [];
-  for (const key of Object.keys(filter)) {
+  const all: Ranked[] = [];
+  // `$expr` is asked last: the server too tries the plain conditions first, and an expression may fail on what they leave out.
+  for (const key of Object.keys(filter).sort((a, b) => Number(late(filter, a)) - Number(late(filter, b)))) {
     const v = filter[key];
     if (key.startsWith("$")) {
       const m = top(key, v, options);
-      if (m) all.push(m);
+      if (m) all.push({ m, rank: key === "$expr" ? 99 : (RANKS[key] ?? 40), path: "" });
     } else all.push(...field(key, v, options));
   }
-  return allOf(all);
+  return inOrder(all);
 }
+
+/** The order the server asks conditions in. It shows in one place: `$` means the element that the last of them matched. */
+const RANKS: Record<string, number> = {
+  $and: 1, $or: 2, $elemMatch: 3, $size: 5, $eq: 6, $all: 6, $lte: 7, $lt: 8, $gt: 9, $gte: 10, $regex: 11, $mod: 12, $exists: 13, $in: 14, $ne: 20, $nin: 20, $not: 20, $nor: 21, $type: 22,
+};
+interface Ranked {
+  m: Match;
+  rank: number;
+  path: string;
+}
+const inOrder = (all: Ranked[]): Match => allOf(all.map((x, i) => ({ ...x, i })).sort((a, b) => a.rank - b.rank || compareStrings(a.path, b.path) || a.i - b.i).map((x) => x.m));
+
+/** Whether a part of a filter has an expression in it. */
+const late = (f: Doc, k: string): boolean => k === "$expr" || ((k === "$and" || k === "$or" || k === "$nor") && Array.isArray(f[k]) && f[k].some((x: Val) => isDoc(x) && Object.keys(x).some((y) => late(x, y))));
 
 const allOf = (all: Match[]): Match => (all.length === 1 ? all[0]! : (d, seen) => all.every((m) => m(d, seen)));
 
@@ -86,8 +102,10 @@ function clauses(name: string, v: Val, options: MatchOptions): Match[] {
 
 function top(key: string, v: Val, options: MatchOptions): Match | undefined {
   switch (key) {
-    case "$and":
-      return allOf(clauses(key, v, options));
+    case "$and": {
+      const all = clauses(key, v, options).map((m, i) => ({ m, last: Object.keys(v[i]).some((k) => late(v[i], k)) }));
+      return allOf([...all.filter((x) => !x.last), ...all.filter((x) => x.last)].map((x) => x.m));
+    }
     case "$or": {
       const any = clauses(key, v, options);
       return (d, seen) => any.some((m) => m(d, seen));
@@ -134,10 +152,11 @@ const isOperators = (v: Val): v is Doc => {
   return first !== undefined && first.startsWith("$") && first !== "$ref" && first !== "$id" && first !== "$db";
 };
 
-function field(name: string, v: Val, options: MatchOptions): Match[] {
+function field(name: string, v: Val, options: MatchOptions): Ranked[] {
   const path = name.split(".");
-  if (!isOperators(v)) return [onPath(path, true, equals(v, options.collate, true))];
-  return operators(path, v, options);
+  if (!isOperators(v)) return [{ m: onPath(path, true, equals(v, options.collate, true)), rank: RANKS[isRegex(v) ? "$regex" : "$eq"]!, path: name }];
+  // `$options` belongs to `$regex` and makes no condition of its own.
+  return Object.keys(v).flatMap((op) => operators(path, op === "$regex" && "$options" in v ? { $regex: v["$regex"], $options: v["$options"] } : op === "$options" && "$regex" in v ? {} : { [op]: v[op] }, options).map((m) => ({ m, rank: RANKS[op] ?? 30, path: name })));
 }
 
 const onPath = (path: string[], spread: boolean, test: Test): Match => (d, seen) =>
@@ -172,7 +191,7 @@ function operators(path: string[], spec: Doc, options: MatchOptions): Match[] {
         out.push(never(onPath(path, true, oneOf(op, v, options.collate))));
         break;
       case "$exists": {
-        const there = onPath(path, false, (x) => x !== undefined);
+        const there = onPath(path, true, (x) => x !== undefined);
         out.push(truthy(v) ? there : never(there));
         break;
       }

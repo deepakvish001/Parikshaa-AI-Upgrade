@@ -1,12 +1,10 @@
-import { chown, mkdtemp, rm } from "node:fs/promises";
-import { join } from "node:path";
-import { decodeNextSettings, decodeWebFiles, readNextCheck, runNextCheck, WEB_SCREEN, type NextHost, type NextSettings, type ServerOutcome, type WebFiles } from "@parikshaa/core";
-import { StopTracker, sweep, type RunRequest, type RunResult, type SandboxOptions, type Slot, type TestResult } from "@parikshaa/runner";
-import { startBrowser, type Browser } from "./browser.js";
+import { decodeNextSettings, decodeWebFiles, readNextCheck, runNextCheck, type NextHost, type NextSettings, type ServerOutcome, type WebFiles } from "@parikshaa/core";
+import { StopTracker, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "@parikshaa/runner";
 import { BrowserGone, CdpTimeout, PageHung } from "./cdp.js";
 import { NEXT_ORIGIN, NextSite, type NextOptions } from "./next.js";
-import { openPage, type OpenPage } from "./page.js";
+import type { OpenPage } from "./page.js";
 import { shown } from "./server/judge.js";
+import { CRASHED, HUNG, SiteBrowser } from "./site.js";
 import type { Stage } from "./server/stage.js";
 
 /**
@@ -22,28 +20,18 @@ const WALL_MS = 90_000;
 /** A server draws a page anew where a plain page has it already, so what is expected is given longer to come. */
 const SETTLE_MS = 3_000;
 
-/** The browser's uid: neither the learner's program's nor the caller's (server/sandbox.ts). */
-const browserOf = (slot: Slot | null): Slot | null => (slot === null ? null : { uid: slot.uid + 3000, gid: slot.gid + 3000 });
-
-const HUNG = { en: "The page stopped answering: look for a loop that never ends.", hg: "Page ne jawab dena band kar diya: aisa loop dekho jo kabhi khatam nahi hota." };
-const CRASHED = { en: "The page crashed the browser.", hg: "Page ne browser ko crash kar diya." };
-
 /** One project, built and served. */
 export class NextRun {
   readonly #site: NextSite;
   readonly #files: WebFiles;
-  readonly #chromium: string;
-  readonly #options: SandboxOptions;
-  #browser: Browser | null = null;
-  #profile: string | null = null;
+  readonly #browser: SiteBrowser;
   /** The server is not as the build left it (or not up yet): the next check gets it anew. */
   #used = true;
 
   private constructor(site: NextSite, files: WebFiles, chromium: string, options: SandboxOptions) {
     this.#site = site;
     this.#files = files;
-    this.#chromium = chromium;
-    this.#options = options;
+    this.#browser = new SiteBrowser(chromium, options);
   }
 
   /** Builds a project on a stage, which stays its caller's to close: the errors when it does not build. */
@@ -88,7 +76,7 @@ export class NextRun {
     let page: OpenPage | null = null;
     const host: NextHost = {
       page: async () =>
-        (page ??= await openPage((await this.#start()).cdp, { files: {}, modules: [], line: (_path, line) => line }, "", { width: check.width ?? WEB_SCREEN.width, height: check.height ?? WEB_SCREEN.height }, { origin: NEXT_ORIGIN, path: check.path ?? "/", ask: (r) => site.ask(r) })),
+        (page ??= await this.#browser.open(check, { origin: NEXT_ORIGIN, path: check.path ?? "/", ask: site.ask })),
       send: (requests) => site.send(requests),
       restart: () => {
         this.#used = true;
@@ -104,32 +92,16 @@ export class NextRun {
     } catch (error) {
       if (error instanceof CdpTimeout || !(error instanceof BrowserGone)) throw error;
       page = null;
-      await this.#endBrowser();
+      await this.#browser.end();
       return error instanceof PageHung ? told("time_limit", { message: HUNG, seen: [] }) : told("runtime_error", { message: CRASHED, seen: [] });
     } finally {
       await (page as OpenPage | null)?.close();
     }
   }
 
-  async #start(): Promise<Browser> {
-    if (this.#browser !== null) return this.#browser;
-    const slot = browserOf(this.#options.slot);
-    this.#profile = await mkdtemp(join(this.#options.workRoot, "web-"));
-    if (slot !== null) await chown(this.#profile, slot.uid, slot.gid);
-    return (this.#browser = await startBrowser({ dir: this.#profile, slot, path: this.#chromium }));
-  }
-  async #endBrowser(): Promise<void> {
-    const last = this.#browser;
-    this.#browser = null;
-    await last?.stop();
-    await sweep(browserOf(this.#options.slot));
-    if (this.#profile !== null) await rm(this.#profile, { recursive: true, force: true, maxRetries: 3 });
-    this.#profile = null;
-  }
-
   async close(): Promise<void> {
     await this.#site.stop();
-    await this.#endBrowser();
+    await this.#browser.end();
   }
 }
 

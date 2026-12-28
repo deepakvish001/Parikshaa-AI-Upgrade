@@ -1,10 +1,11 @@
 import { type Collated, compareWith } from "./collation.js";
 import { MongoError, notHere } from "./errors.js";
 import {
-  at, bind, checkFieldPath, compile, type Env, extreme, type Fn, mergeObjects, readN, readPercentile, type Scope, scopeWith, sorter, sortKey, takeN, userName,
+  at, bind, checkFieldPath, compile, type Env, extreme, type Fn, mergeObjects, readN, readPercentile, type Scope, scopeWith, sorter, takeN, userName,
 } from "./expr.js";
 import { type MatchOptions, parse } from "./match.js";
 import { deviation, numberOf, percentiles, Sum } from "./numbers.js";
+import { stable } from "./plan.js";
 import { parseAddFields, parseProjection, type Project } from "./project.js";
 import { compare, type Doc, isDecimal, isDoc, isNumber, keyOf, ObjectId, own, put, same, show, typeName, type Val } from "./values.js";
 import { densify, fill } from "./fill.js";
@@ -39,9 +40,20 @@ export function matchOptions(ctx: { scope: Scope; collated: Collated | undefined
   };
 }
 
-export function pipeline(stages: Val, ctx: Context, inside?: string): Stage {
-  if (!Array.isArray(stages)) throw bad(14, "'pipeline' option must be specified as an array");
-  const all = stages.map((s, i): Stage => {
+/** As the server does before it begins: matches side by side are one, and a sort is undone by the next. */
+export function joined(stages: Doc[]): Doc[] {
+  const out: Doc[] = [];
+  for (const s of stages) {
+    const last = out.at(-1);
+    if (last && "$match" in s && "$match" in last) out[out.length - 1] = { $match: { $and: [last["$match"], s["$match"]] } };
+    else if (last && "$sort" in s && "$sort" in last) out[out.length - 1] = s;
+    else out.push(s);
+  }
+  return out;
+}
+
+function read(stages: Val[], ctx: Context, inside?: string): Stage[] {
+  return stages.map((s, i): Stage => {
     if (!isDoc(s)) throw bad(14, "Each element of the 'pipeline' array must be an object");
     const names = Object.keys(s);
     if (names.length !== 1) throw bad(40323, "A pipeline stage specification object must contain exactly one field.");
@@ -57,6 +69,16 @@ export function pipeline(stages: Val, ctx: Context, inside?: string): Stage {
     if (name === "$documents" && i > 0) throw bad(40602, "$documents is only valid as the first stage in a pipeline");
     return make(s[name], ctx, name);
   });
+}
+
+export function pipeline(given: Val, ctx: Context, inside?: string): Stage {
+  if (!Array.isArray(given)) throw bad(14, "'pipeline' option must be specified as an array");
+  read(given, ctx, inside);
+  // Read twice: once as it is written, for its faults, and once as it is run.
+  const failures = ctx.scope.failures?.length;
+  const stages = joined(given);
+  const all = read(stages, ctx, inside);
+  if (failures !== undefined) ctx.scope.failures!.length = failures;
   // A limit or a skip goes before the stages that only change each document: what is cut off is never looked at.
   const names = stages.map((s: Doc) => Object.keys(s)[0]!);
   for (let i = 1; i < all.length; i++) {
@@ -118,16 +140,7 @@ export function readSort(spec: Val, stage = true): Doc {
 }
 
 export function sortDocs(docs: Doc[], spec: Doc, collated?: Collated): Doc[] {
-  const paths = Object.keys(spec).map((k) => ({ path: k.split("."), dir: numberOf(spec[k]) < 0 ? -1 : 1 }));
-  const rows = docs.map((d) => ({ d, k: paths.map((p) => sortKey(d, p.path, p.dir, collated)) }));
-  rows.sort((a, b) => {
-    for (let i = 0; i < paths.length; i++) {
-      const c = compareWith(collated, a.k[i], b.k[i]);
-      if (c) return paths[i]!.dir * c;
-    }
-    return 0;
-  });
-  return rows.map((r) => r.d);
+  return stable(docs, spec, collated);
 }
 
 const STAGES: Record<string, Make> = {
@@ -590,16 +603,14 @@ function group(spec: Val, ctx: Context): Stage {
   if (!isDoc(spec)) throw bad(15947, "a group's fields must be specified in an object");
   if (!Object.hasOwn(spec, "_id")) throw bad(15955, "a group specification must include an _id");
   const acc = accumulators(spec, ctx, "$group");
-  // A field of the key that a document lacks counts as null.
-  const plain = isDoc(spec["_id"]) && !Object.keys(spec["_id"])[0]?.startsWith("$");
-  const id = compile(spec["_id"], ctx.scope);
-  const names = plain ? Object.keys(spec["_id"]) : [];
+  const key = spec["_id"];
+  const names = isDoc(key) && !Object.keys(key)[0]?.startsWith("$") ? Object.keys(key) : [];
+  for (const k of names) if (isNumber(key[k]) || typeof key[k] === "boolean") throw bad(17390, "$group does not support inclusion-style expressions");
+  const id = compile(key, ctx.scope);
+  // What a document lacks is left out of a key of several fields, and is null as the only one.
   return groupBy((_d, e) => {
     const v = id(e);
-    if (!names.some((k) => own(v, k) === undefined)) return v;
-    const out: Doc = {};
-    for (const k of names) put(out, k, own(v, k) ?? null);
-    return out;
+    return names.length === 1 && own(v, names[0]!) === undefined ? { [names[0]!]: null } : v;
   }, acc, ctx);
 }
 

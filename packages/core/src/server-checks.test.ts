@@ -35,6 +35,10 @@ describe("reading a server's check", () => {
     expect(problems([get, { expect: "db", in: "orders", find: { n: 2 }, count: 1 }], { seed: { orders: [] } }, "server", true)).toEqual([]);
   });
 
+  it("takes the steps of a page beside a request's", () => {
+    expect(problems([{ do: "open", path: "/orders" }, { do: "type", on: { label: "Item" }, text: "chai" }, { do: "click", on: { role: "button" } }, { expect: "count", on: { css: "li" }, is: 1 }, { ...get, save: { n: "$[0].n" } }, { do: "restart" }, { do: "open", path: "/orders/{{n}}" }, { expect: "address", is: "/orders/{{n}}" }, { expect: "noErrors" }], { width: 390, path: "/orders" })).toEqual([]);
+  });
+
   it.each<[string, readonly unknown[], object?, ("server" | "program")?]>([
     ["nothing is expected", [get]],
     ["no request before it", [status]],
@@ -50,7 +54,13 @@ describe("reading a server's check", () => {
     ["times: of all the answers", [get, { expect: "status", is: 200, times: 1 }]],
     ["of: the place of a request", [{ do: "together", requests: [{ path: "/" }, { path: "/" }] }, { expect: "status", is: 200, of: 2 }]],
     ["no width", [get, { ...status, width: 3 }]],
-    ["width: not a field", [get, status], { width: 300 }],
+    ["width: not a field", [{ do: "run" }, { expect: "exit", is: 0 }], { width: 300 }, "program"],
+    ["for a check that looks at a page", [get, status], { width: 300 }],
+    ["is not for", [{ do: "run" }, { do: "restart" }, { expect: "exit", is: 0 }], {}, "program"],
+    ["one of do or expect", [{ do: "run" }, { do: "click", on: { css: "p" } }, { expect: "exit", is: 0 }], {}, "program"],
+    ["step 2: click has no at", [get, { do: "click", on: { css: "p" }, at: 1 }, status]],
+    ["do open: a path", [{ do: "open", path: "https://a.in" }, { expect: "fits" }]],
+    ["nothing was saved under this name", [{ do: "open", path: "/{{id}}" }, { expect: "fits" }]],
     ["the judge's own", [get, status], { env: { PORT: "1" } }],
     ["there is no database", [get, { expect: "db", in: "a", count: 1 }]],
     ["at goes", [{ do: "run" }, { expect: "file", path: "a.txt", is: "x", count: 1 }], {}, "program"].map((v) => (v === "at goes" ? "count goes with at" : v)) as [string, unknown[], object, "program"],
@@ -134,6 +144,15 @@ describe("doing a server's check", () => {
     for (const step of wrong) expect(await run([get, step], h)).toMatchObject({ ok: false, step: 1 });
   });
 
+  it("saves a cookie's value alone, and holds a header to one of several and an object to its fields", async () => {
+    const h = host((_r, n) => ({ ...json({ id: 1, name: "a" }), headers: [["set-cookie", "a=1"], ["set-cookie", "sid=s3cret; Path=/; HttpOnly"], ["x-n", String(n)]] }));
+    const first = { ...get, save: { sid: "cookie:sid" } };
+    expect((await run([first, { expect: "header", name: "x-n", oneOf: ["0", "1"] }, { expect: "json", fields: ["name", "id"] }, { expect: "body", lacks: "{{sid}}" }], h)).message).toBeUndefined();
+    expect((await run([first, { expect: "json", fields: ["id"] }], h)).message?.en).toContain("expected the fields id, got id, name");
+    expect((await run([first, { do: "request", path: "/{{sid}}" }, { expect: "header", name: "x-n", oneOf: ["0"] }], h)).ok).toBe(false);
+    expect(h.sent.at(-1)!.path).toBe("/s3cret");
+  });
+
   it("runs a program, and does not mind the spaces at the ends of its lines", async () => {
     const h = host(() => ({}), { run: () => Promise.resolve({ stdout: "a  \r\nb\n\n", stderr: "", exit: null }) });
     expect((await run([{ do: "run" }, { expect: "output", is: "a\nb" }, { expect: "output", from: "stderr", is: "" }], h)).ok).toBe(true);
@@ -155,6 +174,9 @@ describe("a setup that runs", () => {
     expect(wrong({ env: { NODE_OPTIONS: "x" } })).toContain("the judge's own");
     expect(wrong({ seed: { a: [{}] } })).toContain("needs the package mongodb");
     expect(wrong({ files: [...good.files, { path: "a.ts", content: "" }] })).toContain("a.ts");
+    for (const path of ["src/routes/orders.js", "Dockerfile", ".dockerignore", ".gitignore", ".env.example", "README.md", ".github/workflows/ci.yml", "data/orders.csv", "docker-compose.yml", "package.json", "public/js/app.js"]) expect(wrong({ files: [...good.files, { path, content: "" }] }), path).toBe("");
+    for (const path of ["node_modules/x.js", "a/b/c/d/e.js", "../a.js", ".env", "a//b.js", "/a.js", "src/Dockerfile/a.js", ".github"]) expect(wrong({ files: [...good.files, { path, content: "" }] }), path).not.toBe("");
+    expect(wrong({ files: [...good.files, { path: "a.js/b.js", content: "" }] })).not.toBe("");
     expect(serverRunProblems(good, "server.js", ["server.js"])).toEqual([]);
   });
   it("travels with the files, and a page's project has none", () => {
