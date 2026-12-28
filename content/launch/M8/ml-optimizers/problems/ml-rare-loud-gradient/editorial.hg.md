@@ -30,7 +30,7 @@ b1 = 0, b2 = 0.5, lr = 1, eps lagbhag 0 lo. Gradients 4, -1, -1. Averages v 8, 4
 
 ### Brute force
 
-Har run ko Python mein akela chalao. 5,000 runs aur 2,000 steps par ye dheeme loop ke ten million chakkar hain.
+Har run ko Python mein akela chalao. 10,000 runs aur 2,000 steps par ye dheeme loop ke twenty million chakkar hain.
 
 ### Optimal
 

@@ -44,6 +44,6 @@ for _ in range(t):
     for _ in range(R + 1):
         row = line().split()
         need(len(row) == d and all(-1000 <= float(x) <= 1000 for x in row), "d numbers from -1000 to 1000")
-need(size <= 50000 and work <= 10000000, "the sums over all cases are in range")
+need(size <= 50000 and work <= 40000000, "the sums over all cases are in range")
 
 need(AT == len(DATA), "extra lines at the end")

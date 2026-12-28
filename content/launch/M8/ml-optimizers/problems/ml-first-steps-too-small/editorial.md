@@ -31,7 +31,7 @@ Take gradients 4 and 4, `beta1` = 0.5, `beta2` = 0.75. Step 1: m = 2, v = 4; div
 
 ### Brute force
 
-Handle each weight of each step alone. With 10 million weight steps, plain Python needs many seconds.
+Handle each weight of each step alone. With 20 million weight steps, plain Python needs many seconds.
 
 ### Optimal
 

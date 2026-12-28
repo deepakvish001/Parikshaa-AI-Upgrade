@@ -31,7 +31,7 @@ Pehle koi step nahi hua, isliye fraction ke upar `a` ka root hai, yaani 1. Neech
 
 ### Brute force
 
-Har weight ko akele saare steps se guzaro. Plain Python mein 10 million weight steps ko kai seconds lagte hain.
+Har weight ko akele saare steps se guzaro. Plain Python mein 40 million weight steps ko kai seconds lagte hain.
 
 ### Optimal
 

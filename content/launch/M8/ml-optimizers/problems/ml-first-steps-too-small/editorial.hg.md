@@ -31,7 +31,7 @@ Gradients 4 aur 4 lo, `beta1` = 0.5, `beta2` = 0.75. Step 1: m = 2, v = 4; 0.5 a
 
 ### Brute force
 
-Har step ke har weight ko akele sambhalo. 10 million weight steps par plain Python ko kai seconds lagte hain.
+Har step ke har weight ko akele sambhalo. 20 million weight steps par plain Python ko kai seconds lagte hain.
 
 ### Optimal
 

@@ -39,7 +39,7 @@ for _ in range(t):
     need(len(a) == 8, "eight settings")
     R, T = int(a[0]), int(a[1])
     lo, hi, lr, b1, b2, eps = [float(x) for x in a[2:]]
-    need(1 <= R <= 5000 and 1 <= T <= 2000, "R and steps")
+    need(1 <= R <= 10000 and 1 <= T <= 2000, "R and steps")
     need(-10 <= lo < hi <= 10 and 0 < lr <= 1 and 0 <= b1 < 1 and 0 <= b2 < 1 and 1e-8 <= eps <= 0.1, "the settings are in range")
     total += R * T
     for _ in range(R):
@@ -48,6 +48,6 @@ for _ in range(t):
         need(0 <= float(b[0]) <= 100 and 0 <= float(b[1]) <= 100, "loud and quiet from 0 to 100")
         need(1 <= int(b[2]) <= 1000 and 0 <= int(b[3]) < int(b[2]), "phase below period")
         need(lo <= float(b[4]) <= hi, "start is in the range")
-need(total <= 10000000, "at most 10000000 steps in all")
+need(total <= 20000000, "at most 20000000 steps in all")
 
 need(AT == len(DATA), "extra lines at the end")

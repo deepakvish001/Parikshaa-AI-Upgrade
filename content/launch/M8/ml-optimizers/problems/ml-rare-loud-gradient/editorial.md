@@ -30,7 +30,7 @@ Take b1 = 0, b2 = 0.5, lr = 1, eps near 0. Gradients 4, -1, -1. The averages v a
 
 ### Brute force
 
-Play each run alone in Python. With 5,000 runs of 2,000 steps that is ten million rounds of a slow loop.
+Play each run alone in Python. With 10,000 runs of 2,000 steps that is twenty million rounds of a slow loop.
 
 ### Optimal
 

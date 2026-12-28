@@ -31,7 +31,7 @@ Do weights 2 par hain, rate 0.1, `lam` 0.5 aur `eps` 1. Dheeme wale ka gradient 
 
 ### Brute force
 
-Har run ko har weight ke liye akele chalao. 5 million weight steps aur teen runs par plain Python ko kai seconds lagte hain.
+Har run ko har weight ke liye akele chalao. 15 million weight steps aur teen runs par plain Python ko kai seconds lagte hain.
 
 ### Optimal
 

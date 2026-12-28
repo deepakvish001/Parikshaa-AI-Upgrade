@@ -31,7 +31,7 @@ Two weights stand at 2, with rate 0.1, `lam` 0.5 and `eps` 1. The quiet one has 
 
 ### Brute force
 
-Play every run for every weight on its own. With 5 million weight steps and three runs, plain Python needs many seconds.
+Play every run for every weight on its own. With 15 million weight steps and three runs, plain Python needs many seconds.
 
 ### Optimal
 

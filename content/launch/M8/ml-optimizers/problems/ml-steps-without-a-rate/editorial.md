@@ -31,7 +31,7 @@ Take `rho` = 0, `a` = 4, `b` = 0.01, gradient 5. The move is -2 · 5 / sqrt(25.0
 
 ### Brute force
 
-Take each weight alone through all steps. With 10 million weight steps, plain Python needs many seconds.
+Take each weight alone through all steps. With 40 million weight steps, plain Python needs many seconds.
 
 ### Optimal
 
