@@ -1,0 +1,544 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "night-bus-seat-picker",
+  "version": 1,
+  "title": "Seats on the night bus",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dom",
+      "events"
+    ],
+    "patterns": [
+      "toggle-state",
+      "limit"
+    ],
+    "extra": [
+      "accessibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of picking seats up to a limit is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web",
+      "module": "DOM and events",
+      "position": 301
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Where is it written which seats are picked? If the buttons themselves say it, you need no second list that can go wrong.",
+    "Go through all seats in the page's order and keep the picked ones: the names come out in the order of the bus.",
+    "Test the limit only when a seat is about to be picked, never when it is let go. Empty the message at the place where something really changes."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "order-of-clicks",
+      "why": "The names are kept in a list in the order of the clicks.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/order-of-clicks/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "limit-before-the-toggle",
+      "why": "The limit is tested before looking at the seat, so with three picked none can be let go.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/limit-before-the-toggle/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "message-stays",
+      "why": "The message is never emptied, so the warning stays after a seat is let go.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/message-stays/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "class-only",
+      "why": "A picked seat gets a class, but its `aria-pressed` stays false.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/class-only/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "pick-one",
+      "hidden": false,
+      "title": {
+        "en": "Pick a seat and let it go",
+        "hg": "Seat chuno aur chhodo"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#summary"
+          },
+          "is": "No seat picked"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "B3"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "B3"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#summary"
+          },
+          "is": "1 seat: B3. Total ₹260"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "A1"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "B3"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "B3"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#summary"
+          },
+          "is": "No seat picked"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "bus-order",
+      "hidden": false,
+      "title": {
+        "en": "Names in the order of the bus",
+        "hg": "Naam bus ke order me"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "B3"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A1"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#summary"
+          },
+          "is": "2 seats: A1, B3. Total ₹520"
+        }
+      ]
+    },
+    {
+      "id": "limit",
+      "hidden": false,
+      "title": {
+        "en": "A fourth seat is refused",
+        "hg": "Chauthi seat nahi milti"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A1"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A2"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A4"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#summary"
+          },
+          "is": "3 seats: A1, A2, A4. Total ₹780"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": ""
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "C1"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "You can pick at most 3 seats"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "C1"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#summary"
+          },
+          "is": "3 seats: A1, A2, A4. Total ₹780"
+        }
+      ]
+    },
+    {
+      "id": "let-go-at-limit",
+      "hidden": true,
+      "title": {
+        "en": "Letting go works at the limit, and the message goes",
+        "hg": "Seema par bhi seat chhootti hai, aur message hat jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "C3"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "C2"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "B4"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A1"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "You can pick at most 3 seats"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "C2"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "C2"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#summary"
+          },
+          "is": "2 seats: B4, C3. Total ₹520"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "",
+          "say": {
+            "en": "The message should be empty after a seat is let go.",
+            "hg": "Seat chhodne ke baad message khaali hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A1"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#summary"
+          },
+          "is": "3 seats: A1, B4, C3. Total ₹780"
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "hidden": true,
+      "title": {
+        "en": "It works with the keyboard",
+        "hg": "Keyboard se bhi chalta hai"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "role": "button",
+            "name": "A4"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "A4"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "A4"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#summary"
+          },
+          "is": "No seat picked"
+        }
+      ]
+    },
+    {
+      "id": "sold-seats",
+      "hidden": true,
+      "title": {
+        "en": "Sold seats stay sold",
+        "hg": "Biki hui seats biki rehti hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "C1"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "A3"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "B2"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "C4"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "A3"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".seat"
+          },
+          "is": 12
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".seat[aria-pressed=\"true\"]"
+          },
+          "is": 1
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A button that stays pressed: how does a screen reader know?",
+    "back": "By `aria-pressed=\"true\"`. A class changes only the colour."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Night bus ki seats",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Kaunsi seats chuni hain, ye kahan likha hai? Agar buttons khud bata dein to doosri list ki zaroorat nahi jo galat ho sakti hai.",
+        "Saari seats ko page ke order me dekho aur chuni hui rakho: naam bus ke order me nikalte hain.",
+        "Seema tabhi jaancho jab seat chuni ja rahi ho, chhodte waqt kabhi nahi. Message wahin khaali karo jahan sach me kuch badalta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Daba rehne wala button: screen reader ko kaise pata chalta hai?",
+        "back": "`aria-pressed=\"true\"` se. Class sirf rang badalti hai."
+      }
+    }
+  }
+}

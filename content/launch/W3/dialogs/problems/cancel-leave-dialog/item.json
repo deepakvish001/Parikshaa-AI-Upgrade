@@ -1,0 +1,538 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "cancel-leave-dialog",
+  "version": 1,
+  "title": "Ask before the leave is cancelled",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "components",
+      "dialog"
+    ],
+    "patterns": [
+      "modal-dialog",
+      "focus-return"
+    ],
+    "extra": [
+      "accessibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the public pattern for a confirm dialog is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web",
+      "module": "Small components",
+      "position": 201
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The dialog is one, the leaves are many. The script has to remember which leave the open dialog is about.",
+    "The `<dialog>` element has two ways to open. Only one of them blocks the page behind and answers to Escape.",
+    "Add the listeners of the two answers once, outside the function that opens the dialog. After the row is removed, give the focus a place yourself."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "listener-on-every-open",
+      "why": "A new listener is added to Yes each time the dialog opens, so one Yes also removes a leave that was kept before.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/listener-on-every-open/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "show-not-modal",
+      "why": "`show()` opens the dialog without making it modal: Escape does nothing and the page behind stays open to clicks.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/show-not-modal/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-lost",
+      "why": "After the row is removed the focus is nowhere, so a keyboard user starts again from the top.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/focus-lost/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-on-yes",
+      "why": "The focus is left to the browser, which picks the first button: Yes, cancel it.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/focus-on-yes/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "opens",
+      "hidden": false,
+      "title": {
+        "en": "The dialog names the leave",
+        "hg": "Dialog leave ka naam batata hai"
+      },
+      "steps": [
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog",
+            "name": "Cancel this leave?"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cancel leave: Goa trip"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "dialog",
+            "name": "Cancel this leave?"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#confirm-what"
+          },
+          "is": "Goa trip"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#keep"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "hidden": false,
+      "title": {
+        "en": "Keep it changes nothing and gives the focus back",
+        "hg": "Keep it kuch nahi badalta aur focus lautata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cancel leave: Dentist visit"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#confirm-what"
+          },
+          "is": "Dentist visit"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#keep"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog",
+            "name": "Cancel this leave?"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#leaves li .what"
+          },
+          "are": [
+            "Goa trip",
+            "Cousin's wedding",
+            "Dentist visit"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "3 leaves planned"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Cancel leave: Dentist visit"
+          }
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "hidden": false,
+      "title": {
+        "en": "Yes removes that leave only",
+        "hg": "Yes sirf wahi leave hatata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cancel leave: Cousin's wedding"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#yes"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog",
+            "name": "Cancel this leave?"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#leaves li .what"
+          },
+          "are": [
+            "Goa trip",
+            "Dentist visit"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "2 leaves planned"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#title"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keep-then-yes",
+      "hidden": true,
+      "title": {
+        "en": "Keeping one, then cancelling another",
+        "hg": "Ek rakhna, phir doosri cancel karna"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cancel leave: Goa trip"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#keep"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cancel leave: Dentist visit"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#confirm-what"
+          },
+          "is": "Dentist visit"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#yes"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#leaves li .what"
+          },
+          "are": [
+            "Goa trip",
+            "Cousin's wedding"
+          ],
+          "say": {
+            "en": "Only the leave named in the dialog should go. One that was kept before must stay.",
+            "hg": "Sirf wahi leave jaani chahiye jiska naam dialog me hai. Jo pehle rakhi gayi thi wo rehni chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "2 leaves planned"
+        }
+      ]
+    },
+    {
+      "id": "escape",
+      "hidden": true,
+      "title": {
+        "en": "Escape closes it, and the page behind was blocked",
+        "hg": "Escape se band hota hai, aur peeche ka page ruka tha"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cancel leave: Goa trip"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#confirm:modal"
+          },
+          "is": 1,
+          "say": {
+            "en": "The dialog should be modal, so that the page behind it cannot be used.",
+            "hg": "Dialog modal hona chahiye, taaki peeche ka page use na ho sake."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog",
+            "name": "Cancel this leave?"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#leaves li .what"
+          },
+          "are": [
+            "Goa trip",
+            "Cousin's wedding",
+            "Dentist visit"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Cancel leave: Goa trip"
+          }
+        }
+      ]
+    },
+    {
+      "id": "to-the-last",
+      "hidden": true,
+      "title": {
+        "en": "Down to no leave at all",
+        "hg": "Aakhri leave tak"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cancel leave: Goa trip"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#yes"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Cancel leave: Cousin's wedding"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#keep"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#yes"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "1 leave planned"
+        },
+        {
+          "do": "focus",
+          "on": {
+            "role": "button",
+            "name": "Cancel leave: Dentist visit"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#confirm-what"
+          },
+          "is": "Dentist visit"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#yes"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "No leave planned"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#leaves li"
+          },
+          "is": 0
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#title"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "`show()` or `showModal()` for a question that must be answered?",
+    "back": "`showModal()`: it blocks the page behind, closes by Escape and gives the focus back."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Leave cancel karne se pehle poochho",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dialog ek hai, leaves kai hain. Script ko yaad rakhna hai ki khula dialog kis leave ke baare me hai.",
+        "`<dialog>` element khulne ke do tareeke deta hai. Unme se ek hi peeche ka page rokta hai aur Escape sunta hai.",
+        "Dono jawabon ke listeners ek hi baar jodo, dialog kholne wale function ke bahar. Row hatane ke baad focus ko jagah khud do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Jis sawaal ka jawab zaroori ho uske liye `show()` ya `showModal()`?",
+        "back": "`showModal()`: wo peeche ka page rokta hai, Escape se band hota hai aur focus lautata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,526 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "tiffin-finder",
+  "version": 1,
+  "title": "The tiffin finder",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "dom",
+      "arrays"
+    ],
+    "patterns": [
+      "render-from-state",
+      "filter"
+    ],
+    "extra": [
+      "safe-text"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of filtering a list while typing is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web",
+      "module": "DOM and events",
+      "position": 201
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The list is a picture of two things: the search text and the box. When either changes, draw the whole list again.",
+    "Keep only the tiffins for which both rules hold, then make one row for each. Remove the old rows before you add the new ones.",
+    "Compare both sides in small letters. Write text into the page as text, never as HTML, so that nothing the person types can become a tag."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "old-rows-stay",
+      "why": "New rows are added without removing the old ones, so the list grows with every key.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/old-rows-stay/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed-text-as-html",
+      "why": "The message is written with `innerHTML`, so typed tags become real tags.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/typed-text-as-html/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "box-forgets-the-search",
+      "why": "Ticking the box filters the whole menu again and forgets the search text.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/box-forgets-the-search/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capital-letters",
+      "why": "Only the search text is made small, so `rajma` does not find `Rajma chawal`.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/capital-letters/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "all-at-first",
+      "hidden": false,
+      "title": {
+        "en": "All eight when the page opens",
+        "hg": "Page khulte hi aathon"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#list li"
+          },
+          "are": [
+            "Rajma chawal ₹90",
+            "Chicken curry rice ₹140",
+            "Paneer paratha ₹110",
+            "Egg biryani ₹120",
+            "Masala dosa ₹80",
+            "Fish thali ₹160",
+            "Dal khichdi ₹70",
+            "Veg biryani ₹100"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "8 tiffins"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "hidden": false,
+      "title": {
+        "en": "The list follows the search",
+        "hg": "List search ke saath badalti hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Search tiffins"
+          },
+          "text": "biryani"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#list li"
+          },
+          "are": [
+            "Egg biryani ₹120",
+            "Veg biryani ₹100"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "2 tiffins"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Search tiffins"
+          },
+          "text": "dosa",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#list li"
+          },
+          "are": [
+            "Masala dosa ₹80"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "1 tiffin"
+        }
+      ]
+    },
+    {
+      "id": "only-veg",
+      "hidden": false,
+      "title": {
+        "en": "Only veg, on and off",
+        "hg": "Only veg, on aur off"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Only veg"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#list li"
+          },
+          "are": [
+            "Rajma chawal ₹90",
+            "Paneer paratha ₹110",
+            "Masala dosa ₹80",
+            "Dal khichdi ₹70",
+            "Veg biryani ₹100"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "5 tiffins"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Only veg"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "8 tiffins"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#list li"
+          },
+          "is": 8
+        }
+      ]
+    },
+    {
+      "id": "nothing-found",
+      "hidden": false,
+      "title": {
+        "en": "A clear line when nothing matches",
+        "hg": "Kuch na mile to saaf line"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Search tiffins"
+          },
+          "text": "pizza"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#list li"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "No tiffin found for \"pizza\""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Search tiffins"
+          },
+          "text": "dal",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#list li"
+          },
+          "are": [
+            "Dal khichdi ₹70"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "1 tiffin"
+        }
+      ]
+    },
+    {
+      "id": "both-together",
+      "hidden": true,
+      "title": {
+        "en": "Search and Only veg hold together",
+        "hg": "Search aur Only veg saath chalte hain"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Search tiffins"
+          },
+          "text": "biryani"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Only veg"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#list li"
+          },
+          "are": [
+            "Veg biryani ₹100"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "1 tiffin"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Search tiffins"
+          },
+          "text": "chicken",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#list li"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "No tiffin found for \"chicken\""
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Only veg"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#list li"
+          },
+          "are": [
+            "Chicken curry rice ₹140"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case-and-spaces",
+      "hidden": true,
+      "title": {
+        "en": "Capital letters and spaces do not matter",
+        "hg": "Bade akshar aur spaces se farak nahi"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Search tiffins"
+          },
+          "text": "  RAJMA "
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#list li"
+          },
+          "are": [
+            "Rajma chawal ₹90"
+          ]
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Search tiffins"
+          },
+          "text": "   ",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "8 tiffins"
+        }
+      ]
+    },
+    {
+      "id": "plain-text",
+      "hidden": true,
+      "title": {
+        "en": "Typed HTML stays text",
+        "hg": "Type kiya HTML text hi rehta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Search tiffins"
+          },
+          "text": " <b>hi</b> "
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "No tiffin found for \"<b>hi</b>\"",
+          "say": {
+            "en": "The search text should be shown exactly as typed, tags too.",
+            "hg": "Search text waisa hi dikhna chahiye jaisa type hua, tags bhi."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#count b"
+          },
+          "is": 0
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why use `textContent` and not `innerHTML` for what a person typed?",
+    "back": "`innerHTML` reads it as HTML, so typed tags become real. `textContent` keeps it text."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Tiffin dhoondho",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "List do cheezon ki tasveer hai: search text aur box. Koi bhi badle to poori list dobara banao.",
+        "Sirf wo tiffins rakho jinke liye dono niyam sahi hain, phir har ek ki ek row banao. Nayi rows jodne se pehle purani hatao.",
+        "Dono taraf ke text ko chhote aksharon me karke milao. Page me text ko text ki tarah likho, HTML ki tarah kabhi nahi, taaki type ki hui koi cheez tag na ban jaaye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Insaan ke type kiye text ke liye `innerHTML` nahi, `textContent` kyun?",
+        "back": "`innerHTML` use HTML ki tarah padhta hai, isliye type kiye tags asli ban jaate hain. `textContent` use text hi rakhta hai."
+      }
+    }
+  }
+}
