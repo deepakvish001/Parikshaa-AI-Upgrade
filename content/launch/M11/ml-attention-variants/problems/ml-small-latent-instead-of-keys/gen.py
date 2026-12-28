@@ -10,9 +10,9 @@ for _ in range(t):
     N = n if kind == "full" else rng.randint(1, n)
     r, H, d, e, m = rng.randint(1, 3), rng.randint(1, 3), rng.randint(1, 4), rng.randint(1, 3), rng.randint(1, 4)
     if kind == "full":
-        r, H, d, e, m = 4, 16, 64, 4, 40
+        r, H, d, e, m = 4, 16, 64, 4, 10
     if kind == "long":
-        r, H, d, e, m = 2, 5, 8, 3, 20
+        r, H, d, e, m = 2, 5, 8, 3, 10
     top = 10 if kind in ("huge", "full", "long") else 1.5
     digits = 0 if kind == "whole" else 1 if n > 100 else 2
     out.append("%d %d %d %d %d %d" % (N, r, H, d, e, m))

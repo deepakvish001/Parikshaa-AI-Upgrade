@@ -6,7 +6,7 @@ $$\hat{q}_i = \frac{q_i}{\max(\|q_i\|, \epsilon)}, \qquad \hat{k}_j = \frac{k_j}
 
 $$a_{ij} = \text{softmax}_j\left(g_h \, \hat{q}_i \cdot \hat{k}_j\right), \qquad o_i = \sum_j a_{ij} v_j$$
 
-where $q_i$, $k_j$ and $v_j$ are the parts of token $i$ or $j$ **in that head**, $\|x\|$ is the root of the sum of squares, $\epsilon$ is `eps`, and $g_h$ is the head's own number `g[h]`. No token is hidden, and there is no $\sqrt{s}$ anywhere.
+where $q_i$, $k_j$ and $v_j$ are the parts of token $i$ or $j$ in that head, $\|x\|$ is the root of the sum of squares, $\epsilon$ is `eps`, and $g_h$ is the head's own number `g[h]`. No token is hidden, and there is no $\sqrt{s}$ anywhere.
 
 The team reports two things:
 

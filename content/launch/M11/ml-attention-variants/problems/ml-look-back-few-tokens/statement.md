@@ -6,4 +6,4 @@ $$a_{ij} = \frac{\exp(Q_i \cdot K_j / \sqrt{d})}{\sum_{m \in B_i} \exp(Q_i \cdot
 
 **Write `look_back(Q, K, V, w)`.** Return `O`, an array of shape `(n, p)`. `w` may be larger than `n`. Do not change the inputs.
 
-Two warnings. The program may use **256 MB**, and a table with a place for every pair of tokens does not fit in that. The values of $Q_i \cdot K_j / \sqrt{d}$ can be some thousands, below zero too.
+Two warnings. The program may use **384 MB**, and a table with a place for every pair of tokens does not fit in that. The values of $Q_i \cdot K_j / \sqrt{d}$ can be some thousands, below zero too.

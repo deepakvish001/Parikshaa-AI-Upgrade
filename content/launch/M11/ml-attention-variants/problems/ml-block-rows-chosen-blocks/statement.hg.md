@@ -8,4 +8,4 @@ Jo block inmein se ek se zyada tareekon se aata hai, wo phir bhi **ek hi baar** 
 
 $$o_t = \sum_{s \in H(t)} \frac{\exp(q_t \cdot k_s / \sqrt{d})}{\sum_{u \in H(t)} \exp(q_t \cdot k_u / \sqrt{d})} \, v_s$$
 
-**`chosen_block_attention(Q, K, V, b, g, pairs)` likho.** `Q` aur `K` ka shape `(n, d)` hai, `V` ka `(n, m)`, `pairs` integer array hai jiska shape `(p, 2)` hai aur `p` 0 ho sakta hai. Outputs return karo, shape `(n, m)`. Aur koi mask nahi hai: token apne baad wale tokens bhi sun sakta hai. Sabse bade tests mein memory limit `n` by `n` numbers ki table ke liye chhoti hai.
+**`chosen_block_attention(Q, K, V, b, g, pairs)` likho.** `Q` aur `K` ka shape `(n, d)` hai, `V` ka `(n, m)`, `pairs` integer array hai jiska shape `(p, 2)` hai aur `p` 0 ho sakta hai. Outputs return karo, shape `(n, m)`. Aur koi mask nahi hai: token apne baad wale tokens bhi sun sakta hai. Sabse bade tests mein memory limit `n` by `n` numbers ki table ke liye chhoti hai, aur saare sune jaane wale pairs par seedha Python loop bahut dheema hai.

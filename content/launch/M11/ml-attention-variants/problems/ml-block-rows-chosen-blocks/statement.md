@@ -8,4 +8,4 @@ A block that is named in more than one of these ways is still heard **once**. Le
 
 $$o_t = \sum_{s \in H(t)} \frac{\exp(q_t \cdot k_s / \sqrt{d})}{\sum_{u \in H(t)} \exp(q_t \cdot k_u / \sqrt{d})} \, v_s$$
 
-**Write `chosen_block_attention(Q, K, V, b, g, pairs)`.** `Q` and `K` have shape `(n, d)`, `V` has shape `(n, m)`, `pairs` is an integer array of shape `(p, 2)` and `p` may be 0. Return the outputs, shape `(n, m)`. There is no other mask: a token may hear later tokens. The memory limit is too small for a table of `n` by `n` numbers in the largest tests.
+**Write `chosen_block_attention(Q, K, V, b, g, pairs)`.** `Q` and `K` have shape `(n, d)`, `V` has shape `(n, m)`, `pairs` is an integer array of shape `(p, 2)` and `p` may be 0. Return the outputs, shape `(n, m)`. There is no other mask: a token may hear later tokens. The memory limit is too small for a table of `n` by `n` numbers in the largest tests, and a plain Python loop over all heard pairs is too slow.

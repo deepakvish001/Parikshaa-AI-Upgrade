@@ -36,7 +36,7 @@ t = ints(1, 1, 60)[0]
 total = 0
 for _ in range(t):
     n, r, H, d, e, m = ints(6, 1, 20000)
-    need(r <= 4 and H <= 16 and d <= 64 and e <= 16 and m <= 40, "sizes within the limits")
+    need(r <= 4 and H <= 16 and d <= 64 and e <= 16 and m <= 12, "sizes within the limits")
     total += n
     for rows, cols in ((n, r), (r, H * d), (r, H * e), (m, H * d)):
         for _ in range(rows):

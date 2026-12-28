@@ -48,7 +48,7 @@ for _ in range(t):
         i, j = ints(2, 0, blocks - 1)
         seen[i].add(j)
     size = [min(n, (i + 1) * b) - i * b for i in range(blocks)]
-    need(sum(size[i] * size[j] for i in range(blocks) for j in seen[i]) <= 4000000, "at most 4000000 heard pairs")
+    need(sum(size[i] * size[j] for i in range(blocks) for j in seen[i]) <= 25000000, "at most 25000000 heard pairs")
 need(total <= 7000, "the sum of n is at most 7000")
 
 need(AT == len(DATA), "extra lines at the end")

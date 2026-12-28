@@ -6,4 +6,4 @@ $$a_{ij} = \frac{\exp(Q_i \cdot K_j / \sqrt{d})}{\sum_{m \in B_i} \exp(Q_i \cdot
 
 **`look_back(Q, K, V, w)` likho.** `O` return karo, `(n, p)` shape ka array. `w`, `n` se bada bhi ho sakta hai. Inputs ko mat badalna.
 
-Do baatein yaad rakho. Program ko **256 MB** milte hain, aur jis table mein tokens ke har jode ki jagah ho, wo isme nahi aati. $Q_i \cdot K_j / \sqrt{d}$ ki values kuch hazaar tak ja sakti hain, zero se neeche bhi.
+Do baatein yaad rakho. Program ko **384 MB** milte hain, aur jis table mein tokens ke har jode ki jagah ho, wo isme nahi aati. $Q_i \cdot K_j / \sqrt{d}$ ki values kuch hazaar tak ja sakti hain, zero se neeche bhi.
