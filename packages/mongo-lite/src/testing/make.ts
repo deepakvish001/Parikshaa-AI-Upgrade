@@ -52,7 +52,9 @@ export class Cases {
     this.add(show(coll, many ? "updateMany" : "updateOne", filter, u, Object.keys(o).length ? o : undefined), async (db) => {
       const c = db.collection(coll);
       const { modifiedCount, matchedCount, upsertedCount, upsertedId } = many ? await c.updateMany(filter, u, o) : await c.updateOne(filter, u, o);
-      return this.after(db, coll, { modifiedCount, matchedCount, upsertedCount, upsertedId });
+      const out = await this.after(db, coll, { modifiedCount, matchedCount, upsertedCount, upsertedId });
+      // The fields an upsert takes from its filter come in the order of a hash table: another one at every start of the real server.
+      return o.upsert ? { ...out, after: out.after.map(byName) } : out;
     }, { writes: true });
   }
   updateMany(coll: string, filter: Any, ...updates: Any[]): void {
@@ -74,6 +76,8 @@ export class Cases {
     this.add(name, run, { writes: true, anyOrder });
   }
 }
+
+const byName = (v: Any): Any => (v && v.constructor === Object ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, byName(x)])) : v);
 
 /** What an operation gives, or its error, so that the steps after it still run. */
 export async function outcome(p: Promise<Any>): Promise<Any> {

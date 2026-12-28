@@ -209,6 +209,10 @@ The learner sees each request, the answer it got, and their own logs. The Reques
 Chosen: ours, which the official driver talks to as to any server. Its danger is being nearly right, so whatever it lacks is a clear error and never a silent wrong answer, and CI runs every reference against real MongoDB as well and
 compares. If that keeps finding faults, the plan stops there and goes back to the coordinator.
 
+**As built (28 Dec 2026):** [`packages/mongo-lite`](../../packages/mongo-lite/README.md), which also says what it has, what it lacks and how it is held to the real server. Not on mingo: against real MongoDB 9.0.9 its dates were
+silently wrong (a day cut in Asia/Kolkata, ISO weeks), and it compares lists by sorting them. The engine is our own, with `bson` alone under it. *Measured:* ready in under 0.1 s, 52 MB. `mongoose` 9 gives the same as on
+the real server in all 51 steps tried, so it can be given to learners.
+
 ### Packages
 
 Pinned in the lock file, in the image, read-only: `express` 5.3, `mongodb` 8, `zod`, `jsonwebtoken`, `cookie-parser`. `mongoose` only once it is proven on our server. Passwords by Node's own `scrypt`. No `npm install`; another name is an
@@ -312,13 +316,14 @@ What the learner writes: [../content/SERVER-PROBLEM.md](../content/SERVER-PROBLE
 Held to one CPU, as the container is, on a busy machine: 6.9 s that Submit, 2.0 s one of 6 runs.
 
 **The API** (`practice.ts`): Submit as for any web problem. `POST …/run` does the shown checks on the judge; with `input` it does the learner's own requests, up to 10 in one start
-(`{"cookies": true, "steps": [{"do": "request", "path": "/"}]}`). A result's `stdout` is JSON: `message`, `step`, `seen` (each request with its answer, or each run with its output) and `log`. A hidden check gives its verdict alone.
+(`{"cookies": true, "steps": [{"do": "request", "path": "/"}]}`). A result's `stdout` is JSON: `message`, `step`, `seen` (each request with its answer, or each run with its output) `log`, and for a problem with a database `db`: what it
+held at the end, `{"orders": {"count": 3, "docs": […]}}`, at most 20 documents of a collection and 30 KB in all. A hidden check gives its verdict alone.
 `GET …/queue` says how many are before one sent now. Web projects wait in a queue of their own, so they never hold the code runner's slots.
 
 **Switch:** `JUDGE_SERVERS=on` in the judge's container (`sudo WEB_JUDGE_SERVERS=on ./scripts/setup-server.sh`), off unless set. The judge tries one small server at start; if that fails it says so in its log, refuses servers (503) and judges
 pages as before. `webStudio` in Learn settings opens both kinds to learners: do not import W6 and later before this switch is on, or their Submit says the judge is not there.
 
-**Hostile tests:** `scripts/webjudge-gvisor.sh` (needs `runsc`), 24 of them, for each row of the table above; a step of CI. What they found and what was done: a fork bomb took 54 s to kill one process at a time (now one kill of a
+**Hostile tests:** `scripts/webjudge-gvisor.sh` (needs `runsc`), 26 of them, for each row of the table above; a step of CI. What they found and what was done: a fork bomb took 54 s to kill one process at a time (now one kill of a
 namespace); a child left stopped brought the kernel's SIGHUP on the judge itself (now no process shares its session); shared memory outlived a check (now its own IPC each time); U+2028 in an answer broke a line-by-line pipe.
 
 **Not done:** TypeScript in a server problem; the image under Docker with `runsc` (no Docker where this was written); a true load of many learners.

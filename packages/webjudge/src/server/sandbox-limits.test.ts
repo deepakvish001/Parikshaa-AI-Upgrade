@@ -61,6 +61,20 @@ describe.runIf(gvisor)("a server's limits under gVisor", { timeout: 60_000 }, ()
     expect(await stillWell()).toBe(true);
   });
 
+  it("has the same five seconds for an answer that comes a drop at a time, or whose headers never end", async () => {
+    const drip = `
+      const every = (s, ms, text) => { const t = setInterval(() => s.destroyed ? clearInterval(t) : s.write(text), ms); };
+      net.createServer((s) => { s.on("error", () => {}); s.once("data", (d) => { const path = d.toString().split(" ")[1];
+        if (path === "/body") { s.write("HTTP/1.1 200 OK\\r\\ncontent-length: 100000\\r\\n\\r\\n"); every(s, 50, "x"); }
+        else if (path === "/status") { s.write("HTTP/1.1 200 "); every(s, 50, "O"); }
+        else { s.write("HTTP/1.1 200 OK\\r\\n"); every(s, 1, "a: b\\r\\n".repeat(50)); } }); }).listen(process.env.PORT);`;
+    const began = Date.now();
+    const got = await run({ "server.js": `import net from "node:net";\n${drip}` }, ["/body", "/status", "/headers"].map((path): ServerStep[] => [{ do: "request", path }, { expect: "status", is: 200 }]));
+    expect(got.slice(0, 2).map((t) => t.message)).toEqual([expect.stringContaining("no answer in 5 seconds"), expect.stringContaining("no answer in 5 seconds")]);
+    expect(got[2]!.status).toBe("wrong_answer");
+    expect(Date.now() - began).toBeLessThan(25_000);
+  });
+
   it("does not hold the queue by answering late each time", async () => {
     const began = Date.now();
     const slow = Array.from({ length: 12 }, (): ServerStep => ({ do: "request", path: "/" }));

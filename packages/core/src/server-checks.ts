@@ -395,6 +395,8 @@ export interface ServerHost {
 export type ServerSeen =
   | { readonly step: number; readonly request: ServerSent; readonly answer?: ServerAnswer; readonly failed?: ServerSilence["failed"] }
   | { readonly step: number; readonly run: { readonly args: readonly string[]; readonly stdin: string }; readonly ran: ServerRan };
+/** What a problem's database held when a check ended, by collection: how many documents, and the first of them in extended JSON. */
+export type ServerDatabaseView = Readonly<Record<string, { readonly count: number; readonly docs: readonly unknown[] }>>;
 export interface ServerOutcome {
   readonly ok: boolean;
   readonly step?: number;

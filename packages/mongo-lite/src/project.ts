@@ -50,7 +50,6 @@ export function parseProjection(spec: Doc, options: ProjectOptions): Project {
   let idNode: Node | undefined;
   let positional: string | undefined;
   let computed = false;
-  let sliced = false;
   let element = false;
   if (!options.find && !Object.keys(spec).length) throw bad(51272, "Invalid $project :: caused by :: projection specification must have at least one field");
   const visit = (v: Val, path: string[], name: string, top: boolean): void => {
@@ -73,12 +72,16 @@ export function parseProjection(spec: Doc, options: ProjectOptions): Project {
     const first = isDoc(v) ? Object.keys(v)[0] : undefined;
     if (options.find && isDoc(v) && first === "$slice" && !(Array.isArray(v["$slice"]) && !v["$slice"].every(isNumber))) {
       const s = v["$slice"];
+      if (root.kids.has(path[0]!) && (path.length === 1 || root.kids.get(path[0]!)!.kind !== "tree")) {
+        const why = `Invalid $slice syntax. The given syntax { $slice: ${show(s)} } did not match the find() syntax because :: Location31250: Path collision at ${name} :: The given syntax did not match the expression $slice syntax. :: caused by :: `;
+        if (mode === "out") throw bad(31252, `${why}Cannot use expression other than $meta in exclusion projection`);
+        if (isNumber(s)) throw bad(28667, `${why}Expression $slice takes at least 2 arguments, and at most 3, but 1 were passed in.`);
+      }
       if (isNumber(s)) addTo(root, path, { kind: "slice", skip: undefined, limit: Number(s) }, name);
       else if (Array.isArray(s) && s.length === 2) {
         if (Number(s[1]) <= 0) throw bad(28724, `First argument to $slice must be an array, but is of type: ${typeName(s[0])}`);
         addTo(root, path, { kind: "slice", skip: Number(s[0]), limit: Number(s[1]) }, name);
       } else throw bad(28667, `Invalid $slice syntax. The given syntax { $slice: ${show(s)} } did not match the find() syntax because :: Location31273: $slice only supports numbers and [skip, limit] arrays :: The given syntax did not match the expression $slice syntax. :: caused by :: Expression $slice takes at least 2 arguments, and at most 3, but 1 were passed in.`);
-      sliced = true;
       return;
     }
     if (options.find && isDoc(v) && first === "$elemMatch") {
@@ -122,7 +125,7 @@ export function parseProjection(spec: Doc, options: ProjectOptions): Project {
     visit(spec[name], path, name, true);
   }
   // `{_id: 0}` alone takes one field away; `{_id: 1}` alone gives one.
-  const only = mode ?? (element ? "in" : sliced ? "out" : idNode?.kind === "in" ? "in" : "out");
+  const only = mode ?? (element || idNode?.kind === "in" ? "in" : "out");
   const id = idNode ?? { kind: "in" };
   if (only === "in" && !root.kids.has("_id")) {
     if (id.kind === "in") root.kids = new Map([["_id", id as Node], ...root.kids]);
@@ -175,7 +178,9 @@ function include(doc: Doc, t: Tree, env: Env): Doc {
 function under(v: Val, n: Tree, env: Env, f: typeof include): Val {
   if (Array.isArray(v)) return v.map((x) => under(x, n, env, f)).filter((x) => x !== undefined);
   if (isDoc(v)) return f(v, n, env);
-  return f === exclude ? v : undefined;
+  if (f === exclude) return v;
+  // What is made inside a field makes the field a document, whatever it was.
+  return hasValues(n) ? addComputed({}, n, env, {}) : undefined;
 }
 
 function exclude(doc: Doc, t: Tree, env: Env): Doc {

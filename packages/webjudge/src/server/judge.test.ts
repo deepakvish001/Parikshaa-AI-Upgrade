@@ -17,7 +17,7 @@ const EXPRESS: ServerRun = { runs: "server", start: "node server.js", packages: 
 const judge = async (files: WebFiles, run: ServerRun, ...checks: (readonly ServerStep[])[]) => {
   const tests = checks.map((steps, i) => ({ id: `c${i}`, input: JSON.stringify({ title: { en: "c", hg: "c" }, steps }), expected: "" }));
   const result = await webJudge(chromiumPath, () => localStage(workRoot))({ language: "web", source: encodeProject(files, run), tests }, { workRoot, slot: null });
-  return result.compiled ? result.tests.map((t) => ({ status: t.status, ...(JSON.parse(t.stdout || "{}") as { message?: { en: string }; log: string; seen: unknown[] }) })) : [];
+  return result.compiled ? result.tests.map((t) => ({ status: t.status, ...(JSON.parse(t.stdout || "{}") as { message?: { en: string }; log: string; seen: unknown[]; db?: Record<string, { count: number; docs: unknown[] }> }) })) : [];
 };
 
 it("runs Express with the given packages, each check afresh, and shows the requests and the log", async () => {
@@ -32,6 +32,13 @@ it("runs Express with the given packages, each check afresh, and shows the reque
   expect(a?.seen).toHaveLength(2);
   expect(a?.log).toContain("asked");
   expect(await readdir(workRoot)).toEqual([]);
+}, 30_000);
+
+it("never lets a check reach the server of the one before", async () => {
+  const slow = 'import { createServer } from "node:http"; const until = Date.now() + 150; while (Date.now() < until); createServer((q, r) => r.end(process.env.PORT + " " + process.pid)).listen(process.env.PORT);';
+  const got = await judge({ "server.js": slow }, { ...EXPRESS, packages: [] }, ...Array.from({ length: 12 }, (): ServerStep[] => [{ do: "request", path: "/" }, { expect: "status", is: 200 }]));
+  expect(got.map((t) => t.message)).toEqual(Array.from({ length: 12 }, () => undefined));
+  expect(new Set(got.map((t) => JSON.stringify((t.seen[0] as { answer: { body: string } }).answer.body))).size).toBe(12);
 }, 30_000);
 
 it("says why a server did not come up", async () => {
@@ -65,6 +72,13 @@ it("gives a problem its database: the seed afresh for each check, kept over a re
   const [a, b, wrong] = await judge({ "server.js": server }, run, steps, steps, [{ do: "request", path: "/orders" }, { expect: "db", in: "orders", count: 3 }]);
   expect([a?.message, a?.status, b?.status]).toEqual([undefined, "passed", "passed"]);
   expect(wrong?.message?.en).toBe("orders: expected 3 documents, got 1 documents.");
+  // What it held at the end is shown, of a check that failed too.
+  expect(wrong?.db).toEqual({ orders: { count: 1, docs: [{ _id: { $oid: "65a000000000000000000001" }, n: 1, item: "chai" }] } });
+  expect(a?.db?.["orders"]?.count).toBe(2);
+  const many = Array.from({ length: 300 }, (_, i) => ({ _id: i, text: "x".repeat(5_000) }));
+  const [big] = await judge({ "server.js": server }, { ...run, seed: { orders: many } }, [{ do: "request", method: "POST", path: "/orders", json: { n: 1 } }, { expect: "status", is: 201 }]);
+  expect(big?.db?.["orders"]?.count).toBe(301);
+  expect(JSON.stringify(big?.db).length).toBeLessThan(30_100);
 }, 30_000);
 
 const chromium = (() => {

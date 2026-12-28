@@ -55,6 +55,7 @@ interface Told extends Omit<TestResult, "stdout"> {
   readonly message: string;
   readonly log: string;
   readonly bodies: readonly string[];
+  readonly db?: unknown;
 }
 export async function run(files: WebFiles, checks: readonly (readonly ServerStep[] | Omit<ServerCheck, "title">)[], more: Partial<ServerRun> = {}): Promise<readonly Told[]> {
   const about: ServerRun = { runs: "server", start: "node server.js", packages: [], ...more };
@@ -62,8 +63,8 @@ export async function run(files: WebFiles, checks: readonly (readonly ServerStep
   const result = await judge({ language: "web", source: encodeProject(files, about), tests }, { workRoot: "/tmp", slot });
   if (!result.compiled) throw new Error(result.compileOutput);
   return result.tests.map(({ stdout, ...t }) => {
-    const said = JSON.parse(stdout || "{}") as { message?: { en: string }; log?: string; seen?: { answer?: { body: string } }[] };
-    return { ...t, message: said.message?.en ?? "", log: said.log ?? "", bodies: (said.seen ?? []).map((s) => s.answer?.body ?? "") };
+    const said = JSON.parse(stdout || "{}") as { message?: { en: string }; db?: unknown; log?: string; seen?: { answer?: { body: string } }[] };
+    return { ...t, message: said.message?.en ?? "", log: said.log ?? "", db: said.db, bodies: (said.seen ?? []).map((s) => s.answer?.body ?? "") };
   });
 }
 /** A server that does something at its start and then answers "ok" to everything. */
