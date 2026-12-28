@@ -1,15 +1,19 @@
 import { spawnSync } from "node:child_process";
 import { mkdir } from "node:fs/promises";
-import { encodeWebFiles, type WebCheck } from "@parikshaa/core";
-import { buildRunnerServer, explainSelfTest, sandboxSelfTest } from "@parikshaa/runner";
+import { encodeProject, encodeWebFiles, type ServerCheck, type WebCheck } from "@parikshaa/core";
+import { buildRunnerServer, explainSelfTest, sandboxSelfTest, type SandboxOptions } from "@parikshaa/runner";
 import { chromiumPath } from "./browser.js";
 import { webJudge } from "./judge.js";
-import { localStage } from "./server/stage.js";
+import { sandboxStage } from "./server/sandbox.js";
+import { localStage, type Stage } from "./server/stage.js";
 
 /**
  * Start the web judge, by the code runner's own rules (packages/runner/src/main.ts): `RUNNER_ISOLATION` says where it
  * runs, `gvisor` in production (checked, with root to drop from, the sandbox tried, and one page judged before it
  * serves) or `unsafe-none` on a developer's machine. It speaks the runner's protocol and takes the language `web`.
+ *
+ * `JUDGE_SERVERS=on` lets it run projects with a server side too (docs/content/SERVER-PROBLEM.md): off unless set, and tried
+ * at start. If that try fails, pages are judged as before and servers are refused; its log says why.
  *
  * `RUNNER_SLOTS` is how many browsers run at once: one unless set, since each may take a few hundred megabytes.
  */
@@ -43,7 +47,28 @@ if (isolation === "gvisor") {
 }
 
 const chromium = chromiumPath();
-const judge = webJudge(() => chromium, isolation === "unsafe-none" ? () => localStage(workRoot) : undefined);
+const wanted = process.env["JUDGE_SERVERS"] || "off";
+if (wanted !== "on" && wanted !== "off") fail("JUDGE_SERVERS is on or off");
+/** On a developer's machine they run without a sandbox, as everything there does. */
+const stage: ((options: SandboxOptions) => Promise<Stage>) | undefined = isolation === "unsafe-none" ? () => localStage(workRoot) : wanted === "on" && (await serversWork()) ? sandboxStage : undefined;
+const judge = webJudge(() => chromium, stage);
+/** One small server started, asked and stopped in the sandbox, with a package of ours. */
+async function serversWork(): Promise<boolean> {
+  const project = { "server.js": 'import express from "express";\nexpress().get("/", (req, res) => res.json({ uid: process.getuid() })).listen(process.env.PORT);\n' };
+  const check: ServerCheck = { title: { en: "Self-test", hg: "Self-test" }, steps: [{ do: "request", path: "/" }, { expect: "json", is: { uid: slots[0]!.uid } }, { do: "restart" }, { do: "request", path: "/" }, { expect: "status", is: 200 }] };
+  const began = Date.now();
+  try {
+    const source = encodeProject(project, { runs: "server", start: "node server.js", packages: ["express"] });
+    const tried = await webJudge(() => chromium, sandboxStage)({ language: "web", source, tests: [{ id: "self", input: JSON.stringify(check), expected: "" }] }, { workRoot, slot: slots[0]! });
+    if (!tried.compiled || tried.tests[0]?.status !== "passed") throw new Error(JSON.stringify(tried).slice(0, 2000));
+    process.stdout.write(`server self-test passed: a server was started, asked and restarted in ${Date.now() - began} ms\n`);
+    return true;
+  } catch (error) {
+    process.stderr.write(`WARNING: the server self-test failed, so this judge runs no servers (pages are judged as before): ${error instanceof Error ? error.message : String(error)}\n`);
+    return false;
+  }
+}
+
 // One page judged before anything is served: a judge whose browser cannot start would answer /health and fail every learner.
 const check: WebCheck = {
   title: { en: "Self-test", hg: "Self-test" },
@@ -63,4 +88,4 @@ process.stdout.write(`browser self-test passed: a page was opened, clicked and r
 const app = buildRunnerServer({ token, workRoot, slots, run: judge, languages: ["web"], maxQueue: 50 });
 const port = Number(process.env["PORT"] ?? "4100");
 await app.listen({ port, host: "0.0.0.0" });
-process.stdout.write(`web judge listening on :${port} with ${Math.max(slots.length, 1)} browser(s), isolation=${isolation}\n`);
+process.stdout.write(`web judge listening on :${port} with ${Math.max(slots.length, 1)} browser(s), servers ${stage === undefined ? "off" : "on"}, isolation=${isolation}\n`);

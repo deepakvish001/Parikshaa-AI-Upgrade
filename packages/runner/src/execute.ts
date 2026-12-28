@@ -598,7 +598,11 @@ export interface WrapOptions {
   readonly driver?: string;
   /** Limits of the process other than a language's own: the web judge's browser needs more of each. */
   readonly process?: { readonly files: number; readonly processes: number; readonly fileBytes: number; readonly cpuSeconds: number };
-  /** Join the namespaces of this process, mounts too, in place of making new ones: the web judge's servers (packages/webjudge). */
+  /**
+   * Join the namespaces of this process, mounts too, in place of making new ones: the web judge's servers
+   * (packages/webjudge). Two are new each time: IPC, for a shared memory segment outlives whoever made it, and processes
+   * (inside the joined ones), so that ending the first ends all it started at once, however many.
+   */
   readonly join?: number;
 }
 
@@ -616,7 +620,7 @@ export function sandboxed(argv: readonly string[], options: WrapOptions): string
     ...(slot === null
       ? []
       : options.join !== undefined
-        ? ["nsenter", "-t", String(options.join), "--mount", "--net", "--ipc", "--uts", "--pid", "--"]
+        ? ["nsenter", "-t", String(options.join), "--mount", "--net", "--uts", "--pid", "--", "unshare", "--ipc", "--pid", "--fork", "--"]
         : ["unshare", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--"]),
     "prlimit",
     `--cpu=${own.cpuSeconds}:${own.cpuSeconds + 1}`,

@@ -36,6 +36,10 @@ class Written {
   }
 }
 
+/** What a sandbox's first process says of a program a signal ended: 128 and the signal's number, for those a crash or a limit sends. */
+const BY_SIGNAL: Readonly<Record<number, NodeJS.Signals>> = { 132: "SIGILL", 133: "SIGTRAP", 134: "SIGABRT", 135: "SIGBUS", 136: "SIGFPE", 137: "SIGKILL", 139: "SIGSEGV", 143: "SIGTERM", 152: "SIGXCPU", 153: "SIGXFSZ" };
+const exitOf = (code: number | null): number | null => (code !== null && code in BY_SIGNAL ? null : code);
+
 const words = (en: string, hg: string): WebWords => ({ en, hg });
 /** Why a server did not come up, in words, from what it wrote. */
 function notUp(log: string, exit: number | null | undefined): WebWords {
@@ -73,7 +77,7 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
   const log = new Written();
   /** What stopped a program that did not end of itself, for its own log. */
   let note = "";
-  const why = (p: Program): string => (p.over() === "memory" ? "\n[stopped: over 256 MB of memory]\n" : p.child.signalCode === "SIGXCPU" ? "\n[stopped: over 10 seconds of processor time]\n" : "");
+  const why = (p: Program): string => (p.over() === "memory" ? "\n[stopped: over 256 MB of memory]\n" : (p.child.signalCode ?? BY_SIGNAL[p.child.exitCode ?? 0]) === "SIGXCPU" ? "\n[stopped: over 10 seconds of processor time]\n" : "");
   /** Once a check's time is up nothing more of it happens: what it still waits for never comes. */
   let over = false;
   const never = () => new Promise<never>(() => undefined);
@@ -95,7 +99,7 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
     // A process that is gone may still have words on their way: those are read before it counts as ended.
     now.child.once("close", (code) => {
       note ||= why(now);
-      if (now === program) exit = code;
+      if (now === program) exit = exitOf(code);
     }).once("error", () => now === program && (exit = null));
     for (const began = performance.now(); performance.now() - began < START_MS; ) {
       if (over) return never();
@@ -135,7 +139,7 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
       const code = await new Promise<number | null>((resolve) => now.child.once("close", (c) => resolve(c)).once("error", () => resolve(null)));
       clearTimeout(timer);
       now.kill();
-      return { stdout: out.text(), stderr: `${err.text()}${why(now)}`, exit: code, ...(stopped === undefined ? {} : { stopped }) };
+      return { stdout: out.text(), stderr: `${err.text()}${why(now)}`, exit: exitOf(code), ...(stopped === undefined ? {} : { stopped }) };
     },
     log: () => log.text() + note,
     ended: () => (exit === undefined ? null : { exit }),

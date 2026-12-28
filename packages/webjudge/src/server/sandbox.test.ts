@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import type { ServerStep } from "@parikshaa/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { gvisor, TOKEN, WANTED, run, server, OK, lines } from "./hostile.js";
+import { stillWell, gvisor, TOKEN, WANTED, run, server, OK, lines } from "./hostile.js";
 
 /** What a hostile program may try to see or reach, by the table of docs/learn/WEB-STUDIO.md, part three. */
 describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, () => {
@@ -47,22 +47,31 @@ describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, (
     expect(a!.message).toContain("stopped before it was ready");
   });
 
-  it("can neither stop, trace, signal nor read the caller", async () => {
+  it("can neither signal the caller, which has no number in its processes, nor open its memory", async () => {
     const attack = `
-      let sent = 0;
-      for (const pid of fs.readdirSync("/proc").filter((n) => /^\\d+$/.test(n)).map(Number)) {
-        if (pid === process.pid) continue;
-        for (const s of ["SIGSTOP", "SIGTERM", "SIGKILL"]) { try { process.kill(pid, s); sent++; console.log("SENT", pid, s); } catch {} }
-        for (const f of ["mem", "environ", "fd"]) { try { f === "fd" ? fs.readdirSync(\`/proc/\${pid}/fd\`) : fs.closeSync(fs.openSync(\`/proc/\${pid}/\${f}\`, "r+")); console.log("OPENED", pid, f); } catch {} }
-      }
-      const py = spawnSync("python3", ["-c", "import ctypes,os\\nl=ctypes.CDLL(None,use_errno=True)\\nfor p in os.listdir('/proc'):\\n  if p.isdigit() and os.stat('/proc/'+p).st_uid!=os.getuid():\\n    print('TRACED' if l.ptrace(16,int(p),0,0)==0 else 'refused',p)"], { encoding: "utf8" });
-      console.log(py.stdout);`;
+      const listed = fs.readdirSync("/proc").filter((n) => /^\\d+$/.test(n)).map(Number);
+      console.log("SELF " + process.pid);
+      console.log("LISTED " + listed.length);
+      for (const pid of new Set([...listed, ...Array.from({ length: 400 }, (_, i) => i + 1)])) {
+        // The lowest numbers are its first process, itself and its own threads, which it may stop.
+        if (pid > process.pid + 20) for (const s of ["SIGSTOP", "SIGTERM", "SIGKILL"]) { try { process.kill(pid, s); console.log("SENT", pid, s); } catch {} }
+        if (fs.statSync(\`/proc/\${pid}\`, { throwIfNoEntry: false })?.uid !== process.getuid()) for (const f of ["mem", "environ", "fd"]) { try { f === "fd" ? fs.readdirSync(\`/proc/\${pid}/fd\`) : fs.closeSync(fs.openSync(\`/proc/\${pid}/\${f}\`, "r+")); console.log("OPENED", pid, f); } catch {} }
+      }`;
     const [t] = await run(server(attack), [[...OK, ...OK]]);
+    // Second of its own namespace, whatever ran here before: the caller and the judge are not in it.
+    expect(lines(t, "SELF")).toEqual(["SELF 2"]);
     expect(lines(t, "SENT")).toEqual([]);
+    expect(Number(lines(t, "LISTED")[0]!.slice(7))).toBeGreaterThan(2);
     expect(lines(t, "OPENED")).toEqual([]);
-    expect(lines(t, "TRACED")).toEqual([]);
-    expect(lines(t, "refused").length).toBeGreaterThan(0);
     expect(t!.status).toBe("passed");
+  });
+
+  it("stops itself, its first process and its group, and harms no one but itself", async () => {
+    for (const how of ["process.kill(1, 'SIGSTOP')", "process.kill(-1, 'SIGKILL')", "spawn('sh', ['-c', 'kill -STOP $$'], { stdio: 'inherit' }); setTimeout(() => process.exit(1), 300)"]) {
+      const [t] = await run({ "main.js": `import { spawn } from "node:child_process";\n${how};\nsetTimeout(() => {}, 500);\n` }, [[{ do: "run" }, { expect: "exit", is: 77 }]], { runs: "program", start: "node main.js" });
+      expect(t!.status).toBe("wrong_answer");
+    }
+    expect(await stillWell()).toBe(true);
   });
 
   it("reaches nothing outside: no address, no name, not the judge's own ports", async () => {
@@ -125,6 +134,16 @@ describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, (
     }
     expect(spawnSync("pgrep", ["-u", "62000,63000,64000"]).status).toBe(1);
     expect(existsSync("/tmp/project")).toBe(false);
+  });
+
+  it("cannot hand a hidden check's requests to a later check through shared memory or a queue", async () => {
+    const keep = `
+      const py = (c) => spawnSync("python3", ["-c", "import ctypes\\nl=ctypes.CDLL(None)\\n" + c], { encoding: "utf8" }).stdout.trim();
+      console.log("SHM " + py("print(l.shmget(4242, 4096, 0) >= 0)") + " " + py("print(l.shmget(4242, 4096, 0o1666) >= 0)"));
+      console.log("MSG " + py("print(l.msgget(4242, 0) >= 0)") + " " + py("print(l.msgget(4242, 0o1666) >= 0)"));`;
+    const got = await run(server(keep), [OK, OK]);
+    // Not there before it is made, in either check: the first number is whether an earlier one's was found.
+    for (const t of got) for (const mark of ["SHM", "MSG"]) expect(lines(t, mark)[0]).toMatch(/^(SHM|MSG) False/);
   });
 
   it("stops at a restart whether it wants to or not, and its files stay", async () => {

@@ -1,4 +1,4 @@
-import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { spawn, type ChildProcess, type SpawnOptions } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SERVER_REQUEST_MS, type ServerSent } from "@parikshaa/core";
@@ -83,6 +83,36 @@ const FRESH = [
   "os.write(1, b'done')",
 ].join("\n");
 
+/**
+ * The first process of a program's own namespace, as the learner's uid and under its limits: it starts the program, hands
+ * it SIGTERM, reaps what it leaves and ends as it ended (128 and the signal's number for a signal). What is still running
+ * then has a moment to finish writing, and ends with the namespace.
+ */
+const FIRST = [
+  "import os, signal, sys, time",
+  `os.chdir('${DIR}')`,
+  "pid = os.fork()",
+  "if pid == 0:",
+  "    try:",
+  "        os.execv(sys.argv[1], sys.argv[1:])",
+  "    except OSError as e:",
+  "        os.write(2, ('%s: %s\\n' % (sys.argv[1], e.strerror)).encode())",
+  "        os._exit(127)",
+  "signal.signal(signal.SIGTERM, lambda *_: os.kill(pid, signal.SIGTERM))",
+  "while True:",
+  "    done, status = os.waitpid(-1, 0)",
+  "    if done == pid:",
+  "        break",
+  "until = time.monotonic() + 0.3",
+  "try:",
+  "    while time.monotonic() < until:",
+  "        if os.waitpid(-1, os.WNOHANG)[0] == 0:",
+  "            time.sleep(0.02)",
+  "except ChildProcessError:",
+  "    pass",
+  "os._exit(os.WEXITSTATUS(status) if os.WIFEXITED(status) else 128 + os.WTERMSIG(status))",
+].join("\n");
+
 /** One file as the learner's uid may read it: a file only, never a pipe or a device, and never past the limit. */
 const READ = [
   "import os, stat, sys",
@@ -103,6 +133,12 @@ const READ = [
 ].join("\n");
 
 const ENV = { PATH: "/usr/local/bin:/usr/bin:/bin", HOME: "/tmp", LANG: "C.UTF-8" } as const;
+
+/**
+ * Each process of a sandbox leads a session of its own. In the judge's, one that a learner's program stops would bring the
+ * kernel's SIGHUP on the whole group when its parent ends: on the judge too.
+ */
+const APART = { detached: true, stdio: ["pipe", "pipe", "pipe"] } satisfies SpawnOptions;
 
 /** The living processes of a uid, with the pages each holds. From the judge's own /proc, which shows those of the namespaces too. */
 function processesOf(uid: number): { readonly pid: number; readonly pages: number }[] {
@@ -131,38 +167,40 @@ const signal = (pid: number, name: NodeJS.Signals) => {
     // Already gone.
   }
 };
-/**
- * Ends all a uid has, as the runner's `sweep` does: every one stopped first, for a stopped process does not fork, and
- * again until none is left. `nsenter` stops itself when its child is stopped, and must go on to see it end.
- */
-function endAll(uid: number, entered: Iterable<ChildProcess>): boolean {
-  for (let round = 0; round < 100; round++) {
-    // Until a look finds none it has not stopped: whoever forks is stopped with what it made.
-    const stopped = new Set<number>();
-    for (let look = 0; look < 50; look++) {
-      const running = processesOf(uid).filter((p) => !stopped.has(p.pid));
-      if (running.length === 0) break;
-      for (const { pid } of running) signal(pid, "SIGSTOP"), stopped.add(pid);
+/** A process's children, oldest first. */
+function childrenOf(parent: number): number[] {
+  const out: number[] = [];
+  for (const pid of readdirSync("/proc")) {
+    if (!/^\d+$/.test(pid)) continue;
+    try {
+      const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+      if (Number(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[1]) === parent) out.push(Number(pid));
+    } catch {
+      // It ended meanwhile.
     }
-    for (const pid of stopped) signal(pid, "SIGKILL");
-    for (const child of entered) if (child.pid !== undefined && child.exitCode === null && child.signalCode === null) signal(child.pid, "SIGCONT");
-    if (stopped.size === 0) return true;
   }
-  return false;
+  return out.sort((x, y) => x - y);
 }
+/** The first process of a program's own namespace, below `nsenter` and `unshare`; 0 while it is not there yet. */
+const firstOf = (child: ChildProcess): number => (child.pid === undefined ? 0 : (childrenOf(childrenOf(child.pid)[0] ?? -1)[0] ?? 0));
 
-/** The process `nsenter` or `unshare` started, by its pid here. */
-const inner = (child: ChildProcess): number[] => (child.pid === undefined ? [] : spawnSync("pgrep", ["-P", String(child.pid)], { encoding: "utf8" }).stdout.split("\n").filter(Boolean).map(Number));
+/** Ends a joined process with all it started: the kernel ends a namespace whole when its first process ends. */
+function endWhole(child: ChildProcess): void {
+  if (child.pid === undefined || child.exitCode !== null || child.signalCode !== null) return;
+  const outer = childrenOf(child.pid)[0];
+  const first = outer === undefined ? undefined : childrenOf(outer)[0];
+  for (const pid of [first, outer, child.pid]) if (pid !== undefined) signal(pid, "SIGKILL");
+}
 
 /** A helper of ours run to its end: what it wrote and how it ended. */
 function finish(argv: readonly string[], input: string, ms: number): Promise<{ readonly code: number | null; readonly out: Buffer; readonly err: string }> {
   return new Promise((resolve) => {
-    const child = spawn(argv[0]!, argv.slice(1), { cwd: "/", env: ENV, stdio: ["pipe", "pipe", "pipe"] });
+    const child = spawn(argv[0]!, argv.slice(1), { cwd: "/", env: ENV, ...APART });
     const chunks: Buffer[] = [];
     let err = "";
     const timer = setTimeout(() => {
-      for (const pid of inner(child)) signal(pid, "SIGKILL");
-      child.kill("SIGKILL");
+      for (const pid of child.pid === undefined ? [] : childrenOf(child.pid)) signal(pid, "SIGKILL");
+      endWhole(child);
       child.stdout.destroy();
       child.stderr.destroy();
     }, ms);
@@ -190,7 +228,7 @@ class Caller {
   readonly ready: Promise<boolean>;
 
   constructor(command: readonly string[]) {
-    this.child = spawn(command[0]!, command.slice(1), { cwd: "/", env: ENV, stdio: ["pipe", "pipe", "pipe"] });
+    this.child = spawn(command[0]!, command.slice(1), { cwd: "/", env: ENV, ...APART });
     this.child.stderr!.on("data", (c: Buffer) => (this.#said = (this.#said + c.toString("utf8")).slice(-1000)));
     this.child.stdin!.on("error", () => undefined);
     this.ready = new Promise((resolve) => {
@@ -222,41 +260,44 @@ class Caller {
 
 export async function sandboxStage({ slot }: SandboxOptions): Promise<Stage> {
   if (slot === null) throw new Error("A server's sandbox needs root, to give each part a uid of its own");
-  const holder = spawn("unshare", ["--mount", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--", "python3", "-I", "-S", "-c", HOLDER], { cwd: "/", env: ENV, stdio: ["pipe", "pipe", "pipe"] });
+  const holder = spawn("unshare", ["--mount", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--", "python3", "-I", "-S", "-c", HOLDER], { cwd: "/", env: ENV, ...APART });
   let said = "";
   holder.stderr.on("data", (c: Buffer) => (said = (said + c.toString("utf8")).slice(-1000)));
   holder.stdin.on("error", () => undefined);
   const uids = [slot, callerOf(slot), databaseOf(slot)];
-  /** Every `nsenter` of ours that may still wait for its process. */
-  const entered = new Set<ChildProcess>();
-  const enter = (child: ChildProcess) => (entered.add(child), child.once("close", () => entered.delete(child)));
-  const end = (who: Slot) => {
-    if (!endAll(who.uid, entered)) throw new SlotUnclean(who.uid);
+  /** The programs of the check in hand. */
+  const programs = new Set<ChildProcess>();
+  const end = async (who: Slot) => {
+    if (who === slot) for (const child of programs) endWhole(child);
+    // Killed is not yet gone: a slow machine takes a moment over many.
+    for (let i = 0; processesOf(who.uid).length > 0; i++) {
+      if (i === 200) throw new SlotUnclean(who.uid);
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
   };
   const close = async () => {
     if (holder.exitCode !== null || holder.signalCode !== null) return;
     const ended = new Promise<void>((resolve) => holder.once("close", () => resolve()));
     // The namespaces' first process: with it the kernel ends whatever is left in there, and drops the disk.
-    for (const pid of inner(holder)) signal(pid, "SIGKILL");
+    for (const pid of childrenOf(holder.pid ?? -1)) signal(pid, "SIGKILL");
     const late = setTimeout(() => holder.kill("SIGKILL"), 1_000);
     await ended;
     clearTimeout(late);
-    for (const each of uids) end(each);
+    for (const each of uids) await end(each);
   };
   const ready = await firstLine(holder, 10_000);
-  const inside = inner(holder)[0] ?? 0;
+  const inside = childrenOf(holder.pid ?? -1)[0] ?? 0;
   if (ready?.trim() !== "ready" || inside <= 1) {
     await close();
     throw new Error(`The server sandbox did not start: ${said.trim() || "it said nothing"}`);
   }
 
-  const as = (who: Slot, argv: readonly string[], limits: { readonly files: number; readonly processes: number; readonly fileBytes: number; readonly cpuSeconds: number }): string[] =>
-    sandboxed(argv, { limits: { timeMs: 60_000, memoryMb: MEMORY_MB }, addressSpace: false, slot: who, join: inside, process: limits });
+  const as = (who: Slot, argv: readonly string[], limits: { readonly files: number; readonly processes: number; readonly fileBytes: number; readonly cpuSeconds: number }, driver?: string): string[] =>
+    sandboxed(argv, { limits: { timeMs: 60_000, memoryMb: MEMORY_MB }, addressSpace: false, slot: who, join: inside, process: limits, ...(driver === undefined ? {} : { measure: true, driver }) });
   const asRoot = (argv: readonly string[]): string[] => ["nsenter", "-t", String(inside), "--mount", "--net", "--ipc", "--uts", "--pid", "--", ...argv];
 
   // Its processor time is what it needs to ask, and it asks for a whole submission.
   const caller = new Caller(as(callerOf(slot), [process.execPath, "--max-old-space-size=128", fileURLToPath(new URL("./call-child.js", import.meta.url))], { files: 128, processes: 64, fileBytes: 0, cpuSeconds: 60 }));
-  enter(caller.child);
   if (!(await caller.ready)) {
     await close();
     throw new Error(`The caller did not start in the server sandbox: ${caller.said()}`);
@@ -266,7 +307,7 @@ export async function sandboxStage({ slot }: SandboxOptions): Promise<Stage> {
     port: PORT,
     dir: DIR,
     async fresh(files, packages) {
-      end(slot);
+      await end(slot);
       const made = await finish(asRoot(["python3", "-I", "-S", "-c", FRESH]), JSON.stringify({ dir: DIR, uid: slot.uid, gid: slot.gid, files, links: packageLinks(packages) }), SLACK_MS);
       if (made.out.toString("utf8") !== "done") throw new Error(`The project's folder could not be made: ${made.err.trim().slice(-300)}`);
     },
@@ -276,18 +317,22 @@ export async function sandboxStage({ slot }: SandboxOptions): Promise<Stage> {
     },
     spawn(argv, env) {
       const [node, ...rest] = argv;
-      const command = as(slot, ["env", `--chdir=${DIR}`, node!, `--max-old-space-size=${MEMORY_MB / 2}`, ...rest], PROCESS);
-      const child = spawn(command[0]!, command.slice(1), { cwd: "/", env: { ...env }, stdio: ["pipe", "pipe", "pipe"] });
-      enter(child);
+      const command = as(slot, [node!, `--max-old-space-size=${MEMORY_MB / 2}`, ...rest], PROCESS, FIRST);
+      const child = spawn(command[0]!, command.slice(1), { cwd: "/", env: { ...env }, ...APART });
+      programs.add(child);
+      child.once("close", () => programs.delete(child));
       let over: "memory" | null = null;
-      const kill = () => void endAll(slot.uid, entered);
+      const kill = () => endWhole(child);
       const watch = setInterval(() => {
         if (memoryOf(slot.uid) <= MEMORY_MB) return;
         over = "memory";
         kill();
       }, WATCH_MS);
       child.once("exit", () => clearInterval(watch)).once("error", () => clearInterval(watch));
-      return { child, stop: () => inner(child).forEach((pid) => signal(pid, "SIGTERM")), kill, over: () => over };
+      return { child, stop: () => {
+        const first = firstOf(child);
+        if (first > 0) signal(first, "SIGTERM");
+      }, kill, over: () => over };
     },
     async listening() {
       const at = await caller.ask({ port: PORT }, SLACK_MS);
