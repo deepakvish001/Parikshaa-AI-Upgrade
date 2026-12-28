@@ -1,13 +1,13 @@
-A tiny float has 1 sign bit, then `E` exponent bits, then `M` fraction bits. Read as whole numbers these three parts are `s`, `e` and `f`. With $bias = 2^{E-1} - 1$ the size of the number is
+A tiny float has 1 sign bit, then `E` exponent bits, then `M` fraction bits. Read as whole numbers these three parts are `s`, `e` and `f`. With $\mathrm{bias} = 2^{E-1} - 1$ the size of the number is
 
-- for $e \ge 1$: $(1 + \frac{f}{2^M}) \cdot 2^{e - bias}$
-- for $e = 0$: $\frac{f}{2^M} \cdot 2^{1 - bias}$
+- for $e \ge 1$: $(1 + \frac{f}{2^M}) \cdot 2^{e - \mathrm{bias}}$
+- for $e = 0$: $\frac{f}{2^M} \cdot 2^{1 - \mathrm{bias}}$
 
 and it is negative when `s` is 1. The second line gives 0 and the smallest numbers, evenly spaced. This format has **no infinity and no "not a number"**: the largest `e` holds ordinary numbers too.
 
 The **code** of the number is all its bits read as one whole number:
 
-$$code = s \cdot 2^{E+M} + e \cdot 2^M + f$$
+$$\mathrm{code} = s \cdot 2^{E+M} + e \cdot 2^M + f$$
 
 You get ordinary numbers `x` and must store each one as the **nearest** number of the format:
 
