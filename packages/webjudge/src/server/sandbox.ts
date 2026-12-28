@@ -136,13 +136,17 @@ const signal = (pid: number, name: NodeJS.Signals) => {
  * again until none is left. `nsenter` stops itself when its child is stopped, and must go on to see it end.
  */
 function endAll(uid: number, entered: Iterable<ChildProcess>): boolean {
-  for (let round = 0; round < 200; round++) {
-    const all = processesOf(uid);
-    for (const { pid } of all) signal(pid, "SIGSTOP");
-    // Those that were forked between the look and the stop are seen by a second look.
-    for (const { pid } of processesOf(uid)) signal(pid, "SIGKILL");
+  for (let round = 0; round < 100; round++) {
+    // Until a look finds none it has not stopped: whoever forks is stopped with what it made.
+    const stopped = new Set<number>();
+    for (let look = 0; look < 50; look++) {
+      const running = processesOf(uid).filter((p) => !stopped.has(p.pid));
+      if (running.length === 0) break;
+      for (const { pid } of running) signal(pid, "SIGSTOP"), stopped.add(pid);
+    }
+    for (const pid of stopped) signal(pid, "SIGKILL");
     for (const child of entered) if (child.pid !== undefined && child.exitCode === null && child.signalCode === null) signal(child.pid, "SIGCONT");
-    if (all.length === 0) return true;
+    if (stopped.size === 0) return true;
   }
   return false;
 }
@@ -200,9 +204,13 @@ class Caller {
     });
   }
 
+  said(): string {
+    return this.#said.trim().slice(-300) || "it said nothing";
+  }
+
   /** Null when the caller itself has not answered in time: the learner's program has the machine to itself. */
   ask(order: object, ms: number): Promise<unknown> {
-    if (this.child.exitCode !== null || this.child.signalCode !== null) return Promise.reject(new Error(`The caller stopped: ${this.#said.trim().slice(-300)}`));
+    if (this.child.exitCode !== null || this.child.signalCode !== null) return Promise.reject(new Error(`The caller stopped: ${this.said()}`));
     const id = this.#next++;
     return new Promise((resolve) => {
       const timer = setTimeout(() => (this.#waiting.delete(id), resolve(null)), ms);
@@ -251,7 +259,7 @@ export async function sandboxStage({ slot }: SandboxOptions): Promise<Stage> {
   enter(caller.child);
   if (!(await caller.ready)) {
     await close();
-    throw new Error("The caller did not start in the server sandbox");
+    throw new Error(`The caller did not start in the server sandbox: ${caller.said()}`);
   }
 
   return {
