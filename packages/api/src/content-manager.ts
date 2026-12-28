@@ -12,7 +12,7 @@ import { collectMedia } from "./content-media-refs.js";
  * body, counts by type and state, an item with its report).
  */
 
-export const CONTENT_ITEM_TYPES = ["dsa", "sql", "mcq", "lesson"] as const;
+export const CONTENT_ITEM_TYPES = ["dsa", "sql", "web", "mcq", "lesson"] as const;
 export type ContentItemType = (typeof CONTENT_ITEM_TYPES)[number];
 export const CONTENT_ITEM_STATES = ["draft", "published", "changed"] as const;
 export type ContentItemState = (typeof CONTENT_ITEM_STATES)[number];
@@ -105,9 +105,9 @@ export class ContentManager {
 /** The language an item may lack in the list's filter (owner, 16 Dec: content is English and Hinglish). */
 export const HINGLISH = "hi-Latn";
 
-const STORE_TYPE: Record<ContentItemType, ContentType> = { dsa: "dsa-problem", sql: "sql-problem", mcq: "mcq", lesson: "lesson" };
+const STORE_TYPE: Record<ContentItemType, ContentType> = { dsa: "dsa-problem", sql: "sql-problem", web: "web-problem", mcq: "mcq", lesson: "lesson" };
 /** The list's type words: `dsa`, `sql`, `mcq`, `lesson`; a project or a system-design case as the store names it. */
-export const shortType = (type: string): string => (type === "dsa-problem" ? "dsa" : type === "sql-problem" ? "sql" : type);
+export const shortType = (type: string): string => (type === "dsa-problem" ? "dsa" : type === "sql-problem" ? "sql" : type === "web-problem" ? "web" : type);
 
 export interface ContentItemFilter {
   readonly type?: ContentItemType | undefined;

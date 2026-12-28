@@ -28,6 +28,12 @@ import {
   type ProblemLevel,
   type ProblemQA,
   type CodeQuestion,
+  decodeWebFiles,
+  encodeWebFiles,
+  isWebQuestion,
+  submittedFiles,
+  WEB_LANGUAGE,
+  webSetupOf,
   type OrgId,
   type Question,
   type TextLanguage,
@@ -396,6 +402,14 @@ export const SUBMIT_WALL_MS = 60_000;
  */
 export const SUBMIT_STOP: StopRule = { afterFailures: 1, wallMs: SUBMIT_WALL_MS };
 
+/**
+ * A web problem's Submit runs every check whatever fails: a learner sees which parts of the page stand and which do not,
+ * and the browser that opened for the first check does the rest at little cost. Only the time stops it.
+ */
+export const WEB_SUBMIT_STOP: StopRule = { wallMs: SUBMIT_WALL_MS, timeLimits: 3 };
+/** One check's own time on the web judge, its page's opening included. */
+export const WEB_CHECK_LIMITS_MS = 10_000;
+
 export interface Verdict {
   readonly status: string;
   readonly passed: number;
@@ -457,7 +471,8 @@ export interface LevelCounts {
 /** Problems by subject: code but SQL, SQL, and the rest (multiple choice, short and numeric answers, lesson quizzes). */
 export const PROGRESS_SUBJECTS = ["dsa", "sql", "mcq"] as const;
 export type ProgressSubject = (typeof PROGRESS_SUBJECTS)[number];
-export const subjectOf = (p: Pick<ProblemBrief, "kind" | "languages">): ProgressSubject => (p.kind !== "code" ? "mcq" : p.languages.includes("sql") ? "sql" : "dsa");
+/** Null for a web problem: Code Studio has a page and a count of its own, and none of these three is it. */
+export const subjectOf = (p: Pick<ProblemBrief, "kind" | "languages">): ProgressSubject | null => (p.kind !== "code" ? "mcq" : p.languages.includes(WEB_LANGUAGE) ? null : p.languages.includes("sql") ? "sql" : "dsa");
 
 export interface ProgressView {
   readonly solved: LevelCounts;
@@ -586,6 +601,20 @@ export interface Talk {
   readonly hide: (orgId: OrgId, id: string, hidden: boolean, by: string) => Promise<void>;
   readonly erased: (orgId: OrgId) => void;
 }
+
+/** What the web judge is sent for a learner's answer: their files, with the problem's own read-only ones put back. */
+function webSource(question: CodeQuestion, answer: string): string {
+  const setup = webSetupOf(question);
+  if (setup === null) throw new PracticeError("not_practicable", "This problem's files could not be read");
+  const sent = decodeWebFiles(answer);
+  if (sent === null) throw new PracticeError("invalid", "These are not a web problem's files");
+  const files = submittedFiles(setup, sent);
+  if ("problem" in files) throw new PracticeError("invalid", files.problem);
+  return encodeWebFiles(files.files);
+}
+
+/** A draft's saves: the Studio sends one every few seconds while the learner types. */
+const DRAFT_SAVES = { perSecond: 0.5, burst: 20 };
 
 export class PracticeService {
   readonly #store: PracticeStore;
@@ -862,7 +891,7 @@ export class PracticeService {
     if (contest === null) throw new PracticeError("not_found", "No such problem");
     const hidden = await this.#store.problemBySlug(practiceStaff(site.orgId), slug, read);
     // A stage test's problem is met in its attempt alone, whatever a contest names.
-    if (hidden === null || hidden.reserved === true || !contest.problemIds.includes(hidden.id)) throw new PracticeError("not_found", "No such problem");
+    if (hidden === null || hidden.reserved === true || isWebQuestion(hidden.question) || !contest.problemIds.includes(hidden.id)) throw new PracticeError("not_found", "No such problem");
     return { problem: hidden, contest };
   }
 
@@ -1341,7 +1370,7 @@ export class PracticeService {
       checker: options.ownInput === true && prepared.checker.kind === "custom" ? { kind: "exact" } : prepared.checker,
       ...(prepared.resultMarker === undefined ? {} : { resultMarker: prepared.resultMarker }),
       // The language's own time limit where the question gives one (P35g): the runner's request holds no other.
-      ...(question.limits === undefined ? {} : { limits: limitsFor(question, answer.language) }),
+      ...(isWebQuestion(question) ? { limits: { timeMs: WEB_CHECK_LIMITS_MS } } : question.limits === undefined ? {} : { limits: limitsFor(question, answer.language) }),
       ...(options.stop === undefined ? {} : { stop: options.stop }),
     }, lane);
   }
@@ -1360,6 +1389,7 @@ export class PracticeService {
   /** The same on a problem the caller has opened to the learner by a rule of its own (a stage test's attempt). */
   async runOn(learner: Learner, problem: PracticeProblem, answer: CodeAnswer, input: string | undefined, lane: JudgeLane) {
     const question = this.#code(problem, answer.language);
+    if (isWebQuestion(question)) throw new PracticeError("not_practicable", "A web problem runs in the browser; Submit is judged here");
     this.#limit(this.#runs, learner.id);
     // The visible tests, from the row: Run never reads storage.
     const samples = sampleTests(question);
@@ -1465,7 +1495,8 @@ export class PracticeService {
       const tests = await this.#tests.testsOf(orgId, question);
       if (tests.length === 0) throw new PracticeError("not_practicable", "This problem has no tests to check an answer against");
       // Stopped at the first failing test, or once the tests together take SUBMIT_WALL_MS (SUBMIT_STOP).
-      const result = await this.#run(question, code, tests, lane, { stop: SUBMIT_STOP });
+      const web = isWebQuestion(question);
+      const result = await this.#run(question, web ? { ...code, source: webSource(question, answer) } : code, tests, lane, { stop: web ? WEB_SUBMIT_STOP : SUBMIT_STOP });
       verdict = this.#codeVerdict(tests, result);
     } else if (question.kind === "mcq" || question.kind === "numeric") {
       stored = answer;
@@ -1542,6 +1573,23 @@ export class PracticeService {
       cases,
       stopped: result.stopped ?? null,
     };
+  }
+
+  readonly #draftSaves = new RateLimiter(DRAFT_SAVES);
+
+  /** The code the learner has open on a problem, as their account keeps it. */
+  async codeDraft(site: PracticeSite, learner: Learner, slug: string): Promise<{ readonly source: string; readonly updatedAt: string } | null> {
+    const { problem } = await this.#find(site, slug, undefined);
+    return this.#store.codeDraft(practiceLearner(site.orgId, learner.id), problem.id);
+  }
+
+  /** Keeps it; a web problem's must be files it could be answered with. */
+  async saveCodeDraft(site: PracticeSite, learner: Learner, slug: string, source: string): Promise<string> {
+    const { problem } = await this.#find(site, slug, undefined);
+    if (problem.question.kind !== "code") throw new PracticeError("not_practicable", "This problem is not answered in code");
+    this.#limit(this.#draftSaves, learner.id);
+    if (isWebQuestion(problem.question)) webSource(problem.question, source);
+    return this.#store.saveCodeDraft(practiceLearner(site.orgId, learner.id), problem.id, source);
   }
 
   /** The learner's own submissions of a problem, newest first, with their code. */

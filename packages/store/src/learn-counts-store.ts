@@ -17,7 +17,7 @@ export interface LearnCounts {
   readonly plans: number;
   /** Distinct (learner, code problem) pairs with a passed submission (an MCQ answered right is not a problem solved). */
   readonly problemsSolved: number;
-  /** Published code problems: an MCQ is a quiz, not a problem (owner, 17 Dec 2026). */
+  /** Published code problems, web problems (0121: a switch of their own) apart: an MCQ is a quiz, not a problem (owner, 17 Dec 2026). */
   readonly problems: number;
   readonly lessons: number;
 }
@@ -36,7 +36,7 @@ export class LearnCountsStore {
                 (SELECT count(*)::int FROM prep_plans WHERE org_id = $1) AS plans,
                 (SELECT count(*)::int FROM (SELECT DISTINCT s.learner_id, s.problem_id FROM practice_submissions s JOIN practice_problems p ON p.org_id = s.org_id AND p.id = s.problem_id
                                                WHERE s.org_id = $1 AND s.status = 'passed' AND ${CODE_PROBLEM_SQL("p")}) x) AS "problemsSolved",
-                (SELECT count(*)::int FROM practice_problems p WHERE p.org_id = $1 AND p.published AND ${CODE_PROBLEM_SQL("p")}) AS problems,
+                (SELECT count(*)::int FROM practice_problems p WHERE p.org_id = $1 AND p.published AND ${CODE_PROBLEM_SQL("p")} AND p.question_language IS DISTINCT FROM 'web') AS problems,
                 (SELECT count(*)::int FROM prep_lessons WHERE org_id = $1 AND published) AS lessons`,
         [orgId],
       ),
@@ -68,7 +68,7 @@ export class LearnCountsStore {
         // Each distinct tag is turned into its slug once, not once a problem it is on (MATERIALIZED keeps it so: inlined,
         // the expression would be worked out again for every row and every filter).
         `WITH raw AS (
-           SELECT p.id, t.tag FROM practice_problems p CROSS JOIN LATERAL unnest(p.tags) AS t(tag) WHERE p.org_id = $1 AND p.published
+           SELECT p.id, t.tag FROM practice_problems p CROSS JOIN LATERAL unnest(p.tags) AS t(tag) WHERE p.org_id = $1 AND p.published AND p.question_language IS DISTINCT FROM 'web'
               -- As the list they open: code problems; quiz questions only of a site that has nothing else.
               AND (p.question_kind = 'code' OR NOT EXISTS (SELECT 1 FROM practice_problems c WHERE c.org_id = $1 AND c.published AND c.question_kind = 'code'))
          ), slugs AS MATERIALIZED (

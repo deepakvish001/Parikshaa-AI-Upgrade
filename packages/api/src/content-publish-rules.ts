@@ -60,7 +60,7 @@ export interface PublishRuleOptions {
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
-const PROBLEMS: readonly ContentType[] = ["dsa-problem", "sql-problem", "mcq"];
+const PROBLEMS: readonly ContentType[] = ["dsa-problem", "sql-problem", "web-problem", "mcq"];
 const TRACE_SCHEMAS = new Set(["parikshaa.visual/trace@1", "parikshaa.visual/frames@1"]);
 
 /** The item's visuals: a DSA problem's list, a lesson's one per section. */

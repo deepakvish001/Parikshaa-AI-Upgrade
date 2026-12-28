@@ -6,6 +6,9 @@ import {
   questionId,
   validateQuestion,
   VISUAL_LIMITS,
+  isWebQuestion,
+  WEB_LANGUAGE,
+  webFileKind,
   type CodeQuestion,
   type ProblemExtras,
   type ProblemExtrasText,
@@ -37,11 +40,12 @@ import {
 import { canonicalJson } from "./content-bundle.js";
 import { defaultSet, type Built, type BuiltTest } from "./content-gates.js";
 import { extrasOf } from "./content-extras.js";
+import { webSetup } from "./content-rules.js";
 import { collectMedia } from "./content-media-refs.js";
 import { localizeItem } from "./content-text.js";
 import { currentVisuals, traceVisualsOf } from "./content-visuals.js";
 import { newlinesAsSpaces } from "./linear-text.js";
-import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, Level, LessonItem, LessonSection, LessonTextOverlay, McqItem, ProblemTextOverlay, SqlItem, Tags, Visual } from "./content/types.js";
+import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, Level, LessonItem, LessonSection, LessonTextOverlay, McqItem, ProblemTextOverlay, SqlItem, Tags, Visual, WebItem } from "./content/types.js";
 import type { KeptTests } from "./test-sets.js";
 
 /**
@@ -609,6 +613,39 @@ function sql(original: SqlItem, built: Built, format: TextFormat, said: Said): P
 }
 
 /**
+ * A web problem: a code question in the language `web`. Its row holds the starter's files and the checks; the reference
+ * and the wrong answers stay in the item (the reference's changed files are in the editorial, behind its lock).
+ */
+function web(item: WebItem, built: Built, format: TextFormat): ProblemProjection {
+  const question: CodeQuestion = {
+    id: questionId(item.slug),
+    kind: "code",
+    stem: item.statement,
+    maxScore: 10,
+    rubric: [],
+    language: WEB_LANGUAGE,
+    languages: [WEB_LANGUAGE],
+    starters: { [WEB_LANGUAGE]: JSON.stringify(webSetup(item)) },
+    ...testsOf(built),
+  };
+  const code = item.reference.map((f) => ({ lang: WEB_FENCE[webFileKind(f.path)], src: f.content }));
+  const editorial = item.editorial.includes("[[code-tabs]]") ? item.editorial : `${item.editorial.trimEnd()}\n\n[[code-tabs]]\n`;
+  return {
+    slug: item.slug,
+    title: item.title,
+    question,
+    difficulty: item.difficulty,
+    tags: tagsOf(item.tags),
+    editorial: editorialText(editorial, code, [], format, NONE_DRAWN),
+    hint: item.hints[0] ?? "",
+    level: item.level,
+    extras: extrasOf(item),
+  };
+}
+
+const WEB_FENCE: Readonly<Record<ReturnType<typeof webFileKind>, string>> = { html: "html", css: "css", js: "javascript", json: "json", svg: "html", txt: "text" };
+
+/**
  * The extras' text in one language, as its overlay keeps it (`ProblemTextOverlay.extras`): the same lists in the same
  * order, text only (never the predict's answer, a slug, a link or a company); undefined when there is none.
  */
@@ -823,8 +860,8 @@ function lesson(original: LessonItem, format: TextFormat, said: Said, visuals: r
  * the live row).
  */
 export function shownText(type: ContentType, original: unknown): string {
-  if (type === "dsa-problem") {
-    const item = defaultSet(original as DsaItem);
+  if (type === "dsa-problem" || type === "web-problem") {
+    const item = defaultSet(original as DsaItem | WebItem);
     return `${item.title}\n${item.statement}`;
   }
   if (type === "sql-problem" || type === "mcq") {
@@ -868,6 +905,7 @@ function projectSaying(type: ContentType, item: unknown, built: Built, format: T
   const drawn = live.size === 0 ? drawnOf(visuals) : new Set([...drawnOf(visuals), ...live]);
   if (type === "dsa-problem") return { kind: "problem", problem: dsa(item as DsaItem, built, format, drawn), visuals, media };
   if (type === "sql-problem") return { kind: "problem", problem: sql(item as SqlItem, built, format, said), visuals: [], media };
+  if (type === "web-problem") return { kind: "problem", problem: web(item as WebItem, built, format), visuals: [], media };
   if (type === "mcq") return { kind: "problem", problem: mcq(item as McqItem, built, said), visuals: [], media };
   if (type === "lesson") return lesson(item as LessonItem, format, said, visuals, media, drawn);
   return { kind: "none", reason: NOT_ON_LEARN[type] ?? "Learn cannot show this yet." };
@@ -948,7 +986,7 @@ export function mediaOf(type: ContentType, item: unknown, built: unknown): ItemM
 }
 
 /** The types with a page on Learn. */
-const LEARN_PAGES: readonly ContentType[] = ["dsa-problem", "sql-problem", "mcq", "lesson"];
+const LEARN_PAGES: readonly ContentType[] = ["dsa-problem", "sql-problem", "web-problem", "mcq", "lesson"];
 
 /**
  * The gates' tests with each literal test's explanation in the item's language (F1 §3.5): the gates built them from
@@ -1202,7 +1240,7 @@ export function trackTexts(
 }
 
 /** The types whose page has search fields (CONTENT-FORMAT §2j): the four Learn shows. */
-const SEO_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "mcq", "lesson"];
+const SEO_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "web-problem", "mcq", "lesson"];
 
 /**
  * An item's search fields as its page keeps them (`seo`, migration 0090; tracker 142w), English only: null for an item
@@ -1227,7 +1265,10 @@ export function projectionProblems(projection: Projection): GateProblem[] {
   const out: GateProblem[] = [];
   const problem = (p: ProblemProjection, what: string) => {
     if (p.title.length > 160) out.push({ gate: "store", message: `${what}: the title is over 160 characters` });
-    for (const x of validateQuestion(p.question, what)) out.push({ gate: "store", message: `${x.path}: ${x.message}` });
+    // `web` is a language of Learn's alone: an exam's question may not offer it, which is all its own rule would say here
+    // (its files and checks were read by gate 2).
+    const web = isWebQuestion(p.question);
+    for (const x of validateQuestion(p.question, what)) if (!web || !/\.(?:language|starters\.web)$/.test(x.path)) out.push({ gate: "store", message: `${x.path}: ${x.message}` });
   };
   if (projection.kind === "problem") problem(projection.problem, "problem");
   if (projection.kind === "lesson") {

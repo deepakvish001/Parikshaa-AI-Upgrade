@@ -783,6 +783,8 @@ export class PracticeStore {
       await tx.query(`DELETE FROM learn_announcement_dismissals WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       // What they liked and disliked (0100); their likes of posts go with learn-social-store.ts, which counts them too.
       await tx.query(`DELETE FROM learn_reactions WHERE org_id = $1 AND learner_id = $2 AND kind <> 'comment'`, [orgId, learnerId]);
+      // The code they had open on a problem (0121).
+      await tx.query(`DELETE FROM learn_code_drafts WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       await tx.query(`DELETE FROM prep_profiles WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
       // Their study itself goes too (plan row 47; migration 0054): plan, cards,
       // lists, focus, coins, credits, ratings, shares, stories and reports.
@@ -996,6 +998,26 @@ export class PracticeStore {
   /** The published course's code problems, numbered in its order (course-order.ts), kept with the list while `problemListStamp` stays the same. */
   async courseOrder(scope: PracticeScope, track: string, chapters: readonly CourseChapter[], titled: readonly CourseModule[] = []): Promise<CourseOrder | null> {
     return scoped(this.#sql, scope, (tx) => readCourseOrder(tx, scope.orgId, track, chapters, titled));
+  }
+
+  /** The code a learner has open on a problem, as last kept with their account (0121); null for none. */
+  async codeDraft(scope: Extract<PracticeScope, { readonly actor: "learner" }>, problemId: string): Promise<{ readonly source: string; readonly updatedAt: string } | null> {
+    const [row] = await scoped(this.#sql, scope, (tx) =>
+      tx.query<{ source: string; updated_at: string | Date }>(`SELECT source, updated_at FROM learn_code_drafts WHERE org_id = $1 AND learner_id = $2 AND problem_id = $3`, [scope.orgId, scope.learnerId ?? null, problemId]),
+    );
+    return row === undefined ? null : { source: row.source, updatedAt: new Date(row.updated_at).toISOString() };
+  }
+
+  /** Keeps it, over what was kept before: the last save counts. When it was kept. */
+  async saveCodeDraft(scope: Extract<PracticeScope, { readonly actor: "learner" }>, problemId: string, source: string): Promise<string> {
+    const [row] = await scoped(this.#sql, scope, (tx) =>
+      tx.query<{ updated_at: string | Date }>(
+        `INSERT INTO learn_code_drafts (org_id, learner_id, problem_id, source) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (org_id, learner_id, problem_id) DO UPDATE SET source = EXCLUDED.source, updated_at = now() RETURNING updated_at`,
+        [scope.orgId, scope.learnerId ?? null, problemId, source],
+      ),
+    );
+    return new Date(row!.updated_at).toISOString();
   }
 
   /** Where all that the problem list keeps stands: the problems with their titles, and the course's order. */

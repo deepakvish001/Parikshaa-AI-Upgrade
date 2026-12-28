@@ -544,6 +544,47 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
   );
 
   routes.get(
+    "/practice/:site/problems/:problem/draft",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "My unfinished code on a problem",
+        description: "What the page last kept with the account: the source, or a web problem's files as JSON (`{files: {path: text}}`). Both null for none.",
+        security: LEARNER,
+        params: problemParams,
+        response: { 200: z.object({ source: z.string().nullable(), updatedAt: z.string().nullable() }), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const site = await siteOf(request);
+      const learner = await learnerOf(site, request, reply);
+      if (learner === null) return;
+      return reply.send((await practice.codeDraft(site, learner, request.params.problem)) ?? { source: null, updatedAt: null });
+    },
+  );
+
+  routes.put(
+    "/practice/:site/problems/:problem/draft",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "Keep my unfinished code on a problem",
+        description: "The last save counts. A web problem's must be its files as JSON.",
+        security: LEARNER,
+        params: problemParams,
+        body: z.object({ source: z.string().max(262_144) }),
+        response: { 200: z.object({ updatedAt: z.string() }), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const site = await siteOf(request);
+      const learner = await learnerOf(site, request, reply);
+      if (learner === null) return;
+      return reply.send({ updatedAt: await practice.saveCodeDraft(site, learner, request.params.problem, request.body.source) });
+    },
+  );
+
+  routes.get(
     "/practice/:site/problems/:problem/comments",
     { schema: { tags: PRACTICE, summary: "A problem's discussion, for the older pages", security: LEARNER, params: problemParams, response: { 200: z.object({ comments: z.array(comment).readonly() }), ...refusals } } },
     async (request, reply) => {

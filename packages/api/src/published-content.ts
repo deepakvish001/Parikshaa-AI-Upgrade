@@ -1,5 +1,6 @@
 import { tagSlug, type OrgId } from "@parikshaa/core";
 import { practiceLearner, type CourseOrder, type LessonBrief, type PracticeStore, type PrepStore, type ProblemBrief, type TextTitles, type Track } from "@parikshaa/store";
+import { WEB_LANGUAGE } from "@parikshaa/core";
 import { COURSE_CHAPTERS, COURSE_MODULES, COURSE_TRACK } from "./course-problems.js";
 import { curriculumPlaces, type ModulePlace } from "./curriculum-places.js";
 import { patternsOf } from "./patterns.js";
@@ -97,6 +98,9 @@ export function publishedProblems(store: PracticeStore, now?: () => number): Sta
   });
 }
 
+/** The slug of the web problems' track (docs/content/WEB-PROBLEM.md). */
+export const WEB_TRACK = "web";
+
 /** Everything a site's tracks show, but the learner's standing. */
 export interface PublishedTracks {
   /** Each with its modules, items, language and texts in other languages. */
@@ -120,7 +124,7 @@ export function publishedTracks(practice: PracticeStore, prep: PrepStore, now?: 
     stamp: (orgId) => prep.publishedStamp(practiceLearner(orgId, null)),
     read: async (orgId) => {
       const scope = practiceLearner(orgId, null);
-      const [tracks, briefs, lessons, problemTitles, lessonTitles, quizzes] = await Promise.all([
+      const [allTracks, briefs, lessons, problemTitles, lessonTitles, quizzes] = await Promise.all([
         prep.tracks(scope, { withTranslations: true }),
         practice.problemBriefs(scope),
         prep.lessonBriefs(scope),
@@ -128,6 +132,9 @@ export function publishedTracks(practice: PracticeStore, prep: PrepStore, now?: 
         prep.lessonTitles(scope),
         prep.lessonQuizCounts(scope),
       ]);
+      // The web problems' track goes with them: while their switch is off no learner's scope reads one (migration 0121),
+      // and the track alone would be an empty course.
+      const tracks = briefs.some((p) => p.languages.includes(WEB_LANGUAGE)) ? allTracks : allTracks.filter((t) => t.slug !== WEB_TRACK);
       const named = new Set(tracks.flatMap((t) => t.modules.flatMap((m) => m.items.flatMap((i) => (i.problemId === null ? [] : [i.problemId])))));
       const written = new Map(lessons.map((l) => [l.id, l]));
       return {
