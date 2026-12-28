@@ -1,5 +1,7 @@
+import { sendRunner } from "./runner";
+
 export default function TokenCounter({ lastToken, onCall }) {
-  // Your code: give the next token, write its slip, and call the boatman 800 ms later.
+  // Your code: give the next token, write its slip, and send a runner to the boatman.
   return (
     <section className="counter">
       <label htmlFor="place">Where to</label>
