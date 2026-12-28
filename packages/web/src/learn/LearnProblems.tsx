@@ -691,7 +691,7 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
           <div className="pk-bar" role="search">
             <Finder
               label={t(PB.search)}
-              placeholder={fill(t(PB.searchIn), { n: count(all.length) })}
+              placeholder={fill(t(PB.searchIn), { n: count(within === null ? all.length : scope.length) })}
               value={text}
               onChange={(next) => {
                 setText(next);
