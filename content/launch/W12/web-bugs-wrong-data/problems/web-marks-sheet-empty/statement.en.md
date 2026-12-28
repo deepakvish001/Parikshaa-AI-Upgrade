@@ -6,7 +6,7 @@
 
 How it should work:
 
-| | |
+| Request | Answer |
 |---|---|
 | `GET /api/students/:id` | `200` and `{"roll": 1, "name": "Asha Kulkarni", "marks": [{"test": "Algebra", "date": "2026-11-08", "marks": 38, "outOf": 50}, …]}`, oldest test first |
 | `GET /api/tests/:id` | `200` and `{"title", "date", "outOf", "marks": [{"roll", "name", "marks"}, …]}`, by roll number |

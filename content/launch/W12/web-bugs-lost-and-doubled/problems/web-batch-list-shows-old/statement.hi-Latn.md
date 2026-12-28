@@ -8,7 +8,7 @@
 
 Kaise chalna chahiye:
 
-| | |
+| Request | Jawab |
 |---|---|
 | `GET /api/batches/:id/students` | `200` aur `[{"roll": 4, "name": "Deven Patil"}, …]`, roll number se; `id` hai `morning`, `evening` ya `weekend` |
 | `POST /api/batches/:id/students`, body `{"name": "Nida Siddiqui"}` | `201` aur `{"roll": 8, "name": "Nida Siddiqui", "batch": "weekend"}` |

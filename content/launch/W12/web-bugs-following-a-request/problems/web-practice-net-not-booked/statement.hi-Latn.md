@@ -6,7 +6,7 @@
 
 Server kya deta hai, aur phone app kya use karta hai:
 
-| | |
+| Request | Jawab |
 |---|---|
 | `GET /api/bookings` | `200` aur `[{"id": 1, "net": 1, "hour": "06:00", "name": "Tejas Bhosale"}, …]` |
 | `POST /api/bookings`, body `{"net": 2, "hour": "07:00", "name": "Sahil Shinde"}` | `201` aur booking apne `id` ke saath; hour liya hua ho to `409`; kuch kam ho to `400` |

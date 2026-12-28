@@ -8,7 +8,7 @@
 
 Kaise chalna chahiye:
 
-| | |
+| Request | Jawab |
 |---|---|
 | `POST /api/fees`, body `{"roll": 12, "amount": 2000}` | `201` aur `{"no": 241, "roll": 12, "name": "Asha Nair", "amount": 2000, "balance": 7000}` |
 | `GET /api/fees/241` | `200` aur wahi receipt ek baar aur |

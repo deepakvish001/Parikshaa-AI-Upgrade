@@ -6,7 +6,7 @@
 
 Kaise chalna chahiye:
 
-| | |
+| Request | Jawab |
 |---|---|
 | `POST /api/enquiries`, body `{"name": "Neha Verma", "phone": "98450 12345", "course": "Class 10 Maths"}` | `201` aur `{"id": 3, "name": "Neha Verma", "phone": "9845012345", "course": "Class 10 Maths"}` |
 | `GET /api/enquiries` | `200` aur list, sabse purani pehle |

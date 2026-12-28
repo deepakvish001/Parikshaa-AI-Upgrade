@@ -8,7 +8,7 @@
 
 Kaise chalna chahiye:
 
-| | |
+| Request | Jawab |
 |---|---|
 | `GET /api/trips` | `200` aur trips, sabse pehle jaane wali pehle, har ek me `id`, `seats` aur `left` |
 | `GET /api/trips/pune-final` | `200` aur trip apne `passengers` ke saath, booking ke order me |

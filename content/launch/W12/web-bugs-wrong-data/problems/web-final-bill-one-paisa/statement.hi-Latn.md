@@ -10,7 +10,7 @@
 
 **Pata lagao kyun, aur theek karo.** Jawabon me saare amounts poore paise me hain.
 
-| | |
+| Request | Jawab |
 |---|---|
 | `GET /api/bookings/108/bill` | `200` aur `{"no", "family", "date", "lines", "extras", "total", "slips"}`, lines `{"name", "plates", "rate", "paise"}`, extras `{"name", "paise"}` aur slips `{"family", "paise"}` |
 | `POST /api/bookings/109/extras`, body `{"name": "Diesel", "rupees": "1050.10"}` | `201` aur naya bill |

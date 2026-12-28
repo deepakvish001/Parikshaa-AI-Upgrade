@@ -6,7 +6,7 @@
 
 Kaise chalna chahiye:
 
-| | |
+| Request | Jawab |
 |---|---|
 | `GET /api/bookings` | `200` aur saari bookings, sabse paas ki date pehle |
 | `GET /api/bookings/2` | `200` aur booking `{"id": 2, "family": "Mishra", "event": "Wedding", "date": "2026-11-21", "hall": "Gomti Lawns", "plates": 300, "rate": 650, "advance": 50000, "status": "booked"}` |

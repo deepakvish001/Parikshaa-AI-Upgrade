@@ -6,7 +6,7 @@
 
 Kaise chalna chahiye:
 
-| | |
+| Request | Jawab |
 |---|---|
 | `POST /api/remarks/7`, body `{"text": "Homework not done", "call": true}` | `201` aur `{"id": 3, "date": "2026-11-10", "roll": 7, "text": "Homework not done", "call": true}` |
 | `GET /api/remarks` | `200` aur saare remarks, sabse naya pehle |

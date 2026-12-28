@@ -10,7 +10,7 @@
 
 **Find out why and repair it.** All amounts in answers are whole paise.
 
-| | |
+| Request | Answer |
 |---|---|
 | `GET /api/bookings/108/bill` | `200` and `{"no", "family", "date", "lines", "extras", "total", "slips"}`, with lines `{"name", "plates", "rate", "paise"}`, extras `{"name", "paise"}` and slips `{"family", "paise"}` |
 | `POST /api/bookings/109/extras` with `{"name": "Diesel", "rupees": "1050.10"}` | `201` and the new bill |

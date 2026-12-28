@@ -8,7 +8,7 @@
 
 Kaise chalna chahiye:
 
-| | |
+| Request | Jawab |
 |---|---|
 | `GET /api/scorecard` | `200` aur `{"match": "…", "total": 144, "batters": [{"id": 18, "name": "Imran Shaikh", "score": "41", "remark": "not out"}, …]}` |
 | `GET /api/top` | `200` aur `[{"name": "Joseph D'Souza", "runs": 57}, …]` |

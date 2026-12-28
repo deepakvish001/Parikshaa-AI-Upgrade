@@ -8,7 +8,7 @@
 
 How it should work:
 
-| | |
+| Request | Answer |
 |---|---|
 | `GET /api/scorecard` | `200` and `{"match": "…", "total": 144, "batters": [{"id": 18, "name": "Imran Shaikh", "score": "41", "remark": "not out"}, …]}` |
 | `GET /api/top` | `200` and `[{"name": "Joseph D'Souza", "runs": 57}, …]` |

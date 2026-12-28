@@ -6,7 +6,7 @@
 
 How it should work:
 
-| | |
+| Request | Answer |
 |---|---|
 | `GET /api/matches/today` | `200` and `{"id": 7, "date": "2026-11-08", "time": "09:30", "home": "Shivaji Cricket Club", "away": "Deolali Union", "overs": 40, "entry": 30}` |
 | `GET /api/matches/next` | `200` and the first match of a later day |

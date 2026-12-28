@@ -6,7 +6,7 @@
 
 **Find out why and repair it.**
 
-| | |
+| Request | Answer |
 |---|---|
 | `GET /api/batches` | `200` and the batches by time, each with `id`, `seats`, `students` (`roll`, `name`, in the order of their seats), `notice` and `version` |
 | `PUT /api/students/14/batch` with `{"batch": "noon"}` | `200` and `{"roll": 14, "name": "Sana Ansari", "batch": "noon", "slip": "M-…"}` |

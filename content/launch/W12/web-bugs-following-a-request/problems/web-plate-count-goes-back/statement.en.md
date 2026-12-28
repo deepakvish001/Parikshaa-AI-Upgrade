@@ -6,7 +6,7 @@
 
 How it should work:
 
-| | |
+| Request | Answer |
 |---|---|
 | `GET /api/bookings` | `200` and all bookings, the nearest date first |
 | `GET /api/bookings/2` | `200` and the booking `{"id": 2, "family": "Mishra", "event": "Wedding", "date": "2026-11-21", "hall": "Gomti Lawns", "plates": 300, "rate": 650, "advance": 50000, "status": "booked"}` |

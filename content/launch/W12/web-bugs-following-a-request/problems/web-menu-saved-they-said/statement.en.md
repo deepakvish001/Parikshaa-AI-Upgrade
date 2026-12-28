@@ -8,7 +8,7 @@
 
 How it should work:
 
-| | |
+| Request | Answer |
 |---|---|
 | `POST /api/menu` with `{"dish": "Kesar Phirni", "kind": "Sweet", "rate": 55}` | `201` and `{"id": 6, "dish": "Kesar Phirni", "kind": "Sweet", "rate": 55}` |
 | … with something missing or wrong | `400`, for a rate `{"error": "The rate is a whole number from 1 to 2000"}` |

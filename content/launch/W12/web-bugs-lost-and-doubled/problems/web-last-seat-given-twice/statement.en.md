@@ -8,7 +8,7 @@
 
 How it should work:
 
-| | |
+| Request | Answer |
 |---|---|
 | `GET /api/trips` | `200` and the trips, the earliest first, each with `id`, `seats` and `left` |
 | `GET /api/trips/pune-final` | `200` and the trip with its `passengers`, in the order of booking |
