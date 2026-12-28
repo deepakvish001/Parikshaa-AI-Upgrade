@@ -36,12 +36,12 @@ t = ints(1, 1, 60)[0]
 size, pairs = 0, 0
 for _ in range(t):
     n, m = ints(2, 1, 20000)
-    need(2 <= m <= 60, "m is from 2 to 60")
+    need(2 <= m <= 120, "m is from 2 to 120")
     size += n * m
     pairs += m * m
     for _ in range(n):
         ints(m + 1, 0, 7)
-need(size <= 300000, "the sum of n * m is at most 300000")
-need(pairs <= 4000, "the sum of m * m is at most 4000")
+need(size <= 450000, "the sum of n * m is at most 450000")
+need(pairs <= 15000, "the sum of m * m is at most 15000")
 
 need(AT == len(DATA), "extra lines at the end")

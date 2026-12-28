@@ -1,4 +1,4 @@
-Ek detective board game mein ek card chhupa hai aur `m` clue tokens mez par hain. Ek club ne `n` purane rounds likh rakhe hain: har clue ki value aur kaunsa card chhupa tha. Agle game mein player sirf **do** clues palat sakta hai. Kaunse do?
+Ek detective board game mein ek card chhupa hai aur `m` clue tokens mez par hain. Ek club ne `n` purane rounds likh rakhe hain: har clue ki value aur kaunsa card chhupa tha. Agle game mein player sirf **do** clues palat sakta hai. Kaunse do? Ek case mein 120 clues ho sakte hain, yaani 7140 jode, aur 3000 se zyada rounds.
 
 Purane rounds ke shares ko chances maano. Clue $X$ aur card $Y$ ke liye **information** bits mein hai
 

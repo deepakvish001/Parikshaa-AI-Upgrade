@@ -36,7 +36,7 @@ Coins 00, 01, 10, 11 girte hain, ek-ek baar, aur card 00 aur 11 par "same" kehta
 
 ### Brute force
 
-Har jode ke liye dictionaries lekar rounds par chalo. 60 clues aur 5,000 rounds par ye 1,770 jode aur lagbhag 9 million rounds ki ginti hai, plain Python mein dheema.
+Har jode ke liye dictionaries lekar rounds par chalo. 120 clues aur 3,600 rounds par ye 7,140 jode aur lagbhag 26 million rounds ki ginti hai, plain Python mein bahut dheema.
 
 ### Optimal
 

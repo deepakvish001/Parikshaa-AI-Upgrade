@@ -36,7 +36,7 @@ Coins fall 00, 01, 10, 11, once each, and the card says "same" for 00 and 11. If
 
 ### Brute force
 
-Walk over the rounds with dictionaries for every pair. With 60 clues and 5,000 rounds that is 1,770 pairs and almost 9 million rounds to count, slow in plain Python.
+Walk over the rounds with dictionaries for every pair. With 120 clues and 3,600 rounds that is 7,140 pairs and almost 26 million rounds to count, too slow in plain Python.
 
 ### Optimal
 
