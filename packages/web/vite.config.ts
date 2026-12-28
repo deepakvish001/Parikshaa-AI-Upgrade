@@ -29,6 +29,7 @@ export default defineConfig(({ command }) => ({
     alias: {
       "@parikshaa/core/browser": fileURLToPath(new URL("../core/src/browser.ts", import.meta.url)),
       // The dry-run player's own core (P25a), from source as the console reads it: no build of core needed first.
+      "@parikshaa/core/scene": fileURLToPath(new URL("../core/src/scene.ts", import.meta.url)),
       "@parikshaa/core/visual": fileURLToPath(new URL("../core/src/visuals.ts", import.meta.url)),
       // Core's marker helpers (Learn's visuals.tsx): from source while serving and testing; a build takes the built
       // module (package exports), a module apart from the browser barrel's own, which keeps the entry whole
