@@ -1,4 +1,4 @@
-College ke lost and found desk par bottles aur chargers ka dher lag jaata hai. **`script.js` likho** taaki student ka bheja hua har form board par ek slip ban jaaye, page dobara load hue bina.
+College ke lost and found desk par bottles aur chargers ka dher lag jaata hai. **`script.js` likho** taaki bheja hua har form board par slip ban jaaye, page dobara load hue bina.
 
 `#slip-form` ke fields ke names hain `thing`, `kind`, `finder`, `place` (chaar boxes) aur `kept`.
 
@@ -7,11 +7,11 @@ College ke lost and found desk par bottles aur chargers ka dher lag jaata hai. *
 **Slip** `#slips` me ek naya `<li>` hai, jisme isi order me chaar `<p>` hain:
 
 1. Cheez: `Blue steel bottle`
-2. Tick ki hui jagahein page ke order me, beech me comma aur space: `Seen at Canteen, Library`. Ek bhi tick na ho to: `Place not known`
+2. Tick ki hui jagahein, page ke order me, comma aur space ke saath: `Seen at Canteen, Library`. Ek bhi tick na ho to: `Place not known`
 3. Kind aur naam: `Bag or bottle, found by Kabir`
 4. `Kept with the desk` ya `Kept with the finder`
 
-Sabse nayi slip sabse **upar** aati hai, purani neeche. Type kiya text saada text hi rehta hai, chahe HTML jaisa lage, jaise `<b>Red</b>`.
+Nayi slip sabse **upar** aati hai. Type kiya text saada text hi rehta hai, `<b>Red</b>` bhi.
 
 **Uske baad** form waisa hi hai jaisa page khulte waqt tha (text khaali, boxes bina tick, `The desk` chuna hua), aur focus pehle field `What did you find?` me hai.
 

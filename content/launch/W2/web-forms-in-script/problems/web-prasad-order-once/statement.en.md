@@ -3,7 +3,7 @@ Last Diwali an impatient double click brought a family two laddu boxes. **Write 
 The locked `post.js` gives you `sendOrder(order, done)`:
 
 - `order`: an object with `name`, `item` and `pin`, the names of the form's fields.
-- `done`: a function of yours, which it calls half a second later as `done(error, receipt)`. For an accepted order `error` is `null` and `receipt` is a text like `P-101`. For one that is sent back, `error` is a text that says why.
+- `done`: a function of yours, which it calls two seconds later as `done(error, receipt)`. For an accepted order `error` is `null` and `receipt` is a text like `P-101`. For one that is sent back, `error` is a text that says why.
 
 **On sending** (button or Enter; the browser checks the fields first), the page does not load again, and `#problem` and `#receipt` become empty.
 

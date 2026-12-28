@@ -15,7 +15,7 @@ function setSending(sending) {
 
 **2. Bahar jaane ka ek hi raasta.** Form ka `submit` suno. Click aur Enter dono wahin se guzarte hain. Jab tak form ka send button disabled hai, browser Enter se bhi form nahi bhejta, isliye ye ek line dono ko rokti hai.
 
-**3. Samay ka order samjho.** `sendOrder` turant laut aata hai. Tumhara function aadhe second baad chalta hai:
+**3. Samay ka order samjho.** `sendOrder` turant laut aata hai. Tumhara function do second baad chalta hai:
 
 ```js
 sendOrder(order, (error, number) => {

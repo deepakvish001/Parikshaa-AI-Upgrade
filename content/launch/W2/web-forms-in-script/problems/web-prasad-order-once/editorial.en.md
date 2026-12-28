@@ -15,7 +15,7 @@ function setSending(sending) {
 
 **2. One way out.** Listen to `submit` on the form. A click and Enter both come through there. While the form's send button is disabled, the browser does not send the form with Enter either, so this one line stops both.
 
-**3. Understand the order of time.** `sendOrder` returns at once. Your function runs half a second later:
+**3. Understand the order of time.** `sendOrder` returns at once. Your function runs two seconds later:
 
 ```js
 sendOrder(order, (error, number) => {

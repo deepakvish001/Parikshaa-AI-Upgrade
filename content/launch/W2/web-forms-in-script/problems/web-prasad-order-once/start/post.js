@@ -1,7 +1,7 @@
 // The temple counter. This file is fixed.
 //
 // sendOrder(order, done) sends an order such as { name: "Asha", item: "Besan laddu", pin: "411002" }.
-// Half a second later it calls done(error, receipt):
+// Two seconds later it calls done(error, receipt):
 //   accepted:  done(null, "P-101")
 //   sent back: done("why it came back")
 //
@@ -35,6 +35,6 @@ const sendOrder = (() => {
         accepted += 1;
         done(null, `P-${100 + accepted}`);
       }
-    }, 500);
+    }, 2000);
   };
 })();

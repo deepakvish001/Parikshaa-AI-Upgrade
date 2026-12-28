@@ -1,6 +1,6 @@
 Bittu's lane plays 8 balls an innings. **Write `script.js`** so that the pad keeps the score.
 
-The locked `scoreboard.js` knows no buttons. It listens on `#match` for events that come up from inside `#pad`. **You send them:**
+The locked `scoreboard.js` knows no buttons. On `#match` it hears events that come up from inside `#pad`. **You send them:**
 
 | Event | When | `detail` |
 |---|---|---|
@@ -10,9 +10,9 @@ The locked `scoreboard.js` knows no buttons. It listens on `#match` for events t
 
 **The innings.** While it runs, the pad's buttons are enabled and `New innings` is `disabled`; when it is over, the other way round. At the end the focus goes to `New innings`, at a new start to the button `0`.
 
-**The dhol.** From 20 runs on, `scoreboard.js` sends `twenty-up` on `#match` after every ball. Call its `playDhol` only at the first one in each innings.
+**The dhol.** From 20 runs on, `scoreboard.js` sends `twenty-up` on `#match` after every ball. Call its `playDhol` only at the first in each innings.
 
-**`Commentary`** is off at first. A click switches it on (`aria-pressed="true"`) or off (`"false"`). While it is on, `sayBall`, also in `scoreboard.js`, hears each `ball` and writes one line.
+**`Commentary`** is off at first. A click switches it on (`aria-pressed="true"`) or off (`"false"`). While on, `sayBall` in `scoreboard.js` hears each `ball` and writes one line.
 
 **Keys.** `ArrowRight` and `ArrowLeft` move the focus to the next or previous button of the pad, and stop at its ends. For `Tab` the pad is one stop: the button that had the focus last, at first `0`.
 

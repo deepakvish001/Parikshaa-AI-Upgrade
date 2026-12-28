@@ -3,7 +3,7 @@ Pichhli Diwali par ek jaldbaaz double click ne ek parivaar ko laddu ke do dabbe 
 Locked `post.js` tumhe `sendOrder(order, done)` deti hai:
 
 - `order`: ek object jisme `name`, `item` aur `pin` hain, wahi naam jo form ke fields ke hain.
-- `done`: tumhara apna function, jise wo aadhe second baad `done(error, receipt)` karke bulata hai. Order le liya gaya to `error` `null` hai aur `receipt` `P-101` jaisa text. Lautaya gaya to `error` ek text hai jo wajah batata hai.
+- `done`: tumhara apna function, jise wo do second baad `done(error, receipt)` karke bulata hai. Order le liya gaya to `error` `null` hai aur `receipt` `P-101` jaisa text. Lautaya gaya to `error` ek text hai jo wajah batata hai.
 
 **Bhejte hi** (button ya Enter se; fields ki jaanch pehle browser karta hai) page dobara load nahi hota, aur `#problem` aur `#receipt` khaali ho jaate hain.
 
