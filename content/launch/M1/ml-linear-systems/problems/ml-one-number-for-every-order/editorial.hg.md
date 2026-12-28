@@ -37,7 +37,7 @@ Har order ke liye ghante phir se nikalo. 150 items mein ye ek order ke dus lakh 
 
 ### Optimal
 
-Cost order ke saath usi hisaab se badhti hai, isliye har item ka ek daam hai. In daamon par tareeke j ka ek ghanta c_j ka hai. Ye `A` ke har column ki ek equation hai: transposed table ke saath ek baar solve karo. Phir har order bas daam guna ginti ka sum hai.
+Cost order ke saath usi hisaab se badhti hai, isliye har item ka ek daam hai. In daamon par tareeke j ka ek ghanta c_j ka hai. Ye `A` ke har column ki ek equation hai: transposed table ke saath ek baar solve karo. Phir har order bas daam guna ginti ka sum hai. Loop se pehle ek baar liya inverse bhi chalega; bas usme ek solve se zyada kaam hai.
 
 ## Code likho
 

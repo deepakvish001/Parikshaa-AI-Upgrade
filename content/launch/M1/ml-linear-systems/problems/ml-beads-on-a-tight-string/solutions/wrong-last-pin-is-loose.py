@@ -32,7 +32,12 @@ def main():
         at += n
         weight = data[at:at + n].copy()
         at += n
-        print(" ".join("%.6f" % v for v in bead_sinks(pull, pad, weight)))
+        given = (pull, pad, weight)
+        kept = [v.copy() for v in given]
+        h = bead_sinks(*given)
+        if not all(np.array_equal(u, v) for u, v in zip(given, kept)):
+            print("the inputs were changed")
+        print(" ".join("%.6f" % v for v in h))
 
 
 main()

@@ -10,6 +10,6 @@ $$p_i \cdot (h_i - h_{i-1}) + p_{i+1} \cdot (h_i - h_{i+1}) + q_i \cdot h_i = w_
 
 **`bead_sinks(pull, pad, weight)` likho.** `pull` 1-D **integer** array hai jisme `n + 1` numbers $p_i$ hain; `pad` aur `weight` 1-D integer arrays hain jinme `n` numbers $q_i$ aur $w_i$ hain. `n` length ka 1-D float array `h` return karo. Moti upar bhi ja sakta hai: tab uska number negative hai. Inputs ko mat badalna.
 
-Moti 50000 tak ho sakte hain. Tab floats ki poori `n × n` table ko 20 GB chahiye, aur judge 1 GB deta hai.
+Moti 50000 tak ho sakte hain. Tab floats ki poori `n × n` table ko 20 GB chahiye, aur judge 256 MB deta hai.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

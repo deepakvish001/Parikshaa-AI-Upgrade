@@ -14,7 +14,10 @@ def main():
         at += 2
         T = data[at:at + n * (k + 3)].reshape(n, k + 3)
         at += n * (k + 3)
-        X = ring_levels(T[:, 0].copy(), T[:, 1].copy(), T[:, 2].copy(), T[:, 3:].copy())
+        given = (T[:, 0].copy(), T[:, 1].copy(), T[:, 2].copy(), T[:, 3:].copy())
+        X = ring_levels(*given)
+        if not np.array_equal(np.column_stack(given), T):
+            print("the inputs were changed")
         print("\n".join(" ".join("%.6f" % v for v in row) for row in X))
 
 

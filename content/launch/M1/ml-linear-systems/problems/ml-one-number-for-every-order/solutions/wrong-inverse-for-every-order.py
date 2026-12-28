@@ -23,7 +23,11 @@ def main():
         at += n
         orders = data[at:at + 2 * k * m].reshape(k, m, 2)
         at += 2 * k * m
-        costs = order_costs(A, c, orders[:, :, 0].copy(), orders[:, :, 1].copy())
+        given = (A, c, orders[:, :, 0].copy(), orders[:, :, 1].copy())
+        kept = [v.copy() for v in given]
+        costs = order_costs(*given)
+        if not all(np.array_equal(u, v) for u, v in zip(given, kept)):
+            print("the inputs were changed")
         print("\n".join("%.6f" % v for v in costs))
 
 

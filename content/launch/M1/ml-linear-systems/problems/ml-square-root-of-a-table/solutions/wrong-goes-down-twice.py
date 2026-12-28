@@ -30,7 +30,10 @@ def main():
         at += n * n
         b = data[at:at + n].copy()
         at += n
+        S0, b0 = S.copy(), b.copy()
         L, w = root_and_mix(S, b)
+        if not (np.array_equal(S, S0) and np.array_equal(b, b0)):
+            print("the inputs were changed")
         if L is None:
             print("stuck %d" % w)
         else:

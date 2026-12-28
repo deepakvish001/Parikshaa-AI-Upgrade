@@ -8,9 +8,11 @@ Ghante sirf kaagaz par plan hain, isliye wo fraction ya negative ho sakte hain. 
 
 Iske liye ek program taiyaar hai, par workshop use ek note ke saath lauta deti hai:
 
-- "Do items mein bhi cost kuch paise galat hai. Sau items mein kai rupaye galat hai."
-- "Teen orders turant aa jaate hain. 30000 orders ke liye minuton rukna padta hai, jabki `A` aur `c` sabke liye wahi hain."
+- "Do items mein bhi cost thodi galat hai. Sau items mein kai rupaye galat hai."
+- "Teen orders turant aa jaate hain. 30000 orders aur 150 items mein bahut der rukna padta hai, jabki `A` aur `c` sabke liye wahi hain."
 
 **`order_costs(A, c, items, counts)` ko theek karo.** `A` ek `n × n` float array hai aur `c` ki length `n` hai. `items` aur `counts` `k × m` integer arrays hain, har order ki ek row: order `r` har `s` ke liye item `items[r, s]` ke `counts[r, s]` pieces maangta hai. Ek order mein wahi item do baar aa sakta hai; tab uske pieces jud jaate hain. `k` costs ka 1-D array return karo, bina rounding ke. Inputs ko mat badalna.
+
+NumPy ka sab kuch chalega, `np.linalg` bhi. Zaroori ye hai ki cost sahi ho aur bhaari kaam har order ke liye dobara na ho.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

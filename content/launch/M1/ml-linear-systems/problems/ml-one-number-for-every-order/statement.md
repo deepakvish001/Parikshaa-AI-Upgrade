@@ -8,9 +8,11 @@ The hours are only a plan on paper, so they may be fractions or negative. `A` al
 
 A program for this is ready, but the workshop sends it back with a note:
 
-- "Even for two items the cost is wrong by some paise. For a hundred items it is wrong by many rupees."
-- "Three orders come back at once. For 30000 orders we wait for minutes, though `A` and `c` are the same for all of them."
+- "Even for two items the cost is a little wrong. For a hundred items it is wrong by many rupees."
+- "Three orders come back at once. For 30000 orders and 150 items we wait far too long, though `A` and `c` are the same for all of them."
 
 **Repair `order_costs(A, c, items, counts)`.** `A` is an `n × n` float array and `c` has length `n`. `items` and `counts` are `k × m` integer arrays, one row for each order: order `r` asks for `counts[r, s]` pieces of item `items[r, s]`, for every `s`. The same item may stand twice in one order; then its pieces add up. Return a 1-D array with the `k` costs, without rounding. Do not change the inputs.
+
+Everything in NumPy is allowed, `np.linalg` too. What counts is that the costs are right and that heavy work is not done again for each order.
 
 The program around your function reads the cases and prints the results.

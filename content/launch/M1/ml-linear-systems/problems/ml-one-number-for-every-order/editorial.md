@@ -37,7 +37,7 @@ Find the hours for each order again. With 150 items that is over a million steps
 
 ### Optimal
 
-The cost grows in step with the order, so each item has one price. At these prices an hour of way j is worth c_j. That is one equation for each column of `A`: solve once with the transposed table. Each order is then prices times counts, added up.
+The cost grows in step with the order, so each item has one price. At these prices an hour of way j is worth c_j. That is one equation for each column of `A`: solve once with the transposed table. Each order is then prices times counts, added up. An inverse taken once, before the loop, is accepted too; it is only more work than one solve.
 
 ## Writing The Solution
 

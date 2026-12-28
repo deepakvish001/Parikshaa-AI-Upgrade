@@ -10,6 +10,6 @@ $$p_i \cdot (h_i - h_{i-1}) + p_{i+1} \cdot (h_i - h_{i+1}) + q_i \cdot h_i = w_
 
 **Write `bead_sinks(pull, pad, weight)`.** `pull` is a 1-D **integer** array with the `n + 1` numbers $p_i$; `pad` and `weight` are 1-D integer arrays with the `n` numbers $q_i$ and $w_i$. Return the 1-D float array `h` of length `n`. A bead may also rise: then its number is negative. Do not change the inputs.
 
-There may be 50000 beads. A full `n × n` table of floats would then need 20 GB, and the judge gives 1 GB.
+There may be 50000 beads. A full `n × n` table of floats would then need 20 GB, and the judge gives 256 MB.
 
 The program around your function reads the cases and prints the results.
