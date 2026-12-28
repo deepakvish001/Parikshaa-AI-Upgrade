@@ -136,7 +136,7 @@ for (const theme of ["dark", "light"] as const) {
     const say = async (word: "Yes, use it" | "No", why: string) => {
       await main.getByLabel("Yes or no, and why?").fill(why);
       await main.getByRole("button", { name: word, exact: true }).click();
-      await expect(main.getByText(why)).toBeVisible();
+      await expect(main.getByText(`You said ${word === "No" ? "no" : "yes"}: ${why}`)).toBeVisible();
     };
     await ask("T-101");
     await say("Yes, use it", "It rounds the usual way now");
