@@ -1,0 +1,476 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-split-weight-two-ways",
+  "version": 1,
+  "title": "One wide block, many sheds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "model-parallel",
+      "matrices"
+    ],
+    "patterns": [
+      "tensor-parallel",
+      "block-matrix-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is cutting two neighbouring weight matrices so that one sum is enough.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Many GPUs, on paper",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d f o k`. Then come a line with the `k` cuts, a line with `b1`, a line with `b2`, the `n` lines of `X`, the `d` lines of `W1` and the `f` lines of `W2`.",
+  "output_format": "For every case: one line with `k` numbers, for each shed the largest absolute value in its part, with 6 decimals; then the `n` lines of `Y` with 6 decimals; then one line with the count of numbers that travelled. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, f ≤ 300`\n- `1 ≤ d, o ≤ 60, 1 ≤ k ≤ 16`\n- `0 ≤ cut, the cuts add up to f`\n- `the sum of n·d + d·f + f·o + n·o over all cases ≤ 80000`\n- `-5 ≤ every number of X, W1, b1, W2, b2 ≤ 5, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "o",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "cut",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always a row and a middle column. A shed without a middle column has a part of zeros.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-shed-adds-b2.py"
+      },
+      "expect": "WA",
+      "why": "Treats b2 like b1 and adds it in each shed, so the sum holds it k times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-max-after-the-sum.py"
+      },
+      "expect": "WA",
+      "why": "Puts the max on the finished part and not on the middle columns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-sheds-send-too.py"
+      },
+      "expect": "WA",
+      "why": "Counts a part from every shed, also from those that have no middle column and send nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-in-equal-pieces.py"
+      },
+      "expect": "WA",
+      "why": "Gives every shed the same number of columns instead of the numbers in cuts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 3 2 2\n2 1\n0.00 0.00 -1.00\n5.00 0.00\n1.00 0.00\n0.00 1.00\n1.00 -1.00 2.00\n0.00 1.00 1.00\n1.00 0.00\n2.00 1.00\n1.00 -1.00\n",
+          "expected": "2.000000 1.000000\n7.000000 -1.000000\n7.000000 1.000000\n8\n",
+          "explanation": "The middle rows are (1, 0 | 1) and (0, 1 | 0). Shed 0 makes the part (1, 0), (2, 1) and shed 1 makes (1, -1), (0, 0). One part of 4 numbers goes to shed 0 and Y goes back: 8."
+        },
+        {
+          "input": "1\n1 1 2 1 3\n0 2 0\n1.00 5.00\n-4.00\n2.00\n1.00 -1.00\n1.00\n2.00\n",
+          "expected": "0.000000 9.000000 0.000000\n5.000000\n2\n",
+          "explanation": "Only shed 1 has middle columns, both are 3, so its part is 3 + 6 = 9 and Y = 5. Nothing has to be collected; Y goes to two sheds."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n1\n0.50\n-1.00\n2.00\n1.50\n-2.00\n",
+          "note": "one of everything"
+        },
+        {
+          "input": "1\n1 1 1 1 2\n0 1\n-5.00\n3.00\n1.00\n1.00\n4.00\n",
+          "note": "the max stops the only middle number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 2 16\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1\n0.00\n5.00 -5.00\n5.00\n-5.00\n5.00\n5.00 -5.00\n",
+          "note": "as many sheds as allowed, one column"
+        },
+        {
+          "input": "1\n2 2 2 1 1\n2\n1.00 -1.00\n0.25\n1.00 2.00\n-3.00 4.00\n0.50 -0.50\n1.50 2.50\n2.00\n-1.00\n",
+          "note": "one shed holds the whole block: nothing travels"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 3 2 2\n1 2\n-5.00 -5.00 -5.00\n1.25 -2.50\n0.00\n1.00\n1.00 1.00 1.00\n2.00 2.00\n3.00 3.00\n4.00 4.00\n",
+          "note": "every middle number is stopped, only b2 is left"
+        },
+        {
+          "input": "1\n1 1 2 1 2\n1 1\n0.00 0.00\n0.00\n1.00\n4.00 4.00\n-5.00\n5.00\n",
+          "note": "the parts are negative and the sum cancels"
+        },
+        {
+          "input": "1\n1 2 3 2 4\n0 1 0 2\n0.10 0.20 0.30\n1.00 1.00\n1.00 -1.00\n2.00 1.00 3.00\n1.00 0.00 -1.00\n1.00 0.00\n0.00 1.00\n-1.00 1.00\n",
+          "note": "an empty shed in front of the collector"
+        },
+        {
+          "input": "1\n2 2 2 2 2\n1 1\n0.00 1.00\n0.00 -1.00\n1.00 2.00\n3.00 4.00\n0.50 1.50\n-1.00 2.00\n1.00 2.00\n3.00 -4.00\n",
+          "note": "square tables, where a wrong axis has the right shape"
+        },
+        {
+          "input": "1\n2 1 2 1 3\n1 0 1\n1.00 2.00\n0.00\n1.00\n-1.00\n1.00 1.00\n1.00\n-1.00\n",
+          "note": "b2 is zero, so a double count of it hides, and one cut is empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          4,
+          6,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          1,
+          5,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          4,
+          4,
+          4,
+          4,
+          3,
+          "square"
+        ],
+        [
+          14,
+          30,
+          3,
+          3,
+          5,
+          3,
+          6,
+          "one"
+        ],
+        [
+          15,
+          20,
+          8,
+          5,
+          12,
+          6,
+          16,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          1,
+          4,
+          8,
+          4,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          60,
+          300,
+          60,
+          16,
+          "full"
+        ],
+        [
+          22,
+          8,
+          60,
+          40,
+          60,
+          40,
+          8,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          60,
+          300,
+          60,
+          16,
+          "fullone"
+        ],
+        [
+          32,
+          40,
+          20,
+          20,
+          20,
+          20,
+          16,
+          "square"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one middle column alone. Which numbers of `W1`, `b1` and `W2` does it meet, and where does its result go in `Y`?",
+    "A middle column is one column of `W1` and one row of `W2`. So `Y` before `b2` is a sum with one term for each middle column, and a shed adds up its own terms.",
+    "With `s` as the slice of a shed's columns, its part uses `W1[:, s]`, `b1[s]` and `W2[s]`, and the `max` comes before `W2`. For the count, use the number of sheds whose cut is above 0; the way back still goes to all `k - 1` others."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · f · (d + o))",
+      "space": "O(k · n · o)",
+      "summary": "Follow every middle number by itself: find its shed, compute it, and add what it gives to each output of that shed's part."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · f · (d + o))",
+      "space": "O(k · n · o)",
+      "summary": "A shed takes its columns of the first weight and the same rows of the second one, so its part is one small block product and one sum of parts gives the whole answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two small weight tables cut for three sheds. In each step one shed lights up the columns it holds in the first table and the rows it holds in the second, then shows its part; at the end the parts and b2 are added.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cuts","kind":"choice","label":{"en":"Columns for each shed","hi-Latn":"Har shed ke columns"},"values":["2 2 2","3 1 2","4 0 2"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Shed 0 looks after 2 middle columns (m0, m1): it holds the coloured numbers only.","hi-Latn":"Shed 0 beech ke 2 columns (m0, m1) dekhta hai: uske paas sirf rangeen numbers hain."},"panels":[{"type":"cells","rows":[[1,0,2,-1,1,1],[0,1,-1,1,1,-2]],"tones":[["main","main",null,null,null,null],["main","main",null,null,null,null]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"First weight","hi-Latn":"Pehla weight"}},{"type":"cells","rows":[[1,2],[0,1],[2,-1],[1,1],[-1,0],[3,1]],"tones":[["main","main"],["main","main"],[null,null],[null,null],[null,null],[null,null]],"rowNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Second weight","hi-Latn":"Doosra weight"}}],"readouts":[{"label":"Shed","value":"0","tone":"main"},{"label":"Middle columns","value":"2"}]},{"caption":{"en":"From its coloured columns shed 0 makes a part. Its first row is 1 and 5.","hi-Latn":"Apne rangeen columns se shed 0 ek part banata hai. Uski pehli row 1 aur 5 hai."},"panels":[{"type":"cells","rows":[[1,3,0,1,2,0],[2,0,5,0,0,5]],"tones":[["main","main","mute","mute","mute","mute"],["main","main","mute","mute","mute","mute"]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Middle table after max","hi-Latn":"Max ke baad beech ki table"}},{"type":"cells","rows":[[1,5],[2,4]],"tones":[["main","main"],["main","main"]],"title":{"en":"Part of shed 0","hi-Latn":"Shed 0 ka part"}}],"readouts":[{"label":"Shed","value":"0","tone":"main"},{"label":"Middle columns","value":"2"}]},{"caption":{"en":"Shed 1 looks after 2 middle columns (m2, m3): it holds the coloured numbers only.","hi-Latn":"Shed 1 beech ke 2 columns (m2, m3) dekhta hai: uske paas sirf rangeen numbers hain."},"panels":[{"type":"cells","rows":[[1,0,2,-1,1,1],[0,1,-1,1,1,-2]],"tones":[[null,null,"second","second",null,null],[null,null,"second","second",null,null]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"First weight","hi-Latn":"Pehla weight"}},{"type":"cells","rows":[[1,2],[0,1],[2,-1],[1,1],[-1,0],[3,1]],"tones":[[null,null],[null,null],["second","second"],["second","second"],[null,null],[null,null]],"rowNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Second weight","hi-Latn":"Doosra weight"}}],"readouts":[{"label":"Shed","value":"1","tone":"second"},{"label":"Middle columns","value":"2"}]},{"caption":{"en":"From its coloured columns shed 1 makes a part. Its first row is 1 and 1.","hi-Latn":"Apne rangeen columns se shed 1 ek part banata hai. Uski pehli row 1 aur 1 hai."},"panels":[{"type":"cells","rows":[[1,3,0,1,2,0],[2,0,5,0,0,5]],"tones":[["mute","mute","second","second","mute","mute"],["mute","mute","second","second","mute","mute"]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Middle table after max","hi-Latn":"Max ke baad beech ki table"}},{"type":"cells","rows":[[1,1],[10,-5]],"tones":[["second","second"],["second","second"]],"title":{"en":"Part of shed 1","hi-Latn":"Shed 1 ka part"}}],"readouts":[{"label":"Shed","value":"1","tone":"second"},{"label":"Middle columns","value":"2"}]},{"caption":{"en":"Shed 2 looks after 2 middle columns (m4, m5): it holds the coloured numbers only.","hi-Latn":"Shed 2 beech ke 2 columns (m4, m5) dekhta hai: uske paas sirf rangeen numbers hain."},"panels":[{"type":"cells","rows":[[1,0,2,-1,1,1],[0,1,-1,1,1,-2]],"tones":[[null,null,null,null,"third","third"],[null,null,null,null,"third","third"]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"First weight","hi-Latn":"Pehla weight"}},{"type":"cells","rows":[[1,2],[0,1],[2,-1],[1,1],[-1,0],[3,1]],"tones":[[null,null],[null,null],[null,null],[null,null],["third","third"],["third","third"]],"rowNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Second weight","hi-Latn":"Doosra weight"}}],"readouts":[{"label":"Shed","value":"2","tone":"third"},{"label":"Middle columns","value":"2"}]},{"caption":{"en":"From its coloured columns shed 2 makes a part. Its first row is -2 and 0.","hi-Latn":"Apne rangeen columns se shed 2 ek part banata hai. Uski pehli row -2 aur 0 hai."},"panels":[{"type":"cells","rows":[[1,3,0,1,2,0],[2,0,5,0,0,5]],"tones":[["mute","mute","mute","mute","third","third"],["mute","mute","mute","mute","third","third"]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Middle table after max","hi-Latn":"Max ke baad beech ki table"}},{"type":"cells","rows":[[-2,0],[15,5]],"tones":[["third","third"],["third","third"]],"title":{"en":"Part of shed 2","hi-Latn":"Shed 2 ka part"}}],"readouts":[{"label":"Shed","value":"2","tone":"third"},{"label":"Middle columns","value":"2"}]},{"caption":{"en":"First row of the output: the three parts and one b2 give 5 and 2.","hi-Latn":"Output ki pehli row: teeno parts aur ek b2 se 5 aur 2 milta hai."},"panels":[{"type":"cells","rows":[[1,5],[1,1],[-2,0],[5,-4],[5,2]],"tones":[["main","main"],["second","second"],["third","third"],["mute","mute"],["good","good"]],"rowNames":["shed 0","shed 1","shed 2","b2","Y"],"title":{"en":"Adding up row 0","hi-Latn":"Row 0 ka jod"}}],"readouts":[{"label":"Y, row 0","value":"5, 2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Shed 0 looks after 3 middle columns (m0, m1, m2): it holds the coloured numbers only.","hi-Latn":"Shed 0 beech ke 3 columns (m0, m1, m2) dekhta hai: uske paas sirf rangeen numbers hain."},"panels":[{"type":"cells","rows":[[1,0,2,-1,1,1],[0,1,-1,1,1,-2]],"tones":[["main","main","main",null,null,null],["main","main","main",null,null,null]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"First weight","hi-Latn":"Pehla weight"}},{"type":"cells","rows":[[1,2],[0,1],[2,-1],[1,1],[-1,0],[3,1]],"tones":[["main","main"],["main","main"],["main","main"],[null,null],[null,null],[null,null]],"rowNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Second weight","hi-Latn":"Doosra weight"}}],"readouts":[{"label":"Shed","value":"0","tone":"main"},{"label":"Middle columns","value":"3"}]},{"caption":{"en":"From its coloured columns shed 0 makes a part. Its first row is 1 and 5.","hi-Latn":"Apne rangeen columns se shed 0 ek part banata hai. Uski pehli row 1 aur 5 hai."},"panels":[{"type":"cells","rows":[[1,3,0,1,2,0],[2,0,5,0,0,5]],"tones":[["main","main","main","mute","mute","mute"],["main","main","main","mute","mute","mute"]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Middle table after max","hi-Latn":"Max ke baad beech ki table"}},{"type":"cells","rows":[[1,5],[12,-1]],"tones":[["main","main"],["main","main"]],"title":{"en":"Part of shed 0","hi-Latn":"Shed 0 ka part"}}],"readouts":[{"label":"Shed","value":"0","tone":"main"},{"label":"Middle columns","value":"3"}]},{"caption":{"en":"Shed 1 looks after 1 middle columns (m3): it holds the coloured numbers only.","hi-Latn":"Shed 1 beech ke 1 columns (m3) dekhta hai: uske paas sirf rangeen numbers hain."},"panels":[{"type":"cells","rows":[[1,0,2,-1,1,1],[0,1,-1,1,1,-2]],"tones":[[null,null,null,"second",null,null],[null,null,null,"second",null,null]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"First weight","hi-Latn":"Pehla weight"}},{"type":"cells","rows":[[1,2],[0,1],[2,-1],[1,1],[-1,0],[3,1]],"tones":[[null,null],[null,null],[null,null],["second","second"],[null,null],[null,null]],"rowNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Second weight","hi-Latn":"Doosra weight"}}],"readouts":[{"label":"Shed","value":"1","tone":"second"},{"label":"Middle columns","value":"1"}]},{"caption":{"en":"From its coloured columns shed 1 makes a part. Its first row is 1 and 1.","hi-Latn":"Apne rangeen columns se shed 1 ek part banata hai. Uski pehli row 1 aur 1 hai."},"panels":[{"type":"cells","rows":[[1,3,0,1,2,0],[2,0,5,0,0,5]],"tones":[["mute","mute","mute","second","mute","mute"],["mute","mute","mute","second","mute","mute"]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Middle table after max","hi-Latn":"Max ke baad beech ki table"}},{"type":"cells","rows":[[1,1],[0,0]],"tones":[["second","second"],["second","second"]],"title":{"en":"Part of shed 1","hi-Latn":"Shed 1 ka part"}}],"readouts":[{"label":"Shed","value":"1","tone":"second"},{"label":"Middle columns","value":"1"}]},{"caption":{"en":"Shed 2 looks after 2 middle columns (m4, m5): it holds the coloured numbers only.","hi-Latn":"Shed 2 beech ke 2 columns (m4, m5) dekhta hai: uske paas sirf rangeen numbers hain."},"panels":[{"type":"cells","rows":[[1,0,2,-1,1,1],[0,1,-1,1,1,-2]],"tones":[[null,null,null,null,"third","third"],[null,null,null,null,"third","third"]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"First weight","hi-Latn":"Pehla weight"}},{"type":"cells","rows":[[1,2],[0,1],[2,-1],[1,1],[-1,0],[3,1]],"tones":[[null,null],[null,null],[null,null],[null,null],["third","third"],["third","third"]],"rowNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Second weight","hi-Latn":"Doosra weight"}}],"readouts":[{"label":"Shed","value":"2","tone":"third"},{"label":"Middle columns","value":"2"}]},{"caption":{"en":"From its coloured columns shed 2 makes a part. Its first row is -2 and 0.","hi-Latn":"Apne rangeen columns se shed 2 ek part banata hai. Uski pehli row -2 aur 0 hai."},"panels":[{"type":"cells","rows":[[1,3,0,1,2,0],[2,0,5,0,0,5]],"tones":[["mute","mute","mute","mute","third","third"],["mute","mute","mute","mute","third","third"]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Middle table after max","hi-Latn":"Max ke baad beech ki table"}},{"type":"cells","rows":[[-2,0],[15,5]],"tones":[["third","third"],["third","third"]],"title":{"en":"Part of shed 2","hi-Latn":"Shed 2 ka part"}}],"readouts":[{"label":"Shed","value":"2","tone":"third"},{"label":"Middle columns","value":"2"}]},{"caption":{"en":"First row of the output: the three parts and one b2 give 5 and 2.","hi-Latn":"Output ki pehli row: teeno parts aur ek b2 se 5 aur 2 milta hai."},"panels":[{"type":"cells","rows":[[1,5],[1,1],[-2,0],[5,-4],[5,2]],"tones":[["main","main"],["second","second"],["third","third"],["mute","mute"],["good","good"]],"rowNames":["shed 0","shed 1","shed 2","b2","Y"],"title":{"en":"Adding up row 0","hi-Latn":"Row 0 ka jod"}}],"readouts":[{"label":"Y, row 0","value":"5, 2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Shed 0 looks after 4 middle columns (m0, m1, m2, m3): it holds the coloured numbers only.","hi-Latn":"Shed 0 beech ke 4 columns (m0, m1, m2, m3) dekhta hai: uske paas sirf rangeen numbers hain."},"panels":[{"type":"cells","rows":[[1,0,2,-1,1,1],[0,1,-1,1,1,-2]],"tones":[["main","main","main","main",null,null],["main","main","main","main",null,null]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"First weight","hi-Latn":"Pehla weight"}},{"type":"cells","rows":[[1,2],[0,1],[2,-1],[1,1],[-1,0],[3,1]],"tones":[["main","main"],["main","main"],["main","main"],["main","main"],[null,null],[null,null]],"rowNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Second weight","hi-Latn":"Doosra weight"}}],"readouts":[{"label":"Shed","value":"0","tone":"main"},{"label":"Middle columns","value":"4"}]},{"caption":{"en":"From its coloured columns shed 0 makes a part. Its first row is 2 and 6.","hi-Latn":"Apne rangeen columns se shed 0 ek part banata hai. Uski pehli row 2 aur 6 hai."},"panels":[{"type":"cells","rows":[[1,3,0,1,2,0],[2,0,5,0,0,5]],"tones":[["main","main","main","main","mute","mute"],["main","main","main","main","mute","mute"]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Middle table after max","hi-Latn":"Max ke baad beech ki table"}},{"type":"cells","rows":[[2,6],[12,-1]],"tones":[["main","main"],["main","main"]],"title":{"en":"Part of shed 0","hi-Latn":"Shed 0 ka part"}}],"readouts":[{"label":"Shed","value":"0","tone":"main"},{"label":"Middle columns","value":"4"}]},{"caption":{"en":"Shed 1 looks after 0 middle columns (-): it holds the coloured numbers only.","hi-Latn":"Shed 1 beech ke 0 columns (-) dekhta hai: uske paas sirf rangeen numbers hain."},"panels":[{"type":"cells","rows":[[1,0,2,-1,1,1],[0,1,-1,1,1,-2]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"First weight","hi-Latn":"Pehla weight"}},{"type":"cells","rows":[[1,2],[0,1],[2,-1],[1,1],[-1,0],[3,1]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Second weight","hi-Latn":"Doosra weight"}}],"readouts":[{"label":"Shed","value":"1","tone":"second"},{"label":"Middle columns","value":"0"}]},{"caption":{"en":"From its coloured columns shed 1 makes a part. Its first row is 0 and 0.","hi-Latn":"Apne rangeen columns se shed 1 ek part banata hai. Uski pehli row 0 aur 0 hai."},"panels":[{"type":"cells","rows":[[1,3,0,1,2,0],[2,0,5,0,0,5]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Middle table after max","hi-Latn":"Max ke baad beech ki table"}},{"type":"cells","rows":[[0,0],[0,0]],"tones":[["second","second"],["second","second"]],"title":{"en":"Part of shed 1","hi-Latn":"Shed 1 ka part"}}],"readouts":[{"label":"Shed","value":"1","tone":"second"},{"label":"Middle columns","value":"0"}]},{"caption":{"en":"Shed 2 looks after 2 middle columns (m4, m5): it holds the coloured numbers only.","hi-Latn":"Shed 2 beech ke 2 columns (m4, m5) dekhta hai: uske paas sirf rangeen numbers hain."},"panels":[{"type":"cells","rows":[[1,0,2,-1,1,1],[0,1,-1,1,1,-2]],"tones":[[null,null,null,null,"third","third"],[null,null,null,null,"third","third"]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"First weight","hi-Latn":"Pehla weight"}},{"type":"cells","rows":[[1,2],[0,1],[2,-1],[1,1],[-1,0],[3,1]],"tones":[[null,null],[null,null],[null,null],[null,null],["third","third"],["third","third"]],"rowNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Second weight","hi-Latn":"Doosra weight"}}],"readouts":[{"label":"Shed","value":"2","tone":"third"},{"label":"Middle columns","value":"2"}]},{"caption":{"en":"From its coloured columns shed 2 makes a part. Its first row is -2 and 0.","hi-Latn":"Apne rangeen columns se shed 2 ek part banata hai. Uski pehli row -2 aur 0 hai."},"panels":[{"type":"cells","rows":[[1,3,0,1,2,0],[2,0,5,0,0,5]],"tones":[["mute","mute","mute","mute","third","third"],["mute","mute","mute","mute","third","third"]],"colNames":["m0","m1","m2","m3","m4","m5"],"title":{"en":"Middle table after max","hi-Latn":"Max ke baad beech ki table"}},{"type":"cells","rows":[[-2,0],[15,5]],"tones":[["third","third"],["third","third"]],"title":{"en":"Part of shed 2","hi-Latn":"Shed 2 ka part"}}],"readouts":[{"label":"Shed","value":"2","tone":"third"},{"label":"Middle columns","value":"2"}]},{"caption":{"en":"First row of the output: the three parts and one b2 give 5 and 2.","hi-Latn":"Output ki pehli row: teeno parts aur ek b2 se 5 aur 2 milta hai."},"panels":[{"type":"cells","rows":[[2,6],[0,0],[-2,0],[5,-4],[5,2]],"tones":[["main","main"],["second","second"],["third","third"],["mute","mute"],["good","good"]],"rowNames":["shed 0","shed 1","shed 2","b2","Y"],"title":{"en":"Adding up row 0","hi-Latn":"Row 0 ka jod"}}],"readouts":[{"label":"Y, row 0","value":"5, 2","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you spread two neighbouring weight tables over many devices so that they talk only once?",
+    "back": "Cut the first by columns and the second by the same rows. Each device finishes its own middle columns, and only the parts of the output are added. A bias after the sum is added once."
+  },
+  "related": [
+    "ml-one-shed-memory-bill",
+    "ml-belt-average-uneven-sheds",
+    "ml-two-way-belts-grid"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek chauda block, kai sheds",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d f o k` wali line se shuru hota hai. Phir ek line mein `k` cuts, ek line mein `b1`, ek line mein `b2`, `X` ki `n` lines, `W1` ki `d` lines aur `W2` ki `f` lines.",
+      "output_format": "Har case ke liye: ek line mein `k` numbers, har shed ke part ki sabse badi absolute value, 6 decimals ke saath; phir `Y` ki `n` lines 6 decimals ke saath; phir ek line mein chale hue numbers ki ginti. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, f ≤ 300`\n- `1 ≤ d, o ≤ 60, 1 ≤ k ≤ 16`\n- `0 ≤ cut, the cuts add up to f`\n- `the sum of n·d + d·f + f·o + n·o over all cases ≤ 80000`\n- `-5 ≤ every number of X, W1, b1, W2, b2 ≤ 5, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Ek row aur ek beech ka column hamesha hota hai. Jis shed ke paas beech ka column nahi, uska part zeros hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Sirf ek beech ka column dekho. Wo `W1`, `b1` aur `W2` ke kaunse numbers se milta hai, aur uska nateeja `Y` mein kahan jaata hai?",
+        "Beech ka ek column `W1` ka ek column aur `W2` ki ek row hai. Isliye `b2` se pehle `Y` ek sum hai jismein har beech ke column ka ek term hai, aur shed apne terms jodta hai.",
+        "`s` shed ke columns ka slice ho to uska part `W1[:, s]`, `b1[s]` aur `W2[s]` se banta hai, aur `max` `W2` se pehle aata hai. Ginti ke liye un sheds ki sankhya lo jinka cut 0 se zyada hai; wapsi phir bhi saare `k - 1` doosron tak jaati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Beech ke har number ko akele dekho: uska shed dhoondho, use nikaalo, aur wo har output ko jo deta hai use us shed ke part mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shed pehle weight ke apne columns aur doosre ki wahi rows leta hai, isliye uska part ek chhota block product hai aur parts ka ek sum poora jawab deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Beech ki rows (1, 0 | 1) aur (0, 1 | 0) hain. Shed 0 ka part (1, 0), (2, 1) hai aur shed 1 ka (1, -1), (0, 0). 4 numbers ka ek part shed 0 ko jaata hai aur Y wapas aata hai: 8."
+            },
+            {
+              "explanation": "Sirf shed 1 ke paas beech ke columns hain, dono 3 hain, isliye uska part 3 + 6 = 9 aur Y = 5. Jama karne ko kuch nahi; Y do sheds ko jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen sheds ke liye kati do chhoti weight tables. Har step mein ek shed pehli table ke apne columns aur doosri ki apni rows roshan karta hai, phir apna part dikhata hai; ant mein parts aur b2 jodte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Do padosi weight tables ko kai devices par kaise baanten ki unhe sirf ek baar baat karni pade?",
+        "back": "Pehli ko columns se kaato aur doosri ko unhi rows se. Har device apne beech ke columns khud poore karta hai, aur sirf output ke parts jodte hain. Sum ke baad wala bias ek hi baar judta hai."
+      }
+    }
+  }
+}

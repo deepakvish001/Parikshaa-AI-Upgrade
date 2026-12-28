@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ring-pass-in-pieces",
+  "version": 1,
+  "title": "Round the ring, piece by piece",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "all-reduce",
+      "data-parallel"
+    ],
+    "patterns": [
+      "ring-all-reduce",
+      "simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is ring all-reduce, stopped in the middle and with uneven pieces.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Many GPUs, on paper",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `k n s`, then a line with the `k` sizes, then `k` lines with the `n` numbers of each shed's buffer.",
+  "output_format": "For every case `k` lines with the `n` numbers of each shed's buffer, with 6 decimals, then one line with the `k` counts of the belts. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 100, 1 ≤ n ≤ 20000`\n- `the sum of k·n over all cases ≤ 60000`\n- `0 ≤ size, the sizes add up to n`\n- `0 ≤ s ≤ 2(k - 1)`\n- `-1000 ≤ number ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 198
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "number",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With s = 0, which is always so for k = 1, the buffers are as given and every count is 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-one-round-too-long.py"
+      },
+      "expect": "WA",
+      "why": "Adds for k rounds instead of k - 1, so one full piece is counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sends-its-own-piece-again.py"
+      },
+      "expect": "WA",
+      "why": "Every shed sends its own piece i in each round and never passes on what it received."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-pieces.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the buffer into equal pieces and ignores the given sizes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-belt-coming-in.py"
+      },
+      "expect": "WA",
+      "why": "Adds the size to the shed that receives, which is the count of the belt that arrives there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4 1\n1 2 1\n1.00 2.00 3.00 4.00\n10.00 20.00 30.00 40.00\n100.00 200.00 300.00 400.00\n",
+          "expected": "1.000000 2.000000 3.000000 404.000000\n11.000000 20.000000 30.000000 40.000000\n100.000000 220.000000 330.000000 400.000000\n1 2 1\n",
+          "explanation": "In round 1 each shed sends its own piece. Shed 1 gets 1 from shed 0, shed 2 gets 20 and 30 from shed 1, and shed 0 gets 400 from shed 2."
+        },
+        {
+          "input": "1\n3 4 3\n1 2 1\n1.00 2.00 3.00 4.00\n10.00 20.00 30.00 40.00\n100.00 200.00 300.00 400.00\n",
+          "expected": "111.000000 222.000000 333.000000 404.000000\n11.000000 222.000000 333.000000 444.000000\n111.000000 220.000000 330.000000 444.000000\n4 4 4\n",
+          "explanation": "After two adding rounds each shed has one full piece. In round 3 it is copied to the next shed, so now each shed has two full pieces."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 0\n2\n5.00 -5.00\n",
+          "note": "one shed, nothing to do"
+        },
+        {
+          "input": "1\n2 1 2\n0 1\n3.00\n4.00\n",
+          "note": "two sheds, one place, all rounds"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 0\n1 1 1\n1.00 2.00 3.00\n4.00 5.00 6.00\n7.00 8.00 9.00\n",
+          "note": "no round is run"
+        },
+        {
+          "input": "1\n3 3 4\n1 1 1\n1000.00 -1000.00 1000.00\n1000.00 -1000.00 -1000.00\n1000.00 -1000.00 1000.00\n",
+          "note": "the last round, largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 5 3\n2 0 1 2\n1.00 1.00 1.00 1.00 1.00\n2.00 2.00 2.00 2.00 2.00\n4.00 4.00 4.00 4.00 4.00\n8.00 8.00 8.00 8.00 8.00\n",
+          "note": "just after the last adding round"
+        },
+        {
+          "input": "1\n4 5 4\n2 0 1 2\n1.00 1.00 1.00 1.00 1.00\n2.00 2.00 2.00 2.00 2.00\n4.00 4.00 4.00 4.00 4.00\n8.00 8.00 8.00 8.00 8.00\n",
+          "note": "the first replacing round"
+        },
+        {
+          "input": "1\n3 2 2\n0 2 0\n1.50 2.50\n3.50 4.50\n5.50 6.50\n",
+          "note": "one piece holds everything"
+        },
+        {
+          "input": "1\n5 2 6\n0 1 0 0 1\n1.00 10.00\n2.00 20.00\n3.00 30.00\n4.00 40.00\n5.00 50.00\n",
+          "note": "more sheds than places"
+        },
+        {
+          "input": "1\n2 3 1\n1 2\n1.00 2.00 3.00\n10.00 20.00 30.00\n",
+          "note": "two sheds stopped half way"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          6,
+          "turn"
+        ],
+        [
+          13,
+          40,
+          6,
+          5,
+          "end"
+        ],
+        [
+          14,
+          30,
+          5,
+          5,
+          "one"
+        ],
+        [
+          15,
+          30,
+          4,
+          12,
+          "even"
+        ],
+        [
+          16,
+          10,
+          12,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          600,
+          "full"
+        ],
+        [
+          22,
+          6,
+          20,
+          500,
+          "fullmix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          100,
+          600,
+          "fullturn"
+        ],
+        [
+          32,
+          1,
+          3,
+          20000,
+          "fullone"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take 4 sheds and write a small table on paper: for every round, which piece does each shed send? Look at one shed's row from left to right.",
+    "What a shed sends in this round is what the shed before it sent in the last round. So the number of the piece goes down by one with every round, and round the end of the ring.",
+    "With rounds counted from 0, shed `i` sends piece `(i - r) mod k` in round `r`, in both halves. Cut places with a running sum of the sizes. Add while `r < k - 1`, replace from then on."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · n)",
+      "space": "O(k · n)",
+      "summary": "Let every shed remember the piece it has just received; in each round copy all parcels first and deliver them after."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s · (k + n))",
+      "space": "O(k · n)",
+      "summary": "The piece that shed i sends in round r is (i - r) mod k, so every round is k slice operations, adding in the first half and copying in the second."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Sheds in a ring with arrows that carry one piece each, and a table that says how many sheds' numbers are already inside every piece of every shed. Press Play to see the pieces grow full and then spread.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"sheds","kind":"choice","label":{"en":"Sheds in the ring","hi-Latn":"Ring mein sheds"},"values":["3","4","5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Start: every piece holds only the numbers of its own shed.","hi-Latn":"Shuruaat: har tukde mein sirf apne shed ke numbers hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.8291,"y":0.69,"text":"shed 1","tone":"main"},{"id":"2","x":0.1709,"y":0.69,"text":"shed 2","tone":"main"}],"edges":[{"from":"0","to":"1"},{"from":"1","to":"2"},{"from":"2","to":"0"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["1 of 3","1 of 3","1 of 3"],["1 of 3","1 of 3","1 of 3"],["1 of 3","1 of 3","1 of 3"]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["p0","p1","p2"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"0 of 9","tone":"good"}]},{"caption":{"en":"Round 1, adding: shed 0 sends p0 to shed 1. Each piece that moved now counts 2 sheds.","hi-Latn":"Round 1, jodna: shed 0 p0 ko shed 1 tak bhejta hai. Har chale hue tukde mein ab 2 sheds hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.8291,"y":0.69,"text":"shed 1","tone":"main"},{"id":"2","x":0.1709,"y":0.69,"text":"shed 2","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p0","tone":"second"},{"from":"1","to":"2","text":"p1","tone":"second"},{"from":"2","to":"0","text":"p2","tone":"second"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["1 of 3","1 of 3","2 of 3"],["2 of 3","1 of 3","1 of 3"],["1 of 3","2 of 3","1 of 3"]],"tones":[[null,null,"second"],["second",null,null],[null,"second",null]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["p0","p1","p2"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"0 of 9","tone":"good"}]},{"caption":{"en":"Round 2, adding: shed 0 sends p2 to shed 1. Each piece that moved now counts 3 sheds.","hi-Latn":"Round 2, jodna: shed 0 p2 ko shed 1 tak bhejta hai. Har chale hue tukde mein ab 3 sheds hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.8291,"y":0.69,"text":"shed 1","tone":"main"},{"id":"2","x":0.1709,"y":0.69,"text":"shed 2","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p2","tone":"second"},{"from":"1","to":"2","text":"p0","tone":"second"},{"from":"2","to":"0","text":"p1","tone":"second"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["1 of 3","3 of 3","2 of 3"],["2 of 3","1 of 3","3 of 3"],["3 of 3","2 of 3","1 of 3"]],"tones":[[null,"second",null],[null,null,"second"],["second",null,null]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["p0","p1","p2"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"3 of 9","tone":"good"}]},{"caption":{"en":"Round 3, replacing: shed 0 sends the full p1 to shed 1. Full pieces spread by one shed.","hi-Latn":"Round 3, badalna: shed 0 bhara hua p1 shed 1 tak bhejta hai. Bhare tukde ek shed aage failte hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.8291,"y":0.69,"text":"shed 1","tone":"main"},{"id":"2","x":0.1709,"y":0.69,"text":"shed 2","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p1","tone":"third"},{"from":"1","to":"2","text":"p2","tone":"third"},{"from":"2","to":"0","text":"p0","tone":"third"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["3 of 3","3 of 3","2 of 3"],["2 of 3","3 of 3","3 of 3"],["3 of 3","2 of 3","3 of 3"]],"tones":[["third","good",null],[null,"third","good"],["good",null,"third"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["p0","p1","p2"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"6 of 9","tone":"good"}]},{"caption":{"en":"Round 4, replacing: shed 0 sends the full p0 to shed 1. Full pieces spread by one shed.","hi-Latn":"Round 4, badalna: shed 0 bhara hua p0 shed 1 tak bhejta hai. Bhare tukde ek shed aage failte hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.8291,"y":0.69,"text":"shed 1","tone":"main"},{"id":"2","x":0.1709,"y":0.69,"text":"shed 2","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p0","tone":"third"},{"from":"1","to":"2","text":"p1","tone":"third"},{"from":"2","to":"0","text":"p2","tone":"third"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["3 of 3","3 of 3","3 of 3"],["3 of 3","3 of 3","3 of 3"],["3 of 3","3 of 3","3 of 3"]],"tones":[["good","good","third"],["third","good","good"],["good","third","good"]],"rowNames":["shed 0","shed 1","shed 2"],"colNames":["p0","p1","p2"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"9 of 9","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start: every piece holds only the numbers of its own shed.","hi-Latn":"Shuruaat: har tukde mein sirf apne shed ke numbers hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.88,"y":0.5,"text":"shed 1","tone":"main"},{"id":"2","x":0.5,"y":0.88,"text":"shed 2","tone":"main"},{"id":"3","x":0.12,"y":0.5,"text":"shed 3","tone":"main"}],"edges":[{"from":"0","to":"1"},{"from":"1","to":"2"},{"from":"2","to":"3"},{"from":"3","to":"0"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["1 of 4","1 of 4","1 of 4","1 of 4"],["1 of 4","1 of 4","1 of 4","1 of 4"],["1 of 4","1 of 4","1 of 4","1 of 4"],["1 of 4","1 of 4","1 of 4","1 of 4"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["shed 0","shed 1","shed 2","shed 3"],"colNames":["p0","p1","p2","p3"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"0 of 16","tone":"good"}]},{"caption":{"en":"Round 1, adding: shed 0 sends p0 to shed 1. Each piece that moved now counts 2 sheds.","hi-Latn":"Round 1, jodna: shed 0 p0 ko shed 1 tak bhejta hai. Har chale hue tukde mein ab 2 sheds hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.88,"y":0.5,"text":"shed 1","tone":"main"},{"id":"2","x":0.5,"y":0.88,"text":"shed 2","tone":"main"},{"id":"3","x":0.12,"y":0.5,"text":"shed 3","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p0","tone":"second"},{"from":"1","to":"2","text":"p1","tone":"second"},{"from":"2","to":"3","text":"p2","tone":"second"},{"from":"3","to":"0","text":"p3","tone":"second"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["1 of 4","1 of 4","1 of 4","2 of 4"],["2 of 4","1 of 4","1 of 4","1 of 4"],["1 of 4","2 of 4","1 of 4","1 of 4"],["1 of 4","1 of 4","2 of 4","1 of 4"]],"tones":[[null,null,null,"second"],["second",null,null,null],[null,"second",null,null],[null,null,"second",null]],"rowNames":["shed 0","shed 1","shed 2","shed 3"],"colNames":["p0","p1","p2","p3"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"0 of 16","tone":"good"}]},{"caption":{"en":"Round 2, adding: shed 0 sends p3 to shed 1. Each piece that moved now counts 3 sheds.","hi-Latn":"Round 2, jodna: shed 0 p3 ko shed 1 tak bhejta hai. Har chale hue tukde mein ab 3 sheds hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.88,"y":0.5,"text":"shed 1","tone":"main"},{"id":"2","x":0.5,"y":0.88,"text":"shed 2","tone":"main"},{"id":"3","x":0.12,"y":0.5,"text":"shed 3","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p3","tone":"second"},{"from":"1","to":"2","text":"p0","tone":"second"},{"from":"2","to":"3","text":"p1","tone":"second"},{"from":"3","to":"0","text":"p2","tone":"second"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["1 of 4","1 of 4","3 of 4","2 of 4"],["2 of 4","1 of 4","1 of 4","3 of 4"],["3 of 4","2 of 4","1 of 4","1 of 4"],["1 of 4","3 of 4","2 of 4","1 of 4"]],"tones":[[null,null,"second",null],[null,null,null,"second"],["second",null,null,null],[null,"second",null,null]],"rowNames":["shed 0","shed 1","shed 2","shed 3"],"colNames":["p0","p1","p2","p3"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"0 of 16","tone":"good"}]},{"caption":{"en":"Round 3, adding: shed 0 sends p2 to shed 1. Each piece that moved now counts 4 sheds.","hi-Latn":"Round 3, jodna: shed 0 p2 ko shed 1 tak bhejta hai. Har chale hue tukde mein ab 4 sheds hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.88,"y":0.5,"text":"shed 1","tone":"main"},{"id":"2","x":0.5,"y":0.88,"text":"shed 2","tone":"main"},{"id":"3","x":0.12,"y":0.5,"text":"shed 3","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p2","tone":"second"},{"from":"1","to":"2","text":"p3","tone":"second"},{"from":"2","to":"3","text":"p0","tone":"second"},{"from":"3","to":"0","text":"p1","tone":"second"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["1 of 4","4 of 4","3 of 4","2 of 4"],["2 of 4","1 of 4","4 of 4","3 of 4"],["3 of 4","2 of 4","1 of 4","4 of 4"],["4 of 4","3 of 4","2 of 4","1 of 4"]],"tones":[[null,"second",null,null],[null,null,"second",null],[null,null,null,"second"],["second",null,null,null]],"rowNames":["shed 0","shed 1","shed 2","shed 3"],"colNames":["p0","p1","p2","p3"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"4 of 16","tone":"good"}]},{"caption":{"en":"Round 4, replacing: shed 0 sends the full p1 to shed 1. Full pieces spread by one shed.","hi-Latn":"Round 4, badalna: shed 0 bhara hua p1 shed 1 tak bhejta hai. Bhare tukde ek shed aage failte hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.88,"y":0.5,"text":"shed 1","tone":"main"},{"id":"2","x":0.5,"y":0.88,"text":"shed 2","tone":"main"},{"id":"3","x":0.12,"y":0.5,"text":"shed 3","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p1","tone":"third"},{"from":"1","to":"2","text":"p2","tone":"third"},{"from":"2","to":"3","text":"p3","tone":"third"},{"from":"3","to":"0","text":"p0","tone":"third"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["4 of 4","4 of 4","3 of 4","2 of 4"],["2 of 4","4 of 4","4 of 4","3 of 4"],["3 of 4","2 of 4","4 of 4","4 of 4"],["4 of 4","3 of 4","2 of 4","4 of 4"]],"tones":[["third","good",null,null],[null,"third","good",null],[null,null,"third","good"],["good",null,null,"third"]],"rowNames":["shed 0","shed 1","shed 2","shed 3"],"colNames":["p0","p1","p2","p3"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"8 of 16","tone":"good"}]},{"caption":{"en":"Round 5, replacing: shed 0 sends the full p0 to shed 1. Full pieces spread by one shed.","hi-Latn":"Round 5, badalna: shed 0 bhara hua p0 shed 1 tak bhejta hai. Bhare tukde ek shed aage failte hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.88,"y":0.5,"text":"shed 1","tone":"main"},{"id":"2","x":0.5,"y":0.88,"text":"shed 2","tone":"main"},{"id":"3","x":0.12,"y":0.5,"text":"shed 3","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p0","tone":"third"},{"from":"1","to":"2","text":"p1","tone":"third"},{"from":"2","to":"3","text":"p2","tone":"third"},{"from":"3","to":"0","text":"p3","tone":"third"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["4 of 4","4 of 4","3 of 4","4 of 4"],["4 of 4","4 of 4","4 of 4","3 of 4"],["3 of 4","4 of 4","4 of 4","4 of 4"],["4 of 4","3 of 4","4 of 4","4 of 4"]],"tones":[["good","good",null,"third"],["third","good","good",null],[null,"third","good","good"],["good",null,"third","good"]],"rowNames":["shed 0","shed 1","shed 2","shed 3"],"colNames":["p0","p1","p2","p3"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"12 of 16","tone":"good"}]},{"caption":{"en":"Round 6, replacing: shed 0 sends the full p3 to shed 1. Full pieces spread by one shed.","hi-Latn":"Round 6, badalna: shed 0 bhara hua p3 shed 1 tak bhejta hai. Bhare tukde ek shed aage failte hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.88,"y":0.5,"text":"shed 1","tone":"main"},{"id":"2","x":0.5,"y":0.88,"text":"shed 2","tone":"main"},{"id":"3","x":0.12,"y":0.5,"text":"shed 3","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p3","tone":"third"},{"from":"1","to":"2","text":"p0","tone":"third"},{"from":"2","to":"3","text":"p1","tone":"third"},{"from":"3","to":"0","text":"p2","tone":"third"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["4 of 4","4 of 4","4 of 4","4 of 4"],["4 of 4","4 of 4","4 of 4","4 of 4"],["4 of 4","4 of 4","4 of 4","4 of 4"],["4 of 4","4 of 4","4 of 4","4 of 4"]],"tones":[["good","good","third","good"],["good","good","good","third"],["third","good","good","good"],["good","third","good","good"]],"rowNames":["shed 0","shed 1","shed 2","shed 3"],"colNames":["p0","p1","p2","p3"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"16 of 16","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start: every piece holds only the numbers of its own shed.","hi-Latn":"Shuruaat: har tukde mein sirf apne shed ke numbers hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.8614,"y":0.3826,"text":"shed 1","tone":"main"},{"id":"2","x":0.7234,"y":0.8074,"text":"shed 2","tone":"main"},{"id":"3","x":0.2766,"y":0.8074,"text":"shed 3","tone":"main"},{"id":"4","x":0.1386,"y":0.3826,"text":"shed 4","tone":"main"}],"edges":[{"from":"0","to":"1"},{"from":"1","to":"2"},{"from":"2","to":"3"},{"from":"3","to":"4"},{"from":"4","to":"0"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["1 of 5","1 of 5","1 of 5","1 of 5","1 of 5"],["1 of 5","1 of 5","1 of 5","1 of 5","1 of 5"],["1 of 5","1 of 5","1 of 5","1 of 5","1 of 5"],["1 of 5","1 of 5","1 of 5","1 of 5","1 of 5"],["1 of 5","1 of 5","1 of 5","1 of 5","1 of 5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["shed 0","shed 1","shed 2","shed 3","shed 4"],"colNames":["p0","p1","p2","p3","p4"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"0 of 25","tone":"good"}]},{"caption":{"en":"Round 1, adding: shed 0 sends p0 to shed 1. Each piece that moved now counts 2 sheds.","hi-Latn":"Round 1, jodna: shed 0 p0 ko shed 1 tak bhejta hai. Har chale hue tukde mein ab 2 sheds hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.8614,"y":0.3826,"text":"shed 1","tone":"main"},{"id":"2","x":0.7234,"y":0.8074,"text":"shed 2","tone":"main"},{"id":"3","x":0.2766,"y":0.8074,"text":"shed 3","tone":"main"},{"id":"4","x":0.1386,"y":0.3826,"text":"shed 4","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p0","tone":"second"},{"from":"1","to":"2","text":"p1","tone":"second"},{"from":"2","to":"3","text":"p2","tone":"second"},{"from":"3","to":"4","text":"p3","tone":"second"},{"from":"4","to":"0","text":"p4","tone":"second"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["1 of 5","1 of 5","1 of 5","1 of 5","2 of 5"],["2 of 5","1 of 5","1 of 5","1 of 5","1 of 5"],["1 of 5","2 of 5","1 of 5","1 of 5","1 of 5"],["1 of 5","1 of 5","2 of 5","1 of 5","1 of 5"],["1 of 5","1 of 5","1 of 5","2 of 5","1 of 5"]],"tones":[[null,null,null,null,"second"],["second",null,null,null,null],[null,"second",null,null,null],[null,null,"second",null,null],[null,null,null,"second",null]],"rowNames":["shed 0","shed 1","shed 2","shed 3","shed 4"],"colNames":["p0","p1","p2","p3","p4"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"0 of 25","tone":"good"}]},{"caption":{"en":"Round 2, adding: shed 0 sends p4 to shed 1. Each piece that moved now counts 3 sheds.","hi-Latn":"Round 2, jodna: shed 0 p4 ko shed 1 tak bhejta hai. Har chale hue tukde mein ab 3 sheds hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.8614,"y":0.3826,"text":"shed 1","tone":"main"},{"id":"2","x":0.7234,"y":0.8074,"text":"shed 2","tone":"main"},{"id":"3","x":0.2766,"y":0.8074,"text":"shed 3","tone":"main"},{"id":"4","x":0.1386,"y":0.3826,"text":"shed 4","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p4","tone":"second"},{"from":"1","to":"2","text":"p0","tone":"second"},{"from":"2","to":"3","text":"p1","tone":"second"},{"from":"3","to":"4","text":"p2","tone":"second"},{"from":"4","to":"0","text":"p3","tone":"second"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["1 of 5","1 of 5","1 of 5","3 of 5","2 of 5"],["2 of 5","1 of 5","1 of 5","1 of 5","3 of 5"],["3 of 5","2 of 5","1 of 5","1 of 5","1 of 5"],["1 of 5","3 of 5","2 of 5","1 of 5","1 of 5"],["1 of 5","1 of 5","3 of 5","2 of 5","1 of 5"]],"tones":[[null,null,null,"second",null],[null,null,null,null,"second"],["second",null,null,null,null],[null,"second",null,null,null],[null,null,"second",null,null]],"rowNames":["shed 0","shed 1","shed 2","shed 3","shed 4"],"colNames":["p0","p1","p2","p3","p4"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"0 of 25","tone":"good"}]},{"caption":{"en":"Round 3, adding: shed 0 sends p3 to shed 1. Each piece that moved now counts 4 sheds.","hi-Latn":"Round 3, jodna: shed 0 p3 ko shed 1 tak bhejta hai. Har chale hue tukde mein ab 4 sheds hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.8614,"y":0.3826,"text":"shed 1","tone":"main"},{"id":"2","x":0.7234,"y":0.8074,"text":"shed 2","tone":"main"},{"id":"3","x":0.2766,"y":0.8074,"text":"shed 3","tone":"main"},{"id":"4","x":0.1386,"y":0.3826,"text":"shed 4","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p3","tone":"second"},{"from":"1","to":"2","text":"p4","tone":"second"},{"from":"2","to":"3","text":"p0","tone":"second"},{"from":"3","to":"4","text":"p1","tone":"second"},{"from":"4","to":"0","text":"p2","tone":"second"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["1 of 5","1 of 5","4 of 5","3 of 5","2 of 5"],["2 of 5","1 of 5","1 of 5","4 of 5","3 of 5"],["3 of 5","2 of 5","1 of 5","1 of 5","4 of 5"],["4 of 5","3 of 5","2 of 5","1 of 5","1 of 5"],["1 of 5","4 of 5","3 of 5","2 of 5","1 of 5"]],"tones":[[null,null,"second",null,null],[null,null,null,"second",null],[null,null,null,null,"second"],["second",null,null,null,null],[null,"second",null,null,null]],"rowNames":["shed 0","shed 1","shed 2","shed 3","shed 4"],"colNames":["p0","p1","p2","p3","p4"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"0 of 25","tone":"good"}]},{"caption":{"en":"Round 4, adding: shed 0 sends p2 to shed 1. Each piece that moved now counts 5 sheds.","hi-Latn":"Round 4, jodna: shed 0 p2 ko shed 1 tak bhejta hai. Har chale hue tukde mein ab 5 sheds hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.8614,"y":0.3826,"text":"shed 1","tone":"main"},{"id":"2","x":0.7234,"y":0.8074,"text":"shed 2","tone":"main"},{"id":"3","x":0.2766,"y":0.8074,"text":"shed 3","tone":"main"},{"id":"4","x":0.1386,"y":0.3826,"text":"shed 4","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p2","tone":"second"},{"from":"1","to":"2","text":"p3","tone":"second"},{"from":"2","to":"3","text":"p4","tone":"second"},{"from":"3","to":"4","text":"p0","tone":"second"},{"from":"4","to":"0","text":"p1","tone":"second"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["1 of 5","5 of 5","4 of 5","3 of 5","2 of 5"],["2 of 5","1 of 5","5 of 5","4 of 5","3 of 5"],["3 of 5","2 of 5","1 of 5","5 of 5","4 of 5"],["4 of 5","3 of 5","2 of 5","1 of 5","5 of 5"],["5 of 5","4 of 5","3 of 5","2 of 5","1 of 5"]],"tones":[[null,"second",null,null,null],[null,null,"second",null,null],[null,null,null,"second",null],[null,null,null,null,"second"],["second",null,null,null,null]],"rowNames":["shed 0","shed 1","shed 2","shed 3","shed 4"],"colNames":["p0","p1","p2","p3","p4"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"5 of 25","tone":"good"}]},{"caption":{"en":"Round 5, replacing: shed 0 sends the full p1 to shed 1. Full pieces spread by one shed.","hi-Latn":"Round 5, badalna: shed 0 bhara hua p1 shed 1 tak bhejta hai. Bhare tukde ek shed aage failte hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.8614,"y":0.3826,"text":"shed 1","tone":"main"},{"id":"2","x":0.7234,"y":0.8074,"text":"shed 2","tone":"main"},{"id":"3","x":0.2766,"y":0.8074,"text":"shed 3","tone":"main"},{"id":"4","x":0.1386,"y":0.3826,"text":"shed 4","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p1","tone":"third"},{"from":"1","to":"2","text":"p2","tone":"third"},{"from":"2","to":"3","text":"p3","tone":"third"},{"from":"3","to":"4","text":"p4","tone":"third"},{"from":"4","to":"0","text":"p0","tone":"third"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["5 of 5","5 of 5","4 of 5","3 of 5","2 of 5"],["2 of 5","5 of 5","5 of 5","4 of 5","3 of 5"],["3 of 5","2 of 5","5 of 5","5 of 5","4 of 5"],["4 of 5","3 of 5","2 of 5","5 of 5","5 of 5"],["5 of 5","4 of 5","3 of 5","2 of 5","5 of 5"]],"tones":[["third","good",null,null,null],[null,"third","good",null,null],[null,null,"third","good",null],[null,null,null,"third","good"],["good",null,null,null,"third"]],"rowNames":["shed 0","shed 1","shed 2","shed 3","shed 4"],"colNames":["p0","p1","p2","p3","p4"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"10 of 25","tone":"good"}]},{"caption":{"en":"Round 6, replacing: shed 0 sends the full p0 to shed 1. Full pieces spread by one shed.","hi-Latn":"Round 6, badalna: shed 0 bhara hua p0 shed 1 tak bhejta hai. Bhare tukde ek shed aage failte hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.8614,"y":0.3826,"text":"shed 1","tone":"main"},{"id":"2","x":0.7234,"y":0.8074,"text":"shed 2","tone":"main"},{"id":"3","x":0.2766,"y":0.8074,"text":"shed 3","tone":"main"},{"id":"4","x":0.1386,"y":0.3826,"text":"shed 4","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p0","tone":"third"},{"from":"1","to":"2","text":"p1","tone":"third"},{"from":"2","to":"3","text":"p2","tone":"third"},{"from":"3","to":"4","text":"p3","tone":"third"},{"from":"4","to":"0","text":"p4","tone":"third"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["5 of 5","5 of 5","4 of 5","3 of 5","5 of 5"],["5 of 5","5 of 5","5 of 5","4 of 5","3 of 5"],["3 of 5","5 of 5","5 of 5","5 of 5","4 of 5"],["4 of 5","3 of 5","5 of 5","5 of 5","5 of 5"],["5 of 5","4 of 5","3 of 5","5 of 5","5 of 5"]],"tones":[["good","good",null,null,"third"],["third","good","good",null,null],[null,"third","good","good",null],[null,null,"third","good","good"],["good",null,null,"third","good"]],"rowNames":["shed 0","shed 1","shed 2","shed 3","shed 4"],"colNames":["p0","p1","p2","p3","p4"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"15 of 25","tone":"good"}]},{"caption":{"en":"Round 7, replacing: shed 0 sends the full p4 to shed 1. Full pieces spread by one shed.","hi-Latn":"Round 7, badalna: shed 0 bhara hua p4 shed 1 tak bhejta hai. Bhare tukde ek shed aage failte hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.8614,"y":0.3826,"text":"shed 1","tone":"main"},{"id":"2","x":0.7234,"y":0.8074,"text":"shed 2","tone":"main"},{"id":"3","x":0.2766,"y":0.8074,"text":"shed 3","tone":"main"},{"id":"4","x":0.1386,"y":0.3826,"text":"shed 4","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p4","tone":"third"},{"from":"1","to":"2","text":"p0","tone":"third"},{"from":"2","to":"3","text":"p1","tone":"third"},{"from":"3","to":"4","text":"p2","tone":"third"},{"from":"4","to":"0","text":"p3","tone":"third"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["5 of 5","5 of 5","4 of 5","5 of 5","5 of 5"],["5 of 5","5 of 5","5 of 5","4 of 5","5 of 5"],["5 of 5","5 of 5","5 of 5","5 of 5","4 of 5"],["4 of 5","5 of 5","5 of 5","5 of 5","5 of 5"],["5 of 5","4 of 5","5 of 5","5 of 5","5 of 5"]],"tones":[["good","good",null,"third","good"],["good","good","good",null,"third"],["third","good","good","good",null],[null,"third","good","good","good"],["good",null,"third","good","good"]],"rowNames":["shed 0","shed 1","shed 2","shed 3","shed 4"],"colNames":["p0","p1","p2","p3","p4"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"20 of 25","tone":"good"}]},{"caption":{"en":"Round 8, replacing: shed 0 sends the full p3 to shed 1. Full pieces spread by one shed.","hi-Latn":"Round 8, badalna: shed 0 bhara hua p3 shed 1 tak bhejta hai. Bhare tukde ek shed aage failte hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.12,"text":"shed 0","tone":"main"},{"id":"1","x":0.8614,"y":0.3826,"text":"shed 1","tone":"main"},{"id":"2","x":0.7234,"y":0.8074,"text":"shed 2","tone":"main"},{"id":"3","x":0.2766,"y":0.8074,"text":"shed 3","tone":"main"},{"id":"4","x":0.1386,"y":0.3826,"text":"shed 4","tone":"main"}],"edges":[{"from":"0","to":"1","text":"p3","tone":"third"},{"from":"1","to":"2","text":"p4","tone":"third"},{"from":"2","to":"3","text":"p0","tone":"third"},{"from":"3","to":"4","text":"p1","tone":"third"},{"from":"4","to":"0","text":"p2","tone":"third"}],"title":{"en":"The piece on each belt","hi-Latn":"Har belt par tukda"}},{"type":"cells","rows":[["5 of 5","5 of 5","5 of 5","5 of 5","5 of 5"],["5 of 5","5 of 5","5 of 5","5 of 5","5 of 5"],["5 of 5","5 of 5","5 of 5","5 of 5","5 of 5"],["5 of 5","5 of 5","5 of 5","5 of 5","5 of 5"],["5 of 5","5 of 5","5 of 5","5 of 5","5 of 5"]],"tones":[["good","good","third","good","good"],["good","good","good","third","good"],["good","good","good","good","third"],["third","good","good","good","good"],["good","third","good","good","good"]],"rowNames":["shed 0","shed 1","shed 2","shed 3","shed 4"],"colNames":["p0","p1","p2","p3","p4"],"title":{"en":"Sheds counted in each piece","hi-Latn":"Har tukde mein kitne sheds"}}],"readouts":[{"label":"Full pieces","value":"25 of 25","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does each half of a ring all-reduce do, and which piece does shed i send in round r?",
+    "back": "First k − 1 rounds add, and leave each shed with one full piece. Next k − 1 rounds copy the full pieces round the ring. In both halves shed i sends piece (i − r) mod k."
+  },
+  "related": [
+    "ml-small-parcel-or-big-parcel",
+    "ml-belt-average-uneven-sheds",
+    "ml-each-shed-keeps-a-slice"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ring mein tukda tukda",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `k n s` wali line se shuru hota hai, phir ek line mein `k` sizes, phir `k` lines mein har shed ke buffer ke `n` numbers.",
+      "output_format": "Har case ke liye `k` lines jinmein har shed ke buffer ke `n` numbers hain, 6 decimals ke saath, phir ek line mein belts ki `k` gintiyan. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 100, 1 ≤ n ≤ 20000`\n- `the sum of k·n over all cases ≤ 60000`\n- `0 ≤ size, the sizes add up to n`\n- `0 ≤ s ≤ 2(k - 1)`\n- `-1000 ≤ number ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "s = 0 par, jo k = 1 mein hamesha hota hai, buffers waise hi hain jaise diye gaye aur har ginti 0 hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "4 sheds lo aur kaagaz par ek chhoti table banao: har round mein har shed kaunsa tukda bhejta hai? Ek shed ki row ko baayein se daayein dekho.",
+        "Shed is round mein jo bhejta hai wo wahi hai jo usse pehle wale shed ne pichhle round mein bheja tha. Isliye tukde ka number har round mein ek kam hota hai, ring ke sire se ghoom kar.",
+        "Rounds 0 se gino to shed `i` round `r` mein tukda `(i - r) mod k` bhejta hai, dono hisson mein. Jagahon ko sizes ke running sum se kaato. Jab tak `r < k - 1` ho jodo, uske baad badlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shed yaad rakhe ki use abhi kaunsa tukda mila; har round mein pehle saare parcel copy karo aur baad mein pahunchao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shed i round r mein tukda (i - r) mod k bhejta hai, isliye har round k slice operations hai, pehle hisse mein jodna aur doosre mein copy karna."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Round 1 mein har shed apna tukda bhejta hai. Shed 1 ko shed 0 se 1 milta hai, shed 2 ko shed 1 se 20 aur 30, aur shed 0 ko shed 2 se 400."
+            },
+            {
+              "explanation": "Jodne ke do rounds ke baad har shed ke paas ek bhara tukda hai. Round 3 mein wo agle shed mein copy hota hai, isliye ab har shed ke paas do bhare tukde hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ring mein khade sheds aur arrows jo ek ek tukda le jaate hain, aur ek table jo batati hai ki har shed ke har tukde mein kitne sheds ke numbers aa chuke hain. Play dabao aur dekho ki tukde pehle bharte hain, phir failte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ring all-reduce ka har hissa kya karta hai, aur shed i round r mein kaunsa tukda bhejta hai?",
+        "back": "Pehle k − 1 rounds jodte hain, aur har shed ke paas ek bhara tukda chhodte hain. Agle k − 1 rounds bhare tukdon ko ring mein copy karte hain. Dono hisson mein shed i tukda (i − r) mod k bhejta hai."
+      }
+    }
+  }
+}
