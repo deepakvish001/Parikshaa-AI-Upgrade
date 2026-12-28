@@ -1,13 +1,15 @@
 import { type Collated, readCollation } from "./collation.js";
 import { MongoError, notHere } from "./errors.js";
-import { bind, compile, type Env, type Scope } from "./expr.js";
+import { UUID } from "bson";
+import { bind, compile, type Env, type Scope, userName } from "./expr.js";
 import { type Match, parse, type Seen } from "./match.js";
 import { parseProjection } from "./project.js";
-import { type Context, matchOptions, pipeline, readSort, sortDocs, type Stage } from "./stages.js";
+import { type Ask, explainFind, type Ordered, read } from "./plan.js";
+import { checkStages, type Context, matchOptions, pipeline, readSort, type Stage } from "./stages.js";
 import { Collection, type Index, indexName, makeIndex, Store, withId } from "./store.js";
 import { Blocked, Sessions, type Transaction } from "./transactions.js";
 import { fromFilter, NeedsId, parseUpdate, unchanged, type Update } from "./update.js";
-import { type Doc, isDoc, isNumber, keyOf, Long, own, put, same, show, Timestamp, typeName, type Val } from "./values.js";
+import { compare, type Doc, isDoc, isNumber, keyOf, Long, own, put, same, show, Timestamp, typeName, type Val } from "./values.js";
 
 const bad = (code: number, message: string): MongoError => new MongoError(code, message);
 
@@ -97,7 +99,8 @@ export class Engine {
   private name(c: Call): string {
     const [key, v] = Object.entries(c.cmd).find(([k]) => k !== "$db")!;
     if (typeof v !== "string") throw bad(2, `collection name has invalid type ${typeName(v)}`);
-    if (v === "" || v.startsWith("$") || v.includes("\0")) throw bad(73, `Invalid namespace specified '${c.db}.${v}'`);
+    if (v === "") throw bad(73, `Invalid namespace specified: ${c.db}`);
+    if (v.startsWith("$") || v.includes("\0")) throw bad(73, `Invalid collection name specified '${c.db}.${v}'`);
     void key;
     return v;
   }
@@ -107,7 +110,14 @@ export class Engine {
     let scope: Scope = { names: new Set(), collated, now: this.now(), failures: [] };
     let vars: Env["vars"];
     if (lets !== undefined) {
-      if (!isDoc(lets)) throw bad(14, `BSON field 'let' is the wrong type '${typeName(lets)}', expected type 'object'`);
+      if (!isDoc(lets)) throw bad(14, `BSON field '${Object.keys(c.cmd).find((k) => k !== "$db")}.let' is the wrong type '${typeName(lets)}', expected type 'object'`);
+      for (const k of Object.keys(lets)) {
+        try {
+          userName(k);
+        } catch (e) {
+          throw bad(9, `Invalid 'let' parameter :: caused by :: ${(e as Error).message}`);
+        }
+      }
       for (const k of Object.keys(lets)) vars = bind({ root: {}, vars }, k, compile(lets[k], scope)({ root: {}, vars: undefined })).vars;
       scope = { ...scope, names: new Set(Object.keys(lets)) };
     }
@@ -117,7 +127,7 @@ export class Engine {
       collated,
       vars,
       read: (name) => [...(this.collection(c, name)?.docs.values() ?? [])],
-      write: (stage, spec, docs, ctx) => this.writeOut(c, stage, spec, docs, ctx),
+      places: { get: (db, name) => (c.txn ? c.txn.get(db, name) : this.store.get(db, name)), make: (db, name) => (c.txn ? c.txn.make(db, name) : this.store.make(db, name)) },
     };
   }
 
@@ -127,29 +137,28 @@ export class Engine {
     if (e) throw e;
   }
 
+  /** What a pipeline begins from: its first `$match` and `$sort` are the collection's to answer, as a find would. */
+  private start(coll: Collection | undefined, stages: Doc[], ctx: Context, hint: Val): Ordered & { ask: Ask; taken: number } {
+    let taken = 0;
+    const first = own(stages[0] ?? {}, "$match");
+    if (first !== undefined) taken++;
+    const sort = own(stages[taken] ?? {}, "$sort");
+    if (sort !== undefined) taken++;
+    return { ...this.read(coll, first ?? {}, ctx, { sort, hint }), taken };
+  }
+
   private filter(q: Val, ctx: Context): Match {
     return parse(q ?? {}, matchOptions(ctx, () => ctx.vars));
   }
 
-  private checkHint(coll: Collection | undefined, hint: Val): void {
-    if (hint === undefined || !coll) return;
-    if (isDoc(hint) && ("$natural" in hint || !Object.keys(hint).length)) return;
-    const found = coll.indexes.some((i) => (typeof hint === "string" ? i.name === hint : isDoc(hint) && same(i.key, hint)));
-    if (!found) throw bad(2, `error processing query: ns=${coll.ns} planner returned error :: caused by :: hint provided does not correspond to an existing index`);
+  /** The documents a filter finds, in the order the server would give them: by the index that serves it, and sorted if asked. */
+  private read(coll: Collection | undefined, q: Val, ctx: Context, how: { sort?: Doc | undefined; natural?: "forward" | "backward" | undefined; hint?: Val } = {}): Ordered & { ask: Ask } {
+    const filter = isDoc(q) ? q : {};
+    const ask: Ask = { filter, match: this.filter(q, ctx), sort: how.sort, natural: how.natural, hint: how.hint, collated: ctx.collated };
+    return coll ? { ...read(coll, ask), ask } : { plan: { kind: "all", backward: false, sort: false, or: false }, docs: [], ask };
   }
-
-  /** The documents a filter finds. A filter on `_id` alone goes straight to its document. */
-  private find(coll: Collection | undefined, q: Val, ctx: Context): Doc[] {
-    const m = this.filter(q, ctx);
-    if (!coll) return [];
-    const id = isDoc(q) ? own(q, "_id") : undefined;
-    if (id !== undefined && !ctx.collated && !isDoc(id) && !Array.isArray(id) && typeName(id) !== "regex") {
-      const d = coll.docs.get(keyOf(id));
-      return d && m(d) ? [d] : [];
-    }
-    const out: Doc[] = [];
-    for (const d of coll.docs.values()) if (m(d)) out.push(d);
-    return out;
+  private find(coll: Collection | undefined, q: Val, ctx: Context, hint?: Val): Doc[] {
+    return this.read(coll, q, ctx, { hint }).docs;
   }
 
   // ---- Cursors
@@ -186,11 +195,12 @@ export class Engine {
       });
       const name = this.name(c);
       const { filter, sort, projection, skip, limit, batchSize } = c.cmd;
-      for (const [k, v] of Object.entries({ filter, sort, projection })) {
+      if (filter !== undefined && !isDoc(filter)) throw bad(14, "Expected field filter to be of type object");
+      for (const [k, v] of Object.entries({ sort, projection })) {
         if (v !== undefined && !isDoc(v)) throw bad(14, `BSON field 'find.${k}' is the wrong type '${typeName(v)}', expected type 'object'`);
       }
       for (const [k, v] of Object.entries({ skip, limit, batchSize })) {
-        if (v !== undefined && Number(v) < 0) throw bad(51024, `BSON field '${k}' value must be >= 0, actual value '${v}'`);
+        if (v !== undefined && Number(v) < 0) throw bad(2, `BSON field '${k}' value must be >= 0, actual value '${v}'`);
       }
       const ctx = this.context(c, c.cmd["collation"], c.cmd["let"]);
       const coll = this.collection(c, name);
@@ -198,14 +208,10 @@ export class Engine {
       const options = { scope: ctx.scope, find: { match: matchOptions(ctx, () => ctx.vars) } };
       const project = projection && Object.keys(projection).length ? parseProjection(projection, options) : undefined;
       const m = this.filter(filter, ctx);
-      this.checkHint(coll, c.cmd["hint"]);
       this.settle(ctx);
       let docs: Doc[] = [];
       during(`Executor error during find command: ${c.db}.${name}`, () => {
-        docs = this.find(coll, filter ?? {}, ctx);
-        if (by === "forward") void 0;
-        else if (by === "backward") docs.reverse();
-        else if (by) docs = sortDocs(docs, by, ctx.collated);
+        docs = this.read(coll, filter ?? {}, ctx, { hint: c.cmd["hint"], ...(typeof by === "string" ? { natural: by } : { sort: by }) }).docs;
         const from = Number(skip ?? 0);
         const most = Number(limit ?? 0);
         if (from || most) docs = docs.slice(from, most ? from + most : undefined);
@@ -251,13 +257,19 @@ export class Engine {
       if (typeof key !== "string") throw bad(key === undefined ? 40414 : 14, key === undefined ? "BSON field 'distinct.key' is missing but a required field" : `BSON field 'distinct.key' is the wrong type '${typeName(key)}', expected type 'string'`);
       const ctx = this.context(c, c.cmd["collation"], undefined);
       const seen = new Map<string, Val>();
-      for (const d of this.find(this.collection(c, this.name(c)), c.cmd["query"] ?? {}, ctx)) {
+      const coll = this.collection(c, this.name(c));
+      const found = this.read(coll, c.cmd["query"] ?? {}, ctx, { hint: c.cmd["hint"] });
+      for (const d of found.docs) {
         for (const v of distinctValues(d, key.split("."))) {
           const k = keyOf(v, ctx.collated?.key);
           if (!seen.has(k)) seen.set(k, v);
         }
       }
-      return { values: [...seen.values()] };
+      const values = [...seen.values()];
+      // Taken from an index on the field, they come in its order.
+      const plain = !coll?.indexes.some((i) => i.key[key] !== undefined && Object.keys(i.key)[0] === key && !i.partial && !i.sparse);
+      if (!plain && (found.plan.kind === "index" || !Object.keys(found.ask.filter).length)) values.sort((x, y) => compare(x, y));
+      return { values };
     },
 
     aggregate: (c) => {
@@ -270,12 +282,12 @@ export class Engine {
       const name = whole ? "$cmd.aggregate" : this.name(c);
       const first = isDoc(stages[0]) ? Object.keys(stages[0])[0] : undefined;
       if (whole && first !== "$documents") throw bad(73, `{aggregate: 1} is not valid for '${first ?? "an empty pipeline"}'; a collection is required.`);
+      if (!whole && first === "$documents") throw bad(73, "'$documents' can only be run with database or cluster-level aggregation {aggregate: 1}");
       const ctx = this.context(c, c.cmd["collation"], c.cmd["let"]);
       const run: Stage = pipeline(stages, ctx);
       const coll = whole ? undefined : this.collection(c, name);
-      this.checkHint(coll, c.cmd["hint"]);
       this.settle(ctx);
-      const docs = during(`Executor error during aggregate command on namespace: ${c.db}.${name}`, () => run([...(coll?.docs.values() ?? [])], ctx.vars));
+      const docs = during(`Executor error during aggregate command on namespace: ${c.db}.${name}`, () => run(whole ? [] : this.start(coll, stages, ctx, c.cmd["hint"]).docs, ctx.vars));
       const size = c.cmd["cursor"]["batchSize"];
       return this.firstBatch(`${c.db}.${name}`, docs, size === undefined ? 101 : Number(size));
     },
@@ -295,8 +307,13 @@ export class Engine {
 
     update: (c) => {
       only(c.cmd, ["updates", "ordered", "bypassDocumentValidation", "let"]);
-      return this.statements(c, list(c.cmd, "update", "updates"), async (u, out, i) => {
+      // What cannot even be read as an update fails the whole command.
+      for (const u of list(c.cmd, "update", "updates")) {
         for (const k of Object.keys(u)) if (!["q", "u", "c", "multi", "upsert", "collation", "arrayFilters", "hint", "sort"].includes(k)) throw bad(40415, `BSON field 'update.updates.${k}' is an unknown field.`);
+        if (!isDoc(u["u"]) && !Array.isArray(u["u"])) throw bad(9, "Update argument must be either an object or an array");
+        if (Array.isArray(u["u"])) checkStages(u["u"]);
+      }
+      return this.statements(c, list(c.cmd, "update", "updates"), async (u, out, i) => {
         const r = this.update(c, this.name(c), { ...u, let: c.cmd["let"], bypass: c.cmd["bypassDocumentValidation"] === true });
         out["n"] += r.matched + (r.upserted === undefined ? 0 : 1);
         out["nModified"] += r.modified;
@@ -309,10 +326,9 @@ export class Engine {
       return this.statements(c, list(c.cmd, "delete", "deletes"), async (d, out) => {
         const coll = this.collection(c, this.name(c));
         const ctx = this.context(c, d["collation"], c.cmd["let"]);
-        this.checkHint(coll, d["hint"]);
         const limit = Number(d["limit"]);
         if (limit !== 0 && limit !== 1) throw bad(9, `The limit field in delete objects must be 0 or 1. Got ${show(d["limit"])}`);
-        let found = this.find(coll, d["q"], ctx);
+        let found = this.find(coll, d["q"], ctx, d["hint"]);
         if (limit) found = found.slice(0, 1);
         coll?.free(found);
         for (const x of found) coll!.remove(x);
@@ -331,8 +347,13 @@ export class Engine {
         encryptedFields: "encrypted fields", storageEngine: "storage engine options", indexOptionDefaults: "storage engine options",
       });
       const name = this.name(c);
-      if (this.collection(c, name)) throw bad(48, `namespace ${c.db}.${name} already exists, but with different options: ${show({ uuid: "?" })}`.replace(/, but with.*/, ""));
-      this.writable(c, name).setValidator(readValidator({ validator, validationLevel, validationAction }));
+      const there = this.collection(c, name);
+      const options = readValidator({ validator, validationLevel, validationAction });
+      if (there) {
+        if (same(there.options, options)) return {};
+        throw bad(48, `namespace '${c.db}.${name}' already exists, but with different options: ${show({ ...there.options, uuid: new UUID(there.uuid) })}, requested: ${show(options)}`);
+      }
+      this.writable(c, name).setValidator(options);
       return {};
     },
     collMod: (c) => {
@@ -340,7 +361,9 @@ export class Engine {
       const coll = this.collection(c, this.name(c));
       if (!coll) throw bad(26, `ns does not exist: ${c.db}.${this.name(c)}`);
       const { validator, validationLevel, validationAction, index } = c.cmd;
-      coll.setValidator({ ...coll.options, ...readValidator({ validator, validationLevel, validationAction }) });
+      if (validator !== undefined || validationLevel !== undefined || validationAction !== undefined) {
+        coll.setValidator({ validationLevel: "strict", validationAction: "error", ...coll.options, ...readValidator({ validator, validationLevel, validationAction }) });
+      }
       if (index === undefined) return {};
       const i = coll.indexes.find((x) => (index["name"] ? x.name === index["name"] : same(x.key, index["keyPattern"])));
       if (!i) throw bad(27, `cannot find index ${show(index["name"] ?? index["keyPattern"])} for ns ${coll.ns}`);
@@ -413,11 +436,11 @@ export class Engine {
         const alike = (i: Index): boolean => same(i.key, s["key"]) && (i.unique || i.name === "_id_") === (s["unique"] === true || i.name === "_id_") && i.sparse === (s["sparse"] === true) && i.expireAfterSeconds === (s["expireAfterSeconds"] === undefined ? undefined : Number(s["expireAfterSeconds"])) && same(i.partial ?? {}, s["partialFilterExpression"] ?? {});
         if (clash) {
           if (alike(clash)) continue;
-          throw bad(86, `An existing index has the same name as the requested index. When index names are not specified, they are auto generated and can cause conflicts. Please refer to our documentation. Requested index: ${show(s)}, existing index: ${show(clash.spec)}`);
+          throw bad(86, `An existing index has the same name as the requested index. When index names are not specified, they are auto generated and can cause conflicts. Please refer to our documentation. Requested index: ${show(asked(s))}, existing index: ${show(clash.spec)}`);
         }
         if (twin) {
           if (alike(twin)) throw bad(85, `Index already exists with a different name: ${twin.name}`);
-          throw bad(85, `An equivalent index already exists with a different name and options. Requested index: ${show(s)}, existing index: ${show(twin.spec)}`);
+          throw bad(85, `An equivalent index already exists with a different name and options. Requested index: ${show(asked(s))}, existing index: ${show(twin.spec)}`);
         }
         coll.addIndex(makeIndex(s));
       }
@@ -440,7 +463,8 @@ export class Engine {
       }
       for (const w of Array.isArray(which) ? which : [which]) {
         const i = coll.indexes.find((x) => (typeof w === "string" ? x.name === w : same(x.key, w)));
-        if (!i) throw bad(27, typeof w === "string" ? `index not found with name [${w}]` : `can't find index with key: ${show(w)}`);
+        // To drop what is not there is no error any more (MongoDB 8.3).
+        if (!i) continue;
         if (i.name === "_id_") throw bad(72, "cannot drop _id index");
         coll.indexes = coll.indexes.filter((x) => x !== i);
       }
@@ -468,7 +492,7 @@ export class Engine {
 
   /** Runs each statement of a write; a failed one is told beside the others, and ends an ordered write. */
   private async statements(c: Call, all: Doc[], one: (d: Doc, out: Doc, i: number) => Promise<void>, start: Doc = {}): Promise<Doc> {
-    if (!all.length) throw bad(72, "Write batch sizes must be between 1 and 100000. Got 0 operations.");
+    if (!all.length) throw bad(16, "Write batch sizes must be between 1 and 100000. Got 0 operations.");
     const out: Doc = { n: 0, ...start };
     const errors: Doc[] = [];
     for (const [i, d] of all.entries()) {
@@ -497,7 +521,7 @@ export class Engine {
 
   private updater(u: Val, ctx: Context, spec: Doc): Update {
     if (Array.isArray(u)) {
-      if (spec["arrayFilters"] !== undefined) throw bad(9, "arrayFilters may not be specified for pipeline-syle updates");
+      if (spec["arrayFilters"] !== undefined) throw bad(9, "arrayFilters may not be specified for pipeline-style updates");
       const vars = own(spec, "c");
       let inner = ctx;
       let bound = ctx.vars;
@@ -526,8 +550,8 @@ export class Engine {
     if (spec["multi"]) throw bad(9, "multi update is not supported for replacement-style update");
     if (spec["arrayFilters"] !== undefined) throw bad(9, "arrayFilters may not be specified for replacement-style updates");
     const dollar = Object.keys(u).find((k) => k.startsWith("$"));
-    if (dollar) throw bad(52, `The dollar ($) prefixed field '${dollar}' in '${dollar}' is not allowed in the context of an update's replacement document. Consider using an aggregation pipeline with $replaceWith.`);
     return (doc) => {
+      if (dollar) throw bad(52, `The dollar ($) prefixed field '${dollar}' in '${dollar}' is not allowed in the context of an update's replacement document. Consider using an aggregation pipeline with $replaceWith.`);
       const id = own(u, "_id") ?? own(doc, "_id");
       const out: Doc = id === undefined ? {} : { _id: id };
       for (const k of Object.keys(u)) if (k !== "_id") put(out, k, u[k]);
@@ -542,9 +566,7 @@ export class Engine {
     if (spec["sort"] !== undefined && spec["multi"]) throw bad(9, "Cannot specify sort with multi=true");
     this.settle(ctx);
     let coll = this.collection(c, name);
-    this.checkHint(coll, spec["hint"]);
-    let found = this.find(coll, spec["q"], ctx);
-    if (spec["sort"] !== undefined && Object.keys(spec["sort"]).length) found = sortDocs(found, readSort(spec["sort"]), ctx.collated);
+    let found = this.read(coll, spec["q"], ctx, { hint: spec["hint"], sort: spec["sort"] !== undefined && Object.keys(spec["sort"]).length ? readSort(spec["sort"]) : undefined }).docs;
     if (!spec["multi"]) found = found.slice(0, 1);
     return during(`Plan executor error during ${c.cmd["update"] !== undefined && c.cmd["updates"] ? "update" : "findAndModify"}`, () => {
       if (!found.length) {
@@ -573,7 +595,7 @@ export class Engine {
         next = withId(next);
         before = d;
         after = next;
-        if (unchanged(d, next)) continue;
+        if (!seen.forced && unchanged(d, next)) continue;
         coll!.admit(next, spec["bypass"], d);
         coll!.replace(d, next);
         modified++;
@@ -604,9 +626,7 @@ export class Engine {
       try {
         if (remove) {
           const coll = this.collection(c, name);
-          let found = this.find(coll, query, ctx);
-          if (sort && Object.keys(sort).length) found = sortDocs(found, readSort(sort), ctx.collated);
-          const d = found[0];
+          const d = this.read(coll, query, ctx, { hint: c.cmd["hint"], sort: sort && Object.keys(sort).length ? readSort(sort) : undefined }).docs[0];
           if (d) {
             coll!.free([d]);
             coll!.remove(d);
@@ -627,13 +647,80 @@ export class Engine {
     }
   }
 
-  private explain(_c: Call): Doc {
-    throw notHere("explain yet");
-  }
-
-  private writeOut(c: Call, stage: "$out" | "$merge", _spec: Val, _docs: Doc[], _ctx: Context): void {
-    void c;
-    throw notHere(`${stage} yet`);
+  /** What a command would do, and which index it would use. `executionStats` says how much it would look at. */
+  private explain(c: Call): Doc {
+    const cmd = c.cmd["explain"];
+    if (!isDoc(cmd)) throw bad(14, "BSON field 'explain' is the wrong type, expected type 'object'");
+    const verbosity = c.cmd["verbosity"] ?? "allPlansExecution";
+    if (!["queryPlanner", "executionStats", "allPlansExecution"].includes(verbosity)) throw bad(9, "verbosity string must be one of {'queryPlanner', 'executionStats', 'allPlansExecution'}");
+    const kind = Object.keys(cmd)[0]!;
+    const inner: Call = { ...c, cmd: { ...cmd, $db: c.db } };
+    const name = this.name(inner);
+    const coll = this.collection(inner, name) ?? new Collection(c.db, name);
+    const statement = kind === "update" ? cmd["updates"]?.[0] : kind === "delete" ? cmd["deletes"]?.[0] : undefined;
+    const ctx = this.context(inner, statement?.["collation"] ?? cmd["collation"], cmd["let"]);
+    let stages: Doc[] = [];
+    let found: Ordered & { ask: Ask };
+    let shape: { skip: number; limit: number; projection?: Doc } = { skip: 0, limit: 0 };
+    switch (kind) {
+      case "find": {
+        const { sort } = cmd;
+        const by = sort && Object.keys(sort).length ? natural(sort) ?? readSort(sort) : undefined;
+        found = this.read(coll, cmd["filter"] ?? {}, ctx, { hint: cmd["hint"], ...(typeof by === "string" ? { natural: by } : { sort: by }) });
+        shape = { skip: Number(cmd["skip"] ?? 0), limit: Number(cmd["limit"] ?? 0), projection: cmd["projection"] };
+        break;
+      }
+      case "aggregate": {
+        pipeline(cmd["pipeline"], ctx);
+        const s = this.start(coll, cmd["pipeline"], ctx, cmd["hint"]);
+        found = s;
+        stages = cmd["pipeline"].slice(s.taken);
+        break;
+      }
+      case "count": case "distinct":
+        found = this.read(coll, cmd["query"] ?? {}, ctx, { hint: cmd["hint"] });
+        break;
+      case "findAndModify": case "findandmodify":
+        found = this.read(coll, cmd["query"] ?? {}, ctx, { hint: cmd["hint"], sort: cmd["sort"] ? readSort(cmd["sort"]) : undefined });
+        break;
+      case "update": case "delete":
+        if (!statement) throw bad(9, `explained ${kind} must have exactly one statement`);
+        found = this.read(coll, statement["q"], ctx, { hint: statement["hint"] });
+        break;
+      default:
+        throw notHere(`explain of ${kind}`);
+    }
+    // The last stages of a pipeline that the server joins to the reading of the collection, by the names it gives them.
+    let limit = shape.limit;
+    const joined: ((top: Doc) => Doc)[] = [];
+    while (stages.length) {
+      const [op, spec] = Object.entries(stages[0]!)[0]!;
+      if (op === "$limit") {
+        if (!joined.length && !limit) limit = Number(spec);
+        else joined.push((inputStage) => ({ stage: "LIMIT", limitAmount: spec, inputStage }));
+      } else if (op === "$group") joined.push((inputStage) => ({ stage: "GROUP", inputStage }));
+      else if (op === "$sort") joined.push((inputStage) => ({ stage: "SORT", sortPattern: spec, inputStage }));
+      else break;
+      stages = stages.slice(1);
+    }
+    const told = explainFind({ plan: found.plan, coll, ask: found.ask, found: found.docs.length, given: 0, ...shape, limit });
+    let top = told.winningPlan;
+    for (const j of joined) top = j(top);
+    if (kind === "count") top = { stage: "COUNT", inputStage: top };
+    if (kind === "update" || kind.toLowerCase() === "findandmodify") top = { stage: kind === "findAndModify" && cmd["remove"] ? "DELETE" : "UPDATE", inputStage: top };
+    if (kind === "delete") top = { stage: "DELETE", inputStage: top };
+    const out: Doc = {
+      explainVersion: "1",
+      queryPlanner: { namespace: `${c.db}.${name}`, parsedQuery: found.ask.filter, winningPlan: top, rejectedPlans: [] },
+    };
+    if (verbosity !== "queryPlanner") {
+      let n = Math.max(0, found.docs.length - shape.skip);
+      if (limit) n = Math.min(n, limit);
+      if (joined.length) n = pipeline(cmd["pipeline"].slice(0, cmd["pipeline"].length - stages.length), ctx)([...coll.docs.values()], ctx.vars).length;
+      out["executionStats"] = { executionSuccess: true, nReturned: n, executionTimeMillis: 0, totalKeysExamined: told.keys, totalDocsExamined: told.docs, executionStages: top };
+    }
+    const wrapped = stages.length ? { explainVersion: "1", stages: [{ $cursor: { queryPlanner: out["queryPlanner"], ...(out["executionStats"] ? { executionStats: out["executionStats"] } : {}) } }, ...stages] } : out;
+    return { ...wrapped, command: cmd, serverInfo: { version: "parikshaa-mongo-lite" } };
   }
 
   /** Takes away the documents whose time is over (TTL indexes). */
@@ -681,7 +768,7 @@ function during<T>(where: string, f: () => T): T {
   try {
     return f();
   } catch (e) {
-    if (!(e instanceof MongoError) || e.code === 238 || e.code === 112) throw e;
+    if (!(e instanceof MongoError) || e.code === 238 || e.code === 112 || e.code === 51183 || e.message.startsWith("error enumerating plans")) throw e;
     throw new MongoError(e.code, `${where} :: caused by :: ${e.message}`, e.extra);
   }
 }
@@ -753,12 +840,19 @@ function readValidator(v: { validator?: Val; validationLevel?: Val; validationAc
 }
 
 const INDEX_OPTIONS = ["key", "name", "unique", "sparse", "partialFilterExpression", "expireAfterSeconds", "hidden", "collation", "v", "background", "ns"];
+/** An index as an error shows it: the options first, then the key and the name. */
+function asked(s: Doc): Doc {
+  const { v, key, name, ...rest } = s;
+  return { v, ...rest, key, name };
+}
+
 function readIndex(s: Doc): Doc {
   if (!isDoc(s)) throw bad(14, "BSON field 'createIndexes.indexes.0' is the wrong type");
   const key = s["key"];
+  const wrong = (code: number, why: string, spec: Doc = s): MongoError => bad(code, `Error in specification ${show(spec)} :: caused by :: ${why}`);
   if (key === undefined) throw bad(9, "Error in specification: The 'key' field is a required property of an index specification");
   if (!isDoc(key)) throw bad(14, `The field 'key' must be an object, but got ${typeName(key)}`);
-  if (!Object.keys(key).length) throw bad(67, "Error in specification: Index keys cannot be empty.".replace("Error in specification: ", ""));
+  if (!Object.keys(key).length) throw wrong(67, "Index keys cannot be empty.");
   for (const k of Object.keys(s)) {
     if (["weights", "default_language", "language_override", "textIndexVersion"].includes(k)) throw notHere("text indexes");
     if (["2dsphereIndexVersion", "bits", "min", "max"].includes(k)) throw notHere("location indexes");
@@ -768,42 +862,55 @@ function readIndex(s: Doc): Doc {
   for (const f of Object.keys(key)) {
     const v = key[f];
     if (isNumber(v)) {
-      if (Number(v) === 0) throw bad(67, "Values in the index key pattern cannot be 0.");
-    } else if (typeof v !== "string") throw bad(67, `Values in v:2 index key pattern cannot be of type ${typeName(v)}. Only numbers > 0, numbers < 0, and strings are allowed.`);
-    else if (v === "") throw bad(67, "Values in the index key pattern cannot be an empty string.");
-    if (f === "") throw bad(67, "Index keys cannot be an empty field.");
+      if (Number(v) === 0) throw wrong(67, "Values in the index key pattern cannot be 0.");
+    } else if (typeof v !== "string") throw wrong(67, `Values in v:2 index key pattern cannot be of type ${typeName(v)}. Only numbers > 0, numbers < 0, and strings are allowed.`);
+    else if (v === "") throw wrong(67, "Values in the index key pattern cannot be empty strings");
+    else if (!["text", "2d", "2dsphere", "hashed"].includes(v)) throw wrong(67, `Unknown index plugin '${v}'`);
+    if (f === "") throw wrong(67, "Index keys cannot be an empty field.");
   }
   const ttl = s["expireAfterSeconds"];
   if (ttl !== undefined) {
-    if (!isNumber(ttl)) throw bad(14, `The field 'expireAfterSeconds' must be a number, but got ${typeName(ttl)}`);
-    if (Object.keys(key).length > 1) throw bad(67, "TTL indexes are single-field indexes, compound indexes do not support TTL. Index spec: " + show(s));
-    if (Number(ttl) < 0) throw bad(67, `TTL index 'expireAfterSeconds' option cannot be less than 0. Index spec: ${show(s)}`);
+    const why = !isNumber(ttl) ? `TTL index 'expireAfterSeconds' option must be numeric, but received a type of '${typeName(ttl)}` : Number(ttl) < 0 ? "TTL index 'expireAfterSeconds' option cannot be less than 0" : undefined;
+    if (why) throw bad(67, `. Index spec: ${show(s)} :: caused by :: ${why}`);
+    if (Object.keys(key).length > 1) throw bad(67, `TTL indexes are single-field indexes, compound indexes do not support TTL. Index spec: ${show(s)}`);
   }
-  if (s["sparse"] && s["partialFilterExpression"]) throw bad(67, "cannot mix \"partialFilterExpression\" and \"sparse\" options");
-  if (s["partialFilterExpression"] !== undefined) checkPartial(s["partialFilterExpression"]);
+  const partial = s["partialFilterExpression"];
+  if (partial !== undefined && !isDoc(partial)) throw wrong(14, `The field 'partialFilterExpression' must be an object, but got ${typeName(partial)}`);
+  const full = { ...s, v: 2 };
+  if (s["sparse"] && partial) throw wrong(67, 'cannot mix "partialFilterExpression" and "sparse" options', full);
+  if (partial !== undefined) {
+    const why = checkPartial(partial);
+    if (why) throw wrong(67, why, full);
+  }
   const out: Doc = { v: 2, key, name: s["name"] ?? indexName(key) };
   for (const k of Object.keys(s)) if (!["key", "name", "v", "ns", "background"].includes(k) && s[k] !== false) out[k] = s[k];
   if (Object.keys(key).join() === "_id" && Number(key["_id"]) === 1) {
-    for (const k of ["unique", "sparse", "partialFilterExpression", "expireAfterSeconds"]) if (s[k] !== undefined) throw bad(197, `The field '${k}' is not valid for an _id index specification. Specification: ${show(s)}`);
+    for (const k of ["unique", "sparse", "partialFilterExpression", "expireAfterSeconds"]) if (s[k] !== undefined) throw bad(197, `The field '${k}' is not valid for an _id index specification. Specification: ${show(full)}`);
     out["name"] = "_id_";
   }
   return out;
 }
 
-function checkPartial(p: Val): void {
-  if (!isDoc(p)) throw bad(14, "The field 'partialFilterExpression' must be an object");
+/** Why a partial index cannot have this filter, if it cannot. */
+function checkPartial(p: Doc): string | undefined {
   parse(p);
-  const visit = (d: Doc): void => {
+  const visit = (d: Doc): string | undefined => {
     for (const k of Object.keys(d)) {
-      if (k === "$and" || k === "$or") for (const x of d[k]) visit(x);
-      else if (k.startsWith("$")) throw bad(67, `Expression not supported in partial index: ${k}`);
+      if (k === "$and" || k === "$or") {
+        for (const x of d[k]) {
+          const why = visit(x);
+          if (why) return why;
+        }
+      } else if (k.startsWith("$")) return `Expression not supported in partial index: ${k}`;
       else if (isDoc(d[k])) {
         for (const o of Object.keys(d[k])) {
-          if (o.startsWith("$") && !["$eq", "$gt", "$gte", "$lt", "$lte", "$type", "$exists", "$in"].includes(o)) throw bad(67, `Expression not supported in partial index: ${o === "$ne" ? "$not" : o}`);
-          if (o === "$exists" && !d[k][o]) throw bad(67, "Expression not supported in partial index: $not");
+          if (o === "$ne") return `Expression not supported in partial index: $not\n    ${k} $eq ${show(d[k][o])}\n`;
+          if (o === "$exists" && !d[k][o]) return `Expression not supported in partial index: $not\n    ${k} exists\n`;
+          if (o.startsWith("$") && !["$eq", "$gt", "$gte", "$lt", "$lte", "$type", "$exists", "$in"].includes(o)) return `Expression not supported in partial index: ${k} ${o} ${show(d[k][o])}`;
         }
       }
     }
+    return undefined;
   };
-  visit(p);
+  return visit(p);
 }

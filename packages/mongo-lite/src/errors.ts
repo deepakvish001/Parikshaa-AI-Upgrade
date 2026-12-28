@@ -6,6 +6,7 @@ const NAMES: Record<number, string> = {
   2: "BadValue",
   9: "FailedToParse",
   14: "TypeMismatch",
+  16: "InvalidLength",
   20: "IllegalOperation",
   26: "NamespaceNotFound",
   27: "IndexNotFound",
@@ -29,6 +30,7 @@ const NAMES: Record<number, string> = {
   112: "WriteConflict",
   115: "CommandNotSupported",
   121: "DocumentValidationFailure",
+  168: "InvalidPipelineOperator",
   197: "InvalidIndexSpecificationOption",
   238: "NotImplemented",
   241: "ConversionFailure",
@@ -36,6 +38,8 @@ const NAMES: Record<number, string> = {
   256: "TransactionCommitted",
   263: "OperationNotSupportedInTransaction",
   11000: "DuplicateKey",
+  40414: "IDLFailedToParse",
+  40415: "IDLUnknownField",
 };
 
 /** An error as the real server would send it: its code, its name and its words. */

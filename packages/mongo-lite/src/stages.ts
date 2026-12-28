@@ -1,13 +1,15 @@
 import { type Collated, compareWith } from "./collation.js";
 import { MongoError, notHere } from "./errors.js";
 import {
-  at, bind, checkFieldPath, compile, type Env, extreme, type Fn, mergeObjects, readN, readPercentile, type Scope, scopeWith, sorter, sortKey, takeN,
+  at, bind, checkFieldPath, compile, type Env, extreme, type Fn, mergeObjects, readN, readPercentile, type Scope, scopeWith, sorter, sortKey, takeN, userName,
 } from "./expr.js";
 import { type MatchOptions, parse } from "./match.js";
 import { deviation, numberOf, percentiles, Sum } from "./numbers.js";
-import { parseAddFields, parseProjection } from "./project.js";
+import { parseAddFields, parseProjection, type Project } from "./project.js";
 import { compare, type Doc, isDecimal, isDoc, isNumber, keyOf, ObjectId, own, put, same, show, typeName, type Val } from "./values.js";
+import { densify, fill } from "./fill.js";
 import { windowFields } from "./window.js";
+import { type Places, readMerge, readOut } from "./write-out.js";
 
 // The aggregation pipeline: each stage is read once and turns a list of documents into the next.
 
@@ -17,8 +19,8 @@ export interface Context {
   collated: Collated | undefined;
   /** The documents of another collection of the same database. */
   read: (collection: string) => Doc[];
-  /** Writes what `$out` and `$merge` say. */
-  write: (stage: "$out" | "$merge", spec: Val, docs: Doc[], ctx: Context) => void;
+  /** Where `$out` and `$merge` write. */
+  places: Places;
   /** The variables around this pipeline: `let` of a `$lookup`, or of the command. */
   vars: Env["vars"];
 }
@@ -47,6 +49,7 @@ export function pipeline(stages: Val, ctx: Context, inside?: string): Stage {
     const make = Object.hasOwn(STAGES, name) ? STAGES[name] : undefined;
     if (!make) throw NOT_HERE[name] ? notHere(NOT_HERE[name]) : bad(40324, `Unrecognized pipeline stage name: '${name}'`);
     if (name === "$out" || name === "$merge") {
+      if (inside === "$facet") throw bad(40600, `${name} is not allowed to be used within a $facet stage`);
       if (inside) throw bad(51047, `${name} is not allowed within a ${inside}`);
       if (i !== stages.length - 1) throw bad(40601, `${name} can only be the final stage in the pipeline`);
     }
@@ -54,6 +57,14 @@ export function pipeline(stages: Val, ctx: Context, inside?: string): Stage {
     if (name === "$documents" && i > 0) throw bad(40602, "$documents is only valid as the first stage in a pipeline");
     return make(s[name], ctx, name);
   });
+  // A limit or a skip goes before the stages that only change each document: what is cut off is never looked at.
+  const names = stages.map((s: Doc) => Object.keys(s)[0]!);
+  for (let i = 1; i < all.length; i++) {
+    for (let k = i; k > 0 && (names[k] === "$limit" || names[k] === "$skip") && ONE_TO_ONE.has(names[k - 1]!); k--) {
+      [all[k - 1], all[k]] = [all[k]!, all[k - 1]!];
+      [names[k - 1], names[k]] = [names[k]!, names[k - 1]!];
+    }
+  }
   return (docs, vars) => {
     let now = docs;
     for (const s of all) now = s(now, vars);
@@ -61,17 +72,26 @@ export function pipeline(stages: Val, ctx: Context, inside?: string): Stage {
   };
 }
 
+const ONE_TO_ONE = new Set(["$project", "$addFields", "$set", "$unset", "$replaceRoot", "$replaceWith"]);
 const NOT_HERE: Record<string, string> = {
   $geoNear: "location queries ($geoNear)", $search: "Atlas Search ($search)", $searchMeta: "Atlas Search ($searchMeta)", $vectorSearch: "vector search ($vectorSearch)",
   $changeStream: "change streams (watch)", $collStats: "$collStats", $indexStats: "$indexStats", $currentOp: "$currentOp", $listSessions: "$listSessions",
   $planCacheStats: "$planCacheStats", $rankFusion: "$rankFusion", $scoreFusion: "$scoreFusion", $score: "$score",
 };
 
+/** Refuses a list with a stage that is none. */
+export function checkStages(list: Val[]): void {
+  for (const s of list) {
+    const name = isDoc(s) ? Object.keys(s)[0] : undefined;
+    if (name !== undefined && !Object.hasOwn(STAGES, name) && !NOT_HERE[name]) throw bad(40324, `Unrecognized pipeline stage name: '${name}'`);
+  }
+}
+
 type Make = (spec: Val, ctx: Context, name: string) => Stage;
 const each = (f: (d: Doc, e: Env) => Val): Stage => (docs, vars) => docs.map((d) => f(d, env(d, vars)));
 
 function whole(name: string, v: Val): number {
-  if (!isNumber(v)) throw name === "$limit" ? bad(2107201, `invalid argument to $limit stage: Expected a number in: $limit: ${show(v)}`) : bad(5107200, `invalid argument to $skip stage: Expected a number in: $skip: ${show(v)}`);
+  if (!isNumber(v)) throw name === "$limit" ? bad(5107201, `invalid argument to $limit stage: Expected a number in: $limit: ${show(v)}`) : bad(5107200, `invalid argument to $skip stage: Expected a number in: $skip: ${show(v)}`);
   const n = numberOf(v);
   const code = name === "$limit" ? 5107201 : 5107200;
   if (!Number.isInteger(n)) throw bad(code, `invalid argument to ${name} stage: Expected an integer: ${name}: ${show(v)}`);
@@ -146,8 +166,12 @@ const STAGES: Record<string, Make> = {
     if (!Array.isArray(spec) && typeof spec !== "string") throw bad(31002, "$unset specification must be a string or an array");
     if (!list.length) throw bad(31119, "$unset specification must be a string or an array with at least one field");
     if (list.some((x) => typeof x !== "string")) throw bad(31120, "$unset specification must be a string or an array containing only string values");
-    for (const x of list) if (x.startsWith("$")) throw bad(16410, "Invalid $unset :: caused by :: FieldPath field names may not start with '$'. Consider using $getField or $setField.");
-    const p = parseProjection(Object.fromEntries(list.map((x) => [x, 0])), { scope: ctx.scope });
+    let p: Project;
+    try {
+      p = parseProjection(Object.fromEntries(list.map((x) => [x, 0])), { scope: ctx.scope });
+    } catch (e) {
+      throw e instanceof MongoError ? bad(e.code, `Invalid $unset :: caused by :: ${e.message}`) : e;
+    }
     return each((d) => p(d));
   },
   $limit(spec, _ctx, name) {
@@ -165,7 +189,7 @@ const STAGES: Record<string, Make> = {
   },
   $count(spec) {
     if (typeof spec !== "string") throw bad(40156, `the count field must be a non-empty string`);
-    if (spec === "") throw bad(40156, "the count field must be a non-empty string");
+    if (spec === "") throw bad(40157, "the count field must be a non-empty string");
     if (spec.startsWith("$")) throw bad(40158, "the count field cannot be a $-prefixed path");
     if (spec.includes(".")) throw bad(40160, "the count field cannot contain '.'");
     return (docs) => (docs.length ? [{ [spec]: docs.length }] : []);
@@ -228,7 +252,7 @@ const STAGES: Record<string, Make> = {
     return each((d, e) => {
       const v = f(e);
       if (!isDoc(v)) {
-        throw bad(40228, `'${name === "$replaceRoot" ? "newRoot" : "replacement document"}' expression ${name === "$replaceRoot" ? "" : ""}must evaluate to an object, but resulting value was: ${show(v)}. Type of resulting value: '${typeName(v)}'. Input document: ${show(d)}`);
+        throw bad(40228, `'${name === "$replaceRoot" ? "newRoot' expression " : "replacement document' "} must evaluate to an object, but resulting value was: ${show(v)}. Type of resulting value: '${typeName(v)}'. Input document: ${used(of, d)}`);
       }
       return v;
     });
@@ -239,8 +263,7 @@ const STAGES: Record<string, Make> = {
     if (!Object.hasOwn(spec, "size")) throw bad(28749, "$sample stage must specify a size");
     if (!isNumber(spec["size"])) throw bad(28746, "size argument to $sample must be a number");
     const n = Math.trunc(numberOf(spec["size"]));
-    if (n < 0) throw bad(28747, "size argument to $sample must not be negative");
-    if (n === 0) throw bad(28747, "size argument to $sample must be a positive integer");
+    if (n <= 0) throw bad(28747, "size argument to $sample must be a positive integer");
     return (docs) => {
       const all = [...docs];
       for (let i = all.length - 1; i > 0; i--) {
@@ -272,7 +295,7 @@ const STAGES: Record<string, Make> = {
     for (let i = 1; i < edges.length; i++) {
       const [a, b] = [edges[i - 1], edges[i]];
       if (typeClass(a) !== typeClass(b)) throw bad(40193, `All values in the the 'boundaries' option to $bucket must have the same type. Found conflicting types ${typeName(a)} and ${typeName(b)}.`);
-      if (compare(a, b) >= 0) throw bad(40194, `The 'boundaries' option to $bucket must be sorted, but elements ${i - 1} and ${i} are not in sorted order (${show(a)} is not less than ${show(b)}).`);
+      if (compare(a, b) >= 0) throw bad(40194, `The 'boundaries' option to $bucket must be sorted, but elements ${i - 1} and ${i} are not in ascending order (${show(a)} is not less than ${show(b)}).`);
     }
     const hasDefault = Object.hasOwn(spec, "default");
     const other = hasDefault ? compile(spec["default"], ctx.scope)({ root: {}, vars: undefined }) : undefined;
@@ -283,7 +306,7 @@ const STAGES: Record<string, Make> = {
       if (compareWith(ctx.collated, v, edges[0]) >= 0 && compareWith(ctx.collated, v, edges.at(-1)) < 0) {
         for (let i = edges.length - 2; i >= 0; i--) if (compareWith(ctx.collated, v, edges[i]) >= 0) return edges[i];
       }
-      if (!hasDefault) throw bad(40066, "$switch could not find a matching branch for an input, and no default was specified.");
+      if (!hasDefault) throw bad(7158303, "$switch could not find a matching branch for an input, and no default was specified.");
       return other;
     }, accumulators(spec["output"] ?? { count: { $sum: 1 } }, ctx, "$bucket"), ctx);
     return (docs, vars) => sortDocs(g(docs, vars), { _id: 1 });
@@ -292,11 +315,11 @@ const STAGES: Record<string, Make> = {
     if (!isDoc(spec)) throw bad(40240, `The argument to $bucketAuto must be an object, but found type: ${typeName(spec)}.`);
     for (const k of Object.keys(spec)) if (!["groupBy", "buckets", "output", "granularity"].includes(k)) throw bad(40245, `Unrecognized option to $bucketAuto: ${k}.`);
     if (spec["granularity"] !== undefined) throw notHere("$bucketAuto's granularity");
-    if (!Object.hasOwn(spec, "groupBy") || !Object.hasOwn(spec, "buckets")) throw bad(40246, "$bucketAuto requires 'groupBy' and 'buckets' to be specified.");
+    if (!Object.hasOwn(spec, "groupBy") || !Object.hasOwn(spec, "buckets")) throw bad(40246, "$bucketAuto requires 'groupBy' and 'buckets' to be specified");
     const n = numberOf(spec["buckets"]);
     if (!isNumber(spec["buckets"])) throw bad(40241, `The $bucketAuto 'buckets' field must be a numeric value, but found type: ${typeName(spec["buckets"])}.`);
     if (!Number.isInteger(n)) throw bad(40242, `The $bucketAuto 'buckets' field must be representable as a 32-bit integer, but found ${show(spec["buckets"])}.`);
-    if (n <= 0) throw bad(40243, `The $bucketAuto 'buckets' field must be greater than 0, but found: ${n}.`);
+    if (n <= 0) throw bad(40243, `The $bucketAuto 'buckets' field must be greater than 0, but found: ${n}`);
     const f = compile(spec["groupBy"], ctx.scope);
     const acc = accumulators(spec["output"] ?? { count: { $sum: 1 } }, ctx, "$bucketAuto");
     return (docs, vars) => {
@@ -320,10 +343,10 @@ const STAGES: Record<string, Make> = {
     };
   },
   $facet(spec, ctx) {
-    if (!isDoc(spec)) throw bad(40169, `the $facet specification must be a non-empty object, but found: ${show(spec)}`.replace("must be a non-empty object", "must be a non-empty object"));
-    if (!Object.keys(spec).length) throw bad(40169, "the $facet specification must be a non-empty object");
+    if (!isDoc(spec)) throw bad(40169, `the $facet specification must be a non-empty object, but found: $facet: ${show(spec)}`);
+    if (!Object.keys(spec).length) throw bad(40169, "the $facet specification must be a non-empty object, but found: $facet: {}");
     const all = Object.keys(spec).map((k): [string, Stage] => {
-      if (k.startsWith("$") || k.includes(".")) throw bad(k.includes(".") ? 16412 : 16410, k.includes(".") ? "FieldPath field names may not contain '.'. Consider using $getField or $setField." : "FieldPath field names may not start with '$'. Consider using $getField or $setField.");
+      if (k.startsWith("$") || k.includes(".")) throw bad(k.includes(".") ? 16412 : 16410, `$facet pipeline names must follow the naming rules of field path expressions. :: caused by :: ${k.includes(".") ? "FieldPath field names may not contain '.'." : `FieldPath field names may not start with '$', given '${k}'.`}`);
       if (!Array.isArray(spec[k])) throw bad(40170, `arguments to $facet must be arrays, ${k} is type ${typeName(spec[k])}`);
       return [k, pipeline(spec[k], ctx, "$facet")];
     });
@@ -381,21 +404,23 @@ const STAGES: Record<string, Make> = {
   $setWindowFields(spec, ctx) {
     return windowFields(spec, ctx);
   },
-  $densify() {
-    throw notHere("$densify");
+  $densify(spec, ctx) {
+    return densify(spec, ctx);
   },
-  $fill() {
-    throw notHere("$fill");
+  $fill(spec, ctx) {
+    return fill(spec, ctx);
   },
   $out(spec, ctx) {
-    return (docs) => {
-      ctx.write("$out", spec, docs, ctx);
+    const write = readOut(spec, ctx.db);
+    return (docs, vars) => {
+      write(docs, ctx.places, vars);
       return [];
     };
   },
   $merge(spec, ctx) {
-    return (docs) => {
-      ctx.write("$merge", spec, docs, ctx);
+    const write = readMerge(spec, ctx);
+    return (docs, vars) => {
+      write(docs, ctx.places, vars);
       return [];
     };
   },
@@ -404,6 +429,18 @@ STAGES["$set"] = STAGES["$addFields"]!;
 STAGES["$replaceWith"] = STAGES["$replaceRoot"]!;
 
 const typeClass = (v: Val): string => (isNumber(v) ? "number" : typeName(v));
+
+/** The part of a document that an expression reads, as the server shows it in an error. */
+function used(e: Val, d: Doc): string {
+  const names = new Set<string>();
+  const visit = (x: Val): void => {
+    if (typeof x === "string" && /^\$[^$]/.test(x)) names.add(x.slice(1).split(".")[0]!);
+    else if (Array.isArray(x)) x.forEach(visit);
+    else if (isDoc(x)) Object.values(x).forEach(visit);
+  };
+  visit(e);
+  return `{${Object.keys(d).filter((k) => names.has(k)).map((k) => `${k}: ${show(d[k])}`).join(", ")}}`;
+}
 
 export function setAt(d: Doc, path: string[], v: Val, i = 0): Doc {
   const out: Doc = { ...d };
@@ -465,7 +502,11 @@ export function accumulator(name: string, op: string, arg: Val, ctx: Context): A
       });
     case "$stdDevPop": return simple((all) => deviation(all.filter(isNumber), false));
     case "$stdDevSamp": return simple((all) => deviation(all.filter(isNumber), true));
-    case "$mergeObjects": return simple(mergeObjects);
+    case "$mergeObjects":
+      return simple((all) => {
+        if (all.some((v) => v !== undefined && v !== null && !isDoc(v))) throw bad(5911200, "$mergeObjects only supports objects");
+        return mergeObjects(all);
+      });
     case "$count":
       if (!isDoc(arg) || Object.keys(arg).length) throw bad(14, "$count takes no arguments, i.e. $count:{}");
       return { name, op, arg, make: over(() => 1, (all) => all.length) };
@@ -483,6 +524,7 @@ export function accumulator(name: string, op: string, arg: Val, ctx: Context): A
       if (!Object.hasOwn(arg, "n")) throw bad(5787906, "Missing value for 'n'");
       const f = compile(arg["input"], scope);
       const size = compile(arg["n"], scope);
+      if (isNumber(arg["n"]) && !(numberOf(arg["n"]) > 0 && Number.isInteger(numberOf(arg["n"])))) throw bad(7548606, "parameter 'n' must be coercible to a positive 64-bit integer");
       return { name, op, arg, make: () => {
         const all: Val[] = [];
         let n: number | undefined;
@@ -537,9 +579,9 @@ export function accumulators(spec: Val, ctx: Context, stage: string): Accumulato
     const v = spec[k];
     if (k.includes(".")) throw bad(40235, `The field name '${k}' cannot contain '.'`);
     if (k.startsWith("$")) throw bad(40236, `The field name '${k}' cannot be an operator name`);
-    if (!isDoc(v)) throw bad(40234, `The field '${k}' must be an accumulator object`);
+    if (!isDoc(v) || !Object.keys(v).length) throw bad(40234, `The field '${k}' must be an accumulator object`);
     const ops = Object.keys(v);
-    if (ops.length !== 1) throw bad(40238, `The field '${k}' must specify one accumulator`);
+    if (ops.length !== 1) throw bad(40238, `The field '${k}' must specify one accumulator: ${k}: ${show(v)}`);
     return accumulator(k, ops[0]!, v[ops[0]!], ctx);
   });
 }
@@ -585,22 +627,23 @@ function groupBy(id: (d: Doc, e: Env) => Val, acc: Accumulator[], ctx: Context):
 function lookup(spec: Val, ctx: Context): Stage {
   if (!isDoc(spec)) throw bad(9, `the $lookup stage specification must be an object, but found ${typeName(spec)}`);
   for (const k of Object.keys(spec)) {
-    if (!["from", "as", "localField", "foreignField", "let", "pipeline"].includes(k)) throw bad(9, `unknown argument to $lookup: ${k}`);
+    if (!["from", "as", "localField", "foreignField", "let", "pipeline"].includes(k)) throw bad(40415, `BSON field '$lookup.${k}' is an unknown field.`);
     if (["from", "as", "localField", "foreignField"].includes(k) && typeof spec[k] !== "string") {
       if (k === "from" && isDoc(spec[k])) throw notHere("$lookup from another database");
+      if (k === "from") throw bad(9, `$lookup 'from' field must be a string or an object, but found ${typeName(spec[k])}`);
       throw bad(9, `$lookup argument '${k}: ${show(spec[k])}' must be a string, is type ${typeName(spec[k])}`);
     }
   }
   const { from, as, localField, foreignField } = spec;
-  if (as === undefined) throw bad(9, "must specify 'as' field for a $lookup");
+  if (as === undefined) throw bad(40414, "BSON field '$lookup.as' is missing but a required field");
   const stages = spec["pipeline"];
   if (from === undefined && !(Array.isArray(stages) && Object.keys(stages[0] ?? {})[0] === "$documents")) throw bad(9, "must specify 'pipeline' when 'from' is empty");
+  if (stages === undefined && (localField === undefined || foreignField === undefined)) throw bad(9, "$lookup requires either 'pipeline' or both 'localField' and 'foreignField' to be specified");
   if ((localField === undefined) !== (foreignField === undefined)) throw bad(9, "$lookup requires both or neither of 'localField' and 'foreignField' to be specified");
-  if (stages === undefined && localField === undefined) throw bad(9, "$lookup requires either 'pipeline' or both 'localField' and 'foreignField' to be specified");
   if (stages === undefined && spec["let"] !== undefined) throw bad(9, "$lookup with a 'let' argument must also specify 'pipeline'");
   if (spec["let"] !== undefined && !isDoc(spec["let"])) throw bad(9, `$lookup argument 'let: ${show(spec["let"])}' must be an object, is type ${typeName(spec["let"])}`);
   const asPath = checkFieldPath(as);
-  const lets = Object.keys(spec["let"] ?? {}).map((k): [string, Fn] => [k, compile(spec["let"][k], ctx.scope)]);
+  const lets = Object.keys(spec["let"] ?? {}).map((k): [string, Fn] => [userName(k), compile(spec["let"][k], ctx.scope)]);
   const inner = stages === undefined ? undefined : pipeline(stages, { ...ctx, scope: scopeWith(ctx.scope, ...lets.map(([k]) => k)) }, "$lookup's sub-pipeline");
   const local = localField === undefined ? undefined : checkFieldPath(localField);
   const foreign = foreignField === undefined ? undefined : checkFieldPath(foreignField).join(".");
@@ -655,23 +698,22 @@ function joinValues(o: Val, path: string[], i = 0): Val[] {
 }
 
 function graphLookup(spec: Val, ctx: Context): Stage {
-  if (!isDoc(spec)) throw bad(40327, `the $graphLookup stage specification must be an object, but found ${typeName(spec)}`);
+  if (!isDoc(spec)) throw bad(9, `the $graphLookup stage specification must be an object, but found ${typeName(spec)}`);
   let depth = Infinity;
   for (const k of Object.keys(spec)) {
     const v = spec[k];
     if (k === "maxDepth") {
       if (!isNumber(v)) throw bad(40100, `maxDepth requires a numeric argument, found type: ${typeName(v)}`);
-      if (numberOf(v) < 0) throw bad(40101, `maxDepth requires a nonnegative argument, found: ${numberOf(v)}`);
+      if (numberOf(v) < 0) throw bad(12109308, `$graphLookup 'maxDepth' must be nonnegative, but found: ${numberOf(v)}`);
       if (!Number.isInteger(numberOf(v))) throw bad(40102, `maxDepth could not be represented as a long long: ${numberOf(v)}`);
       depth = numberOf(v);
     } else if (k === "restrictSearchWithMatch") {
       if (!isDoc(v)) throw bad(40185, `restrictSearchWithMatch must be an object, found ${typeName(v)}`);
-    } else if (!["from", "as", "connectFromField", "connectToField", "depthField", "startWith"].includes(k)) throw bad(40104, `Unknown argument to $graphLookup: ${k}`);
+    } else if (!["from", "as", "connectFromField", "connectToField", "depthField", "startWith"].includes(k)) throw bad(12109312, `unknown argument to $graphLookup: BSON field '$graphLookup.${k}' is an unknown field.`);
     else if (k !== "startWith" && typeof v !== "string") throw bad(40103, `expected string as argument for ${k}, found: ${typeName(v)}`);
   }
-  for (const k of ["from", "as", "startWith", "connectFromField", "connectToField"]) {
-    if (!Object.hasOwn(spec, k)) throw bad(40105, "$graphLookup requires 'from', 'as', 'startWith', 'connectFromField', and 'connectToField' to be specified.");
-  }
+  const missing = ["from", "startWith", "as", "connectFromField", "connectToField"].filter((k) => !Object.hasOwn(spec, k));
+  if (missing.length) throw bad(12109300, `$graphLookup is missing required field(s): ${missing.map((k) => `'${k}'`).join(", ")}`);
   const start = compile(spec["startWith"], ctx.scope);
   const next = checkFieldPath(spec["connectFromField"]);
   const to = checkFieldPath(spec["connectToField"]);

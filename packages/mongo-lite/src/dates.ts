@@ -291,6 +291,10 @@ export function parseByFormat(s: string, format: string, zone: Zone, zoned: bool
   const problems: string[] = [];
   let i = 0;
   const digits = (max: number, name: string, scale = false): void => {
+    // As the server's own reader does, what is not a digit is stepped over.
+    const at = i;
+    while (i < s.length && !/\d/.test(s[i]!)) i++;
+    if (i === s.length) i = at;
     const m = new RegExp(`^\\d{1,${max}}`).exec(s.slice(i));
     if (!m) {
       problems.push(`${i}: A ${name} could not be found '${s[i] ?? "\0"}'`);
@@ -305,7 +309,9 @@ export function parseByFormat(s: string, format: string, zone: Zone, zoned: bool
       if (c === "%") k++;
       if (s[i] !== c) {
         problems.push(`${i}: Format literal not found '${s[i] ?? "\0"}'`);
+        // The place is not taken up: what is read next begins here again.
         if (i >= s.length) break;
+        continue;
       }
       i++;
       continue;
@@ -353,7 +359,7 @@ export function parseByFormat(s: string, format: string, zone: Zone, zoned: bool
       default: throw bad(18536, `Invalid format character '%${c}' in format string`);
     }
   }
-  if (!problems.length && i < s.length) problems.push(`${i}: Trailing data '${s[i]}'`);
+  if (i < s.length && !problems.some((p) => p.includes("could not be found"))) problems.push(`${i}: Trailing data '${s[i]}'`);
   if (problems.length) throw fail(s, problems.join("; "));
   const [y, mo, d, iso] = [v["four digit year"], v["two digit month"], v["two digit day"], v["four digit ISO year"]];
   let day: number;
