@@ -10,6 +10,8 @@ import { itemsOf, seedWebSite, type WebSite } from "./web-studio-seed.js";
 test.skip(({ browserName }) => browserName !== "chromium", "The judge is the server's, alike for every browser; once is enough.");
 test.describe.configure({ mode: "serial" });
 
+/** TypeScript and React: built on the page's own worker for the preview and Run, and in the judge's sandbox for Submit. */
+const REACT = itemsOf("W5").find((i) => (i["setup"].files as { path: string }[]).some((f) => f.path.endsWith(".tsx")))!;
 const SLUG = "web-tea-bill-split";
 const ITEM = itemsOf("W2").find((i) => i["slug"] === SLUG)!;
 const SCRIPT = (ITEM["reference"] as { path: string; content: string }[]).find((f) => f.path.endsWith(".js"))!;
@@ -18,14 +20,14 @@ let web: WebSite;
 
 test.beforeAll(async ({ request }) => {
   test.setTimeout(180_000);
-  web = await seedWebSite(request, ["W2"], [SLUG]);
+  web = await seedWebSite(request, ["W2", "W5"], [SLUG, REACT["slug"] as string]);
 });
 
 const open = async (page: Page) => {
   await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
   await page.goto(`/practice/${web.site}/problems/${SLUG}?learn_v2=1&learn_full=1`);
 };
-const editor = (page: Page) => page.getByRole("textbox", { name: /your code/ });
+const editor = (page: Page) => page.getByRole("textbox", { name: /your code/ }).filter({ visible: true });
 async function write(page: Page, text: string) {
   await editor(page).click();
   await page.keyboard.press("ControlOrMeta+a");
@@ -81,7 +83,7 @@ test("open, edit, preview, run, submit wrong, submit right", async ({ page, cont
 
 test("Web Problems lists it, DSA Problems does not, and it opens in Studio", async ({ page, request }) => {
   const list = async (family: string) => ((await (await request.get(`/api/practice/${web.site}/problems?family=${family}`, { headers: web.learner })).json()).problems as { slug: string }[]).map((p) => p.slug);
-  expect(await list("web")).toEqual([SLUG]);
+  expect(await list("web")).toEqual([SLUG, REACT["slug"]]);
   expect(await list("dsa")).toEqual([]);
   await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
   await page.goto(`/practice/${web.site}/web?learn_v2=1&learn_full=1`);
@@ -116,6 +118,31 @@ while (true) {}`,
   // Studio still answers.
   await write(page, SCRIPT.content);
   await expect(editor(page)).not.toContainText("while (true)");
+});
+
+test("a React problem in TypeScript: the starter runs, a type error is named, the reference is accepted", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
+  await page.goto(`/practice/${web.site}/problems/${REACT["slug"]}?learn_v2=1&learn_full=1`);
+  await expect(page.frameLocator("iframe[sandbox]").first().locator("body")).toContainText(/\w/, { timeout: 30_000 });
+  const files = REACT["reference"] as { path: string; content: string }[];
+  const put = async (extra: string) => {
+    for (const f of files) {
+      await page.getByRole("tab", { name: f.path, exact: false }).first().click();
+      await write(page, f.content + (f === files[0] ? extra : ""));
+    }
+  };
+  await put("\nconst wrong: number = 'x';\n");
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(page.getByText(/is not assignable to type 'number'/).first()).toBeVisible({ timeout: 60_000 });
+  if (process.env["SHOTS"] !== undefined) await page.screenshot({ path: `${process.env["SHOTS"]}/react-type-error.png` });
+  await put("");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByText("Every check here passes. Submit to have it judged.")).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(page.getByText("Accepted", { exact: true })).toBeVisible({ timeout: 60_000 });
+  if (process.env["SHOTS"] !== undefined) await page.screenshot({ path: `${process.env["SHOTS"]}/react-ok.png` });
 });
 
 for (const [name, width, height, dark] of [["laptop, light", 1440, 900, false], ["laptop, dark", 1440, 900, true], ["phone, light", 360, 740, false], ["phone, dark", 360, 740, true]] as const) {
