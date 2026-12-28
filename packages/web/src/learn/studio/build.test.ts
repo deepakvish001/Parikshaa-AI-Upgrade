@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { buildPage, projectPath } from "./build.ts";
+
+const at = { id: "load1", to: "https://learn.example", entry: "index.html" };
+const page = (files: Record<string, string>) => {
+  const made = buildPage(files, at);
+  const names = Object.keys(files);
+  /** The page and an asset as they read once a token is its file's name again. */
+  const named = (text: string) => names.reduce((t, n, i) => t.split(`parikshaa-load1-${i}-`).join(`[${n}]`), text);
+  const own = /^[\s\S]*?document\.currentScript\.remove\(\);<\/script>/;
+  return { ...made, raw: made.html, page: named(made.html.replace(/<script type="importmap">[\s\S]*?document\.currentScript\.remove\(\);<\/script>/, "")), own, asset: (n: string) => named(made.assets.find((a) => a.token === `parikshaa-load1-${names.indexOf(n)}-`)?.text ?? "") };
+};
+
+describe("projectPath", () => {
+  const files = { "index.html": "", "css/a.css": "", "pics/x.svg": "", "a.js": "" };
+  it.each([
+    ["index.html", "a.js", "a.js"],
+    ["index.html", "./css/a.css?v=2#x", "css/a.css"],
+    ["css/a.css", "../pics/x.svg", "pics/x.svg"],
+    ["css/a.css", "/a.js", "a.js"],
+    ["index.html", "missing.js", null],
+    ["index.html", "https://cdn.example/a.js", null],
+    ["index.html", "//cdn.example/a.js", null],
+    ["index.html", "data:text/css,a", null],
+    ["index.html", "#top", null],
+    ["index.html", "constructor", null],
+  ])("from %s, %s is %s", (from, ref, to) => expect(projectPath(from, ref, files)).toBe(to));
+});
+
+describe("buildPage", () => {
+  it("puts each file in its reference's place and keeps the rest of the tag", () => {
+    const made = page({
+      "index.html": `<!doctype html><html><head><link href='css/a.css' rel=stylesheet><script defer src="a.js" async></script><script type=module src=m.js></script></head><body><img alt="x" src=p.svg><img src="https://x.example/p.png"><!-- <img src="p.svg"> --><a href="a.js">a</a></body></html>`,
+      "css/a.css": `@import "b.css"; h1 { background: url(../p.svg) } h2 { background: url("data:x") }`,
+      "css/b.css": "p { color: red }",
+      "a.js": "let n = 1;",
+      "m.js": `import { two } from "./a.js";`,
+      "p.svg": "<svg/>",
+    });
+    expect(made.page).toContain(`<link href="[css/a.css]" rel=stylesheet><script defer src="[a.js]" async></script><script type=module src="[m.js]"></script>`);
+    expect(made.page).toContain(`<img alt="x" src="[p.svg]"><img src="https://x.example/p.png"><!-- <img src="p.svg"> --><a href="a.js">a</a>`);
+    expect(made.asset("css/a.css")).toContain(`@import "[css/b.css]"; h1 { background: url("[p.svg]") } h2 { background: url("data:x") }`);
+    expect(made.asset("m.js")).toBe(`import { two } from "#project/a.js";\n//# sourceURL=m.js`);
+    expect(made.raw).toContain(`"#project/a.js":"parikshaa-load1-3-"`);
+    // A sheet comes after the one it imports: its blob holds that one's address.
+    const order = made.assets.map((a) => a.token);
+    expect(order.indexOf("parikshaa-load1-2-")).toBeLessThan(order.indexOf("parikshaa-load1-1-"));
+    expect(made.assets.map((a) => a.type)).not.toContain("text/html");
+  });
+
+  it("guards scripts in the page, names the line they start on, and leaves data as it is", () => {
+    const made = page({ "index.html": `<!doctype html>\n<body>\n<script>\nwhile (x) {}\n</script>\n<script type="application/json">{"while": 1}</script>\n<script>const tag = "<img src='p.svg'>";</script>`, "p.svg": "<svg/>" });
+    expect(made.page).toContain("while (x) {__parikshaaTurn();}");
+    expect(made.page).toContain("//# sourceURL=index.html@3");
+    expect(made.page).toContain(`{"while": 1}`);
+    expect(made.page).toContain(`const tag = "<img src='p.svg'>"`);
+  });
+
+  it.each([
+    ["<!doctype html><html lang=en><head><title>x</title></head>", "<!doctype html><html lang=en><head>"],
+    ["<!doctype html>\n<h1>x</h1>", "<!doctype html>"],
+    ["<h1>x</h1>", ""],
+  ])("puts its own script first, and lets no text of the learner's end it: %s", (html, before) => {
+    const made = buildPage({ "index.html": html, "a.js": "</script><b>" }, at);
+    expect(made.html.startsWith(`${before}<script type="importmap">`)).toBe(true);
+    // The import map and the shim: two script elements, whatever the shim's and the probe's source hold.
+    expect(made.html.slice(0, made.html.length - (html.length - before.length)).match(/<\/script/gi)).toHaveLength(2);
+  });
+
+  it("does not loop on sheets that import each other", () => {
+    expect(buildPage({ "index.html": "", "a.css": '@import "b.css";', "b.css": '@import "a.css";' }, at).assets).toHaveLength(2);
+  });
+});

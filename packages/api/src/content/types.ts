@@ -1,4 +1,4 @@
-import type { StoredTests, TextLanguage } from "@parikshaa/core";
+import type { StoredTests, TextLanguage, WebStep, WebWords } from "@parikshaa/core";
 
 /**
  * The content format's items as TypeScript reads them (docs/content/schema,
@@ -194,6 +194,44 @@ export interface SqlItem extends Common {
   readonly follow_ups?: readonly { readonly q: string; readonly a?: string }[];
   readonly facts?: readonly string[];
   /** A solution video (https), shown once the editorial is open. */
+  readonly video_url?: string;
+}
+
+export interface WebItemFile {
+  readonly path: string;
+  readonly content: string;
+}
+
+export interface WebItemCheck {
+  readonly id: string;
+  readonly hidden: boolean;
+  readonly title: WebWords;
+  readonly width?: number;
+  readonly height?: number;
+  readonly steps: readonly WebStep[];
+}
+
+/** A web problem (docs/content/WEB-PROBLEM.md): a site of a few files, and checks that are data (core web-checks.ts). */
+export interface WebItem extends Common {
+  readonly difficulty: Difficulty;
+  readonly level: Level;
+  readonly statement: string;
+  readonly setup: { readonly entry: string; readonly allow_new: boolean; readonly files: readonly (WebItemFile & { readonly read_only?: boolean })[] };
+  /** Laid over the setup's files: a right answer. */
+  readonly reference: readonly WebItemFile[];
+  /** Each laid over the reference: a mistake a check catches. */
+  readonly wrong: readonly { readonly id: string; readonly why: string; readonly files: readonly WebItemFile[] }[];
+  readonly checks: readonly WebItemCheck[];
+  readonly hints: readonly string[];
+  readonly approaches?: readonly { readonly name: string; readonly summary: string }[];
+  readonly editorial: string;
+  readonly editorial_length?: EditorialLength;
+  readonly related?: readonly string[];
+  readonly media?: readonly MediaRef[];
+  readonly check?: InlineMcq;
+  readonly doubts?: readonly ProblemDoubt[];
+  readonly follow_ups?: readonly { readonly q: string; readonly a?: string }[];
+  readonly facts?: readonly string[];
   readonly video_url?: string;
 }
 

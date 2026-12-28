@@ -998,6 +998,26 @@ export class PracticeStore {
     return scoped(this.#sql, scope, (tx) => readCourseOrder(tx, scope.orgId, track, chapters, titled));
   }
 
+  /** The code a learner has open on a problem, as last kept with their account (0123); null for none. */
+  async codeDraft(scope: Extract<PracticeScope, { readonly actor: "learner" }>, problemId: string): Promise<{ readonly source: string; readonly updatedAt: string } | null> {
+    const [row] = await scoped(this.#sql, scope, (tx) =>
+      tx.query<{ source: string; updated_at: string | Date }>(`SELECT source, updated_at FROM learn_code_drafts WHERE org_id = $1 AND learner_id = $2 AND problem_id = $3`, [scope.orgId, scope.learnerId ?? null, problemId]),
+    );
+    return row === undefined ? null : { source: row.source, updatedAt: new Date(row.updated_at).toISOString() };
+  }
+
+  /** Keeps it, over what was kept before: the last save counts. When it was kept. */
+  async saveCodeDraft(scope: Extract<PracticeScope, { readonly actor: "learner" }>, problemId: string, source: string): Promise<string> {
+    const [row] = await scoped(this.#sql, scope, (tx) =>
+      tx.query<{ updated_at: string | Date }>(
+        `INSERT INTO learn_code_drafts (org_id, learner_id, problem_id, source) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (org_id, learner_id, problem_id) DO UPDATE SET source = EXCLUDED.source, updated_at = now() RETURNING updated_at`,
+        [scope.orgId, scope.learnerId ?? null, problemId, source],
+      ),
+    );
+    return new Date(row!.updated_at).toISOString();
+  }
+
   /** The published code problems of these tracks, in order (course-order.ts): a family's page, kept as `courseOrder` is. */
   async trackPlaces(scope: PracticeScope, tracks: readonly string[]): Promise<readonly TrackPlace[]> {
     return scoped(this.#sql, scope, (tx) => readTrackPlaces(tx, scope.orgId, tracks));

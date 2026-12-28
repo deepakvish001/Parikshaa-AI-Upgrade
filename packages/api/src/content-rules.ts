@@ -1,5 +1,6 @@
 import type { ContentType } from "@parikshaa/store";
-import type { ContentFile, DesignItem, DsaItem, LessonItem, McqItem, ProjectItem, SqlItem } from "./content/types.js";
+import type { ContentFile, DesignItem, DsaItem, LessonItem, McqItem, ProjectItem, SqlItem, WebItem } from "./content/types.js";
+import { encodeWebFiles, familyOf, webCheckProblems, webFilesProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
 import { extrasRules } from "./content-extras.js";
 import { starterRules } from "./content-starters.js";
 import { mediaRefProblems } from "./content-media-refs.js";
@@ -395,6 +396,71 @@ function sql(item: SqlItem, r: RuleReport) {
   checkEditorial(item.editorial, item.editorial_length, item.text_language, r);
 }
 
+/** A web problem's own files: the starter's, the reference's laid over them, and each wrong answer's laid over the reference. */
+export function webVersions(item: Pick<WebItem, "setup" | "reference" | "wrong">): { readonly starter: WebFiles; readonly reference: WebFiles; readonly wrong: readonly { readonly id: string; readonly why: string; readonly files: WebFiles }[] } {
+  const over = (base: WebFiles, files: readonly { readonly path: string; readonly content: string }[]): WebFiles => ({ ...base, ...Object.fromEntries(files.map((f) => [f.path, f.content])) });
+  const starter = over({}, item.setup.files);
+  const reference = over(starter, item.reference);
+  return { starter, reference, wrong: item.wrong.map((w) => ({ id: w.id, why: w.why, files: over(reference, w.files) })) };
+}
+
+/** A web item's setup as the question keeps it (core `WebSetup`). */
+export const webSetup = (item: Pick<WebItem, "setup">) => ({
+  entry: item.setup.entry,
+  allowNew: item.setup.allow_new,
+  files: item.setup.files.map((f) => ({ path: f.path, content: f.content, ...(f.read_only === true ? { readOnly: true } : {}) })),
+});
+
+const WEB_EDITORIAL_WORDS = 120;
+/** A web problem's editorial: how to build it, under headings of its own. */
+export function checkWebEditorial(md: string, r: RuleReport): void {
+  if (headings(md, 2).length < 2) r.errors.push("editorial: two or more ## headings");
+  const words = countWords(md);
+  if (words < WEB_EDITORIAL_WORDS) r.errors.push(`editorial: ${words} words, at least ${WEB_EDITORIAL_WORDS}`);
+}
+
+const WEB_VISIBLE_CHECKS = 3;
+const WEB_HIDDEN_CHECKS = 2;
+
+function web(item: WebItem, r: RuleReport) {
+  for (const m of webSetupProblems(webSetup(item))) r.errors.push(`setup.${m}`);
+  // Its address is its family: without the prefix it would stand among DSA Problems (core problem-families.ts).
+  if (familyOf(item.slug) !== "web") r.errors.push("slug: a web problem's starts with web-");
+  // The web judge opens index.html.
+  if (item.setup.entry !== "index.html") r.errors.push("setup.entry: index.html");
+  const start = new Map(item.setup.files.map((f) => [f.path, f]));
+  const files = webVersions(item);
+  const layer = (at: string, list: WebItem["reference"], whole: WebFiles) => {
+    if (new Set(list.map((f) => f.path)).size !== list.length) r.errors.push(`${at}: a path repeats`);
+    for (const f of list) {
+      const own = start.get(f.path);
+      if (own === undefined && !item.setup.allow_new) r.errors.push(`${at}: ${f.path} is not a file of the setup, and allow_new is false`);
+      if (own?.read_only === true && own.content !== f.content) r.errors.push(`${at}: ${f.path} is read-only: a learner cannot change it`);
+    }
+    for (const m of webFilesProblems(whole)) r.errors.push(`${at}.${m}`);
+  };
+  layer("reference", item.reference, files.reference);
+  item.wrong.forEach((w, i) => layer(`wrong ${w.id}`, w.files, files.wrong[i]!.files));
+  const repeated = (ids: readonly string[]) => new Set(ids).size !== ids.length;
+  if (repeated(item.wrong.map((w) => w.id))) r.errors.push("wrong: ids repeat");
+  if (repeated(item.checks.map((c) => c.id))) r.errors.push("checks: ids repeat");
+  const same = encodeWebFiles(files.reference);
+  for (const w of files.wrong) if (encodeWebFiles(w.files) === same) r.errors.push(`wrong ${w.id}: the same files as the reference`);
+  const shown = item.checks.filter((c) => !c.hidden).length;
+  if (shown < WEB_VISIBLE_CHECKS) r.errors.push(`checks: ${shown} shown (hidden false), at least ${WEB_VISIBLE_CHECKS}`);
+  if (item.checks.length - shown < WEB_HIDDEN_CHECKS) r.errors.push(`checks: ${item.checks.length - shown} hidden, at least ${WEB_HIDDEN_CHECKS}`);
+  for (const c of item.checks) {
+    const problems = webCheckProblems(webCheck(c));
+    for (const m of problems) r.errors.push(`checks ${c.id}: ${m}`);
+    if (problems.length > 0) continue;
+    for (const [i, s] of c.steps.entries()) if ("expect" in s && s.expect === "source" && files.reference[s.file] === undefined) r.errors.push(`checks ${c.id}: step ${i + 1}: there is no file ${s.file}`);
+  }
+  checkWebEditorial(item.editorial, r);
+}
+
+/** An item's check as the judge and the Studio read it (core `WebCheck`): what a test's input holds. */
+export const webCheck = ({ title, width, height, steps }: WebItem["checks"][number]) => ({ title, ...(width === undefined ? {} : { width }), ...(height === undefined ? {} : { height }), steps });
+
 function mcq(item: McqItem, r: RuleReport) {
   if (item.kind === "mcq") {
     if (item.options === undefined || item.correct === undefined) r.errors.push("an mcq needs options and correct");
@@ -504,6 +570,7 @@ export function ruleGates(type: ContentType, item: unknown, context: RuleContext
     dsa(item as DsaItem, r);
     starterRules(item, r);
   } else if (type === "sql-problem") sql(item as SqlItem, r);
+  else if (type === "web-problem") web(item as WebItem, r);
   else if (type === "mcq") mcq(item as McqItem, r);
   else if (type === "lesson") lesson(item as LessonItem, r);
   else if (type === "project") project(item as ProjectItem, r);

@@ -1,0 +1,44 @@
+# The web judge (Code Studio's Submit): a learner's page opened in headless Chromium, in a container of its own beside
+# the code runner's (Dockerfile.runner) and by the same rules: gVisor (runtime: runsc) with cap_add: [SYS_ADMIN], a
+# network with no route out, and each browser in fresh namespaces, as an unprivileged uid with no capability and the
+# run's seccomp filter (packages/runner/src/execute.ts). It judges one page of its own at start and refuses to serve if
+# that fails (packages/webjudge/src/main.ts). See docs/learn/WEB-STUDIO.md.
+FROM node:26-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json tsconfig.base.json ./
+COPY packages/core/package.json     packages/core/
+COPY packages/viva/package.json     packages/viva/
+COPY packages/store/package.json    packages/store/
+COPY packages/api/package.json      packages/api/
+COPY packages/verify/package.json   packages/verify/
+COPY packages/web/package.json      packages/web/
+COPY packages/console/package.json  packages/console/
+COPY packages/runner/package.json   packages/runner/
+COPY packages/webjudge/package.json packages/webjudge/
+RUN npm ci
+COPY packages/core packages/core
+COPY packages/runner packages/runner
+COPY packages/webjudge packages/webjudge
+RUN npx tsc -b packages/webjudge \
+ && npm prune --omit=dev
+
+# Bookworm, as the runner: a newer util-linux's `unshare` wants pidfd_open, which older gVisor releases do not have.
+FROM node:26-bookworm-slim AS runtime
+# The headless shell where Debian has it (it starts in half the time), else the whole browser; both come with their
+# security updates. Fonts: one family of each kind with Latin and Devanagari, so a page measures alike on every build.
+RUN apt-get update \
+ && (apt-get install -y --no-install-recommends chromium-headless-shell || apt-get install -y --no-install-recommends chromium) \
+ && apt-get install -y --no-install-recommends python3 util-linux procps fontconfig fonts-liberation fonts-noto-core \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/packages/core/dist ./packages/core/dist
+COPY --from=build /app/packages/core/package.json ./packages/core/package.json
+COPY --from=build /app/packages/runner/dist ./packages/runner/dist
+COPY --from=build /app/packages/runner/package.json ./packages/runner/package.json
+COPY --from=build /app/packages/webjudge/dist ./packages/webjudge/dist
+COPY --from=build /app/packages/webjudge/package.json ./packages/webjudge/package.json
+ENV NODE_ENV=production RUNNER_WORKDIR=/tmp/parikshaa-web PORT=4000
+EXPOSE 4000
+# Root inside gVisor's sandbox, so each browser can be dropped to its own uid.
+CMD ["node", "packages/webjudge/dist/main.js"]

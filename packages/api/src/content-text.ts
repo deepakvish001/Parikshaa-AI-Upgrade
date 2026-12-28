@@ -2,7 +2,7 @@ import { isTextLanguage, TEXT_LANGUAGES, type TextLanguage } from "@parikshaa/co
 import type { ContentType } from "@parikshaa/store";
 import { CONTENT_SCHEMAS } from "./content/schemas.js";
 import { inlineLinks, renderedMarkdown, type RenderedLink } from "./content-markdown.js";
-import { checkAptitudeHeadings, checkEditorial, countWords, DUPLICATE_AT, jaccard, LESSON_MIN_WORDS, lessonWords, mainText, shingles, type RuleContext, type RuleReport, type TextIndex } from "./content-rules.js";
+import { checkAptitudeHeadings, checkEditorial, checkWebEditorial, countWords, DUPLICATE_AT, jaccard, LESSON_MIN_WORDS, lessonWords, mainText, shingles, type RuleContext, type RuleReport, type TextIndex } from "./content-rules.js";
 
 /**
  * Gate 2's `language` rules, L1–L15 (CONTENT-FORMAT v1.1 §2h;
@@ -76,7 +76,7 @@ export const REQUIRED_TEXT_LANGUAGES: readonly TextLanguage[] = [];
 export const LINK_HOSTS: readonly string[] = ["cppreference.com", "en.cppreference.com", "docs.oracle.com", "docs.python.org", "developer.mozilla.org", "www.postgresql.org", "cp-algorithms.com"];
 
 /** The types Learn shows: only they carry translations (F1-A1). */
-export const LEARN_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "mcq", "lesson"];
+export const LEARN_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "web-problem", "mcq", "lesson"];
 
 /**
  * A translation's list of the text fields it keeps in the item's language on
@@ -900,6 +900,11 @@ export function textProblems(type: ContentType, item: unknown, r: RuleReport, co
       const length = item.editorial_length as { form: string; target_words: number } | undefined;
       const level = typeof item.level === "string" ? item.level : undefined;
       checkEditorial(text.editorial, length, lang, mine, { visuals: Array.isArray(item.visuals) ? (item.visuals as { id: string }[]) : [], level, approaches: type === "dsa-problem" });
+      under(mine);
+    }
+    if (type === "web-problem" && typeof text.editorial === "string") {
+      const mine: RuleReport = { errors: [], warnings: [] };
+      checkWebEditorial(text.editorial, mine);
       under(mine);
     }
     if (type === "mcq" && typeof item.section === "string" && item.section.startsWith("aptitude-") && typeof text.explanation === "string") {

@@ -54,7 +54,7 @@ function canonical(value: unknown): string {
   return JSON.stringify(value ?? null);
 }
 
-const PROBLEM_TYPES = new Set(["dsa-problem", "sql-problem"]);
+const PROBLEM_TYPES = new Set(["dsa-problem", "sql-problem", "web-problem"]);
 
 export async function reprojectExtras(options: {
   readonly content: ContentStore;

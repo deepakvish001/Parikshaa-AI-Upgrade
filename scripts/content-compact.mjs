@@ -820,6 +820,15 @@ export function manifest(stage, curriculum = JSON.parse(readFileSync(join(ROOT, 
 // ---------------------------------------------------------------------------------------------------------------
 
 /** The manifest of a track of language-tracks.json that has a folder to itself (`manifest M0`), in the shape of NumPy's. */
+// A web problem is files and checks judged in a browser, not a program on the runner: its manifest says so.
+const WEB_MANIFEST = {
+  generated_with: "Written by an AI coding assistant (docs/content/WEB-PROBLEM.md), checked with scripts/content-validate.mjs on the web judge; for the owner's review.",
+  originality: {
+    statement: "Every item is our own: stories, statements, files, checks and editorials were written for Parikshaa. No other site's problem was opened or copied.",
+    checks: ["scripts/content-validate.mjs (schema, languages, web judge, duplicate check)", "read through by the writer"],
+  },
+};
+
 export function trackManifest(folder) {
   const track = readCurriculum(LANGUAGE_TRACKS).tracks.find((t) => t.folder === folder) ?? bad(`no track ${folder}`);
   const like = JSON.parse(readFileSync(join(ROOT, "content", "launch", "NUMPY", "manifest.json"), "utf8"));
@@ -827,8 +836,9 @@ export function trackManifest(folder) {
     ...like,
     manifest: {
       ...like.manifest,
+      ...(track.family === "web" ? WEB_MANIFEST : {}),
       bundle_id: track.slug,
-      title: track.title,
+      title: track.family === "web" ? `Web problems: ${track.title}` : track.title,
       created_on: "2026-12-28",
       tracks: [{ slug: track.slug, title: track.title, description: track.description, modules: track.modules.map((m) => m.title), translations: { "hi-Latn": { title: track.title_hg, description: track.description_hg, modules: track.modules.map((m) => m.title_hg) } } }],
     },

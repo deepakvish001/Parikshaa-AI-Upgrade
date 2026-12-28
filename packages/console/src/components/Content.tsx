@@ -21,6 +21,7 @@ type TypeFilter = NonNullable<ContentItemFilter["type"]>;
 const TYPES: readonly (readonly [TypeFilter, string])[] = [
   ["dsa", "DSA problems"],
   ["sql", "SQL problems"],
+  ["web", "Web problems"],
   ["mcq", "MCQs"],
   ["lesson", "Lessons"],
 ];
