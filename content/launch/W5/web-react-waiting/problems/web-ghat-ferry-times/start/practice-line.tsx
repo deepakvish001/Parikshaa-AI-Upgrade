@@ -7,7 +7,7 @@ interface Ticket {
   answer: (good: boolean) => void;
 }
 
-let line: { hold: boolean; held: readonly Ticket[] } = { hold: false, held: [] };
+let line: { hold: boolean; held: readonly Ticket[]; through: number } = { hold: false, held: [], through: 0 };
 let lastId = 0;
 const listeners = new Set<() => void>();
 
@@ -16,16 +16,23 @@ function change(next: typeof line) {
   listeners.forEach((tell) => tell());
 }
 
+/** Counted only when the page has had its turn with the answers. */
+function count(answers: number) {
+  setTimeout(() => change({ ...line, through: line.through + answers }), 0);
+}
+
 function letGo(ticket: Ticket | undefined, good: boolean) {
   if (ticket === undefined) return;
   change({ ...line, held: line.held.filter((one) => one !== ticket) });
   ticket.answer(good);
+  count(1);
 }
 
 function setHold(hold: boolean) {
   const all = line.held;
-  change({ hold, held: [] });
+  change({ ...line, hold, held: [] });
   all.forEach((ticket) => ticket.answer(true));
+  count(all.length);
 }
 
 /** Resolves when an answer may go to the page. A question that was called off keeps its place in the line. */
@@ -41,7 +48,7 @@ export function turn(ghat: string, signal?: AbortSignal): Promise<void> {
 }
 
 export default function PracticeLine() {
-  const { hold, held } = useSyncExternalStore(
+  const { hold, held, through } = useSyncExternalStore(
     (tell) => { listeners.add(tell); return () => listeners.delete(tell); },
     () => line,
   );
@@ -59,6 +66,7 @@ export default function PracticeLine() {
         <button type="button" onClick={() => letGo(line.held.at(-1), true)}>Newest through</button>
         <button type="button" onClick={() => letGo(line.held.at(-1), false)}>Newest fails</button>
       </div>
+      <p id="through">Let through: {through}</p>
       <p>Held, oldest first: {held.length}</p>
       <ol>{held.map((ticket) => <li key={ticket.id}>{ticket.ghat}</li>)}</ol>
     </aside>
