@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-how-many-depots-enough",
+  "version": 1,
+  "title": "How many depots are enough?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1290,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "model-selection"
+    ],
+    "patterns": [
+      "elbow-point",
+      "axis-scaling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the elbow of an inertia curve, found as the point farthest from its chord.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "k-means and friends",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `m`; then the `m` numbers of depots, growing; then the `m` bills.",
+  "output_format": "For every case one line: the chosen number of depots, its gap with 6 decimals, and the number of depots of the first faulty run or `0`. A difference up to `0.000001` in the gap is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 50`\n- `1 ≤ k ≤ 100, strictly growing`\n- `0 ≤ bill ≤ 1000000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "bill",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one run; one run alone gives its own k and gap 0.",
+    "ties": "Gaps within 0.000000001 of the largest are equal and the smallest k wins.",
+    "no_answer": "A faulty log gives 0, 0.0 and the k of the first run whose bill rose.",
+    "floating": "The gap is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-the-place-not-k.py"
+      },
+      "expect": "WA",
+      "why": "Spaces the runs evenly by their place in the list, although the numbers of depots jump by different steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-distance-without-sign.py"
+      },
+      "expect": "WA",
+      "why": "Takes the distance from the line without its sign, so a run above the line can win."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-only-the-ends.py"
+      },
+      "expect": "WA",
+      "why": "Calls the log faulty only when the last bill is above the first, and misses a rise in the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-biggest-drop.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the run after the biggest single drop of the bill instead of the largest gap below the line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n5\n1 2 3 4 5\n100 40 25 20 20\n3\n2 4 8\n90 50 60\n",
+          "expected": "2 0.353553 0\n0 0.000000 8\n",
+          "explanation": "In case 1 the run k = 2 has x = 0.25 and y = 20/80 = 0.25, so its gap is 0.5 / 1.41421; the next best, k = 3, has 0.4375 / 1.41421. In case 2 the bill rises from 50 to 60 at k = 8."
+        },
+        {
+          "input": "2\n4\n1 2 3 10\n1000 700 500 100\n3\n2 3 4\n7 7 7\n",
+          "expected": "3 0.235702 0\n2 0.000000 0\n",
+          "explanation": "In case 1 k = 3 has x = 2/9 and y = 4/9: the gap is (1/3) / 1.41421. In case 2 the log is flat, so the first k is the answer."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n7\n500\n",
+          "note": "one run"
+        },
+        {
+          "input": "1\n2\n1 5\n10 3\n",
+          "note": "two runs: both ends lie on the line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n1 2 100\n1000000 1 0\n",
+          "note": "the largest bill and the longest step"
+        },
+        {
+          "input": "1\n4\n1 50 99 100\n0 0 0 0\n",
+          "note": "a bill of zero in every run"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n1 4 7 10\n90 60 30 0\n",
+          "note": "all runs on the straight line: every gap is equal"
+        },
+        {
+          "input": "1\n5\n1 2 3 4 5\n100 99 97 90 10\n",
+          "note": "every inner run lies above the line, so the ends win"
+        },
+        {
+          "input": "1\n4\n1 2 3 4\n30 10 0 0\n",
+          "note": "two runs share the largest gap"
+        },
+        {
+          "input": "1\n5\n1 2 3 4 5\n80 50 50 30 31\n",
+          "note": "a flat piece is not a fault, the rise at the end is"
+        },
+        {
+          "input": "1\n6\n2 3 5 8 13 21\n400 410 200 220 100 90\n",
+          "note": "two rises: the first counts, and the last bill is still the lowest"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          8,
+          100,
+          "curve"
+        ],
+        [
+          12,
+          60,
+          6,
+          6,
+          "even"
+        ],
+        [
+          13,
+          60,
+          8,
+          1000,
+          "fault"
+        ],
+        [
+          14,
+          60,
+          7,
+          1000,
+          "straight"
+        ],
+        [
+          15,
+          60,
+          8,
+          10000,
+          "above"
+        ],
+        [
+          16,
+          60,
+          12,
+          1000000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          50,
+          1000000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          50,
+          1000000,
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          50,
+          1000000,
+          "straight"
+        ],
+        [
+          32,
+          60,
+          50,
+          900000,
+          "fault"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the check first, and compare each bill with its neighbour only. Comparing the first bill with the last is not enough.",
+    "After the check the bills never rise, so the first is the largest and the last the smallest. If these two are equal, the scaling would divide by zero: answer before that.",
+    "Compute all gaps as one array from `ks` and `bills`, not from the places 0, 1, 2. Then take the first place where the gap is at least the largest minus the small tolerance."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m^2)",
+      "space": "O(m)",
+      "summary": "Compare gaps without any division, as whole numbers, and look for a run that no other run beats."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "Check neighbours with one difference, answer the flat log early, then scale both axes and take the first place whose gap is within the tolerance of the largest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A curve of the travel bill against the number of depots, both scaled from 0 to 1, with a straight line between its ends. Play walks along the runs and shows how far each lies below the line. One log has a fault.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"log","kind":"choice","label":{"en":"Which log","hi-Latn":"Kaunsa log"},"values":["sharp bend","soft bend","stuck run"],"start":0}],"marks":[{"type":"line","points":[[0,1],[1,0]],"tone":"second","dashed":true},{"type":"line","points":[[0,1],[0.09091,0.5128],[0.1818,0.1795],[0.2727,0.1026],[0.4545,0.0641],[0.6364,0.03846],[0.8182,0.01923],[1,0]],"tone":"mute"},{"type":"dots","points":[[0,1],[0.09091,0.5128],[0.1818,0.1795],[0.2727,0.1026],[0.4545,0.0641],[0.6364,0.03846],[0.8182,0.01923],[1,0]],"tone":"mute"},{"type":"dots","points":[[0,1]],"tone":"main","big":true},{"type":"dots","points":[[0.09091,0.5128]],"tone":"main","big":true},{"type":"segments","pairs":[[0.09091,0.5128,0.289,0.711]],"tone":"main"},{"type":"dots","points":[[0.1818,0.1795]],"tone":"main","big":true},{"type":"segments","pairs":[[0.1818,0.1795,0.5012,0.4988]],"tone":"main"},{"type":"dots","points":[[0.2727,0.1026]],"tone":"main","big":true},{"type":"segments","pairs":[[0.2727,0.1026,0.5851,0.4149]],"tone":"main"},{"type":"dots","points":[[0.1818,0.1795]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.4545,0.0641]],"tone":"main","big":true},{"type":"segments","pairs":[[0.4545,0.0641,0.6952,0.3048]],"tone":"main"},{"type":"dots","points":[[0.6364,0.03846]],"tone":"main","big":true},{"type":"segments","pairs":[[0.6364,0.03846,0.799,0.201]],"tone":"main"},{"type":"dots","points":[[0.8182,0.01923]],"tone":"main","big":true},{"type":"segments","pairs":[[0.8182,0.01923,0.8995,0.1005]],"tone":"main"},{"type":"dots","points":[[1,0]],"tone":"main","big":true},{"type":"line","points":[[0,1],[0.09091,0.8133],[0.1818,0.6533],[0.2727,0.52],[0.4545,0.32],[0.6364,0.1733],[0.8182,0.06667],[1,0]],"tone":"mute"},{"type":"dots","points":[[0,1],[0.09091,0.8133],[0.1818,0.6533],[0.2727,0.52],[0.4545,0.32],[0.6364,0.1733],[0.8182,0.06667],[1,0]],"tone":"mute"},{"type":"dots","points":[[0.09091,0.8133]],"tone":"main","big":true},{"type":"segments","pairs":[[0.09091,0.8133,0.1388,0.8612]],"tone":"main"},{"type":"dots","points":[[0.1818,0.6533]],"tone":"main","big":true},{"type":"segments","pairs":[[0.1818,0.6533,0.2642,0.7358]],"tone":"main"},{"type":"dots","points":[[0.2727,0.52]],"tone":"main","big":true},{"type":"segments","pairs":[[0.2727,0.52,0.3764,0.6236]],"tone":"main"},{"type":"dots","points":[[0.4545,0.32]],"tone":"main","big":true},{"type":"segments","pairs":[[0.4545,0.32,0.5673,0.4327]],"tone":"main"},{"type":"dots","points":[[0.6364,0.1733]],"tone":"main","big":true},{"type":"segments","pairs":[[0.6364,0.1733,0.7315,0.2685]],"tone":"main"},{"type":"dots","points":[[0.4545,0.32]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.8182,0.06667]],"tone":"main","big":true},{"type":"segments","pairs":[[0.8182,0.06667,0.8758,0.1242]],"tone":"main"},{"type":"line","points":[[0,1],[0.09091,0.6154],[0.1818,0.3846],[0.2727,0.2692],[0.4545,0.3462],[0.6364,0.1154],[0.8182,0.05128],[1,0]],"tone":"mute"},{"type":"dots","points":[[0,1],[0.09091,0.6154],[0.1818,0.3846],[0.2727,0.2692],[0.4545,0.3462],[0.6364,0.1154],[0.8182,0.05128],[1,0]],"tone":"mute"},{"type":"dots","points":[[0.09091,0.6154]],"tone":"main","big":true},{"type":"segments","pairs":[[0.09091,0.6154,0.2378,0.7622]],"tone":"main"},{"type":"dots","points":[[0.1818,0.3846]],"tone":"main","big":true},{"type":"segments","pairs":[[0.1818,0.3846,0.3986,0.6014]],"tone":"main"},{"type":"dots","points":[[0.2727,0.2692]],"tone":"main","big":true},{"type":"segments","pairs":[[0.2727,0.2692,0.5017,0.4983]],"tone":"main"},{"type":"segments","pairs":[[0.2727,0.2692,0.4545,0.3462]],"tone":"bad"},{"type":"dots","points":[[0.4545,0.3462]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"k = 1, bill 900: scaled to (0.00, 1.00), it lies 0.000 below the line. Largest so far: k = 1.","hi-Latn":"k = 1, bill 900: scale karke (0.00, 1.00), line se 0.000 neeche. Ab tak sabse bada gap: k = 1."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,1,2,3],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0,0,0,0,0,0,0],"range":[0,0.6],"tones":["good","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.000","tone":"main"},{"label":"Best k so far","value":"1","tone":"good"}]},{"caption":{"en":"k = 2, bill 520: scaled to (0.09, 0.51), it lies 0.280 below the line. Largest so far: k = 2.","hi-Latn":"k = 2, bill 520: scale karke (0.09, 0.51), line se 0.280 neeche. Ab tak sabse bada gap: k = 2."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,1,2,4,5],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.2802,0,0,0,0,0,0],"range":[0,0.6],"tones":["main","good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.280","tone":"main"},{"label":"Best k so far","value":"2","tone":"good"}]},{"caption":{"en":"k = 3, bill 260: scaled to (0.18, 0.18), it lies 0.452 below the line. Largest so far: k = 3.","hi-Latn":"k = 3, bill 260: scale karke (0.18, 0.18), line se 0.452 neeche. Ab tak sabse bada gap: k = 3."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,1,2,6,7],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.2802,0.4516,0,0,0,0,0],"range":[0,0.6],"tones":["main","main","good","mute","mute","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.452","tone":"main"},{"label":"Best k so far","value":"3","tone":"good"}]},{"caption":{"en":"k = 4, bill 200: scaled to (0.27, 0.10), it lies 0.442 below the line. Largest so far: k = 3.","hi-Latn":"k = 4, bill 200: scale karke (0.27, 0.10), line se 0.442 neeche. Ab tak sabse bada gap: k = 3."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,1,2,8,9,10],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.2802,0.4516,0.4417,0,0,0,0],"range":[0,0.6],"tones":["main","main","good","main","mute","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.442","tone":"main"},{"label":"Best k so far","value":"3","tone":"good"}]},{"caption":{"en":"k = 6, bill 170: scaled to (0.45, 0.06), it lies 0.340 below the line. Largest so far: k = 3.","hi-Latn":"k = 6, bill 170: scale karke (0.45, 0.06), line se 0.340 neeche. Ab tak sabse bada gap: k = 3."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,1,2,11,12,10],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.2802,0.4516,0.4417,0.3404,0,0,0],"range":[0,0.6],"tones":["main","main","good","main","main","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.340","tone":"main"},{"label":"Best k so far","value":"3","tone":"good"}]},{"caption":{"en":"k = 8, bill 150: scaled to (0.64, 0.04), it lies 0.230 below the line. Largest so far: k = 3.","hi-Latn":"k = 8, bill 150: scale karke (0.64, 0.04), line se 0.230 neeche. Ab tak sabse bada gap: k = 3."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,1,2,13,14,10],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.2802,0.4516,0.4417,0.3404,0.2299,0,0],"range":[0,0.6],"tones":["main","main","good","main","main","main","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.230","tone":"main"},{"label":"Best k so far","value":"3","tone":"good"}]},{"caption":{"en":"k = 10, bill 135: scaled to (0.82, 0.02), it lies 0.115 below the line. Largest so far: k = 3.","hi-Latn":"k = 10, bill 135: scale karke (0.82, 0.02), line se 0.115 neeche. Ab tak sabse bada gap: k = 3."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,1,2,15,16,10],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.2802,0.4516,0.4417,0.3404,0.2299,0.115,0],"range":[0,0.6],"tones":["main","main","good","main","main","main","main","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.115","tone":"main"},{"label":"Best k so far","value":"3","tone":"good"}]},{"caption":{"en":"k = 12, bill 120: scaled to (1.00, 0.00), it lies 0.000 below the line. Largest so far: k = 3.","hi-Latn":"k = 12, bill 120: scale karke (1.00, 0.00), line se 0.000 neeche. Ab tak sabse bada gap: k = 3."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,1,2,17,10],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.2802,0.4516,0.4417,0.3404,0.2299,0.115,0],"range":[0,0.6],"tones":["main","main","good","main","main","main","main","main"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.000","tone":"main"},{"label":"Best k so far","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"k = 1, bill 900: scaled to (0.00, 1.00), it lies 0.000 below the line. Largest so far: k = 1.","hi-Latn":"k = 1, bill 900: scale karke (0.00, 1.00), line se 0.000 neeche. Ab tak sabse bada gap: k = 1."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,18,19,3],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0,0,0,0,0,0,0],"range":[0,0.6],"tones":["good","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.000","tone":"main"},{"label":"Best k so far","value":"1","tone":"good"}]},{"caption":{"en":"k = 2, bill 760: scaled to (0.09, 0.81), it lies 0.068 below the line. Largest so far: k = 2.","hi-Latn":"k = 2, bill 760: scale karke (0.09, 0.81), line se 0.068 neeche. Ab tak sabse bada gap: k = 2."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,18,19,20,21],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.06771,0,0,0,0,0,0],"range":[0,0.6],"tones":["main","good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.068","tone":"main"},{"label":"Best k so far","value":"2","tone":"good"}]},{"caption":{"en":"k = 3, bill 640: scaled to (0.18, 0.65), it lies 0.117 below the line. Largest so far: k = 3.","hi-Latn":"k = 3, bill 640: scale karke (0.18, 0.65), line se 0.117 neeche. Ab tak sabse bada gap: k = 3."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,18,19,22,23],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.06771,0.1166,0,0,0,0,0],"range":[0,0.6],"tones":["main","main","good","mute","mute","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.117","tone":"main"},{"label":"Best k so far","value":"3","tone":"good"}]},{"caption":{"en":"k = 4, bill 540: scaled to (0.27, 0.52), it lies 0.147 below the line. Largest so far: k = 4.","hi-Latn":"k = 4, bill 540: scale karke (0.27, 0.52), line se 0.147 neeche. Ab tak sabse bada gap: k = 4."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,18,19,24,25],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.06771,0.1166,0.1466,0,0,0,0],"range":[0,0.6],"tones":["main","main","main","good","mute","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.147","tone":"main"},{"label":"Best k so far","value":"4","tone":"good"}]},{"caption":{"en":"k = 6, bill 390: scaled to (0.45, 0.32), it lies 0.159 below the line. Largest so far: k = 6.","hi-Latn":"k = 6, bill 390: scale karke (0.45, 0.32), line se 0.159 neeche. Ab tak sabse bada gap: k = 6."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,18,19,26,27],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.06771,0.1166,0.1466,0.1594,0,0,0],"range":[0,0.6],"tones":["main","main","main","main","good","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.159","tone":"main"},{"label":"Best k so far","value":"6","tone":"good"}]},{"caption":{"en":"k = 8, bill 280: scaled to (0.64, 0.17), it lies 0.135 below the line. Largest so far: k = 6.","hi-Latn":"k = 8, bill 280: scale karke (0.64, 0.17), line se 0.135 neeche. Ab tak sabse bada gap: k = 6."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,18,19,28,29,30],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.06771,0.1166,0.1466,0.1594,0.1346,0,0],"range":[0,0.6],"tones":["main","main","main","main","good","main","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.135","tone":"main"},{"label":"Best k so far","value":"6","tone":"good"}]},{"caption":{"en":"k = 10, bill 200: scaled to (0.82, 0.07), it lies 0.081 below the line. Largest so far: k = 6.","hi-Latn":"k = 10, bill 200: scale karke (0.82, 0.07), line se 0.081 neeche. Ab tak sabse bada gap: k = 6."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,18,19,31,32,30],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.06771,0.1166,0.1466,0.1594,0.1346,0.08142,0],"range":[0,0.6],"tones":["main","main","main","main","good","main","main","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.081","tone":"main"},{"label":"Best k so far","value":"6","tone":"good"}]},{"caption":{"en":"k = 12, bill 150: scaled to (1.00, 0.00), it lies 0.000 below the line. Largest so far: k = 6.","hi-Latn":"k = 12, bill 150: scale karke (1.00, 0.00), line se 0.000 neeche. Ab tak sabse bada gap: k = 6."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,18,19,17,30],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.06771,0.1166,0.1466,0.1594,0.1346,0.08142,0],"range":[0,0.6],"tones":["main","main","main","main","good","main","main","main"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.000","tone":"main"},{"label":"Best k so far","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"k = 1, bill 900: scaled to (0.00, 1.00), it lies 0.000 below the line. Largest so far: k = 1.","hi-Latn":"k = 1, bill 900: scale karke (0.00, 1.00), line se 0.000 neeche. Ab tak sabse bada gap: k = 1."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,33,34,3],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0,0,0,0,0,0,0],"range":[0,0.6],"tones":["good","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.000","tone":"main"},{"label":"Best k so far","value":"1","tone":"good"}]},{"caption":{"en":"k = 2, bill 600: scaled to (0.09, 0.62), it lies 0.208 below the line. Largest so far: k = 2.","hi-Latn":"k = 2, bill 600: scale karke (0.09, 0.62), line se 0.208 neeche. Ab tak sabse bada gap: k = 2."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,33,34,35,36],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.2077,0,0,0,0,0,0],"range":[0,0.6],"tones":["main","good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.208","tone":"main"},{"label":"Best k so far","value":"2","tone":"good"}]},{"caption":{"en":"k = 3, bill 420: scaled to (0.18, 0.38), it lies 0.307 below the line. Largest so far: k = 3.","hi-Latn":"k = 3, bill 420: scale karke (0.18, 0.38), line se 0.307 neeche. Ab tak sabse bada gap: k = 3."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,33,34,37,38],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.2077,0.3066,0,0,0,0,0],"range":[0,0.6],"tones":["main","main","good","mute","mute","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.307","tone":"main"},{"label":"Best k so far","value":"3","tone":"good"}]},{"caption":{"en":"k = 4, bill 330: scaled to (0.27, 0.27), it lies 0.324 below the line. Largest so far: k = 4.","hi-Latn":"k = 4, bill 330: scale karke (0.27, 0.27), line se 0.324 neeche. Ab tak sabse bada gap: k = 4."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,33,34,39,40],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.2077,0.3066,0.3239,0,0,0,0],"range":[0,0.6],"tones":["main","main","main","good","mute","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Gap","value":"0.324","tone":"main"},{"label":"Best k so far","value":"4","tone":"good"}]},{"caption":{"en":"k = 6 costs 390, more than the 330 just before. This run got stuck, so the log is not trusted.","hi-Latn":"k = 6 ka bill 390 hai, theek pehle ke 330 se zyada. Ye run atak gaya, isliye log par bharosa nahi."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.05],"marks":[0,33,34,41,42],"xLabel":"depots (0 to 1)","yLabel":"bill (0 to 1)","equal":true,"title":{"en":"Bill against depots","hi-Latn":"Depots ke saamne bill"}},{"type":"bars","names":["k=1","k=2","k=3","k=4","k=6","k=8","k=10","k=12"],"values":[0,0.2077,0.3066,0.3239,0.1409,0,0,0],"range":[0,0.6],"tones":["main","main","main","main","bad","mute","mute","mute"],"title":{"en":"Gap below the line","hi-Latn":"Line se neeche ka gap"}}],"readouts":[{"label":"Fault at k","value":"6","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the elbow of an inertia curve by a rule instead of by eye?",
+    "back": "Scale k and the inertia to 0..1, join the first and last point, and take the k farthest below that line. If the inertia ever rises with k, that run is at fault: start it again from other places."
+  },
+  "related": [
+    "ml-depot-travel-bill-split",
+    "ml-move-depot-to-middle",
+    "ml-bird-call-running-centre"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitne depots kaafi hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `m`; phir depots ki `m` gintiyan, badhte kram mein; phir `m` bills.",
+      "output_format": "Har case ke liye ek line: chuni hui depots ki ginti, uska gap 6 decimals ke saath, aur pehle faulty run ke depots ki ginti ya `0`. Gap mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 50`\n- `1 ≤ k ≤ 100, strictly growing`\n- `0 ≤ bill ≤ 1000000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek run hamesha hota hai; akela run apna k aur gap 0 deta hai.",
+        "ties": "Sabse bade gap se 0.000000001 ke andar ke gaps barabar hain aur sabse chhota k jeetta hai.",
+        "no_answer": "Faulty log 0, 0.0 aur us pehle run ka k deta hai jiska bill badha.",
+        "floating": "Gap 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle jaanch karo, aur har bill ki tulna sirf uske padosi se karo. Pehle bill ki tulna aakhri se karna kaafi nahi.",
+        "Jaanch ke baad bills kabhi nahi badhte, isliye pehla sabse bada aur aakhri sabse chhota hai. Agar ye dono barabar hain to scaling zero se divide karegi: usse pehle hi jawab de do.",
+        "Saare gaps ko ek array mein `ks` aur `bills` se nikaalo, jagah 0, 1, 2 se nahi. Phir wo pehli jagah lo jahan gap sabse bade gap minus chhoti tolerance se kam nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Gaps ki tulna bina division ke, whole numbers mein karo, aur aisa run dhoondho jise koi doosra run nahi haraata."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek difference se padosiyon ko jaancho, flat log ka jawab pehle do, phir dono axes scale karo aur wo pehli jagah lo jiska gap sabse bade se tolerance ke andar hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein run k = 2 ka x = 0.25 aur y = 20/80 = 0.25 hai, isliye gap 0.5 / 1.41421 hai; agla sabse achha, k = 3, 0.4375 / 1.41421 deta hai. Case 2 mein bill k = 8 par 50 se 60 ho jaata hai."
+            },
+            {
+              "explanation": "Case 1 mein k = 3 ka x = 2/9 aur y = 4/9 hai: gap (1/3) / 1.41421 hai. Case 2 mein log flat hai, isliye pehla k jawab hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Depots ki ginti ke saamne travel bill ka curve, dono 0 se 1 tak scale kiye hue, aur sire jodti ek seedhi line. Play har run par chalta hai aur dikhata hai ki wo line se kitna neeche hai. Ek log mein fault hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Inertia curve ka elbow aankh se nahi, rule se kaise milta hai?",
+        "back": "k aur inertia ko 0..1 mein scale karo, pehle aur aakhri point ko jodo, aur us line se sabse neeche wala k lo. Agar k ke saath inertia kabhi badhe, to us run mein fault hai: use doosri jagahon se phir chalao."
+      }
+    }
+  }
+}
