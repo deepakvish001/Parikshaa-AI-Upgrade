@@ -5,7 +5,7 @@ import { SERVER_REQUEST_MS, type ServerSent } from "@parikshaa/core";
 import { sandboxed, SlotUnclean, type SandboxOptions, type Slot } from "@parikshaa/runner";
 import { control } from "@parikshaa/mongo-lite";
 import { eachLine, type Called } from "./call.js";
-import { DATABASE, packageLinks, TEXT_BYTES, type Program, type Stage } from "./stage.js";
+import { DATABASE, packageLinks, TEXT_BYTES, type Program, type Room, type Stage } from "./stage.js";
 
 /**
  * A submission's sandbox: one set of fresh namespaces (network, processes, IPC, mounts), kept by a first process of ours,
@@ -43,7 +43,7 @@ export const databaseOf = (slot: Slot): Slot => ({ uid: slot.uid + 2000, gid: sl
  * The namespaces' first process: it mounts, brings the loopback up (gVisor's is up already, Linux's is not), says so, then
  * waits for the judge to close its input and reaps what others leave. With its end the kernel ends every process in there.
  */
-const HOLDER = [
+const holderOf = (diskMb: number): string => [
   "import ctypes, fcntl, os, signal, socket, struct, sys",
   "libc = ctypes.CDLL(None, use_errno=True)",
   "def mount(kind, at, options):",
@@ -51,7 +51,7 @@ const HOLDER = [
   "        sys.exit('mount %s: %s' % (at.decode(), os.strerror(ctypes.get_errno())))",
   "if os.getpid() != 1:",
   "    sys.exit('not the first process of a namespace')",
-  `mount(b'tmpfs', b'/tmp', b'size=${DISK_MB}m,mode=0755')`,
+  `mount(b'tmpfs', b'/tmp', b'size=${diskMb}m,mode=0755')`,
   "mount(b'tmpfs', b'/dev/shm', b'size=1m,mode=0755')",
   "mount(b'proc', b'/proc', None)",
   "s = socket.socket()",
@@ -81,7 +81,12 @@ const FRESH = [
   "    os.makedirs(os.path.dirname(os.path.join(at, path)), exist_ok=True)",
   "    with open(os.path.join(at, path), 'w', encoding='utf-8', newline='', errors='replace') as f:",
   "        f.write(text)",
-  "os.mkdir(os.path.join(at, 'node_modules'))",
+  "if job.get('modules'):",
+  "    os.symlink(job['modules'], os.path.join(at, 'node_modules'))",
+  "else:",
+  "    os.mkdir(os.path.join(at, 'node_modules'))",
+  "if job.get('copy'):",
+  "    shutil.copytree(job['copy'][0], os.path.join(at, job['copy'][1]), copy_function=shutil.copyfile)",
   "for name, folder in job['links'].items():",
   "    os.symlink(folder, os.path.join(at, 'node_modules', name))",
   "os.write(1, b'done')",
@@ -275,12 +280,15 @@ class Caller {
   }
 }
 
-export async function sandboxStage({ slot }: SandboxOptions): Promise<Stage> {
+/** `room`: for a project that needs more than a small server does. */
+export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promise<Stage> {
   if (slot === null) throw new Error("A server's sandbox needs root, to give each part a uid of its own");
-  const holder = spawn("unshare", ["--mount", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--", "python3", "-I", "-S", "-c", HOLDER], { cwd: "/", env: ENV, ...APART });
+  const holder = spawn("unshare", ["--mount", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--", "python3", "-I", "-S", "-c", holderOf(room?.diskMb ?? DISK_MB)], { cwd: "/", env: ENV, ...APART });
   let said = "";
   holder.stderr.on("data", (c: Buffer) => (said = (said + c.toString("utf8")).slice(-1000)));
   holder.stdin.on("error", () => undefined);
+  const memoryMb = room?.memoryMb ?? MEMORY_MB;
+  const own = room?.process ?? PROCESS;
   const keeper = databaseOf(slot);
   const uids = [slot, callerOf(slot), keeper];
   let database: ChildProcess | null = null;
@@ -313,7 +321,7 @@ export async function sandboxStage({ slot }: SandboxOptions): Promise<Stage> {
   }
 
   const as = (who: Slot, argv: readonly string[], limits: { readonly files: number; readonly processes: number; readonly fileBytes: number; readonly cpuSeconds: number }, driver?: string): string[] =>
-    sandboxed(argv, { limits: { timeMs: 60_000, memoryMb: MEMORY_MB }, addressSpace: false, slot: who, join: inside, process: limits, ...(driver === undefined ? {} : { measure: true, driver }) });
+    sandboxed(argv, { limits: { timeMs: 60_000, memoryMb }, addressSpace: false, slot: who, join: inside, process: limits, ...(driver === undefined ? {} : { measure: true, driver }) });
   const asRoot = (argv: readonly string[]): string[] => ["nsenter", "-t", String(inside), "--mount", "--net", "--ipc", "--uts", "--pid", "--", ...argv];
 
   // Its processor time is what it needs to ask, and it asks for a whole submission.
@@ -328,7 +336,7 @@ export async function sandboxStage({ slot }: SandboxOptions): Promise<Stage> {
     dir: DIR,
     async fresh(files, packages) {
       await Promise.all([end(slot), end(keeper)]);
-      const made = await finish(asRoot(["python3", "-I", "-S", "-c", FRESH]), JSON.stringify({ dir: DIR, uid: slot.uid, gid: slot.gid, files, links: packageLinks(packages) }), SLACK_MS);
+      const made = await finish(asRoot(["python3", "-I", "-S", "-c", FRESH]), JSON.stringify({ dir: DIR, uid: slot.uid, gid: slot.gid, files, links: packageLinks(packages), modules: room?.modules, copy: room?.copy }), SLACK_MS);
       if (made.out.toString("utf8") !== "done") throw new Error(`The project's folder could not be made: ${made.err.trim().slice(-300)}`);
     },
     async read(path) {
@@ -337,14 +345,14 @@ export async function sandboxStage({ slot }: SandboxOptions): Promise<Stage> {
     },
     spawn(argv, env) {
       const [node, ...rest] = argv;
-      const command = as(slot, [node!, `--max-old-space-size=${MEMORY_MB / 2}`, ...rest], PROCESS, FIRST);
+      const command = as(slot, [node!, `--max-old-space-size=${room?.heapMb ?? MEMORY_MB / 2}`, ...rest], own, FIRST);
       const child = spawn(command[0]!, command.slice(1), { cwd: "/", env: { ...env }, ...APART });
       programs.add(child);
       child.once("close", () => programs.delete(child));
       let over: "memory" | null = null;
       const kill = () => endWhole(child);
       const watch = setInterval(() => {
-        if (memoryOf(slot.uid) <= MEMORY_MB) return;
+        if (memoryOf(slot.uid) <= memoryMb) return;
         over = "memory";
         kill();
       }, WATCH_MS);

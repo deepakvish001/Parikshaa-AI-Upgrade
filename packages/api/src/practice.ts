@@ -32,7 +32,7 @@ import {
   decodeWebFiles,
   encodeProject,
   ownServerCheck,
-  serverRunOf,
+  runOf,
   isWebQuestion,
   submittedFiles,
   WEB_LANGUAGE,
@@ -631,11 +631,11 @@ function ownAsk(input: string, runs: ServerRuns): string {
 function webSource(question: CodeQuestion, answer: string): string {
   const setup = webSetupOf(question);
   if (setup === null) throw new PracticeError("not_practicable", "This problem's files could not be read");
-  const sent = decodeWebFiles(answer);
+  const sent = decodeWebFiles(answer, setup.runs);
   if (sent === null) throw new PracticeError("invalid", "These are not a web problem's files");
   const files = submittedFiles(setup, sent);
   if ("problem" in files) throw new PracticeError("invalid", files.problem);
-  return encodeProject(files.files, serverRunOf(setup));
+  return encodeProject(files.files, runOf(setup));
 }
 
 /** A draft's saves: the Studio sends one every few seconds while the learner types. */
@@ -1448,6 +1448,8 @@ export class PracticeService {
       // A page runs in the learner's browser. A server or a program does not: its shown checks, or requests of the learner's own, are done on the judge.
       const runs = webSetupOf(question)?.runs;
       if (runs === undefined) throw new PracticeError("not_practicable", "A web problem runs in the browser; Submit is judged here");
+      // A build for each Run would hold a judge that Submits wait for (docs/learn/WEB-STUDIO.md, "Next.js").
+      if (runs === "next") throw new PracticeError("not_practicable", "A Next.js problem has no Run; Submit is judged");
       source = { ...answer, source: webSource(question, answer.source) };
       if (input !== undefined) ask = ownAsk(input, runs);
     }

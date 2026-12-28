@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-study-rooms",
+  "version": 1,
+  "title": "Study rooms of the library",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "typescript"
+    ],
+    "patterns": [
+      "server-and-client-components"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [{"track": "web-w9", "module": "Server and client components", "position": 5}],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "app/page.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        }
+      },
+      {
+        "path": "components/room-finder.tsx",
+        "content": {
+          "$file": "start/components/room-finder.tsx"
+        }
+      },
+      {
+        "path": "lib/rooms.ts",
+        "content": {
+          "$file": "start/lib/rooms.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/page.tsx",
+      "content": {
+        "$file": "reference/app/page.tsx"
+      }
+    },
+    {
+      "path": "components/room-finder.tsx",
+      "content": {
+        "$file": "reference/components/room-finder.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-use-client",
+      "why": "Uses state in a server component, so the project does not build.",
+      "files": [
+        {
+          "path": "components/room-finder.tsx",
+          "content": {
+            "$file": "wrong/no-use-client/components/room-finder.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "seats-as-text",
+      "why": "The card says seats is text, and the page hands it a number: a type error.",
+      "files": [
+        {
+          "path": "components/room-finder.tsx",
+          "content": {
+            "$file": "wrong/seats-as-text/components/room-finder.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sends-door-codes",
+      "why": "Hands the whole rooms to the client part, so the door codes are in every reader's page.",
+      "files": [
+        {
+          "path": "app/page.tsx",
+          "content": {
+            "$file": "wrong/sends-door-codes/app/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capitals-matter",
+      "why": "Looks for the name as typed, so small letters find nothing.",
+      "files": [
+        {
+          "path": "components/room-finder.tsx",
+          "content": {
+            "$file": "wrong/capitals-matter/components/room-finder.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "all-rooms",
+      "hidden": false,
+      "title": {
+        "en": "Every room is listed",
+        "hg": "Har room list me hai"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Ganga: floor 1, 4 seats, free",
+            "Kaveri: floor 1, 8 seats, taken",
+            "Narmada: floor 2, 6 seats, free",
+            "Godavari: floor 3, 10 seats, taken"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "by-name",
+      "hidden": false,
+      "title": {
+        "en": "Typing a name narrows the list",
+        "hg": "Naam likhne se list chhoti hoti hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Room name"
+          },
+          "text": "Nar"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Narmada: floor 2, 6 seats, free"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "only-free",
+      "hidden": false,
+      "title": {
+        "en": "Only free rooms",
+        "hg": "Sirf khaali rooms"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Only free rooms"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Ganga: floor 1, 4 seats, free",
+            "Narmada: floor 2, 6 seats, free"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Only free rooms"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 4
+        }
+      ]
+    },
+    {
+      "id": "drawn-on-the-server",
+      "hidden": false,
+      "title": {
+        "en": "The rooms are in the HTML the server sends",
+        "hg": "Rooms server ke bheje HTML me hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Narmada",
+          "say": {
+            "en": "The HTML has no rooms in it: read them in app/page.tsx, on the server.",
+            "hg": "HTML me rooms nahi hain: unhe server par, app/page.tsx me padho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-door-codes",
+      "hidden": true,
+      "title": {
+        "en": "No door code leaves the server",
+        "hg": "Koi door code server se bahar nahi jaata"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "lacks": "K-7741",
+          "say": {
+            "en": "The door codes are in the page's source.",
+            "hg": "Door codes page ke source me hain."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "doorCode"
+        }
+      ]
+    },
+    {
+      "id": "small-letters",
+      "hidden": true,
+      "title": {
+        "en": "Small letters and spaces find a room too",
+        "hg": "Chhote letters aur space se bhi room milta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Room name"
+          },
+          "text": " gODa "
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Godavari: floor 3, 10 seats, taken"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "both-and-none",
+      "hidden": true,
+      "title": {
+        "en": "Both filters together, and nothing found",
+        "hg": "Dono filter saath, aur kuch na mile"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Room name"
+          },
+          "text": "a"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Only free rooms"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "main li"
+          },
+          "are": [
+            "Ganga: floor 1, 4 seats, free",
+            "Narmada: floor 2, 6 seats, free"
+          ]
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Room name"
+          },
+          "text": "kaveri",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "main li"
+          },
+          "is": 0
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "No room found"
+          }
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "What reads the rooms can stay on the server; what answers to typing cannot.",
+    "Let the page await getRooms() and hand the finder a list. The finder keeps two things in state: the typed name and the checkbox.",
+    "Whatever a client component gets as props is written into the page. Make new objects that hold only the four fields a reader may see."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Library ke study rooms",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jo rooms padhta hai wo server par reh sakta hai; jo typing ka jawab deta hai wo nahi.",
+        "Page getRooms() ka await kare aur finder ko list de. Finder state me do cheezein rakhe: likha hua naam aur checkbox.",
+        "Client component ko jo props milte hain wo page me likhe jaate hain. Naye objects banao jinme sirf chaar field hon jo reader dekh sakta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

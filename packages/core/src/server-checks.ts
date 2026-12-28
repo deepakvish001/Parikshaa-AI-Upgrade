@@ -132,6 +132,9 @@ const NOT_IN: Readonly<Record<ServerRuns, readonly string[]>> = {
   program: ["request", "together", "restart", "status", "header", "json", "body", "log", "running"],
 };
 
+/** Whether a step, by its name, is one of these. */
+export const isServerStep = (step: object): boolean => ("do" in step ? Object.hasOwn(ACTIONS, String(step.do)) : "expect" in step && Object.hasOwn(EXPECTATIONS, String(step.expect)));
+
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isText = (v: unknown): v is string => typeof v === "string";
 const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
@@ -360,6 +363,8 @@ export interface ServerHost {
   /** The documents a filter finds, in plain extended JSON (relaxed); it throws when the database refuses or has stopped. */
   find(collection: string, filter: Readonly<Record<string, unknown>>): Promise<readonly unknown[]>;
   sleep(ms: number): Promise<void>;
+  /** A step that is not a server problem's (a Next.js check's, for its browser: next-checks.ts), saved names filled in: what is wrong, or null. */
+  other?(step: unknown): Promise<WebWords | null>;
 }
 
 /** What a learner may see of a check afterwards: each request with its answer, or each run with its output. */
@@ -676,7 +681,8 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
 
   for (const [i, raw] of check.steps.entries()) {
     let wrong: Bad;
-    if ("do" in raw) wrong = await act(i, raw);
+    if (host.other !== undefined && !isServerStep(raw)) wrong = await host.other(fill(raw, saved));
+    else if ("do" in raw) wrong = await act(i, raw);
     else {
       const { say: _say, ...rest } = raw;
       const step = fill(rest as ServerExpectation, saved);

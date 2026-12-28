@@ -1,7 +1,8 @@
 import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { encodeProject, readServerCheck, readWebCheck, serverCheckProblems, serverRunOf, webCheckProblems, webSetupProblems, type ServerPackage, type ServerRuns, type ServerSeed, type ServerSeen, type WebFiles, type WebSetup } from "@parikshaa/core";
+import { encodeProject, nextCheckProblems, nextSettingsOf, readNextCheck, readServerCheck, readWebCheck, serverCheckProblems, serverRunOf, webCheckProblems, webSetupProblems, type ServerPackage, type ServerSeed, type ServerSeen, type WebFiles, type WebRuns, type WebSetup } from "@parikshaa/core";
 import { chromiumPath } from "./browser.js";
+import { checkNext, doneNext, installNext } from "./check-next.js";
 import { webJudge } from "./judge.js";
 import { sandboxStage } from "./server/sandbox.js";
 import { localStage } from "./server/stage.js";
@@ -11,6 +12,7 @@ import { localStage } from "./server/stage.js";
  * check must pass), the starter and each wrong solution (at least one must fail) in Chromium on this machine, and says
  * which check caught what. For our own content only: as root it uses a slot's uid, but there is no gVisor here.
  *
+ * A Next.js problem (docs/content/NEXT-PROBLEM.md) is built and served instead (check-next.ts); it needs `--unsafe-local` too.
  * A problem with a server side needs `--unsafe-local`: its programs run on this machine as you, with no sandbox at all.
  * `--verbose` shows every request with its answer, and each program's log. `--only id,id`: these checks alone.
  */
@@ -60,34 +62,36 @@ for (const folder of folders) {
   const dir = dirname(path);
   const item = JSON.parse(await readFile(path, "utf8")) as {
     slug: string;
-    setup: { entry: string; allow_new: boolean; files: (FileEntry & { read_only?: boolean })[]; runs?: ServerRuns; start?: string; packages?: ServerPackage[]; env?: Record<string, string>; seed?: ServerSeed };
+    setup: { entry: string; allow_new: boolean; files: (FileEntry & { read_only?: boolean })[]; runs?: WebRuns; cache_components?: boolean; start?: string; packages?: ServerPackage[]; env?: Record<string, string>; seed?: ServerSeed };
     reference: FileEntry[];
     wrong: { id: string; why: string; files: FileEntry[] }[];
     checks: { id: string; hidden: boolean; title: { en: string; hg: string }; width?: number; height?: number; steps: unknown[] }[];
   };
   process.stdout.write(`${item.slug}\n`);
   const starter = await files(dir, item.setup.files);
-  const { entry, allow_new: allowNew, files: _files, ...rest } = item.setup;
-  const setup: WebSetup = { entry, allowNew, files: Object.entries(starter).map(([name, content]) => ({ path: name, content })), ...rest };
+  const { entry, allow_new: allowNew, files: _files, cache_components: cacheComponents, ...rest } = item.setup;
+  const setup: WebSetup = { entry, allowNew, files: Object.entries(starter).map(([name, content]) => ({ path: name, content })), ...rest, ...(cacheComponents === undefined ? {} : { cacheComponents }) };
   const wrongSetup = webSetupProblems(setup);
   for (const p of wrongSetup) bad(`setup: ${p}`);
   if (wrongSetup.length > 0) continue;
   const server = serverRunOf(setup);
-  if (server !== null && !local && !sandbox) {
+  const next = item.setup.runs === "next";
+  if ((server !== null || next) && !local && !sandbox) {
     bad("it runs a server or a program: give --unsafe-local, and only for code of our own");
     continue;
   }
   const reference = { ...starter, ...(await files(dir, item.reference)) };
   const tests = item.checks.filter((c) => only === null || only.includes(c.id)).map(({ id, hidden: _hidden, ...check }) => {
-    for (const p of server === null ? webCheckProblems(check) : serverCheckProblems(check, server.runs, server.seed !== undefined)) bad(`check ${id}: ${p}`);
+    for (const p of next ? nextCheckProblems(check) : server === null ? webCheckProblems(check) : serverCheckProblems(check, server.runs, server.seed !== undefined)) bad(`check ${id}: ${p}`);
     return { id, input: JSON.stringify(check), expected: "" };
   });
-  if (tests.some((t) => (server === null ? readWebCheck(t.input) : readServerCheck(t.input)) === null)) continue;
+  if (tests.some((t) => (next ? readNextCheck(t.input) : server === null ? readWebCheck(t.input) : readServerCheck(t.input)) === null)) continue;
+  if (next) installNext();
   const run = async (name: string, project: WebFiles, mustPass: boolean, why = "") => {
     const began = Date.now();
     const some = (part: typeof tests) => judge({ language: "web", source: encodeProject(project, server), tests: part, stop: { wallMs: 90_000, timeLimits: 99 } }, { workRoot, slot });
     // A server's checks share nothing, so here (the judge does one at a time) some run beside each other.
-    const parts = await Promise.all(server === null || sandbox ? [some(tests)] : Array.from({ length: AT_ONCE }, (_, n) => some(tests.filter((_t, i) => i % AT_ONCE === n))));
+    const parts = await Promise.all(next ? [checkNext(project, nextSettingsOf(setup), tests, { chromium: chromiumPath(), workRoot, slot: sandbox ? slot : null, twice: mustPass, bad })] : server === null || sandbox ? [some(tests)] : Array.from({ length: AT_ONCE }, (_, n) => some(tests.filter((_t, i) => i % AT_ONCE === n))));
     const result = parts.reduce((all, one) => (all.compiled && one.compiled ? { ...all, tests: [...all.tests, ...one.tests] } : all));
     if (!result.compiled) {
       // A wrong answer (or a starter) with a type error is caught by the build.
@@ -110,5 +114,6 @@ for (const folder of folders) {
   await run("reference", reference, true);
   await run("starter", starter, false);
   for (const w of item.wrong) await run(`wrong ${w.id}`, { ...reference, ...(await files(dir, w.files)) }, false, ` (${w.why})`);
+  if (next) await doneNext();
 }
 process.exit(failed ? 1 : 0);

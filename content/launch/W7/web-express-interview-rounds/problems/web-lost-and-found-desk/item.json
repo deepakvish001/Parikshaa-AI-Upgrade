@@ -1,0 +1,651 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-lost-and-found-desk",
+  "version": 1,
+  "title": "The lost and found desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "validation",
+      "one-at-a-time"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of two requests that change one record is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [{"track": "web-w7", "module": "Interview rounds", "position": 1}],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The log needs the status, and the status is known only when the answer is done. A response tells you when it has finished.",
+    "Express already turns a broken body into an error and passes it on. A function with four parameters, after all the routes, receives it.",
+    "Two claims can both read the register before either writes it. Let each change begin only when the one before it has ended: keep the promise of the last change."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod",
+      "cookie-parser"
+    ],
+    "env": {
+      "DESK_PIN": "4417",
+      "COOKIE_SECRET": "kept-in-the-drawer"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "claim-race",
+      "why": "Reads the register, looks, then writes: two claims at once both find the item free.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/claim-race/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "memory-only",
+      "why": "Keeps the items in a variable, so a restart loses them.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/memory-only/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "open-desk",
+      "why": "Believes the plain cookie as well as the signed one, so anyone can write `desk=staff`.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/open-desk/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "logs-the-pin",
+      "why": "Logs the body of the login, and the pin with it.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/logs-the-pin/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "add-an-item",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Staff add an item",
+        "hg": "Staff ek item jodta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "pin": "4417"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/items",
+          "json": {
+            "title": "Blue umbrella",
+            "place": "Gate 2"
+          },
+          "save": {
+            "id": "$.id",
+            "where": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/items/{{id}}"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "{{id}}",
+            "title": "Blue umbrella",
+            "place": "Gate 2",
+            "claimedBy": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/items"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[0].title",
+          "is": "Blue umbrella"
+        }
+      ]
+    },
+    {
+      "id": "staff-only",
+      "hidden": false,
+      "title": {
+        "en": "Without a login nothing is added",
+        "hg": "Login ke bina kuch nahi judta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/items",
+          "json": {
+            "title": "Steel bottle",
+            "place": "Bus 14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "Staff only"
+        },
+        {
+          "do": "request",
+          "path": "/items"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "not-json",
+      "hidden": false,
+      "title": {
+        "en": "A broken body is answered, not a crash",
+        "hg": "Toota body: jawab, crash nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/items/1/claim",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"name\": "
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The body is not JSON"
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "SyntaxError"
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "claim-once",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Claimed once, then 409",
+        "hg": "Ek baar claim, phir 409"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "pin": "4417"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/items",
+          "json": {
+            "title": "Blue umbrella",
+            "place": "Gate 2"
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/items/{{id}}/claim",
+          "json": {
+            "name": "Meera"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.claimedBy",
+          "is": "Meera"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/items/{{id}}/claim",
+          "json": {
+            "name": "Imran"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/items/99/claim",
+          "json": {
+            "name": "Imran"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "the-log",
+      "hidden": false,
+      "title": {
+        "en": "One line a request, never the pin",
+        "hg": "Har request ki ek line, pin kabhi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "pin": "4417"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/items?place=Gate"
+        },
+        {
+          "expect": "log",
+          "has": "POST /login 204"
+        },
+        {
+          "expect": "log",
+          "has": "GET /items?place=Gate 200",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "lacks": "4417",
+          "say": {
+            "en": "The pin is in the log. Anyone who reads the log can now log in.",
+            "hg": "Pin log me hai. Ab log padhne wala koi bhi login kar sakta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-at-once",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "Three claims at the same moment, one winner",
+        "hg": "Ek hi pal me teen claim, ek jeet"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "pin": "4417"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/items",
+          "json": {
+            "title": "Red cycle helmet",
+            "place": "Library"
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/items/{{id}}/claim",
+              "json": {
+                "name": "Asha"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/items/{{id}}/claim",
+              "json": {
+                "name": "Bilal"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/items/{{id}}/claim",
+              "json": {
+                "name": "Chetan"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 2
+        },
+        {
+          "do": "request",
+          "path": "/items"
+        },
+        {
+          "expect": "json",
+          "at": "$[0].claimedBy",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "after-restart",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "The register is still there after a restart",
+        "hg": "Restart ke baad bhi register wahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "pin": "4417"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/items",
+          "json": {
+            "title": "Geometry box",
+            "place": "Room 8"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/items",
+          "json": {
+            "title": "Silver earring",
+            "place": "Canteen"
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/items"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].title",
+          "is": [
+            "Geometry box",
+            "Silver earring"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/items",
+          "json": {
+            "title": "Water bottle",
+            "place": "Lab"
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "id": "bad-items",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "An item without a place, or with spaces for a title",
+        "hg": "Bina jagah ka item, ya title me sirf space"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "pin": "4417"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/items",
+          "json": {
+            "title": "Key ring"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/items",
+          "json": {
+            "title": "   ",
+            "place": "Gate 1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/items"
+        },
+        {
+          "expect": "json",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "id": "forged-cookie",
+      "hidden": true,
+      "title": {
+        "en": "A cookie written by hand is not a login",
+        "hg": "Haath se likhi cookie login nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "cookie": "desk=staff"
+          },
+          "json": {
+            "title": "Laptop",
+            "place": "Hostel"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "pin": "0000"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Khoya-paaya desk",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Log ko status chahiye, aur status tab pata chalta hai jab jawab poora ho. Response khud batata hai ki wo kab khatam hua.",
+        "Express toote body ko pehle se error bana deta hai aur aage bhejta hai. Saare routes ke baad char parameters wala function use paata hai.",
+        "Do claim register ko padh sakte hain isse pehle ki koi bhi likhe. Har badlaav tabhi shuru ho jab pichla khatam ho jaaye: pichle badlaav ka promise rakho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

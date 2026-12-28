@@ -1,4 +1,4 @@
-import type { ServerPackage, ServerRuns, ServerSeed, ServerStep, StoredTests, TextLanguage, WebStep, WebWords } from "@parikshaa/core";
+import type { NextStep, ServerPackage, ServerSeed, ServerStep, StoredTests, TextLanguage, WebRuns, WebStep, WebWords } from "@parikshaa/core";
 
 /**
  * The content format's items as TypeScript reads them (docs/content/schema,
@@ -213,7 +213,10 @@ export interface WebItemCheck {
   readonly env?: Readonly<Record<string, string>>;
   readonly files?: Readonly<Record<string, string>>;
   readonly seed?: ServerSeed;
-  readonly steps: readonly WebStep[] | readonly ServerStep[];
+  /** Of a Next.js problem alone (core next-checks.ts). */
+  readonly path?: string;
+  readonly fresh?: boolean;
+  readonly steps: readonly WebStep[] | readonly ServerStep[] | readonly NextStep[];
 }
 
 /** A web problem (docs/content/WEB-PROBLEM.md): a site of a few files, and checks that are data (core web-checks.ts). */
@@ -226,7 +229,9 @@ export interface WebItem extends Common {
     readonly allow_new: boolean;
     readonly files: readonly (WebItemFile & { readonly read_only?: boolean })[];
     /** A server side (docs/content/SERVER-PROBLEM.md): with `runs`, `start` and `packages` are there too. */
-    readonly runs?: ServerRuns;
+    readonly runs?: WebRuns;
+    /** Of a Next.js site alone. */
+    readonly cache_components?: boolean;
     readonly start?: string;
     readonly packages?: readonly ServerPackage[];
     readonly env?: Readonly<Record<string, string>>;

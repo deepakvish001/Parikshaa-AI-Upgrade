@@ -2,7 +2,7 @@ import type { ChildProcess } from "node:child_process";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { constants } from "node:fs";
-import { mkdir, mkdtemp, open, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, open, readdir, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -30,6 +30,21 @@ export interface Database {
   readonly url: string;
   /** The documents a filter finds, both in extended JSON (relaxed). */
   find(collection: string, filter: Readonly<Record<string, unknown>>): Promise<readonly unknown[]>;
+}
+
+/** For a project that needs more than a small server does (a Next.js site and its build: next.ts). */
+export interface Room {
+  /** In MB: what the disk holds in all, what the program and all it starts may use, and the heap one Node process gets. */
+  readonly diskMb: number;
+  readonly memoryMb: number;
+  readonly heapMb: number;
+  readonly process: { readonly files: number; readonly processes: number; readonly fileBytes: number; readonly cpuSeconds: number };
+  /** The folder the project's `node_modules` is, whole and read-only, in place of a link a package. */
+  readonly modules: string;
+  /** Copied into the project's folder with its files: from there, to here. */
+  readonly copy?: readonly [from: string, to: string];
+  /** On this machine without a sandbox: always this folder, where what is under `keep` stays from one project to the next. */
+  readonly local?: { readonly dir: string; readonly keep: string };
 }
 
 /** Where a submission's processes run: in a sandbox of their own (sandbox.ts), or, for our own code alone, on this machine. */
@@ -111,9 +126,9 @@ async function claimPort(): Promise<{ readonly port: number; free(): Promise<voi
 }
 
 /** On this machine, with no sandbox: for whoever writes a problem, and their own code alone. */
-export async function localStage(workRoot: string): Promise<Stage> {
+export async function localStage(workRoot: string, room?: Room): Promise<Stage> {
   let claimed: Awaited<ReturnType<typeof claimPort>> | null = null;
-  let dir = "";
+  let dir = room?.local?.dir ?? "";
   let running: Program[] = [];
   let db: Awaited<ReturnType<typeof start>> | null = null;
   const clear = async () => {
@@ -130,7 +145,14 @@ export async function localStage(workRoot: string): Promise<Stage> {
     claimed = null;
     await db?.close();
     db = null;
-    if (dir !== "") await rm(dir, { recursive: true, force: true, maxRetries: 3 });
+    if (dir === "") return;
+    const keep = room?.local?.keep;
+    const kept = `${dir}.kept`;
+    if (keep !== undefined) {
+      await rm(kept, { recursive: true, force: true });
+      await rename(join(dir, keep), kept).catch(() => undefined);
+    }
+    await rm(dir, { recursive: true, force: true, maxRetries: 3 });
   };
   const port = () => claimed?.port ?? 0;
   return {
@@ -143,10 +165,21 @@ export async function localStage(workRoot: string): Promise<Stage> {
     async fresh(files, packages) {
       await clear();
       claimed = await claimPort();
-      dir = await mkdtemp(join(workRoot, "server-"));
+      if (room?.local === undefined) dir = await mkdtemp(join(workRoot, "server-"));
+      else await mkdir(dir, { recursive: true });
       for (const [path, text] of Object.entries(files)) {
         if (path.includes("/")) await mkdir(join(dir, dirname(path)), { recursive: true });
         await writeFile(join(dir, path), text);
+      }
+      if (room !== undefined) {
+        await symlink(room.modules, join(dir, "node_modules"), "dir");
+        const at = room.copy === undefined ? "" : join(dir, room.copy[1]);
+        if (at !== "") await mkdir(dirname(at), { recursive: true });
+        // What was kept of the last project is newer than what every project is given.
+        const kept = `${dir}.kept`;
+        if (room.local !== undefined && (await readdir(kept).catch(() => null)) !== null) await mkdir(dirname(join(dir, room.local.keep)), { recursive: true }).then(() => rename(kept, join(dir, room.local!.keep)));
+        else if (at !== "") await cp(room.copy![0], at, { recursive: true });
+        return;
       }
       await mkdir(join(dir, "node_modules"));
       for (const [name, folder] of Object.entries(packageLinks(packages))) await symlink(folder, join(dir, "node_modules", name), "dir");

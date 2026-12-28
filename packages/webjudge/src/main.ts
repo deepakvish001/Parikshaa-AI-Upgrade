@@ -1,9 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { mkdir } from "node:fs/promises";
-import { encodeProject, encodeWebFiles, type ServerCheck, type WebCheck } from "@parikshaa/core";
+import { encodeProject, encodeWebFiles, isNextSource, type ServerCheck, type WebCheck } from "@parikshaa/core";
 import { buildRunnerServer, explainSelfTest, sandboxSelfTest, type SandboxOptions } from "@parikshaa/runner";
 import { chromiumPath } from "./browser.js";
 import { webJudge } from "./judge.js";
+import { nextInstalled, nextRoom } from "./next.js";
+import { nextJudge } from "./next-judge.js";
 import { sandboxStage } from "./server/sandbox.js";
 import { localStage, type Stage } from "./server/stage.js";
 
@@ -51,7 +53,14 @@ const wanted = process.env["JUDGE_SERVERS"] || "off";
 if (wanted !== "on" && wanted !== "off") fail("JUDGE_SERVERS is on or off");
 /** On a developer's machine they run without a sandbox, as everything there does. */
 const stage: ((options: SandboxOptions) => Promise<Stage>) | undefined = isolation === "unsafe-none" ? () => localStage(workRoot) : wanted === "on" && (await serversWork()) ? sandboxStage : undefined;
-const judge = webJudge(() => chromium, stage);
+const own = webJudge(() => chromium, stage);
+// Next.js on a developer's machine alone, for our own content: its judge for learners is a container of its own.
+const next = isolation === "unsafe-none" && nextInstalled() ? nextJudge(chromium, (o) => localStage(o.workRoot, nextRoom())) : null;
+const judge: typeof own = (request, options) => {
+  if (!isNextSource(request.source)) return own(request, options);
+  if (next === null) throw new Error("This judge does not take Next.js projects");
+  return next(request, options);
+};
 /** One small server started, asked and stopped in the sandbox, with a package of ours. */
 async function serversWork(): Promise<boolean> {
   const project = { "server.js": 'import express from "express";\nexpress().get("/", (req, res) => res.json({ uid: process.getuid() })).listen(process.env.PORT);\n' };

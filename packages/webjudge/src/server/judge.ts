@@ -177,7 +177,7 @@ const brief = (s: ServerSeen, n: number): ServerSeen =>
         ...(s.answer === undefined ? {} : { answer: { ...s.answer, headers: s.answer.headers.slice(0, 40).map(([name, v]) => [name, cut(v, HEADER)] as const), body: cut(s.answer.body, n) } }),
       };
 /** What a learner is shown of a check: why it failed, each request and its answer, and the end of the log. */
-function shown({ message, step, seen }: ServerOutcome, log: string): string {
+export function shown({ message, step, seen }: ServerOutcome, log: string): string {
   let text = "";
   for (const n of SHOWN) {
     text = JSON.stringify({ ...(message === undefined ? {} : { message }), ...(step === undefined ? {} : { step }), seen: seen.slice(0, 40).map((s) => brief(s, n)), log: log.length > 2 * n ? `…${log.slice(-2 * n)}` : log });
