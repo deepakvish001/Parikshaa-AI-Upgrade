@@ -55,8 +55,8 @@ await db.command({ count: "orders", query: { n: 2 } });    // {n: 1, ok: 1}
 - **Queries:** every comparison, logical, array, element and regular-expression operator; `$expr`, `$jsonSchema`; projections with `$slice`, `$elemMatch`, `field.$`; `collation` (strength 1 to 3).
 - **Writes:** every update operator, `arrayFilters`, `$[]`, `$`, pipelines, upserts, `findOneAnd…`, `bulkWrite` of a collection.
 - **Aggregation:** all the usual stages with `$lookup` (both forms), `$graphLookup`, `$facet`, `$setWindowFields`, `$densify`, `$fill`, `$out`, `$merge`; some 150 expression operators.
-- **Indexes:** unique, compound, partial, sparse, TTL (swept every 60 s, as on the real server), hashed, hidden, over lists. Documents come in the order of the index that serves a query.
-- **`explain`:** the stages, the index and its direction, `nReturned`, keys and documents examined. No `indexBounds`, no rejected plans, and times are 0.
+- **Indexes:** unique, compound, partial, sparse, TTL (swept every 60 s, as on the real server), hashed, hidden, with a collation, over lists. Documents come in the order of the index that serves a query.
+- **`explain`** of a find, count, distinct and pipeline (`$lookup`'s numbers too): the stages, the index and its direction, `nReturned`, keys and documents examined. No `indexBounds`, no rejected plans, and times are 0.
 - **Validators** with the full `errInfo`; **transactions** with snapshots, write conflicts and `TransientTransactionError`; the server's own error codes and words.
 
 ## What it lacks
@@ -70,16 +70,17 @@ Known differences that are **not** errors:
 |---|---|
 | `1` and `1.0` | The driver sends whole numbers as integers, so programs do not notice. But `new Double(5)`, a small `Long`, or a division that comes out whole is an `int` to `$type` here, a `double` or `long` there |
 | `$ln`, `$log`, `$log10`, `$exp`, `$pow`, trigonometry | The last digit may differ: another maths library. `$sum`, `$avg`, `$round` are the server's to the digit |
-| Documents that sort alike, `$group` and `$addToSet` without a `$sort` | The real server promises no order; ours is that of insertion |
+| Documents that sort alike, `$group` and `$addToSet` without a `$sort` | The real server promises no order; ours is that of insertion. So a solution that forgets the tie-breaker may pass on one and fail on the other |
 | An index chosen among several, in a tangle of `$or`, `$nor`, `$not` | The same documents, perhaps in another order when no sort is asked |
 | An expression that would fail on a document no answer needs | Ours may fail where the real server never looks |
+| `keyValue` of a duplicate under an index with a collation | The text itself; the real server gives its sorting key, in hex |
 | Statistics of time and size | Not measured |
 
 ## How it is held to the real one
 
 `src/compare.test.ts`, on real MongoDB 9.0.9:
 
-- **1,981 listed operations** (`src/testing/cases-*.ts`), answers and errors to the letter. All the same but those in `src/testing/known.ts`, each with its reason. The real answers are kept in
+- **2,028 listed operations** (`src/testing/cases-*.ts`), answers and errors to the letter. All the same but those in `src/testing/known.ts`, each with its reason. The real answers are kept in
   `src/testing/real.json`, so every `npm test` compares, with no MongoDB there.
 - **Random operations** (`src/testing/fuzz.ts`): filters, updates, projections, expressions, pipelines, dates in eight time zones, on documents of every shape.
 - **Mongoose** 9, 51 steps of what a learner does with it.
@@ -92,3 +93,15 @@ MONGO_RECORD=1 MONGO_REAL_URL=… npm test -w @parikshaa/mongo-lite             
 ```
 
 A difference that a problem meets: add the operation to a `cases-*.ts` file, record, then repair.
+
+## A problem on both databases
+
+For whoever writes problems: every solution, the right one and the wrong ones, judged on ours and on real MongoDB side by side. Linux; `npm ci && npm run build` first.
+
+```sh
+packages/mongo-lite/real/mongod.sh                       # once: fetches a real MongoDB outside the repository, starts it, prints MONGO_REAL_URL
+MONGO_REAL_URL="mongodb://127.0.0.1:27117/?replicaSet=rs0" node packages/mongo-lite/real/both.mjs content/launch/W8/web-mongo-groups
+```
+
+`VERDICT` means that a check passes on one of them only: repair the problem, or tell us if ours is wrong. `answers` means the same verdicts with another answer somewhere; look whether it is
+an order nobody asked for, or requests at the same moment. It runs the solutions on your machine, unprotected: our own content only.

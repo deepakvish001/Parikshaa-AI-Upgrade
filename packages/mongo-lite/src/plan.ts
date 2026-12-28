@@ -3,7 +3,7 @@ import { MongoError } from "./errors.js";
 import { sortKey } from "./expr.js";
 import { type Match, parse, typeSet } from "./match.js";
 import { type Collection, type Index, keysOf, makeIndex } from "./store.js";
-import { compare, type Doc, isDoc, isNumber, isRegex, keyOf, own, rank, same, typeName, type Val } from "./values.js";
+import { compare, type Doc, isDoc, isNumber, isRegex, keyOf, own, rank, same, show, typeName, type Val } from "./values.js";
 
 // Which index would serve a query, and the order documents then come in: the real server gives them in the index's order, and a
 // learner's test may see it. The documents themselves are found by looking at each: a practice database is small.
@@ -55,20 +55,15 @@ export function read(coll: Collection, ask: Ask): Ordered {
   if (!hinted && !ask.sort) {
     const id = Object.keys(filter).length === 1 ? own(filter, "_id") : undefined;
     const v = isDoc(id) && Object.keys(id).length === 1 && "$eq" in id ? id["$eq"] : id;
-    if (v !== undefined && !ask.collated && !Array.isArray(v) && typeName(v) !== "regex" && !(isDoc(v) && Object.keys(v)[0]?.startsWith("$"))) {
+    if (v !== undefined && (!ask.collated || (typeof v !== "string" && !isDoc(v))) && !Array.isArray(v) && typeName(v) !== "regex" && !(isDoc(v) && Object.keys(v)[0]?.startsWith("$"))) {
       const d = coll.docs.get(keyOf(v));
       return { plan: { kind: "id" }, docs: d && match(d) ? [d] : [] };
     }
   }
-  const candidates = hinted ? [use(hinted, ask, true, coll)!] : ask.collated ? [] : coll.indexes.flatMap((i) => use(i, ask, false, coll) ?? []);
+  const candidates = hinted ? [use(hinted, ask, true, coll)!] : coll.indexes.flatMap((i) => use(i, ask, false, coll) ?? []);
   if (!candidates.length) return scan(coll, ask, false, true);
   const found: Doc[] = [];
-  const at = new Map<Doc, number>();
-  let n = 0;
-  for (const d of coll.docs.values()) {
-    at.set(d, n++);
-    if (match(d)) found.push(d);
-  }
+  for (const d of coll.docs.values()) if (match(d)) found.push(d);
   let best = candidates[0]!;
   if (candidates.length > 1) {
     // The server tries them side by side and keeps the one that is done first.
@@ -81,7 +76,7 @@ export function read(coll: Collection, ask: Ask): Ordered {
       }
     }
   }
-  return { plan: best, docs: arrange(found, best, ask, at) };
+  return { plan: best, docs: arrange(coll, found, best, ask) };
 }
 
 type IndexPlan = Extract<Plan, { kind: "index" }>;
@@ -148,8 +143,11 @@ function use(index: Index, ask: Ask, forced: boolean, coll: Collection): IndexPl
   if (!forced && index.partial && !implies(ask.filter, index.partial)) return undefined;
   const fields = Object.keys(index.key);
   const hashed = fields.some((f) => index.key[f] === "hashed");
-  const multi = [...coll.docs.values()].some((d) => fields.some((f) => crossesList(d, f.split("."))));
-  const all = boundsOf(ask.filter);
+  const kept = keptOf(coll, index);
+  const multi = (kept.multi ??= [...coll.docs.values()].some((d) => fields.some((f) => crossesList(d, f.split(".")))));
+  // Text is in the index by the index's own collation: a query with another one can use it only for what is not text.
+  const alike = same(index.collated?.full ?? {}, ask.collated?.full ?? {});
+  const all = boundsOf(ask.filter, "", index.collated).filter((b) => alike || (b.points !== undefined && !b.more && b.points.every((v) => typeof v !== "string" && !isDoc(v))));
   const bounds = fields.map((f) => {
     // "Not null" cannot be told from the keys of a list: another element may be null.
     const mine = all.filter((b) => b.path === f && !(multi && b.holes && !b.has(null)));
@@ -163,7 +161,7 @@ function use(index: Index, ask: Ask, forced: boolean, coll: Collection): IndexPl
   let sort = Boolean(ask.sort);
   let backward = false;
   let merge = 0;
-  if (ask.sort && !hashed && !(index.sparse && !useful)) {
+  if (ask.sort && alike && !hashed && !(index.sparse && !useful)) {
     const way = provides(index, bounds, ask.sort, multi);
     if (way) {
       ({ backward, merge } = way);
@@ -222,7 +220,7 @@ function order(p: IndexPlan): (a: Entry, b: Entry) => number {
   return (a, b) => {
     if (p.index.key[Object.keys(p.index.key)[0]!] !== "hashed") {
       for (let i = 0; i < dirs.length; i++) {
-        const c = compare(a.key[i], b.key[i]);
+        const c = compare(a.key[i], b.key[i], p.index.collated?.compare);
         if (c) return way * dirs[i]! * c;
       }
     }
@@ -233,9 +231,57 @@ function order(p: IndexPlan): (a: Entry, b: Entry) => number {
 const right = (p: IndexPlan, key: Val[]): boolean => p.bounds.every((b, i) => !b?.right || b.right(key[i]));
 const inside = (p: IndexPlan, key: Val[]): boolean => p.bounds.every((b, i) => !b || b.has(key[i]));
 
-/** The found documents as the scan meets them: each at the first of its keys. */
-function arrange(found: Doc[], p: IndexPlan, ask: Ask, at: Map<Doc, number>): Doc[] {
+/** What was made of an index, good until a document changes. */
+interface Kept {
+  docs: Collection["docs"];
+  version: number;
+  /** All its keys, in its own order. */
+  entries?: Entry[];
+  /** One of its fields goes through a list in some document. */
+  multi?: boolean;
+}
+const keptFor = new WeakMap<Index, Kept>();
+function keptOf(coll: Collection, index: Index): Kept {
+  let kept = keptFor.get(index);
+  if (kept?.docs !== coll.docs || kept.version !== coll.docs.version) keptFor.set(index, (kept = { docs: coll.docs, version: coll.docs.version }));
+  return kept;
+}
+
+/** All keys of the index, in the order the scan goes. */
+function entriesOf(coll: Collection, p: IndexPlan): Entry[] {
+  const kept = keptOf(coll, p.index);
+  if (!kept.entries) {
+    const entries: Entry[] = [];
+    let at = 0;
+    for (const d of coll.docs.values()) {
+      for (const key of keysOf(p.index, d)) entries.push({ d, key, at });
+      at++;
+    }
+    kept.entries = entries.sort(order({ ...p, backward: false }));
+  }
+  return p.backward ? [...kept.entries].reverse() : kept.entries;
+}
+
+/** The found documents as the scan meets them: each at the first of its keys that the bounds take. */
+function arrange(coll: Collection, found: Doc[], p: IndexPlan, ask: Ask): Doc[] {
+  // To put all keys in order pays only if they are kept, or if most of them are asked for anyway.
+  const docs = keptOf(coll, p.index).entries || found.length * 4 > coll.docs.size ? walked(coll, found, p) : sorted(coll, found, p);
+  return ask.sort && (p.sort || p.merge) ? stable(docs, ask.sort, ask.collated) : docs;
+}
+
+function walked(coll: Collection, found: Doc[], p: IndexPlan): Doc[] {
+  const wanted = new Set(found);
+  const entries = entriesOf(coll, p).filter((e) => wanted.has(e.d));
+  const met = entries.map((e) => inside(p, e.key) && right(p, e.key));
+  const some = new Set(entries.filter((_, i) => met[i]).map((e) => e.d));
+  return entries.filter((e, i) => (met[i] || !some.has(e.d)) && wanted.delete(e.d)).map((e) => e.d);
+}
+
+function sorted(coll: Collection, found: Doc[], p: IndexPlan): Doc[] {
+  if (!found.length) return found;
   const by = order(p);
+  const at = new Map<Doc, number>();
+  for (const d of coll.docs.values()) at.set(d, at.size);
   const entries: Entry[] = [];
   for (const d of found) {
     let first: Entry | undefined;
@@ -248,20 +294,12 @@ function arrange(found: Doc[], p: IndexPlan, ask: Ask, at: Map<Doc, number>): Do
     }
     entries.push(first!);
   }
-  const docs = entries.sort(by).map((e) => e.d);
-  return ask.sort && (p.sort || p.merge) ? stable(docs, ask.sort, ask.collated) : docs;
+  return entries.sort(by).map((e) => e.d);
 }
 
 /** How many keys and documents the scan would look at, until it has given `limit` of them. */
-export function count(coll: Collection, p: IndexPlan, _found: number, limit: number | undefined, match: Match): { keys: number; docs: number } {
-  const by = order(p);
-  let n = 0;
-  const entries: Entry[] = [];
-  for (const d of coll.docs.values()) {
-    const at = n++;
-    for (const key of keysOf(p.index, d)) entries.push({ d, key, at });
-  }
-  entries.sort(by);
+export function count(coll: Collection, p: IndexPlan, _found: number, limit: number | undefined, match: Match): { keys: number; docs: number; single: boolean } {
+  const entries = entriesOf(coll, p);
   // One run of keys has its end set beforehand; several are walked, with a look at the key after each.
   const real = p.bounds.map((b, i) => ({ b, i })).filter((x) => x.b);
   const last = real.at(-1);
@@ -289,35 +327,35 @@ export function count(coll: Collection, p: IndexPlan, _found: number, limit: num
     seen.add(e.d);
     if (match(e.d) && limit !== undefined && !p.sort && ++given >= limit) break;
   }
-  return { keys, docs: seen.size };
+  return { keys, docs: seen.size, single };
 }
 
 // ---- What a filter asks of each field
 
-function boundsOf(filter: Doc, under = ""): Bound[] {
+function boundsOf(filter: Doc, under = "", by?: Collated): Bound[] {
   const out: Bound[] = [];
   for (const k of Object.keys(filter)) {
     const v = filter[k];
-    if (k === "$and" && Array.isArray(v)) out.push(...v.flatMap((x) => (isDoc(x) ? boundsOf(x, under) : [])));
-    else if (k === "$or" && Array.isArray(v)) out.push(...fromOr(v, under));
+    if (k === "$and" && Array.isArray(v)) out.push(...v.flatMap((x) => (isDoc(x) ? boundsOf(x, under, by) : [])));
+    else if (k === "$or" && Array.isArray(v)) out.push(...fromOr(v, under, by));
     else if (k === "$nor" && Array.isArray(v)) {
       for (const x of v) {
         const k1 = isDoc(x) && Object.keys(x).length === 1 ? Object.keys(x)[0]! : "$";
-        if (!k1.startsWith("$")) out.push(...ofField(`${under}${k1}`, { $not: isDoc(x[k1]) && Object.keys(x[k1])[0]?.startsWith("$") ? x[k1] : { $eq: x[k1] } }));
+        if (!k1.startsWith("$")) out.push(...ofField(`${under}${k1}`, { $not: isDoc(x[k1]) && Object.keys(x[k1])[0]?.startsWith("$") ? x[k1] : { $eq: x[k1] } }, by));
       }
     } else if (k === "$expr") out.push(...fromExpr(v));
-    else if (!k.startsWith("$")) out.push(...ofField(`${under}${k}`, v));
+    else if (!k.startsWith("$")) out.push(...ofField(`${under}${k}`, v, by));
   }
   return out;
 }
 
 /** `$or` of equalities on one field is `$in`. */
-function fromOr(list: Val[], under: string): Bound[] {
-  if (list.length === 1 && isDoc(list[0])) return boundsOf(list[0], under);
-  const each = list.map((x) => (isDoc(x) && Object.keys(x).length === 1 ? boundsOf(x, under) : []));
+function fromOr(list: Val[], under: string, by?: Collated): Bound[] {
+  if (list.length === 1 && isDoc(list[0])) return boundsOf(list[0], under, by);
+  const each = list.map((x) => (isDoc(x) && Object.keys(x).length === 1 ? boundsOf(x, under, by) : []));
   const path = each[0]?.[0]?.path;
   if (!path || !each.every((b) => b.length === 1 && b[0]!.path === path && b[0]!.points && !b[0]!.more)) return [];
-  return [points(path, each.flatMap((b) => b[0]!.points!))];
+  return [points(path, each.flatMap((b) => b[0]!.points!), by)];
 }
 
 function fromExpr(e: Val): Bound[] {
@@ -332,46 +370,46 @@ function fromExpr(e: Val): Bound[] {
 
 const nothing = (v: Val): boolean => v === null || v === undefined;
 
-function points(path: string, values: Val[]): Bound {
-  const all = values.filter((v, i) => values.findIndex((w) => same(v, w)) === i);
+function points(path: string, values: Val[], by?: Collated): Bound {
+  const all = values.filter((v, i) => values.findIndex((w) => same(v, w, by?.compare)) === i);
   const holdsNull = all.some((v) => v === null);
   const lists = all.some(Array.isArray);
   return {
     path, points: all, run: all.length === 1 && !lists, missing: holdsNull, ...(lists ? { more: true } : {}),
-    has: (key) => all.some((v) => (v === null ? key === null : same(key, v) || (Array.isArray(v) && same(key, v[0])))),
+    has: (key) => all.some((v) => (v === null ? key === null : same(key, v, by?.compare) || (Array.isArray(v) && same(key, v[0], by?.compare)))),
   };
 }
 
 /** What an index can still serve when it is turned round by `$not` or `$nor`. */
 const DENIED = new Set(["$eq", "$gt", "$gte", "$lt", "$lte", "$in", "$exists"]);
 
-function ofField(path: string, v: Val): Bound[] {
+function ofField(path: string, v: Val, by?: Collated): Bound[] {
   if (isRegex(v)) return [regex(path, v.pattern, v.options)];
-  if (!isDoc(v) || !Object.keys(v)[0]?.startsWith("$")) return [points(path, [v])];
+  if (!isDoc(v) || !Object.keys(v)[0]?.startsWith("$")) return [points(path, [v], by)];
   const out: Bound[] = [];
   for (const op of Object.keys(v)) {
     const x = v[op];
     switch (op) {
-      case "$eq": out.push(points(path, [x])); break;
-      case "$in": if (x.some(isRegex)) return []; out.push(points(path, x)); break;
+      case "$eq": out.push(points(path, [x], by)); break;
+      case "$in": if (x.some(isRegex)) return []; out.push(points(path, x, by)); break;
       case "$gt": case "$gte": case "$lt": case "$lte": {
         if (nothing(x)) {
-          out.push(op === "$gte" || op === "$lte" ? points(path, [null]) : { path, run: true, missing: false, has: () => false });
+          out.push(op === "$gte" || op === "$lte" ? points(path, [null], by) : { path, run: true, missing: false, has: () => false });
           break;
         }
         const r = rank(x);
         const holds = op === "$gt" ? (c: number) => c > 0 : op === "$gte" ? (c: number) => c >= 0 : op === "$lt" ? (c: number) => c < 0 : (c: number) => c <= 0;
-        out.push({ path, run: true, missing: false, has: (key) => rank(key) === r && !(Number.isNaN(key) && !Number.isNaN(x)) && holds(compare(key, x)), ...(Array.isArray(x) ? { more: true } : {}) });
+        out.push({ path, run: true, missing: false, has: (key) => rank(key) === r && !(Number.isNaN(key) && !Number.isNaN(x)) && holds(compare(key, x, by?.compare)), ...(Array.isArray(x) ? { more: true } : {}) });
         break;
       }
-      case "$ne": if (!Array.isArray(x)) out.push(not(points(path, [x]))); break;
-      case "$nin": if (!x.length || x.some((y: Val) => isRegex(y) || Array.isArray(y))) return []; out.push(not(points(path, x))); break;
+      case "$ne": if (!Array.isArray(x)) out.push(not(points(path, [x], by))); break;
+      case "$nin": if (!x.length || x.some((y: Val) => isRegex(y) || Array.isArray(y))) return []; out.push(not(points(path, x, by))); break;
       case "$not": {
-        const inner = isRegex(x) || Object.keys(x).length !== 1 || !DENIED.has(Object.keys(x)[0]!) ? [] : ofField(path, x);
+        const inner = isRegex(x) || Object.keys(x).length !== 1 || !DENIED.has(Object.keys(x)[0]!) ? [] : ofField(path, x, by);
         if (inner.length === 1 && !inner[0]!.more) out.push(not(inner[0]!));
         break;
       }
-      case "$exists": out.push(x ? { path, run: true, missing: false, has: () => true, more: true } : { ...points(path, [null]), more: true }); break;
+      case "$exists": out.push(x ? { path, run: true, missing: false, has: () => true, more: true } : { ...points(path, [null], by), more: true }); break;
       case "$type": {
         const types = typeSet(x);
         if (types.has("array")) return [];
@@ -380,14 +418,14 @@ function ofField(path: string, v: Val): Bound[] {
       }
       case "$regex": out.push(isRegex(x) ? regex(path, x.pattern, x.options) : regex(path, x, v["$options"] ?? "")); break;
       case "$mod": out.push({ path, run: true, missing: false, has: () => true, more: "key", right: keyTest({ $mod: x }) }); break;
-      case "$all": if (x.length && !isDoc(x[0]) && !isRegex(x[0])) out.push({ ...points(path, [x[0]]), more: true }); break;
+      case "$all": if (x.length && !isDoc(x[0]) && !isRegex(x[0])) out.push({ ...points(path, [x[0]], by), more: true }); break;
       case "$elemMatch":
         if (Object.keys(x)[0]?.startsWith("$") && !["$and", "$or", "$nor"].includes(Object.keys(x)[0]!)) {
           // All of one element: here they do narrow the keys together.
-          const all = ofField(path, x);
+          const all = ofField(path, x, by);
           if (all.length) out.push(both(all));
         }
-        else out.push(...boundsOf(x, `${path}.`));
+        else out.push(...boundsOf(x, `${path}.`, by));
         break;
     }
   }
@@ -452,26 +490,48 @@ export interface Told {
   plan: Plan;
   coll: Collection;
   ask: Ask;
-  given: number;
-  /** All that the filter finds. */
+  /** How many documents the filter finds. */
   found: number;
   skip: number;
   limit: number;
-  projection?: Doc | undefined;
+  /** A projection of plain fields, or one with values worked out. */
+  projection?: { stage: "PROJECTION_SIMPLE" | "PROJECTION_DEFAULT" | "" } | undefined;
+  /** The only fields that are asked for; `undefined` when it is the whole document. */
+  needs?: string[] | undefined;
+  /** Only their number is asked: by `count`, or by a `$group` of all. */
+  count?: "command" | "group" | undefined;
+  distinct?: string | undefined;
+}
+interface Explained {
+  winningPlan: Doc;
+  keys: number;
+  docs: number;
 }
 
 /** What `explain` answers: the stages the real server would run, and what they would look at. Small, and true as far as it goes. */
-export function explainFind(t: Told): { winningPlan: Doc; keys: number; docs: number } {
+export function explainRead(t: Told): Explained {
+  if (t.distinct !== undefined) {
+    const d = explainDistinct(t, t.distinct);
+    if (d) return d;
+  }
+  if (t.count === "command" && !Object.keys(t.ask.filter).length) return { winningPlan: { stage: "RECORD_STORE_FAST_COUNT" }, keys: 0, docs: 0 };
   const { plan, coll } = t;
-  const simple = t.projection && Object.keys(t.projection).length;
+  const upTo = t.limit ? t.skip + t.limit : undefined;
+  const express = expressed(t);
+  if (express) {
+    const n = t.found ? 1 : 0;
+    return { winningPlan: { stage: "EXPRESS_IXSCAN", keyPattern: show(express.key), indexName: express.name }, keys: n, docs: n };
+  }
   let top: Doc;
   let keys = 0;
   let docs = 0;
-  const upTo = t.limit ? t.skip + t.limit : undefined;
+  let skipped = false;
+  let sorted = plan.kind !== "id" && plan.sort;
+  const sort = (inputStage: Doc): Doc => ({ stage: "SORT", sortPattern: t.ask.sort, inputStage });
+  const skip = (inputStage: Doc): Doc => ((skipped = true), { stage: "SKIP", skipAmount: t.skip, inputStage });
   if (plan.kind === "id") {
     keys = docs = t.found ? 1 : 0;
-    top = { stage: "EXPRESS_IXSCAN", keyPattern: "{ _id: 1 }", indexName: "_id_" };
-    if (t.limit || t.skip || simple) top = { stage: "FETCH", inputStage: { stage: "IXSCAN", ...about(coll.indexes[0]!, false, false) } };
+    top = { stage: "FETCH", inputStage: { stage: "IXSCAN", ...about(coll.indexes[0]!, false, false) } };
   } else if (plan.kind === "all") {
     docs = coll.docs.size;
     if (upTo !== undefined && !plan.sort) {
@@ -485,25 +545,77 @@ export function explainFind(t: Told): { winningPlan: Doc; keys: number; docs: nu
     top = { stage: "COLLSCAN", direction: plan.backward ? "backward" : "forward" };
     if (plan.or) top = { stage: "SUBPLAN", inputStage: top };
   } else {
-    ({ keys, docs } = count(coll, plan, t.found, upTo, t.ask.match));
-    const one = { stage: "IXSCAN", ...about(plan.index, plan.backward, plan.multi) };
-    const covered = covers(plan, t);
+    let one_run: boolean;
+    ({ keys, docs, single: one_run } = count(coll, plan, t.found, upTo, t.ask.match));
+    const enough = settled(plan, t.ask.filter);
+    const scan: Doc = { stage: "IXSCAN", ...about(plan.index, plan.backward, plan.multi) };
+    if (t.count && enough && !plan.sort) {
+      // Counted on the keys alone. The command also looks at the key after the last.
+      const { direction: _, ...plain } = scan;
+      const top = one_run ? { ...plain, stage: "COUNT_SCAN" } : scan;
+      return { winningPlan: t.count === "command" ? { stage: "COUNT", inputStage: top } : top, keys: keys + (t.count === "command" && one_run ? 1 : 0), docs: 0 };
+    }
+    top = plan.merge ? { stage: "SORT_MERGE", inputStages: Array.from({ length: plan.merge }, () => scan) } : scan;
+    const covered = enough && !plan.multi && t.needs !== undefined && t.needs.every((f) => f in plan.index.key) && plan.index.key[Object.keys(plan.index.key)[0]!] !== "hashed" && Object.keys(t.ask.sort ?? {}).every((f) => f in plan.index.key);
+    // What it sorts by is in the keys: then it sorts before it reads the documents.
+    const early = plan.sort && !covered && !plan.multi && enough && Object.keys(t.ask.sort ?? {}).every((f) => f in plan.index.key);
+    if (early) {
+      top = sort(top);
+      sorted = true;
+    }
     if (covered) docs = 0;
-    top = plan.merge ? { stage: "SORT_MERGE", inputStages: Array.from({ length: plan.merge }, () => one) } : one;
-    // The fields to sort by are in the keys: then it sorts before it reads the documents.
-    const early = plan.sort && !plan.multi && Object.keys(t.ask.sort ?? {}).every((f) => f in plan.index.key) && settled(plan, t.ask.filter);
-    if (early) top = { stage: "SORT", sortPattern: t.ask.sort, inputStage: top };
-    if (!covered) top = { stage: "FETCH", inputStage: top };
-    if (plan.sort && !early) top = { stage: "SORT", sortPattern: t.ask.sort, inputStage: top };
-    if (covered) top = { stage: "PROJECTION_COVERED", inputStage: top };
-    else if (simple) top = { stage: "PROJECTION_SIMPLE", inputStage: top };
+    else {
+      if (t.skip && enough && !plan.sort) {
+        // What is skipped need not be read either.
+        top = skip(top);
+        docs = Math.max(0, docs - t.skip);
+      }
+      top = { stage: "FETCH", inputStage: top };
+    }
+    if (plan.sort && !early) top = sort(top);
+    if (covered) {
+      top = { stage: t.projection?.stage === "PROJECTION_DEFAULT" ? "PROJECTION_DEFAULT" : "PROJECTION_COVERED", inputStage: top };
+      return finish(top);
+    }
   }
-  if (plan.kind === "all" && plan.sort) top = { stage: "SORT", sortPattern: t.ask.sort, inputStage: top };
-  if (plan.kind !== "index" && simple) top = { stage: "PROJECTION_SIMPLE", inputStage: top };
-  if (t.skip) top = { stage: "SKIP", skipAmount: t.skip, inputStage: top };
-  const sorts = plan.kind !== "id" && plan.sort;
-  if (t.limit && !sorts) top = { stage: "LIMIT", limitAmount: t.limit, inputStage: top };
-  return { winningPlan: top, keys, docs };
+  if (plan.kind === "all" && plan.sort) top = sort(top);
+  if (t.projection?.stage) top = { stage: t.projection.stage, inputStage: top };
+  return finish(top);
+
+  function finish(inner: Doc): Explained {
+    let out = inner;
+    if (t.skip && !skipped) out = skip(out);
+    if (t.limit && !sorted) out = { stage: "LIMIT", limitAmount: t.limit, inputStage: out };
+    if (t.count === "command") out = { stage: "COUNT", inputStage: out };
+    return { winningPlan: out, keys, docs };
+  }
+}
+
+/** One document by one value of an index: the server's short way, which leaves the planner out. */
+function expressed(t: Told): Index | undefined {
+  const { plan, ask } = t;
+  if (t.skip || t.count || t.distinct !== undefined || ask.sort || ask.hint !== undefined || t.projection?.stage === "PROJECTION_DEFAULT") return undefined;
+  if (plan.kind === "id") return t.coll.indexes[0]!;
+  if (plan.kind !== "index" || Object.keys(ask.filter).length !== 1 || !(Object.keys(plan.index.key)[0]! in ask.filter)) return undefined;
+  const b = plan.bounds[0];
+  if (plan.index.sparse || plan.index.partial || b?.points?.length !== 1 || b.more || b.points[0] === null || isDoc(b.points[0])) return undefined;
+  return (plan.index.unique && !plan.index.several) || t.limit === 1 ? plan.index : undefined;
+}
+
+/** `distinct` steps from value to value of an index, where there is one that begins with the field, or with fields fixed by the filter. */
+function explainDistinct(t: Told, key: string): Explained | undefined {
+  const { ask, coll } = t;
+  for (const index of coll.indexes) {
+    if (index.partial || index.sparse || index.spec["hidden"] || !(key in index.key) || index.key[key] === "hashed") continue;
+    const fields = Object.keys(index.key);
+    const before = fields.slice(0, fields.indexOf(key));
+    const p = use(index, { ...ask, sort: undefined, hint: undefined }, true, coll)!;
+    if (p.multi || !settled(p, ask.filter) || !before.every((_, i) => p.bounds[i]?.points?.length === 1)) continue;
+    const values = new Set<string>();
+    for (const d of coll.docs.values()) if (ask.match(d)) for (const k of keysOf(index, d)) values.add(keyOf(k[before.length]));
+    return { winningPlan: { stage: "PROJECTION_COVERED", inputStage: { stage: "DISTINCT_SCAN", ...about(index, false, false) } }, keys: values.size + before.length, docs: 0 };
+  }
+  return undefined;
 }
 
 const about = (i: Index, backward: boolean, multi: boolean): Doc => ({
@@ -513,12 +625,66 @@ const about = (i: Index, backward: boolean, multi: boolean): Doc => ({
 /** Whether the filter asks only what the keys can answer. */
 const settled = (p: IndexPlan, filter: Doc): boolean => Object.keys(filter).every((k) => k in p.index.key) && p.bounds.every((b) => !b || b.more !== true);
 
-function covers(p: IndexPlan, t: Told): boolean {
-  const spec = t.projection;
-  if (!spec || p.multi || p.index.key[Object.keys(p.index.key)[0]!] === "hashed" || !settled(p, t.ask.filter)) return false;
-  const wanted = Object.keys(spec).filter((k) => spec[k] === 1 || spec[k] === true);
-  if (!wanted.length || Object.values(spec).some((v) => typeof v === "object" || typeof v === "string")) return false;
-  if (!("_id" in p.index.key) && !(spec["_id"] === 0 || spec["_id"] === false)) return false;
-  return wanted.every((k) => k in p.index.key) && Object.keys(t.ask.sort ?? {}).every((k) => k in p.index.key);
+/** What a stage takes of the documents: the fields by name, or `undefined` for all; and what the server calls the stage. */
+export function needsOf(op: string, spec: Val): { needs: string[] | undefined; stage: "PROJECTION_SIMPLE" | "PROJECTION_DEFAULT" | "" } {
+  const names = new Set<string>();
+  let all = false;
+  const visit = (x: Val): void => {
+    if (typeof x === "string" && x.startsWith("$")) {
+      if (x.startsWith("$$")) all ||= /^\$\$(ROOT|CURRENT)/.test(x);
+      else names.add(x.slice(1));
+    } else if (Array.isArray(x)) x.forEach(visit);
+    else if (isDoc(x) && !("$literal" in x)) Object.values(x).forEach(visit);
+  };
+  let stage: "PROJECTION_SIMPLE" | "PROJECTION_DEFAULT" | "" = "";
+  if (op === "$group") visit(spec);
+  else {
+    stage = "PROJECTION_SIMPLE";
+    let gives = false;
+    for (const k of Object.keys(spec)) {
+      const v = spec[k];
+      if (typeof v === "boolean" || isNumber(v)) {
+        if (Number(v) === 0) {
+          if (k !== "_id") all = true;
+        } else {
+          gives = true;
+          names.add(k);
+        }
+      } else {
+        stage = "PROJECTION_DEFAULT";
+        gives = true;
+        if (isDoc(v) && !Object.keys(v)[0]?.startsWith("$")) all = true;
+        else visit(v);
+      }
+    }
+    if (!gives) all = true;
+    if (!("_id" in spec) || Number(spec["_id"]) !== 0) names.add("_id");
+  }
+  return { needs: all ? undefined : [...names], stage };
 }
 
+/** What a `$lookup` by one field would look at in the other collection, for these documents. */
+export function lookupStats(from: Collection | undefined, spec: Doc, docs: Doc[]): Doc | undefined {
+  let [local, foreign] = [spec["localField"], spec["foreignField"]] as (string | undefined)[];
+  if (spec["pipeline"] !== undefined) {
+    // The other way to write the same: `{$match: {$expr: {$eq: ["$field", "$$name"]}}}`.
+    const eq = spec["pipeline"][0]?.["$match"]?.["$expr"]?.["$eq"];
+    if (local !== undefined || !Array.isArray(eq)) return undefined;
+    foreign = eq.find((x) => typeof x === "string" && /^\$[^$]/.test(x))?.slice(1);
+    const name = eq.find((x) => typeof x === "string" && x.startsWith("$$"))?.slice(2);
+    const given = name && spec["let"]?.[name];
+    local = typeof given === "string" ? given.slice(1) : undefined;
+  }
+  if (!foreign || !local) return undefined;
+  const others = from ? [...from.docs.values()] : [];
+  const index = from?.indexes.find((i) => Object.keys(i.key)[0] === foreign && !i.sparse && !i.partial && !i.collated && !i.spec["hidden"]);
+  if (!index) return { totalDocsExamined: docs.length * others.length, totalKeysExamined: 0, collectionScans: docs.length, indexesUsed: [] };
+  const path = local.split(".");
+  let hits = 0;
+  for (const d of docs) {
+    const v = path.reduce((x: Val, p) => (isDoc(x) ? own(x, p) : undefined), d) ?? null;
+    const m = parse({ [foreign]: { $in: Array.isArray(v) ? v : [v] } });
+    hits += others.filter((o) => m(o)).length;
+  }
+  return { totalDocsExamined: hits, totalKeysExamined: hits, collectionScans: 0, indexesUsed: [index.name] };
+}

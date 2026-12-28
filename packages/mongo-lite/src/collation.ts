@@ -1,7 +1,17 @@
 import { MongoError, notHere } from "./errors.js";
 import { type Doc, type Val, compare, isDoc, isNumber, show } from "./values.js";
 
+/** A collation with every field said, as the server keeps it with an index. */
+export function fullCollation(v: Doc): Doc | undefined {
+  readCollation(v);
+  if (v["locale"] === "simple") return undefined;
+  const out: Doc = { locale: "", caseLevel: false, caseFirst: "off", strength: 3, numericOrdering: false, alternate: "non-ignorable", maxVariable: "punct", normalization: false, backwards: false };
+  return { ...out, ...v, version: "57.1" };
+}
+
 export interface Collated {
+  /** All its fields: two collations are one when these are the same. */
+  full: Doc;
   compare: (a: string, b: string) => number;
   /** Two strings the collation calls equal have one key. */
   key: (s: string) => string;
@@ -32,6 +42,7 @@ export function readCollation(v: Val): Collated | undefined {
   const keys: string[] = [];
   const known = new Map<string, string>();
   return {
+    full: { locale, strength, numericOrdering: spec["numericOrdering"] === true },
     compare: (a, b) => c.compare(a, b),
     key: (s) => {
       let k = known.get(s);
