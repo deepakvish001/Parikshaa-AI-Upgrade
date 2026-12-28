@@ -38,7 +38,9 @@ jobs:
             exit 0
           fi
           failed=$(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs" --jq '[.jobs[] | select(.conclusion == "failure")][0].id')
-          gh api "repos/$REPO/actions/jobs/$failed/logs" >log.txt
+          # A log has colours. Newer gh refuses those bytes without the flag, older gh does not know the flag.
+          log="repos/$REPO/actions/jobs/$failed/logs"
+          gh api --allow-escape-sequences "$log" >log.txt 2>/dev/null || gh api "$log" >log.txt
           if ! grep -qE 'ssh: connect to host \S+ port [0-9]+: (Connection timed out|No route to host|Network is unreachable)' log.txt; then
             echo "::notice::The deploy failed for another reason: not run again."
             exit 0

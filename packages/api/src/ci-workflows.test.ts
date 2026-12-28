@@ -369,13 +369,13 @@ describe("deploy-again.yml: a deploy whose runner could not reach the machine ru
   const again = job(wf, "again");
   const step = again.steps[0]!;
   /** The step with `gh` answering the newest deploy, the failed job and its log; what it printed, and whether it asked for the run again. */
-  const after = (log: string, newest = "77") => {
+  const after = (log: string, newest = "77", gh: "new" | "old" = "new") => {
     const dir = mkdtempSync(join(tmpdir(), "deploy-again-"));
     try {
       writeFileSync(join(dir, "log"), log);
       writeFileSync(
         join(dir, "gh"),
-        `#!/bin/sh\ncase "$*" in *deploy-api.yml/runs*) echo ${newest} ;; *attempts/2/jobs*) echo 5 ;; *jobs/5/logs*) cat "${dir}/log" ;; *"-X POST repos/o/r/actions/runs/77/rerun-failed-jobs"*) echo '{}'; touch "${dir}/again" ;; *) exit 9 ;; esac\n`,
+        `#!/bin/sh\ncase "$*" in *deploy-api.yml/runs*) echo ${newest} ;; *attempts/2/jobs*) echo 5 ;; *jobs/5/logs*) ${LOGS[gh]}; cat "${dir}/log" ;; *"-X POST repos/o/r/actions/runs/77/rerun-failed-jobs"*) echo '{}'; touch "${dir}/again" ;; *) exit 9 ;; esac\n`,
         { mode: 0o755 },
       );
       const r = spawnSync("bash", ["-c", step.run!], { encoding: "utf8", cwd: dir, env: { PATH: `${dir}:${process.env["PATH"] ?? ""}`, GH_TOKEN: "x", REPO: "o/r", RUN: "77", ATTEMPT: "2" } });
@@ -383,6 +383,11 @@ describe("deploy-again.yml: a deploy whose runner could not reach the machine ru
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  };
+  /** gh from Dec 2026 refuses a log with colours unless told; the one before it knows no such flag. */
+  const LOGS = {
+    new: `case "$*" in *--allow-escape-sequences*) ;; *) echo "the response contains terminal escape sequences" >&2; exit 1 ;; esac`,
+    old: `case "$*" in *--allow-escape-sequences*) echo "unknown flag" >&2; exit 1 ;; esac`,
   };
   const TIMED_OUT = "2026-12-26T19:04:22Z ssh: connect to host 192.0.2.7 port 22: Connection timed out\n##[error]Process completed with exit code 255.\n";
 
@@ -398,6 +403,10 @@ describe("deploy-again.yml: a deploy whose runner could not reach the machine ru
     expect(after(TIMED_OUT)).toMatchObject({ status: 0, again: true });
     expect(after("ERROR: the API did not come up\n##[error]Process completed with exit code 1.\n")).toMatchObject({ status: 0, again: false });
     expect(after("ubuntu@192.0.2.7: Permission denied (publickey).\n")).toMatchObject({ status: 0, again: false });
+  });
+
+  it("reads the log with either gh", () => {
+    expect(after(TIMED_OUT, "77", "old")).toMatchObject({ status: 0, again: true });
   });
 
   it("leaves an older deploy alone once a newer one has begun", () => {
