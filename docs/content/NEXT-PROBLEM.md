@@ -11,7 +11,7 @@ Learners cannot submit these yet: they need a bigger machine ([WEB-STUDIO.md](..
 
 ## The project
 
-- **Next.js 16.5.3**, App Router, Turbopack. **React 19.3.1**, **TypeScript 6.0.3**, `strict`. Nothing else can be imported: no Tailwind, no `zod`, no icon set.
+- **Next.js 16.5.3**, App Router, Turbopack. **React 19.3.1**, **TypeScript 7.1.2** (its native compiler), `strict`. Nothing else can be imported: no Tailwind, no `zod`, no icon set.
 - `.ts`/`.tsx` or `.js`/`.jsx`. `@/` is the project's folder: `import { getRooms } from "@/lib/rooms"`.
 - **No network** at build or at run time: no `next/font/google`, no `fetch` to another address, no picture from the net. Fonts are the system's.
 - Production behaviour: `StrictMode` does nothing twice, React's warnings are not printed, a page is cached as in production.
@@ -57,9 +57,9 @@ at the page sees what it did. Every check has a browser with no cookies and no s
 
 ### State between checks
 
-One build and one server serve all the checks of a solution, in their order. **What a check leaves in the server's memory or caches is there for the
+One build and one server serve all the checks of a solution: first those without `fresh`, in their order, then those with it. **What a check leaves in the server's memory or caches is there for the
 next one, unless `fresh` is true.** With `fresh`, the check gets the server exactly as the build left it, in a new process, **and the check after it
-does too**: so a check marks only itself, and never has to think of its neighbours. It costs about a third of a second, not a build.
+does too**: so a check marks only itself, and never has to think of its neighbours. It costs a start of the server (a third of a second, one under gVisor), not a build.
 
 `check-cli` does the reference's checks a second time from last to first, and fails a check that passes only after another.
 
@@ -100,7 +100,7 @@ The steps of a server problem ([SERVER-PROBLEM.md](SERVER-PROBLEM.md) has each i
 
 ## What to know when writing
 
-- **A build or type error is the verdict** ("did not build"), shown as `app/page.tsx:10:19  TS2322: …`. The type checker names all its errors, the compiler its own. A wrong
+- **A build or type error is the verdict** ("did not build"), shown as `app/page.tsx:10:19  TS2322: …`. The compiler's errors come first; the types are checked once it compiles. A wrong
   solution that does not build is allowed; at least two must build and fail a check.
 - **Data the server keeps:** a module that a page and a route handler both import is built twice, so a plain `const items = []` is two lists. Keep it on `globalThis`, in a read-only `lib/store.ts`, as
   the second example does.
@@ -118,7 +118,7 @@ npm ci && npm run build
 node packages/webjudge/dist/check-cli.js --unsafe-local docs/content/examples/next/web-next-study-rooms
 ```
 
-The first run installs Next.js beside the repository's own packages (400 MB, `packages/webjudge/next-kit`, from its own lock file). After that a problem with four wrong solutions takes about
+The first run installs Next.js beside the repository's own packages (500 MB, `packages/webjudge/next-kit`, from its own lock file). After that a problem with four wrong solutions takes about
 a minute. `--verbose` names what the starter fails, `--only id,id` does these checks alone. Then the schema and the rules:
 
 ```
