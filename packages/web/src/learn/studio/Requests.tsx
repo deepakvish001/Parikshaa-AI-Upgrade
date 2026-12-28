@@ -37,6 +37,37 @@ export function headersOf(text: string): Record<string, string> {
 /** Words as a shell parts them, quotes and all but nothing else: `add "chai latte" 2`. */
 export const argsOf = (text: string): string[] => [...text.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((m) => m[1] ?? m[2] ?? m[3] ?? "");
 
+/** Documents a line each, or laid out where one is long, their ids and dates as MongoDB's own shell writes them and not as extended JSON. */
+export const docsText = (docs: readonly unknown[]): string =>
+  docs
+    .map((doc) => {
+      const line = JSON.stringify(doc);
+      return (line.length > 44 ? JSON.stringify(doc, null, 2) : line)
+        .replace(/\{\s*"\$oid":\s*"([0-9a-f]{24})"\s*\}/g, 'ObjectId("$1")')
+        .replace(/\{\s*"\$date":\s*"([^"\\]*)"\s*\}/g, 'ISODate("$1")')
+        .replace(/\{\s*"\$numberDecimal":\s*"([^"\\]*)"\s*\}/g, 'Decimal128("$1")');
+    })
+    .join("\n");
+
+function Database({ of }: { readonly of: NonNullable<Seen["db"]> }) {
+  const { t } = useLearn();
+  const all = Object.entries(of);
+  return (
+    <details className="sto-req">
+      <summary>{t(RW.db)}</summary>
+      {all.length === 0 ? <p className="ln-faint lw-small">{t(RW.dbNone)}</p> : null}
+      {all.map(([name, { count, docs }]) => (
+        <div key={name} className="sto-part">
+          <p className="sto-part-n">
+            <code>{name}</code> {docs.length < count ? fill(t(RW.countFirst), { n: count, m: docs.length }) : fill(t(RW.count), { n: count })}
+          </p>
+          <pre>{docs.length > 0 ? docsText(docs) : count === 0 ? t(RW.noDocs) : "…"}</pre>
+        </div>
+      ))}
+    </details>
+  );
+}
+
 interface Ask {
   readonly do: "request";
   readonly method: Method;
@@ -125,6 +156,7 @@ function Shown({ title, seen, program, start, words }: { readonly words: Words; 
           <pre>{seen.log === "" ? t(RW.logEmpty) : seen.log}</pre>
         </details>
       )}
+      {seen.db === null ? null : <Database of={seen.db} />}
     </section>
   );
 }

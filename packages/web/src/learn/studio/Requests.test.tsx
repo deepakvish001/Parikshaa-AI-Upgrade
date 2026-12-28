@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "../fake-api.tsx";
 import { WEB_PROBLEM } from "./fixture.ts";
 import { seenOf } from "./judged-run.ts";
-import { argsOf, askOf, firstAsk, headersOf } from "./Requests.tsx";
+import { argsOf, askOf, docsText, firstAsk, headersOf } from "./Requests.tsx";
 
 /** A problem with a server side in Code Studio, against a fake of the site's API (its shape: docs/content/SERVER-PROBLEM.md): Run on the judge, its requests, the learner's own, the queue. */
 const check = (en: string) => ({ title: { en, hg: en }, steps: [{ do: "request", method: "GET", path: "/seats" }, { expect: "status", is: 200 }] });
@@ -137,6 +137,25 @@ describe("a problem with a server side in Code Studio", () => {
     expect(own.querySelector("summary code")!.textContent).toBe('node server.js add "chai latte"');
     expect(own.querySelector("details")!.open).toBe(true);
     for (const text of ["exit 2", "3 cups", "careful"]) expect(own.textContent).toContain(text);
+  });
+
+  it("shows the database as it stood when a check ended", async () => {
+    const { container } = await open();
+    const db = { orders: { count: 301, docs: [{ _id: { $oid: "66f0a1b2c3d4e5f600000101" }, at: { $date: "2026-12-28T10:00:00Z" }, note: '{"$oid":"x"}' }] }, slips: { count: 0, docs: [] } };
+    answer = () => ({ body: { compiled: true, results: [result("passed", { seen: [], log: "", db }), result("passed", { seen: [], log: "" })] } });
+    await press("Run");
+    const first = (await screen.findByRole("heading", { name: "Lists the seats" })).closest("section")!;
+    const view = within(first).getByText("The database afterwards").closest("details")!;
+    expect(view.textContent).toContain("orders 301 in all, the first 1 here");
+    expect(view.textContent).toContain('ObjectId("66f0a1b2c3d4e5f600000101")');
+    expect(view.textContent).toContain('ISODate("2026-12-28T10:00:00Z")');
+    expect(view.textContent).toContain("slips 0 in all");
+    expect(view.textContent).toContain("No documents.");
+    // A check that says nothing of a database has none to show.
+    expect(within(screen.getByRole("heading", { name: "Refuses a seat there is not" }).closest("section")!).queryByText("The database afterwards")).toBeNull();
+    expect(await violations(container)).toEqual([]);
+    // A learner's own text that looks like an id stays text.
+    expect(docsText([{ a: '{"$oid":"66f0a1b2c3d4e5f600000101"}' }])).not.toContain("ObjectId");
   });
 
   it("puts a folder over its files, and says it in each one's name", async () => {

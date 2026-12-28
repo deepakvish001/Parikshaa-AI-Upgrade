@@ -36,5 +36,10 @@ export const RW = {
   stdout: ["Printed"],
   stderr: ["Errors printed"],
   log: ["Your server's log"],
+  db: ["The database afterwards"],
+  dbNone: ["It has no collections."],
+  count: ["{n} in all"],
+  countFirst: ["{n} in all, the first {m} here"],
+  noDocs: ["No documents."],
   logEmpty: ["It printed nothing."],
 } as const satisfies Record<string, Tri>;
