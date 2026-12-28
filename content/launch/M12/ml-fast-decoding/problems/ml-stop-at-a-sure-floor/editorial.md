@@ -35,7 +35,7 @@ Largest chances 0.4, 0.75, 0.9 and line 0.7. The token leaves after layer 2, alt
 
 ### Brute force
 
-Loop over tokens, layers, words and dimensions. The largest case has 100 million multiplications, too many for plain Python.
+Loop over tokens, layers, words and dimensions. The largest case has about 280 million multiplications, too many for plain Python.
 
 ### Optimal
 

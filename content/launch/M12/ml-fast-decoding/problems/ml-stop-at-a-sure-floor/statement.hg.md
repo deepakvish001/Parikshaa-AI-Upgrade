@@ -1,6 +1,6 @@
 Deep network ek building jaisa hai: har token $L$ layers chadhta hai, aur har layer ke baad uski nayi **hidden state** hoti hai. Aasaan tokens top se bahut pehle hi saaf ho jaate hain. Isliye har layer ke baad hum usi output matrix se jawab poochhte hain, aur jis token ko kaafi yakeen ho wo wahin se nikal jaata hai.
 
-`H` ki shape `(L, n, d)` hai: `H[l, i]` layer `l + 1` ke baad token `i` ki hidden state hai. `W` ki shape `(d, V)` hai. Ek layer ke baad token $i$ ke scores $z = H_{l,i} \, W$ hain, aur word $j$ ka chance hai
+`H` ki shape `(L, n, d)` hai: `H[l, i]` layer `l + 1` ke baad token `i` ki hidden state hai. `W` ki shape `(d, V)` hai. Ek layer ke baad token $i$ ke scores $z = H_{l,i} \cdot W$ hain, aur word $j$ ka chance hai
 
 $$p_j = \frac{\exp(z_j)}{\sum_{m} \exp(z_m)}$$
 

@@ -4,7 +4,7 @@ Root wo text hai jo hamare paas pehle se hai; wo andaza nahi hai. Har node ke `B
 
 Tree kisi bhi node par koi bhi rank chhod sakta hai, par node ko apna parent chahiye. Bada model hamesha ek apna token jodta hai, isliye
 
-$$\text{tokens} = 1 + \text{the expected number of right nodes in the tree}$$
+$$\text{tokens} = 1 + \text{tree mein sahi nodes ki expected ginti}$$
 
 $$\text{time} = 1 + c \cdot \text{depth} + v \cdot \text{nodes}$$
 

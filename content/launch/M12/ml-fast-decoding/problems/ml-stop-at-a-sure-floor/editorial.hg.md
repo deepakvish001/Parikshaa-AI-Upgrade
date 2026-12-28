@@ -35,7 +35,7 @@ Sabse bade chances 0.4, 0.75, 0.9 aur line 0.7. Token layer 2 ke baad nikalta ha
 
 ### Brute force
 
-Tokens, layers, words aur dimensions par loop chalao. Sabse bade case mein 100 million multiplications hain, plain Python ke liye bahut zyada.
+Tokens, layers, words aur dimensions par loop chalao. Sabse bade case mein kareeb 280 million multiplications hain, plain Python ke liye bahut zyada.
 
 ### Optimal
 

@@ -18,7 +18,7 @@ Pehla andaza tokens 1 aur 2 ko poora bhar deta hai. Uske baad sirf token 0 rakha
 - Baad ke andaze tabhi gine jaate hain jab pehle ke saare refuse hue hon.
 - Imaandaar jawab ke chances hamesha $p$ hain; badalta ye hai ki kitna hissa andazon se aata hai.
 
-> **Note:** Jaldbaaz tareeka seedha lagta hai kyunki ek andaze par wo bhi sahi hai. Galti doosre andaze se shuru hoti hai.
+> **Note:** Jaldbaaz tareeka seedha lagta hai kyunki uska pehla test sahi hai. Par refuse hone par wo $p$ se chunta hai, baaki hisse se nahi, isliye ek andaze par bhi galti hoti hai, aur zyada andaze use badhate hain.
 
 ## Hal tak pahuncho
 
