@@ -35,10 +35,10 @@ def ints(count=None, lo=None, hi=None):
 t = ints(1, 1, 60)[0]
 size = 0
 for _ in range(t):
-    n = ints(1, 1, 300)[0]
+    n = ints(1, 1, 500)[0]
     size += (n + 1) ** 2
     for _ in range(n + 1):
         ints(n + 1, -100000, 100000)
-need(size <= 91000, "the sum of (n+1) * (n+1) is at most 91000")
+need(size <= 252000, "the sum of (n+1) * (n+1) is at most 252000")
 
 need(AT == len(DATA), "extra lines at the end")

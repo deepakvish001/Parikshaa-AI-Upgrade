@@ -7,8 +7,8 @@ rng = random.Random(A[0])
 seed, t, N, kind = A[0], A[1], A[2], A[3]
 out = [str(t)]
 for _ in range(t):
-    n = N if kind in ("full", "near", "cross", "root") else rng.randint(1, N)
-    top = {"mix": 9, "tie": 1, "neg": 9}.get(kind, 100000)
+    n = N if kind in ("full", "near", "cross", "root", "wide", "knot") else rng.randint(1, N)
+    top = {"mix": 9, "tie": 1, "neg": 9, "wide": 99, "knot": 99}.get(kind, 100000)
     low = -top if kind != "tie" else 0
     high = top if kind != "neg" else -1
     s = [[rng.randint(low, high) for _ in range(n + 1)] for _ in range(n + 1)]
@@ -19,6 +19,9 @@ for _ in range(t):
     if kind == "cross":
         for m in range(1, n + 1):
             s[(m + n // 2) % (n + 1)][m] = 100000 - rng.randint(0, 50)
+    if kind == "knot":
+        for m in range(1, n + 1):
+            s[(m + n // 2) % (n + 1)][m] = 99 - rng.randint(0, 2)
     if kind == "root":
         s[0] = [100000 - rng.randint(0, 9) for _ in range(n + 1)]
     if kind != "neg":
