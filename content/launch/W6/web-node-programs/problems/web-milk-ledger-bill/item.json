@@ -1,0 +1,329 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-ledger-bill",
+  "version": 1,
+  "title": "The milk ledger's bill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "files"
+    ],
+    "patterns": [
+      "cli-program",
+      "exit-codes"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, ledger, files, checks and editorial; the common idea of a small command line program is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take the program apart: read the words after the file's name, read the text, go over its lines, then print. Print only when nothing can go wrong any more.",
+    "Keep every bad line in a list while you go. Decide what to do with the list after the last line.",
+    "0.1 + 0.2 is not 0.3 in JavaScript. Add the milk in millilitres and count the money in paise, both whole numbers."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "milk.js",
+    "start": "node milk.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "milk.js",
+        "content": {
+          "$file": "start/milk.js"
+        }
+      },
+      {
+        "path": "ledger.txt",
+        "content": {
+          "$file": "start/ledger.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "milk.js",
+      "content": {
+        "$file": "reference/milk.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "stops-at-first",
+      "why": "Stops at the first bad line, so the second one is never named.",
+      "files": [
+        {
+          "path": "milk.js",
+          "content": {
+            "$file": "wrong/stops-at-first/milk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "error-on-stdout",
+      "why": "Prints the mistakes with console.log, so they land among the program's results.",
+      "files": [
+        {
+          "path": "milk.js",
+          "content": {
+            "$file": "wrong/error-on-stdout/milk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "float-money",
+      "why": "Bills whole litres alone and drops the half litres.",
+      "files": [
+        {
+          "path": "milk.js",
+          "content": {
+            "$file": "wrong/float-money/milk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "writes-anyway",
+      "why": "Writes the bill file before it looks whether the ledger was right.",
+      "files": [
+        {
+          "path": "milk.js",
+          "content": {
+            "$file": "wrong/writes-anyway/milk.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "three-days",
+      "hidden": false,
+      "title": {
+        "en": "The bill of ledger.txt",
+        "hg": "ledger.txt ka bill"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "ledger.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Days: 3\nLitres: 6\nTo pay: ₹363.00\n"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "from-stdin",
+      "hidden": false,
+      "title": {
+        "en": "- reads standard input",
+        "hg": "- standard input padhta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "-"
+          ],
+          "stdin": "2026-11-07 1\n\n2026-11-08 0.5\n"
+        },
+        {
+          "expect": "output",
+          "has": "Days: 2"
+        },
+        {
+          "expect": "output",
+          "has": "To pay: ₹90.75"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "out-file",
+      "hidden": false,
+      "title": {
+        "en": "--out writes the bill as JSON",
+        "hg": "--out bill ko JSON me likhta hai"
+      },
+      "steps": [
+        {
+          "expect": "file",
+          "path": "bill.json",
+          "absent": true
+        },
+        {
+          "do": "run",
+          "args": [
+            "ledger.txt",
+            "--out",
+            "bill.json"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "file",
+          "path": "bill.json",
+          "at": "$",
+          "is": {
+            "days": 3,
+            "litres": 6,
+            "rupees": 363
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-file",
+      "hidden": false,
+      "title": {
+        "en": "A ledger that is not there",
+        "hg": "Ledger jo hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "october.txt"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "has": "cannot read october.txt"
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "at ",
+          "say": {
+            "en": "The user sees Node's own error with its stack. Catch it and print one line.",
+            "hg": "User ko Node ka poora error stack ke saath dikhta hai. Use pakdo aur ek line likho."
+          }
+        },
+        {
+          "expect": "output",
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "bad-lines",
+      "hidden": true,
+      "title": {
+        "en": "Every bad line is named, and no bill is written",
+        "hg": "Har galat line ka naam, aur koi bill nahi"
+      },
+      "files": {
+        "ledger.txt": "2026-11-01 2\ntwo litres\n2026-11-03 1.5\n2026-11-04 -1\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "ledger.txt",
+            "--out",
+            "bill.json"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 2
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "is": "line 2: two litres\nline 4: 2026-11-04 -1"
+        },
+        {
+          "expect": "output",
+          "is": ""
+        },
+        {
+          "expect": "file",
+          "path": "bill.json",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "tenths",
+      "hidden": true,
+      "title": {
+        "en": "Tenths of a litre add up exactly",
+        "hg": "Litre ke daswe hisse bilkul sahi judte hain"
+      },
+      "files": {
+        "december.txt": "2026-12-01 0.1\n2026-12-02 0.2\n2026-12-03 0.4\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "december.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Days: 3\nLitres: 0.7\nTo pay: ₹42.35"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Doodh ke ledger ka bill",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Program ko hisson me baanto: file ke naam ke baad ke words padho, text padho, uski lines par chalo, phir print karo. Print tabhi karo jab kuch galat hone ko na bacha ho.",
+        "Chalte-chalte har galat line ko ek list me rakho. List ka kya karna hai, ye aakhri line ke baad socho.",
+        "JavaScript me 0.1 + 0.2 barabar 0.3 nahi hota. Doodh ko millilitre me jodo aur paise ko paise me gino, dono poore numbers."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
