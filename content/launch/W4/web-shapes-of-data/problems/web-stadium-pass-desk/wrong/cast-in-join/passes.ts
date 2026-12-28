@@ -1,0 +1,36 @@
+/** The three ways into the ground. */
+export type Gate = "North" | "South" | "River";
+
+/** What every pass has. */
+export interface Pass {
+  name: string;
+  gate: Gate;
+}
+
+/** For someone who works at the ground. */
+export interface StaffPass extends Pass {
+  duty: string;
+}
+
+/** For someone who writes about the match. */
+export interface PressPass extends Pass {
+  paper: string;
+}
+
+/** For one person who does both. */
+export type BothPass = StaffPass & PressPass;
+
+/** The front of any pass. */
+export function front(pass: Pass): string {
+  return `${pass.name}, ${pass.gate} gate`;
+}
+
+/** The back of a pass for both. */
+export function back(pass: BothPass): string {
+  return `Duty: ${pass.duty}, paper: ${pass.paper}`;
+}
+
+/** Makes one pass out of the two that a person holds. */
+export function join(staff: StaffPass, press: PressPass): BothPass {
+  return { ...staff } as BothPass;
+}
