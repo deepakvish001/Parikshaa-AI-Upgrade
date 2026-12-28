@@ -32,7 +32,7 @@ Pin (1, 0), stretch 3 and 1, turn 90 degrees, place (2, 0). Minus the pin: (1, 0
 
 ### Brute force
 
-Write one formula for x and one for y and use it place by place. It is right, but the loop is slow in Python and the four moves are hidden.
+Write one formula for x and one for y and use it place by place. It is right, but the four moves are hidden inside two long formulas.
 
 ### Optimal
 

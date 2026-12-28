@@ -33,7 +33,11 @@ def main():
                 at += 1
             else:
                 tiles[(i, j)] = table(heights[i], widths[j])
+        kept = list(heights), list(widths), X.copy(), {place: np.copy(tile) for place, tile in tiles.items()}
         Y = np.round(carpet_times(heights, widths, tiles, X), 4) + 0.0
+        same = kept[0] == heights and kept[1] == widths and np.array_equal(kept[2], X) and kept[3].keys() == tiles.keys()
+        if not (same and all(np.array_equal(kept[3][place], tiles[place]) for place in tiles)):
+            print("the inputs were changed")
         for row in Y.tolist():
             print(" ".join("%.4f" % v for v in row))
 

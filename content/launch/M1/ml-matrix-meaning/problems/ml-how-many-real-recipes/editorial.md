@@ -32,7 +32,7 @@ Rows (2, 4), (1, 5), (3, 9). Row 1 is new; its largest number is 4, in the secon
 
 ### Brute force
 
-Exact fractions never round, but their digits grow with every step, and the loops of plain Python are hopeless for a table of 500 by 400.
+Exact fractions never round, but their digits grow with every step, so a table of 500 by 400 would take far too long this way.
 
 ### Optimal
 

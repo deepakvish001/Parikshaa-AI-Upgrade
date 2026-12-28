@@ -32,7 +32,7 @@ Pin (1, 0), stretch 3 aur 1, turn 90 degrees, jagah (2, 0). Pin ghatao: (1, 0). 
 
 ### Brute force
 
-x aur y ke liye ek ek formula likho aur har jagah par lagao. Ye sahi hai, par Python mein loop dheema hai aur chaar kaam chhup jaate hain.
+x aur y ke liye ek ek formula likho aur har jagah par lagao. Ye sahi hai, par chaar kaam do lambe formulas mein chhup jaate hain.
 
 ### Optimal
 

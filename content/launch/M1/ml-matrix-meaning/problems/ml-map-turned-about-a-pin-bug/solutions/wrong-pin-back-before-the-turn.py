@@ -21,7 +21,11 @@ def main():
         at += 6
         points = np.array(data[at:at + 2 * n], dtype=np.float64).reshape(n, 2)
         at += 2 * n
-        moved = turn_about_pin(points, head[:2], head[2:4], float(head[4]))
+        pin, stretch = head[:2].copy(), head[2:4].copy()
+        kept = points.copy()
+        moved = turn_about_pin(points, pin, stretch, float(head[4]))
+        if not (np.array_equal(points, kept) and np.array_equal(pin, head[:2]) and np.array_equal(stretch, head[2:4])):
+            print("the inputs were changed")
         for x, y in np.round(moved, 6) + 0.0:
             print("%.6f %.6f" % (x, y))
 

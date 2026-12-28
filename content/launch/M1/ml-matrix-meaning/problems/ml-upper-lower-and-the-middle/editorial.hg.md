@@ -37,7 +37,7 @@ Rows (3, 0) aur (7, 2) lo. Middle ke neeche 7 hai, isliye `upper` nahi. Upar 0 h
 
 ### Brute force
 
-Do loops se har chhed par jao aur jo naam tootein unhe kaat do. Ye n · n seedhe steps hain, sahi par bade board par Python mein dheeme.
+Do loops se har chhed par jao aur jo naam tootein unhe kaat do. Ye n · n seedhe steps hain, sahi, par har niyam ek ek number par dekhna padta hai.
 
 ### Optimal
 

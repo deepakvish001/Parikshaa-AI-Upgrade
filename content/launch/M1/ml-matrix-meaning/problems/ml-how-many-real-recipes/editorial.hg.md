@@ -32,7 +32,7 @@ Rows (2, 4), (1, 5), (3, 9). Row 1 nayi hai; uska sabse bada number 4 hai, doosr
 
 ### Brute force
 
-Exact fractions kabhi round nahi karte, par har step par unke digits badhte hain, aur 500 guna 400 ke table par plain Python ke loops bekaar hain.
+Exact fractions kabhi round nahi karte, par har step par unke digits badhte hain, isliye 500 guna 400 ke table par ye tareeka bahut zyada time lega.
 
 ### Optimal
 

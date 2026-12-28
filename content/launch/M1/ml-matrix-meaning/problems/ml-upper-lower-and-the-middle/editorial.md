@@ -37,7 +37,7 @@ Take rows (3, 0) and (7, 2). Below the middle stands 7, so it is not `upper`. Ab
 
 ### Brute force
 
-Visit each hole with two loops and cross out the names it breaks. That is n · n plain steps, right but slow in Python for a big board.
+Visit each hole with two loops and cross out the names it breaks. That is n · n plain steps, right, but every rule has to be checked number by number.
 
 ### Optimal
 

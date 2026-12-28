@@ -14,7 +14,10 @@ def main():
         at += 1
         A = np.array(data[at:at + n * n], dtype=np.float64).reshape(n, n)
         at += n * n
+        kept = A.copy()
         name, size = board_shape(A)
+        if not np.array_equal(A, kept):
+            print("the inputs were changed")
         print("%s %.6f" % (name, size))
 
 
