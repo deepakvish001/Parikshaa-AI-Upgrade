@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-never-falling-probability-map",
+  "version": 1,
+  "title": "From raw points to a chance that never falls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "calibration",
+      "metrics"
+    ],
+    "patterns": [
+      "monotone-stack",
+      "block-merging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is isotonic regression by pooling neighbours that are out of order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging a classifier",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `n` and `m`; then the `n` values of `points`; then the `n` values of `fraud`; then the `n` values of `weight`; then the `m` values of `queries`.",
+  "output_format": "For every case two lines: first the smallest $B$ with 6 decimals and the number of different chances; then the `m` chances with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000, the sum over all cases ≤ 40000`\n- `1 ≤ m ≤ 10000, the sum over all cases ≤ 10000`\n- `0 ≤ points, query ≤ 1000000`\n- `1 ≤ weight ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "fraud",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "query",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one old transfer and one query.",
+    "ties": "Rows with equal points share one chance; chances that are exactly equal count once.",
+    "floating": "The score and the chances are compared with a tolerance of 0.000001; the count is a whole number."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-points-stay-apart.py"
+      },
+      "expect": "WA",
+      "why": "Treats rows with equal points as separate steps, so an honest row before a fraud row with the same points gets a different chance."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-only-once.py"
+      },
+      "expect": "WA",
+      "why": "Joins a new group with one block only and does not look back again, so the joined block can still be lower than the one before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-mean-of-two-shares.py"
+      },
+      "expect": "WA",
+      "why": "Gives a joined block the plain mean of the two shares and forgets how much weight stands behind each."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exact-hit-goes-below.py"
+      },
+      "expect": "WA",
+      "why": "Gives a query that equals a points value the chance of the value before it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 4\n10 20 30 40 50\n0 1 0 1 1\n1 1 1 1 1\n5 25 30 99\n",
+          "expected": "0.100000 3\n0.000000 0.500000 0.500000 1.000000\n",
+          "explanation": "At 20 points the share is 1 and at 30 it falls to 0, so both get 0.5. The table is 0, 0.5, 0.5, 1, 1 with three different chances, and B = (0.25 + 0.25) / 5. The query 5 is below all points and gets the first chance."
+        },
+        {
+          "input": "1\n3 3\n7 7 3\n1 0 0\n2 2 5\n8 3 6\n",
+          "expected": "0.111111 2\n0.500000 0.000000 0.000000\n",
+          "explanation": "The two rows with 7 points share one chance, 2 / 4 = 0.5. Points 3 get 0. B = (2 · 0.25 + 2 · 0.25) / 9. The query 6 uses the points value 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\n5\n0\n3\n0 9\n",
+          "note": "one honest transfer"
+        },
+        {
+          "input": "1\n1 1\n0\n1\n1\n0\n",
+          "note": "one fraud"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4\n1000000 0 1000000\n1 1 0\n1000 1000 1\n1000000 999999 0 1\n",
+          "note": "largest points and weights"
+        },
+        {
+          "input": "1\n4 3\n8 8 8 8\n0 0 1 1\n1 2 3 4\n7 8 9\n",
+          "note": "all rows have the same points, honest first"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4\n1 2 3 4\n0 1 0 0\n1 1 1 5\n1 2 3 4\n",
+          "note": "one join causes the next"
+        },
+        {
+          "input": "1\n5 2\n1 2 3 4 5\n1 1 1 0 0\n1 2 3 4 5\n0 5\n",
+          "note": "points fully upside down: one flat chance"
+        },
+        {
+          "input": "1\n6 3\n1 1 1 2 2 2\n0 1 0 1 0 0\n1 1 1 2 2 2\n0 1 2\n",
+          "note": "shares of 1/3 that are equal in two neighbours count once"
+        },
+        {
+          "input": "1\n3 5\n10 20 30\n0 1 0\n1 9 1\n9 10 19 20 30\n",
+          "note": "unlike weights in one join"
+        },
+        {
+          "input": "1\n7 3\n4 1 2 6 3 7 5\n0 0 0 1 0 1 0\n2 2 2 2 2 2 2\n3 5 6\n",
+          "note": "a long flat stretch of zeros and then ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          9,
+          6,
+          "ties"
+        ],
+        [
+          13,
+          30,
+          7,
+          6,
+          "upside"
+        ],
+        [
+          14,
+          30,
+          6,
+          5,
+          "heavy"
+        ],
+        [
+          15,
+          25,
+          10,
+          8,
+          "plain"
+        ],
+        [
+          16,
+          25,
+          10,
+          8,
+          "apart"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          10000,
+          "full"
+        ],
+        [
+          22,
+          8,
+          5000,
+          1200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40000,
+          10000,
+          "falling"
+        ],
+        [
+          32,
+          1,
+          40000,
+          10000,
+          "zigzag"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If the fraud share of each points value already grows with the points, what is the best table? What goes wrong when one share is lower than the one before it?",
+    "When two neighbours are out of order, the best table gives both the same chance: their common weighted share. After that they act like one group.",
+    "Go through the groups by rising points and keep a pile of finished blocks, each with its fraud weight and its total weight. A new group joins the block on top as long as that block's share is not smaller, and one join can cause the next."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n)",
+      "summary": "The best chance of a group has a formula: over every start at or before it take the smallest share of a run that begins there and reaches the group, then keep the largest of these. Work it out for each group with exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + m log n)",
+      "space": "O(n + m)",
+      "summary": "Pool rows with equal points, then sweep the groups by rising points with a stack of blocks, merging the top two while their shares do not rise; a binary search answers each query."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Dots show the fraud share of each group of points, from left to right. A step line is built over them block by block; when a new block is lower than the one before, the two melt into one flat step. A choice changes how noisy the data is.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"data","kind":"choice","label":{"en":"Old transfers","hi-Latn":"Purane transfer"},"values":["calm","noisy","upside"],"start":1}],"marks":[{"type":"rects","boxes":[[0.04,0,0.96,0.1]],"tone":"good"},{"type":"dots","points":[[0.5,0.1]],"tone":"main","big":true},{"type":"dots","points":[[1.5,0.2],[2.5,0.2],[3.5,0.4],[4.5,0.3],[5.5,0.6],[6.5,0.7],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[0.04,0,0.96,0.1]],"tone":"second"},{"type":"rects","boxes":[[1.04,0,1.96,0.2]],"tone":"good"},{"type":"dots","points":[[0.5,0.1],[1.5,0.2]],"tone":"main","big":true},{"type":"dots","points":[[2.5,0.2],[3.5,0.4],[4.5,0.3],[5.5,0.6],[6.5,0.7],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[1.04,0,1.96,0.2]],"tone":"second"},{"type":"rects","boxes":[[2.04,0,2.96,0.2]],"tone":"bad"},{"type":"dots","points":[[0.5,0.1],[1.5,0.2],[2.5,0.2]],"tone":"main","big":true},{"type":"dots","points":[[3.5,0.4],[4.5,0.3],[5.5,0.6],[6.5,0.7],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[1.04,0,2.96,0.2]],"tone":"good"},{"type":"rects","boxes":[[1.04,0,2.96,0.2]],"tone":"second"},{"type":"rects","boxes":[[3.04,0,3.96,0.4]],"tone":"good"},{"type":"dots","points":[[0.5,0.1],[1.5,0.2],[2.5,0.2],[3.5,0.4]],"tone":"main","big":true},{"type":"dots","points":[[4.5,0.3],[5.5,0.6],[6.5,0.7],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[3.04,0,3.96,0.4]],"tone":"second"},{"type":"rects","boxes":[[4.04,0,4.96,0.3]],"tone":"bad"},{"type":"dots","points":[[0.5,0.1],[1.5,0.2],[2.5,0.2],[3.5,0.4],[4.5,0.3]],"tone":"main","big":true},{"type":"dots","points":[[5.5,0.6],[6.5,0.7],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[3.04,0,4.96,0.35]],"tone":"good"},{"type":"rects","boxes":[[3.04,0,4.96,0.35]],"tone":"second"},{"type":"rects","boxes":[[5.04,0,5.96,0.6]],"tone":"good"},{"type":"dots","points":[[0.5,0.1],[1.5,0.2],[2.5,0.2],[3.5,0.4],[4.5,0.3],[5.5,0.6]],"tone":"main","big":true},{"type":"dots","points":[[6.5,0.7],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[5.04,0,5.96,0.6]],"tone":"second"},{"type":"rects","boxes":[[6.04,0,6.96,0.7]],"tone":"good"},{"type":"dots","points":[[0.5,0.1],[1.5,0.2],[2.5,0.2],[3.5,0.4],[4.5,0.3],[5.5,0.6],[6.5,0.7]],"tone":"main","big":true},{"type":"dots","points":[[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[6.04,0,6.96,0.7]],"tone":"second"},{"type":"rects","boxes":[[7.04,0,7.96,0.9]],"tone":"good"},{"type":"dots","points":[[0.5,0.1],[1.5,0.2],[2.5,0.2],[3.5,0.4],[4.5,0.3],[5.5,0.6],[6.5,0.7],[7.5,0.9]],"tone":"main","big":true},{"type":"rects","boxes":[[0.04,0,0.96,0.2]],"tone":"good"},{"type":"dots","points":[[0.5,0.2]],"tone":"main","big":true},{"type":"dots","points":[[1.5,0.1],[2.5,0.5],[3.5,0.4],[4.5,0.3],[5.5,0.8],[6.5,0.6],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[0.04,0,0.96,0.2]],"tone":"second"},{"type":"rects","boxes":[[1.04,0,1.96,0.1]],"tone":"bad"},{"type":"dots","points":[[0.5,0.2],[1.5,0.1]],"tone":"main","big":true},{"type":"dots","points":[[2.5,0.5],[3.5,0.4],[4.5,0.3],[5.5,0.8],[6.5,0.6],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[0.04,0,1.96,0.15]],"tone":"good"},{"type":"rects","boxes":[[0.04,0,1.96,0.15]],"tone":"second"},{"type":"rects","boxes":[[2.04,0,2.96,0.5]],"tone":"good"},{"type":"dots","points":[[0.5,0.2],[1.5,0.1],[2.5,0.5]],"tone":"main","big":true},{"type":"dots","points":[[3.5,0.4],[4.5,0.3],[5.5,0.8],[6.5,0.6],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[2.04,0,2.96,0.5]],"tone":"second"},{"type":"rects","boxes":[[3.04,0,3.96,0.4]],"tone":"bad"},{"type":"dots","points":[[0.5,0.2],[1.5,0.1],[2.5,0.5],[3.5,0.4]],"tone":"main","big":true},{"type":"dots","points":[[4.5,0.3],[5.5,0.8],[6.5,0.6],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[2.04,0,3.96,0.45]],"tone":"good"},{"type":"rects","boxes":[[2.04,0,3.96,0.45]],"tone":"second"},{"type":"dots","points":[[0.5,0.2],[1.5,0.1],[2.5,0.5],[3.5,0.4],[4.5,0.3]],"tone":"main","big":true},{"type":"dots","points":[[5.5,0.8],[6.5,0.6],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[2.04,0,4.96,0.4]],"tone":"good"},{"type":"rects","boxes":[[2.04,0,4.96,0.4]],"tone":"second"},{"type":"rects","boxes":[[5.04,0,5.96,0.8]],"tone":"good"},{"type":"dots","points":[[0.5,0.2],[1.5,0.1],[2.5,0.5],[3.5,0.4],[4.5,0.3],[5.5,0.8]],"tone":"main","big":true},{"type":"dots","points":[[6.5,0.6],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[5.04,0,5.96,0.8]],"tone":"second"},{"type":"rects","boxes":[[6.04,0,6.96,0.6]],"tone":"bad"},{"type":"dots","points":[[0.5,0.2],[1.5,0.1],[2.5,0.5],[3.5,0.4],[4.5,0.3],[5.5,0.8],[6.5,0.6]],"tone":"main","big":true},{"type":"rects","boxes":[[5.04,0,6.96,0.7]],"tone":"good"},{"type":"rects","boxes":[[5.04,0,6.96,0.7]],"tone":"second"},{"type":"dots","points":[[0.5,0.2],[1.5,0.1],[2.5,0.5],[3.5,0.4],[4.5,0.3],[5.5,0.8],[6.5,0.6],[7.5,0.9]],"tone":"main","big":true},{"type":"rects","boxes":[[0.04,0,0.96,0.6]],"tone":"good"},{"type":"dots","points":[[0.5,0.6]],"tone":"main","big":true},{"type":"dots","points":[[1.5,0.7],[2.5,0.5],[3.5,0.4],[4.5,0.5],[5.5,0.3],[6.5,0.8],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[0.04,0,0.96,0.6]],"tone":"second"},{"type":"rects","boxes":[[1.04,0,1.96,0.7]],"tone":"good"},{"type":"dots","points":[[0.5,0.6],[1.5,0.7]],"tone":"main","big":true},{"type":"dots","points":[[2.5,0.5],[3.5,0.4],[4.5,0.5],[5.5,0.3],[6.5,0.8],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[1.04,0,1.96,0.7]],"tone":"second"},{"type":"rects","boxes":[[2.04,0,2.96,0.5]],"tone":"bad"},{"type":"dots","points":[[0.5,0.6],[1.5,0.7],[2.5,0.5]],"tone":"main","big":true},{"type":"dots","points":[[3.5,0.4],[4.5,0.5],[5.5,0.3],[6.5,0.8],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[0.04,0,2.96,0.6]],"tone":"good"},{"type":"rects","boxes":[[0.04,0,2.96,0.6]],"tone":"second"},{"type":"dots","points":[[0.5,0.6],[1.5,0.7],[2.5,0.5],[3.5,0.4]],"tone":"main","big":true},{"type":"dots","points":[[4.5,0.5],[5.5,0.3],[6.5,0.8],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[0.04,0,3.96,0.55]],"tone":"good"},{"type":"rects","boxes":[[0.04,0,3.96,0.55]],"tone":"second"},{"type":"rects","boxes":[[4.04,0,4.96,0.5]],"tone":"bad"},{"type":"dots","points":[[0.5,0.6],[1.5,0.7],[2.5,0.5],[3.5,0.4],[4.5,0.5]],"tone":"main","big":true},{"type":"dots","points":[[5.5,0.3],[6.5,0.8],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[0.04,0,4.96,0.54]],"tone":"good"},{"type":"rects","boxes":[[0.04,0,4.96,0.54]],"tone":"second"},{"type":"rects","boxes":[[5.04,0,5.96,0.3]],"tone":"bad"},{"type":"dots","points":[[0.5,0.6],[1.5,0.7],[2.5,0.5],[3.5,0.4],[4.5,0.5],[5.5,0.3]],"tone":"main","big":true},{"type":"dots","points":[[6.5,0.8],[7.5,0.9]],"tone":"mute"},{"type":"rects","boxes":[[0.04,0,5.96,0.5]],"tone":"good"},{"type":"rects","boxes":[[0.04,0,5.96,0.5]],"tone":"second"},{"type":"rects","boxes":[[6.04,0,6.96,0.8]],"tone":"good"},{"type":"dots","points":[[0.5,0.6],[1.5,0.7],[2.5,0.5],[3.5,0.4],[4.5,0.5],[5.5,0.3],[6.5,0.8]],"tone":"main","big":true},{"type":"rects","boxes":[[6.04,0,6.96,0.8]],"tone":"second"},{"type":"dots","points":[[0.5,0.6],[1.5,0.7],[2.5,0.5],[3.5,0.4],[4.5,0.5],[5.5,0.3],[6.5,0.8],[7.5,0.9]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Group 1: 1 of 10 transfers were fraud.","hi-Latn":"Group 1: 10 mein se 1 transfer fraud the."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[0,1,2],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"1"},{"label":"Last block","value":"0.10","tone":"good"}]},{"caption":{"en":"Group 2: 2 of 10 transfers were fraud.","hi-Latn":"Group 2: 10 mein se 2 transfer fraud the."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[3,4,5,6],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"2"},{"label":"Last block","value":"0.20","tone":"good"}]},{"caption":{"en":"Group 3: 2 of 10 transfers were fraud. That is not above the block before it, 0.20.","hi-Latn":"Group 3: 10 mein se 2 transfer fraud the. Ye pehle wale block 0.20 se upar nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[3,7,8,9,10],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"3"},{"label":"Last block","value":"0.20","tone":"bad"}]},{"caption":{"en":"They melt together: groups 2 to 3 now share the chance 4 / 20 = 0.20.","hi-Latn":"Wo ek ho jaate hain: group 2 se 3 tak ka chance ab 4 / 20 = 0.20 hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[3,11,9,10],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"2"},{"label":"Last block","value":"0.20","tone":"good"}]},{"caption":{"en":"Group 4: 4 of 10 transfers were fraud.","hi-Latn":"Group 4: 10 mein se 4 transfer fraud the."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[3,12,13,14,15],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"3"},{"label":"Last block","value":"0.40","tone":"good"}]},{"caption":{"en":"Group 5: 3 of 10 transfers were fraud. That is not above the block before it, 0.40.","hi-Latn":"Group 5: 10 mein se 3 transfer fraud the. Ye pehle wale block 0.40 se upar nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[3,12,16,17,18,19],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"4"},{"label":"Last block","value":"0.30","tone":"bad"}]},{"caption":{"en":"They melt together: groups 4 to 5 now share the chance 7 / 20 = 0.35.","hi-Latn":"Wo ek ho jaate hain: group 4 se 5 tak ka chance ab 7 / 20 = 0.35 hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[3,12,20,18,19],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"3"},{"label":"Last block","value":"0.35","tone":"good"}]},{"caption":{"en":"Group 6: 6 of 10 transfers were fraud.","hi-Latn":"Group 6: 10 mein se 6 transfer fraud the."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[3,12,21,22,23,24],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"4"},{"label":"Last block","value":"0.60","tone":"good"}]},{"caption":{"en":"Group 7: 7 of 10 transfers were fraud.","hi-Latn":"Group 7: 10 mein se 7 transfer fraud the."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[3,12,21,25,26,27,28],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"5"},{"label":"Last block","value":"0.70","tone":"good"}]},{"caption":{"en":"Group 8: 9 of 10 transfers were fraud.","hi-Latn":"Group 8: 10 mein se 9 transfer fraud the."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[3,12,21,25,29,30,31],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"6"},{"label":"Last block","value":"0.90","tone":"good"}]}]},{"frames":[{"caption":{"en":"Group 1: 2 of 10 transfers were fraud.","hi-Latn":"Group 1: 10 mein se 2 transfer fraud the."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[32,33,34],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"1"},{"label":"Last block","value":"0.20","tone":"good"}]},{"caption":{"en":"Group 2: 1 of 10 transfers were fraud. That is not above the block before it, 0.20.","hi-Latn":"Group 2: 10 mein se 1 transfer fraud the. Ye pehle wale block 0.20 se upar nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[35,36,37,38],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"2"},{"label":"Last block","value":"0.10","tone":"bad"}]},{"caption":{"en":"They melt together: groups 1 to 2 now share the chance 3 / 20 = 0.15.","hi-Latn":"Wo ek ho jaate hain: group 1 se 2 tak ka chance ab 3 / 20 = 0.15 hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[39,37,38],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"1"},{"label":"Last block","value":"0.15","tone":"good"}]},{"caption":{"en":"Group 3: 5 of 10 transfers were fraud.","hi-Latn":"Group 3: 10 mein se 5 transfer fraud the."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[40,41,42,43],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"2"},{"label":"Last block","value":"0.50","tone":"good"}]},{"caption":{"en":"Group 4: 4 of 10 transfers were fraud. That is not above the block before it, 0.50.","hi-Latn":"Group 4: 10 mein se 4 transfer fraud the. Ye pehle wale block 0.50 se upar nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[40,44,45,46,47],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"3"},{"label":"Last block","value":"0.40","tone":"bad"}]},{"caption":{"en":"They melt together: groups 3 to 4 now share the chance 9 / 20 = 0.45.","hi-Latn":"Wo ek ho jaate hain: group 3 se 4 tak ka chance ab 9 / 20 = 0.45 hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[40,48,46,47],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"2"},{"label":"Last block","value":"0.45","tone":"good"}]},{"caption":{"en":"Group 5: 3 of 10 transfers were fraud. That is not above the block before it, 0.45.","hi-Latn":"Group 5: 10 mein se 3 transfer fraud the. Ye pehle wale block 0.45 se upar nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[40,49,17,50,51],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"3"},{"label":"Last block","value":"0.30","tone":"bad"}]},{"caption":{"en":"They melt together: groups 3 to 5 now share the chance 12 / 30 = 0.40.","hi-Latn":"Wo ek ho jaate hain: group 3 se 5 tak ka chance ab 12 / 30 = 0.40 hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[40,52,50,51],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"2"},{"label":"Last block","value":"0.40","tone":"good"}]},{"caption":{"en":"Group 6: 8 of 10 transfers were fraud.","hi-Latn":"Group 6: 10 mein se 8 transfer fraud the."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[40,53,54,55,56],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"3"},{"label":"Last block","value":"0.80","tone":"good"}]},{"caption":{"en":"Group 7: 6 of 10 transfers were fraud. That is not above the block before it, 0.80.","hi-Latn":"Group 7: 10 mein se 6 transfer fraud the. Ye pehle wale block 0.80 se upar nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[40,53,57,58,59,28],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"4"},{"label":"Last block","value":"0.60","tone":"bad"}]},{"caption":{"en":"They melt together: groups 6 to 7 now share the chance 14 / 20 = 0.70.","hi-Latn":"Wo ek ho jaate hain: group 6 se 7 tak ka chance ab 14 / 20 = 0.70 hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[40,53,60,59,28],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"3"},{"label":"Last block","value":"0.70","tone":"good"}]},{"caption":{"en":"Group 8: 9 of 10 transfers were fraud.","hi-Latn":"Group 8: 10 mein se 9 transfer fraud the."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[40,53,61,30,62],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"4"},{"label":"Last block","value":"0.90","tone":"good"}]}]},{"frames":[{"caption":{"en":"Group 1: 6 of 10 transfers were fraud.","hi-Latn":"Group 1: 10 mein se 6 transfer fraud the."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[63,64,65],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"1"},{"label":"Last block","value":"0.60","tone":"good"}]},{"caption":{"en":"Group 2: 7 of 10 transfers were fraud.","hi-Latn":"Group 2: 10 mein se 7 transfer fraud the."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[66,67,68,69],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"2"},{"label":"Last block","value":"0.70","tone":"good"}]},{"caption":{"en":"Group 3: 5 of 10 transfers were fraud. That is not above the block before it, 0.70.","hi-Latn":"Group 3: 10 mein se 5 transfer fraud the. Ye pehle wale block 0.70 se upar nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[66,70,71,72,73],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"3"},{"label":"Last block","value":"0.50","tone":"bad"}]},{"caption":{"en":"They melt together: groups 1 to 3 now share the chance 18 / 30 = 0.60.","hi-Latn":"Wo ek ho jaate hain: group 1 se 3 tak ka chance ab 18 / 30 = 0.60 hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[74,72,73],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"1"},{"label":"Last block","value":"0.60","tone":"good"}]},{"caption":{"en":"Group 4: 4 of 10 transfers were fraud. That is not above the block before it, 0.60.","hi-Latn":"Group 4: 10 mein se 4 transfer fraud the. Ye pehle wale block 0.60 se upar nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[75,45,76,77],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"2"},{"label":"Last block","value":"0.40","tone":"bad"}]},{"caption":{"en":"They melt together: groups 1 to 4 now share the chance 22 / 40 = 0.55.","hi-Latn":"Wo ek ho jaate hain: group 1 se 4 tak ka chance ab 22 / 40 = 0.55 hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[78,76,77],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"1"},{"label":"Last block","value":"0.55","tone":"good"}]},{"caption":{"en":"Group 5: 5 of 10 transfers were fraud. That is not above the block before it, 0.55.","hi-Latn":"Group 5: 10 mein se 5 transfer fraud the. Ye pehle wale block 0.55 se upar nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[79,80,81,82],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"2"},{"label":"Last block","value":"0.50","tone":"bad"}]},{"caption":{"en":"They melt together: groups 1 to 5 now share the chance 27 / 50 = 0.54.","hi-Latn":"Wo ek ho jaate hain: group 1 se 5 tak ka chance ab 27 / 50 = 0.54 hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[83,81,82],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"1"},{"label":"Last block","value":"0.54","tone":"good"}]},{"caption":{"en":"Group 6: 3 of 10 transfers were fraud. That is not above the block before it, 0.54.","hi-Latn":"Group 6: 10 mein se 3 transfer fraud the. Ye pehle wale block 0.54 se upar nahi hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[84,85,86,87],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"2"},{"label":"Last block","value":"0.30","tone":"bad"}]},{"caption":{"en":"They melt together: groups 1 to 6 now share the chance 30 / 60 = 0.50.","hi-Latn":"Wo ek ho jaate hain: group 1 se 6 tak ka chance ab 30 / 60 = 0.50 hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[88,86,87],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"1"},{"label":"Last block","value":"0.50","tone":"good"}]},{"caption":{"en":"Group 7: 8 of 10 transfers were fraud.","hi-Latn":"Group 7: 10 mein se 8 transfer fraud the."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[89,90,91,28],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"2"},{"label":"Last block","value":"0.80","tone":"good"}]},{"caption":{"en":"Group 8: 9 of 10 transfers were fraud.","hi-Latn":"Group 8: 10 mein se 9 transfer fraud the."},"panels":[{"type":"plot","x":[0,8],"y":[0,1],"marks":[89,92,30,93],"xLabel":"group of points, low to high","yLabel":"chance of fraud"}],"readouts":[{"label":"Blocks","value":"3"},{"label":"Last block","value":"0.90","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the best chances that never fall as the score grows?",
+    "back": "Pool equal scores, sweep upward and keep blocks. While the new block's share is not above the one before it, merge the two by adding fraud weight and total weight. Each block's share is the answer for all its scores."
+  },
+  "related": [
+    "ml-does-seventy-mean-seventy",
+    "ml-confident-and-wrong-price",
+    "ml-fraud-above-honest-chance"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raw points se aisa chance jo kabhi na gire",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `n` aur `m`; phir `points` ki `n` values; phir `fraud` ki `n` values; phir `weight` ki `n` values; phir `queries` ki `m` values.",
+      "output_format": "Har case ke liye do lines: pehle sabse kam $B$ 6 decimals ke saath aur alag chances ki ginti; phir `m` chances 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000, the sum over all cases ≤ 40000`\n- `1 ≤ m ≤ 10000, the sum over all cases ≤ 10000`\n- `0 ≤ points, query ≤ 1000000`\n- `1 ≤ weight ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek purana transfer aur ek query hamesha hoti hai.",
+        "ties": "Barabar points wali rows ka chance ek hi hai; bilkul barabar chances ek baar gine jaate hain.",
+        "floating": "Score aur chances 0.000001 ki chhoot ke saath dekhe jaate hain; ginti poora number hai."
+      },
+      "hints": [
+        "Agar har points value ka fraud share points ke saath pehle se badh raha ho, to sabse achhi table kya hai? Ek share apne pehle wale se kam ho to kya bigadta hai?",
+        "Do padosi galat kram mein hon to sabse achhi table dono ko ek hi chance deti hai: unka common weighted share. Uske baad wo ek group ki tarah chalte hain.",
+        "Groups ko badhte points mein lo aur bane hue blocks ka ek dher rakho, har ek ka fraud weight aur total weight. Naya group upar wale block se tab tak judta hai jab tak us block ka share kam nahi hai, aur ek jodna agle jodne ki wajah ban sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Group ke sabse achhe chance ka ek formula hai: us tak ke har start ke liye wahan se shuru hokar group tak pahunchne wale runs ka sabse chhota share lo, phir unmein se sabse bada rakho. Ise har group ke liye exact fractions mein nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Barabar points wali rows ko milao, phir badhte points mein blocks ke stack ke saath chalo aur jab tak upar ke do blocks ka share badhta nahi, unhe jodo; har query ka jawab binary search deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "20 points par share 1 hai aur 30 par gir kar 0, isliye dono ko 0.5 milta hai. Table 0, 0.5, 0.5, 1, 1 hai, teen alag chances, aur B = (0.25 + 0.25) / 5. Query 5 sab points se neeche hai, use pehla chance milta hai."
+            },
+            {
+              "explanation": "7 points wali dono rows ka ek hi chance hai, 2 / 4 = 0.5. 3 points ko 0 milta hai. B = (2 · 0.25 + 2 · 0.25) / 9. Query 6 points value 3 use karti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Dots baayein se daayein har points group ka fraud share dikhate hain. Unke upar block dar block ek seedhi banti hai; naya block pehle wale se neecha ho to dono pighal kar ek sapaat kadam ban jaate hain. Ek choice se data ka shor badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Score badhne par kabhi na girne wale sabse achhe chances kaise milte hain?",
+        "back": "Barabar scores milao, upar ki taraf chalo aur blocks rakho. Jab tak naye block ka share pehle wale se upar nahi hai, dono ko fraud weight aur total weight jodkar milao. Block ka share uske saare scores ka jawab hai."
+      }
+    }
+  }
+}
