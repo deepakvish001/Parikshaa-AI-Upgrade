@@ -46,7 +46,7 @@ export interface Slot {
   readonly plot: { readonly strip: boolean; readonly left: number };
   readonly cells: CellRoom;
   readonly bars: BarRoom;
-  readonly net: { readonly w: number; readonly h: number; readonly side: number };
+  readonly net: { readonly w: number; readonly h: number; readonly left: number; readonly right: number; readonly lo: number; readonly hi: number };
 }
 
 /* ---------------- plot ---------------- */
@@ -418,29 +418,44 @@ function Hatches({ uid }: { readonly uid: string }) {
 /* ---------------- net ---------------- */
 
 const NODE_H = 32;
-const nodeWide = (text: string): number => Math.max(34, wide(text, 7.4) + 18);
+const nodeWide = (text: string): number => Math.max(34, wide(text, 6.9) + 18);
 
-/** The room a net needs, so that boxes on a line and lines of boxes do not touch: wider than its place, it scrolls. */
-function netNeeds(p: Net, w: number): { readonly w: number; readonly h: number } {
+/** The room a net needs, so that boxes on a line and lines of boxes do not touch, its boxes from `lo` to `hi`. */
+function netNeeds(p: Net, w: number, sides: number, lo: number, hi: number): { readonly w: number; readonly h: number } {
   let needW = w;
   let needH = clamp(w * 0.5, 170, 260);
   for (const [i, a] of p.nodes.entries())
     for (const b of p.nodes.slice(i + 1)) {
-      const dx = Math.abs(a.x - b.x);
+      const dx = Math.abs(a.x - b.x) / (hi - lo);
       const dy = Math.abs(a.y - b.y);
-      if (dx >= dy && dx > 0.02 && dy * 260 < NODE_H + 4) needW = Math.max(needW, ((nodeWide(a.text) + nodeWide(b.text)) / 2 + 14) / dx + 80);
-      else if (dy > 0.02 && dx * needW < (nodeWide(a.text) + nodeWide(b.text)) / 2) needH = Math.max(needH, (NODE_H + 14) / dy + NODE_H + 16);
+      const half = (nodeWide(a.text) + nodeWide(b.text)) / 2;
+      if (dx >= dy && dx > 0.02 && dy * 260 < NODE_H + 4) needW = Math.max(needW, (half + 14) / dx + sides);
+      else if (dy > 0.02 && dx * needW < half) needH = Math.max(needH, (NODE_H + 14) / dy + NODE_H + 16);
     }
   return { w: Math.min(needW, Math.max(w, 960)), h: Math.min(needH, 460) };
 }
+/** One that fits stands where its writer put it; one that does not first spreads over the whole width, then shrinks a little, then scrolls. */
 const netRoom = (all: readonly Net[], w: number): Slot["net"] => {
-  const needs = all.map((p) => netNeeds(p, w));
-  return { w: Math.max(w, ...needs.map((n) => n.w)), h: Math.max(0, ...needs.map((n) => n.h)), side: Math.max(0, ...all.flatMap((p) => p.nodes.map((n) => nodeWide(n.text)))) / 2 + 4 };
+  const nodes = all.flatMap((p) => p.nodes);
+  /** Half the widest box within `reach` of a place, which its edge of the drawing keeps free. */
+  const beside = (x: number, reach: number) => Math.max(0, ...nodes.filter((n) => Math.abs(n.x - x) <= reach).map((n) => nodeWide(n.text))) / 2 + 4;
+  const room = (lo: number, hi: number, reach: number) => {
+    const left = beside(lo, reach);
+    const right = beside(hi, reach);
+    const needs = all.map((p) => netNeeds(p, w, left + right, lo, hi));
+    return { w: Math.max(w, ...needs.map((n) => n.w)), h: Math.max(0, ...needs.map((n) => n.h)), left, right, lo, hi };
+  };
+  const asWritten = room(0, 1, 1);
+  const lo = Math.min(...nodes.map((n) => n.x));
+  const hi = Math.max(...nodes.map((n) => n.x));
+  return asWritten.w > w && hi - lo > 0.2 ? room(lo, hi, (hi - lo) / 6) : asWritten;
 };
 
+/** Whether a net scrolls: one a little too wide is drawn smaller instead, its words still 11 px. */
+const netScrolls = (room: Slot["net"], w: number): boolean => room.w * 0.85 > w;
+
 function NetPanel({ p, room: s, w, title, words }: { readonly p: Net; readonly room: Slot["net"]; readonly w: number; readonly title: string; readonly words: { readonly scrolls: string } }) {
-  const { side } = s;
-  const at = new Map(p.nodes.map((n) => [n.id, { x: side + n.x * (s.w - side * 2), y: NODE_H / 2 + 6 + n.y * (s.h - NODE_H - 12), w: nodeWide(n.text) }]));
+  const at = new Map(p.nodes.map((n) => [n.id, { x: s.left + ((n.x - s.lo) / (s.hi - s.lo)) * (s.w - s.left - s.right), y: NODE_H / 2 + 6 + n.y * (s.h - NODE_H - 12), w: nodeWide(n.text) }]));
   type Spot = { x: number; y: number; w: number };
   /** Where the line from a box's middle to a point leaves the box. */
   const leave = (n: Spot, x: number, y: number, gap: number) => {
@@ -451,7 +466,7 @@ function NetPanel({ p, room: s, w, title, words }: { readonly p: Net; readonly r
   };
   const both = new Set(p.edges.map((e) => `${e.from}\n${e.to}`));
   const drawing = (
-    <svg className="sc-svg" width={s.w} height={s.h} viewBox={`0 0 ${r1(s.w)} ${s.h}`} aria-hidden="true" focusable="false">
+    <svg className="sc-svg" width={netScrolls(s, w) ? s.w : w} height={s.h} viewBox={`0 0 ${r1(s.w)} ${s.h}`} aria-hidden="true" focusable="false">
       {p.edges.map((e, i) => {
         const a = at.get(e.from)!;
         const b = at.get(e.to)!;
@@ -505,7 +520,7 @@ function NetPanel({ p, room: s, w, title, words }: { readonly p: Net; readonly r
       })}
     </svg>
   );
-  return s.w > w + 1 ? <div className="sc-scroll" tabIndex={0} role="region" aria-label={`${title} ${words.scrolls}`.trim()}>{drawing}</div> : drawing;
+  return netScrolls(s, w) ? <div className="sc-scroll" tabIndex={0} role="region" aria-label={`${title} ${words.scrolls}`.trim()}>{drawing}</div> : drawing;
 }
 
 /* ---------------- a panel, and the room it keeps ---------------- */
@@ -520,7 +535,7 @@ export function slotOf(all: readonly DrawnPanel[], w: number, share: number, lan
   const net = netRoom(of("net"), w);
   const height = Math.max(
     0,
-    ...all.map((p) => (p.type === "plot" ? plotHeight(p, plot, w, share) : p.type === "cells" ? cellsHeight(p, cells, w) : p.type === "bars" ? barsHeight(p, bars, w, share) : net.h + (net.w > w + 1 ? 14 : 0))),
+    ...all.map((p) => (p.type === "plot" ? plotHeight(p, plot, w, share) : p.type === "cells" ? cellsHeight(p, cells, w) : p.type === "bars" ? barsHeight(p, bars, w, share) : net.h + (netScrolls(net, w) ? 14 : 0))),
   );
   const titles = [...new Set(all.map((p) => say(p.title, lang)))].filter((t) => t !== "").sort((a, b) => b.length - a.length).slice(0, 8);
   return { height: Math.ceil(height), titles, key: Math.max(0, ...of("cells").map((p) => (p.heat === undefined ? 0 : Math.ceil(wide(short(p.heat[0]) + short(p.heat[1]), 7.4)) + 68))), plot, cells, bars, net };
