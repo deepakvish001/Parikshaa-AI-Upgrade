@@ -1113,8 +1113,8 @@ export const FAMILY_TRACKS: Readonly<Record<OwnFamily, readonly FamilyTrack[]>> 
           "title_hg": "Titles, sharing aur search"
         },
         {
-          "title": "Images, fonts and scripts",
-          "title_hg": "Images, fonts aur scripts"
+          "title": "Images, scripts and heavy parts",
+          "title_hg": "Images, scripts aur bhaari hisse"
         },
         {
           "title": "The proxy and sign-in",
