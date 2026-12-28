@@ -38,7 +38,7 @@ Notes stand at 1, 2, 6, 7, 13 and rooms at 2 and 9, with `probe` 1 and `k` 2. No
 
 ### Brute force
 
-Keep a list for each room and loop over questions and notes. With 4000 notes, 300 questions and 16 numbers that is 19 million small steps, too slow in plain Python.
+Keep a list for each room and loop over questions and notes. With 4000 notes, 300 questions and 16 numbers that is 19 million small steps for one case, and a test may hold 3 such cases: too slow in plain Python.
 
 ### Optimal
 

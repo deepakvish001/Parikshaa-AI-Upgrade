@@ -33,7 +33,7 @@ Ek shed par parcels 0, 1 aur 9 par aate hain, work 5, 2 aur 3 hai. Work ka runni
 
 ### Brute force
 
-Parcels ko ek ek karke lo aur andar sheds par chalo. 300 sheds aur 50,000 parcels par ye plain Python ke 30 million steps hain, bahut dheema.
+Parcels ko ek ek karke lo aur andar sheds par chalo. 450 sheds aur 50,000 parcels par ye plain Python ke 45 million steps hain, bahut dheema.
 
 ### Optimal
 

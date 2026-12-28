@@ -10,6 +10,6 @@ A **run** is `n` words standing side by side inside **one** question. The run is
 
 $$\text{share} = \frac{\text{covered words}}{\text{all words of the question}}$$
 
-A question with fewer than `n` words has no run, so its share is 0. A question is **dirty** when its share is at least `line` percent, else it is clean.
+A question with fewer than `n` words has no run, so its share is 0. A question is **dirty** when its share is at least `line` percent, else it is clean. Test this in whole numbers, `100 · covered ≥ line · all words`, so that a share equal to the line always counts.
 
 **Write `seen_before(text, page, asks, owner, right, n, line)`.** Return the array of shares, then the part of the **clean** questions that was answered well, then the same for the **dirty** ones. For a group with no question return `-1`. Do not change the inputs.

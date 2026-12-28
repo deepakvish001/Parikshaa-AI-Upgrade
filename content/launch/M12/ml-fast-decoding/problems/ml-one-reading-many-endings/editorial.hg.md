@@ -39,7 +39,7 @@ Input       Output
 
 ### Brute force
 
-Passage aur ending jodo aur model shuru se chalao. 3,000 words ke passage aur 1,500 endings par attention scores ka poora table hi limit se bahut aage hai.
+Passage aur ending jodo aur model shuru se chalao. 3,000 words ke passage aur 1,500 endings par iska matlab hai 9 million attention scores ke 1,500 tables, jo bahut dheema hai.
 
 ### Optimal
 

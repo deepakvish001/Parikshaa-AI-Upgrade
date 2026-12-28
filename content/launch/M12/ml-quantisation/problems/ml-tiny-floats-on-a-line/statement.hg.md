@@ -1,13 +1,13 @@
-Ek chhote float mein 1 sign bit hota hai, phir `E` exponent bits, phir `M` fraction bits. Poore numbers ki tarah padhein to ye teen hisse `s`, `e` aur `f` hain. $bias = 2^{E-1} - 1$ ke saath number ka size (bina sign ki value) ye hai
+Ek chhote float mein 1 sign bit hota hai, phir `E` exponent bits, phir `M` fraction bits. Poore numbers ki tarah padhein to ye teen hisse `s`, `e` aur `f` hain. $\mathrm{bias} = 2^{E-1} - 1$ ke saath number ka size (bina sign ki value) ye hai
 
-- $e \ge 1$ ke liye: $(1 + \frac{f}{2^M}) \cdot 2^{e - bias}$
-- $e = 0$ ke liye: $\frac{f}{2^M} \cdot 2^{1 - bias}$
+- $e \ge 1$ ke liye: $(1 + \frac{f}{2^M}) \cdot 2^{e - \mathrm{bias}}$
+- $e = 0$ ke liye: $\frac{f}{2^M} \cdot 2^{1 - \mathrm{bias}}$
 
 aur `s` 1 ho to number negative hai. Doosri line 0 aur sabse chhote numbers deti hai, barabar doori par. Is format mein **na infinity hai, na "not a number"**: sabse bada `e` bhi aam numbers hi rakhta hai.
 
 Number ka **code** uske saare bits hain, ek poore number ki tarah padhe hue:
 
-$$code = s \cdot 2^{E+M} + e \cdot 2^M + f$$
+$$\mathrm{code} = s \cdot 2^{E+M} + e \cdot 2^M + f$$
 
 Tumhe aam numbers `x` milte hain, aur har ek ko format ke **sabse paas wale** number ki tarah store karna hai:
 

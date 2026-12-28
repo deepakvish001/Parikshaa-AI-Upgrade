@@ -23,7 +23,7 @@ In job 1 the slope of the slowdown is zero at 9.34 hours; 100 / 9.34 is 10.7, an
 
 ### Example 1: save 6, fail 10
 
-With c = 0.6 we need 1 − y = e^(−y − 0.6). At y = 0.7 the sides are 0.3 and 0.273; at 0.8 they are 0.2 and 0.247. The root is about 0.74, so the gap is 7.4 hours. The rule with the root gives 11, half as long again.
+With c = 0.6 we need $1 - y = e^{-y - 0.6}$. At y = 0.7 the sides are 0.3 and 0.273; at 0.8 they are 0.2 and 0.247. The root is about 0.74, so the gap is 7.4 hours. The rule with the root gives 11, half as long again.
 
 **Why this example?** Here one save takes more than half of the failure time, so the short rule breaks.
 
@@ -33,7 +33,7 @@ Try many gaps on a fine grid. For six right digits that means a million gaps for
 
 ### Optimal
 
-A piece of s hours survives with chance e^(−s/fail). On average e^(s/fail) − 1 failures come first, and running plus restarts give E = (fail + restart)(e^(s/fail) − 1). The first factor does not move the best gap. Setting the slope of E/x to zero leaves 1 − y = e^(−y − c). Solve it for all jobs at once. The cost of `n` pieces has one valley, so compare the two whole numbers around work / gap.
+A piece of s hours survives with chance $e^{-s/\text{fail}}$. On average $e^{s/\text{fail}} - 1$ failures come first, and running plus restarts give $E = (\text{fail} + \text{restart})(e^{s/\text{fail}} - 1)$. The first factor does not move the best gap. Setting the slope of E/x to zero leaves $1 - y = e^{-y - c}$. Solve it for all jobs at once. The cost of `n` pieces has one valley, so compare the two whole numbers around work / gap.
 
 ## Writing The Solution
 

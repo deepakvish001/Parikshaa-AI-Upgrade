@@ -33,7 +33,7 @@ One shed gets parcels at 0, 1 and 9 with work 5, 2 and 3. The running sum of the
 
 ### Brute force
 
-Go through the parcels one by one and through the sheds inside. With 300 sheds and 50,000 parcels that is 30 million steps of plain Python, too slow.
+Go through the parcels one by one and through the sheds inside. With 450 sheds and 50,000 parcels that is 45 million steps of plain Python, too slow.
 
 ### Optimal
 

@@ -36,7 +36,7 @@ On ten replies each marker gives nine times 2 and once 0, on different replies. 
 
 ### Brute force
 
-Loop over replies and lines with exact fractions. It is easy to trust and slow for 100,000 boxes.
+Loop over replies and lines with exact fractions. It is easy to trust, but Python does every one of the 100,000 boxes on its own.
 
 ### Optimal
 

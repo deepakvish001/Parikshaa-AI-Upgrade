@@ -10,4 +10,4 @@ Total poore option ki log-probability hai, isliye har naya token use neeche khee
 
 **`pick_options(logp, lengths, right)` likho.** `right[i]` sawaal `i` ke sahi option ka number hai; options ki ginti 0 se shuru hoti hai. Chaar cheezein return karo: total se chune options, average se chune options (length `q` ke do integer arrays), aur dono tareekon mein sahi picks ka hissa. Pick wo option hai jiska score **sabse bada** ho; kai barabar hon to sabse chhote number wala. Inputs ko mat badalna.
 
-Har log-probability 0.25 ka multiple hai, isliye barabar scores bilkul barabar hote hain.
+Har log-probability 0.25 ka multiple hai, isliye barabar scores bilkul barabar hote hain, agar pehle tokens jodo aur sirf ek baar, ant mein, divide karo.

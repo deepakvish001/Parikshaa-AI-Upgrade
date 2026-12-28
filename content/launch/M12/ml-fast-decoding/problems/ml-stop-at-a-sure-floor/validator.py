@@ -38,13 +38,13 @@ for _ in range(t):
     row = line().split()
     need(len(row) == 5, "L, n, d, V and line")
     L, n, d, V = (int(x) for x in row[:4])
-    need(1 <= L <= 50 and 1 <= n <= 2000 and 1 <= d <= 32 and 1 <= V <= 1000, "sizes in range")
+    need(1 <= L <= 50 and 1 <= n <= 2000 and 1 <= d <= 32 and 1 <= V <= 3000, "sizes in range")
     need(0.05 <= float(row[4]) <= 0.99, "line from 0.05 to 0.99")
     a += L * n * d
     b += d * V
     for i in range(L * n + d):
         row = line().split()
         need(len(row) == (d if i < L * n else V) and all(-100 <= float(x) <= 100 for x in row), "numbers from -100 to 100")
-need(a <= 100000 and b <= 20000, "sums in range")
+need(a <= 100000 and b <= 90000, "sums in range")
 
 need(AT == len(DATA), "extra lines at the end")

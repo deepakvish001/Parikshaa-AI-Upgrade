@@ -39,7 +39,7 @@ Passage of 4 words, endings of 3 and 2 words. Reading all again takes 4 + 2 and 
 
 ### Brute force
 
-Join passage and ending and run the model from the start. With 3,000 words of passage and 1,500 endings the full table of attention scores alone is far beyond the limit.
+Join passage and ending and run the model from the start. With 3,000 words of passage and 1,500 endings that means 1,500 tables of 9 million attention scores, far too slow.
 
 ### Optimal
 

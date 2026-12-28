@@ -10,6 +10,6 @@ The weights go in pairs, in order. The **first** of a pair takes the **low** hal
 - `unpack4(data, n)`: `data` is such a `uint8` array. Return the `n` weights with their signs, without the padding.
 - `dot4(data, v, scale)`: `v` is a 1-D `int8` array of `n` inputs. Return this number, where $q_i$ are the weights inside `data`:
 
-$$scale \cdot \sum_{i=1}^{n} q_i \cdot v_i$$
+$$\mathrm{scale} \cdot \sum_{i=1}^{n} q_i \cdot v_i$$
 
 The sum must be exact: it can be far larger than an `int8` holds. Do not change the inputs.
