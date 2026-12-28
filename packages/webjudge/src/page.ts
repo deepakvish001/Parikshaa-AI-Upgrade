@@ -1,6 +1,6 @@
 import { WEB_CONTENT_TYPE, webFileKind, webProbeSource, type WebDeed, type WebFiles, type WebHost, type WebLeaving, type WebProbeAnswer, type WebProbeOp } from "@parikshaa/core";
 import type { Project } from "./build.js";
-import { CdpTimeout, PageHung, type Cdp } from "./cdp.js";
+import { BrowserGone, CdpTimeout, PageHung, type Cdp } from "./cdp.js";
 
 /**
  * One check's page: a browser context of its own (nothing kept from the check before), the learner's files at an origin
@@ -71,11 +71,47 @@ function served(project: Project, entry: string): WebFiles {
 }
 
 export interface OpenPage extends WebHost {
+  /** Goes to another address of a site, as one typed into the address bar: what `stays` holds starts again from there. */
+  open(path: string): Promise<void>;
+  /** The path, query and fragment in the address bar now. */
+  address(): string;
   close(): Promise<void>;
 }
 
-export async function openPage(cdp: Cdp, project: Project, entry: string, size: { readonly width: number; readonly height: number }): Promise<OpenPage> {
-  const files = served(project, entry);
+/** One request as the browser makes it, and its answer: bodies in base64. */
+export interface SiteRequest {
+  readonly method: string;
+  /** Path and query. */
+  readonly path: string;
+  readonly headers: Readonly<Record<string, string>>;
+  readonly body?: string;
+}
+export interface SiteAnswer {
+  readonly status: number;
+  readonly headers: readonly (readonly [name: string, value: string])[];
+  readonly body: string;
+}
+/**
+ * A running server in place of a project's files (a Next.js problem). The browser still has no network: each request for the
+ * site's own address is handed here and answered with what the server said. Any other address is refused, as ever.
+ */
+export interface Site {
+  readonly origin: string;
+  /** Where the page opens. */
+  readonly path: string;
+  /** Null when the server does not answer: the page then sees a dead connection, as a user would. */
+  ask(request: SiteRequest): Promise<SiteAnswer | null>;
+}
+const SITE_CSP = "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; worker-src 'none'; frame-src 'self'; object-src 'none'";
+/** Said once React has taken the page over: before that a click or a key is lost. Asked in the page's own world, so only waited for, never believed. */
+const TAKEN_OVER = `(() => { const d = document.documentElement; return document.readyState === "complete" && (!document.querySelector('script[src*="/_next/static/"]') || Object.keys(d).some((k) => k.startsWith("__reactProps$"))); })()`;
+const TAKEN_OVER_MS = 5_000;
+
+export async function openPage(cdp: Cdp, project: Project, entry: string, size: { readonly width: number; readonly height: number }, site?: Site): Promise<OpenPage> {
+  const files = site === undefined ? served(project, entry) : {};
+  const origin = site?.origin ?? ORIGIN;
+  /** The page's own address, whole. */
+  let here = site === undefined ? `${ORIGIN}/${entry}` : new URL(site.path, origin).href;
   const { browserContextId } = await cdp.send("Target.createBrowserContext", { disposeOnDetach: true });
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank", browserContextId, width: size.width, height: size.height });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
@@ -87,21 +123,53 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
 
   const errors: string[] = [];
   let loaded: () => void = () => undefined;
-  const load = new Promise<void>((resolve) => (loaded = resolve));
   let world: number | null = null;
+  /** Whether the page as it stands now is ready for a hand (only a site's has to be waited for). */
+  let taken = site === undefined;
   let left: WebLeaving | null = null;
   // The page's own address, and why it last asked for another: the browser says so, before the request.
   let main = "";
   let opened = false;
   let why = "";
-  const leaves = (how: WebLeaving["how"], url: string) => (left ??= { how, to: url.startsWith(`${ORIGIN}/`) ? url.slice(ORIGIN.length + 1, ORIGIN.length + 81) || entry : url.slice(0, 80) });
+  const leaves = (how: WebLeaving["how"], url: string) => (left ??= { how, to: url.startsWith(`${origin}/`) ? (site === undefined ? url.slice(origin.length + 1, origin.length + 81) || entry : url.slice(origin.length, origin.length + 80)) : url.slice(0, 80) });
+  /** A request of a site's page: the server's answer, or none. */
+  const answered = async (requestId: string, request: { url: string; method: string; headers: Record<string, string>; postDataEntries?: { bytes?: string }[] }) => {
+    const refuse = (errorReason: string) => cdp.tell("Fetch.failRequest", { requestId, errorReason }, session);
+    let at: URL;
+    try {
+      at = new URL(request.url);
+    } catch {
+      return refuse("BlockedByClient");
+    }
+    if (at.origin !== origin) return refuse("BlockedByClient");
+    const body = Buffer.concat((request.postDataEntries ?? []).map((e) => Buffer.from(e.bytes ?? "", "base64")));
+    const answer = await site!.ask({ method: request.method, path: `${at.pathname}${at.search}`, headers: request.headers, ...(body.length === 0 ? {} : { body: body.toString("base64") }) }).catch(() => null);
+    if (answer === null) return refuse("ConnectionClosed");
+    cdp.tell(
+      "Fetch.fulfillRequest",
+      {
+        requestId,
+        responseCode: answer.status,
+        responseHeaders: [...answer.headers.map(([name, value]) => ({ name, value })), { name: "content-security-policy", value: SITE_CSP }],
+        ...(answer.body === "" ? {} : { body: answer.body }),
+      },
+      session,
+    );
+  };
   const offs = [
+    cdp.on("Page.frameNavigated", mine(({ frame }) => {
+      const f = frame as { id: string; url: string; urlFragment?: string };
+      if (f.id === main) here = `${f.url}${f.urlFragment ?? ""}`;
+    })),
+    cdp.on("Page.navigatedWithinDocument", mine(({ frameId, url }) => {
+      if (frameId === main) here = String(url);
+    })),
     cdp.on("Page.frameRequestedNavigation", mine(({ frameId, reason, url, disposition }) => {
       if (frameId !== main) return;
       why = String(reason);
-      const [here, there] = [`${ORIGIN}/${entry}`, String(url)];
+      const there = String(url);
       // A link to a place on this page goes nowhere.
-      if (why === "anchorClick" && there.includes("#") && there.split("#")[0] === here) return;
+      if (why === "anchorClick" && there.includes("#") && there.split("#")[0] === here.split("#")[0]) return;
       leaves(disposition !== undefined && disposition !== "currentTab" ? "window" : why.startsWith("formSubmission") ? "form" : why === "anchorClick" ? "link" : "script", there);
     })),
     cdp.on("Fetch.requestPaused", mine(({ requestId, request, resourceType, frameId }) => {
@@ -110,12 +178,16 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
         if (!opened) opened = true;
         else {
           leaves(why.startsWith("formSubmission") ? "form" : "script", url);
-          // A form that is sent changes nothing here: aborted, the page stays as it stood.
-          if (why.startsWith("formSubmission")) {
+          // A form that is sent changes nothing here: aborted, the page stays as it stood. A site has a server to take it.
+          if (site === undefined && why.startsWith("formSubmission")) {
             cdp.tell("Fetch.failRequest", { requestId, errorReason: "Aborted" }, session);
             return;
           }
         }
+      }
+      if (site !== undefined) {
+        void answered(requestId as string, request as { url: string; method: string; headers: Record<string, string>; postDataEntries?: { bytes?: string }[] });
+        return;
       }
       let path = "";
       try {
@@ -159,12 +231,16 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
       if (errors.length >= MAX_ERRORS) return;
       const about = d as { text?: string; exception?: { description?: string; value?: unknown }; url?: string; lineNumber?: number };
       const what = (about.exception?.description ?? String(about.exception?.value ?? about.text ?? "error")).split("\n")[0]!;
-      const path = (about.url ?? "").startsWith(ORIGIN) ? about.url!.slice(ORIGIN.length + 1) || entry : "";
+      // A site's scripts are the build's bundles: a line of one says nothing.
+      const path = site === undefined && (about.url ?? "").startsWith(ORIGIN) ? about.url!.slice(ORIGIN.length + 1) || entry : "";
       // Not of an error thrown inside React: the learner has no such file.
       const file = path === "" || path.startsWith(MODULES) ? "" : ` (${path}:${project.line(path, (about.lineNumber ?? 0) + 1)})`;
       errors.push(`${what}${file}`.slice(0, 300));
     })),
-    cdp.on("Runtime.executionContextsCleared", mine(() => (world = null))),
+    cdp.on("Runtime.executionContextsCleared", mine(() => {
+      world = null;
+      taken = false;
+    })),
     // A page it opens is a target of this context: shut before it can do anything.
     cdp.on("Target.targetCreated", ({ targetInfo }) => {
       const t = targetInfo as { targetId: string; type: string; browserContextId?: string };
@@ -183,6 +259,32 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
     await send("Emulation.setDeviceMetricsOverride", { width, height: size.height, deviceScaleFactor: 1, mobile: false });
   };
 
+  const ready = async () => {
+    if (site === undefined || taken) return;
+    for (const until = Date.now() + TAKEN_OVER_MS; Date.now() < until; ) {
+      const said = await send("Runtime.evaluate", { expression: TAKEN_OVER, returnByValue: true }).catch((error: unknown) => {
+        if (error instanceof BrowserGone) throw error;
+        return {};
+      });
+      if (((said as Record<string, any>)["result"] as { value?: unknown } | undefined)?.value === true) break;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    taken = true;
+    // Effects run after the page is taken over: two frames later they have.
+    await send("Runtime.evaluate", { expression: "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(0))))", awaitPromise: true }).catch((error: unknown) => {
+      if (error instanceof BrowserGone) throw error;
+    });
+  };
+  const go = async (url: string) => {
+    opened = false;
+    const load = new Promise<void>((resolve) => (loaded = resolve));
+    const { errorText } = await send("Page.navigate", { url });
+    // Nothing answered: there is an error page, or none, and no more to wait for.
+    if (errorText === undefined || errorText === "") await cdp.patient("load", load);
+    await ready();
+    if (site !== undefined) left = null;
+  };
+
   try {
     await Promise.all([
       cdp.send("Target.setDiscoverTargets", { discover: true }),
@@ -196,8 +298,7 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
       resize(size.width),
     ]);
     main = ((await send("Page.getFrameTree"))["frameTree"] as { frame: { id: string } }).frame.id;
-    await send("Page.navigate", { url: `${ORIGIN}/${entry}` });
-    await cdp.patient("load", load);
+    await go(here);
   } catch (error) {
     await close();
     throw error;
@@ -242,6 +343,7 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
   const isError = (a: WebProbeAnswer): a is Rejected => a.kind === "error";
 
   const act = async (action: WebDeed): Promise<Rejected | null> => {
+    await ready();
     if (action.do === "pointerMove") {
       if (held === null) return null;
       const at = await probe({ op: "place", on: action.to });
@@ -322,5 +424,5 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
     return null;
   };
 
-  return { probe, act, resize, errors: () => errors, left: () => left, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), close };
+  return { probe, act, resize, open: (path) => go(new URL(path, origin).href), address: () => (here.startsWith(origin) ? here.slice(origin.length) : here), errors: () => errors, left: () => left, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), close };
 }
