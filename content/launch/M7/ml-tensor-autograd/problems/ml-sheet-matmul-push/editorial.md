@@ -36,7 +36,7 @@ One pot needs 2 kg of clay and 1 of glaze, so `a = [2, 1]`. Prices in two shops:
 
 ### Brute force
 
-Walk over all triples of row, inner place and column and share out each product. With 200 rows, 210 inner places and 190 columns that is 8 million steps with three updates each.
+Walk over all triples of row, inner place and column and share out each product. With 255 rows, 260 inner places and 258 columns that is 17 million steps with three updates each.
 
 ### Optimal
 

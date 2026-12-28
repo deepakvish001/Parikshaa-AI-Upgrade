@@ -15,7 +15,7 @@ Tape ki har line ek nayi sheet banati hai. `leaf` seekhta hai; `data` nahi. Op k
 
 - Saari `leaf` aur `data` sheets shuru se memory mein hain aur kabhi nahi jaatin.
 - **Jaana**, line dar line: result tab judta hai jab uske inputs abhi wahin hain. Line ke baad har wo op result hat jaata hai jise na koi aage ki line leti hai aur na kisi push ko chahiye.
-- **Mod:** agar aakhri sheet seekhti hai to uska slope judta hai, sheet jitna bada.
+- **Mod (turn, jahan se wapsi shuru hoti hai):** agar aakhri sheet seekhti hai to uska slope judta hai, sheet jitna bada.
 - **Wapsi:** push aakhri line se pehli tak chalte hain. Jo inputs seekhte hain unke slopes judte hain, agar pehle se wahan na hon. Push ke baad op ka apna slope hat jaata hai, aur har wo op result bhi jo baad ke kisi push ko nahi chahiye. Leaf ke slopes rehte hain.
 
 Ek sheet memory mein ek hi baar hai, chahe kitne bhi push ko chahiye ho. **`memory_bill(tape)` likho.** Har entry `(op, inputs, shape)` hai: pehle ki lines ke number ka tuple, aur shape, jo sirf `leaf` aur `data` ke liye diya hai (warna `None`). Teen cheezein return karo: un lines ki badhti list jinke op results mod par memory mein hain, pehla slope judne se pehle; un results mein kitne numbers hain; aur kisi ek pal mein memory mein sabse zyada kitne numbers the.

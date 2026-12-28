@@ -56,6 +56,6 @@ for _ in range(t):
     ss, ns = page(2)
     need(ss == sa[:-1] + sb[1:], "seed has the shape of the product")
     total += na + nb + ns
-need(total <= 130000, "at most 130000 numbers in all")
+need(total <= 200000, "at most 200000 numbers in all")
 
 need(AT == len(DATA), "extra lines at the end")

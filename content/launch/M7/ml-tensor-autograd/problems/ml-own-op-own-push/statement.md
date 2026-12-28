@@ -8,7 +8,7 @@ All sheets here have two axes. **Write two functions, each returning a new `Shee
 
 $$\text{out} = \log \sum_j \exp(x_j)$$
 
-The result keeps one column. Its true derivative is what the push must use, but for values such as `1000` or `-1000` a step by step `exp` and `log` gives infinity or minus infinity. Yours must be right there too.
+The log is the natural one, and the result keeps one column. Its true derivative is what the push must use, but for values such as `1000` or `-1000` a step by step `exp` and `log` gives infinity or minus infinity. Yours must be right there too.
 
 2. `snap(sheet, step, lo, hi)` puts every number on a coarse grid, as small devices store them:
 

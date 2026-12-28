@@ -3,7 +3,7 @@ Deep network layers ki ek chain hai. Har layer apne se pehli sheet se numbers ki
 Sheets ke number `0` se `n - 1` tak hain, aur sheet `i` shelf par `sizes[i]` jagah leti hai. Tum chunte ho ki kaunsi sheets **rakhni** hain. Sheet `0`, yaani input, hamesha rakhi jaati hai. Rakhi hui sheets chain ko **tukdon** mein kaatti hain: ek tukda wo saari sheets hain jo ek rakhi sheet ke baad aur agli rakhi sheet se pehle hain, ya chain ke ant tak. Tukda khaali ho sakta hai.
 
 - Jaate waqt rakhi hui sheets shelf par jaati hain aur rehti hain. **Aakhri** tukde ki sheets bhi rehti hain, kyunki unki turant zaroorat hai.
-- Wapsi mein tukde aakhri se pehle tak liye jaate hain. Ek tukde ke liye uski saari sheets uske aage wali rakhi sheet se dobara banti hain, aur wo shelf par **ek saath** hoti hain. Uske peeche ki rakhi sheets kaam aa chuki aur ja chuki hain; **uske aage ki saari rakhi sheets abhi wahin hain**.
+- Wapsi mein tukde aakhri se pehle tak liye jaate hain. Ek tukde ke liye uski saari sheets chain mein usse theek pehle wali rakhi sheet se dobara banti hain, aur wo shelf par **ek saath** hoti hain. Chain mein uske baad wali rakhi sheets kaam aa chuki aur ja chuki hain; **tukde se pehle wali saari rakhi sheets abhi wahin hain**.
 
 To rakhi sheets $k_j$ aur $k_{j+1}$ (ya ant $n$) ke beech ke tukde ke liye shelf ko chahiye:
 

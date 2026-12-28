@@ -36,7 +36,7 @@ Ek pot ko 2 kg mitti aur 1 glaze chahiye, isliye `a = [2, 1]`. Do dukaanon ke da
 
 ### Brute force
 
-Row, andar ki jagah aur column ke saare triples par chalo aur har product ko baant do. 200 rows, 210 andar ki jagah aur 190 columns par ye 8 million steps hain, har ek mein teen updates.
+Row, andar ki jagah aur column ke saare triples par chalo aur har product ko baant do. 255 rows, 260 andar ki jagah aur 258 columns par ye 17 million steps hain, har ek mein teen updates.
 
 ### Optimal
 

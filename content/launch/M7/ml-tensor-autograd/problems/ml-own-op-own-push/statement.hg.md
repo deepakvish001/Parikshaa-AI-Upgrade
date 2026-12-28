@@ -8,7 +8,7 @@ Yahan saari sheets ke do axes hain. **Do functions likho, har ek nayi `Sheet` re
 
 $$\text{out} = \log \sum_j \exp(x_j)$$
 
-Result mein ek column rehta hai. Push ko iska asli derivative hi lena hai, par `1000` ya `-1000` jaisi values par kadam kadam `exp` aur `log` infinity ya minus infinity dete hain. Tumhara wahan bhi sahi hona chahiye.
+Log natural log hai, aur result mein ek column rehta hai. Push ko iska asli derivative hi lena hai, par `1000` ya `-1000` jaisi values par kadam kadam `exp` aur `log` infinity ya minus infinity dete hain. Tumhara wahan bhi sahi hona chahiye.
 
 2. `snap(sheet, step, lo, hi)` har number ko ek mote grid par rakhta hai, jaise chhote devices unhe store karte hain:
 

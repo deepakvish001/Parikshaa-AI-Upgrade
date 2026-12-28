@@ -19,7 +19,7 @@ out = [str(t)]
 for _ in range(t):
     m, k, p = [rng.randint(1, top) for _ in range(3)]
     if kind == "full":
-        m, k, p = rng.choice([(200, 210, 190), (150, 300, 180), (300, 150, 190)]) if t == 1 else [top - rng.randint(0, 3) for _ in range(3)]
+        m, k, p = rng.choice([(255, 260, 258), (240, 300, 235), (260, 245, 262)]) if t == 1 else [top - rng.randint(0, 3) for _ in range(3)]
     form = {"full": 0, "plain": 0, "row": 1, "column": 2, "dot": 3}.get(kind, rng.randint(0, 3))
     same = 1 if kind == "same" or (kind == "mix" and rng.random() < 0.15) else 0
     if same:
