@@ -15,8 +15,9 @@ import { DATABASE, packageLinks, TEXT_BYTES, type Program, type Room, type Stage
  * - The network is a loopback and nothing else.
  * - `/tmp` is a small disk of the submission's own, in memory: full means full for this program alone, and all of it is
  *   gone with the namespaces. The learner's uid may write in the project's folder there and nowhere else.
- * - The other folders anyone may write in (`/dev/shm`, `/var/tmp`, `/run/lock`) are empty and closed, whether or not the container's disk is
- *   read-only: nothing passes from one submission to the next.
+ * - The other folders anyone may write in (`/dev/shm`, `/var/tmp`, `/run/lock`) are empty and closed, the message queues shut, and every other
+ *   mount is for reading: nothing passes from one submission to the next. It is what the runner gives each run (ROOM, packages/runner), which
+ *   a process that joins these namespaces therefore does not get a second time.
  * - `/proc` shows the namespace's own processes.
  *
  * Only inside a gVisor container of ours, never on a machine anyone needs: it mounts (in a mount namespace of its own).
@@ -50,16 +51,29 @@ export const databaseOf = (slot: Slot): Slot => ({ uid: slot.uid + 2000, gid: sl
 const holderOf = (diskMb: number): string => [
   "import ctypes, fcntl, os, signal, socket, struct, sys",
   "libc = ctypes.CDLL(None, use_errno=True)",
-  "def mount(kind, at, options):",
-  "    if libc.mount(kind, at, kind, ctypes.c_ulong(2 | 4 if kind == b'tmpfs' else 2 | 4 | 8), options) != 0:",
+  "def mount(kind, at, options, flags=2 | 4):",
+  "    if libc.mount(kind, at, kind, ctypes.c_ulong(flags), options) != 0:",
   "        sys.exit('mount %s: %s' % (at.decode(), os.strerror(ctypes.get_errno())))",
   "if os.getpid() != 1:",
   "    sys.exit('not the first process of a namespace')",
-  `mount(b'tmpfs', b'/tmp', b'size=${diskMb}m,mode=0755')`,
-  "for at in (b'/dev/shm', b'/var/tmp', b'/run/lock'):",
-  "    if os.path.isdir(at):",
-  "        mount(b'tmpfs', os.path.realpath(at), b'size=1m,mode=0755')",
-  "mount(b'proc', b'/proc', None)",
+  "with open('/proc/self/mounts') as f:",
+  "    stood = [(l.split(' ')[1].encode().decode('unicode_escape').encode('latin1'), l.split(' ')[3].split(',')) for l in f]",
+  "places = [b'/tmp', b'/dev/shm', b'/var/tmp', b'/run/lock', b'/run/shm']",
+  // The runs' own directories (`runDirectory`): covered, they would still be named in this list.
+  "for at, _ in reversed(stood):",
+  "    if any(at.startswith(p + b'/') for p in places) and libc.umount2(at, 2) != 0:",
+  "        sys.exit('umount %s: %s' % (at.decode(), os.strerror(ctypes.get_errno())))",
+  `mount(b'tmpfs', b'/tmp', b'size=${diskMb}m,nr_inodes=${diskMb * 256},mode=0755')`,
+  "for at in places[1:]:",
+  "    if os.path.isdir(at) and os.path.realpath(at) == at:",
+  "        mount(b'tmpfs', at, b'size=1m,mode=0755')",
+  // Whatever else is mounted for writing is for reading in here.
+  "for at, how in stood:",
+  "    if 'ro' not in how and at != b'/dev/mqueue' and not any((at + b'/').startswith(p + b'/') for p in [b'/proc', b'/sys'] + places):",
+  "        mount(b'', at, None, 32 | 4096 | 1 | sum(f for n, f in (('nosuid', 2), ('nodev', 4), ('noexec', 8)) if n in how))",
+  "if os.path.isdir('/dev/mqueue'):",
+  "    mount(b'tmpfs', b'/dev/mqueue', b'size=4k,mode=555', 1 | 2 | 4 | 8)",
+  "mount(b'proc', b'/proc', None, 2 | 4 | 8)",
   "s = socket.socket()",
   "flags = struct.unpack('16sH14x', fcntl.ioctl(s, 0x8913, struct.pack('16sH14x', b'lo', 0)))[1]",
   "if not flags & 1:",
