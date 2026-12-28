@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-poles-one-drone",
+  "version": 1,
+  "title": "Where the rays from the drone meet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "triangulation",
+      "projection"
+    ],
+    "patterns": [
+      "linear-triangulation",
+      "batched-least-squares"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is linear triangulation of a point from several calibrated views.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Cameras and 3-D",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `m` and `n`; then for each photo 3 lines with the rows of its matrix; then for each pole one line with `m` groups `s u v`, where `s` is 1 if that photo shows the pole and 0 if not.",
+  "output_format": "For every case one line for each pole: the status, then `X`, `Y`, `Z` and the pixel error with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 12`\n- `1 ≤ n ≤ 6000`\n- `the sum of n · m over all cases ≤ 24000`\n- `-10000000 ≤ every number of a camera matrix ≤ 10000000`\n- `-20000 ≤ u, v ≤ 20000 for a mark that is shown`\n- `the left 3 × 3 part of every camera matrix can be inverted`\n- `the photos that show a pole are taken from clearly different places, so its place is unique, and no depth is within 0.001 of 0`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 6000,
+      "note": "the sum of n times m over all cases is at most 24000"
+    },
+    {
+      "name": "camera",
+      "type": "float",
+      "min": -10000000,
+      "max": 10000000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "mark",
+      "type": "float",
+      "min": -20000,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo and one pole.",
+    "no_answer": "A pole shown in fewer than 2 photos has status 0, place 0, 0, 0 and error 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-given-size.py"
+      },
+      "expect": "WA",
+      "why": "Fixes the sign of each matrix but not its size, so a photo with a large matrix pulls the place harder than the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-given-sign.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the length only, so a matrix with the opposite sign calls a pole in front of the camera behind it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-solves-for-four-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Takes the smallest singular vector of the rows with four numbers and divides by its last one, which makes another sum small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-every-photo.py"
+      },
+      "expect": "WA",
+      "why": "Wants the pole in front of every camera, also of those that do not show it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\n100 0 0 0\n0 100 0 0\n0 0 1 0\n-200 0 0 400\n0 -200 0 0\n0 0 -2 0\n1 25 12.5 1 -25 12.5\n1 -25 0 1 25 0\n1 30 40 0 -1 -1\n",
+          "expected": "1 1.000000 0.500000 4.000000 0.000000\n2 1.000000 0.000000 -4.000000 0.000000\n0 0.000000 0.000000 0.000000 0.000000\n",
+          "explanation": "Camera 2 is camera 1 moved 2 to the right, written times -2. Pole 1: X/Z = 0.25 and (X - 2)/Z = -0.25 give Z = 4, X = 1, Y = 0.5. Pole 2 has the marks swapped, so the rays meet at Z = -4, behind both. Pole 3 is in one photo only."
+        },
+        {
+          "input": "1\n2 1\n100 0 0 0\n0 100 0 0\n0 0 1 0\n100 0 0 -200\n0 100 0 0\n0 0 1 0\n1 25 10 1 -25 14\n",
+          "expected": "1 1.000000 0.476948 3.974563 2.006390\n",
+          "explanation": "The marks differ in v, 10 against 14, so the rays pass each other. The answer lies between them, close to (1, 0.48, 4) and a hair nearer to the cameras. Each mark is about 2 pixels off."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n100 0 0 0\n0 100 0 0\n0 0 1 0\n1 5 5\n",
+          "note": "one photo is never enough"
+        },
+        {
+          "input": "1\n2 1\n100 0 0 0\n0 100 0 0\n0 0 1 0\n100 0 0 -100\n0 100 0 0\n0 0 1 0\n1 0 0 1 -10 0\n",
+          "note": "two photos, a pole on the axis of the first"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n10000 0 0 0\n0 10000 0 0\n0 0 100 0\n-1 0 0 2\n0 -1 0 0\n0 0 -0.01 0\n100 0 0 0\n0 100 0 -200\n0 0 1 0\n1 25 12.5 1 -24 12 1 26 -37\n1 10 10 1 -10 11 1 11 -9\n",
+          "note": "matrices of very different size and both signs"
+        },
+        {
+          "input": "1\n12 1\n1000 0 0 0\n0 1000 0 0\n0 0 1 0\n1000 0 0 -1000\n0 1000 0 0\n0 0 1 0\n1000 0 0 -2000\n0 1000 0 0\n0 0 1 0\n1000 0 0 -3000\n0 1000 0 0\n0 0 1 0\n1000 0 0 -4000\n0 1000 0 0\n0 0 1 0\n1000 0 0 -5000\n0 1000 0 0\n0 0 1 0\n1000 0 0 -6000\n0 1000 0 0\n0 0 1 0\n1000 0 0 -7000\n0 1000 0 0\n0 0 1 0\n1000 0 0 -8000\n0 1000 0 0\n0 0 1 0\n1000 0 0 -9000\n0 1000 0 0\n0 0 1 0\n1000 0 0 -10000\n0 1000 0 0\n0 0 1 0\n1000 0 0 -11000\n0 1000 0 0\n0 0 1 0\n1 20000 -20000 1 19000 -20000 1 18000 -20000 1 17000 -20000 1 16000 -20000 1 15000 -20000 1 14000 -20000 1 13000 -20000 1 12000 -20000 1 11000 -20000 1 10000 -20000 1 9000 -20000\n",
+          "note": "marks at the far limits and twelve photos in a row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1\n100 0 0 0\n0 100 0 0\n0 0 1 0\n100 0 0 -200\n0 100 0 0\n0 0 1 0\n-100 0 0 0\n0 100 0 0\n0 0 -1 0\n1 25 12.5 1 -25 13.5 0 -1 -1\n",
+          "note": "the third photo looks the other way and does not show the pole: still status 1"
+        },
+        {
+          "input": "1\n3 1\n100 0 0 0\n0 100 0 0\n0 0 1 0\n100 0 0 -200\n0 100 0 0\n0 0 1 0\n-100 0 0 0\n0 100 0 0\n0 0 -1 0\n1 25 12.5 1 -25 12.5 1 25 -12.5\n",
+          "note": "the third photo shows it, but the place is behind that camera only"
+        },
+        {
+          "input": "1\n2 3\n100 0 0 0\n0 100 0 0\n0 0 1 0\n100 0 0 -200\n0 100 0 0\n0 0 1 0\n1 25 12.5 0 -1 -1\n0 -1 -1 1 3 4\n0 -1 -1 0 -1 -1\n",
+          "note": "no pole is shown twice"
+        },
+        {
+          "input": "1\n3 1\n100 0 0 0\n0 100 0 0\n0 0 1 0\n100 0 0 -200\n0 100 0 0\n0 0 1 0\n100 0 0 0\n0 100 0 -300\n0 0 1 0\n1 25 12.5 1 -25 12.5 1 60 -40\n",
+          "note": "two photos agree, the third is far off"
+        },
+        {
+          "input": "1\n2 2\n1000 0 0 0\n0 1000 0 0\n0 0 1 0\n-3000 0 0 15000\n0 -3000 0 0\n0 0 -3 0\n1 100 50 1 50 50.5\n1 100 50 1 -900 49\n",
+          "note": "a pole very far away, small angle between the rays"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          3,
+          6,
+          "plain"
+        ],
+        [
+          13,
+          20,
+          6,
+          5,
+          "hidden"
+        ],
+        [
+          14,
+          40,
+          4,
+          3,
+          "lies"
+        ],
+        [
+          15,
+          30,
+          5,
+          6,
+          "lies"
+        ],
+        [
+          16,
+          10,
+          12,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4,
+          6000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          12,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          6,
+          60,
+          "lies"
+        ],
+        [
+          32,
+          60,
+          6,
+          60,
+          "hidden"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Both brackets are plain sums of $X$, $Y$, $Z$ and a constant. With $P_0, P_1, P_2$ for the rows of $P$, the first bracket is the row $u P_2 - P_0$ times $(X, Y, Z, 1)$.",
+    "Each photo gives two rows of four numbers. The last number of a row has no unknown, so take it to the other side: an ordinary least-squares problem with 3 unknowns.",
+    "For all poles at once, set the rows of photos that do not show the pole to 0 and add up $A^\\top A$ and $A^\\top b$ over the photos. That is one 3 × 3 system for each pole; give the poles with status 0 any harmless one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(m)",
+      "summary": "One pole at a time, make the two rows of each photo that shows it and solve the least squares by making the three columns perpendicular one after the other."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m)",
+      "space": "O(n · m)",
+      "summary": "Build the rows of all poles and photos as one block, blank the ones not shown, and solve all the 3 × 3 systems in one call."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A field from above with a drone at two, three or four places and the ray each photo gives towards one pole. A slider makes the first photo's mark wrong, and the found place moves off the pole.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"off","kind":"slider","label":{"en":"Mark 1 wrong by (px)","hi-Latn":"Nishaan 1 ki galti (px)"},"values":["-10","-6","-3","0","3","6","10","15","20"],"start":5},{"id":"photos","kind":"choice","label":{"en":"Photos used","hi-Latn":"Kitni photos"},"values":["2","3","4"],"start":1}],"marks":[{"type":"segments","pairs":[[0.5,0.5,5.77,8.404]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[3.2,0.3,6.061,9.359]],"tone":"mute"},{"type":"dots","points":[[0.5,0.5],[3.2,0.3]],"tone":"second","shape":"square","big":true,"labels":["1","2"]},{"type":"dots","points":[[5,6]],"tone":"good","big":true},{"type":"dots","points":[[5.75,8.375]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[8,0.6,3.386,8.904]],"tone":"mute"},{"type":"dots","points":[[0.5,0.5],[3.2,0.3],[8,0.6]],"tone":"second","shape":"square","big":true,"labels":["1","2","3"]},{"type":"dots","points":[[4.825,6.525]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[9.6,4,0.8878,7.788]],"tone":"mute"},{"type":"dots","points":[[0.5,0.5],[3.2,0.3],[8,0.6],[9.6,4]],"tone":"second","shape":"square","big":true,"labels":["1","2","3","4"]},{"type":"dots","points":[[4.762,6.269]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.5,0.5,6.072,8.194]],"tone":"bad","dashed":true},{"type":"dots","points":[[5.4,7.267]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[4.899,6.318]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[4.86,6.165]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.5,0.5,6.295,8.027]],"tone":"bad","dashed":true},{"type":"dots","points":[[5.185,6.585]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[4.951,6.16]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[4.931,6.084]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.5,0.5,6.516,7.853]],"tone":"mute"},{"type":"dots","points":[[5,6]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.5,0.5,6.732,7.67]],"tone":"bad","dashed":true},{"type":"dots","points":[[4.84,5.493]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[5.045,5.838]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[5.067,5.914]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.5,0.5,6.944,7.481]],"tone":"bad","dashed":true},{"type":"dots","points":[[4.7,5.05]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[5.088,5.675]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[5.132,5.825]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.5,0.5,7.218,7.218]],"tone":"bad","dashed":true},{"type":"dots","points":[[4.538,4.538]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[5.14,5.457]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[5.215,5.704]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.5,0.5,7.545,6.874]],"tone":"bad","dashed":true},{"type":"dots","points":[[4.368,4]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[5.197,5.185]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[5.314,5.547]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[0.5,0.5,7.853,6.516]],"tone":"bad","dashed":true},{"type":"dots","points":[[4.226,3.548]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[5.247,4.916]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[5.406,5.386]],"tone":"main","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"2 photos, mark 1 wrong by -10 pixels: the found place is 2.49 m from the pole, pixel error 0.00. Two rays in a flat map always meet, so the error cannot warn you.","hi-Latn":"2 photos, nishaan 1 mein -10 pixels ki galti: mili jagah khambe se 2.49 m door, pixel error 0.00. Flat map par do rays hamesha milti hain, isliye error chetavni nahi deta."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[0,1,2,3,4],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2"],"values":[2.132e-14,1.243e-14],"range":[0,14],"tones":["bad","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"2.49","tone":"main"},{"label":"Pixel error","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"3 photos, mark 1 wrong by -10 pixels: the found place is 0.55 m from the pole, pixel error 3.70.","hi-Latn":"3 photos, nishaan 1 mein -10 pixels ki galti: mili jagah khambe se 0.55 m door, pixel error 3.70."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[0,1,5,6,3,7],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3"],"values":[3.574,5.096,1.523],"range":[0,14],"tones":["bad","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.55","tone":"main"},{"label":"Pixel error","value":"3.70","tone":"second"}]}]},{"frames":[{"caption":{"en":"4 photos, mark 1 wrong by -10 pixels: the found place is 0.36 m from the pole, pixel error 3.88.","hi-Latn":"4 photos, nishaan 1 mein -10 pixels ki galti: mili jagah khambe se 0.36 m door, pixel error 3.88."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[0,1,5,8,9,3,10],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3","photo 4"],"values":[4.98,5.027,1.193,2.97],"range":[0,14],"tones":["bad","second","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.36","tone":"main"},{"label":"Pixel error","value":"3.88","tone":"second"}]}]},{"frames":[{"caption":{"en":"2 photos, mark 1 wrong by -6 pixels: the found place is 1.33 m from the pole, pixel error 0.00. Two rays in a flat map always meet, so the error cannot warn you.","hi-Latn":"2 photos, nishaan 1 mein -6 pixels ki galti: mili jagah khambe se 1.33 m door, pixel error 0.00. Flat map par do rays hamesha milti hain, isliye error chetavni nahi deta."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[11,1,2,3,12],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2"],"values":[3.553e-14,3.02e-14],"range":[0,14],"tones":["bad","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"1.33","tone":"main"},{"label":"Pixel error","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"3 photos, mark 1 wrong by -6 pixels: the found place is 0.33 m from the pole, pixel error 2.24.","hi-Latn":"3 photos, nishaan 1 mein -6 pixels ki galti: mili jagah khambe se 0.33 m door, pixel error 2.24."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[11,1,5,6,3,13],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3"],"values":[2.111,3.088,1.032],"range":[0,14],"tones":["bad","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.33","tone":"main"},{"label":"Pixel error","value":"2.24","tone":"second"}]}]},{"frames":[{"caption":{"en":"4 photos, mark 1 wrong by -6 pixels: the found place is 0.22 m from the pole, pixel error 2.35.","hi-Latn":"4 photos, nishaan 1 mein -6 pixels ki galti: mili jagah khambe se 0.22 m door, pixel error 2.35."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[11,1,5,8,9,3,14],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3","photo 4"],"values":[2.981,3.025,0.6694,1.909],"range":[0,14],"tones":["bad","second","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.22","tone":"main"},{"label":"Pixel error","value":"2.35","tone":"second"}]}]},{"frames":[{"caption":{"en":"2 photos, mark 1 wrong by -3 pixels: the found place is 0.61 m from the pole, pixel error 0.00. Two rays in a flat map always meet, so the error cannot warn you.","hi-Latn":"2 photos, nishaan 1 mein -3 pixels ki galti: mili jagah khambe se 0.61 m door, pixel error 0.00. Flat map par do rays hamesha milti hain, isliye error chetavni nahi deta."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[15,1,2,3,16],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2"],"values":[2.665e-14,1.421e-14],"range":[0,14],"tones":["bad","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.61","tone":"main"},{"label":"Pixel error","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"3 photos, mark 1 wrong by -3 pixels: the found place is 0.17 m from the pole, pixel error 1.13.","hi-Latn":"3 photos, nishaan 1 mein -3 pixels ki galti: mili jagah khambe se 0.17 m door, pixel error 1.13."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[15,1,5,6,3,17],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3"],"values":[1.043,1.556,0.5607],"range":[0,14],"tones":["bad","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.17","tone":"main"},{"label":"Pixel error","value":"1.13","tone":"second"}]}]},{"frames":[{"caption":{"en":"4 photos, mark 1 wrong by -3 pixels: the found place is 0.11 m from the pole, pixel error 1.19.","hi-Latn":"4 photos, nishaan 1 mein -3 pixels ki galti: mili jagah khambe se 0.11 m door, pixel error 1.19."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[15,1,5,8,9,3,18],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3","photo 4"],"values":[1.488,1.516,0.3167,1.003],"range":[0,14],"tones":["bad","second","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.11","tone":"main"},{"label":"Pixel error","value":"1.19","tone":"second"}]}]},{"frames":[{"caption":{"en":"2 photos, mark 1 wrong by 0 pixels: the found place is 0.00 m from the pole, pixel error 0.00. Two rays in a flat map always meet, so the error cannot warn you.","hi-Latn":"2 photos, nishaan 1 mein 0 pixels ki galti: mili jagah khambe se 0.00 m door, pixel error 0.00. Flat map par do rays hamesha milti hain, isliye error chetavni nahi deta."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[19,1,2,3,20],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2"],"values":[0,0],"range":[0,14],"tones":["second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.00","tone":"main"},{"label":"Pixel error","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"3 photos, mark 1 wrong by 0 pixels: the found place is 0.00 m from the pole, pixel error 0.00.","hi-Latn":"3 photos, nishaan 1 mein 0 pixels ki galti: mili jagah khambe se 0.00 m door, pixel error 0.00."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[19,1,5,6,3,20],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3"],"values":[2.132e-14,1.954e-14,7.105e-15],"range":[0,14],"tones":["second","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.00","tone":"main"},{"label":"Pixel error","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"4 photos, mark 1 wrong by 0 pixels: the found place is 0.00 m from the pole, pixel error 0.00.","hi-Latn":"4 photos, nishaan 1 mein 0 pixels ki galti: mili jagah khambe se 0.00 m door, pixel error 0.00."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[19,1,5,8,9,3,20],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3","photo 4"],"values":[1.421e-14,1.421e-14,1.599e-14,7.105e-15],"range":[0,14],"tones":["second","second","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.00","tone":"main"},{"label":"Pixel error","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"2 photos, mark 1 wrong by 3 pixels: the found place is 0.53 m from the pole, pixel error 0.00. Two rays in a flat map always meet, so the error cannot warn you.","hi-Latn":"2 photos, nishaan 1 mein 3 pixels ki galti: mili jagah khambe se 0.53 m door, pixel error 0.00. Flat map par do rays hamesha milti hain, isliye error chetavni nahi deta."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[21,1,2,3,22],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2"],"values":[1.243e-14,7.105e-15],"range":[0,14],"tones":["bad","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.53","tone":"main"},{"label":"Pixel error","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"3 photos, mark 1 wrong by 3 pixels: the found place is 0.17 m from the pole, pixel error 1.15.","hi-Latn":"3 photos, nishaan 1 mein 3 pixels ki galti: mili jagah khambe se 0.17 m door, pixel error 1.15."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[21,1,5,6,3,23],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3"],"values":[1.02,1.582,0.651],"range":[0,14],"tones":["bad","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.17","tone":"main"},{"label":"Pixel error","value":"1.15","tone":"second"}]}]},{"frames":[{"caption":{"en":"4 photos, mark 1 wrong by 3 pixels: the found place is 0.11 m from the pole, pixel error 1.21.","hi-Latn":"4 photos, nishaan 1 mein 3 pixels ki galti: mili jagah khambe se 0.11 m door, pixel error 1.21."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[21,1,5,8,9,3,24],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3","photo 4"],"values":[1.483,1.525,0.2789,1.103],"range":[0,14],"tones":["bad","second","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.11","tone":"main"},{"label":"Pixel error","value":"1.21","tone":"second"}]}]},{"frames":[{"caption":{"en":"2 photos, mark 1 wrong by 6 pixels: the found place is 1.00 m from the pole, pixel error 0.00. Two rays in a flat map always meet, so the error cannot warn you.","hi-Latn":"2 photos, nishaan 1 mein 6 pixels ki galti: mili jagah khambe se 1.00 m door, pixel error 0.00. Flat map par do rays hamesha milti hain, isliye error chetavni nahi deta."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[25,1,2,3,26],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2"],"values":[1.332e-14,7.994e-15],"range":[0,14],"tones":["bad","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"1.00","tone":"main"},{"label":"Pixel error","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"3 photos, mark 1 wrong by 6 pixels: the found place is 0.34 m from the pole, pixel error 2.32.","hi-Latn":"3 photos, nishaan 1 mein 6 pixels ki galti: mili jagah khambe se 0.34 m door, pixel error 2.32."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[25,1,5,6,3,27],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3"],"values":[2.017,3.194,1.393],"range":[0,14],"tones":["bad","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.34","tone":"main"},{"label":"Pixel error","value":"2.32","tone":"second"}]}]},{"frames":[{"caption":{"en":"4 photos, mark 1 wrong by 6 pixels: the found place is 0.22 m from the pole, pixel error 2.43.","hi-Latn":"4 photos, nishaan 1 mein 6 pixels ki galti: mili jagah khambe se 0.22 m door, pixel error 2.43."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[25,1,5,8,9,3,28],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3","photo 4"],"values":[2.961,3.058,0.5183,2.307],"range":[0,14],"tones":["bad","second","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.22","tone":"main"},{"label":"Pixel error","value":"2.43","tone":"second"}]}]},{"frames":[{"caption":{"en":"2 photos, mark 1 wrong by 10 pixels: the found place is 1.53 m from the pole, pixel error 0.00. Two rays in a flat map always meet, so the error cannot warn you.","hi-Latn":"2 photos, nishaan 1 mein 10 pixels ki galti: mili jagah khambe se 1.53 m door, pixel error 0.00. Flat map par do rays hamesha milti hain, isliye error chetavni nahi deta."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[29,1,2,3,30],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2"],"values":[1.219e-14,3.819e-14],"range":[0,14],"tones":["bad","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"1.53","tone":"main"},{"label":"Pixel error","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"3 photos, mark 1 wrong by 10 pixels: the found place is 0.56 m from the pole, pixel error 3.93.","hi-Latn":"3 photos, nishaan 1 mein 10 pixels ki galti: mili jagah khambe se 0.56 m door, pixel error 3.93."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[29,1,5,6,3,31],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3"],"values":[3.312,5.39,2.527],"range":[0,14],"tones":["bad","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.56","tone":"main"},{"label":"Pixel error","value":"3.93","tone":"second"}]}]},{"frames":[{"caption":{"en":"4 photos, mark 1 wrong by 10 pixels: the found place is 0.37 m from the pole, pixel error 4.11.","hi-Latn":"4 photos, nishaan 1 mein 10 pixels ki galti: mili jagah khambe se 0.37 m door, pixel error 4.11."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[29,1,5,8,9,3,32],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3","photo 4"],"values":[4.924,5.117,0.7726,4.074],"range":[0,14],"tones":["bad","second","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.37","tone":"main"},{"label":"Pixel error","value":"4.11","tone":"second"}]}]},{"frames":[{"caption":{"en":"2 photos, mark 1 wrong by 15 pixels: the found place is 2.10 m from the pole, pixel error 0.00. Two rays in a flat map always meet, so the error cannot warn you.","hi-Latn":"2 photos, nishaan 1 mein 15 pixels ki galti: mili jagah khambe se 2.10 m door, pixel error 0.00. Flat map par do rays hamesha milti hain, isliye error chetavni nahi deta."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[33,1,2,3,34],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2"],"values":[5.24e-14,2.22e-14],"range":[0,14],"tones":["bad","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"2.10","tone":"main"},{"label":"Pixel error","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"3 photos, mark 1 wrong by 15 pixels: the found place is 0.84 m from the pole, pixel error 6.02.","hi-Latn":"3 photos, nishaan 1 mein 15 pixels ki galti: mili jagah khambe se 0.84 m door, pixel error 6.02."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[33,1,5,6,3,35],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3"],"values":[4.878,8.221,4.181],"range":[0,14],"tones":["bad","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.84","tone":"main"},{"label":"Pixel error","value":"6.02","tone":"second"}]}]},{"frames":[{"caption":{"en":"4 photos, mark 1 wrong by 15 pixels: the found place is 0.55 m from the pole, pixel error 6.28.","hi-Latn":"4 photos, nishaan 1 mein 15 pixels ki galti: mili jagah khambe se 0.55 m door, pixel error 6.28."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[33,1,5,8,9,3,36],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3","photo 4"],"values":[7.366,7.718,0.9797,6.545],"range":[0,14],"tones":["bad","second","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.55","tone":"main"},{"label":"Pixel error","value":"6.28","tone":"second"}]}]},{"frames":[{"caption":{"en":"2 photos, mark 1 wrong by 20 pixels: the found place is 2.57 m from the pole, pixel error 0.00. Two rays in a flat map always meet, so the error cannot warn you.","hi-Latn":"2 photos, nishaan 1 mein 20 pixels ki galti: mili jagah khambe se 2.57 m door, pixel error 0.00. Flat map par do rays hamesha milti hain, isliye error chetavni nahi deta."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[37,1,2,3,38],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2"],"values":[4.263e-14,4.441e-15],"range":[0,14],"tones":["bad","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"2.57","tone":"main"},{"label":"Pixel error","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"3 photos, mark 1 wrong by 20 pixels: the found place is 1.11 m from the pole, pixel error 8.22.","hi-Latn":"3 photos, nishaan 1 mein 20 pixels ki galti: mili jagah khambe se 1.11 m door, pixel error 8.22."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[37,1,5,6,3,39],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3"],"values":[6.39,11.16,6.102],"range":[0,14],"tones":["bad","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"1.11","tone":"main"},{"label":"Pixel error","value":"8.22","tone":"second"}]}]},{"frames":[{"caption":{"en":"4 photos, mark 1 wrong by 20 pixels: the found place is 0.74 m from the pole, pixel error 8.53.","hi-Latn":"4 photos, nishaan 1 mein 20 pixels ki galti: mili jagah khambe se 0.74 m door, pixel error 8.53."},"panels":[{"type":"plot","x":[0,11],"y":[0,11],"marks":[37,1,5,8,9,3,40],"xLabel":"east (m)","yLabel":"north (m)","equal":true,"title":{"en":"Pole (dot), found place (cross)","hi-Latn":"Khamba (dot), mili jagah (cross)"}},{"type":"bars","names":["photo 1","photo 2","photo 3","photo 4"],"values":[9.794,10.35,1.055,9.31],"range":[0,14],"tones":["bad","second","second","second"],"title":{"en":"Pixel error in each photo","hi-Latn":"Har photo mein pixel error"}}],"readouts":[{"label":"Metres off","value":"0.74","tone":"main"},{"label":"Pixel error","value":"8.53","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find a 3-D point from its marks in several calibrated photos?",
+    "back": "Bring the camera matrices to one size and sign. Each mark gives two rows, u·P₂ - P₀ and v·P₂ - P₁. Solve them by least squares for X, Y, Z, then check that every depth is positive."
+  },
+  "related": [
+    "ml-lot-corners-to-pixels",
+    "ml-flatten-number-plate",
+    "ml-line-where-match-must-be"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Drone ki rays kahan milti hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line mein `m` aur `n`; phir har photo ke liye 3 lines mein uski matrix ki rows; phir har khambe ke liye ek line mein `m` groups `s u v`, jahan `s` 1 hai agar wo photo khamba dikhati hai aur 0 agar nahi.",
+      "output_format": "Har case mein har khambe ke liye ek line: status, phir `X`, `Y`, `Z` aur pixel error 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 12`\n- `1 ≤ n ≤ 6000`\n- `the sum of n · m over all cases ≤ 24000`\n- `-10000000 ≤ every number of a camera matrix ≤ 10000000`\n- `-20000 ≤ u, v ≤ 20000 for a mark that is shown`\n- `the left 3 × 3 part of every camera matrix can be inverted`\n- `the photos that show a pole are taken from clearly different places, so its place is unique, and no depth is within 0.001 of 0`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo aur ek khamba hamesha hota hai.",
+        "no_answer": "Jo khamba 2 se kam photos mein dikhe uska status 0, jagah 0, 0, 0 aur error 0 hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Dono brackets $X$, $Y$, $Z$ aur ek constant ke seedhe sum hain. $P$ ki rows ko $P_0, P_1, P_2$ kaho to pehla bracket row $u P_2 - P_0$ guna $(X, Y, Z, 1)$ hai.",
+        "Har photo chaar numbers ki do rows deti hai. Row ke aakhri number ke saath koi unknown nahi, isliye use doosri taraf le jao: 3 unknowns wali aam least-squares problem.",
+        "Saare khambon ke liye ek saath: jo photos khamba nahi dikhati unki rows 0 karo aur photos par $A^\\top A$ aur $A^\\top b$ jodo. Har khambe ka ek 3 × 3 system banta hai; status 0 walon ko koi bhi seedha system de do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek khamba lo, use dikhane wali har photo ki do rows banao, aur teen columns ko ek ke baad ek perpendicular karke least squares hal karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare khambon aur photos ki rows ek block mein banao, jo shown nahi unhe khaali karo, aur saare 3 × 3 systems ek call mein hal karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Camera 2 wahi camera 1 hai, 2 right khiska hua, aur -2 se multiply karke likha hua. Khamba 1: X/Z = 0.25 aur (X - 2)/Z = -0.25 se Z = 4, X = 1, Y = 0.5. Khambe 2 ke nishaan ulte hain, isliye rays Z = -4 par milti hain, dono ke peeche. Khamba 3 sirf ek photo mein hai."
+            },
+            {
+              "explanation": "Nishaan v mein alag hain, 10 aur 14, isliye rays ek doosre ke paas se nikal jaati hain. Jawab unke beech hai, (1, 0.48, 4) ke paas aur cameras ke zara sa aur kareeb. Har nishaan lagbhag 2 pixels hata hua hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Khet upar se, jismein drone do, teen ya chaar jagah par hai aur har photo ek khambe ki taraf ek ray deti hai. Slider pehli photo ka nishaan galat karta hai, aur mili hui jagah khambe se hatne lagti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kai calibrated photos ke nishaanon se 3-D point kaise milta hai?",
+        "back": "Camera matrices ko ek size aur sign mein lao. Har nishaan do rows deta hai, u·P₂ - P₀ aur v·P₂ - P₁. X, Y, Z ke liye least squares se hal karo, phir dekho ki har depth positive hai."
+      }
+    }
+  }
+}

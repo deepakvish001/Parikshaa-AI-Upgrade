@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-flatten-number-plate",
+  "version": 1,
+  "title": "Read a slanted number plate head-on",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "homography",
+      "homogeneous-points"
+    ],
+    "patterns": [
+      "direct-linear-transform",
+      "smallest-singular-vector"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the normalised direct linear transform for a homography.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Cameras and 3-D",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n` and `m`, then `n` lines with `x y u v`, then `m` lines with a point `x y` to map.",
+  "output_format": "For every case 3 lines with the rows of `H`, 9 decimals, then `m` lines: `1` or `0` for $c > 0$, and the mapped `u` and `v` with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `4 ≤ n ≤ 8000, the sum of n ≤ 8000`\n- `1 ≤ m ≤ 5000, the sum of m ≤ 5000`\n- `-5000 ≤ x, y, u, v ≤ 5000`\n- `with n = 4 no three points lie on a line, in the photo or on the plate`\n- `the best G is unique up to its sign, and c is clearly not 0 at the first photo point and at every point to map`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 4,
+      "max": 8000,
+      "note": "the sum over all cases is at most 8000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "coordinate",
+      "type": "float",
+      "min": -5000,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least four matches and one point to map.",
+    "no_answer": "A point with c below 0 gets the flag 0 and the row 0, 0.",
+    "multiple_answers": "H is divided by the root of the sum of its nine squares, and its sign makes c positive at the first photo point.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-the-rescaling.py"
+      },
+      "expect": "WA",
+      "why": "Fits on the raw pixels, where the large products weigh far more than the small ones, so another matrix wins."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-short-svd.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last row of the short SVD; with four matches it has only 8 rows and the right one is missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sign-from-the-corner.py"
+      },
+      "expect": "WA",
+      "why": "Makes the last number of H positive, which is c at the photo's corner (0, 0) and not at the first match."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-maps-past-the-vanishing-line.py"
+      },
+      "expect": "WA",
+      "why": "Divides by c whatever its sign, so points beyond the vanishing line come back as points of the plate."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3\n100 100 0 0\n400 130 200 0\n400 160 200 50\n100 190 0 50\n325 145\n700 145\n250 145\n",
+          "expected": "0.004060127 -0.000000000 -0.406012705\n-0.001015032 0.010150318 -0.913528586\n-0.000040601 0.000000000 0.022330699\n1 100.000000 25.000000\n0 0.000000 0.000000\n1 50.000000 25.000000\n",
+          "explanation": "The left side is 90 high in the photo and the right side 30, so the right end is 3 times as far. The photo's diagonals cross at (325, 145), which must be the middle of the plate, (100, 25). At x = 700 the plate's plane is already past the vanishing line x = 550."
+        },
+        {
+          "input": "1\n5 2\n0 0 0 0\n10 0 20 0\n10 10 20 20\n0 10 0 20\n5 5 11 10\n5 5\n20 -3\n",
+          "expected": "0.671938892 0.000000000 0.053257531\n0.011011712 0.660927302 -0.056876603\n0.001101171 0.000000000 0.324775990\n1 10.333453 10.000000\n1 38.904435 -5.246330\n",
+          "explanation": "Four matches say \"twice as large\", the fifth says (5, 5) goes to (11, 10) and not (10, 10). No H fits all five; the rules give a small compromise that sends (5, 5) close to (10.33, 10)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1\n0 0 0 0\n1 0 1 0\n1 1 1 1\n0 1 0 1\n0.5 0.25\n",
+          "note": "nothing changes"
+        },
+        {
+          "input": "1\n4 2\n0 0 10 5\n4 0 10 9\n4 2 8 9\n0 2 8 5\n2 1\n-3 7\n",
+          "note": "the plate is only moved and turned"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n-5000 -5000 5000 5000\n5000 -5000 -5000 5000\n4000 5000 -5000 -5000\n-4000 5000 5000 -5000\n0 0\n100 -2000\n",
+          "note": "the largest coordinates"
+        },
+        {
+          "input": "1\n5 2\n4990 4990 0 0\n4992 4990.2 0.5 0\n4992.1 4991.3 0.5 0.2\n4990 4991 0 0.2\n4991 4990.6 0.24 0.1\n4991 4990.5\n4990.5 4990.4\n",
+          "note": "a tiny plate far from the corner of the photo"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3\n400 100 0 0\n700 40 100 0\n700 260 100 60\n400 200 0 60\n550 150\n0 0\n900 150\n",
+          "note": "the photo's corner (0, 0) lies beyond the vanishing line"
+        },
+        {
+          "input": "1\n4 2\n700 260 100 60\n400 200 0 60\n400 100 0 0\n700 40 100 0\n550 150\n100 150\n",
+          "note": "the matches in another order: the first one is the far corner"
+        },
+        {
+          "input": "1\n4 2\n0 0 30 0\n30 5 0 0\n30 20 0 10\n0 25 30 10\n15 12\n10 3\n",
+          "note": "a mirror picture of the plate"
+        },
+        {
+          "input": "1\n7 1\n0 0 0 0\n100 0 50 0\n100 100 50 50\n0 100 0 50\n50 52 25 25\n50 52 25 25\n50 52 25 25\n50 50\n",
+          "note": "the same match clicked three times weighs three times"
+        },
+        {
+          "input": "1\n6 2\n100 200 0 0\n1100 260 1 0\n1090 900 1 0.4\n120 1000 0 0.4\n600 580 0.53 0.2\n610 240 0.53 0\n600 600\n300 400\n",
+          "note": "very different scales on the two sides"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          9,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          5,
+          "four"
+        ],
+        [
+          13,
+          20,
+          12,
+          6,
+          "steep"
+        ],
+        [
+          14,
+          40,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          4,
+          8,
+          "four"
+        ],
+        [
+          16,
+          10,
+          40,
+          10,
+          "steep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          8000,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          8,
+          1000,
+          600,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          100,
+          60,
+          "steep"
+        ],
+        [
+          32,
+          60,
+          4,
+          60,
+          "four"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Both brackets in the sum are plain sums of the nine numbers of $G$, each times something known. So a match gives two rows of nine known numbers. Stack them into a matrix $A$ with $2n$ rows.",
+    "You want the unit vector $g$ with the smallest $\\|A g\\|$. It belongs to the smallest singular value of $A$, or to the smallest eigenvalue of the 9 × 9 matrix $A^\\top A$.",
+    "With `n = 4` there are only 8 rows, so a short SVD returns 8 vectors and the one you need is missing. For rule 3, write the two rescalings as 3 × 3 matrices $S$ and $T$: then $H = T^{-1} G\\, S$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Add up the 9 × 9 table of products by hand and turn it again and again in two directions (Jacobi) until it is diagonal; the smallest diagonal value names the answer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Stack two rows a match into a matrix with nine columns; the eigenvector of its 9 × 9 square with the smallest eigenvalue is G. Undo the rescaling, then fix size and sign."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left a slanted plate in a photo with nine marks on it. On the right the same plate made flat, with the marks where the found matrix puts them. A slider changes how small the far end looks.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"far","kind":"slider","label":{"en":"Far end height (%)","hi-Latn":"Door ka sira (%)"},"values":["100","90","80","70","60","50","40","30","25","20"],"start":5}],"marks":[{"type":"line","points":[[20,120],[180,110],[180,20],[20,30],[20,120]],"tone":"main"},{"type":"dots","points":[[20,120],[180,110],[180,20],[20,30]],"tone":"main","big":true,"labels":["A","B","C","D"]},{"type":"dots","points":[[60,50],[100,47.5],[140,45],[60,72.5],[100,70],[140,67.5],[60,95],[100,92.5],[140,90]],"tone":"good"},{"type":"dots","points":[[100,70]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,60],[200,60],[200,0],[0,0],[0,60]],"tone":"main"},{"type":"dots","points":[[0,60],[200,60],[200,0],[0,0]],"tone":"main","big":true,"labels":["A","B","C","D"]},{"type":"dots","points":[[50,15],[100,15],[150,15],[50,30],[100,30],[150,30],[50,45],[100,45],[150,45]],"tone":"good"},{"type":"dots","points":[[100,30]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[20,120],[180,110],[180,29],[20,30],[20,120]],"tone":"main"},{"type":"dots","points":[[20,120],[180,110],[180,29],[20,30]],"tone":"main","big":true,"labels":["A","B","C","D"]},{"type":"dots","points":[[63.24,51.62],[104.2,50.79],[143.1,50],[63.24,73.51],[104.2,72.11],[143.1,70.77],[63.24,95.41],[104.2,93.42],[143.1,91.54]],"tone":"good"},{"type":"dots","points":[[100,72.25]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[94.74,30]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[20,120],[180,110],[180,38],[20,30],[20,120]],"tone":"main"},{"type":"dots","points":[[20,120],[180,110],[180,38],[20,30]],"tone":"main","big":true,"labels":["A","B","C","D"]},{"type":"dots","points":[[67.06,53.53],[108.9,54.44],[146.3,55.26],[67.06,74.71],[108.9,74.44],[146.3,74.21],[67.06,95.88],[108.9,94.44],[146.3,93.16]],"tone":"good"},{"type":"dots","points":[[100,74.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[88.89,30]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[20,120],[180,110],[180,47],[20,30],[20,120]],"tone":"main"},{"type":"dots","points":[[20,120],[180,110],[180,47],[20,30]],"tone":"main","big":true,"labels":["A","B","C","D"]},{"type":"dots","points":[[71.61,55.81],[114.1,58.53],[149.7,60.81],[71.61,76.13],[114.1,77.06],[149.7,77.84],[71.61,96.45],[114.1,95.59],[149.7,94.86]],"tone":"good"},{"type":"dots","points":[[100,76.75]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[82.35,30]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[20,120],[180,110],[180,56],[20,30],[20,120]],"tone":"main"},{"type":"dots","points":[[20,120],[180,110],[180,56],[20,30]],"tone":"main","big":true,"labels":["A","B","C","D"]},{"type":"dots","points":[[77.14,58.57],[120,63.12],[153.3,66.67],[77.14,77.86],[120,80],[153.3,81.67],[77.14,97.14],[120,96.87],[153.3,96.67]],"tone":"good"},{"type":"dots","points":[[100,79]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[75,30]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[20,120],[180,110],[180,65],[20,30],[20,120]],"tone":"main"},{"type":"dots","points":[[20,120],[180,110],[180,65],[20,30]],"tone":"main","big":true,"labels":["A","B","C","D"]},{"type":"dots","points":[[84,62],[126.7,68.33],[157.1,72.86],[84,80],[126.7,83.33],[157.1,85.71],[84,98],[126.7,98.33],[157.1,98.57]],"tone":"good"},{"type":"dots","points":[[100,81.25]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[66.67,30]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[20,120],[180,110],[180,74],[20,30],[20,120]],"tone":"main"},{"type":"dots","points":[[20,120],[180,110],[180,74],[20,30]],"tone":"main","big":true,"labels":["A","B","C","D"]},{"type":"dots","points":[[92.73,66.36],[134.3,74.29],[161.2,79.41],[92.73,82.73],[134.3,87.14],[161.2,90],[92.73,99.09],[134.3,100],[161.2,100.6]],"tone":"good"},{"type":"dots","points":[[100,83.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[57.14,30]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[20,120],[180,110],[180,83],[20,30],[20,120]],"tone":"main"},{"type":"dots","points":[[20,120],[180,110],[180,83],[20,30]],"tone":"main","big":true,"labels":["A","B","C","D"]},{"type":"dots","points":[[104.2,72.11],[143.1,81.15],[165.5,86.36],[104.2,86.32],[143.1,91.54],[165.5,94.55],[104.2,100.5],[143.1,101.9],[165.5,102.7]],"tone":"good"},{"type":"dots","points":[[100,85.75]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[46.15,30]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[20,120],[180,110],[180,87.5],[20,30],[20,120]],"tone":"main"},{"type":"dots","points":[[20,120],[180,110],[180,87.5],[20,30]],"tone":"main","big":true,"labels":["A","B","C","D"]},{"type":"dots","points":[[111.4,75.71],[148,85],[167.7,90],[111.4,88.57],[148,94],[167.7,96.92],[111.4,101.4],[148,103],[167.7,103.8]],"tone":"good"},{"type":"dots","points":[[100,86.88]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[40,30]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[20,120],[180,110],[180,92],[20,30],[20,120]],"tone":"main"},{"type":"dots","points":[[20,120],[180,110],[180,92],[20,30]],"tone":"main","big":true,"labels":["A","B","C","D"]},{"type":"dots","points":[[120,80],[153.3,89.17],[170,93.75],[120,91.25],[153.3,96.67],[170,99.38],[120,102.5],[153.3,104.2],[170,105]],"tone":"good"},{"type":"dots","points":[[100,88]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[33.33,30]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Far end at 100% of its height. The mean of the photo's corners (cross) lands at u = 100.0; the plate's middle is u = 100.","hi-Latn":"Door wala sira apni height ka 100% hai. Photo ke konon ka mean (cross) u = 100.0 par girta hai; plate ka beech u = 100 hai."},"panels":[{"type":"plot","x":[0,200],"y":[0,140],"marks":[0,1,2,3],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"plot","x":[-20,220],"y":[-20,90],"marks":[4,5,6,7],"xLabel":"u","yLabel":"v","equal":true,"title":{"en":"The flat plate","hi-Latn":"Seedhi plate"}}],"readouts":[{"label":"Cross lands at u","value":"100.0","tone":"bad"},{"label":"Gap from the middle","value":"0.0","tone":"second"}]}]},{"frames":[{"caption":{"en":"Far end at 90% of its height. The mean of the photo's corners (cross) lands at u = 94.7; the plate's middle is u = 100.","hi-Latn":"Door wala sira apni height ka 90% hai. Photo ke konon ka mean (cross) u = 94.7 par girta hai; plate ka beech u = 100 hai."},"panels":[{"type":"plot","x":[0,200],"y":[0,140],"marks":[8,9,10,11],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"plot","x":[-20,220],"y":[-20,90],"marks":[4,5,6,12],"xLabel":"u","yLabel":"v","equal":true,"title":{"en":"The flat plate","hi-Latn":"Seedhi plate"}}],"readouts":[{"label":"Cross lands at u","value":"94.7","tone":"bad"},{"label":"Gap from the middle","value":"-5.3","tone":"second"}]}]},{"frames":[{"caption":{"en":"Far end at 80% of its height. The mean of the photo's corners (cross) lands at u = 88.9; the plate's middle is u = 100.","hi-Latn":"Door wala sira apni height ka 80% hai. Photo ke konon ka mean (cross) u = 88.9 par girta hai; plate ka beech u = 100 hai."},"panels":[{"type":"plot","x":[0,200],"y":[0,140],"marks":[13,14,15,16],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"plot","x":[-20,220],"y":[-20,90],"marks":[4,5,6,17],"xLabel":"u","yLabel":"v","equal":true,"title":{"en":"The flat plate","hi-Latn":"Seedhi plate"}}],"readouts":[{"label":"Cross lands at u","value":"88.9","tone":"bad"},{"label":"Gap from the middle","value":"-11.1","tone":"second"}]}]},{"frames":[{"caption":{"en":"Far end at 70% of its height. The mean of the photo's corners (cross) lands at u = 82.4; the plate's middle is u = 100.","hi-Latn":"Door wala sira apni height ka 70% hai. Photo ke konon ka mean (cross) u = 82.4 par girta hai; plate ka beech u = 100 hai."},"panels":[{"type":"plot","x":[0,200],"y":[0,140],"marks":[18,19,20,21],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"plot","x":[-20,220],"y":[-20,90],"marks":[4,5,6,22],"xLabel":"u","yLabel":"v","equal":true,"title":{"en":"The flat plate","hi-Latn":"Seedhi plate"}}],"readouts":[{"label":"Cross lands at u","value":"82.4","tone":"bad"},{"label":"Gap from the middle","value":"-17.6","tone":"second"}]}]},{"frames":[{"caption":{"en":"Far end at 60% of its height. The mean of the photo's corners (cross) lands at u = 75.0; the plate's middle is u = 100.","hi-Latn":"Door wala sira apni height ka 60% hai. Photo ke konon ka mean (cross) u = 75.0 par girta hai; plate ka beech u = 100 hai."},"panels":[{"type":"plot","x":[0,200],"y":[0,140],"marks":[23,24,25,26],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"plot","x":[-20,220],"y":[-20,90],"marks":[4,5,6,27],"xLabel":"u","yLabel":"v","equal":true,"title":{"en":"The flat plate","hi-Latn":"Seedhi plate"}}],"readouts":[{"label":"Cross lands at u","value":"75.0","tone":"bad"},{"label":"Gap from the middle","value":"-25.0","tone":"second"}]}]},{"frames":[{"caption":{"en":"Far end at 50% of its height. The mean of the photo's corners (cross) lands at u = 66.7; the plate's middle is u = 100.","hi-Latn":"Door wala sira apni height ka 50% hai. Photo ke konon ka mean (cross) u = 66.7 par girta hai; plate ka beech u = 100 hai."},"panels":[{"type":"plot","x":[0,200],"y":[0,140],"marks":[28,29,30,31],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"plot","x":[-20,220],"y":[-20,90],"marks":[4,5,6,32],"xLabel":"u","yLabel":"v","equal":true,"title":{"en":"The flat plate","hi-Latn":"Seedhi plate"}}],"readouts":[{"label":"Cross lands at u","value":"66.7","tone":"bad"},{"label":"Gap from the middle","value":"-33.3","tone":"second"}]}]},{"frames":[{"caption":{"en":"Far end at 40% of its height. The mean of the photo's corners (cross) lands at u = 57.1; the plate's middle is u = 100.","hi-Latn":"Door wala sira apni height ka 40% hai. Photo ke konon ka mean (cross) u = 57.1 par girta hai; plate ka beech u = 100 hai."},"panels":[{"type":"plot","x":[0,200],"y":[0,140],"marks":[33,34,35,36],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"plot","x":[-20,220],"y":[-20,90],"marks":[4,5,6,37],"xLabel":"u","yLabel":"v","equal":true,"title":{"en":"The flat plate","hi-Latn":"Seedhi plate"}}],"readouts":[{"label":"Cross lands at u","value":"57.1","tone":"bad"},{"label":"Gap from the middle","value":"-42.9","tone":"second"}]}]},{"frames":[{"caption":{"en":"Far end at 30% of its height. The mean of the photo's corners (cross) lands at u = 46.2; the plate's middle is u = 100.","hi-Latn":"Door wala sira apni height ka 30% hai. Photo ke konon ka mean (cross) u = 46.2 par girta hai; plate ka beech u = 100 hai."},"panels":[{"type":"plot","x":[0,200],"y":[0,140],"marks":[38,39,40,41],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"plot","x":[-20,220],"y":[-20,90],"marks":[4,5,6,42],"xLabel":"u","yLabel":"v","equal":true,"title":{"en":"The flat plate","hi-Latn":"Seedhi plate"}}],"readouts":[{"label":"Cross lands at u","value":"46.2","tone":"bad"},{"label":"Gap from the middle","value":"-53.8","tone":"second"}]}]},{"frames":[{"caption":{"en":"Far end at 25% of its height. The mean of the photo's corners (cross) lands at u = 40.0; the plate's middle is u = 100.","hi-Latn":"Door wala sira apni height ka 25% hai. Photo ke konon ka mean (cross) u = 40.0 par girta hai; plate ka beech u = 100 hai."},"panels":[{"type":"plot","x":[0,200],"y":[0,140],"marks":[43,44,45,46],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"plot","x":[-20,220],"y":[-20,90],"marks":[4,5,6,47],"xLabel":"u","yLabel":"v","equal":true,"title":{"en":"The flat plate","hi-Latn":"Seedhi plate"}}],"readouts":[{"label":"Cross lands at u","value":"40.0","tone":"bad"},{"label":"Gap from the middle","value":"-60.0","tone":"second"}]}]},{"frames":[{"caption":{"en":"Far end at 20% of its height. The mean of the photo's corners (cross) lands at u = 33.3; the plate's middle is u = 100.","hi-Latn":"Door wala sira apni height ka 20% hai. Photo ke konon ka mean (cross) u = 33.3 par girta hai; plate ka beech u = 100 hai."},"panels":[{"type":"plot","x":[0,200],"y":[0,140],"marks":[48,49,50,51],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"plot","x":[-20,220],"y":[-20,90],"marks":[4,5,6,52],"xLabel":"u","yLabel":"v","equal":true,"title":{"en":"The flat plate","hi-Latn":"Seedhi plate"}}],"readouts":[{"label":"Cross lands at u","value":"33.3","tone":"bad"},{"label":"Gap from the middle","value":"-66.7","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find a homography from matches when its size is free?",
+    "back": "Each match gives two linear rows in the nine numbers. Rescale both point sets, stack the rows, and take the unit vector with the smallest result: the last singular vector. Undo the rescaling after."
+  },
+  "related": [
+    "ml-lot-corners-to-pixels",
+    "ml-two-poles-one-drone",
+    "ml-camera-votes-through-lies"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tirchhi number plate ko seedha padho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line mein `n` aur `m`, phir `n` lines mein `x y u v`, phir `m` lines mein map karne wala point `x y`.",
+      "output_format": "Har case ke liye 3 lines mein `H` ki rows, 9 decimals, phir `m` lines: $c > 0$ ke liye `1` ya `0`, aur map kiye `u` aur `v` 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `4 ≤ n ≤ 8000, the sum of n ≤ 8000`\n- `1 ≤ m ≤ 5000, the sum of m ≤ 5000`\n- `-5000 ≤ x, y, u, v ≤ 5000`\n- `with n = 4 no three points lie on a line, in the photo or on the plate`\n- `the best G is unique up to its sign, and c is clearly not 0 at the first photo point and at every point to map`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam chaar matches aur map karne ko ek point hamesha hote hain.",
+        "no_answer": "Jis point par c 0 se kam ho use flag 0 aur row 0, 0 milti hai.",
+        "multiple_answers": "H ko uske nau squares ke sum ke root se divide karte hain, aur uska sign pehle photo point par c ko positive banata hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Sum ke dono brackets $G$ ke nau numbers ke seedhe sum hain, har ek kisi pata number se multiply hua. Isliye ek match nau pata numbers ki do rows deta hai. Unhe $2n$ rows wali matrix $A$ mein jodo.",
+        "Tumhe wo unit vector $g$ chahiye jiska $\\|A g\\|$ sabse kam ho. Wo $A$ ki sabse chhoti singular value ka hai, ya 9 × 9 matrix $A^\\top A$ ki sabse chhoti eigenvalue ka.",
+        "`n = 4` par sirf 8 rows hain, isliye chhoti SVD 8 vectors deti hai aur jo chahiye wahi gayab hota hai. Rule 3 ke liye dono rescaling ko 3 × 3 matrices $S$ aur $T$ mein likho: phir $H = T^{-1} G\\, S$."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Products ki 9 × 9 table haath se jodo aur use baar baar do directions mein ghumao (Jacobi) jab tak wo diagonal na ho; sabse chhoti diagonal value jawab batati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har match ki do rows ko nau columns wali matrix mein jodo; uske 9 × 9 square ka sabse chhoti eigenvalue wala eigenvector hi G hai. Rescaling undo karo, phir size aur sign tay karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Photo mein left side 90 unchi hai aur right side 30, isliye right sira 3 guna door hai. Photo ke diagonals (325, 145) par milte hain, to wo plate ka beech (100, 25) hi hoga. x = 700 par plate ka plane vanishing line x = 550 ke paar ja chuka hai."
+            },
+            {
+              "explanation": "Chaar matches kehte hain \"do guna bada\", paanchva kehta hai (5, 5) ko (11, 10) jaana hai, (10, 10) nahi. Koi H paancho par fit nahi; rules ek chhota samjhauta dete hain jo (5, 5) ko (10.33, 10) ke paas bhejta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Left mein photo ki tirchhi plate hai jis par nau nishaan hain. Right mein wahi plate seedhi ki hui hai, nishaan wahan hain jahan mili hui matrix unhe rakhti hai. Slider badalta hai ki door wala sira kitna chhota dikhe."
+        }
+      ],
+      "revision_card": {
+        "front": "Matches se homography kaise milti hai jab uska size kuch bhi ho sakta hai?",
+        "back": "Har match nau numbers mein do linear rows deta hai. Dono point sets ko rescale karo, rows jodo, aur sabse chhota result dene wala unit vector lo: aakhri singular vector. Baad mein rescaling undo karo."
+      }
+    }
+  }
+}
