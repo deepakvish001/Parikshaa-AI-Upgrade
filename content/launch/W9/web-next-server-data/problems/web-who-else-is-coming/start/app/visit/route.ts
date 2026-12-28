@@ -2,6 +2,12 @@ import { openGate, shutGate } from "@/lib/gate";
 
 // A visitor on a slow evening. GET /visit?path=/treks/x opens that page while the slow answer is held back, and tells
 // in "first" the text that has come so far. Then the answer is let go, and "later" is the text that came after it.
+// A piece that is not finished travels hidden, and is moved to its place by a small script; until then nobody sees it.
+const seen = (html: string) =>
+  html
+    .split('<div hidden id="S:')
+    .filter((piece, i) => i === 0 || html.includes(`","S:${piece.split('"')[0]}")`))
+    .join('<div id="S:');
 const words = (html: string) =>
   html
     .replace(/<head[\s\S]*?<\/head>|<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ")
@@ -34,5 +40,5 @@ export async function GET(request: Request) {
   }
   const answer = await asked;
   if (first === "") later = await answer.text();
-  return Response.json({ status: answer.status, first: words(first), later: words(later) });
+  return Response.json({ status: answer.status, first: words(seen(first)), later: words(later) });
 }
