@@ -1,0 +1,23 @@
+import sys
+import numpy as np
+
+
+def error_rates(p_values, real, alpha):
+    return 0.0, 0.0, 0.0
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        n, alpha = int(data[at]), float(data[at + 1])
+        at += 2
+        p_values = np.array(data[at:at + n], dtype=np.float64)
+        at += n
+        real = np.array(data[at:at + n], dtype=np.int64)
+        at += n
+        one, two, power = error_rates(p_values, real, alpha)
+        print("%.6f %.6f %.6f" % (one, two, power))
+
+
+main()

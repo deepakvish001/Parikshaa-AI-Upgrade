@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-city-cuisine-table-link",
+  "version": 1,
+  "title": "Which city orders its own way?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "hypothesis-testing",
+      "contingency-table"
+    ],
+    "patterns": [
+      "outer-product",
+      "expected-counts",
+      "standardised-residual"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of testing independence in a table of counts and reading its adjusted residuals.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Hypothesis and A/B tests",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `r` and `c`, then come `r` lines of `c` counts.",
+  "output_format": "For every case one line: `S`, `df`, the row, the column and the signed `d` of the chosen cell. `S` and `d` have 6 decimals; a difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ r, c ≤ 400`\n- `the sum of r · c over all cases ≤ 100000`\n- `0 ≤ count ≤ 10000`\n- `every table has at least one order`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every table has at least one order.",
+    "no_answer": "With only one non-zero row or column the line is 0.000000 0 -1 -1 0.000000.",
+    "ties": "Sizes of d within 1e-9 are equal; the smallest row, then the smallest column.",
+    "floating": "S and d are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-totals-share.py"
+      },
+      "expect": "WA",
+      "why": "Divides the gap only by the root of the expected count, so cells in big rows and columns look calmer than they are."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-looks-for-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest signed d, so it never names a cell that has far fewer orders than expected."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-numbers-of-the-cut-table.py"
+      },
+      "expect": "WA",
+      "why": "Gives the place in the table after the empty rows and columns were taken out, not in the table as given."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-empty-lines.py"
+      },
+      "expect": "WA",
+      "why": "Uses the full shape of the table for df, though empty rows and columns bring no freedom."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3\n30 10 20\n10 30 20\n3 3\n4 4 12\n0 0 0\n16 6 8\n",
+          "expected": "20.000000 2 0 0 3.872983\n6.666667 2 0 0 -2.357023\n",
+          "explanation": "In case 1 every expected count is 20. Four cells are 10 away and their d have equal size, so the first one wins. In case 2 row 1 is left out; row 0 expects 8 in column 0 and has only 4, so d is negative."
+        },
+        {
+          "input": "2\n3 3\n10 10 10\n20 5 5\n10 15 15\n1 3\n5 7 9\n",
+          "expected": "13.194444 4 1 0 3.563483\n0.000000 0 -1 -1 0.000000\n",
+          "explanation": "In case 1 row 1 expects 12 in column 0 and has 20, the largest gap for its spread. In case 2 there is only one row, so nothing can be compared."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n3\n",
+          "note": "one cell"
+        },
+        {
+          "input": "1\n2 2\n1 0\n0 1\n",
+          "note": "two by two, only the diagonal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4\n10000 0 10000 9999\n0 10000 10000 10000\n",
+          "note": "the largest counts"
+        },
+        {
+          "input": "1\n4 1\n3\n0\n5\n1\n",
+          "note": "one column"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4\n0 0 0 0\n0 9 1 2\n0 2 8 1\n0 3 3 7\n",
+          "note": "empty first row and column: places are those of the given table"
+        },
+        {
+          "input": "1\n3 4\n0 0 0 0\n4 1 0 2\n0 0 0 0\n",
+          "note": "many rows, but only one with orders"
+        },
+        {
+          "input": "1\n3 3\n0 0 0\n0 2 4\n0 3 6\n",
+          "note": "exactly no link: every d is 0, the first kept cell is named"
+        },
+        {
+          "input": "1\n3 4\n30 30 30 30\n30 30 0 30\n30 30 30 30\n",
+          "note": "the strongest cell has too few orders"
+        },
+        {
+          "input": "1\n3 3\n500 460 40\n10 40 5\n12 9 6\n",
+          "note": "a big row hides its gap when only the expected count is used"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          4,
+          "holes"
+        ],
+        [
+          13,
+          40,
+          3,
+          6,
+          "holes"
+        ],
+        [
+          14,
+          30,
+          2,
+          5,
+          "tworow"
+        ],
+        [
+          15,
+          40,
+          5,
+          5,
+          "less"
+        ],
+        [
+          16,
+          40,
+          7,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          250,
+          400,
+          "full"
+        ],
+        [
+          22,
+          1,
+          400,
+          250,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          2,
+          60,
+          "tworow"
+        ],
+        [
+          32,
+          60,
+          30,
+          40,
+          "holes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which two small arrays are enough to know every expected count?",
+    "One column of row totals times one row of column totals gives the whole table of products at once. Take the empty rows and columns out before you divide by anything.",
+    "In a table with two rows, every column holds two cells with the same size of `d`, and rounding may put the second one in front. Take the first cell whose size reaches the maximum minus 1e-9, and turn its place back into the old row and column numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r c (r + c))",
+      "space": "O(1)",
+      "summary": "For every cell add up its row and its column again, work with exact fractions, and compare squares so that equal cells are really equal."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r c)",
+      "space": "O(r c)",
+      "summary": "Keep the non-zero rows and columns, get all expected counts from one outer product of the totals, and compute S and every d as whole tables."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of three cities and four cuisines shows in each cell the real count and the expected one. Step by step one cell lights up and its part of S appears in a second table; the last step marks the cell with the largest d.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"link","kind":"choice","label":{"en":"City and food linked?","hi-Latn":"Sheher-khaana link?"},"values":["none","weak","strong"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Pune, dosa: 15 orders, 15 expected. The part is (0) squared over 15 = 0.00.","hi-Latn":"Pune, dosa: 15 orders, ummeed 15 ki. Hissa (0) ka square bata 15 = 0.00."},"panels":[{"type":"cells","rows":[["15 / 15","15 / 15","18 / 18","12 / 12"],["20 / 20","20 / 20","24 / 24","16 / 16"],["15 / 15","15 / 15","18 / 18","12 / 12"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.00","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Pune, thali: 15 orders, 15 expected. The part is (0) squared over 15 = 0.00.","hi-Latn":"Pune, thali: 15 orders, ummeed 15 ki. Hissa (0) ka square bata 15 = 0.00."},"panels":[{"type":"cells","rows":[["15 / 15","15 / 15","18 / 18","12 / 12"],["20 / 20","20 / 20","24 / 24","16 / 16"],["15 / 15","15 / 15","18 / 18","12 / 12"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0,0,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.00","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Pune, pizza: 18 orders, 18 expected. The part is (0) squared over 18 = 0.00.","hi-Latn":"Pune, pizza: 18 orders, ummeed 18 ki. Hissa (0) ka square bata 18 = 0.00."},"panels":[{"type":"cells","rows":[["15 / 15","15 / 15","18 / 18","12 / 12"],["20 / 20","20 / 20","24 / 24","16 / 16"],["15 / 15","15 / 15","18 / 18","12 / 12"]],"tones":[[null,null,"main",null],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0,0,0,null],[null,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.00","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Pune, momo: 12 orders, 12 expected. The part is (0) squared over 12 = 0.00.","hi-Latn":"Pune, momo: 12 orders, ummeed 12 ki. Hissa (0) ka square bata 12 = 0.00."},"panels":[{"type":"cells","rows":[["15 / 15","15 / 15","18 / 18","12 / 12"],["20 / 20","20 / 20","24 / 24","16 / 16"],["15 / 15","15 / 15","18 / 18","12 / 12"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0,0,0,0],[null,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.00","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Kochi, dosa: 20 orders, 20 expected. The part is (0) squared over 20 = 0.00.","hi-Latn":"Kochi, dosa: 20 orders, ummeed 20 ki. Hissa (0) ka square bata 20 = 0.00."},"panels":[{"type":"cells","rows":[["15 / 15","15 / 15","18 / 18","12 / 12"],["20 / 20","20 / 20","24 / 24","16 / 16"],["15 / 15","15 / 15","18 / 18","12 / 12"]],"tones":[[null,null,null,null],["main",null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0,0,0,0],[0,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.00","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Kochi, thali: 20 orders, 20 expected. The part is (0) squared over 20 = 0.00.","hi-Latn":"Kochi, thali: 20 orders, ummeed 20 ki. Hissa (0) ka square bata 20 = 0.00."},"panels":[{"type":"cells","rows":[["15 / 15","15 / 15","18 / 18","12 / 12"],["20 / 20","20 / 20","24 / 24","16 / 16"],["15 / 15","15 / 15","18 / 18","12 / 12"]],"tones":[[null,null,null,null],[null,"main",null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0,0,0,0],[0,0,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.00","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Kochi, pizza: 24 orders, 24 expected. The part is (0) squared over 24 = 0.00.","hi-Latn":"Kochi, pizza: 24 orders, ummeed 24 ki. Hissa (0) ka square bata 24 = 0.00."},"panels":[{"type":"cells","rows":[["15 / 15","15 / 15","18 / 18","12 / 12"],["20 / 20","20 / 20","24 / 24","16 / 16"],["15 / 15","15 / 15","18 / 18","12 / 12"]],"tones":[[null,null,null,null],[null,null,"main",null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0,0,0,0],[0,0,0,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.00","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Kochi, momo: 16 orders, 16 expected. The part is (0) squared over 16 = 0.00.","hi-Latn":"Kochi, momo: 16 orders, ummeed 16 ki. Hissa (0) ka square bata 16 = 0.00."},"panels":[{"type":"cells","rows":[["15 / 15","15 / 15","18 / 18","12 / 12"],["20 / 20","20 / 20","24 / 24","16 / 16"],["15 / 15","15 / 15","18 / 18","12 / 12"]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0,0,0,0],[0,0,0,0],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.00","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Jaipur, dosa: 15 orders, 15 expected. The part is (0) squared over 15 = 0.00.","hi-Latn":"Jaipur, dosa: 15 orders, ummeed 15 ki. Hissa (0) ka square bata 15 = 0.00."},"panels":[{"type":"cells","rows":[["15 / 15","15 / 15","18 / 18","12 / 12"],["20 / 20","20 / 20","24 / 24","16 / 16"],["15 / 15","15 / 15","18 / 18","12 / 12"]],"tones":[[null,null,null,null],[null,null,null,null],["main",null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0,0,0,0],[0,0,0,0],[0,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.00","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Jaipur, thali: 15 orders, 15 expected. The part is (0) squared over 15 = 0.00.","hi-Latn":"Jaipur, thali: 15 orders, ummeed 15 ki. Hissa (0) ka square bata 15 = 0.00."},"panels":[{"type":"cells","rows":[["15 / 15","15 / 15","18 / 18","12 / 12"],["20 / 20","20 / 20","24 / 24","16 / 16"],["15 / 15","15 / 15","18 / 18","12 / 12"]],"tones":[[null,null,null,null],[null,null,null,null],[null,"main",null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0,0,0,0],[0,0,0,0],[0,0,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.00","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Jaipur, pizza: 18 orders, 18 expected. The part is (0) squared over 18 = 0.00.","hi-Latn":"Jaipur, pizza: 18 orders, ummeed 18 ki. Hissa (0) ka square bata 18 = 0.00."},"panels":[{"type":"cells","rows":[["15 / 15","15 / 15","18 / 18","12 / 12"],["20 / 20","20 / 20","24 / 24","16 / 16"],["15 / 15","15 / 15","18 / 18","12 / 12"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0,0,0,0],[0,0,0,0],[0,0,0,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.00","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Jaipur, momo: 12 orders, 12 expected. The part is (0) squared over 12 = 0.00.","hi-Latn":"Jaipur, momo: 12 orders, ummeed 12 ki. Hissa (0) ka square bata 12 = 0.00."},"panels":[{"type":"cells","rows":[["15 / 15","15 / 15","18 / 18","12 / 12"],["20 / 20","20 / 20","24 / 24","16 / 16"],["15 / 15","15 / 15","18 / 18","12 / 12"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"main"]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0,0,0,0],[0,0,0,0],[0,0,0,0]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.00","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Every count is the expected one: S is 0 and no cell stands out.","hi-Latn":"Har ginti ummeed ke barabar hai: S 0 hai aur koi cell alag nahi dikhta."},"panels":[{"type":"cells","rows":[["15 / 15","15 / 15","18 / 18","12 / 12"],["20 / 20","20 / 20","24 / 24","16 / 16"],["15 / 15","15 / 15","18 / 18","12 / 12"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0,0,0,0],[0,0,0,0],[0,0,0,0]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.00","tone":"main"},{"label":"largest |d|","value":"0.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pune, dosa: 17 orders, 15 expected. The part is (2) squared over 15 = 0.27.","hi-Latn":"Pune, dosa: 17 orders, ummeed 15 ki. Hissa (2) ka square bata 15 = 0.27."},"panels":[{"type":"cells","rows":[["17 / 15","14 / 15","17 / 18","12 / 12"],["19 / 20","22 / 20","24 / 24","15 / 16"],["14 / 15","14 / 15","19 / 18","13 / 12"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0.27,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.27","tone":"main"},{"label":"d of this cell","value":"0.71","tone":"second"}]},{"caption":{"en":"Pune, thali: 14 orders, 15 expected. The part is (-1) squared over 15 = 0.07.","hi-Latn":"Pune, thali: 14 orders, ummeed 15 ki. Hissa (-1) ka square bata 15 = 0.07."},"panels":[{"type":"cells","rows":[["17 / 15","14 / 15","17 / 18","12 / 12"],["19 / 20","22 / 20","24 / 24","15 / 16"],["14 / 15","14 / 15","19 / 18","13 / 12"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0.27,0.07,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.33","tone":"main"},{"label":"d of this cell","value":"-0.36","tone":"second"}]},{"caption":{"en":"Pune, pizza: 17 orders, 18 expected. The part is (-1) squared over 18 = 0.06.","hi-Latn":"Pune, pizza: 17 orders, ummeed 18 ki. Hissa (-1) ka square bata 18 = 0.06."},"panels":[{"type":"cells","rows":[["17 / 15","14 / 15","17 / 18","12 / 12"],["19 / 20","22 / 20","24 / 24","15 / 16"],["14 / 15","14 / 15","19 / 18","13 / 12"]],"tones":[[null,null,"main",null],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0.27,0.07,0.06,null],[null,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.39","tone":"main"},{"label":"d of this cell","value":"-0.34","tone":"second"}]},{"caption":{"en":"Pune, momo: 12 orders, 12 expected. The part is (0) squared over 12 = 0.00.","hi-Latn":"Pune, momo: 12 orders, ummeed 12 ki. Hissa (0) ka square bata 12 = 0.00."},"panels":[{"type":"cells","rows":[["17 / 15","14 / 15","17 / 18","12 / 12"],["19 / 20","22 / 20","24 / 24","15 / 16"],["14 / 15","14 / 15","19 / 18","13 / 12"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0.27,0.07,0.06,0],[null,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.39","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Kochi, dosa: 19 orders, 20 expected. The part is (-1) squared over 20 = 0.05.","hi-Latn":"Kochi, dosa: 19 orders, ummeed 20 ki. Hissa (-1) ka square bata 20 = 0.05."},"panels":[{"type":"cells","rows":[["17 / 15","14 / 15","17 / 18","12 / 12"],["19 / 20","22 / 20","24 / 24","15 / 16"],["14 / 15","14 / 15","19 / 18","13 / 12"]],"tones":[[null,null,null,null],["main",null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0.27,0.07,0.06,0],[0.05,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.44","tone":"main"},{"label":"d of this cell","value":"-0.33","tone":"second"}]},{"caption":{"en":"Kochi, thali: 22 orders, 20 expected. The part is (2) squared over 20 = 0.20.","hi-Latn":"Kochi, thali: 22 orders, ummeed 20 ki. Hissa (2) ka square bata 20 = 0.20."},"panels":[{"type":"cells","rows":[["17 / 15","14 / 15","17 / 18","12 / 12"],["19 / 20","22 / 20","24 / 24","15 / 16"],["14 / 15","14 / 15","19 / 18","13 / 12"]],"tones":[[null,null,null,null],[null,"main",null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0.27,0.07,0.06,0],[0.05,0.2,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.64","tone":"main"},{"label":"d of this cell","value":"0.67","tone":"second"}]},{"caption":{"en":"Kochi, pizza: 24 orders, 24 expected. The part is (0) squared over 24 = 0.00.","hi-Latn":"Kochi, pizza: 24 orders, ummeed 24 ki. Hissa (0) ka square bata 24 = 0.00."},"panels":[{"type":"cells","rows":[["17 / 15","14 / 15","17 / 18","12 / 12"],["19 / 20","22 / 20","24 / 24","15 / 16"],["14 / 15","14 / 15","19 / 18","13 / 12"]],"tones":[[null,null,null,null],[null,null,"main",null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0.27,0.07,0.06,0],[0.05,0.2,0,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.64","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Kochi, momo: 15 orders, 16 expected. The part is (-1) squared over 16 = 0.06.","hi-Latn":"Kochi, momo: 15 orders, ummeed 16 ki. Hissa (-1) ka square bata 16 = 0.06."},"panels":[{"type":"cells","rows":[["17 / 15","14 / 15","17 / 18","12 / 12"],["19 / 20","22 / 20","24 / 24","15 / 16"],["14 / 15","14 / 15","19 / 18","13 / 12"]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0.27,0.07,0.06,0],[0.05,0.2,0,0.06],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.70","tone":"main"},{"label":"d of this cell","value":"-0.36","tone":"second"}]},{"caption":{"en":"Jaipur, dosa: 14 orders, 15 expected. The part is (-1) squared over 15 = 0.07.","hi-Latn":"Jaipur, dosa: 14 orders, ummeed 15 ki. Hissa (-1) ka square bata 15 = 0.07."},"panels":[{"type":"cells","rows":[["17 / 15","14 / 15","17 / 18","12 / 12"],["19 / 20","22 / 20","24 / 24","15 / 16"],["14 / 15","14 / 15","19 / 18","13 / 12"]],"tones":[[null,null,null,null],[null,null,null,null],["main",null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0.27,0.07,0.06,0],[0.05,0.2,0,0.06],[0.07,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.77","tone":"main"},{"label":"d of this cell","value":"-0.36","tone":"second"}]},{"caption":{"en":"Jaipur, thali: 14 orders, 15 expected. The part is (-1) squared over 15 = 0.07.","hi-Latn":"Jaipur, thali: 14 orders, ummeed 15 ki. Hissa (-1) ka square bata 15 = 0.07."},"panels":[{"type":"cells","rows":[["17 / 15","14 / 15","17 / 18","12 / 12"],["19 / 20","22 / 20","24 / 24","15 / 16"],["14 / 15","14 / 15","19 / 18","13 / 12"]],"tones":[[null,null,null,null],[null,null,null,null],[null,"main",null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0.27,0.07,0.06,0],[0.05,0.2,0,0.06],[0.07,0.07,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.83","tone":"main"},{"label":"d of this cell","value":"-0.36","tone":"second"}]},{"caption":{"en":"Jaipur, pizza: 19 orders, 18 expected. The part is (1) squared over 18 = 0.06.","hi-Latn":"Jaipur, pizza: 19 orders, ummeed 18 ki. Hissa (1) ka square bata 18 = 0.06."},"panels":[{"type":"cells","rows":[["17 / 15","14 / 15","17 / 18","12 / 12"],["19 / 20","22 / 20","24 / 24","15 / 16"],["14 / 15","14 / 15","19 / 18","13 / 12"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0.27,0.07,0.06,0],[0.05,0.2,0,0.06],[0.07,0.07,0.06,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.89","tone":"main"},{"label":"d of this cell","value":"0.34","tone":"second"}]},{"caption":{"en":"Jaipur, momo: 13 orders, 12 expected. The part is (1) squared over 12 = 0.08.","hi-Latn":"Jaipur, momo: 13 orders, ummeed 12 ki. Hissa (1) ka square bata 12 = 0.08."},"panels":[{"type":"cells","rows":[["17 / 15","14 / 15","17 / 18","12 / 12"],["19 / 20","22 / 20","24 / 24","15 / 16"],["14 / 15","14 / 15","19 / 18","13 / 12"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"main"]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0.27,0.07,0.06,0],[0.05,0.2,0,0.06],[0.07,0.07,0.06,0.08]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.97","tone":"main"},{"label":"d of this cell","value":"0.39","tone":"second"}]},{"caption":{"en":"S is 0.97 with df 6. The cell furthest from no link: Pune, dosa with d = 0.71.","hi-Latn":"S 0.97 hai, df 6. Bina link se sabse door cell: Pune, dosa, jiska d = 0.71."},"panels":[{"type":"cells","rows":[["17 / 15","14 / 15","17 / 18","12 / 12"],["19 / 20","22 / 20","24 / 24","15 / 16"],["14 / 15","14 / 15","19 / 18","13 / 12"]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[0.27,0.07,0.06,0],[0.05,0.2,0,0.06],[0.07,0.07,0.06,0.08]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"0.97","tone":"main"},{"label":"largest |d|","value":"0.71","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pune, dosa: 23 orders, 15 expected. The part is (8) squared over 15 = 4.27.","hi-Latn":"Pune, dosa: 23 orders, ummeed 15 ki. Hissa (8) ka square bata 15 = 4.27."},"panels":[{"type":"cells","rows":[["23 / 15","11 / 15","14 / 18","12 / 12"],["16 / 20","28 / 20","24 / 24","12 / 16"],["11 / 15","11 / 15","22 / 18","16 / 12"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[4.27,null,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"4.27","tone":"main"},{"label":"d of this cell","value":"2.85","tone":"second"}]},{"caption":{"en":"Pune, thali: 11 orders, 15 expected. The part is (-4) squared over 15 = 1.07.","hi-Latn":"Pune, thali: 11 orders, ummeed 15 ki. Hissa (-4) ka square bata 15 = 1.07."},"panels":[{"type":"cells","rows":[["23 / 15","11 / 15","14 / 18","12 / 12"],["16 / 20","28 / 20","24 / 24","12 / 16"],["11 / 15","11 / 15","22 / 18","16 / 12"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[4.27,1.07,null,null],[null,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"5.33","tone":"main"},{"label":"d of this cell","value":"-1.43","tone":"second"}]},{"caption":{"en":"Pune, pizza: 14 orders, 18 expected. The part is (-4) squared over 18 = 0.89.","hi-Latn":"Pune, pizza: 14 orders, ummeed 18 ki. Hissa (-4) ka square bata 18 = 0.89."},"panels":[{"type":"cells","rows":[["23 / 15","11 / 15","14 / 18","12 / 12"],["16 / 20","28 / 20","24 / 24","12 / 16"],["11 / 15","11 / 15","22 / 18","16 / 12"]],"tones":[[null,null,"main",null],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[4.27,1.07,0.89,null],[null,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"6.22","tone":"main"},{"label":"d of this cell","value":"-1.35","tone":"second"}]},{"caption":{"en":"Pune, momo: 12 orders, 12 expected. The part is (0) squared over 12 = 0.00.","hi-Latn":"Pune, momo: 12 orders, ummeed 12 ki. Hissa (0) ka square bata 12 = 0.00."},"panels":[{"type":"cells","rows":[["23 / 15","11 / 15","14 / 18","12 / 12"],["16 / 20","28 / 20","24 / 24","12 / 16"],["11 / 15","11 / 15","22 / 18","16 / 12"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[4.27,1.07,0.89,0],[null,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"6.22","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Kochi, dosa: 16 orders, 20 expected. The part is (-4) squared over 20 = 0.80.","hi-Latn":"Kochi, dosa: 16 orders, ummeed 20 ki. Hissa (-4) ka square bata 20 = 0.80."},"panels":[{"type":"cells","rows":[["23 / 15","11 / 15","14 / 18","12 / 12"],["16 / 20","28 / 20","24 / 24","12 / 16"],["11 / 15","11 / 15","22 / 18","16 / 12"]],"tones":[[null,null,null,null],["main",null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[4.27,1.07,0.89,0],[0.8,null,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"7.02","tone":"main"},{"label":"d of this cell","value":"-1.33","tone":"second"}]},{"caption":{"en":"Kochi, thali: 28 orders, 20 expected. The part is (8) squared over 20 = 3.20.","hi-Latn":"Kochi, thali: 28 orders, ummeed 20 ki. Hissa (8) ka square bata 20 = 3.20."},"panels":[{"type":"cells","rows":[["23 / 15","11 / 15","14 / 18","12 / 12"],["16 / 20","28 / 20","24 / 24","12 / 16"],["11 / 15","11 / 15","22 / 18","16 / 12"]],"tones":[[null,null,null,null],[null,"main",null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[4.27,1.07,0.89,0],[0.8,3.2,null,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"10.22","tone":"main"},{"label":"d of this cell","value":"2.67","tone":"second"}]},{"caption":{"en":"Kochi, pizza: 24 orders, 24 expected. The part is (0) squared over 24 = 0.00.","hi-Latn":"Kochi, pizza: 24 orders, ummeed 24 ki. Hissa (0) ka square bata 24 = 0.00."},"panels":[{"type":"cells","rows":[["23 / 15","11 / 15","14 / 18","12 / 12"],["16 / 20","28 / 20","24 / 24","12 / 16"],["11 / 15","11 / 15","22 / 18","16 / 12"]],"tones":[[null,null,null,null],[null,null,"main",null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[4.27,1.07,0.89,0],[0.8,3.2,0,null],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"10.22","tone":"main"},{"label":"d of this cell","value":"0.00","tone":"second"}]},{"caption":{"en":"Kochi, momo: 12 orders, 16 expected. The part is (-4) squared over 16 = 1.00.","hi-Latn":"Kochi, momo: 12 orders, ummeed 16 ki. Hissa (-4) ka square bata 16 = 1.00."},"panels":[{"type":"cells","rows":[["23 / 15","11 / 15","14 / 18","12 / 12"],["16 / 20","28 / 20","24 / 24","12 / 16"],["11 / 15","11 / 15","22 / 18","16 / 12"]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[4.27,1.07,0.89,0],[0.8,3.2,0,1],[null,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"11.22","tone":"main"},{"label":"d of this cell","value":"-1.44","tone":"second"}]},{"caption":{"en":"Jaipur, dosa: 11 orders, 15 expected. The part is (-4) squared over 15 = 1.07.","hi-Latn":"Jaipur, dosa: 11 orders, ummeed 15 ki. Hissa (-4) ka square bata 15 = 1.07."},"panels":[{"type":"cells","rows":[["23 / 15","11 / 15","14 / 18","12 / 12"],["16 / 20","28 / 20","24 / 24","12 / 16"],["11 / 15","11 / 15","22 / 18","16 / 12"]],"tones":[[null,null,null,null],[null,null,null,null],["main",null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[4.27,1.07,0.89,0],[0.8,3.2,0,1],[1.07,null,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"12.29","tone":"main"},{"label":"d of this cell","value":"-1.43","tone":"second"}]},{"caption":{"en":"Jaipur, thali: 11 orders, 15 expected. The part is (-4) squared over 15 = 1.07.","hi-Latn":"Jaipur, thali: 11 orders, ummeed 15 ki. Hissa (-4) ka square bata 15 = 1.07."},"panels":[{"type":"cells","rows":[["23 / 15","11 / 15","14 / 18","12 / 12"],["16 / 20","28 / 20","24 / 24","12 / 16"],["11 / 15","11 / 15","22 / 18","16 / 12"]],"tones":[[null,null,null,null],[null,null,null,null],[null,"main",null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[4.27,1.07,0.89,0],[0.8,3.2,0,1],[1.07,1.07,null,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"13.36","tone":"main"},{"label":"d of this cell","value":"-1.43","tone":"second"}]},{"caption":{"en":"Jaipur, pizza: 22 orders, 18 expected. The part is (4) squared over 18 = 0.89.","hi-Latn":"Jaipur, pizza: 22 orders, ummeed 18 ki. Hissa (4) ka square bata 18 = 0.89."},"panels":[{"type":"cells","rows":[["23 / 15","11 / 15","14 / 18","12 / 12"],["16 / 20","28 / 20","24 / 24","12 / 16"],["11 / 15","11 / 15","22 / 18","16 / 12"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[4.27,1.07,0.89,0],[0.8,3.2,0,1],[1.07,1.07,0.89,null]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"14.24","tone":"main"},{"label":"d of this cell","value":"1.35","tone":"second"}]},{"caption":{"en":"Jaipur, momo: 16 orders, 12 expected. The part is (4) squared over 12 = 1.33.","hi-Latn":"Jaipur, momo: 16 orders, ummeed 12 ki. Hissa (4) ka square bata 12 = 1.33."},"panels":[{"type":"cells","rows":[["23 / 15","11 / 15","14 / 18","12 / 12"],["16 / 20","28 / 20","24 / 24","12 / 16"],["11 / 15","11 / 15","22 / 18","16 / 12"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"main"]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[4.27,1.07,0.89,0],[0.8,3.2,0,1],[1.07,1.07,0.89,1.33]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"15.58","tone":"main"},{"label":"d of this cell","value":"1.54","tone":"second"}]},{"caption":{"en":"S is 15.58 with df 6. The cell furthest from no link: Pune, dosa with d = 2.85.","hi-Latn":"S 15.58 hai, df 6. Bina link se sabse door cell: Pune, dosa, jiska d = 2.85."},"panels":[{"type":"cells","rows":[["23 / 15","11 / 15","14 / 18","12 / 12"],["16 / 20","28 / 20","24 / 24","12 / 16"],["11 / 15","11 / 15","22 / 18","16 / 12"]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Orders / expected","hi-Latn":"Orders / ummeed"}},{"type":"cells","rows":[[4.27,1.07,0.89,0],[0.8,3.2,0,1],[1.07,1.07,0.89,1.33]],"heat":[0,3.5],"rowNames":["Pune","Kochi","Jaipur"],"colNames":["dosa","thali","pizza","momo"],"title":{"en":"Parts of S","hi-Latn":"S ke hisse"}}],"readouts":[{"label":"S so far","value":"15.58","tone":"main"},{"label":"largest |d|","value":"2.85","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A table of counts shows a link. How do you find the cell that causes it?",
+    "back": "Divide each gap, seen minus expected, by the root of expected times (1 - row share) times (1 - column share). The largest size names the cell, its sign says too many or too few."
+  },
+  "related": [
+    "ml-two-buttons-order-rate",
+    "ml-twenty-metrics-one-lucky"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsa sheher apni marzi ka khaata hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `r` aur `c` ki line se shuru hota hai, phir `c` ginti wali `r` lines aati hain.",
+      "output_format": "Har case ke liye ek line: `S`, `df`, chune hue cell ki row, column aur sign ke saath `d`. `S` aur `d` 6 decimals ke saath; `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ r, c ≤ 400`\n- `the sum of r · c over all cases ≤ 100000`\n- `0 ≤ count ≤ 10000`\n- `every table has at least one order`",
+      "statement_rules": {
+        "output_when_empty": "Har table mein kam se kam ek order hai.",
+        "no_answer": "Sirf ek non-zero row ya column ho to line 0.000000 0 -1 -1 0.000000 hai.",
+        "ties": "1e-9 ke andar d ke sizes barabar hain; sabse chhoti row, phir sabse chhota column.",
+        "floating": "S aur d 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Har expected count jaanne ke liye kaunse do chhote arrays kaafi hain?",
+        "Row totals ka ek column guna column totals ki ek row, ek saath poora products ka table deta hai. Kisi cheez se divide karne se pehle khaali rows aur columns nikaal do.",
+        "Do rows wale table mein har column ke dono cells ka `d` size mein barabar hota hai, aur rounding doosre ko aage kar sakti hai. Wo pehla cell lo jiska size maximum minus 1e-9 tak pahunche, aur uski jagah ko purane row aur column number mein badlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cell ke liye uski row aur column phir se jodo, exact fractions mein kaam karo, aur squares compare karo taaki barabar cells sach mein barabar hon."
+        },
+        {
+          "name": "optimal",
+          "summary": "Non-zero rows aur columns rakho, totals ke ek outer product se saare expected counts lo, aur S aur har d poore tables ki tarah nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein har expected count 20 hai. Chaar cells 10 door hain aur unke d size mein barabar hain, isliye pehla jeetta hai. Case 2 mein row 1 chhodi jaati hai; row 0 ko column 0 mein 8 ki ummeed hai aur sirf 4 mile, isliye d negative hai."
+            },
+            {
+              "explanation": "Case 1 mein row 1 ko column 0 mein 12 ki ummeed hai aur 20 mile, apne failaav ke hisaab se sabse bada farq. Case 2 mein sirf ek row hai, isliye compare karne ko kuch nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen sheher aur chaar khaane ke type ka table har cell mein asli aur expected ginti dikhata hai. Ek ek kadam par ek cell chamakta hai aur S mein uska hissa doosre table mein aata hai; aakhri kadam sabse bade d wala cell dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ginti ke table mein link dikhta hai. Kaunsa cell iski wajah hai, kaise pata karein?",
+        "back": "Har farq, asli minus expected, ko expected guna (1 - row ka hissa) guna (1 - column ka hissa) ke root se divide karo. Sabse bada size cell batata hai, sign batata hai ki zyada hai ya kam."
+      }
+    }
+  }
+}

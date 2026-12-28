@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-delivery-minutes-off-claim",
+  "version": 1,
+  "title": "Is the promised delivery time true?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "hypothesis-testing",
+      "p-value"
+    ],
+    "patterns": [
+      "standard-error",
+      "z-score",
+      "two-sided-tail"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of testing a mean when the spread is known.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Hypothesis and A/B tests",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `claim` and `sigma`; then the `n` delivery times in minutes.",
+  "output_format": "For every case one line: `z` and `p`, both with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ minutes, claim ≤ 500, at most 2 decimals`\n- `0.1 ≤ sigma ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "minute",
+      "type": "float",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "claim",
+      "type": "float",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "sigma",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "never below 0.1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one delivery.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-of-one-delivery.py"
+      },
+      "expect": "WA",
+      "why": "Divides by sigma itself, as if the mean of many deliveries varied as much as one delivery."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-side.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the tail on the side that was seen, so the p-value is half of what it should be."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-sign-in-the-tail.py"
+      },
+      "expect": "WA",
+      "why": "Gives the tail a negative z when the deliveries were fast, and gets a p-value above 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n9 29 6\n31 40 28 35 33 30 37 29 34\n4 30 5\n26 29 27 28\n",
+          "expected": "2.000000 0.045500\n-1.000000 0.317311\n",
+          "explanation": "In case 1 the mean is 33 and one step is 6 / 3 = 2 minutes, so z = 4 / 2 = 2; luck gets that far about 4.6 times in 100. In case 2 the mean is 27.5 and a step is 2.5, so z = -1."
+        },
+        {
+          "input": "1\n1 20 4\n20\n",
+          "expected": "0.000000 1.000000\n",
+          "explanation": "The mean is exactly the claim. Every possible mean is at least 0 steps away, so p is 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 30 4\n36\n",
+          "note": "one delivery, late by one sigma and a half"
+        },
+        {
+          "input": "1\n1 30 8\n25.5\n",
+          "note": "one delivery, early"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 500 100\n0 0\n2 0 100\n500 500\n1 0 100\n0\n",
+          "note": "largest and smallest times and claims"
+        },
+        {
+          "input": "2\n3 30 0.1\n30.05 30.1 29.95\n3 30 100\n30 90 150\n",
+          "note": "the smallest and the largest sigma"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 32 3\n30 30 30 30\n",
+          "note": "all times equal, still a real z because sigma is known"
+        },
+        {
+          "input": "1\n4 40 10\n10 70 25 55\n",
+          "note": "times spread far from the claim but balanced around it"
+        },
+        {
+          "input": "2\n4 30 2\n45 46 44 45\n4 30 2\n15 16 14 15\n",
+          "note": "far in the tail on both sides"
+        },
+        {
+          "input": "3\n1 30 6\n32\n4 30 6\n32 32 32 32\n9 30 6\n32 32 32 32 32 32 32 32 32\n",
+          "note": "the same mean with more deliveries: a bigger z"
+        },
+        {
+          "input": "2\n5 45.5 7.5\n41 39.25 44 47 38.5\n2 45.5 7.5\n45 45.5\n",
+          "note": "fast deliveries: the sign must not reach the tail"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "fast"
+        ],
+        [
+          13,
+          30,
+          10,
+          "true"
+        ],
+        [
+          14,
+          40,
+          8,
+          "far"
+        ],
+        [
+          15,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          50,
+          12,
+          "fast"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "fast"
+        ],
+        [
+          32,
+          60,
+          800,
+          "true"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One delivery varies by `sigma`. Does the mean of many deliveries vary as much as one delivery?",
+    "Divide the gap between the mean and the claim by `sigma` over the root of `n`. That is `z`.",
+    "The tail function wants a distance, so give it the size of `z` without its sign. It already counts both sides, so do not double or halve it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Add up how far each delivery is from the claim, then divide this total by the spread of a total, sigma times the root of n."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Measure the gap between the mean and the claim in steps of sigma over root n, then read both tails of the bell beyond that distance."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten deliveries are timed one after another. Above, each time is a dot and the running mean is a line beside the claim. Below, a bell curve shows where z could land if the claim were true, with the two tails beyond our z coloured.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"claim","kind":"choice","label":{"en":"Claim in minutes","hi-Latn":"Claim, minutes mein"},"values":["28","30","33"],"start":1}],"marks":[{"type":"line","points":[[0,28],[11,28]],"tone":"second","dashed":true},{"type":"dots","points":[[1,34]],"tone":"mute","big":true},{"type":"line","points":[[0,34],[11,34]],"tone":"main"},{"type":"line","points":[[-4.5,0.00001598],[-4.275,0.0000429],[-4.05,0.0001094],[-3.825,0.0002654],[-3.6,0.0006119],[-3.375,0.001341],[-3.15,0.002794],[-2.925,0.005535],[-2.7,0.01042],[-2.475,0.01865],[-2.25,0.03174],[-2.025,0.05134],[-1.8,0.07895],[-1.575,0.1154],[-1.35,0.1604],[-1.125,0.2119],[-0.9,0.2661],[-0.675,0.3177],[-0.45,0.3605],[-0.225,0.389],[0,0.3989],[0.225,0.389],[0.45,0.3605],[0.675,0.3177],[0.9,0.2661],[1.125,0.2119],[1.35,0.1604],[1.575,0.1154],[1.8,0.07895],[2.025,0.05134],[2.25,0.03174],[2.475,0.01865],[2.7,0.01042],[2.925,0.005535],[3.15,0.002794],[3.375,0.001341],[3.6,0.0006119],[3.825,0.0002654],[4.05,0.0001094],[4.275,0.0000429],[4.5,0.00001598]],"tone":"second"},{"type":"area","points":[[1.2,0.1942],[1.75,0.08628],[2.3,0.02833],[2.85,0.006873],[3.4,0.001232],[3.95,0.0001633],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.95,0.0001633],[-3.4,0.001232],[-2.85,0.006873],[-2.3,0.02833],[-1.75,0.08628],[-1.2,0.1942]],"tone":"bad"},{"type":"segments","pairs":[[1.2,0,1.2,0.42]],"tone":"main"},{"type":"dots","points":[[1,34],[2,27]],"tone":"mute","big":true},{"type":"line","points":[[0,30.5],[11,30.5]],"tone":"main"},{"type":"area","points":[[0.7071,0.3107],[1.339,0.1627],[1.971,0.05715],[2.604,0.01346],[3.236,0.002125],[3.868,0.0002251],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.868,0.0002251],[-3.236,0.002125],[-2.604,0.01346],[-1.971,0.05715],[-1.339,0.1627],[-0.7071,0.3107]],"tone":"bad"},{"type":"segments","pairs":[[0.7071,0,0.7071,0.42]],"tone":"main"},{"type":"dots","points":[[1,34],[2,27],[3,38]],"tone":"mute","big":true},{"type":"line","points":[[0,33],[11,33]],"tone":"main"},{"type":"area","points":[[1.732,0.08902],[2.193,0.03599],[2.655,0.01176],[3.116,0.003108],[3.577,0.0006637],[4.039,0.0001146],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-4.039,0.0001146],[-3.577,0.0006637],[-3.116,0.003108],[-2.655,0.01176],[-2.193,0.03599],[-1.732,0.08902]],"tone":"bad"},{"type":"segments","pairs":[[1.732,0,1.732,0.42]],"tone":"main"},{"type":"dots","points":[[1,34],[2,27],[3,38],[4,31]],"tone":"mute","big":true},{"type":"line","points":[[0,32.5],[11,32.5]],"tone":"main"},{"type":"area","points":[[1.8,0.07895],[2.25,0.03174],[2.7,0.01042],[3.15,0.002794],[3.6,0.0006119],[4.05,0.0001094],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-4.05,0.0001094],[-3.6,0.0006119],[-3.15,0.002794],[-2.7,0.01042],[-2.25,0.03174],[-1.8,0.07895]],"tone":"bad"},{"type":"segments","pairs":[[1.8,0,1.8,0.42]],"tone":"main"},{"type":"dots","points":[[1,34],[2,27],[3,38],[4,31],[5,25]],"tone":"mute","big":true},{"type":"line","points":[[0,31],[11,31]],"tone":"main"},{"type":"area","points":[[1.342,0.1622],[1.868,0.06969],[2.394,0.0227],[2.921,0.005603],[3.447,0.001048],[3.974,0.0001487],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.974,0.0001487],[-3.447,0.001048],[-2.921,0.005603],[-2.394,0.0227],[-1.868,0.06969],[-1.342,0.1622]],"tone":"bad"},{"type":"segments","pairs":[[1.342,0,1.342,0.42]],"tone":"main"},{"type":"dots","points":[[1,34],[2,27],[3,38],[4,31],[5,25],[6,36]],"tone":"mute","big":true},{"type":"line","points":[[0,31.83],[11,31.83]],"tone":"main"},{"type":"area","points":[[1.878,0.06841],[2.315,0.02737],[2.752,0.009045],[3.189,0.00247],[3.626,0.0005571],[4.063,0.0001038],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-4.063,0.0001038],[-3.626,0.0005571],[-3.189,0.00247],[-2.752,0.009045],[-2.315,0.02737],[-1.878,0.06841]],"tone":"bad"},{"type":"segments","pairs":[[1.878,0,1.878,0.42]],"tone":"main"},{"type":"dots","points":[[1,34],[2,27],[3,38],[4,31],[5,25],[6,36],[7,33]],"tone":"mute","big":true},{"type":"line","points":[[0,32],[11,32]],"tone":"main"},{"type":"area","points":[[2.117,0.04247],[2.514,0.01693],[2.911,0.005764],[3.308,0.001676],[3.706,0.0004162],[4.103,0.00008825],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-4.103,0.00008825],[-3.706,0.0004162],[-3.308,0.001676],[-2.911,0.005764],[-2.514,0.01693],[-2.117,0.04247]],"tone":"bad"},{"type":"segments","pairs":[[2.117,0,2.117,0.42]],"tone":"main"},{"type":"dots","points":[[1,34],[2,27],[3,38],[4,31],[5,25],[6,36],[7,33],[8,40]],"tone":"mute","big":true},{"type":"area","points":[[2.828,0.007307],[3.107,0.003196],[3.386,0.001294],[3.664,0.0004846],[3.943,0.000168],[4.221,0.00005386],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-4.221,0.00005386],[-3.943,0.000168],[-3.664,0.0004846],[-3.386,0.001294],[-3.107,0.003196],[-2.828,0.007307]],"tone":"bad"},{"type":"segments","pairs":[[2.828,0,2.828,0.42]],"tone":"main"},{"type":"dots","points":[[1,34],[2,27],[3,38],[4,31],[5,25],[6,36],[7,33],[8,40],[9,29]],"tone":"mute","big":true},{"type":"line","points":[[0,32.56],[11,32.56]],"tone":"main"},{"type":"area","points":[[2.733,0.009519],[3.028,0.004076],[3.322,0.0016],[3.617,0.0005762],[3.911,0.0001902],[4.206,0.00005758],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-4.206,0.00005758],[-3.911,0.0001902],[-3.617,0.0005762],[-3.322,0.0016],[-3.028,0.004076],[-2.733,0.009519]],"tone":"bad"},{"type":"segments","pairs":[[2.733,0,2.733,0.42]],"tone":"main"},{"type":"dots","points":[[1,34],[2,27],[3,38],[4,31],[5,25],[6,36],[7,33],[8,40],[9,29],[10,35]],"tone":"mute","big":true},{"type":"line","points":[[0,32.8],[11,32.8]],"tone":"main"},{"type":"area","points":[[3.036,0.003978],[3.28,0.001841],[3.524,0.0008025],[3.768,0.0003297],[4.012,0.0001276],[4.256,0.00004652],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-4.256,0.00004652],[-4.012,0.0001276],[-3.768,0.0003297],[-3.524,0.0008025],[-3.28,0.001841],[-3.036,0.003978]],"tone":"bad"},{"type":"segments","pairs":[[3.036,0,3.036,0.42]],"tone":"main"},{"type":"line","points":[[0,30],[11,30]],"tone":"second","dashed":true},{"type":"area","points":[[0.8,0.2897],[1.417,0.1463],[2.033,0.05048],[2.65,0.01191],[3.267,0.001922],[3.883,0.000212],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.883,0.000212],[-3.267,0.001922],[-2.65,0.01191],[-2.033,0.05048],[-1.417,0.1463],[-0.8,0.2897]],"tone":"bad"},{"type":"segments","pairs":[[0.8,0,0.8,0.42]],"tone":"main"},{"type":"area","points":[[0.1414,0.395],[0.8679,0.2738],[1.594,0.1119],[2.321,0.027],[3.047,0.003843],[3.774,0.0003227],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.774,0.0003227],[-3.047,0.003843],[-2.321,0.027],[-1.594,0.1119],[-0.8679,0.2738],[-0.1414,0.395]],"tone":"bad"},{"type":"segments","pairs":[[0.1414,0,0.1414,0.42]],"tone":"main"},{"type":"area","points":[[1.039,0.2325],[1.616,0.1081],[2.193,0.03604],[2.77,0.008614],[3.346,0.001476],[3.923,0.0001814],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.923,0.0001814],[-3.346,0.001476],[-2.77,0.008614],[-2.193,0.03604],[-1.616,0.1081],[-1.039,0.2325]],"tone":"bad"},{"type":"segments","pairs":[[1.039,0,1.039,0.42]],"tone":"main"},{"type":"area","points":[[1,0.242],[1.583,0.1139],[2.167,0.03815],[2.75,0.009094],[3.333,0.001542],[3.917,0.0001861],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.917,0.0001861],[-3.333,0.001542],[-2.75,0.009094],[-2.167,0.03815],[-1.583,0.1139],[-1,0.242]],"tone":"bad"},{"type":"segments","pairs":[[1,0,1,0.42]],"tone":"main"},{"type":"area","points":[[0.4472,0.361],[1.123,0.2124],[1.798,0.07921],[2.474,0.01872],[3.149,0.002802],[3.825,0.0002659],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.825,0.0002659],[-3.149,0.002802],[-2.474,0.01872],[-1.798,0.07921],[-1.123,0.2124],[-0.4472,0.361]],"tone":"bad"},{"type":"segments","pairs":[[0.4472,0,0.4472,0.42]],"tone":"main"},{"type":"area","points":[[0.8981,0.2665],[1.498,0.1298],[2.099,0.0441],[2.699,0.01045],[3.299,0.001726],[3.9,0.0001989],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.9,0.0001989],[-3.299,0.001726],[-2.699,0.01045],[-2.099,0.0441],[-1.498,0.1298],[-0.8981,0.2665]],"tone":"bad"},{"type":"segments","pairs":[[0.8981,0,0.8981,0.42]],"tone":"main"},{"type":"area","points":[[1.058,0.2279],[1.632,0.1053],[2.206,0.03504],[2.779,0.008389],[3.353,0.001445],[3.926,0.0001792],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.926,0.0001792],[-3.353,0.001445],[-2.779,0.008389],[-2.206,0.03504],[-1.632,0.1053],[-1.058,0.2279]],"tone":"bad"},{"type":"segments","pairs":[[1.058,0,1.058,0.42]],"tone":"main"},{"type":"area","points":[[1.697,0.09452],[2.164,0.03836],[2.631,0.01251],[3.099,0.003282],[3.566,0.000692],[4.033,0.0001173],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-4.033,0.0001173],[-3.566,0.000692],[-3.099,0.003282],[-2.631,0.01251],[-2.164,0.03836],[-1.697,0.09452]],"tone":"bad"},{"type":"segments","pairs":[[1.697,0,1.697,0.42]],"tone":"main"},{"type":"area","points":[[1.533,0.1231],[2.028,0.05105],[2.522,0.01658],[3.017,0.004215],[3.511,0.0008393],[4.006,0.0001309],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-4.006,0.0001309],[-3.511,0.0008393],[-3.017,0.004215],[-2.522,0.01658],[-2.028,0.05105],[-1.533,0.1231]],"tone":"bad"},{"type":"segments","pairs":[[1.533,0,1.533,0.42]],"tone":"main"},{"type":"area","points":[[1.771,0.08316],[2.226,0.03351],[2.681,0.01098],[3.135,0.002925],[3.59,0.0006336],[4.045,0.0001116],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-4.045,0.0001116],[-3.59,0.0006336],[-3.135,0.002925],[-2.681,0.01098],[-2.226,0.03351],[-1.771,0.08316]],"tone":"bad"},{"type":"segments","pairs":[[1.771,0,1.771,0.42]],"tone":"main"},{"type":"line","points":[[0,33],[11,33]],"tone":"second","dashed":true},{"type":"area","points":[[0.2,0.391],[0.9167,0.2621],[1.633,0.1051],[2.35,0.02522],[3.067,0.00362],[3.783,0.000311],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.783,0.000311],[-3.067,0.00362],[-2.35,0.02522],[-1.633,0.1051],[-0.9167,0.2621],[-0.2,0.391]],"tone":"bad"},{"type":"segments","pairs":[[0.2,0,0.2,0.42]],"tone":"main"},{"type":"segments","pairs":[[-0.7071,0,-0.7071,0.42]],"tone":"main"},{"type":"area","points":[[0,0.3989],[0.75,0.3011],[1.5,0.1295],[2.25,0.03174],[3,0.004432],[3.75,0.0003526],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.75,0.0003526],[-3,0.004432],[-2.25,0.03174],[-1.5,0.1295],[-0.75,0.3011],[0,0.3989]],"tone":"bad"},{"type":"segments","pairs":[[0,0,0,0.42]],"tone":"main"},{"type":"segments","pairs":[[-0.2,0,-0.2,0.42]],"tone":"main"},{"type":"area","points":[[0.8944,0.2674],[1.495,0.1304],[2.096,0.04433],[2.697,0.0105],[3.298,0.001733],[3.899,0.0001994],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.899,0.0001994],[-3.298,0.001733],[-2.697,0.0105],[-2.096,0.04433],[-1.495,0.1304],[-0.8944,0.2674]],"tone":"bad"},{"type":"segments","pairs":[[-0.8944,0,-0.8944,0.42]],"tone":"main"},{"type":"area","points":[[0.5715,0.3388],[1.226,0.1881],[1.881,0.06801],[2.536,0.01602],[3.191,0.002457],[3.845,0.0002456],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.845,0.0002456],[-3.191,0.002457],[-2.536,0.01602],[-1.881,0.06801],[-1.226,0.1881],[-0.5715,0.3388]],"tone":"bad"},{"type":"segments","pairs":[[-0.5715,0,-0.5715,0.42]],"tone":"main"},{"type":"area","points":[[0.5292,0.3468],[1.191,0.1963],[1.853,0.0717],[2.515,0.0169],[3.176,0.002571],[3.838,0.0002523],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.838,0.0002523],[-3.176,0.002571],[-2.515,0.0169],[-1.853,0.0717],[-1.191,0.1963],[-0.5292,0.3468]],"tone":"bad"},{"type":"segments","pairs":[[-0.5292,0,-0.5292,0.42]],"tone":"main"},{"type":"area","points":[[0.2667,0.385],[0.9722,0.2487],[1.678,0.09765],[2.383,0.02331],[3.089,0.003381],[3.794,0.0002982],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.794,0.0002982],[-3.089,0.003381],[-2.383,0.02331],[-1.678,0.09765],[-0.9722,0.2487],[-0.2667,0.385]],"tone":"bad"},{"type":"segments","pairs":[[-0.2667,0,-0.2667,0.42]],"tone":"main"},{"type":"area","points":[[0.1265,0.3958],[0.8554,0.2767],[1.584,0.1137],[2.313,0.02747],[3.042,0.003902],[3.771,0.0003257],[4.5,0.00001598]],"tone":"bad"},{"type":"area","points":[[-4.5,0.00001598],[-3.771,0.0003257],[-3.042,0.003902],[-2.313,0.02747],[-1.584,0.1137],[-0.8554,0.2767],[-0.1265,0.3958]],"tone":"bad"},{"type":"segments","pairs":[[-0.1265,0,-0.1265,0.42]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"After 1 time the mean is 34.00. Luck alone gets this far from 28 in 23.0% of tries.","hi-Latn":"1 time ke baad mean 34.00 hai. Sirf kismat 28 se itna door 23.0% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[0,1,2],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,4,5,6],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"34.00","tone":"main"},{"label":"z","value":"1.20","tone":"main"},{"label":"p-value","value":"0.2301","tone":"bad"}]},{"caption":{"en":"After 2 times the mean is 30.50. Luck alone gets this far from 28 in 48.0% of tries.","hi-Latn":"2 time ke baad mean 30.50 hai. Sirf kismat 28 se itna door 48.0% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[0,7,8],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,9,10,11],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"30.50","tone":"main"},{"label":"z","value":"0.71","tone":"main"},{"label":"p-value","value":"0.4795","tone":"bad"}]},{"caption":{"en":"After 3 times the mean is 33.00. Luck alone gets this far from 28 in 8.3% of tries.","hi-Latn":"3 time ke baad mean 33.00 hai. Sirf kismat 28 se itna door 8.3% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[0,12,13],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,14,15,16],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"33.00","tone":"main"},{"label":"z","value":"1.73","tone":"main"},{"label":"p-value","value":"0.0833","tone":"bad"}]},{"caption":{"en":"After 4 times the mean is 32.50. Luck alone gets this far from 28 in 7.2% of tries.","hi-Latn":"4 time ke baad mean 32.50 hai. Sirf kismat 28 se itna door 7.2% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[0,17,18],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,19,20,21],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"32.50","tone":"main"},{"label":"z","value":"1.80","tone":"main"},{"label":"p-value","value":"0.0719","tone":"bad"}]},{"caption":{"en":"After 5 times the mean is 31.00. Luck alone gets this far from 28 in 18.0% of tries.","hi-Latn":"5 time ke baad mean 31.00 hai. Sirf kismat 28 se itna door 18.0% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[0,22,23],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,24,25,26],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"31.00","tone":"main"},{"label":"z","value":"1.34","tone":"main"},{"label":"p-value","value":"0.1797","tone":"bad"}]},{"caption":{"en":"After 6 times the mean is 31.83. Luck alone gets this far from 28 in 6.0% of tries.","hi-Latn":"6 time ke baad mean 31.83 hai. Sirf kismat 28 se itna door 6.0% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[0,27,28],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,29,30,31],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"31.83","tone":"main"},{"label":"z","value":"1.88","tone":"main"},{"label":"p-value","value":"0.0604","tone":"bad"}]},{"caption":{"en":"After 7 times the mean is 32.00. Luck alone gets this far from 28 in 3.4% of tries.","hi-Latn":"7 time ke baad mean 32.00 hai. Sirf kismat 28 se itna door 3.4% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[0,32,33],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,34,35,36],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"32.00","tone":"main"},{"label":"z","value":"2.12","tone":"main"},{"label":"p-value","value":"0.0343","tone":"bad"}]},{"caption":{"en":"After 8 times the mean is 33.00. Luck alone gets this far from 28 in 0.5% of tries.","hi-Latn":"8 time ke baad mean 33.00 hai. Sirf kismat 28 se itna door 0.5% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[0,37,13],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,38,39,40],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"33.00","tone":"main"},{"label":"z","value":"2.83","tone":"main"},{"label":"p-value","value":"0.0047","tone":"bad"}]},{"caption":{"en":"After 9 times the mean is 32.56. Luck alone gets this far from 28 in 0.6% of tries.","hi-Latn":"9 time ke baad mean 32.56 hai. Sirf kismat 28 se itna door 0.6% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[0,41,42],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,43,44,45],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"32.56","tone":"main"},{"label":"z","value":"2.73","tone":"main"},{"label":"p-value","value":"0.0063","tone":"bad"}]},{"caption":{"en":"After 10 times the mean is 32.80. Luck alone gets this far from 28 in 0.2% of tries.","hi-Latn":"10 time ke baad mean 32.80 hai. Sirf kismat 28 se itna door 0.2% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[0,46,47],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,48,49,50],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"32.80","tone":"main"},{"label":"z","value":"3.04","tone":"main"},{"label":"p-value","value":"0.0024","tone":"bad"}]}]},{"frames":[{"caption":{"en":"After 1 time the mean is 34.00. Luck alone gets this far from 30 in 42.4% of tries.","hi-Latn":"1 time ke baad mean 34.00 hai. Sirf kismat 30 se itna door 42.4% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[51,1,2],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,52,53,54],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"34.00","tone":"main"},{"label":"z","value":"0.80","tone":"main"},{"label":"p-value","value":"0.4237","tone":"bad"}]},{"caption":{"en":"After 2 times the mean is 30.50. Luck alone gets this far from 30 in 88.8% of tries.","hi-Latn":"2 time ke baad mean 30.50 hai. Sirf kismat 30 se itna door 88.8% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[51,7,8],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,55,56,57],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"30.50","tone":"main"},{"label":"z","value":"0.14","tone":"main"},{"label":"p-value","value":"0.8875","tone":"bad"}]},{"caption":{"en":"After 3 times the mean is 33.00. Luck alone gets this far from 30 in 29.9% of tries.","hi-Latn":"3 time ke baad mean 33.00 hai. Sirf kismat 30 se itna door 29.9% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[51,12,13],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,58,59,60],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"33.00","tone":"main"},{"label":"z","value":"1.04","tone":"main"},{"label":"p-value","value":"0.2987","tone":"bad"}]},{"caption":{"en":"After 4 times the mean is 32.50. Luck alone gets this far from 30 in 31.7% of tries.","hi-Latn":"4 time ke baad mean 32.50 hai. Sirf kismat 30 se itna door 31.7% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[51,17,18],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,61,62,63],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"32.50","tone":"main"},{"label":"z","value":"1.00","tone":"main"},{"label":"p-value","value":"0.3173","tone":"bad"}]},{"caption":{"en":"After 5 times the mean is 31.00. Luck alone gets this far from 30 in 65.5% of tries.","hi-Latn":"5 time ke baad mean 31.00 hai. Sirf kismat 30 se itna door 65.5% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[51,22,23],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,64,65,66],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"31.00","tone":"main"},{"label":"z","value":"0.45","tone":"main"},{"label":"p-value","value":"0.6547","tone":"bad"}]},{"caption":{"en":"After 6 times the mean is 31.83. Luck alone gets this far from 30 in 36.9% of tries.","hi-Latn":"6 time ke baad mean 31.83 hai. Sirf kismat 30 se itna door 36.9% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[51,27,28],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,67,68,69],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"31.83","tone":"main"},{"label":"z","value":"0.90","tone":"main"},{"label":"p-value","value":"0.3691","tone":"bad"}]},{"caption":{"en":"After 7 times the mean is 32.00. Luck alone gets this far from 30 in 29.0% of tries.","hi-Latn":"7 time ke baad mean 32.00 hai. Sirf kismat 30 se itna door 29.0% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[51,32,33],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,70,71,72],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"32.00","tone":"main"},{"label":"z","value":"1.06","tone":"main"},{"label":"p-value","value":"0.2899","tone":"bad"}]},{"caption":{"en":"After 8 times the mean is 33.00. Luck alone gets this far from 30 in 9.0% of tries.","hi-Latn":"8 time ke baad mean 33.00 hai. Sirf kismat 30 se itna door 9.0% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[51,37,13],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,73,74,75],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"33.00","tone":"main"},{"label":"z","value":"1.70","tone":"main"},{"label":"p-value","value":"0.0897","tone":"bad"}]},{"caption":{"en":"After 9 times the mean is 32.56. Luck alone gets this far from 30 in 12.5% of tries.","hi-Latn":"9 time ke baad mean 32.56 hai. Sirf kismat 30 se itna door 12.5% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[51,41,42],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,76,77,78],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"32.56","tone":"main"},{"label":"z","value":"1.53","tone":"main"},{"label":"p-value","value":"0.1252","tone":"bad"}]},{"caption":{"en":"After 10 times the mean is 32.80. Luck alone gets this far from 30 in 7.7% of tries.","hi-Latn":"10 time ke baad mean 32.80 hai. Sirf kismat 30 se itna door 7.7% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[51,46,47],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,79,80,81],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"32.80","tone":"main"},{"label":"z","value":"1.77","tone":"main"},{"label":"p-value","value":"0.0766","tone":"bad"}]}]},{"frames":[{"caption":{"en":"After 1 time the mean is 34.00. Luck alone gets this far from 33 in 84.1% of tries.","hi-Latn":"1 time ke baad mean 34.00 hai. Sirf kismat 33 se itna door 84.1% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[82,1,2],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,83,84,85],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"34.00","tone":"main"},{"label":"z","value":"0.20","tone":"main"},{"label":"p-value","value":"0.8415","tone":"bad"}]},{"caption":{"en":"After 2 times the mean is 30.50. Luck alone gets this far from 33 in 48.0% of tries.","hi-Latn":"2 time ke baad mean 30.50 hai. Sirf kismat 33 se itna door 48.0% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[82,7,8],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,9,10,86],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"30.50","tone":"main"},{"label":"z","value":"-0.71","tone":"main"},{"label":"p-value","value":"0.4795","tone":"bad"}]},{"caption":{"en":"After 3 times the mean is 33.00. Luck alone gets this far from 33 in 100.0% of tries.","hi-Latn":"3 time ke baad mean 33.00 hai. Sirf kismat 33 se itna door 100.0% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[82,12,13],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,87,88,89],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"33.00","tone":"main"},{"label":"z","value":"0.00","tone":"main"},{"label":"p-value","value":"1.0000","tone":"bad"}]},{"caption":{"en":"After 4 times the mean is 32.50. Luck alone gets this far from 33 in 84.1% of tries.","hi-Latn":"4 time ke baad mean 32.50 hai. Sirf kismat 33 se itna door 84.1% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[82,17,18],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,83,84,90],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"32.50","tone":"main"},{"label":"z","value":"-0.20","tone":"main"},{"label":"p-value","value":"0.8415","tone":"bad"}]},{"caption":{"en":"After 5 times the mean is 31.00. Luck alone gets this far from 33 in 37.1% of tries.","hi-Latn":"5 time ke baad mean 31.00 hai. Sirf kismat 33 se itna door 37.1% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[82,22,23],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,91,92,93],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"31.00","tone":"main"},{"label":"z","value":"-0.89","tone":"main"},{"label":"p-value","value":"0.3711","tone":"bad"}]},{"caption":{"en":"After 6 times the mean is 31.83. Luck alone gets this far from 33 in 56.8% of tries.","hi-Latn":"6 time ke baad mean 31.83 hai. Sirf kismat 33 se itna door 56.8% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[82,27,28],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,94,95,96],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"31.83","tone":"main"},{"label":"z","value":"-0.57","tone":"main"},{"label":"p-value","value":"0.5676","tone":"bad"}]},{"caption":{"en":"After 7 times the mean is 32.00. Luck alone gets this far from 33 in 59.7% of tries.","hi-Latn":"7 time ke baad mean 32.00 hai. Sirf kismat 33 se itna door 59.7% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[82,32,33],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,97,98,99],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"32.00","tone":"main"},{"label":"z","value":"-0.53","tone":"main"},{"label":"p-value","value":"0.5967","tone":"bad"}]},{"caption":{"en":"After 8 times the mean is 33.00. Luck alone gets this far from 33 in 100.0% of tries.","hi-Latn":"8 time ke baad mean 33.00 hai. Sirf kismat 33 se itna door 100.0% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[82,37,13],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,87,88,89],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"33.00","tone":"main"},{"label":"z","value":"0.00","tone":"main"},{"label":"p-value","value":"1.0000","tone":"bad"}]},{"caption":{"en":"After 9 times the mean is 32.56. Luck alone gets this far from 33 in 79.0% of tries.","hi-Latn":"9 time ke baad mean 32.56 hai. Sirf kismat 33 se itna door 79.0% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[82,41,42],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,100,101,102],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"32.56","tone":"main"},{"label":"z","value":"-0.27","tone":"main"},{"label":"p-value","value":"0.7897","tone":"bad"}]},{"caption":{"en":"After 10 times the mean is 32.80. Luck alone gets this far from 33 in 89.9% of tries.","hi-Latn":"10 time ke baad mean 32.80 hai. Sirf kismat 33 se itna door 89.9% baar pahunchti hai."},"panels":[{"type":"plot","x":[0,11],"y":[20,44],"marks":[82,46,47],"xLabel":"delivery","yLabel":"minutes","title":{"en":"Dashed: claim. Full line: our mean","hi-Latn":"Dashed: claim. Poori line: hamara mean"}},{"type":"plot","x":[-4.5,4.5],"y":[0,0.45],"marks":[3,103,104,105],"xLabel":"z","title":{"en":"If the claim is true: where z lands","hi-Latn":"Claim sach ho to z kahan girta hai"}}],"readouts":[{"label":"mean","value":"32.80","tone":"main"},{"label":"z","value":"-0.13","tone":"main"},{"label":"p-value","value":"0.8993","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does a p-value of 0.03 tell you when you test a promised mean?",
+    "back": "If the promise were true, luck alone would give a mean at least this far away, on either side, 3 times in 100. It is not the chance that the promise is true."
+  },
+  "related": [
+    "ml-false-alarm-missed-win",
+    "ml-two-buttons-order-rate"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya delivery ka vaada sach hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `claim` aur `sigma`; phir `n` delivery times, minutes mein.",
+      "output_format": "Har case ke liye ek line: `z` aur `p`, dono 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ minutes, claim ≤ 500, at most 2 decimals`\n- `0.1 ≤ sigma ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek delivery hamesha hoti hai.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Ek delivery `sigma` jitna badalti hai. Kya bahut saari deliveries ka mean bhi utna hi badalta hai?",
+        "Mean aur claim ke farq ko `sigma` bata `n` ke root se divide karo. Yahi `z` hai.",
+        "Tail wale function ko doori chahiye, isliye use `z` bina sign ke do. Wo dono taraf pehle se ginta hai, isliye na double karo na aadha."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har delivery claim se kitni door hai, wo jodo, phir is total ko total ke failaav se divide karo: sigma guna root n."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mean aur claim ka farq sigma bata root n ke kadmon mein naapo, phir us doori ke bahar bell ki dono tails padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein mean 33 hai aur ek kadam 6 / 3 = 2 minutes ka, isliye z = 4 / 2 = 2; kismat itna door 100 mein kareeb 4.6 baar jaati hai. Case 2 mein mean 27.5 hai aur kadam 2.5 ka, isliye z = -1."
+            },
+            {
+              "explanation": "Mean theek claim ke barabar hai. Har mumkin mean kam se kam 0 kadam door hai, isliye p 1 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das deliveries ek ke baad ek naapi jaati hain. Upar har time ek dot hai aur ab tak ka mean claim ke paas ek line hai. Neeche bell curve dikhata hai ki claim sach ho to z kahan gir sakta hai, aur hamare z ke bahar ki dono tails rangi hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Vaade ke mean ko test karte waqt 0.03 ki p-value kya batati hai?",
+        "back": "Agar vaada sach hota, to sirf kismat se mean kam se kam itna door, kisi bhi taraf, 100 mein 3 baar aata. Ye vaade ke sach hone ka chance nahi hai."
+      }
+    }
+  }
+}
