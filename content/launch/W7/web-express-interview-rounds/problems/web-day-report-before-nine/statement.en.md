@@ -1,4 +1,4 @@
-Every morning the manager of a Nagpur bus depot opens yesterday's report. It must be there before nine, but each month it takes longer: for every trip the program asks the store again and again. **Rewrite `dayReport(day)` in `report.js`** so that one report makes **at most 4 calls to the store**, for 3 trips or 300.
+Every morning a Nagpur bus depot's manager opens yesterday's report. It must be there before nine, but takes longer each month: every trip asks the store again and again. **Rewrite `dayReport(day)` in `report.js`** so that one report makes **at most 4 calls to the store**, for 3 trips or 300.
 
 `GET /report?day=2026-11-13` must answer exactly as it does today:
 
@@ -15,6 +15,6 @@ Every morning the manager of a Nagpur bus depot opens yesterday's report. It mus
 - `conductors` has one row for each **id**, most money first; if equal, the one whose trip comes first.
 - A day without trips: zeros and empty lists.
 
-Each report reads everything again: a sale made, or a name corrected, a moment ago is in it.
+Each report reads everything again: a sale or a corrected name of a moment ago is in it.
 
-`store.js` has functions that take many ids; see there what they give back. Read only through the functions of this file, never `data.json`. `GET /calls` says how many calls the last report made. `server.js` listens on `process.env.PORT`. You may use `express`.
+`store.js` has functions that take many ids; see what they give back. Read only through the functions of this file, never `data.json`. `GET /calls` says how many calls the last report made. `server.js` listens on `process.env.PORT`. You may use `express`.

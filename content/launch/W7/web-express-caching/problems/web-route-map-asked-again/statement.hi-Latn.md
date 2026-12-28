@@ -1,10 +1,10 @@
-Pune ke bus stops ki screens har minute apna route map maangti hain. Map mahine me do baar badalta hai, phir bhi har baar naya draw hota hai, aur draw karna mehnga hai. **`answer.js` me `answerMap` likho**, jo `GET /maps/:route` ka jawab deta hai. `maps.js` me `stamp(route)` hai, jaldi wala, aur `draw(route, kind)`, dheere wala.
+Pune ke bus stops ki screens har minute apna route map maangti hain. Map mahine me do baar badalta hai, phir bhi har baar naya draw hota hai, jo mehnga hai. **`answer.js` me `answerMap` likho**, jo `GET /maps/:route` ka jawab deta hai. `maps.js` me `stamp(route)` hai, jaldi wala, aur `draw(route, kind)`, dheere wala.
 
-**Kaun sa kind.** `Accept` tay karta hai: `application/json` ya `image/svg+xml`. Jo kuch bhi le leta hai use JSON. Jo dono me se kuch nahi leta use `406` aur `{"error": "..."}`. Unknown route: `404` aur `{"error": "No such route"}`.
+**Kaun sa kind.** `Accept` tay karta hai: `application/json` ya `image/svg+xml`. Kuch bhi chalega: JSON. Dono nahi chalenge: `406` aur `{"error": "..."}`. Unknown route: `404` aur `{"error": "No such route"}`.
 
 **Har `200` aur `304`** ke saath jaata hai
 
-- `ETag`: aisa tag jo double quote se shuru aur khatam ho. Map ke har badlaav par ye badalta hai, ek second me do badlaav hon tab bhi, aur JSON aur SVG ke tags alag hote hain.
+- `ETag`: double quotes me ek tag. Map ke har badlaav par ye badalta hai, ek second me do badlaav hon tab bhi, aur JSON aur SVG ke tags alag hote hain.
 - `Last-Modified`: stamp ka `changedAt`, HTTP date ki tarah
 - `Cache-Control: no-cache`, aur ek `Vary` jisme `Accept` ho
 
