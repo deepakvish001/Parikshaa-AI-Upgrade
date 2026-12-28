@@ -1,0 +1,452 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-linear-attention-moving-window",
+  "version": 1,
+  "title": "Totals over the last few thousand tokens",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2320,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "linear-attention",
+      "numerical-stability"
+    ],
+    "patterns": [
+      "sliding-window",
+      "block-prefix-suffix",
+      "linear-attention"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own input rule, numbers and tests; the classic ideas are linear attention and window sums from block prefix and suffix sums (the van Herk trick).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention variants",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n w d e seed step`. When `seed` is 0, `n` rows of `F`, `n` rows of `G` and `n` rows of `V` follow. Otherwise nothing follows.",
+  "output_format": "For every case the outputs of the tokens `step - 1`, `2 · step - 1`, … and of the last token, one line each, `e` numbers with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200000`, and the sum of `n` over all cases is at most `200000`; with `seed = 0` it is at most `5000`\n- `1 ≤ w ≤ 200000`; `w` may be larger than `n`\n- `1 ≤ d, e ≤ 2`, `0 ≤ seed ≤ 1000000`, `1 ≤ step ≤ n`\n- every feature is from `1e-9` to `1e9`, every number of `V` from `-100` to `100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "the sum over all cases is at most 200000"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "seed",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every token hears itself and all features are positive, so no denominator is 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, also where the window holds only tiny features after huge ones."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-subtracts-two-running-totals.py"
+      },
+      "expect": "WA",
+      "why": "Takes the running total before the window away from the one at its end; once a huge feature is in both, the tiny ones are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-newest-block.py"
+      },
+      "expect": "WA",
+      "why": "Uses the sum from the start of the current block alone and forgets the part of the window that lies in the block before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-number-in-the-denominator.py"
+      },
+      "expect": "WA",
+      "why": "Adds 0.000001 to the denominator to be safe, which wipes out scores that are honestly as small as 1e-18."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-one-too-long.py"
+      },
+      "expect": "WA",
+      "why": "Starts the window at t - w, so it hears w + 1 tokens."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sums-every-window-again.py"
+      },
+      "expect": "TLE",
+      "why": "Goes over all w tokens again for each of the n outputs, 15 billion steps in the largest test."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 1 1 0 1\n1\n1\n1\n5\n1e9\n1e-9\n2e-9\n1e-9\n5\n10\n40\n100\n",
+          "expected": "5.000000\n5.000000\n30.000000\n60.000000\n",
+          "explanation": "Token 1 still hears the huge feature of token 0, so its output stays 5. For token 2 only the features 1e-9 and 2e-9 count: (10 + 2 · 40) / 3 = 30. Then (2 · 40 + 100) / 3 = 60."
+        },
+        {
+          "input": "2\n3 10 2 1 0 2\n1 1\n1 2\n3 1\n1 0.5\n2 1\n1 4\n6\n9\n12\n2 1 1 2 0 1\n0.001\n1000\n7\n0.2\n1 2\n3 -4\n",
+          "expected": "8.000000\n9.600000\n1.000000 2.000000\n3.000000 -4.000000\n",
+          "explanation": "Case 1 prints tokens 1 and 2; its window is longer than the text. Token 1 has the scores 2 and 4: (2 · 6 + 4 · 9) / 6 = 8. Token 2 has 3.5, 7 and 7: 168 / 17.5 = 9.6. In case 2 each token hears only itself."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0 1\n1e-9\n1e-9\n-100\n",
+          "note": "one token"
+        },
+        {
+          "input": "1\n1 200000 2 2 0 1\n1e9 1e-9\n1e-9 1e9\n12.5 -0.5\n",
+          "note": "one token, a window far too long"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3 1 1 0 1\n1e9\n1e9\n1e9\n1e9\n1e9\n1e9\n1e-9\n1e-9\n1e-9\n3e-9\n-100\n100\n50\n-50\n1\n",
+          "note": "the largest feature leaves, the smallest stay"
+        },
+        {
+          "input": "1\n4 4 1 2 0 1\n1\n2\n3\n4\n1\n1\n2\n4\n1 -1\n2 -2\n3 -3\n4 -4\n",
+          "note": "the window is as long as the text"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 2 1 0 1\n1 1\n1e-9 1e9\n5 5\n2 3\n1e9 1e9\n1e-9 1e-9\n1 1\n7 1e-5\n5\n-6\n7\n-8\n",
+          "note": "a window of one token: the values themselves"
+        },
+        {
+          "input": "1\n7 3 1 1 0 1\n1\n1\n1\n1\n1\n1\n1\n1\n2\n3\n4\n5\n6\n7\n10\n20\n30\n40\n50\n60\n70\n",
+          "note": "the text ends in the middle of a block"
+        },
+        {
+          "input": "1\n6 3 1 1 0 1\n1\n1\n1\n1\n1\n1\n6\n5\n4\n3\n2\n1\n-10\n20\n-30\n40\n-50\n60\n",
+          "note": "the text ends exactly with a block"
+        },
+        {
+          "input": "1\n5 2 2 1 0 1\n1e-9 1e9\n1e-9 1e9\n1e-9 1e9\n1e-9 1e9\n1e-9 1e9\n1e9 1e9\n1e9 1e-9\n1e-9 2e-9\n1e9 1e-9\n1e-9 5e-9\n10\n-20\n30\n-40\n50\n",
+          "note": "huge in one feature, tiny in the other, and the query cares for the tiny one"
+        },
+        {
+          "input": "1\n8 4 1 1 0 3\n1\n2\n3\n4\n5\n6\n7\n8\n1e8\n1\n1e-8\n1e4\n1e-9\n1e-6\n1e-7\n1e-9\n1\n-2\n3\n-4\n5\n-6\n7\n-8\n",
+          "note": "only some tokens are printed, the last one always"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          4,
+          "fall"
+        ],
+        [
+          13,
+          40,
+          12,
+          4,
+          "spike"
+        ],
+        [
+          14,
+          40,
+          12,
+          15,
+          "even"
+        ],
+        [
+          15,
+          20,
+          60,
+          12,
+          "fall"
+        ],
+        [
+          16,
+          20,
+          3,
+          9,
+          "madesmall"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200000,
+          100000,
+          "made"
+        ],
+        [
+          22,
+          40,
+          5000,
+          3000,
+          "madesmall"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          200000,
+          99999,
+          "made"
+        ],
+        [
+          32,
+          1,
+          200000,
+          70001,
+          "made"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "As with plain running totals, you need window sums of $g_s$ and of $g_s$ times $v_s$. A float has about 16 digits. What is left of a sum near $10^{9}$ after you take its huge part away again?",
+    "So never subtract. Cut the text into blocks of `w` tokens. How many blocks can one window touch?",
+    "A window is the end of one block and the start of the next. Work out sums from each block's start and sums towards each block's end, both with `cumsum`, and add one of each. A window that is exactly one block needs only one of them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · w · (d + e))",
+      "space": "O(n · (d + e))",
+      "summary": "For each printed token go over its window from scratch and add up scores and scored values."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d · e)",
+      "space": "O(n · d · e)",
+      "summary": "Cut the tokens into blocks of w; every window is a block's end plus the next block's start, so one suffix sum plus one prefix sum gives it without any subtraction."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve tokens as bars, the height being the power of ten of the key feature. The window slides over them as Play runs. The table below holds each heard token's share. A control sets the window's length.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"window","kind":"choice","label":{"en":"Window length","hi-Latn":"Window ki lambai"},"values":["3","5"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The window holds t1 to t1. The strongest is t1 with share 1.00, so the output is 30.00.","hi-Latn":"Window mein t1 se t1 hain. Sabse bhaari t1 hai, hissa 1.00, isliye output 30.00 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["1.00","","","","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"100","tone":"main"},{"label":"Sum that has left","value":"0","tone":"bad"},{"label":"Output","value":"30.00","tone":"good"}]},{"caption":{"en":"The window holds t1 to t2. The strongest is t2 with share 1.00, so the output is -80.00.","hi-Latn":"Window mein t1 se t2 hain. Sabse bhaari t2 hai, hissa 1.00, isliye output -80.00 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["0.00","1.00","","","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["second","good",null,null,null,null,null,null,null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1e+09","tone":"main"},{"label":"Sum that has left","value":"0","tone":"bad"},{"label":"Output","value":"-80.00","tone":"good"}]},{"caption":{"en":"The window holds t1 to t3. The strongest is t2 with share 1.00, so the output is -80.00.","hi-Latn":"Window mein t1 se t3 hain. Sabse bhaari t2 hai, hissa 1.00, isliye output -80.00 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["0.00","1.00","0.00","","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["second","good","second",null,null,null,null,null,null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1e+09","tone":"main"},{"label":"Sum that has left","value":"0","tone":"bad"},{"label":"Output","value":"-80.00","tone":"good"}]},{"caption":{"en":"The window holds t2 to t4. The strongest is t2 with share 0.91, so the output is -71.82.","hi-Latn":"Window mein t2 se t4 hain. Sabse bhaari t2 hai, hissa 0.91, isliye output -71.82 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","0.91","0.00","0.09","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,"good","second","second",null,null,null,null,null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1.1e+09","tone":"main"},{"label":"Sum that has left","value":"100","tone":"bad"},{"label":"Output","value":"-71.82","tone":"good"}]},{"caption":{"en":"The window holds t3 to t5. The strongest is t4 with share 1.00, so the output is 10.00.","hi-Latn":"Window mein t3 se t5 hain. Sabse bhaari t4 hai, hissa 1.00, isliye output 10.00 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","mute","second","second","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","","0.00","1.00","0.00","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,"second","good","second",null,null,null,null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1e+08","tone":"main"},{"label":"Sum that has left","value":"1e+09","tone":"bad"},{"label":"Output","value":"10.00","tone":"good"}]},{"caption":{"en":"The window holds t4 to t6. The strongest is t4 with share 1.00, so the output is 10.00.","hi-Latn":"Window mein t4 se t6 hain. Sabse bhaari t4 hai, hissa 1.00, isliye output 10.00 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","mute","mute","second","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","","","1.00","0.00","0.00","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,"good","second","second",null,null,null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1e+08","tone":"main"},{"label":"Sum that has left","value":"1e+09","tone":"bad"},{"label":"Output","value":"10.00","tone":"good"}]},{"caption":{"en":"The window holds t5 to t7. The strongest is t5 with share 0.99, so the output is 59.21.","hi-Latn":"Window mein t5 se t7 hain. Sabse bhaari t5 hai, hissa 0.99, isliye output 59.21 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","mute","mute","mute","second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","","","","0.99","0.01","0.00","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,"good","second","second",null,null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"0.00101","tone":"main"},{"label":"Sum that has left","value":"1.1e+09","tone":"bad"},{"label":"Output","value":"59.21","tone":"good"}]},{"caption":{"en":"The window holds t6 to t8. The strongest is t6 with share 0.91, so the output is -15.90.","hi-Latn":"Window mein t6 se t8 hain. Sabse bhaari t6 hai, hissa 0.91, isliye output -15.90 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","mute","mute","mute","mute","second","second","main","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","","","","","0.91","0.00","0.09","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"good","second","second",null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1.1e-05","tone":"main"},{"label":"Sum that has left","value":"1.1e+09","tone":"bad"},{"label":"Output","value":"-15.90","tone":"good"}]},{"caption":{"en":"The window holds t7 to t9. The strongest is t8 with share 0.99, so the output is 24.30.","hi-Latn":"Window mein t7 se t9 hain. Sabse bhaari t8 hai, hissa 0.99, isliye output 24.30 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","mute","mute","mute","mute","mute","second","second","main","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","","","","","","0.00","0.99","0.01","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"second","good","second",null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1.01e-06","tone":"main"},{"label":"Sum that has left","value":"1.1e+09","tone":"bad"},{"label":"Output","value":"24.30","tone":"good"}]},{"caption":{"en":"The window holds t8 to t10. The strongest is t8 with share 0.90, so the output is 30.18.","hi-Latn":"Window mein t8 se t10 hain. Sabse bhaari t8 hai, hissa 0.90, isliye output 30.18 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","mute","mute","mute","mute","mute","mute","second","second","main","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","","","","","","","0.90","0.01","0.09","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"good","second","second",null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1.11e-06","tone":"main"},{"label":"Sum that has left","value":"1.1e+09","tone":"bad"},{"label":"Output","value":"30.18","tone":"good"}]},{"caption":{"en":"The window holds t9 to t11. The strongest is t11 with share 1.00, so the output is -10.00.","hi-Latn":"Window mein t9 se t11 hain. Sabse bhaari t11 hai, hissa 1.00, isliye output -10.00 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","second","second","main","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","","","","","","","","0.00","0.00","1.00",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"second","second","good",null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"10","tone":"main"},{"label":"Sum that has left","value":"1.1e+09","tone":"bad"},{"label":"Output","value":"-10.00","tone":"good"}]},{"caption":{"en":"The window holds t10 to t12. The strongest is t11 with share 1.00, so the output is -10.00.","hi-Latn":"Window mein t10 se t12 hain. Sabse bhaari t11 hai, hissa 1.00, isliye output -10.00 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","second","second","main"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","","","","","","","","","0.00","1.00","0.00"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,"second","good","second"]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"10","tone":"main"},{"label":"Sum that has left","value":"1.1e+09","tone":"bad"},{"label":"Output","value":"-10.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The window holds t1 to t1. The strongest is t1 with share 1.00, so the output is 30.00.","hi-Latn":"Window mein t1 se t1 hain. Sabse bhaari t1 hai, hissa 1.00, isliye output 30.00 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["1.00","","","","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"100","tone":"main"},{"label":"Sum that has left","value":"0","tone":"bad"},{"label":"Output","value":"30.00","tone":"good"}]},{"caption":{"en":"The window holds t1 to t2. The strongest is t2 with share 1.00, so the output is -80.00.","hi-Latn":"Window mein t1 se t2 hain. Sabse bhaari t2 hai, hissa 1.00, isliye output -80.00 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["0.00","1.00","","","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["second","good",null,null,null,null,null,null,null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1e+09","tone":"main"},{"label":"Sum that has left","value":"0","tone":"bad"},{"label":"Output","value":"-80.00","tone":"good"}]},{"caption":{"en":"The window holds t1 to t3. The strongest is t2 with share 1.00, so the output is -80.00.","hi-Latn":"Window mein t1 se t3 hain. Sabse bhaari t2 hai, hissa 1.00, isliye output -80.00 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["0.00","1.00","0.00","","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["second","good","second",null,null,null,null,null,null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1e+09","tone":"main"},{"label":"Sum that has left","value":"0","tone":"bad"},{"label":"Output","value":"-80.00","tone":"good"}]},{"caption":{"en":"The window holds t1 to t4. The strongest is t2 with share 0.91, so the output is -71.82.","hi-Latn":"Window mein t1 se t4 hain. Sabse bhaari t2 hai, hissa 0.91, isliye output -71.82 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["0.00","0.91","0.00","0.09","","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["second","good","second","second",null,null,null,null,null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1.1e+09","tone":"main"},{"label":"Sum that has left","value":"0","tone":"bad"},{"label":"Output","value":"-71.82","tone":"good"}]},{"caption":{"en":"The window holds t1 to t5. The strongest is t2 with share 0.91, so the output is -71.82.","hi-Latn":"Window mein t1 se t5 hain. Sabse bhaari t2 hai, hissa 0.91, isliye output -71.82 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["0.00","0.91","0.00","0.09","0.00","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],["second","good","second","second","second",null,null,null,null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1.1e+09","tone":"main"},{"label":"Sum that has left","value":"0","tone":"bad"},{"label":"Output","value":"-71.82","tone":"good"}]},{"caption":{"en":"The window holds t2 to t6. The strongest is t2 with share 0.91, so the output is -71.82.","hi-Latn":"Window mein t2 se t6 hain. Sabse bhaari t2 hai, hissa 0.91, isliye output -71.82 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","second","second","second","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","0.91","0.00","0.09","0.00","0.00","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,"good","second","second","second","second",null,null,null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1.1e+09","tone":"main"},{"label":"Sum that has left","value":"100","tone":"bad"},{"label":"Output","value":"-71.82","tone":"good"}]},{"caption":{"en":"The window holds t3 to t7. The strongest is t4 with share 1.00, so the output is 10.00.","hi-Latn":"Window mein t3 se t7 hain. Sabse bhaari t4 hai, hissa 1.00, isliye output 10.00 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","mute","second","second","second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","","0.00","1.00","0.00","0.00","0.00","","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,"second","good","second","second","second",null,null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1e+08","tone":"main"},{"label":"Sum that has left","value":"1e+09","tone":"bad"},{"label":"Output","value":"10.00","tone":"good"}]},{"caption":{"en":"The window holds t4 to t8. The strongest is t4 with share 1.00, so the output is 10.00.","hi-Latn":"Window mein t4 se t8 hain. Sabse bhaari t4 hai, hissa 1.00, isliye output 10.00 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","mute","mute","second","second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","","","1.00","0.00","0.00","0.00","0.00","","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,"good","second","second","second","second",null,null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1e+08","tone":"main"},{"label":"Sum that has left","value":"1e+09","tone":"bad"},{"label":"Output","value":"10.00","tone":"good"}]},{"caption":{"en":"The window holds t5 to t9. The strongest is t5 with share 0.99, so the output is 59.17.","hi-Latn":"Window mein t5 se t9 hain. Sabse bhaari t5 hai, hissa 0.99, isliye output 59.17 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","mute","mute","mute","second","second","second","second","main","mute","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","","","","0.99","0.01","0.00","0.00","0.00","","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,"good","second","second","second","second",null,null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"0.00101","tone":"main"},{"label":"Sum that has left","value":"1.1e+09","tone":"bad"},{"label":"Output","value":"59.17","tone":"good"}]},{"caption":{"en":"The window holds t6 to t10. The strongest is t6 with share 0.90, so the output is -14.98.","hi-Latn":"Window mein t6 se t10 hain. Sabse bhaari t6 hai, hissa 0.90, isliye output -14.98 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","mute","mute","mute","mute","second","second","second","second","main","mute","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","","","","","0.90","0.00","0.09","0.00","0.01","",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"good","second","second","second","second",null,null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"1.11e-05","tone":"main"},{"label":"Sum that has left","value":"1.1e+09","tone":"bad"},{"label":"Output","value":"-14.98","tone":"good"}]},{"caption":{"en":"The window holds t7 to t11. The strongest is t11 with share 1.00, so the output is -10.00.","hi-Latn":"Window mein t7 se t11 hain. Sabse bhaari t11 hai, hissa 1.00, isliye output -10.00 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","mute","mute","mute","mute","mute","second","second","second","second","main","mute"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","","","","","","0.00","0.00","0.00","0.00","1.00",""]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"second","second","second","second","good",null]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"10","tone":"main"},{"label":"Sum that has left","value":"1.1e+09","tone":"bad"},{"label":"Output","value":"-10.00","tone":"good"}]},{"caption":{"en":"The window holds t8 to t12. The strongest is t11 with share 1.00, so the output is -10.00.","hi-Latn":"Window mein t8 se t12 hain. Sabse bhaari t11 hai, hissa 1.00, isliye output -10.00 hai."},"panels":[{"type":"bars","names":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"],"values":[2,9,4,8,-3,-5,-9,-6,-8,-7,1,-4],"range":[-10,10],"tones":["mute","mute","mute","mute","mute","mute","mute","second","second","second","second","main"],"title":{"en":"Power of ten of each key feature","hi-Latn":"Har key feature ki ten wali power"}},{"type":"cells","rows":[["30","-80","45","10","60","-20","70","25","-50","90","-10","40"],["","","","","","","","0.00","0.00","0.00","1.00","0.00"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"second","second","second","good","second"]],"rowNames":["value","share"],"colNames":["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12"]}],"readouts":[{"label":"Sum in the window","value":"10","tone":"main"},{"label":"Sum that has left","value":"1.1e+09","tone":"bad"},{"label":"Output","value":"-10.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get sums over a moving window without ever subtracting?",
+    "back": "Cut the row into blocks as long as the window. A window is a block's end plus the next block's start: add one suffix sum and one prefix sum. Nothing huge has to cancel."
+  },
+  "related": [
+    "ml-running-totals-attention",
+    "ml-look-back-few-tokens",
+    "ml-softmax-in-key-chunks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pichhle kuch hazaar tokens ke totals",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n w d e seed step` wali line se shuru hota hai. `seed` 0 ho to `F` ki `n` rows, `G` ki `n` rows aur `V` ki `n` rows aati hain. Warna uske baad kuch nahi aata.",
+      "output_format": "Har case ke liye tokens `step - 1`, `2 · step - 1`, … aur aakhri token ke outputs, har ek alag line mein, `e` numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200000`, aur saare cases ka `n` milakar zyada se zyada `200000`; `seed = 0` ke saath zyada se zyada `5000`\n- `1 ≤ w ≤ 200000`; `w` `n` se bada ho sakta hai\n- `1 ≤ d, e ≤ 2`, `0 ≤ seed ≤ 1000000`, `1 ≤ step ≤ n`\n- har feature `1e-9` se `1e9` tak hai, `V` ka har number `-100` se `100` tak",
+      "statement_rules": {
+        "output_when_empty": "Har token khud ko sunta hai aur saare features positive hain, isliye koi denominator 0 nahi hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, wahan bhi jahan window mein bade features ke baad sirf chhote features bache hon."
+      },
+      "hints": [
+        "Seedhe running totals ki tarah tumhe $g_s$ ke aur $g_s$ guna $v_s$ ke window sums chahiye. Float mein lagbhag 16 digits hote hain. $10^{9}$ ke paas ke sum se uska bada hissa wapas ghatao to kya bachta hai?",
+        "Isliye kabhi mat ghatao. Text ko `w` tokens ke blocks mein kaato. Ek window kitne blocks ko chhoo sakti hai?",
+        "Window ek block ka ant aur agle block ki shuruaat hai. Har block ki shuruaat se sums aur har block ke ant tak ke sums nikaalo, dono `cumsum` se, aur ek ek jodo. Jo window theek ek block ho use inmein se ek hi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har print hone wale token ke liye uski window par shuru se jao aur scores aur score guna values jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tokens ko w ke blocks mein kaato; har window ek block ka ant aur agle ki shuruaat hai, isliye ek suffix sum aur ek prefix sum bina kisi subtraction ke use de dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Token 1 abhi token 0 ka bada feature sunta hai, isliye output 5 rehta hai. Token 2 ke liye sirf features 1e-9 aur 2e-9 ginte hain: (10 + 2 · 40) / 3 = 30. Phir (2 · 40 + 100) / 3 = 60."
+            },
+            {
+              "explanation": "Case 1 tokens 1 aur 2 print karta hai; uski window text se lambi hai. Token 1 ke scores 2 aur 4 hain: (2 · 6 + 4 · 9) / 6 = 8. Token 2 ke 3.5, 7 aur 7 hain: 168 / 17.5 = 9.6. Case 2 mein har token sirf khud ko sunta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baarah tokens bars ki tarah, unchai key feature ki ten wali power hai. Play par window unke upar khisakti hai. Neeche ki table mein har sune hue token ka hissa hai. Control window ki lambai tay karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Chalti window ke sums kabhi subtract kiye bina kaise milte hain?",
+        "back": "Row ko window jitne lambe blocks mein kaato. Window ek block ka ant aur agle ki shuruaat hai: ek suffix sum aur ek prefix sum jodo. Kuch bada katne ki zaroorat nahi padti."
+      }
+    }
+  }
+}
