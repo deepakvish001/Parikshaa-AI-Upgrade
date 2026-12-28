@@ -1,0 +1,78 @@
+Thursday, 17 December 2026. Prakash: groups of 25 at most, as the trust decided; a little tidying on the way.
+
+--- before/book.js	2026-12-16 18:40
++++ after/book.js	2026-12-17 21:05
+@@ -2,6 +2,9 @@
+ 
+ const sittings = JSON.parse(readFileSync("sittings.json", "utf8"));
+ 
++// A larger group must phone the office first.
++const GROUP_LIMIT = 25;
++
+ const platesLeft = ({ plates, bookings }) => bookings.reduce((left, booking) => left - booking.people, plates);
+ 
+ export const findSitting = (id) => sittings.find((sitting) => sitting.id === id);
+@@ -12,6 +15,7 @@
+     name: sitting.name,
+     plates: sitting.plates,
+     left: platesLeft(sitting),
++    groupLimit: GROUP_LIMIT,
+   }));
+ }
+ 
+@@ -20,6 +24,7 @@
+ export function addBooking(sitting, { name, people }) {
+   if (typeof name !== "string" || name.trim() === "") return refuse(400, "Who is coming?");
+   if (!Number.isInteger(people) || people < 1) return refuse(400, "How many are coming?");
++  if (people > GROUP_LIMIT) return refuse(422, `A group is ${GROUP_LIMIT} people at most. Please phone the office.`);
+   if (people > platesLeft(sitting)) return refuse(409, `Only ${platesLeft(sitting)} plates are left`);
+ 
+   const booking = { token: sitting.bookings.length + 1, name: name.trim(), people, called: false };
+
+--- before/kitchen.js	2026-12-16 18:40
++++ after/kitchen.js	2026-12-17 21:05
+@@ -1,11 +1,7 @@
+ const ROTIS_EACH = 4;
+ const RICE_GRAMS_EACH = 120;
+ 
+-function countPeople(groups) {
+-  let sum = 0;
+-  for (const group of groups) sum += group.people;
+-  return sum;
+-}
++const countPeople = (groups) => groups.reduce((sum, group) => sum + group.people, 0);
+ 
+ // Rice is taken from the store in bags of half a kilo.
+ function riceKg(people) {
+@@ -15,8 +11,8 @@
+ // The cook's sheet: what to make, and the groups with the largest first, for the long tables.
+ export function sheetOf(sitting) {
+   const groups = sitting.bookings
+-    .map((booking) => ({ token: booking.token, name: booking.name, people: booking.people }))
+-    .sort((a, b) => b.people - a.people);
++    .sort((a, b) => b.people - a.people)
++    .map(({ token, name, people }) => ({ token, name, people }));
+   const people = countPeople(groups);
+ 
+   return {
+
+--- before/queue.js	2026-12-16 18:40
++++ after/queue.js	2026-12-17 21:05
+@@ -2,15 +2,8 @@
+ 
+ // Who is waiting and who has been called, each in turn.
+ export function queueOf(sitting) {
+-  const waiting = [];
+-  const called = [];
+-  for (const booking of sitting.bookings) {
+-    if (booking.called) {
+-      called.push(card(booking));
+-    } else {
+-      waiting.push(card(booking));
+-    }
+-  }
++  const waiting = sitting.bookings.filter((booking) => !booking.called).map(card);
++  const called = sitting.bookings.filter((booking) => booking.called).map(card);
+   return { waiting, called };
+ }
+ 

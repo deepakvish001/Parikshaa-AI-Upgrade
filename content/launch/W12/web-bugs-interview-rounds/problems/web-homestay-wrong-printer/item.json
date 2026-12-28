@@ -1,0 +1,613 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-homestay-wrong-printer",
+  "version": 1,
+  "title": "The printer adds a night",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "fix-at-the-cause",
+      "time-as-text"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Interview rounds",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Before you open the printer's file, ask for the same guest's bill as JSON. Does it agree with the slip?",
+    "Put a guest whose slip is right beside one whose slip is wrong, and compare every field of the two stays. Then see who else uses the function that works out the nights.",
+    "The hour at the door is a piece of text, and texts are compared letter by letter. Ask which is greater for the computer, `\"9:30\"` or `\"11:00\"`, and turn both into minutes before comparing."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "stays.js",
+        "content": {
+          "$file": "start/stays.js"
+        }
+      },
+      {
+        "path": "nights.js",
+        "content": {
+          "$file": "start/nights.js"
+        }
+      },
+      {
+        "path": "bill.js",
+        "content": {
+          "$file": "start/bill.js"
+        }
+      },
+      {
+        "path": "slip.js",
+        "content": {
+          "$file": "start/slip.js"
+        }
+      },
+      {
+        "path": "month.js",
+        "content": {
+          "$file": "start/month.js"
+        }
+      },
+      {
+        "path": "stays.json",
+        "content": {
+          "$file": "start/stays.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/app.js",
+        "content": {
+          "$file": "start/public/app.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "nights.js",
+      "content": {
+        "$file": "reference/nights.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "slip-only",
+      "why": "Repairs what is printed and leaves the bill behind it wrong, because the report spoke of the printer.",
+      "files": [
+        {
+          "path": "nights.js",
+          "content": {
+            "$file": "wrong/slip-only/nights.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/slip-only/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bill-only",
+      "why": "Repairs the bill, so the slip is right too, but the calendar and the month's income still count the night nobody slept.",
+      "files": [
+        {
+          "path": "nights.js",
+          "content": {
+            "$file": "wrong/bill-only/nights.js"
+          }
+        },
+        {
+          "path": "bill.js",
+          "content": {
+            "$file": "wrong/bill-only/bill.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-hours",
+      "why": "Compares the hour alone, so a guest who leaves at 11:30 is no longer late.",
+      "files": [
+        {
+          "path": "nights.js",
+          "content": {
+            "$file": "wrong/whole-hours/nights.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "day-use-late",
+      "why": "Writes the count of nights anew and adds the late night to a day's use as well, which is one night at any hour.",
+      "files": [
+        {
+          "path": "nights.js",
+          "content": {
+            "$file": "wrong/day-use-late/nights.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "iyer-slip",
+      "hidden": false,
+      "title": {
+        "en": "Mr Iyer's slip has his two nights",
+        "hg": "Iyer ji ki slip me unki do raatein"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/stays/2/slip"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "lacks": "Night of 05 Oct",
+          "say": {
+            "en": "Mr Iyer left on the morning of 5 October, and his slip has a line for that night.",
+            "hg": "Iyer ji 5 October ki subah chale gaye the, aur slip me us raat ki bhi line hai."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Night of",
+          "times": 2
+        },
+        {
+          "expect": "body",
+          "has": "Rs 3,240"
+        }
+      ]
+    },
+    {
+      "id": "iyer-bill",
+      "hidden": false,
+      "title": {
+        "en": "His bill says the same as his slip",
+        "hg": "Bill bhi wahi kahe jo slip kehti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/stays/2/bill"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.nights",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.dates",
+          "is": [
+            "2026-10-03",
+            "2026-10-04"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.toPay",
+          "is": 3240
+        },
+        {
+          "expect": "json",
+          "at": "$.leftAt",
+          "is": "9:30"
+        }
+      ]
+    },
+    {
+      "id": "others-same",
+      "hidden": false,
+      "title": {
+        "en": "Bills that were right stay right",
+        "hg": "Jo bill sahi the, sahi hi rahein"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/stays/1/bill"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "id": 1,
+            "guest": "Fernandes family",
+            "room": "Cardamom",
+            "in": "2026-10-02",
+            "out": "2026-10-04",
+            "leftAt": "10:15",
+            "nights": 2,
+            "dates": [
+              "2026-10-02",
+              "2026-10-03"
+            ],
+            "rate": 2400,
+            "rent": 4800,
+            "food": 1150,
+            "advance": 2000,
+            "toPay": 3950
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/stays/4/bill"
+        },
+        {
+          "expect": "json",
+          "at": "$.nights",
+          "is": 2,
+          "say": {
+            "en": "Ms Contractor left at 12:40, after 11:00: she pays for the night of 10 October too.",
+            "hg": "Contractor ji 12:40 par gayi, 11:00 ke baad: 10 October ki raat bhi lagegi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.toPay",
+          "is": 2580
+        },
+        {
+          "do": "request",
+          "path": "/api/stays/10/bill"
+        },
+        {
+          "expect": "json",
+          "at": "$.nights",
+          "is": 3
+        },
+        {
+          "expect": "json",
+          "at": "$.leftAt",
+          "is": null
+        }
+      ]
+    },
+    {
+      "id": "edges",
+      "hidden": true,
+      "title": {
+        "en": "Eleven sharp, half past eleven, and a room for the day",
+        "hg": "Theek gyarah, saade gyarah, aur sirf din ka kamra"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/stays/6/bill"
+        },
+        {
+          "expect": "json",
+          "at": "$.nights",
+          "is": 3,
+          "say": {
+            "en": "Left at 11:00 sharp: not late.",
+            "hg": "Theek 11:00 par gaye: late nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/stays/9/bill"
+        },
+        {
+          "expect": "json",
+          "at": "$.nights",
+          "is": 3,
+          "say": {
+            "en": "Left at 11:30: late, so one night more.",
+            "hg": "11:30 par gaye: late, isliye ek raat aur."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.toPay",
+          "is": 5900
+        },
+        {
+          "do": "request",
+          "path": "/api/stays/5/bill"
+        },
+        {
+          "expect": "json",
+          "at": "$.nights",
+          "is": 1,
+          "say": {
+            "en": "Came and left on the same day: one night, at whatever hour.",
+            "hg": "Usi din aaye aur gaye: ek raat, time kuch bhi ho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.toPay",
+          "is": 3600
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "hidden": true,
+      "title": {
+        "en": "The calendar of both months",
+        "hg": "Dono mahine ka calendar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/calendar/2026-11"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "month": "2026-11",
+            "rooms": [
+              {
+                "room": "Jackfruit",
+                "taken": []
+              },
+              {
+                "room": "Pepper",
+                "taken": []
+              },
+              {
+                "room": "Cardamom",
+                "taken": [
+                  "2026-11-01",
+                  "2026-11-02"
+                ]
+              },
+              {
+                "room": "Attic",
+                "taken": [
+                  "2026-11-06",
+                  "2026-11-07",
+                  "2026-11-08"
+                ]
+              }
+            ]
+          },
+          "say": {
+            "en": "The calendar of November holds a night that nobody slept there, or has lost one.",
+            "hg": "November ke calendar me aisi raat hai jab koi nahi soya, ya koi raat kho gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/calendar/2026-10"
+        },
+        {
+          "expect": "json",
+          "at": "$.rooms[1].taken",
+          "is": [
+            "2026-10-14",
+            "2026-10-30",
+            "2026-10-31"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.rooms[0].taken",
+          "is": [
+            "2026-10-03",
+            "2026-10-04",
+            "2026-10-05",
+            "2026-10-06",
+            "2026-10-18",
+            "2026-10-19",
+            "2026-10-20",
+            "2026-10-21",
+            "2026-10-22"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "income",
+      "hidden": true,
+      "title": {
+        "en": "The income of both months",
+        "hg": "Dono mahine ki income"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/income/2026-10"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "month": "2026-10",
+            "nights": 17,
+            "amount": 31800
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/income/2026-11"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "month": "2026-11",
+            "nights": 5,
+            "amount": 8400
+          }
+        }
+      ]
+    },
+    {
+      "id": "check-out-now",
+      "hidden": true,
+      "title": {
+        "en": "A guest who leaves today, early in the morning",
+        "hg": "Aaj subah jaldi jaane wala guest"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/stays/10/checkout",
+          "json": {
+            "out": "2026-11-08",
+            "leftAt": "quarter past"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/stays/10/checkout",
+          "json": {
+            "out": "2026-11-08",
+            "leftAt": "6:15"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.nights",
+          "is": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.toPay",
+          "is": 1750
+        },
+        {
+          "expect": "json",
+          "at": "$.leftAt",
+          "is": "6:15",
+          "say": {
+            "en": "The hour must be shown as the desk wrote it.",
+            "hg": "Time waisa hi dikhe jaisa desk ne likha."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/stays/10/slip"
+        },
+        {
+          "expect": "body",
+          "has": "6:15"
+        },
+        {
+          "expect": "body",
+          "has": "Rs 1,750"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/stays/10/checkout",
+          "json": {
+            "out": "2026-11-09",
+            "leftAt": "9:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-gas-booking-not-working",
+    "web-kitchen-after-thursday"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Printer ek raat badha deta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Printer wali file kholne se pehle usi guest ka bill JSON me maango. Kya wo slip se milta hai?",
+        "Ek guest jiski slip sahi hai aur ek jiski galat hai, dono ko saath rakho aur stay ka har field milao. Phir dekho ki raatein nikaalne wala function aur kaun use karta hai.",
+        "Jaane ka time ek text hai, aur text letter by letter compare hota hai. Socho ki computer ke liye `\"9:30\"` aur `\"11:00\"` me bada kaun hai, aur compare karne se pehle dono ko minutes me badlo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
