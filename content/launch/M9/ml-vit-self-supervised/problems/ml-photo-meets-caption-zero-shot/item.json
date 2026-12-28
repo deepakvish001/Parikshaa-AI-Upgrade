@@ -1,0 +1,471 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-photo-meets-caption-zero-shot",
+  "version": 1,
+  "title": "Every field photo finds its sentence",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "contrastive-loss",
+      "zero-shot"
+    ],
+    "patterns": [
+      "cosine-similarity",
+      "log-softmax",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, tests and the rule for shared captions; the classic idea is training photos against captions and naming classes by prompts, as in CLIP (Radford and others, 2021).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Vision transformers and self-supervision",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `N`, `D`, `K`, `M`; a line with `s` and `cap`; a line with the `N` values of `field`; `N` lines with a photo each; `N` lines with a caption each; then `K · M` lines with the sentences, crop 0 first. Every vector line has `D` numbers.",
+  "output_format": "For every case three lines: the loss; the `N` crop numbers; the `N` shares. The loss and the shares have 6 decimals, and a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ N ≤ 300`, `1 ≤ D ≤ 32`\n- `1 ≤ K ≤ 20`, `1 ≤ M ≤ 6`\n- `-5 ≤ s ≤ 10`, `1 ≤ cap ≤ 10000`\n- `0 ≤ field[i] < N`\n- every number of a vector: `-1000 ≤ value ≤ 1000`\n- no vector is all zeros, and the mean of a crop's unit vectors has length at least `0.001`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "s",
+      "type": "float",
+      "min": -5,
+      "max": 10
+    },
+    {
+      "name": "cap",
+      "type": "float",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pair and one crop.",
+    "ties": "Among the crops within 0.000000001 of the largest cosine, the smallest number.",
+    "floating": "The loss and the shares are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-diagonal.py"
+      },
+      "expect": "WA",
+      "why": "Counts only caption i as right for photo i, so a caption of the same kind of field is punished as a mistake."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-left-short.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the mean of the unit vectors shorter than 1, so a crop whose sentences disagree gets smaller cosines than it should."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-long-sentences-shout.py"
+      },
+      "expect": "WA",
+      "why": "Averages the raw sentence vectors, so a sentence with a long vector counts more than the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-photos-only.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the photo side of the loss and forgets that each caption must find its photo too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-exp.py"
+      },
+      "expect": "WA",
+      "why": "Takes the exponential of scores as large as 10000, which overflows and turns the loss into nan."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2 2\n0 10\n0 1\n3 4\n0 2\n4 3\n0 1\n1 0\n3 4\n0 5\n-3 4\n",
+          "expected": "0.564190\n0 1\n0.580595 0.622805\n",
+          "explanation": "The cosines are 0.96, 0.8 for photo 0 and 0.6, 1 for photo 1, and the scale is 1. Crop 0 has the vector (0.8, 0.4) made unit length, crop 1 has (-0.3, 0.9) made unit length. Photo 0 is nearer to crop 0, photo 1 to crop 1."
+        },
+        {
+          "input": "1\n3 2 3 1\n3 4\n2 0 2\n1 0\n0 1\n1 1\n1 0\n0 1\n2 1\n0 3\n5 5\n5 5\n",
+          "expected": "0.636665\n1 0 1\n0.485648 0.617376 0.432923\n",
+          "explanation": "Photos 0 and 2 are the same kind of field, so captions 0 and 2 are both right for them. The scale would be 20.09 but the cap makes it 4. Crops 1 and 2 are equal, so photo 2 takes the smaller number 1, with less than half of the share."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0 1\n0\n2\n-3\n5\n",
+          "note": "one pair, one crop, one number: the loss is 0 and the share is 1"
+        },
+        {
+          "input": "1\n1 1 2 1\n0 1\n0\n-2\n-3\n5\n-1\n",
+          "note": "one pair, two crops on opposite sides"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 1\n10 10000\n0 1\n1 0\n0 1\n1 0\n0.6 0.8\n1 0.01\n1 0\n",
+          "note": "the largest scale: the plain exponential overflows"
+        },
+        {
+          "input": "1\n2 3 2 2\n-5 1\n1 0\n1000 -1000 1000\n-1000 1000 500\n1000 1000 1000\n0.001 0 0\n1000 0 0\n0 1000 0\n0 0 1000\n0 0.001 0\n",
+          "note": "the smallest scale and the largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 1\n1 50\n0 0 0\n1 0\n0 1\n1 1\n1 1\n2 -1\n0 1\n1 0\n",
+          "note": "all pairs are the same kind of field: every pair is right"
+        },
+        {
+          "input": "1\n2 2 2 2\n2 100\n0 1\n1 0\n0 1\n0 1\n1 0\n1 0\n100 100\n0 1\n-1 0.5\n",
+          "note": "a caption that fits another photo better than its own"
+        },
+        {
+          "input": "1\n2 2 2 2\n1 100\n0 1\n1 0\n1 3\n2 1\n1 2\n100 0\n0 0.1\n1 2\n1 2\n",
+          "note": "one long and one short sentence for the same crop"
+        },
+        {
+          "input": "1\n3 2 2 2\n2 100\n0 1 2\n1 0.2\n1 1\n0 1\n1 0\n1 1\n0 1\n0.1 1\n0.1 -1\n1 1\n1 1\n",
+          "note": "sentences that disagree leave a short mean"
+        },
+        {
+          "input": "1\n2 5 3 1\n0.5 3\n1 0\n1 2 3 4 5\n5 4 3 2 1\n1 1 1 1 1\n0 0 0 0 1\n1 0 0 0 1\n2 0 0 0 2\n3 0 0 0 3\n",
+          "note": "more numbers than pairs, one sentence a crop, three crops on one side"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          3,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          2,
+          4,
+          3,
+          "twin"
+        ],
+        [
+          13,
+          20,
+          5,
+          4,
+          3,
+          2,
+          "same"
+        ],
+        [
+          14,
+          20,
+          6,
+          3,
+          4,
+          4,
+          "own"
+        ],
+        [
+          15,
+          25,
+          5,
+          2,
+          3,
+          3,
+          "hot"
+        ],
+        [
+          16,
+          40,
+          7,
+          5,
+          5,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          32,
+          20,
+          6,
+          "full"
+        ],
+        [
+          22,
+          3,
+          180,
+          24,
+          12,
+          4,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          25,
+          8,
+          2,
+          6,
+          4,
+          "twin"
+        ],
+        [
+          32,
+          20,
+          9,
+          6,
+          4,
+          5,
+          "hot"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn all vectors into unit vectors first. Then one matrix product gives the whole table of cosines, `N` rows by `N` columns.",
+    "Work with the log of the softmax and never with the softmax itself: take the largest score of the row away, and then subtract the log of the sum. The captions need the same thing along the other axis.",
+    "Compare `field` with itself to get a table of right pairs and divide each of its rows by its sum. The loss is minus this table times the log table, summed, over `N`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N^2 D + N K D)",
+      "space": "O(N^2)",
+      "summary": "Work out every cosine with a loop, then for each photo and each caption add up its own softmax by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N^2 D + N K D)",
+      "space": "O(N^2 + N K)",
+      "summary": "Normalise once, get both score tables by matrix products, and take a stable log-softmax along the rows and along the columns of the same table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of five photos against five captions. First it shows cosines, then each photo shares 100 percent over its row, then each caption over its column. A slider makes the scale larger and the shares sharper.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"scale","kind":"slider","label":{"en":"Scale","hi-Latn":"Scale"},"values":["1","4","15"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Cosine of each photo with each caption. Green marks right pairs: P3 and P5 are both maize, so each fits C3 and C5.","hi-Latn":"Har photo ka har caption se cosine. Hara matlab sahi pair: P3 aur P5 dono maize hain, isliye dono par C3 aur C5 theek hain."},"panels":[{"type":"cells","rows":[["0.98","0.77","-0.47","-0.77","0.28"],["0.77","0.98","0.41","0.03","0.93"],["-0.10","0.37","0.98","0.85","0.83"],["-0.85","-0.50","0.74","0.94","0.07"],["0.21","0.64","0.88","0.64","0.96"]],"tones":[["good",null,null,null,null],[null,"good",null,null,null],[null,null,"good",null,"good"],[null,null,null,"good",null],[null,null,"good",null,"good"]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Cosines","hi-Latn":"Cosines"}}],"readouts":[{"label":"Scale","value":"1"}]},{"caption":{"en":"P1 wheat shares 1 over its row: 0.37 goes to right partners. Its part of the loss is 1.00.","hi-Latn":"P1 wheat apni row mein 1 baantta hai: 0.37 sahi saathiyon ko jaata hai. Loss mein iska hissa 1.00 hai."},"panels":[{"type":"cells","rows":[["0.37","0.30","0.09","0.06","0.18"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[0.3684,0.298,0.08663,0.0644,0.1825],"range":[0,1],"tones":["good","bad","bad","bad","bad"],"title":{"en":"Shares of P1 wheat","hi-Latn":"P1 wheat ke hisse"}}],"readouts":[{"label":"Right share","value":"0.37","tone":"good"},{"label":"Part of loss","value":"1.00","tone":"bad"}]},{"caption":{"en":"P2 rice shares 1 over its row: 0.27 goes to right partners. Its part of the loss is 1.31.","hi-Latn":"P2 rice apni row mein 1 baantta hai: 0.27 sahi saathiyon ko jaata hai. Loss mein iska hissa 1.31 hai."},"panels":[{"type":"cells","rows":[["0.37","0.30","0.09","0.06","0.18"],["0.22","0.27","0.15","0.10","0.26"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","good","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[0.2178,0.2693,0.1521,0.1049,0.2559],"range":[0,1],"tones":["bad","good","bad","bad","bad"],"title":{"en":"Shares of P2 rice","hi-Latn":"P2 rice ke hisse"}}],"readouts":[{"label":"Right share","value":"0.27","tone":"good"},{"label":"Part of loss","value":"1.31","tone":"bad"}]},{"caption":{"en":"P3 maize shares 1 over its row: 0.51 goes to right partners. Its part of the loss is 1.36.","hi-Latn":"P3 maize apni row mein 1 baantta hai: 0.51 sahi saathiyon ko jaata hai. Loss mein iska hissa 1.36 hai."},"panels":[{"type":"cells","rows":[["0.37","0.30","0.09","0.06","0.18"],["0.22","0.27","0.15","0.10","0.26"],["0.09","0.15","0.28","0.24","0.24"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","good","main","good"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[0.09326,0.1506,0.2772,0.2418,0.2372],"range":[0,1],"tones":["bad","bad","good","bad","good"],"title":{"en":"Shares of P3 maize","hi-Latn":"P3 maize ke hisse"}}],"readouts":[{"label":"Right share","value":"0.51","tone":"good"},{"label":"Part of loss","value":"1.36","tone":"bad"}]},{"caption":{"en":"P4 cane shares 1 over its row: 0.38 goes to right partners. Its part of the loss is 0.97.","hi-Latn":"P4 cane apni row mein 1 baantta hai: 0.38 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.97 hai."},"panels":[{"type":"cells","rows":[["0.37","0.30","0.09","0.06","0.18"],["0.22","0.27","0.15","0.10","0.26"],["0.09","0.15","0.28","0.24","0.24"],["0.06","0.09","0.31","0.38","0.16"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","good","main"],[null,null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[0.06327,0.08961,0.3106,0.3781,0.1584],"range":[0,1],"tones":["bad","bad","bad","good","bad"],"title":{"en":"Shares of P4 cane","hi-Latn":"P4 cane ke hisse"}}],"readouts":[{"label":"Right share","value":"0.38","tone":"good"},{"label":"Part of loss","value":"0.97","tone":"bad"}]},{"caption":{"en":"P5 maize shares 1 over its row: 0.50 goes to right partners. Its part of the loss is 1.39.","hi-Latn":"P5 maize apni row mein 1 baantta hai: 0.50 sahi saathiyon ko jaata hai. Loss mein iska hissa 1.39 hai."},"panels":[{"type":"cells","rows":[["0.37","0.30","0.09","0.06","0.18"],["0.22","0.27","0.15","0.10","0.26"],["0.09","0.15","0.28","0.24","0.24"],["0.06","0.09","0.31","0.38","0.16"],["0.12","0.19","0.24","0.19","0.26"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","good","main","good"]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[0.1223,0.1889,0.2402,0.1889,0.2597],"range":[0,1],"tones":["bad","bad","good","bad","good"],"title":{"en":"Shares of P5 maize","hi-Latn":"P5 maize ke hisse"}}],"readouts":[{"label":"Right share","value":"0.50","tone":"good"},{"label":"Part of loss","value":"1.39","tone":"bad"}]},{"caption":{"en":"C1 wheat shares 1 over its column: 0.36 goes to right partners. Its part of the loss is 1.02.","hi-Latn":"C1 wheat apni column mein 1 baantta hai: 0.36 sahi saathiyon ko jaata hai. Loss mein iska hissa 1.02 hai."},"panels":[{"type":"cells","rows":[["0.36",null,null,null,null],["0.29",null,null,null,null],["0.12",null,null,null,null],["0.06",null,null,null,null],["0.17",null,null,null,null]],"tones":[["good",null,null,null,null],["main",null,null,null,null],["main",null,null,null,null],["main",null,null,null,null],["main",null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[0.3608,0.2919,0.1222,0.0581,0.167],"range":[0,1],"tones":["good","bad","bad","bad","bad"],"title":{"en":"Shares of C1 wheat","hi-Latn":"C1 wheat ke hisse"}}],"readouts":[{"label":"Right share","value":"0.36","tone":"good"},{"label":"Part of loss","value":"1.02","tone":"bad"}]},{"caption":{"en":"C2 rice shares 1 over its column: 0.30 goes to right partners. Its part of the loss is 1.19.","hi-Latn":"C2 rice apni column mein 1 baantta hai: 0.30 sahi saathiyon ko jaata hai. Loss mein iska hissa 1.19 hai."},"panels":[{"type":"cells","rows":[["0.36","0.25",null,null,null],["0.29","0.30",null,null,null],["0.12","0.17",null,null,null],["0.06","0.07",null,null,null],["0.17","0.22",null,null,null]],"tones":[[null,"main",null,null,null],[null,"good",null,null,null],[null,"main",null,null,null],[null,"main",null,null,null],[null,"main",null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[0.2452,0.3031,0.1658,0.06913,0.2168],"range":[0,1],"tones":["bad","good","bad","bad","bad"],"title":{"en":"Shares of C2 rice","hi-Latn":"C2 rice ke hisse"}}],"readouts":[{"label":"Right share","value":"0.30","tone":"good"},{"label":"Part of loss","value":"1.19","tone":"bad"}]},{"caption":{"en":"C3 maize shares 1 over its column: 0.55 goes to right partners. Its part of the loss is 1.30.","hi-Latn":"C3 maize apni column mein 1 baantta hai: 0.55 sahi saathiyon ko jaata hai. Loss mein iska hissa 1.30 hai."},"panels":[{"type":"cells","rows":[["0.36","0.25","0.07",null,null],["0.29","0.30","0.16",null,null],["0.12","0.17","0.29",null,null],["0.06","0.07","0.23",null,null],["0.17","0.22","0.26",null,null]],"tones":[[null,null,"main",null,null],[null,null,"main",null,null],[null,null,"good",null,null],[null,null,"main",null,null],[null,null,"good",null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[0.06706,0.1611,0.2871,0.2255,0.2593],"range":[0,1],"tones":["bad","bad","good","bad","good"],"title":{"en":"Shares of C3 maize","hi-Latn":"C3 maize ke hisse"}}],"readouts":[{"label":"Right share","value":"0.55","tone":"good"},{"label":"Part of loss","value":"1.30","tone":"bad"}]},{"caption":{"en":"C4 cane shares 1 over its column: 0.31 goes to right partners. Its part of the loss is 1.18.","hi-Latn":"C4 cane apni column mein 1 baantta hai: 0.31 sahi saathiyon ko jaata hai. Loss mein iska hissa 1.18 hai."},"panels":[{"type":"cells","rows":[["0.36","0.25","0.07","0.06",null],["0.29","0.30","0.16","0.12",null],["0.12","0.17","0.29","0.28",null],["0.06","0.07","0.23","0.31",null],["0.17","0.22","0.26","0.23",null]],"tones":[[null,null,null,"main",null],[null,null,null,"main",null],[null,null,null,"main",null],[null,null,null,"good",null],[null,null,null,"main",null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[0.05603,0.1248,0.2815,0.3085,0.2292],"range":[0,1],"tones":["bad","bad","bad","good","bad"],"title":{"en":"Shares of C4 cane","hi-Latn":"C4 cane ke hisse"}}],"readouts":[{"label":"Right share","value":"0.31","tone":"good"},{"label":"Part of loss","value":"1.18","tone":"bad"}]},{"caption":{"en":"C5 maize shares 1 over its column: 0.50 goes to right partners. Its part of the loss is 1.39.","hi-Latn":"C5 maize apni column mein 1 baantta hai: 0.50 sahi saathiyon ko jaata hai. Loss mein iska hissa 1.39 hai."},"panels":[{"type":"cells","rows":[["0.36","0.25","0.07","0.06","0.13"],["0.29","0.30","0.16","0.12","0.26"],["0.12","0.17","0.29","0.28","0.23"],["0.06","0.07","0.23","0.31","0.11"],["0.17","0.22","0.26","0.23","0.27"]],"tones":[[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"good"],[null,null,null,null,"main"],[null,null,null,null,"good"]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[0.1341,0.2573,0.2332,0.1092,0.2662],"range":[0,1],"tones":["bad","bad","good","bad","good"],"title":{"en":"Shares of C5 maize","hi-Latn":"C5 maize ke hisse"}}],"readouts":[{"label":"Right share","value":"0.50","tone":"good"},{"label":"Part of loss","value":"1.39","tone":"bad"}]},{"caption":{"en":"Photo side 1.206, caption side 1.216. The loss is their mean, 1.211.","hi-Latn":"Photo ki taraf 1.206, caption ki taraf 1.216. Loss inka mean hai, 1.211."},"panels":[{"type":"bars","names":["photos","captions","loss"],"values":[1.206,1.216,1.211],"range":[0,2],"tones":["second","third","main"],"title":{"en":"Two sides, one loss","hi-Latn":"Do taraf, ek loss"}}],"readouts":[{"label":"Loss","value":"1.211","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Cosine of each photo with each caption. Green marks right pairs: P3 and P5 are both maize, so each fits C3 and C5.","hi-Latn":"Har photo ka har caption se cosine. Hara matlab sahi pair: P3 aur P5 dono maize hain, isliye dono par C3 aur C5 theek hain."},"panels":[{"type":"cells","rows":[["0.98","0.77","-0.47","-0.77","0.28"],["0.77","0.98","0.41","0.03","0.93"],["-0.10","0.37","0.98","0.85","0.83"],["-0.85","-0.50","0.74","0.94","0.07"],["0.21","0.64","0.88","0.64","0.96"]],"tones":[["good",null,null,null,null],[null,"good",null,null,null],[null,null,"good",null,"good"],[null,null,null,"good",null],[null,null,"good",null,"good"]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Cosines","hi-Latn":"Cosines"}}],"readouts":[{"label":"Scale","value":"4"}]},{"caption":{"en":"P1 wheat shares 1 over its row: 0.67 goes to right partners. Its part of the loss is 0.40.","hi-Latn":"P1 wheat apni row mein 1 baantta hai: 0.67 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.40 hai."},"panels":[{"type":"cells","rows":[["0.67","0.29","0.00","0.00","0.04"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[0.6701,0.2869,0.002048,0.0006254,0.04034],"range":[0,1],"tones":["good","bad","bad","bad","bad"],"title":{"en":"Shares of P1 wheat","hi-Latn":"P1 wheat ke hisse"}}],"readouts":[{"label":"Right share","value":"0.67","tone":"good"},{"label":"Part of loss","value":"0.40","tone":"bad"}]},{"caption":{"en":"P2 rice shares 1 over its row: 0.42 goes to right partners. Its part of the loss is 0.86.","hi-Latn":"P2 rice apni row mein 1 baantta hai: 0.42 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.86 hai."},"panels":[{"type":"cells","rows":[["0.67","0.29","0.00","0.00","0.04"],["0.18","0.42","0.04","0.01","0.34"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","good","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[0.1808,0.4222,0.04294,0.009704,0.3444],"range":[0,1],"tones":["bad","good","bad","bad","bad"],"title":{"en":"Shares of P2 rice","hi-Latn":"P2 rice ke hisse"}}],"readouts":[{"label":"Right share","value":"0.42","tone":"good"},{"label":"Part of loss","value":"0.86","tone":"bad"}]},{"caption":{"en":"P3 maize shares 1 over its row: 0.69 goes to right partners. Its part of the loss is 1.11.","hi-Latn":"P3 maize apni row mein 1 baantta hai: 0.69 sahi saathiyon ko jaata hai. Loss mein iska hissa 1.11 hai."},"panels":[{"type":"cells","rows":[["0.67","0.29","0.00","0.00","0.04"],["0.18","0.42","0.04","0.01","0.34"],["0.01","0.04","0.45","0.26","0.24"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","good","main","good"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[0.005785,0.03932,0.4515,0.2613,0.2421],"range":[0,1],"tones":["bad","bad","good","bad","good"],"title":{"en":"Shares of P3 maize","hi-Latn":"P3 maize ke hisse"}}],"readouts":[{"label":"Right share","value":"0.69","tone":"good"},{"label":"Part of loss","value":"1.11","tone":"bad"}]},{"caption":{"en":"P4 cane shares 1 over its row: 0.67 goes to right partners. Its part of the loss is 0.40.","hi-Latn":"P4 cane apni row mein 1 baantta hai: 0.67 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.40 hai."},"panels":[{"type":"cells","rows":[["0.67","0.29","0.00","0.00","0.04"],["0.18","0.42","0.04","0.01","0.34"],["0.01","0.04","0.45","0.26","0.24"],["0.00","0.00","0.31","0.67","0.02"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","good","main"],[null,null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[0.0005261,0.002117,0.3057,0.671,0.02068],"range":[0,1],"tones":["bad","bad","bad","good","bad"],"title":{"en":"Shares of P4 cane","hi-Latn":"P4 cane ke hisse"}}],"readouts":[{"label":"Right share","value":"0.67","tone":"good"},{"label":"Part of loss","value":"0.40","tone":"bad"}]},{"caption":{"en":"P5 maize shares 1 over its row: 0.74 goes to right partners. Its part of the loss is 1.01.","hi-Latn":"P5 maize apni row mein 1 baantta hai: 0.74 sahi saathiyon ko jaata hai. Loss mein iska hissa 1.01 hai."},"panels":[{"type":"cells","rows":[["0.67","0.29","0.00","0.00","0.04"],["0.18","0.42","0.04","0.01","0.34"],["0.01","0.04","0.45","0.26","0.24"],["0.00","0.00","0.31","0.67","0.02"],["0.02","0.12","0.31","0.12","0.43"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","good","main","good"]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[0.021,0.1196,0.3125,0.1196,0.4274],"range":[0,1],"tones":["bad","bad","good","bad","good"],"title":{"en":"Shares of P5 maize","hi-Latn":"P5 maize ke hisse"}}],"readouts":[{"label":"Right share","value":"0.74","tone":"good"},{"label":"Part of loss","value":"1.01","tone":"bad"}]},{"caption":{"en":"C1 wheat shares 1 over its column: 0.67 goes to right partners. Its part of the loss is 0.40.","hi-Latn":"C1 wheat apni column mein 1 baantta hai: 0.67 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.40 hai."},"panels":[{"type":"cells","rows":[["0.67",null,null,null,null],["0.29",null,null,null,null],["0.01",null,null,null,null],["0.00",null,null,null,null],["0.03",null,null,null,null]],"tones":[["good",null,null,null,null],["main",null,null,null,null],["main",null,null,null,null],["main",null,null,null,null],["main",null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[0.6721,0.2877,0.008844,0.0004519,0.03086],"range":[0,1],"tones":["good","bad","bad","bad","bad"],"title":{"en":"Shares of C1 wheat","hi-Latn":"C1 wheat ke hisse"}}],"readouts":[{"label":"Right share","value":"0.67","tone":"good"},{"label":"Part of loss","value":"0.40","tone":"bad"}]},{"caption":{"en":"C2 rice shares 1 over its column: 0.56 goes to right partners. Its part of the loss is 0.58.","hi-Latn":"C2 rice apni column mein 1 baantta hai: 0.56 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.58 hai."},"panels":[{"type":"cells","rows":[["0.67","0.24",null,null,null],["0.29","0.56",null,null,null],["0.01","0.05",null,null,null],["0.00","0.00",null,null,null],["0.03","0.15",null,null,null]],"tones":[[null,"main",null,null,null],[null,"good",null,null,null],[null,"main",null,null,null],[null,"main",null,null,null],[null,"main",null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[0.2403,0.5613,0.0502,0.001518,0.1468],"range":[0,1],"tones":["bad","good","bad","bad","bad"],"title":{"en":"Shares of C2 rice","hi-Latn":"C2 rice ke hisse"}}],"readouts":[{"label":"Right share","value":"0.56","tone":"good"},{"label":"Part of loss","value":"0.58","tone":"bad"}]},{"caption":{"en":"C3 maize shares 1 over its column: 0.78 goes to right partners. Its part of the loss is 0.97.","hi-Latn":"C3 maize apni column mein 1 baantta hai: 0.78 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.97 hai."},"panels":[{"type":"cells","rows":[["0.67","0.24","0.00",null,null],["0.29","0.56","0.05",null,null],["0.01","0.05","0.47",null,null],["0.00","0.00","0.18",null,null],["0.03","0.15","0.31",null,null]],"tones":[[null,null,"main",null,null],[null,null,"main",null,null],[null,null,"good",null,null],[null,null,"main",null,null],[null,null,"good",null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[0.001386,0.04611,0.4656,0.1771,0.3098],"range":[0,1],"tones":["bad","bad","good","bad","good"],"title":{"en":"Shares of C3 maize","hi-Latn":"C3 maize ke hisse"}}],"readouts":[{"label":"Right share","value":"0.78","tone":"good"},{"label":"Part of loss","value":"0.97","tone":"bad"}]},{"caption":{"en":"C4 cane shares 1 over its column: 0.49 goes to right partners. Its part of the loss is 0.71.","hi-Latn":"C4 cane apni column mein 1 baantta hai: 0.49 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.71 hai."},"panels":[{"type":"cells","rows":[["0.67","0.24","0.00","0.00",null],["0.29","0.56","0.05","0.01",null],["0.01","0.05","0.47","0.34",null],["0.00","0.00","0.18","0.49",null],["0.03","0.15","0.31","0.15",null]],"tones":[[null,null,null,"main",null],[null,null,null,"main",null],[null,null,null,"main",null],[null,null,null,"good",null],[null,null,null,"main",null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[0.0005373,0.01323,0.3421,0.4936,0.1505],"range":[0,1],"tones":["bad","bad","bad","good","bad"],"title":{"en":"Shares of C4 cane","hi-Latn":"C4 cane ke hisse"}}],"readouts":[{"label":"Right share","value":"0.49","tone":"good"},{"label":"Part of loss","value":"0.71","tone":"bad"}]},{"caption":{"en":"C5 maize shares 1 over its column: 0.62 goes to right partners. Its part of the loss is 1.20.","hi-Latn":"C5 maize apni column mein 1 baantta hai: 0.62 sahi saathiyon ko jaata hai. Loss mein iska hissa 1.20 hai."},"panels":[{"type":"cells","rows":[["0.67","0.24","0.00","0.00","0.03"],["0.29","0.56","0.05","0.01","0.34"],["0.01","0.05","0.47","0.34","0.23"],["0.00","0.00","0.18","0.49","0.01"],["0.03","0.15","0.31","0.15","0.39"]],"tones":[[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"good"],[null,null,null,null,"main"],[null,null,null,null,"good"]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[0.02521,0.3416,0.2307,0.01107,0.3915],"range":[0,1],"tones":["bad","bad","good","bad","good"],"title":{"en":"Shares of C5 maize","hi-Latn":"C5 maize ke hisse"}}],"readouts":[{"label":"Right share","value":"0.62","tone":"good"},{"label":"Part of loss","value":"1.20","tone":"bad"}]},{"caption":{"en":"Photo side 0.755, caption side 0.770. The loss is their mean, 0.763.","hi-Latn":"Photo ki taraf 0.755, caption ki taraf 0.770. Loss inka mean hai, 0.763."},"panels":[{"type":"bars","names":["photos","captions","loss"],"values":[0.755,0.7703,0.7626],"range":[0,2],"tones":["second","third","main"],"title":{"en":"Two sides, one loss","hi-Latn":"Do taraf, ek loss"}}],"readouts":[{"label":"Loss","value":"0.763","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Cosine of each photo with each caption. Green marks right pairs: P3 and P5 are both maize, so each fits C3 and C5.","hi-Latn":"Har photo ka har caption se cosine. Hara matlab sahi pair: P3 aur P5 dono maize hain, isliye dono par C3 aur C5 theek hain."},"panels":[{"type":"cells","rows":[["0.98","0.77","-0.47","-0.77","0.28"],["0.77","0.98","0.41","0.03","0.93"],["-0.10","0.37","0.98","0.85","0.83"],["-0.85","-0.50","0.74","0.94","0.07"],["0.21","0.64","0.88","0.64","0.96"]],"tones":[["good",null,null,null,null],[null,"good",null,null,null],[null,null,"good",null,"good"],[null,null,null,"good",null],[null,null,"good",null,"good"]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Cosines","hi-Latn":"Cosines"}}],"readouts":[{"label":"Scale","value":"15"}]},{"caption":{"en":"P1 wheat shares 1 over its row: 0.96 goes to right partners. Its part of the loss is 0.04.","hi-Latn":"P1 wheat apni row mein 1 baantta hai: 0.96 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.04 hai."},"panels":[{"type":"cells","rows":[["0.96","0.04","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[0.9601,0.03987,3.564e-10,4.168e-12,0.00002546],"range":[0,1],"tones":["good","bad","bad","bad","bad"],"title":{"en":"Shares of P1 wheat","hi-Latn":"P1 wheat ke hisse"}}],"readouts":[{"label":"Right share","value":"0.96","tone":"good"},{"label":"Part of loss","value":"0.04","tone":"bad"}]},{"caption":{"en":"P2 rice shares 1 over its row: 0.66 goes to right partners. Its part of the loss is 0.41.","hi-Latn":"P2 rice apni row mein 1 baantta hai: 0.66 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.41 hai."},"panels":[{"type":"cells","rows":[["0.96","0.04","0.00","0.00","0.00"],["0.03","0.66","0.00","0.00","0.31"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","good","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[0.02755,0.6634,0.0001257,4.754e-7,0.3089],"range":[0,1],"tones":["bad","good","bad","bad","bad"],"title":{"en":"Shares of P2 rice","hi-Latn":"P2 rice ke hisse"}}],"readouts":[{"label":"Right share","value":"0.66","tone":"good"},{"label":"Part of loss","value":"0.41","tone":"bad"}]},{"caption":{"en":"P3 maize shares 1 over its row: 0.89 goes to right partners. Its part of the loss is 1.37.","hi-Latn":"P3 maize apni row mein 1 baantta hai: 0.89 sahi saathiyon ko jaata hai. Loss mein iska hissa 1.37 hai."},"panels":[{"type":"cells","rows":[["0.96","0.04","0.00","0.00","0.00"],["0.03","0.66","0.00","0.00","0.31"],["0.00","0.00","0.82","0.10","0.08"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","good","main","good"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[6.537e-8,0.00008643,0.8161,0.1049,0.07889],"range":[0,1],"tones":["bad","bad","good","bad","good"],"title":{"en":"Shares of P3 maize","hi-Latn":"P3 maize ke hisse"}}],"readouts":[{"label":"Right share","value":"0.89","tone":"good"},{"label":"Part of loss","value":"1.37","tone":"bad"}]},{"caption":{"en":"P4 cane shares 1 over its row: 0.95 goes to right partners. Its part of the loss is 0.05.","hi-Latn":"P4 cane apni row mein 1 baantta hai: 0.95 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.05 hai."},"panels":[{"type":"cells","rows":[["0.96","0.04","0.00","0.00","0.00"],["0.03","0.66","0.00","0.00","0.31"],["0.00","0.00","0.82","0.10","0.08"],["0.00","0.00","0.05","0.95","0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","good","main"],[null,null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[2.146e-12,3.972e-10,0.04982,0.9502,0.000002045],"range":[0,1],"tones":["bad","bad","bad","good","bad"],"title":{"en":"Shares of P4 cane","hi-Latn":"P4 cane ke hisse"}}],"readouts":[{"label":"Right share","value":"0.95","tone":"good"},{"label":"Part of loss","value":"0.05","tone":"bad"}]},{"caption":{"en":"P5 maize shares 1 over its row: 0.99 goes to right partners. Its part of the loss is 0.87.","hi-Latn":"P5 maize apni row mein 1 baantta hai: 0.99 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.87 hai."},"panels":[{"type":"cells","rows":[["0.96","0.04","0.00","0.00","0.00"],["0.03","0.66","0.00","0.00","0.31"],["0.00","0.00","0.82","0.10","0.08"],["0.00","0.00","0.05","0.95","0.00"],["0.00","0.01","0.23","0.01","0.75"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","good","main","good"]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares along rows","hi-Latn":"Rows mein hisse"}},{"type":"bars","names":["C1","C2","C3","C4","C5"],"values":[0.00000933,0.006351,0.233,0.006351,0.7543],"range":[0,1],"tones":["bad","bad","good","bad","good"],"title":{"en":"Shares of P5 maize","hi-Latn":"P5 maize ke hisse"}}],"readouts":[{"label":"Right share","value":"0.99","tone":"good"},{"label":"Part of loss","value":"0.87","tone":"bad"}]},{"caption":{"en":"C1 wheat shares 1 over its column: 0.96 goes to right partners. Its part of the loss is 0.04.","hi-Latn":"C1 wheat apni column mein 1 baantta hai: 0.96 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.04 hai."},"panels":[{"type":"cells","rows":[["0.96",null,null,null,null],["0.04",null,null,null,null],["0.00",null,null,null,null],["0.00",null,null,null,null],["0.00",null,null,null,null]],"tones":[["good",null,null,null,null],["main",null,null,null,null],["main",null,null,null,null],["main",null,null,null,null],["main",null,null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[0.9601,0.03987,8.498e-8,1.218e-12,0.000009219],"range":[0,1],"tones":["good","bad","bad","bad","bad"],"title":{"en":"Shares of C1 wheat","hi-Latn":"C1 wheat ke hisse"}}],"readouts":[{"label":"Right share","value":"0.96","tone":"good"},{"label":"Part of loss","value":"0.04","tone":"bad"}]},{"caption":{"en":"C2 rice shares 1 over its column: 0.95 goes to right partners. Its part of the loss is 0.05.","hi-Latn":"C2 rice apni column mein 1 baantta hai: 0.95 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.05 hai."},"panels":[{"type":"cells","rows":[["0.96","0.04",null,null,null],["0.04","0.95",null,null,null],["0.00","0.00",null,null,null],["0.00","0.00",null,null,null],["0.00","0.01",null,null,null]],"tones":[[null,"main",null,null,null],[null,"good",null,null,null],[null,"main",null,null,null],[null,"main",null,null,null],[null,"main",null,null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[0.03961,0.954,0.0001116,2.24e-10,0.006236],"range":[0,1],"tones":["bad","good","bad","bad","bad"],"title":{"en":"Shares of C2 rice","hi-Latn":"C2 rice ke hisse"}}],"readouts":[{"label":"Right share","value":"0.95","tone":"good"},{"label":"Part of loss","value":"0.05","tone":"bad"}]},{"caption":{"en":"C3 maize shares 1 over its column: 0.98 goes to right partners. Its part of the loss is 0.98.","hi-Latn":"C3 maize apni column mein 1 baantta hai: 0.98 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.98 hai."},"panels":[{"type":"cells","rows":[["0.96","0.04","0.00",null,null],["0.04","0.95","0.00",null,null],["0.00","0.00","0.80",null,null],["0.00","0.00","0.02",null,null],["0.00","0.01","0.17",null,null]],"tones":[[null,null,"main",null,null],[null,null,"main",null,null],[null,null,"good",null,null],[null,null,"main",null,null],[null,null,"good",null,null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[2.701e-10,0.0001379,0.804,0.02143,0.1745],"range":[0,1],"tones":["bad","bad","good","bad","good"],"title":{"en":"Shares of C3 maize","hi-Latn":"C3 maize ke hisse"}}],"readouts":[{"label":"Right share","value":"0.98","tone":"good"},{"label":"Part of loss","value":"0.98","tone":"bad"}]},{"caption":{"en":"C4 cane shares 1 over its column: 0.79 goes to right partners. Its part of the loss is 0.23.","hi-Latn":"C4 cane apni column mein 1 baantta hai: 0.79 sahi saathiyon ko jaata hai. Loss mein iska hissa 0.23 hai."},"panels":[{"type":"cells","rows":[["0.96","0.04","0.00","0.00",null],["0.04","0.95","0.00","0.00",null],["0.00","0.00","0.80","0.20",null],["0.00","0.00","0.02","0.79",null],["0.00","0.01","0.17","0.01",null]],"tones":[[null,null,null,"main",null],[null,null,null,"main",null],[null,null,null,"main",null],[null,null,null,"good",null],[null,null,null,"main",null]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[6.112e-12,0.000001009,0.2,0.7908,0.009202],"range":[0,1],"tones":["bad","bad","bad","good","bad"],"title":{"en":"Shares of C4 cane","hi-Latn":"C4 cane ke hisse"}}],"readouts":[{"label":"Right share","value":"0.79","tone":"good"},{"label":"Part of loss","value":"0.23","tone":"bad"}]},{"caption":{"en":"C5 maize shares 1 over its column: 0.65 goes to right partners. Its part of the loss is 1.54.","hi-Latn":"C5 maize apni column mein 1 baantta hai: 0.65 sahi saathiyon ko jaata hai. Loss mein iska hissa 1.54 hai."},"panels":[{"type":"cells","rows":[["0.96","0.04","0.00","0.00","0.00"],["0.04","0.95","0.00","0.00","0.35"],["0.00","0.00","0.80","0.20","0.08"],["0.00","0.00","0.02","0.79","0.00"],["0.00","0.01","0.17","0.01","0.58"]],"tones":[[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"good"],[null,null,null,null,"main"],[null,null,null,null,"good"]],"rowNames":["P1 wheat","P2 rice","P3 maize","P4 cane","P5 maize"],"colNames":["C1","C2","C3","C4","C5"],"title":{"en":"Shares down columns","hi-Latn":"Columns mein hisse"}},{"type":"bars","names":["P1","P2","P3","P4","P5"],"values":[0.00001966,0.3452,0.0792,8.963e-7,0.5756],"range":[0,1],"tones":["bad","bad","good","bad","good"],"title":{"en":"Shares of C5 maize","hi-Latn":"C5 maize ke hisse"}}],"readouts":[{"label":"Right share","value":"0.65","tone":"good"},{"label":"Part of loss","value":"1.54","tone":"bad"}]},{"caption":{"en":"Photo side 0.549, caption side 0.570. The loss is their mean, 0.559.","hi-Latn":"Photo ki taraf 0.549, caption ki taraf 0.570. Loss inka mean hai, 0.559."},"panels":[{"type":"bars","names":["photos","captions","loss"],"values":[0.5486,0.5697,0.5592],"range":[0,2],"tones":["second","third","main"],"title":{"en":"Two sides, one loss","hi-Latn":"Do taraf, ek loss"}}],"readouts":[{"label":"Loss","value":"0.559","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a photo-and-caption model learn, and how does it name a class it was never trained on?",
+    "back": "All photos against all captions give a table of cosines times a scale; softmax along rows and along columns, right pairs should win. A class is the unit mean of its unit sentence vectors, and the nearest class wins."
+  },
+  "related": [
+    "ml-two-views-same-field",
+    "ml-queue-of-old-keys",
+    "ml-frozen-features-linear-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khet ki har photo apna vaakya dhoondti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `N`, `D`, `K`, `M`; ek line mein `s` aur `cap`; ek line mein `field` ki `N` values; `N` lines mein ek ek photo; `N` lines mein ek ek caption; phir `K · M` lines mein vaakya, fasal 0 pehle. Har vector line mein `D` numbers hain.",
+      "output_format": "Har case ke liye teen lines: loss; `N` fasal numbers; `N` shares. Loss aur shares 6 decimals ke saath, aur `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ N ≤ 300`, `1 ≤ D ≤ 32`\n- `1 ≤ K ≤ 20`, `1 ≤ M ≤ 6`\n- `-5 ≤ s ≤ 10`, `1 ≤ cap ≤ 10000`\n- `0 ≤ field[i] < N`\n- vector ka har number: `-1000 ≤ value ≤ 1000`\n- koi vector poora zero nahi hai, aur kisi fasal ke unit vectors ke mean ki length kam se kam `0.001` hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pair aur ek fasal hamesha hoti hai.",
+        "ties": "Sabse bade cosine se 0.000000001 ke andar wali fasalon mein sabse chhota number.",
+        "floating": "Loss aur shares 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle saare vectors ko unit vectors banao. Phir ek matrix product se cosines ki poori table mil jaati hai, `N` rows aur `N` columns.",
+        "Softmax ke log ke saath kaam karo, softmax ke saath nahi: row ka sabse bada score ghatao, phir sum ka log ghatao. Captions ke liye yahi kaam doosre axis par hota hai.",
+        "`field` ko khud se compare karke sahi pairs ki table banao aur uski har row ko apne sum se divide karo. Loss hai minus is table ka log table se product, sab jodkar, `N` se divide."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cosine loop se nikalo, phir har photo aur har caption ke liye uska softmax haath se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar normalise karo, dono score tables matrix product se lo, aur ek hi table par rows aur columns dono taraf stable log-softmax lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Photo 0 ke cosines 0.96, 0.8 hain aur photo 1 ke 0.6, 1, aur scale 1 hai. Fasal 0 ka vector (0.8, 0.4) unit length ka banakar milta hai, fasal 1 ka (-0.3, 0.9) se. Photo 0 fasal 0 ke paas hai, photo 1 fasal 1 ke."
+            },
+            {
+              "explanation": "Photo 0 aur 2 ek hi tarah ke khet ki hain, isliye captions 0 aur 2 dono unke liye sahi hain. Scale 20.09 hota par cap use 4 kar deta hai. Fasal 1 aur 2 barabar hain, isliye photo 2 chhota number 1 leti hai, aur uska share aadhe se kam hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch photos aur paanch captions ki table. Pehle cosines dikhte hain, phir har photo apni row mein 100 percent baantti hai, phir har caption apne column mein. Slider scale badhata hai aur hisse teekhe hote hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Photo aur caption wala model kaise seekhta hai, aur bina sikhayi class ka naam kaise batata hai?",
+        "back": "Saari photos aur saare captions se cosines ki table banti hai, scale se multiply; rows aur columns dono mein softmax, sahi pairs jeetne chahiye. Class apne unit vaakya vectors ka unit mean hai, aur sabse paas wali class jeetti hai."
+      }
+    }
+  }
+}

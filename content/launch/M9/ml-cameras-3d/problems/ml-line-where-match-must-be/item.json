@@ -1,0 +1,458 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-line-where-match-must-be",
+  "version": 1,
+  "title": "The same car in the other camera",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2030,
+  "tags": {
+    "topics": [
+      "numpy",
+      "epipolar-geometry",
+      "projection"
+    ],
+    "patterns": [
+      "epipolar-line",
+      "pairwise-broadcast"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the fundamental matrix of two calibrated cameras, its lines and the Sampson distance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Cameras and 3-D",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `m` and `limit`; then camera 1 and camera 2, five lines each: `fx fy cx cy`, the three rows of `R`, and `t`; then `n` lines with the clicks and `m` lines with the cars, each `u v`. The program builds `K` with the rows `fx 0 cx`, `0 fy cy` and `0 0 1`.",
+  "output_format": "For every case one line for each click: `a`, `b`, `c`, the best car, its distance to the line and its Sampson distance, all but the car with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 2000`\n- `the sum of n · m over all cases ≤ 4000000`\n- `0.1 ≤ limit ≤ 50`\n- `50 ≤ fx, fy ≤ 3000 and 0 ≤ cx, cy ≤ 2000`\n- `-100 ≤ every number of t ≤ 100`\n- `-20000 ≤ u, v ≤ 20000`\n- `R is a rotation matrix, given with 13 decimals`\n- `the cameras stand at least 0.1 apart, every click has a line, and its c is at least 0.001`\n- `the best car beats the next one by more than 0.0000001, and its s is not that close to limit`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of n times m over all cases is at most 4000000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "float",
+      "min": 0,
+      "max": 50,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "fx",
+      "type": "float",
+      "min": 50,
+      "max": 3000
+    },
+    {
+      "name": "fy",
+      "type": "float",
+      "min": 50,
+      "max": 3000
+    },
+    {
+      "name": "shift",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": -20000,
+      "max": 20000
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": -20000,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one click and one car.",
+    "ties": "They do not happen; the best car is always clearly better than the next one.",
+    "no_answer": "When the smallest Sampson distance is above limit, the car is -1 and both distances are 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-subtracts-the-shifts.py"
+      },
+      "expect": "WA",
+      "why": "Takes the difference of the two shifts as the way from camera 1 to camera 2, which is only true when both cameras face the same way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-wrong-way.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the rotations in the wrong order, so the ray of camera 1 is not in the coordinates of camera 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-to-the-line.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the car with the smallest distance to the line in photo 2 and never looks at the error in photo 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-lens-for-both.py"
+      },
+      "expect": "WA",
+      "why": "Uses the lens of camera 1 for both photos."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 2\n100 100 50 40\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n100 100 50 40\n1 0 0\n0 1 0\n0 0 1\n-1 0 0\n70 30\n20 55\n65 60\n60 31\n10 10\n",
+          "expected": "0.000000 -1.000000 30.000000 1 1.000000 0.707107\n0.000000 -1.000000 55.000000 -1 0.000000 0.000000\n",
+          "explanation": "Camera 2 stands 1 to the right and faces the same way, so a car keeps its height v. For the click at v = 30 the car at v = 31 is 1 px off, and shared between two photos that is 0.707107. For v = 55 the nearest car is 5 px off: 5 / 1.414 is above the limit 2."
+        },
+        {
+          "input": "1\n1 2 2\n100 100 50 40\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n100 100 50 40\n1 0 0\n0 1 0\n0 0 1\n0 0 -1\n80 80\n20 90\n90 90\n",
+          "expected": "-0.800000 0.600000 16.000000 1 2.000000 1.230915\n",
+          "explanation": "Camera 2 stands 1 step further ahead, so cars move away from the middle pixel (50, 40). The line joins (50, 40) and (80, 80). The car at (90, 90) is 2 px from it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 5\n200 100 30 20\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n200 100 30 20\n1 0 0\n0 1 0\n0 0 1\n0 2 0\n44 25\n47 60\n",
+          "note": "one click and one car, camera 2 above camera 1"
+        },
+        {
+          "input": "1\n1 1 0.1\n200 100 30 20\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n200 100 30 20\n1 0 0\n0 1 0\n0 0 1\n0 2 0\n44 25\n57 60\n",
+          "note": "one click, the only car is too far"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 50\n3000 3000 2000 2000\n1 0 0\n0 1 0\n0 0 1\n100 -100 100\n50 50 0 0\n0 0 -1\n0 1 0\n1 0 0\n-100 100 -100\n2300 1700\n-20000 20000\n30 -20\n-60 15\n",
+          "note": "the largest lens and shift, camera 2 turned by a quarter"
+        },
+        {
+          "input": "1\n2 2 0.5\n900 900 640 360\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n900 900 640 360\n1 0 0\n0 1 0\n0 0 1\n0 -0.1 0\n700 400\n300 100\n701 420\n300.3 50\n",
+          "note": "cameras only 0.1 apart"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 5\n400 420 320 240\n0 1 0\n-1 0 0\n0 0 1\n2 -1 5\n500 480 300 260\n0 1 0\n-1 0 0\n0 0 1\n1 3 5\n330 200\n100 300\n400 100\n280 400\n50 350\n",
+          "note": "both cameras turned the same way: the shifts alone are enough only after the turn"
+        },
+        {
+          "input": "1\n1 3 20\n100 300 50 40\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n300 100 90 10\n1 0 0\n0 1 0\n0 0 1\n-1 0.5 0\n60 100\n120 20\n100 60\n150 30\n",
+          "note": "different lenses, same facing: the lens of each photo counts"
+        },
+        {
+          "input": "1\n1 3 50\n100 100 50 40\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n100 100 50 40\n1 0 0\n0 1 0\n0 0 1\n0 0 -1\n90 40.5\n52 44\n150 49\n95 48\n",
+          "note": "the car nearest to the line is not the one that fits both photos best"
+        },
+        {
+          "input": "1\n3 1 4\n100 100 50 40\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n100 100 50 40\n1 0 0\n0 1 0\n0 0 1\n-2 0 0\n10 30\n90 31\n60 70\n40 30.5\n",
+          "note": "two clicks take the same car"
+        },
+        {
+          "input": "1\n2 2 10\n500 500 320 240\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n600 600 300 200\n-1 0 0\n0 1 0\n0 0 -1\n1 0.5 20\n400 260\n200 300\n250 230\n390 310\n",
+          "note": "camera 2 looks back from the other side of the crossing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          6,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          7,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          8,
+          8,
+          "aside"
+        ],
+        [
+          14,
+          20,
+          6,
+          9,
+          "ahead"
+        ],
+        [
+          15,
+          30,
+          1,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          12,
+          1,
+          "ahead"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          800,
+          1200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          2000,
+          "full"
+        ],
+        [
+          32,
+          40,
+          200,
+          300,
+          "ahead"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget the world. Which rotation and which shift take a place from the coordinates of camera 1 straight to those of camera 2? Get $P$ out of the first equation and put it into the second.",
+    "With that rotation $R$ and shift $T$, the ray to the car seen from camera 2, the ray $R x_1$ and the shift $T$ lie in one flat plane. Three vectors in one plane mean $x_2 \\cdot (T \\times R x_1) = 0$, where $x = K^{-1} p$ is a pixel turned into a ray.",
+    "$T \\times$ is a 3 × 3 matrix, so $F = K_2^{-\\top} [T]_\\times R K_1^{-1}$. All lines of photo 2, all lines of photo 1 and all values $q^\\top F p$ are three matrix products; the square root then needs one column plus one row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "Send two places of each click's ray into photo 2, camera 1 itself and one far away, join them by a line, and measure every pair on its own."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m)",
+      "space": "O(n · m)",
+      "summary": "Build F from the motion between the two cameras once; three matrix products then give both sets of lines and the error of every pair."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Photo 1 with one clicked pixel and photo 2 with a line. As the unknown distance of the car grows, its dot in photo 2 slides along the line and never leaves it. A slider moves the click, and the line turns about one fixed pixel.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"row","kind":"slider","label":{"en":"Height of the click v","hi-Latn":"Click ki oonchai v"},"values":["35","50","65","80","95"],"start":1}],"marks":[{"type":"rects","boxes":[[0,0,160,120]],"tone":"mute"},{"type":"dots","points":[[92,35]],"tone":"main","big":true},{"type":"words","at":[92,42],"text":{"en":"click","hi-Latn":"click"},"tone":"main"},{"type":"segments","pairs":[[-52.69,110.5,327.4,-29.47]],"tone":"second"},{"type":"dots","points":[[23,88],[118,30],[136,84]],"tone":"mute","shape":"square"},{"type":"dots","points":[[-47.99,108.7]],"tone":"third","shape":"cross","big":true},{"type":"words","at":[-47.99,117.7],"text":{"en":"camera 1","hi-Latn":"camera 1"},"tone":"third"},{"type":"dots","points":[[45.34,74.37]],"tone":"main"},{"type":"dots","points":[[45.34,74.37]],"tone":"main","big":true},{"type":"dots","points":[[45.34,74.37],[57.82,69.77]],"tone":"main"},{"type":"dots","points":[[57.82,69.77]],"tone":"main","big":true},{"type":"dots","points":[[45.34,74.37],[57.82,69.77],[68.17,65.96]],"tone":"main"},{"type":"dots","points":[[68.17,65.96]],"tone":"main","big":true},{"type":"dots","points":[[45.34,74.37],[57.82,69.77],[68.17,65.96],[76.9,62.75]],"tone":"main"},{"type":"dots","points":[[76.9,62.75]],"tone":"main","big":true},{"type":"dots","points":[[45.34,74.37],[57.82,69.77],[68.17,65.96],[76.9,62.75],[86.61,59.17]],"tone":"main"},{"type":"dots","points":[[86.61,59.17]],"tone":"main","big":true},{"type":"dots","points":[[45.34,74.37],[57.82,69.77],[68.17,65.96],[76.9,62.75],[86.61,59.17],[96.44,55.55]],"tone":"main"},{"type":"dots","points":[[96.44,55.55]],"tone":"main","big":true},{"type":"dots","points":[[45.34,74.37],[57.82,69.77],[68.17,65.96],[76.9,62.75],[86.61,59.17],[96.44,55.55],[107.8,51.37]],"tone":"main"},{"type":"dots","points":[[107.8,51.37]],"tone":"main","big":true},{"type":"dots","points":[[45.34,74.37],[57.82,69.77],[68.17,65.96],[76.9,62.75],[86.61,59.17],[96.44,55.55],[107.8,51.37],[121.1,46.46]],"tone":"main"},{"type":"dots","points":[[121.1,46.46]],"tone":"main","big":true},{"type":"dots","points":[[45.34,74.37],[57.82,69.77],[68.17,65.96],[76.9,62.75],[86.61,59.17],[96.44,55.55],[107.8,51.37],[121.1,46.46],[136.9,40.64]],"tone":"main"},{"type":"dots","points":[[136.9,40.64]],"tone":"main","big":true},{"type":"dots","points":[[45.34,74.37],[57.82,69.77],[68.17,65.96],[76.9,62.75],[86.61,59.17],[96.44,55.55],[107.8,51.37],[121.1,46.46],[136.9,40.64],[156,33.63]],"tone":"main"},{"type":"dots","points":[[156,33.63]],"tone":"main","big":true},{"type":"dots","points":[[92,50]],"tone":"main","big":true},{"type":"words","at":[92,57],"text":{"en":"click","hi-Latn":"click"},"tone":"main"},{"type":"segments","pairs":[[-52.81,110.1,337.6,2.377]],"tone":"second"},{"type":"dots","points":[[45.34,82.99]],"tone":"main"},{"type":"dots","points":[[45.34,82.99]],"tone":"main","big":true},{"type":"dots","points":[[45.34,82.99],[57.82,79.54]],"tone":"main"},{"type":"dots","points":[[57.82,79.54]],"tone":"main","big":true},{"type":"dots","points":[[45.34,82.99],[57.82,79.54],[68.17,76.69]],"tone":"main"},{"type":"dots","points":[[68.17,76.69]],"tone":"main","big":true},{"type":"dots","points":[[45.34,82.99],[57.82,79.54],[68.17,76.69],[76.9,74.28]],"tone":"main"},{"type":"dots","points":[[76.9,74.28]],"tone":"main","big":true},{"type":"dots","points":[[45.34,82.99],[57.82,79.54],[68.17,76.69],[76.9,74.28],[86.61,71.6]],"tone":"main"},{"type":"dots","points":[[86.61,71.6]],"tone":"main","big":true},{"type":"dots","points":[[45.34,82.99],[57.82,79.54],[68.17,76.69],[76.9,74.28],[86.61,71.6],[96.44,68.89]],"tone":"main"},{"type":"dots","points":[[96.44,68.89]],"tone":"main","big":true},{"type":"dots","points":[[45.34,82.99],[57.82,79.54],[68.17,76.69],[76.9,74.28],[86.61,71.6],[96.44,68.89],[107.8,65.76]],"tone":"main"},{"type":"dots","points":[[107.8,65.76]],"tone":"main","big":true},{"type":"dots","points":[[45.34,82.99],[57.82,79.54],[68.17,76.69],[76.9,74.28],[86.61,71.6],[96.44,68.89],[107.8,65.76],[121.1,62.08]],"tone":"main"},{"type":"dots","points":[[121.1,62.08]],"tone":"main","big":true},{"type":"dots","points":[[45.34,82.99],[57.82,79.54],[68.17,76.69],[76.9,74.28],[86.61,71.6],[96.44,68.89],[107.8,65.76],[121.1,62.08],[136.9,57.72]],"tone":"main"},{"type":"dots","points":[[136.9,57.72]],"tone":"main","big":true},{"type":"dots","points":[[45.34,82.99],[57.82,79.54],[68.17,76.69],[76.9,74.28],[86.61,71.6],[96.44,68.89],[107.8,65.76],[121.1,62.08],[136.9,57.72],[156,52.46]],"tone":"main"},{"type":"dots","points":[[156,52.46]],"tone":"main","big":true},{"type":"dots","points":[[92,65]],"tone":"main","big":true},{"type":"words","at":[92,72],"text":{"en":"click","hi-Latn":"click"},"tone":"main"},{"type":"segments","pairs":[[-52.91,109.6,345.4,36.55]],"tone":"second"},{"type":"dots","points":[[45.34,91.6]],"tone":"main"},{"type":"dots","points":[[45.34,91.6]],"tone":"main","big":true},{"type":"dots","points":[[45.34,91.6],[57.82,89.32]],"tone":"main"},{"type":"dots","points":[[57.82,89.32]],"tone":"main","big":true},{"type":"dots","points":[[45.34,91.6],[57.82,89.32],[68.17,87.42]],"tone":"main"},{"type":"dots","points":[[68.17,87.42]],"tone":"main","big":true},{"type":"dots","points":[[45.34,91.6],[57.82,89.32],[68.17,87.42],[76.9,85.81]],"tone":"main"},{"type":"dots","points":[[76.9,85.81]],"tone":"main","big":true},{"type":"dots","points":[[45.34,91.6],[57.82,89.32],[68.17,87.42],[76.9,85.81],[86.61,84.03]],"tone":"main"},{"type":"dots","points":[[86.61,84.03]],"tone":"main","big":true},{"type":"dots","points":[[45.34,91.6],[57.82,89.32],[68.17,87.42],[76.9,85.81],[86.61,84.03],[96.44,82.23]],"tone":"main"},{"type":"dots","points":[[96.44,82.23]],"tone":"main","big":true},{"type":"dots","points":[[45.34,91.6],[57.82,89.32],[68.17,87.42],[76.9,85.81],[86.61,84.03],[96.44,82.23],[107.8,80.14]],"tone":"main"},{"type":"dots","points":[[107.8,80.14]],"tone":"main","big":true},{"type":"dots","points":[[45.34,91.6],[57.82,89.32],[68.17,87.42],[76.9,85.81],[86.61,84.03],[96.44,82.23],[107.8,80.14],[121.1,77.7]],"tone":"main"},{"type":"dots","points":[[121.1,77.7]],"tone":"main","big":true},{"type":"dots","points":[[45.34,91.6],[57.82,89.32],[68.17,87.42],[76.9,85.81],[86.61,84.03],[96.44,82.23],[107.8,80.14],[121.1,77.7],[136.9,74.8]],"tone":"main"},{"type":"dots","points":[[136.9,74.8]],"tone":"main","big":true},{"type":"dots","points":[[45.34,91.6],[57.82,89.32],[68.17,87.42],[76.9,85.81],[86.61,84.03],[96.44,82.23],[107.8,80.14],[121.1,77.7],[136.9,74.8],[156,71.3]],"tone":"main"},{"type":"dots","points":[[156,71.3]],"tone":"main","big":true},{"type":"dots","points":[[92,80]],"tone":"main","big":true},{"type":"words","at":[92,87],"text":{"en":"click","hi-Latn":"click"},"tone":"main"},{"type":"segments","pairs":[[-52.97,109.2,350.4,72.44]],"tone":"second"},{"type":"dots","points":[[45.34,100.2]],"tone":"main"},{"type":"dots","points":[[45.34,100.2]],"tone":"main","big":true},{"type":"dots","points":[[45.34,100.2],[57.82,99.09]],"tone":"main"},{"type":"dots","points":[[57.82,99.09]],"tone":"main","big":true},{"type":"dots","points":[[45.34,100.2],[57.82,99.09],[68.17,98.14]],"tone":"main"},{"type":"dots","points":[[68.17,98.14]],"tone":"main","big":true},{"type":"dots","points":[[45.34,100.2],[57.82,99.09],[68.17,98.14],[76.9,97.35]],"tone":"main"},{"type":"dots","points":[[76.9,97.35]],"tone":"main","big":true},{"type":"dots","points":[[45.34,100.2],[57.82,99.09],[68.17,98.14],[76.9,97.35],[86.61,96.46]],"tone":"main"},{"type":"dots","points":[[86.61,96.46]],"tone":"main","big":true},{"type":"dots","points":[[45.34,100.2],[57.82,99.09],[68.17,98.14],[76.9,97.35],[86.61,96.46],[96.44,95.57]],"tone":"main"},{"type":"dots","points":[[96.44,95.57]],"tone":"main","big":true},{"type":"dots","points":[[45.34,100.2],[57.82,99.09],[68.17,98.14],[76.9,97.35],[86.61,96.46],[96.44,95.57],[107.8,94.53]],"tone":"main"},{"type":"dots","points":[[107.8,94.53]],"tone":"main","big":true},{"type":"dots","points":[[45.34,100.2],[57.82,99.09],[68.17,98.14],[76.9,97.35],[86.61,96.46],[96.44,95.57],[107.8,94.53],[121.1,93.32]],"tone":"main"},{"type":"dots","points":[[121.1,93.32]],"tone":"main","big":true},{"type":"dots","points":[[45.34,100.2],[57.82,99.09],[68.17,98.14],[76.9,97.35],[86.61,96.46],[96.44,95.57],[107.8,94.53],[121.1,93.32],[136.9,91.88]],"tone":"main"},{"type":"dots","points":[[136.9,91.88]],"tone":"main","big":true},{"type":"dots","points":[[45.34,100.2],[57.82,99.09],[68.17,98.14],[76.9,97.35],[86.61,96.46],[96.44,95.57],[107.8,94.53],[121.1,93.32],[136.9,91.88],[156,90.14]],"tone":"main"},{"type":"dots","points":[[156,90.14]],"tone":"main","big":true},{"type":"dots","points":[[92,95]],"tone":"main","big":true},{"type":"words","at":[92,102],"text":{"en":"click","hi-Latn":"click"},"tone":"main"},{"type":"segments","pairs":[[-52.99,108.7,352,109.2]],"tone":"second"},{"type":"dots","points":[[45.34,108.8]],"tone":"main"},{"type":"dots","points":[[45.34,108.8]],"tone":"main","big":true},{"type":"dots","points":[[45.34,108.8],[57.82,108.9]],"tone":"main"},{"type":"dots","points":[[57.82,108.9]],"tone":"main","big":true},{"type":"dots","points":[[45.34,108.8],[57.82,108.9],[68.17,108.9]],"tone":"main"},{"type":"dots","points":[[68.17,108.9]],"tone":"main","big":true},{"type":"dots","points":[[45.34,108.8],[57.82,108.9],[68.17,108.9],[76.9,108.9]],"tone":"main"},{"type":"dots","points":[[76.9,108.9]],"tone":"main","big":true},{"type":"dots","points":[[45.34,108.8],[57.82,108.9],[68.17,108.9],[76.9,108.9],[86.61,108.9]],"tone":"main"},{"type":"dots","points":[[86.61,108.9]],"tone":"main","big":true},{"type":"dots","points":[[45.34,108.8],[57.82,108.9],[68.17,108.9],[76.9,108.9],[86.61,108.9],[96.44,108.9]],"tone":"main"},{"type":"dots","points":[[96.44,108.9]],"tone":"main","big":true},{"type":"dots","points":[[45.34,108.8],[57.82,108.9],[68.17,108.9],[76.9,108.9],[86.61,108.9],[96.44,108.9],[107.8,108.9]],"tone":"main"},{"type":"dots","points":[[107.8,108.9]],"tone":"main","big":true},{"type":"dots","points":[[45.34,108.8],[57.82,108.9],[68.17,108.9],[76.9,108.9],[86.61,108.9],[96.44,108.9],[107.8,108.9],[121.1,108.9]],"tone":"main"},{"type":"dots","points":[[121.1,108.9]],"tone":"main","big":true},{"type":"dots","points":[[45.34,108.8],[57.82,108.9],[68.17,108.9],[76.9,108.9],[86.61,108.9],[96.44,108.9],[107.8,108.9],[121.1,108.9],[136.9,109]],"tone":"main"},{"type":"dots","points":[[136.9,109]],"tone":"main","big":true},{"type":"dots","points":[[45.34,108.8],[57.82,108.9],[68.17,108.9],[76.9,108.9],[86.61,108.9],[96.44,108.9],[107.8,108.9],[121.1,108.9],[136.9,109],[156,109]],"tone":"main"},{"type":"dots","points":[[156,109]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"If the car is 2.4 m away, photo 2 shows it at (45, 74). That is 0.0 px off the line; the grey cars are 5, 17 and 40 px off.","hi-Latn":"Gaadi 2.4 m door ho to photo 2 use (45, 74) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 5, 17 aur 40 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,1,2],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,3,4,5,6,7,8],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"2.4 m","tone":"main"},{"label":"photo 2","value":"45, 74","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 3 m away, photo 2 shows it at (58, 70). That is 0.0 px off the line; the grey cars are 5, 17 and 40 px off.","hi-Latn":"Gaadi 3 m door ho to photo 2 use (58, 70) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 5, 17 aur 40 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,1,2],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,3,4,5,6,9,10],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"3 m","tone":"main"},{"label":"photo 2","value":"58, 70","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 3.6 m away, photo 2 shows it at (68, 66). That is 0.0 px off the line; the grey cars are 5, 17 and 40 px off.","hi-Latn":"Gaadi 3.6 m door ho to photo 2 use (68, 66) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 5, 17 aur 40 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,1,2],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,3,4,5,6,11,12],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"3.6 m","tone":"main"},{"label":"photo 2","value":"68, 66","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 4.2 m away, photo 2 shows it at (77, 63). That is 0.0 px off the line; the grey cars are 5, 17 and 40 px off.","hi-Latn":"Gaadi 4.2 m door ho to photo 2 use (77, 63) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 5, 17 aur 40 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,1,2],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,3,4,5,6,13,14],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"4.2 m","tone":"main"},{"label":"photo 2","value":"77, 63","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 5 m away, photo 2 shows it at (87, 59). That is 0.0 px off the line; the grey cars are 5, 17 and 40 px off.","hi-Latn":"Gaadi 5 m door ho to photo 2 use (87, 59) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 5, 17 aur 40 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,1,2],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,3,4,5,6,15,16],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"5 m","tone":"main"},{"label":"photo 2","value":"87, 59","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 6 m away, photo 2 shows it at (96, 56). That is 0.0 px off the line; the grey cars are 5, 17 and 40 px off.","hi-Latn":"Gaadi 6 m door ho to photo 2 use (96, 56) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 5, 17 aur 40 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,1,2],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,3,4,5,6,17,18],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"6 m","tone":"main"},{"label":"photo 2","value":"96, 56","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 7.5 m away, photo 2 shows it at (108, 51). That is 0.0 px off the line; the grey cars are 5, 17 and 40 px off.","hi-Latn":"Gaadi 7.5 m door ho to photo 2 use (108, 51) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 5, 17 aur 40 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,1,2],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,3,4,5,6,19,20],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"7.5 m","tone":"main"},{"label":"photo 2","value":"108, 51","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 10 m away, photo 2 shows it at (121, 46). That is 0.0 px off the line; the grey cars are 5, 17 and 40 px off.","hi-Latn":"Gaadi 10 m door ho to photo 2 use (121, 46) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 5, 17 aur 40 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,1,2],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,3,4,5,6,21,22],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"10 m","tone":"main"},{"label":"photo 2","value":"121, 46","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 15 m away, photo 2 shows it at (137, 41). That is 0.0 px off the line; the grey cars are 5, 17 and 40 px off.","hi-Latn":"Gaadi 15 m door ho to photo 2 use (137, 41) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 5, 17 aur 40 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,1,2],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,3,4,5,6,23,24],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"15 m","tone":"main"},{"label":"photo 2","value":"137, 41","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 30 m away, photo 2 shows it at (156, 34). That is 0.0 px off the line; the grey cars are 5, 17 and 40 px off.","hi-Latn":"Gaadi 30 m door ho to photo 2 use (156, 34) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 5, 17 aur 40 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,1,2],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,3,4,5,6,25,26],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"30 m","tone":"main"},{"label":"photo 2","value":"156, 34","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]}]},{"frames":[{"caption":{"en":"If the car is 2.4 m away, photo 2 shows it at (45, 83). That is 0.0 px off the line; the grey cars are 1, 25 and 32 px off.","hi-Latn":"Gaadi 2.4 m door ho to photo 2 use (45, 83) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 1, 25 aur 32 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,27,28],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,29,4,5,6,30,31],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"2.4 m","tone":"main"},{"label":"photo 2","value":"45, 83","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 3 m away, photo 2 shows it at (58, 80). That is 0.0 px off the line; the grey cars are 1, 25 and 32 px off.","hi-Latn":"Gaadi 3 m door ho to photo 2 use (58, 80) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 1, 25 aur 32 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,27,28],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,29,4,5,6,32,33],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"3 m","tone":"main"},{"label":"photo 2","value":"58, 80","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 3.6 m away, photo 2 shows it at (68, 77). That is 0.0 px off the line; the grey cars are 1, 25 and 32 px off.","hi-Latn":"Gaadi 3.6 m door ho to photo 2 use (68, 77) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 1, 25 aur 32 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,27,28],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,29,4,5,6,34,35],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"3.6 m","tone":"main"},{"label":"photo 2","value":"68, 77","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 4.2 m away, photo 2 shows it at (77, 74). That is 0.0 px off the line; the grey cars are 1, 25 and 32 px off.","hi-Latn":"Gaadi 4.2 m door ho to photo 2 use (77, 74) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 1, 25 aur 32 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,27,28],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,29,4,5,6,36,37],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"4.2 m","tone":"main"},{"label":"photo 2","value":"77, 74","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 5 m away, photo 2 shows it at (87, 72). That is 0.0 px off the line; the grey cars are 1, 25 and 32 px off.","hi-Latn":"Gaadi 5 m door ho to photo 2 use (87, 72) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 1, 25 aur 32 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,27,28],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,29,4,5,6,38,39],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"5 m","tone":"main"},{"label":"photo 2","value":"87, 72","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 6 m away, photo 2 shows it at (96, 69). That is 0.0 px off the line; the grey cars are 1, 25 and 32 px off.","hi-Latn":"Gaadi 6 m door ho to photo 2 use (96, 69) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 1, 25 aur 32 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,27,28],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,29,4,5,6,40,41],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"6 m","tone":"main"},{"label":"photo 2","value":"96, 69","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 7.5 m away, photo 2 shows it at (108, 66). That is 0.0 px off the line; the grey cars are 1, 25 and 32 px off.","hi-Latn":"Gaadi 7.5 m door ho to photo 2 use (108, 66) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 1, 25 aur 32 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,27,28],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,29,4,5,6,42,43],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"7.5 m","tone":"main"},{"label":"photo 2","value":"108, 66","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 10 m away, photo 2 shows it at (121, 62). That is 0.0 px off the line; the grey cars are 1, 25 and 32 px off.","hi-Latn":"Gaadi 10 m door ho to photo 2 use (121, 62) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 1, 25 aur 32 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,27,28],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,29,4,5,6,44,45],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"10 m","tone":"main"},{"label":"photo 2","value":"121, 62","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 15 m away, photo 2 shows it at (137, 58). That is 0.0 px off the line; the grey cars are 1, 25 and 32 px off.","hi-Latn":"Gaadi 15 m door ho to photo 2 use (137, 58) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 1, 25 aur 32 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,27,28],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,29,4,5,6,46,47],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"15 m","tone":"main"},{"label":"photo 2","value":"137, 58","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 30 m away, photo 2 shows it at (156, 52). That is 0.0 px off the line; the grey cars are 1, 25 and 32 px off.","hi-Latn":"Gaadi 30 m door ho to photo 2 use (156, 52) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 1, 25 aur 32 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,27,28],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,29,4,5,6,48,49],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"30 m","tone":"main"},{"label":"photo 2","value":"156, 52","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]}]},{"frames":[{"caption":{"en":"If the car is 2.4 m away, photo 2 shows it at (45, 92). That is 0.0 px off the line; the grey cars are 8, 9 and 47 px off.","hi-Latn":"Gaadi 2.4 m door ho to photo 2 use (45, 92) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 9 aur 47 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,50,51],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,52,4,5,6,53,54],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"2.4 m","tone":"main"},{"label":"photo 2","value":"45, 92","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 3 m away, photo 2 shows it at (58, 89). That is 0.0 px off the line; the grey cars are 8, 9 and 47 px off.","hi-Latn":"Gaadi 3 m door ho to photo 2 use (58, 89) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 9 aur 47 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,50,51],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,52,4,5,6,55,56],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"3 m","tone":"main"},{"label":"photo 2","value":"58, 89","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 3.6 m away, photo 2 shows it at (68, 87). That is 0.0 px off the line; the grey cars are 8, 9 and 47 px off.","hi-Latn":"Gaadi 3.6 m door ho to photo 2 use (68, 87) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 9 aur 47 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,50,51],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,52,4,5,6,57,58],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"3.6 m","tone":"main"},{"label":"photo 2","value":"68, 87","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 4.2 m away, photo 2 shows it at (77, 86). That is 0.0 px off the line; the grey cars are 8, 9 and 47 px off.","hi-Latn":"Gaadi 4.2 m door ho to photo 2 use (77, 86) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 9 aur 47 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,50,51],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,52,4,5,6,59,60],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"4.2 m","tone":"main"},{"label":"photo 2","value":"77, 86","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 5 m away, photo 2 shows it at (87, 84). That is 0.0 px off the line; the grey cars are 8, 9 and 47 px off.","hi-Latn":"Gaadi 5 m door ho to photo 2 use (87, 84) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 9 aur 47 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,50,51],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,52,4,5,6,61,62],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"5 m","tone":"main"},{"label":"photo 2","value":"87, 84","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 6 m away, photo 2 shows it at (96, 82). That is 0.0 px off the line; the grey cars are 8, 9 and 47 px off.","hi-Latn":"Gaadi 6 m door ho to photo 2 use (96, 82) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 9 aur 47 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,50,51],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,52,4,5,6,63,64],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"6 m","tone":"main"},{"label":"photo 2","value":"96, 82","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 7.5 m away, photo 2 shows it at (108, 80). That is 0.0 px off the line; the grey cars are 8, 9 and 47 px off.","hi-Latn":"Gaadi 7.5 m door ho to photo 2 use (108, 80) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 9 aur 47 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,50,51],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,52,4,5,6,65,66],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"7.5 m","tone":"main"},{"label":"photo 2","value":"108, 80","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 10 m away, photo 2 shows it at (121, 78). That is 0.0 px off the line; the grey cars are 8, 9 and 47 px off.","hi-Latn":"Gaadi 10 m door ho to photo 2 use (121, 78) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 9 aur 47 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,50,51],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,52,4,5,6,67,68],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"10 m","tone":"main"},{"label":"photo 2","value":"121, 78","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 15 m away, photo 2 shows it at (137, 75). That is 0.0 px off the line; the grey cars are 8, 9 and 47 px off.","hi-Latn":"Gaadi 15 m door ho to photo 2 use (137, 75) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 9 aur 47 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,50,51],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,52,4,5,6,69,70],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"15 m","tone":"main"},{"label":"photo 2","value":"137, 75","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 30 m away, photo 2 shows it at (156, 71). That is 0.0 px off the line; the grey cars are 8, 9 and 47 px off.","hi-Latn":"Gaadi 30 m door ho to photo 2 use (156, 71) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 9 aur 47 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,50,51],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,52,4,5,6,71,72],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"30 m","tone":"main"},{"label":"photo 2","value":"156, 71","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]}]},{"frames":[{"caption":{"en":"If the car is 2.4 m away, photo 2 shows it at (45, 100). That is 0.0 px off the line; the grey cars are 8, 14 and 63 px off.","hi-Latn":"Gaadi 2.4 m door ho to photo 2 use (45, 100) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 14 aur 63 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,73,74],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,75,4,5,6,76,77],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"2.4 m","tone":"main"},{"label":"photo 2","value":"45, 100","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 3 m away, photo 2 shows it at (58, 99). That is 0.0 px off the line; the grey cars are 8, 14 and 63 px off.","hi-Latn":"Gaadi 3 m door ho to photo 2 use (58, 99) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 14 aur 63 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,73,74],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,75,4,5,6,78,79],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"3 m","tone":"main"},{"label":"photo 2","value":"58, 99","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 3.6 m away, photo 2 shows it at (68, 98). That is 0.0 px off the line; the grey cars are 8, 14 and 63 px off.","hi-Latn":"Gaadi 3.6 m door ho to photo 2 use (68, 98) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 14 aur 63 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,73,74],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,75,4,5,6,80,81],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"3.6 m","tone":"main"},{"label":"photo 2","value":"68, 98","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 4.2 m away, photo 2 shows it at (77, 97). That is 0.0 px off the line; the grey cars are 8, 14 and 63 px off.","hi-Latn":"Gaadi 4.2 m door ho to photo 2 use (77, 97) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 14 aur 63 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,73,74],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,75,4,5,6,82,83],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"4.2 m","tone":"main"},{"label":"photo 2","value":"77, 97","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 5 m away, photo 2 shows it at (87, 96). That is 0.0 px off the line; the grey cars are 8, 14 and 63 px off.","hi-Latn":"Gaadi 5 m door ho to photo 2 use (87, 96) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 14 aur 63 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,73,74],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,75,4,5,6,84,85],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"5 m","tone":"main"},{"label":"photo 2","value":"87, 96","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 6 m away, photo 2 shows it at (96, 96). That is 0.0 px off the line; the grey cars are 8, 14 and 63 px off.","hi-Latn":"Gaadi 6 m door ho to photo 2 use (96, 96) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 14 aur 63 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,73,74],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,75,4,5,6,86,87],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"6 m","tone":"main"},{"label":"photo 2","value":"96, 96","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 7.5 m away, photo 2 shows it at (108, 95). That is 0.0 px off the line; the grey cars are 8, 14 and 63 px off.","hi-Latn":"Gaadi 7.5 m door ho to photo 2 use (108, 95) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 14 aur 63 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,73,74],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,75,4,5,6,88,89],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"7.5 m","tone":"main"},{"label":"photo 2","value":"108, 95","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 10 m away, photo 2 shows it at (121, 93). That is 0.0 px off the line; the grey cars are 8, 14 and 63 px off.","hi-Latn":"Gaadi 10 m door ho to photo 2 use (121, 93) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 14 aur 63 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,73,74],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,75,4,5,6,90,91],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"10 m","tone":"main"},{"label":"photo 2","value":"121, 93","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 15 m away, photo 2 shows it at (137, 92). That is 0.0 px off the line; the grey cars are 8, 14 and 63 px off.","hi-Latn":"Gaadi 15 m door ho to photo 2 use (137, 92) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 14 aur 63 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,73,74],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,75,4,5,6,92,93],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"15 m","tone":"main"},{"label":"photo 2","value":"137, 92","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 30 m away, photo 2 shows it at (156, 90). That is 0.0 px off the line; the grey cars are 8, 14 and 63 px off.","hi-Latn":"Gaadi 30 m door ho to photo 2 use (156, 90) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 8, 14 aur 63 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,73,74],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,75,4,5,6,94,95],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"30 m","tone":"main"},{"label":"photo 2","value":"156, 90","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]}]},{"frames":[{"caption":{"en":"If the car is 2.4 m away, photo 2 shows it at (45, 109). That is 0.0 px off the line; the grey cars are 21, 25 and 79 px off.","hi-Latn":"Gaadi 2.4 m door ho to photo 2 use (45, 109) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 21, 25 aur 79 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,96,97],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,98,4,5,6,99,100],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"2.4 m","tone":"main"},{"label":"photo 2","value":"45, 109","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 3 m away, photo 2 shows it at (58, 109). That is 0.0 px off the line; the grey cars are 21, 25 and 79 px off.","hi-Latn":"Gaadi 3 m door ho to photo 2 use (58, 109) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 21, 25 aur 79 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,96,97],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,98,4,5,6,101,102],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"3 m","tone":"main"},{"label":"photo 2","value":"58, 109","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 3.6 m away, photo 2 shows it at (68, 109). That is 0.0 px off the line; the grey cars are 21, 25 and 79 px off.","hi-Latn":"Gaadi 3.6 m door ho to photo 2 use (68, 109) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 21, 25 aur 79 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,96,97],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,98,4,5,6,103,104],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"3.6 m","tone":"main"},{"label":"photo 2","value":"68, 109","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 4.2 m away, photo 2 shows it at (77, 109). That is 0.0 px off the line; the grey cars are 21, 25 and 79 px off.","hi-Latn":"Gaadi 4.2 m door ho to photo 2 use (77, 109) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 21, 25 aur 79 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,96,97],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,98,4,5,6,105,106],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"4.2 m","tone":"main"},{"label":"photo 2","value":"77, 109","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 5 m away, photo 2 shows it at (87, 109). That is 0.0 px off the line; the grey cars are 21, 25 and 79 px off.","hi-Latn":"Gaadi 5 m door ho to photo 2 use (87, 109) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 21, 25 aur 79 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,96,97],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,98,4,5,6,107,108],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"5 m","tone":"main"},{"label":"photo 2","value":"87, 109","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 6 m away, photo 2 shows it at (96, 109). That is 0.0 px off the line; the grey cars are 21, 25 and 79 px off.","hi-Latn":"Gaadi 6 m door ho to photo 2 use (96, 109) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 21, 25 aur 79 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,96,97],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,98,4,5,6,109,110],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"6 m","tone":"main"},{"label":"photo 2","value":"96, 109","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 7.5 m away, photo 2 shows it at (108, 109). That is 0.0 px off the line; the grey cars are 21, 25 and 79 px off.","hi-Latn":"Gaadi 7.5 m door ho to photo 2 use (108, 109) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 21, 25 aur 79 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,96,97],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,98,4,5,6,111,112],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"7.5 m","tone":"main"},{"label":"photo 2","value":"108, 109","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 10 m away, photo 2 shows it at (121, 109). That is 0.0 px off the line; the grey cars are 21, 25 and 79 px off.","hi-Latn":"Gaadi 10 m door ho to photo 2 use (121, 109) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 21, 25 aur 79 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,96,97],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,98,4,5,6,113,114],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"10 m","tone":"main"},{"label":"photo 2","value":"121, 109","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 15 m away, photo 2 shows it at (137, 109). That is 0.0 px off the line; the grey cars are 21, 25 and 79 px off.","hi-Latn":"Gaadi 15 m door ho to photo 2 use (137, 109) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 21, 25 aur 79 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,96,97],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,98,4,5,6,115,116],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"15 m","tone":"main"},{"label":"photo 2","value":"137, 109","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]},{"caption":{"en":"If the car is 30 m away, photo 2 shows it at (156, 109). That is 0.0 px off the line; the grey cars are 21, 25 and 79 px off.","hi-Latn":"Gaadi 30 m door ho to photo 2 use (156, 109) par dikhati hai. Line se doori 0.0 px; grey gaadiyan 21, 25 aur 79 px door hain."},"panels":[{"type":"plot","x":[0,160],"y":[0,120],"marks":[0,96,97],"xLabel":"u, photo 1","yLabel":"v"},{"type":"plot","x":[-60,160],"y":[0,120],"marks":[0,98,4,5,6,117,118],"xLabel":"u, photo 2","yLabel":"v"}],"readouts":[{"label":"distance","value":"30 m","tone":"main"},{"label":"photo 2","value":"156, 109","tone":"main"},{"label":"off the line","value":"0.0 px","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Where in photo 2 can a pixel of photo 1 be, and how do you score a pair?",
+    "back": "On the line F p, with F = K2^-T [T]x R K1^-1 and R, T the motion from camera 1 to camera 2. The Sampson distance divides |q F p| by the root of four squares, two from F p and two from F^T q."
+  },
+  "related": [
+    "ml-two-poles-one-drone",
+    "ml-lot-corners-to-pixels",
+    "ml-flatten-number-plate"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wahi gaadi doosre camera mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line mein `n`, `m` aur `limit`; phir camera 1 aur camera 2, paanch paanch lines: `fx fy cx cy`, `R` ki teen rows, aur `t`; phir `n` lines mein clicks aur `m` lines mein cars, har ek `u v`. Program `K` ko rows `fx 0 cx`, `0 fy cy` aur `0 0 1` se banata hai.",
+      "output_format": "Har case mein har click ke liye ek line: `a`, `b`, `c`, sabse achhi gaadi, uski line se doori aur uski Sampson distance; gaadi ke alawa sab 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 2000`\n- `the sum of n · m over all cases ≤ 4000000`\n- `0.1 ≤ limit ≤ 50`\n- `50 ≤ fx, fy ≤ 3000 and 0 ≤ cx, cy ≤ 2000`\n- `-100 ≤ every number of t ≤ 100`\n- `-20000 ≤ u, v ≤ 20000`\n- `R is a rotation matrix, given with 13 decimals`\n- `the cameras stand at least 0.1 apart, every click has a line, and its c is at least 0.001`\n- `the best car beats the next one by more than 0.0000001, and its s is not that close to limit`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek click aur ek gaadi hamesha hoti hai.",
+        "ties": "Ye nahi hote; sabse achhi gaadi agli se hamesha saaf behtar hoti hai.",
+        "no_answer": "Jab sabse chhoti Sampson distance limit se upar ho, to gaadi -1 hai aur dono distances 0.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Duniya ko bhool jao. Kaunsa rotation aur kaunsa shift kisi jagah ko camera 1 ke coordinates se seedha camera 2 ke coordinates mein le jaata hai? Pehli equation se $P$ nikaalo aur doosri mein daalo.",
+        "Us rotation $R$ aur shift $T$ ke saath, camera 2 se gaadi ki ray, ray $R x_1$ aur shift $T$ ek hi sapaat plane mein hain. Teen vectors ek plane mein hon to $x_2 \\cdot (T \\times R x_1) = 0$, jahan $x = K^{-1} p$ pixel se bani ray hai.",
+        "$T \\times$ ek 3 × 3 matrix hai, isliye $F = K_2^{-\\top} [T]_\\times R K_1^{-1}$. Photo 2 ki saari lines, photo 1 ki saari lines aur saari values $q^\\top F p$ teen matrix products hain; square root ko phir ek column aur ek row ka jod chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har click ki ray ki do jagah photo 2 mein bhejo, khud camera 1 aur ek bahut door ki, unhe line se jodo, aur har jodi ko alag naapo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono cameras ke beech ki motion se F ek baar banao; phir teen matrix products dono taraf ki lines aur har jodi ki galti de dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Camera 2 daayein 1 par khada hai aur usi taraf dekhta hai, isliye gaadi ki oonchai v wahi rehti hai. v = 30 wale click ke liye v = 31 wali gaadi 1 px hati hai, aur do photos mein bantkar ye 0.707107 hai. v = 55 ke liye sabse paas wali gaadi 5 px hati hai: 5 / 1.414 limit 2 se upar hai."
+            },
+            {
+              "explanation": "Camera 2 1 kadam aage khada hai, isliye gaadiyan beech ke pixel (50, 40) se door jaati hain. Line (50, 40) aur (80, 80) ko jodti hai. (90, 90) wali gaadi us se 2 px door hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Photo 1 mein ek click kiya pixel aur photo 2 mein ek line. Gaadi ki anjaani doori badhti hai to photo 2 mein uska dot line par sarakta hai aur use kabhi nahi chhodta. Slider click ko hilata hai, aur line ek fixed pixel ke chaaron taraf ghoomti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Photo 1 ka pixel photo 2 mein kahan ho sakta hai, aur jodi ko kaise naapte hain?",
+        "back": "Line F p par, jahan F = K2^-T [T]x R K1^-1 aur R, T camera 1 se camera 2 tak ki motion hai. Sampson distance |q F p| ko chaar squares ke root se divide karti hai, do F p ke aur do F^T q ke."
+      }
+    }
+  }
+}

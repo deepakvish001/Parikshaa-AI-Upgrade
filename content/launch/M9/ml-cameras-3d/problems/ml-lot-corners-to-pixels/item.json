@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-lot-corners-to-pixels",
+  "version": 1,
+  "title": "Which corners of the lot does the camera see?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "numpy",
+      "projection",
+      "homogeneous-points"
+    ],
+    "patterns": [
+      "pinhole-camera",
+      "homogeneous-coordinates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the pinhole camera acting on homogeneous points.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Cameras and 3-D",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n`, `width`, `height` and `near`; 3 lines with the rows of `K`; 3 lines with the rows of `R`; a line with `centre`; then `n` lines with `x y z w`.",
+  "output_format": "For every case `n` lines: the status, then `u` and `v` with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted for `u` and `v`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 12000, the sum of n ≤ 12000`\n- `1 ≤ width, height ≤ 4000, whole numbers`\n- `0.1 ≤ near ≤ 5`\n- `K = [[fx, s, cx], [0, fy, cy], [0, 0, 1]], 10 ≤ fx, fy ≤ 4000, -100 ≤ s ≤ 100, 0 ≤ cx, cy ≤ 4000`\n- `R is a rotation, up to rounding at 15 decimals`\n- `every other number is from -1000 to 1000`\n- `w is 0 or its size is at least 0.1`\n- `a value is exactly on a limit (near, 0, width, height) or at least 0.0000001 away from it`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 12000,
+      "note": "the sum over all cases is at most 12000"
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "height",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "near",
+      "type": "float",
+      "min": 0,
+      "max": 5,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "K",
+      "type": "float",
+      "min": -100,
+      "max": 4000
+    },
+    {
+      "name": "R",
+      "type": "float",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "name": "coordinate",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one point.",
+    "no_answer": "A point that is not in front has status 0 and the pixel 0, 0.",
+    "ties": "A place exactly at near is not in front; u equal to 0 is inside, u equal to width is outside.",
+    "floating": "Pixels are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-before-moving.py"
+      },
+      "expect": "WA",
+      "why": "Turns the point first and then subtracts the centre, which is still written in the axes of the lot."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-sign-of-w.py"
+      },
+      "expect": "WA",
+      "why": "Reads the third number as the depth without dividing by w, so a place with a negative w changes sides."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hides-far-directions.py"
+      },
+      "expect": "WA",
+      "why": "Calls every point with w = 0 not in front, though a far direction can land in the picture."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-far-edge.py"
+      },
+      "expect": "WA",
+      "why": "Counts u equal to width as inside, but the picture ends just before it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 160 120 1\n100 0 80\n0 100 60\n0 0 1\n1 0 0\n0 -1 0\n0 0 -1\n0 0 10\n5 2 0 1\n-10 -4 0 -2\n10 0 0 1\n0 0 12 1\n",
+          "expected": "2 130.000000 40.000000\n2 130.000000 40.000000\n1 180.000000 60.000000\n0 0.000000 0.000000\n",
+          "explanation": "The camera is 10 above the lot and looks down. (5, 2, 0) has camera coordinates (5, -2, 10): u = 80 + 100 · 5 / 10 = 130 and v = 60 - 20 = 40. Row 2 is the same place. Row 3 gives u = 180, past the width 160. Row 4 is above the camera."
+        },
+        {
+          "input": "1\n3 160 120 0.5\n100 0 80\n0 100 60\n0 0 1\n1 0 0\n0 0 -1\n0 1 0\n7 -3 2\n1 2 0 0\n0 -1 0 0\n7 1 0 1\n",
+          "expected": "2 130.000000 60.000000\n0 0.000000 0.000000\n2 80.000000 110.000000\n",
+          "explanation": "The camera looks along y. The direction (1, 2, 0) turns into (1, 0, 2), so it lands at u = 80 + 50 = 130, v = 60, wherever the camera stands. The direction (0, -1, 0) points backwards. The last place is 4 ahead and 2 below: v = 60 + 50 = 110."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 10 10 0.1\n10 0 5\n0 10 5\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n0 0 1 1\n",
+          "note": "one point straight ahead"
+        },
+        {
+          "input": "1\n1 10 10 0.1\n10 0 5\n0 10 5\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n0 0 -1 1\n",
+          "note": "one point straight behind"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 100 50 2\n100 0 50\n0 100 25\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n-2 0 4 1\n2 0 4 1\n0 -1 4 1\n0 1 4 1\n0 0 2 1\n0 0 2.5 1\n",
+          "note": "exactly on the four edges of the picture and exactly at near"
+        },
+        {
+          "input": "1\n3 1 1 5\n4000 100 4000\n0 4000 4000\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n-1000 -1000 -1000\n1000 1000 1000 1\n-1000 -1000 1000 -1\n-1000 -1000 1000 0\n",
+          "note": "largest numbers and a picture of one pixel"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 200 200 0.5\n80 0 100\n0 90 100\n0 0 1\n0 1 0\n0 0 1\n1 0 0\n3 -4 5\n13 1 7 1\n26 2 14 2\n-13 -1 -7 -1\n-6.5 -0.5 -3.5 -0.5\n",
+          "note": "the same place with w = 1, 2, -1 and -0.5, seen by a camera away from the origin"
+        },
+        {
+          "input": "1\n2 200 200 0.5\n80 0 100\n0 80 100\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n0 0 0\n-1 -1 4 -1\n1 1 -4 -1\n",
+          "note": "places behind the camera with negative w must stay behind"
+        },
+        {
+          "input": "1\n4 100 100 3\n50 0 50\n0 50 50\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n9 9 9\n0 0 0.01 0\n1 0 0 0\n0 0 -1 0\n4 0 1 0\n",
+          "note": "directions: ahead, sideways, backwards, and one that lands outside"
+        },
+        {
+          "input": "1\n2 640 480 0.1\n500 20 320\n0 400 240\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n1 2 3\n2 4 8 1\n0 1 13 1\n",
+          "note": "a skewed camera whose two scales differ"
+        },
+        {
+          "input": "1\n3 50 60 1\n50 0 25\n0 50 30\n0 0 1\n1 0 0\n0 -1 0\n0 0 -1\n0 0 0\n1 1 5 1\n0 0 -1 1\n2 2 0 0\n",
+          "note": "nothing is in front"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          6,
+          "minus"
+        ],
+        [
+          13,
+          20,
+          6,
+          "far"
+        ],
+        [
+          14,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          10,
+          "minus"
+        ],
+        [
+          16,
+          10,
+          30,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12000,
+          "full"
+        ],
+        [
+          22,
+          12,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          200,
+          "minus"
+        ],
+        [
+          32,
+          60,
+          200,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do it in three moves: subtract the centre, turn with `R`, then use `K` and divide by the third number. Subtract before you turn.",
+    "Dividing by $w$ fails for a direction. Look at $(x, y, z) - w\\,C$ instead: for a place it is $w$ times $P - C$, and for a direction the centre drops out by itself.",
+    "The pixel does not care about that factor $w$, because it divides by the third number anyway. Only the depth does: for a place it is the third number divided by $w$, so a negative $w$ changes its sign."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Take one point at a time, treat a place and a direction in two separate branches, and write out every product."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Compute (x, y, z) - w times the centre for all points at once; this one line serves places and directions, and only the depth needs the division by w."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A side view of a camera with rays to five points on the ground, and beside it the picture the camera takes. A slider moves the camera forward, so points leave the picture and then fall behind it.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"camera","kind":"slider","label":{"en":"Camera moves forward (m)","hi-Latn":"Camera kitna aage (m)"},"values":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"start":0}],"marks":[{"type":"segments","pairs":[[0,3,4,0]],"tone":"good"},{"type":"dots","points":[[4,0]],"tone":"good","big":true},{"type":"dots","points":[[15,4]],"tone":"good","big":true},{"type":"words","at":[18,5],"text":{"en":"A"},"tone":"good"},{"type":"words","at":[4,-0.75],"text":{"en":"A"},"tone":"mute"},{"type":"segments","pairs":[[0,3,6,0]],"tone":"good"},{"type":"dots","points":[[6,0]],"tone":"good","big":true},{"type":"dots","points":[[36.67,14]],"tone":"good","big":true},{"type":"words","at":[39.67,15],"text":{"en":"B"},"tone":"good"},{"type":"words","at":[6,-0.75],"text":{"en":"B"},"tone":"mute"},{"type":"segments","pairs":[[0,3,9,0]],"tone":"good"},{"type":"dots","points":[[9,0]],"tone":"good","big":true},{"type":"dots","points":[[21.11,20.67]],"tone":"good","big":true},{"type":"words","at":[24.11,21.67],"text":{"en":"C"},"tone":"good"},{"type":"words","at":[9,-0.75],"text":{"en":"C"},"tone":"mute"},{"type":"segments","pairs":[[0,3,13,0]],"tone":"good"},{"type":"dots","points":[[13,0]],"tone":"good","big":true},{"type":"dots","points":[[37.69,24.77]],"tone":"good","big":true},{"type":"words","at":[40.69,25.77],"text":{"en":"D"},"tone":"good"},{"type":"words","at":[13,-0.75],"text":{"en":"D"},"tone":"mute"},{"type":"segments","pairs":[[0,3,18,0]],"tone":"good"},{"type":"dots","points":[[18,0]],"tone":"good","big":true},{"type":"dots","points":[[31.11,27.33]],"tone":"good","big":true},{"type":"words","at":[34.11,28.33],"text":{"en":"E"},"tone":"good"},{"type":"words","at":[18,-0.75],"text":{"en":"E"},"tone":"mute"},{"type":"segments","pairs":[[1.5,1.7,1.5,3.6]],"tone":"second"},{"type":"dots","points":[[0,3]],"tone":"main","shape":"square","big":true},{"type":"words","at":[0.4,4.1],"text":{"en":"camera"},"tone":"main"},{"type":"segments","pairs":[[1,3,4,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,0]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[1,3,6,0]],"tone":"good"},{"type":"dots","points":[[38,10]],"tone":"good","big":true},{"type":"words","at":[41,11],"text":{"en":"B"},"tone":"good"},{"type":"segments","pairs":[[1,3,9,0]],"tone":"good"},{"type":"dots","points":[[20,19]],"tone":"good","big":true},{"type":"words","at":[23,20],"text":{"en":"C"},"tone":"good"},{"type":"segments","pairs":[[1,3,13,0]],"tone":"good"},{"type":"dots","points":[[38.33,24]],"tone":"good","big":true},{"type":"words","at":[41.33,25],"text":{"en":"D"},"tone":"good"},{"type":"segments","pairs":[[1,3,18,0]],"tone":"good"},{"type":"dots","points":[[31.18,26.94]],"tone":"good","big":true},{"type":"words","at":[34.18,27.94],"text":{"en":"E"},"tone":"good"},{"type":"segments","pairs":[[2.5,1.7,2.5,3.6]],"tone":"second"},{"type":"dots","points":[[1,3]],"tone":"main","shape":"square","big":true},{"type":"words","at":[1.4,4.1],"text":{"en":"camera"},"tone":"main"},{"type":"segments","pairs":[[2,3,4,0]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[2,3,6,0]],"tone":"good"},{"type":"dots","points":[[40,4]],"tone":"good","big":true},{"type":"words","at":[43,5],"text":{"en":"B"},"tone":"good"},{"type":"segments","pairs":[[2,3,9,0]],"tone":"good"},{"type":"dots","points":[[18.57,16.86]],"tone":"good","big":true},{"type":"words","at":[21.57,17.86],"text":{"en":"C"},"tone":"good"},{"type":"segments","pairs":[[2,3,13,0]],"tone":"good"},{"type":"dots","points":[[39.09,23.09]],"tone":"good","big":true},{"type":"words","at":[42.09,24.09],"text":{"en":"D"},"tone":"good"},{"type":"segments","pairs":[[2,3,18,0]],"tone":"good"},{"type":"dots","points":[[31.25,26.5]],"tone":"good","big":true},{"type":"words","at":[34.25,27.5],"text":{"en":"E"},"tone":"good"},{"type":"segments","pairs":[[3.5,1.7,3.5,3.6]],"tone":"second"},{"type":"dots","points":[[2,3]],"tone":"main","shape":"square","big":true},{"type":"words","at":[2.4,4.1],"text":{"en":"camera"},"tone":"main"},{"type":"segments","pairs":[[3,3,4,0]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[3,3,6,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[6,0]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[3,3,9,0]],"tone":"good"},{"type":"dots","points":[[16.67,14]],"tone":"good","big":true},{"type":"words","at":[19.67,15],"text":{"en":"C"},"tone":"good"},{"type":"segments","pairs":[[3,3,13,0]],"tone":"good"},{"type":"dots","points":[[40,22]],"tone":"good","big":true},{"type":"words","at":[43,23],"text":{"en":"D"},"tone":"good"},{"type":"segments","pairs":[[3,3,18,0]],"tone":"good"},{"type":"dots","points":[[31.33,26]],"tone":"good","big":true},{"type":"words","at":[34.33,27],"text":{"en":"E"},"tone":"good"},{"type":"segments","pairs":[[4.5,1.7,4.5,3.6]],"tone":"second"},{"type":"dots","points":[[3,3]],"tone":"main","shape":"square","big":true},{"type":"words","at":[3.4,4.1],"text":{"en":"camera"},"tone":"main"},{"type":"dots","points":[[4,0]],"tone":"mute","shape":"cross","big":true},{"type":"segments","pairs":[[4,3,6,0]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[4,3,9,0]],"tone":"good"},{"type":"dots","points":[[14,10]],"tone":"good","big":true},{"type":"words","at":[17,11],"text":{"en":"C"},"tone":"good"},{"type":"segments","pairs":[[4,3,13,0]],"tone":"good"},{"type":"dots","points":[[41.11,20.67]],"tone":"good","big":true},{"type":"words","at":[44.11,21.67],"text":{"en":"D"},"tone":"good"},{"type":"segments","pairs":[[4,3,18,0]],"tone":"good"},{"type":"dots","points":[[31.43,25.43]],"tone":"good","big":true},{"type":"words","at":[34.43,26.43],"text":{"en":"E"},"tone":"good"},{"type":"segments","pairs":[[5.5,1.7,5.5,3.6]],"tone":"second"},{"type":"dots","points":[[4,3]],"tone":"main","shape":"square","big":true},{"type":"words","at":[4.4,4.1],"text":{"en":"camera"},"tone":"main"},{"type":"segments","pairs":[[5,3,6,0]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[5,3,9,0]],"tone":"good"},{"type":"dots","points":[[10,4]],"tone":"good","big":true},{"type":"words","at":[13,5],"text":{"en":"C"},"tone":"good"},{"type":"segments","pairs":[[5,3,13,0]],"tone":"good"},{"type":"dots","points":[[42.5,19]],"tone":"good","big":true},{"type":"words","at":[45.5,20],"text":{"en":"D"},"tone":"good"},{"type":"segments","pairs":[[5,3,18,0]],"tone":"good"},{"type":"dots","points":[[31.54,24.77]],"tone":"good","big":true},{"type":"words","at":[34.54,25.77],"text":{"en":"E"},"tone":"good"},{"type":"segments","pairs":[[6.5,1.7,6.5,3.6]],"tone":"second"},{"type":"dots","points":[[5,3]],"tone":"main","shape":"square","big":true},{"type":"words","at":[5.4,4.1],"text":{"en":"camera"},"tone":"main"},{"type":"dots","points":[[6,0]],"tone":"mute","shape":"cross","big":true},{"type":"segments","pairs":[[6,3,9,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[9,0]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[6,3,13,0]],"tone":"good"},{"type":"dots","points":[[44.29,16.86]],"tone":"good","big":true},{"type":"words","at":[47.29,17.86],"text":{"en":"D"},"tone":"good"},{"type":"segments","pairs":[[6,3,18,0]],"tone":"good"},{"type":"dots","points":[[31.67,24]],"tone":"good","big":true},{"type":"words","at":[34.67,25],"text":{"en":"E"},"tone":"good"},{"type":"segments","pairs":[[7.5,1.7,7.5,3.6]],"tone":"second"},{"type":"dots","points":[[6,3]],"tone":"main","shape":"square","big":true},{"type":"words","at":[6.4,4.1],"text":{"en":"camera"},"tone":"main"},{"type":"segments","pairs":[[7,3,9,0]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[7,3,13,0]],"tone":"good"},{"type":"dots","points":[[46.67,14]],"tone":"good","big":true},{"type":"words","at":[49.67,15],"text":{"en":"D"},"tone":"good"},{"type":"segments","pairs":[[7,3,18,0]],"tone":"good"},{"type":"dots","points":[[31.82,23.09]],"tone":"good","big":true},{"type":"words","at":[34.82,24.09],"text":{"en":"E"},"tone":"good"},{"type":"segments","pairs":[[8.5,1.7,8.5,3.6]],"tone":"second"},{"type":"dots","points":[[7,3]],"tone":"main","shape":"square","big":true},{"type":"words","at":[7.4,4.1],"text":{"en":"camera"},"tone":"main"},{"type":"segments","pairs":[[8,3,9,0]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[8,3,13,0]],"tone":"good"},{"type":"dots","points":[[50,10]],"tone":"good","big":true},{"type":"words","at":[53,11],"text":{"en":"D"},"tone":"good"},{"type":"segments","pairs":[[8,3,18,0]],"tone":"good"},{"type":"dots","points":[[32,22]],"tone":"good","big":true},{"type":"words","at":[35,23],"text":{"en":"E"},"tone":"good"},{"type":"segments","pairs":[[9.5,1.7,9.5,3.6]],"tone":"second"},{"type":"dots","points":[[8,3]],"tone":"main","shape":"square","big":true},{"type":"words","at":[8.4,4.1],"text":{"en":"camera"},"tone":"main"},{"type":"dots","points":[[9,0]],"tone":"mute","shape":"cross","big":true},{"type":"segments","pairs":[[9,3,13,0]],"tone":"good"},{"type":"dots","points":[[55,4]],"tone":"good","big":true},{"type":"words","at":[58,5],"text":{"en":"D"},"tone":"good"},{"type":"segments","pairs":[[9,3,18,0]],"tone":"good"},{"type":"dots","points":[[32.22,20.67]],"tone":"good","big":true},{"type":"words","at":[35.22,21.67],"text":{"en":"E"},"tone":"good"},{"type":"segments","pairs":[[10.5,1.7,10.5,3.6]],"tone":"second"},{"type":"dots","points":[[9,3]],"tone":"main","shape":"square","big":true},{"type":"words","at":[9.4,4.1],"text":{"en":"camera"},"tone":"main"},{"type":"segments","pairs":[[10,3,13,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[13,0]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[10,3,18,0]],"tone":"good"},{"type":"dots","points":[[32.5,19]],"tone":"good","big":true},{"type":"words","at":[35.5,20],"text":{"en":"E"},"tone":"good"},{"type":"segments","pairs":[[11.5,1.7,11.5,3.6]],"tone":"second"},{"type":"dots","points":[[10,3]],"tone":"main","shape":"square","big":true},{"type":"words","at":[10.4,4.1],"text":{"en":"camera"},"tone":"main"},{"type":"segments","pairs":[[11,3,13,0]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[11,3,18,0]],"tone":"good"},{"type":"dots","points":[[32.86,16.86]],"tone":"good","big":true},{"type":"words","at":[35.86,17.86],"text":{"en":"E"},"tone":"good"},{"type":"segments","pairs":[[12.5,1.7,12.5,3.6]],"tone":"second"},{"type":"dots","points":[[11,3]],"tone":"main","shape":"square","big":true},{"type":"words","at":[11.4,4.1],"text":{"en":"camera"},"tone":"main"},{"type":"segments","pairs":[[12,3,13,0]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[12,3,18,0]],"tone":"good"},{"type":"dots","points":[[33.33,14]],"tone":"good","big":true},{"type":"words","at":[36.33,15],"text":{"en":"E"},"tone":"good"},{"type":"segments","pairs":[[13.5,1.7,13.5,3.6]],"tone":"second"},{"type":"dots","points":[[12,3]],"tone":"main","shape":"square","big":true},{"type":"words","at":[12.4,4.1],"text":{"en":"camera"},"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Camera at 0 m. Seen: A, B, C, D, E. In front but outside the picture: -. Behind or too near: -.","hi-Latn":"Camera 0 m par. Dikhte hain: A, B, C, D, E. Saamne par picture ke bahar: -. Peeche ya bahut paas: -."},"panels":[{"type":"plot","x":[-1,20],"y":[-1.2,5],"marks":[0,5,10,15,20,1,4,6,9,11,14,16,19,21,24,25,26,27],"xLabel":"forward (m)","yLabel":"height (m)","title":{"en":"From the side","hi-Latn":"Side se"}},{"type":"plot","x":[0,60],"y":[0,48],"marks":[2,3,7,8,12,13,17,18,22,23],"xLabel":"u","yLabel":"up in the picture","title":{"en":"The picture","hi-Latn":"Picture"}}],"readouts":[{"label":"Seen","value":"5","tone":"good"},{"label":"Outside","value":"0","tone":"bad"},{"label":"Not in front","value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Camera at 1 m. Seen: B, C, D, E. In front but outside the picture: A. Behind or too near: -.","hi-Latn":"Camera 1 m par. Dikhte hain: B, C, D, E. Saamne par picture ke bahar: A. Peeche ya bahut paas: -."},"panels":[{"type":"plot","x":[-1,20],"y":[-1.2,5],"marks":[28,30,33,36,39,29,4,6,9,11,14,16,19,21,24,42,43,44],"xLabel":"forward (m)","yLabel":"height (m)","title":{"en":"From the side","hi-Latn":"Side se"}},{"type":"plot","x":[0,60],"y":[0,48],"marks":[31,32,34,35,37,38,40,41],"xLabel":"u","yLabel":"up in the picture","title":{"en":"The picture","hi-Latn":"Picture"}}],"readouts":[{"label":"Seen","value":"4","tone":"good"},{"label":"Outside","value":"1","tone":"bad"},{"label":"Not in front","value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Camera at 2 m. Seen: B, C, D, E. In front but outside the picture: A. Behind or too near: -.","hi-Latn":"Camera 2 m par. Dikhte hain: B, C, D, E. Saamne par picture ke bahar: A. Peeche ya bahut paas: -."},"panels":[{"type":"plot","x":[-1,20],"y":[-1.2,5],"marks":[45,46,49,52,55,29,4,6,9,11,14,16,19,21,24,58,59,60],"xLabel":"forward (m)","yLabel":"height (m)","title":{"en":"From the side","hi-Latn":"Side se"}},{"type":"plot","x":[0,60],"y":[0,48],"marks":[47,48,50,51,53,54,56,57],"xLabel":"u","yLabel":"up in the picture","title":{"en":"The picture","hi-Latn":"Picture"}}],"readouts":[{"label":"Seen","value":"4","tone":"good"},{"label":"Outside","value":"1","tone":"bad"},{"label":"Not in front","value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Camera at 3 m. Seen: C, D, E. In front but outside the picture: A, B. Behind or too near: -.","hi-Latn":"Camera 3 m par. Dikhte hain: C, D, E. Saamne par picture ke bahar: A, B. Peeche ya bahut paas: -."},"panels":[{"type":"plot","x":[-1,20],"y":[-1.2,5],"marks":[61,62,64,67,70,29,4,63,9,11,14,16,19,21,24,73,74,75],"xLabel":"forward (m)","yLabel":"height (m)","title":{"en":"From the side","hi-Latn":"Side se"}},{"type":"plot","x":[0,60],"y":[0,48],"marks":[65,66,68,69,71,72],"xLabel":"u","yLabel":"up in the picture","title":{"en":"The picture","hi-Latn":"Picture"}}],"readouts":[{"label":"Seen","value":"3","tone":"good"},{"label":"Outside","value":"2","tone":"bad"},{"label":"Not in front","value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Camera at 4 m. Seen: C, D, E. In front but outside the picture: B. Behind or too near: A.","hi-Latn":"Camera 4 m par. Dikhte hain: C, D, E. Saamne par picture ke bahar: B. Peeche ya bahut paas: A."},"panels":[{"type":"plot","x":[-1,20],"y":[-1.2,5],"marks":[77,78,81,84,76,4,63,9,11,14,16,19,21,24,87,88,89],"xLabel":"forward (m)","yLabel":"height (m)","title":{"en":"From the side","hi-Latn":"Side se"}},{"type":"plot","x":[0,60],"y":[0,48],"marks":[79,80,82,83,85,86],"xLabel":"u","yLabel":"up in the picture","title":{"en":"The picture","hi-Latn":"Picture"}}],"readouts":[{"label":"Seen","value":"3","tone":"good"},{"label":"Outside","value":"1","tone":"bad"},{"label":"Not in front","value":"1","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Camera at 5 m. Seen: C, D, E. In front but outside the picture: B. Behind or too near: A.","hi-Latn":"Camera 5 m par. Dikhte hain: C, D, E. Saamne par picture ke bahar: B. Peeche ya bahut paas: A."},"panels":[{"type":"plot","x":[-1,20],"y":[-1.2,5],"marks":[90,91,94,97,76,4,63,9,11,14,16,19,21,24,100,101,102],"xLabel":"forward (m)","yLabel":"height (m)","title":{"en":"From the side","hi-Latn":"Side se"}},{"type":"plot","x":[0,60],"y":[0,48],"marks":[92,93,95,96,98,99],"xLabel":"u","yLabel":"up in the picture","title":{"en":"The picture","hi-Latn":"Picture"}}],"readouts":[{"label":"Seen","value":"3","tone":"good"},{"label":"Outside","value":"1","tone":"bad"},{"label":"Not in front","value":"1","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Camera at 6 m. Seen: D, E. In front but outside the picture: C. Behind or too near: A, B.","hi-Latn":"Camera 6 m par. Dikhte hain: D, E. Saamne par picture ke bahar: C. Peeche ya bahut paas: A, B."},"panels":[{"type":"plot","x":[-1,20],"y":[-1.2,5],"marks":[104,106,109,76,4,103,9,105,14,16,19,21,24,112,113,114],"xLabel":"forward (m)","yLabel":"height (m)","title":{"en":"From the side","hi-Latn":"Side se"}},{"type":"plot","x":[0,60],"y":[0,48],"marks":[107,108,110,111],"xLabel":"u","yLabel":"up in the picture","title":{"en":"The picture","hi-Latn":"Picture"}}],"readouts":[{"label":"Seen","value":"2","tone":"good"},{"label":"Outside","value":"1","tone":"bad"},{"label":"Not in front","value":"2","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Camera at 7 m. Seen: D, E. In front but outside the picture: C. Behind or too near: A, B.","hi-Latn":"Camera 7 m par. Dikhte hain: D, E. Saamne par picture ke bahar: C. Peeche ya bahut paas: A, B."},"panels":[{"type":"plot","x":[-1,20],"y":[-1.2,5],"marks":[115,116,119,76,4,103,9,105,14,16,19,21,24,122,123,124],"xLabel":"forward (m)","yLabel":"height (m)","title":{"en":"From the side","hi-Latn":"Side se"}},{"type":"plot","x":[0,60],"y":[0,48],"marks":[117,118,120,121],"xLabel":"u","yLabel":"up in the picture","title":{"en":"The picture","hi-Latn":"Picture"}}],"readouts":[{"label":"Seen","value":"2","tone":"good"},{"label":"Outside","value":"1","tone":"bad"},{"label":"Not in front","value":"2","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Camera at 8 m. Seen: D, E. In front but outside the picture: C. Behind or too near: A, B.","hi-Latn":"Camera 8 m par. Dikhte hain: D, E. Saamne par picture ke bahar: C. Peeche ya bahut paas: A, B."},"panels":[{"type":"plot","x":[-1,20],"y":[-1.2,5],"marks":[125,126,129,76,4,103,9,105,14,16,19,21,24,132,133,134],"xLabel":"forward (m)","yLabel":"height (m)","title":{"en":"From the side","hi-Latn":"Side se"}},{"type":"plot","x":[0,60],"y":[0,48],"marks":[127,128,130,131],"xLabel":"u","yLabel":"up in the picture","title":{"en":"The picture","hi-Latn":"Picture"}}],"readouts":[{"label":"Seen","value":"2","tone":"good"},{"label":"Outside","value":"1","tone":"bad"},{"label":"Not in front","value":"2","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Camera at 9 m. Seen: D, E. In front but outside the picture: -. Behind or too near: A, B, C.","hi-Latn":"Camera 9 m par. Dikhte hain: D, E. Saamne par picture ke bahar: -. Peeche ya bahut paas: A, B, C."},"panels":[{"type":"plot","x":[-1,20],"y":[-1.2,5],"marks":[136,139,76,4,103,9,135,14,16,19,21,24,142,143,144],"xLabel":"forward (m)","yLabel":"height (m)","title":{"en":"From the side","hi-Latn":"Side se"}},{"type":"plot","x":[0,60],"y":[0,48],"marks":[137,138,140,141],"xLabel":"u","yLabel":"up in the picture","title":{"en":"The picture","hi-Latn":"Picture"}}],"readouts":[{"label":"Seen","value":"2","tone":"good"},{"label":"Outside","value":"0","tone":"bad"},{"label":"Not in front","value":"3","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Camera at 10 m. Seen: E. In front but outside the picture: D. Behind or too near: A, B, C.","hi-Latn":"Camera 10 m par. Dikhte hain: E. Saamne par picture ke bahar: D. Peeche ya bahut paas: A, B, C."},"panels":[{"type":"plot","x":[-1,20],"y":[-1.2,5],"marks":[145,147,76,4,103,9,135,14,146,19,21,24,150,151,152],"xLabel":"forward (m)","yLabel":"height (m)","title":{"en":"From the side","hi-Latn":"Side se"}},{"type":"plot","x":[0,60],"y":[0,48],"marks":[148,149],"xLabel":"u","yLabel":"up in the picture","title":{"en":"The picture","hi-Latn":"Picture"}}],"readouts":[{"label":"Seen","value":"1","tone":"good"},{"label":"Outside","value":"1","tone":"bad"},{"label":"Not in front","value":"3","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Camera at 11 m. Seen: E. In front but outside the picture: D. Behind or too near: A, B, C.","hi-Latn":"Camera 11 m par. Dikhte hain: E. Saamne par picture ke bahar: D. Peeche ya bahut paas: A, B, C."},"panels":[{"type":"plot","x":[-1,20],"y":[-1.2,5],"marks":[153,154,76,4,103,9,135,14,146,19,21,24,157,158,159],"xLabel":"forward (m)","yLabel":"height (m)","title":{"en":"From the side","hi-Latn":"Side se"}},{"type":"plot","x":[0,60],"y":[0,48],"marks":[155,156],"xLabel":"u","yLabel":"up in the picture","title":{"en":"The picture","hi-Latn":"Picture"}}],"readouts":[{"label":"Seen","value":"1","tone":"good"},{"label":"Outside","value":"1","tone":"bad"},{"label":"Not in front","value":"3","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Camera at 12 m. Seen: E. In front but outside the picture: D. Behind or too near: A, B, C.","hi-Latn":"Camera 12 m par. Dikhte hain: E. Saamne par picture ke bahar: D. Peeche ya bahut paas: A, B, C."},"panels":[{"type":"plot","x":[-1,20],"y":[-1.2,5],"marks":[160,161,76,4,103,9,135,14,146,19,21,24,164,165,166],"xLabel":"forward (m)","yLabel":"height (m)","title":{"en":"From the side","hi-Latn":"Side se"}},{"type":"plot","x":[0,60],"y":[0,48],"marks":[162,163],"xLabel":"u","yLabel":"up in the picture","title":{"en":"The picture","hi-Latn":"Picture"}}],"readouts":[{"label":"Seen","value":"1","tone":"good"},{"label":"Outside","value":"1","tone":"bad"},{"label":"Not in front","value":"3","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do homogeneous points let one line of code treat near places and infinitely far directions?",
+    "back": "Use (x, y, z) - w·C. For a place it is w times the way from the camera, for w = 0 the camera's place drops out. The pixel ignores the factor w, the depth must be divided by it."
+  },
+  "related": [
+    "ml-straighten-bent-kerb",
+    "ml-drone-turn-by-quaternion",
+    "ml-two-poles-one-drone"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Camera ko parking lot ke kaunse kone dikhte hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `n`, `width`, `height` aur `near`; 3 lines mein `K` ki rows; 3 lines mein `R` ki rows; ek line mein `centre`; phir `n` lines mein `x y z w`.",
+      "output_format": "Har case ke liye `n` lines: status, phir `u` aur `v` 6 decimals ke saath. `u` aur `v` mein `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 12000, the sum of n ≤ 12000`\n- `1 ≤ width, height ≤ 4000, whole numbers`\n- `0.1 ≤ near ≤ 5`\n- `K = [[fx, s, cx], [0, fy, cy], [0, 0, 1]], 10 ≤ fx, fy ≤ 4000, -100 ≤ s ≤ 100, 0 ≤ cx, cy ≤ 4000`\n- `R is a rotation, up to rounding at 15 decimals`\n- `every other number is from -1000 to 1000`\n- `w is 0 or its size is at least 0.1`\n- `a value is exactly on a limit (near, 0, width, height) or at least 0.0000001 away from it`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek point hamesha hota hai.",
+        "no_answer": "Jo point saamne nahi hai uska status 0 aur pixel 0, 0 hai.",
+        "ties": "Theek near par wali jagah saamne nahi hai; u 0 ke barabar ho to andar, width ke barabar ho to bahar.",
+        "floating": "Pixels 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Teen kadam mein karo: centre ghatao, `R` se ghumao, phir `K` lagao aur teesre number se divide karo. Ghatana ghumane se pehle hai.",
+        "Direction ke liye $w$ se divide karna nahi chalta. Uski jagah $(x, y, z) - w\\,C$ dekho: jagah ke liye ye $P - C$ ka $w$ guna hai, aur direction ke liye centre apne aap hat jaata hai.",
+        "Pixel ko us factor $w$ se farq nahi padta, kyunki wo teesre number se divide hota hi hai. Sirf depth ko padta hai: jagah ke liye wo teesra number divided by $w$ hai, isliye negative $w$ uska sign badal deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek point lo, jagah aur direction ko do alag branches mein sambhalo, aur har product khul kar likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare points ke liye ek saath (x, y, z) - w guna centre nikalo; ye ek line jagah aur direction dono ke liye chalti hai, aur w se divide sirf depth mein karna hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Camera lot se 10 upar hai aur neeche dekhta hai. (5, 2, 0) ke camera coordinates (5, -2, 10) hain: u = 80 + 100 · 5 / 10 = 130 aur v = 60 - 20 = 40. Row 2 wahi jagah hai. Row 3 mein u = 180, width 160 ke paar. Row 4 camera ke upar hai."
+            },
+            {
+              "explanation": "Camera y ki taraf dekhta hai. Direction (1, 2, 0) ghoom kar (1, 0, 2) banti hai, isliye u = 80 + 50 = 130, v = 60 par girti hai, camera kahin bhi khada ho. Direction (0, -1, 0) peeche ki taraf hai. Aakhri jagah 4 aage aur 2 neeche hai: v = 60 + 50 = 110."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Camera ka side view, jisse zameen ke paanch points tak rays jaati hain, aur saath mein camera ki picture. Slider camera ko aage le jaata hai, isliye points picture se nikalte hain aur phir peeche chhoot jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Homogeneous points se ek hi line of code paas ki jagah aur infinitely door ki direction dono kaise sambhalti hai?",
+        "back": "(x, y, z) - w·C lo. Jagah ke liye ye camera se raaste ka w guna hai, w = 0 par camera ki jagah hat jaati hai. Pixel ko factor w se farq nahi, depth ko usse divide karna hai."
+      }
+    }
+  }
+}

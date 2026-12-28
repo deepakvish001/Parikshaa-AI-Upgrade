@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-boundary-score-field-edge",
+  "version": 1,
+  "title": "How far is the drawn edge from the real one?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "segmentation",
+      "metrics"
+    ],
+    "patterns": [
+      "distance-transform",
+      "sort-and-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic boundary F score of a segmentation, asked for many tolerances at once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Segmentation",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `H W Q` and a line with the `Q` tolerances. Then come `H` lines, the rows of the true mask, and `H` lines, the rows of the guess. A row is written as 0s and 1s without spaces.",
+  "output_format": "For every case `Q` lines: `P`, `R` and `F` for each tolerance in the given order, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 1000, the sum of H · W over all cases ≤ 250000`\n- `1 ≤ Q ≤ 200`\n- `0 ≤ d ≤ 2000, at most 1 decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of H * W over all cases is at most 250000"
+    },
+    {
+      "name": "Q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "d",
+      "type": "float",
+      "min": 0,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without any edge pixel in both masks all three numbers are 1; without one in only one mask all three are 0.",
+    "ties": "A distance equal to the tolerance is near.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-square-window-distance.py"
+      },
+      "expect": "WA",
+      "why": "Takes the larger of the row step and the column step as the distance, which is what growing the edge with a square does."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-picture-border-is-no-edge.py"
+      },
+      "expect": "WA",
+      "why": "Repeats the border pixels outwards, so a field cut off by the picture has no edge there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tolerance-itself-is-too-far.py"
+      },
+      "expect": "WA",
+      "why": "Counts only distances strictly under the tolerance, so nothing matches at 0 and whole-number distances are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-in-own-column.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the nearest edge pixel only up and down in the same column and forgets the columns beside it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-empty-masks-score-zero.py"
+      },
+      "expect": "WA",
+      "why": "Gives 0 when neither mask has an edge, though the guess is then perfect."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 5 2\n1 0\n00000\n01110\n01110\n01110\n00000\n00111\n00111\n00111\n2 3 1\n2\n110\n110\n000\n000\n",
+          "expected": "1.000000 1.000000 1.000000\n0.500000 0.500000 0.500000\n0.000000 0.000000 0.000000\n",
+          "explanation": "Case 1: each field has 8 edge pixels, all but its centre. With tolerance 1 the shift by one column is forgiven; with 0 only 4 edge pixels are in the same place. Case 2: the guess is empty, so all three are 0."
+        },
+        {
+          "input": "1\n1 8 3\n1.5 4 0\n11110000\n01100001\n",
+          "expected": "0.666667 1.000000 0.800000\n1.000000 1.000000 1.000000\n0.666667 0.500000 0.571429\n",
+          "explanation": "In one row every 1 is an edge pixel. The lone guessed pixel at the end is 4 columns from the field: too far for 1.5, just near enough for 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0\n1\n1\n",
+          "note": "one pixel each, same place"
+        },
+        {
+          "input": "1\n1 1 2\n0 3\n0\n0\n",
+          "note": "nothing in either mask"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 5 4\n5 4.9 5.1 2000\n10000\n00000\n00000\n00000\n00000\n00000\n00000\n00001\n",
+          "note": "opposite corners, distance exactly 5, then just under it"
+        },
+        {
+          "input": "1\n6 1 3\n0 2 1\n1\n1\n0\n0\n0\n0\n0\n0\n0\n1\n1\n1\n",
+          "note": "one column"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 5 2\n0 1\n11111\n11111\n11111\n11111\n11111\n11111\n11111\n11111\n",
+          "note": "both masks full: the edge is the frame of the picture"
+        },
+        {
+          "input": "1\n3 4 3\n1.4 1.5 1\n1000\n0010\n0000\n0100\n0001\n0000\n",
+          "note": "diagonal neighbours: 1.4 is too small, 1.5 is enough"
+        },
+        {
+          "input": "2\n2 3 2\n0 9\n000\n000\n010\n000\n2 3 2\n0 9\n000\n000\n000\n000\n",
+          "note": "the truth is empty, the guess is not"
+        },
+        {
+          "input": "1\n5 7 3\n0 1 2\n1111111\n1111111\n1111111\n1111111\n1111111\n1111111\n1111111\n1110111\n1111111\n1111111\n",
+          "note": "a hole: a 0 inside makes its four neighbours edge pixels"
+        },
+        {
+          "input": "1\n3 5 3\n0 1 2\n00000\n00100\n00000\n11111\n11111\n11111\n",
+          "note": "many guessed pixels near one true pixel"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "few"
+        ],
+        [
+          12,
+          40,
+          8,
+          "few"
+        ],
+        [
+          13,
+          40,
+          7,
+          "thick"
+        ],
+        [
+          14,
+          30,
+          12,
+          "blob"
+        ],
+        [
+          15,
+          30,
+          9,
+          "few"
+        ],
+        [
+          16,
+          30,
+          10,
+          "blob"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          500,
+          "fields"
+        ],
+        [
+          22,
+          10,
+          150,
+          "fields"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          500,
+          "noise"
+        ],
+        [
+          32,
+          1,
+          260,
+          "corners"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The tolerances change, the masks do not. What single number per edge pixel would answer every tolerance?",
+    "You need the distance from each edge pixel to the nearest edge pixel of the other mask. Split it: first, for every pixel, how many rows away is the nearest one in the **same column**? Two running sweeps, down and up, give this for the whole picture.",
+    "For a pixel in row `r` and column `c`, the nearest one lies in some column `k`. Its squared distance is the squared column step from `c` to `k` plus the squared same-column answer at row `r`, column `k`. Take the smallest over all `k`, then sort these values and look up each squared tolerance."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(Q * |T| * |G|)",
+      "space": "O(|T| + |G|)",
+      "summary": "List the edge pixels of both masks and, for every tolerance, compare each one with every edge pixel of the other mask."
+    },
+    {
+      "name": "optimal",
+      "time": "O(H * W + (|T| + |G|) * W + Q log(H * W)) in fast array steps",
+      "space": "O(H * W + W * W)",
+      "summary": "Two sweeps give the nearest edge pixel in each column; the smallest sum of squares over the columns gives each edge pixel its exact distance, and sorted distances answer all tolerances."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The edge pixels of a true field and of a guessed one. A slider widens a grey band around one edge; pixels of the other edge turn from red crosses into green dots when the band reaches them. A second plot shows precision and recall rising.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"d","kind":"slider","label":{"en":"Tolerance in pixels","hi-Latn":"Tolerance, pixels mein"},"values":["0","0.5","1","1.5","2","2.5","3","4","4.5","5"],"start":2},{"id":"side","kind":"choice","label":{"en":"Whose edge is judged","hi-Latn":"Kiska kinara jaanchein"},"values":["guess","truth"],"start":0}],"marks":[{"type":"rects","boxes":[[1.5,7.5,9.5,8.5],[1.5,6.5,2.5,7.5],[8.5,6.5,9.5,7.5],[1.5,5.5,2.5,6.5],[8.5,5.5,9.5,6.5],[1.5,4.5,2.5,5.5],[8.5,4.5,9.5,5.5],[1.5,3.5,2.5,4.5],[8.5,3.5,9.5,4.5],[1.5,2.5,9.5,3.5]],"tone":"mute"},{"type":"dots","points":[[2,8],[3,8],[4,8],[5,8],[6,8],[7,8],[8,8],[9,8],[2,7],[9,7],[2,6],[9,6],[2,5],[9,5],[2,4],[9,4],[2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3]],"tone":"second","shape":"square"},{"type":"dots","points":[[9,7],[4,3],[6,3],[7,3],[8,3],[9,3]],"tone":"good","big":true},{"type":"dots","points":[[4,7],[5,7],[6,7],[7,7],[8,7],[10,7],[3,6],[10,6],[3,5],[10,5],[3,4],[10,4],[10,3],[4,2],[5,2],[4,1],[5,1],[12,0],[13,0]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.24],[0.5,0.24],[1,0.84],[1.5,0.84],[2,0.92],[2.5,0.92],[3,0.92],[4,0.92],[4.5,0.96],[5,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.25],[0.5,0.25],[1,0.8333],[1.5,0.9583],[2,0.9583],[2.5,1],[3,1],[4,1],[4.5,1],[5,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,0.24]],"tone":"main","big":true},{"type":"dots","points":[[0,0.25]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[3.5,6.5,10.5,7.5],[2.5,5.5,3.5,6.5],[9.5,5.5,10.5,6.5],[2.5,4.5,3.5,5.5],[9.5,4.5,10.5,5.5],[2.5,3.5,3.5,4.5],[9.5,3.5,10.5,4.5],[3.5,2.5,4.5,3.5],[5.5,2.5,10.5,3.5],[3.5,1.5,5.5,2.5],[3.5,0.5,5.5,1.5],[11.5,-0.5,13.5,0.5]],"tone":"mute"},{"type":"dots","points":[[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[3,6],[10,6],[3,5],[10,5],[3,4],[10,4],[4,3],[6,3],[7,3],[8,3],[9,3],[10,3],[4,2],[5,2],[4,1],[5,1],[12,0],[13,0]],"tone":"second","shape":"square"},{"type":"dots","points":[[2,8],[3,8],[4,8],[5,8],[6,8],[7,8],[8,8],[9,8],[2,7],[2,6],[9,6],[2,5],[9,5],[2,4],[9,4],[2,3],[3,3],[5,3]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.24],[0.5,0.24]],"tone":"main"},{"type":"line","points":[[0,0.25],[0.5,0.25]],"tone":"third"},{"type":"dots","points":[[0.5,0.24]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.25]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[1.5,8.5,9.5,9.5],[0.5,7.5,10.5,8.5],[0.5,6.5,10.5,7.5],[0.5,5.5,3.5,6.5],[7.5,5.5,10.5,6.5],[0.5,4.5,3.5,5.5],[7.5,4.5,10.5,5.5],[0.5,3.5,10.5,4.5],[0.5,2.5,10.5,3.5],[1.5,1.5,9.5,2.5]],"tone":"mute"},{"type":"dots","points":[[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[3,6],[10,6],[3,5],[10,5],[3,4],[10,4],[4,3],[6,3],[7,3],[8,3],[9,3],[10,3],[4,2],[5,2]],"tone":"good","big":true},{"type":"dots","points":[[4,1],[5,1],[12,0],[13,0]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.24],[0.5,0.24],[1,0.84]],"tone":"main"},{"type":"line","points":[[0,0.25],[0.5,0.25],[1,0.8333]],"tone":"third"},{"type":"dots","points":[[1,0.84]],"tone":"main","big":true},{"type":"dots","points":[[1,0.8333]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[3.5,7.5,10.5,8.5],[2.5,6.5,11.5,7.5],[1.5,5.5,11.5,6.5],[1.5,4.5,4.5,5.5],[8.5,4.5,11.5,5.5],[1.5,3.5,4.5,4.5],[5.5,3.5,11.5,4.5],[2.5,2.5,11.5,3.5],[2.5,1.5,10.5,2.5],[2.5,0.5,6.5,1.5],[11.5,0.5,13.5,1.5],[3.5,-0.5,5.5,0.5],[10.5,-0.5,13.5,0.5]],"tone":"mute"},{"type":"dots","points":[[4,8],[5,8],[6,8],[7,8],[8,8],[9,8],[9,7],[2,6],[9,6],[2,5],[9,5],[2,4],[9,4],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3]],"tone":"good","big":true},{"type":"dots","points":[[2,8],[3,8],[2,7],[2,3]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.5,8.5,10.5,9.5],[0.5,7.5,10.5,8.5],[0.5,6.5,10.5,7.5],[0.5,5.5,3.5,6.5],[7.5,5.5,10.5,6.5],[0.5,4.5,3.5,5.5],[7.5,4.5,10.5,5.5],[0.5,3.5,10.5,4.5],[0.5,2.5,10.5,3.5],[0.5,1.5,10.5,2.5]],"tone":"mute"},{"type":"line","points":[[0,0.24],[0.5,0.24],[1,0.84],[1.5,0.84]],"tone":"main"},{"type":"line","points":[[0,0.25],[0.5,0.25],[1,0.8333],[1.5,0.9583]],"tone":"third"},{"type":"dots","points":[[1.5,0.84]],"tone":"main","big":true},{"type":"dots","points":[[1.5,0.9583]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[2.5,7.5,11.5,8.5],[1.5,6.5,11.5,7.5],[1.5,5.5,11.5,6.5],[1.5,4.5,4.5,5.5],[8.5,4.5,11.5,5.5],[1.5,3.5,11.5,4.5],[1.5,2.5,11.5,3.5],[2.5,1.5,11.5,2.5],[2.5,0.5,6.5,1.5],[10.5,0.5,13.5,1.5],[2.5,-0.5,6.5,0.5],[10.5,-0.5,13.5,0.5]],"tone":"mute"},{"type":"dots","points":[[3,8],[4,8],[5,8],[6,8],[7,8],[8,8],[9,8],[2,7],[9,7],[2,6],[9,6],[2,5],[9,5],[2,4],[9,4],[2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3]],"tone":"good","big":true},{"type":"dots","points":[[2,8]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.5,8.5,10.5,9.5],[-0.5,7.5,11.5,8.5],[-0.5,6.5,11.5,7.5],[-0.5,5.5,11.5,6.5],[-0.5,4.5,11.5,5.5],[-0.5,3.5,11.5,4.5],[-0.5,2.5,11.5,3.5],[0.5,1.5,10.5,2.5],[1.5,0.5,9.5,1.5]],"tone":"mute"},{"type":"dots","points":[[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[3,6],[10,6],[3,5],[10,5],[3,4],[10,4],[4,3],[6,3],[7,3],[8,3],[9,3],[10,3],[4,2],[5,2],[4,1],[5,1]],"tone":"good","big":true},{"type":"dots","points":[[12,0],[13,0]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.24],[0.5,0.24],[1,0.84],[1.5,0.84],[2,0.92]],"tone":"main"},{"type":"line","points":[[0,0.25],[0.5,0.25],[1,0.8333],[1.5,0.9583],[2,0.9583]],"tone":"third"},{"type":"dots","points":[[2,0.92]],"tone":"main","big":true},{"type":"dots","points":[[2,0.9583]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[3.5,8.5,10.5,9.5],[2.5,7.5,11.5,8.5],[1.5,6.5,12.5,7.5],[0.5,5.5,12.5,6.5],[0.5,4.5,12.5,5.5],[0.5,3.5,12.5,4.5],[1.5,2.5,12.5,3.5],[1.5,1.5,13.5,2.5],[1.5,0.5,13.5,1.5],[2.5,-0.5,6.5,0.5],[9.5,-0.5,13.5,0.5]],"tone":"mute"},{"type":"rects","boxes":[[-0.5,8.5,11.5,9.5],[-0.5,7.5,11.5,8.5],[-0.5,6.5,11.5,7.5],[-0.5,5.5,11.5,6.5],[-0.5,4.5,11.5,5.5],[-0.5,3.5,11.5,4.5],[-0.5,2.5,11.5,3.5],[-0.5,1.5,11.5,2.5],[0.5,0.5,10.5,1.5]],"tone":"mute"},{"type":"line","points":[[0,0.24],[0.5,0.24],[1,0.84],[1.5,0.84],[2,0.92],[2.5,0.92]],"tone":"main"},{"type":"line","points":[[0,0.25],[0.5,0.25],[1,0.8333],[1.5,0.9583],[2,0.9583],[2.5,1]],"tone":"third"},{"type":"dots","points":[[2.5,0.92]],"tone":"main","big":true},{"type":"dots","points":[[2.5,1]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[2.5,8.5,11.5,9.5],[1.5,7.5,12.5,8.5],[0.5,6.5,12.5,7.5],[0.5,5.5,12.5,6.5],[0.5,4.5,12.5,5.5],[0.5,3.5,12.5,4.5],[0.5,2.5,12.5,3.5],[1.5,1.5,13.5,2.5],[1.5,0.5,13.5,1.5],[1.5,-0.5,7.5,0.5],[9.5,-0.5,13.5,0.5]],"tone":"mute"},{"type":"dots","points":[[2,8],[3,8],[4,8],[5,8],[6,8],[7,8],[8,8],[9,8],[2,7],[9,7],[2,6],[9,6],[2,5],[9,5],[2,4],[9,4],[2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.5,8.5,11.5,9.5],[-0.5,7.5,12.5,8.5],[-0.5,6.5,12.5,7.5],[-0.5,5.5,12.5,6.5],[-0.5,4.5,12.5,5.5],[-0.5,3.5,12.5,4.5],[-0.5,2.5,12.5,3.5],[-0.5,1.5,11.5,2.5],[-0.5,0.5,11.5,1.5],[1.5,-0.5,9.5,0.5]],"tone":"mute"},{"type":"line","points":[[0,0.24],[0.5,0.24],[1,0.84],[1.5,0.84],[2,0.92],[2.5,0.92],[3,0.92]],"tone":"main"},{"type":"line","points":[[0,0.25],[0.5,0.25],[1,0.8333],[1.5,0.9583],[2,0.9583],[2.5,1],[3,1]],"tone":"third"},{"type":"dots","points":[[3,0.92]],"tone":"main","big":true},{"type":"dots","points":[[3,1]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[1.5,8.5,12.5,9.5],[0.5,7.5,12.5,8.5],[0.5,6.5,13.5,7.5],[-0.5,5.5,13.5,6.5],[-0.5,4.5,13.5,5.5],[-0.5,3.5,13.5,4.5],[0.5,2.5,13.5,3.5],[0.5,1.5,13.5,2.5],[0.5,0.5,13.5,1.5],[1.5,-0.5,13.5,0.5]],"tone":"mute"},{"type":"rects","boxes":[[-0.5,8.5,12.5,9.5],[-0.5,7.5,13.5,8.5],[-0.5,6.5,13.5,7.5],[-0.5,5.5,13.5,6.5],[-0.5,4.5,13.5,5.5],[-0.5,3.5,13.5,4.5],[-0.5,2.5,13.5,3.5],[-0.5,1.5,12.5,2.5],[-0.5,0.5,12.5,1.5],[-0.5,-0.5,11.5,0.5]],"tone":"mute"},{"type":"line","points":[[0,0.24],[0.5,0.24],[1,0.84],[1.5,0.84],[2,0.92],[2.5,0.92],[3,0.92],[4,0.92]],"tone":"main"},{"type":"line","points":[[0,0.25],[0.5,0.25],[1,0.8333],[1.5,0.9583],[2,0.9583],[2.5,1],[3,1],[4,1]],"tone":"third"},{"type":"dots","points":[[4,0.92]],"tone":"main","big":true},{"type":"dots","points":[[4,1]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0.5,8.5,13.5,9.5],[-0.5,7.5,13.5,8.5],[-0.5,6.5,13.5,7.5],[-0.5,5.5,13.5,6.5],[-0.5,4.5,13.5,5.5],[-0.5,3.5,13.5,4.5],[-0.5,2.5,13.5,3.5],[-0.5,1.5,13.5,2.5],[-0.5,0.5,13.5,1.5],[0.5,-0.5,13.5,0.5]],"tone":"mute"},{"type":"rects","boxes":[[-0.5,8.5,13.5,9.5],[-0.5,7.5,13.5,8.5],[-0.5,6.5,13.5,7.5],[-0.5,5.5,13.5,6.5],[-0.5,4.5,13.5,5.5],[-0.5,3.5,13.5,4.5],[-0.5,2.5,13.5,3.5],[-0.5,1.5,13.5,2.5],[-0.5,0.5,13.5,1.5],[-0.5,-0.5,12.5,0.5]],"tone":"mute"},{"type":"dots","points":[[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[3,6],[10,6],[3,5],[10,5],[3,4],[10,4],[4,3],[6,3],[7,3],[8,3],[9,3],[10,3],[4,2],[5,2],[4,1],[5,1],[12,0]],"tone":"good","big":true},{"type":"dots","points":[[13,0]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0.24],[0.5,0.24],[1,0.84],[1.5,0.84],[2,0.92],[2.5,0.92],[3,0.92],[4,0.92],[4.5,0.96]],"tone":"main"},{"type":"line","points":[[0,0.25],[0.5,0.25],[1,0.8333],[1.5,0.9583],[2,0.9583],[2.5,1],[3,1],[4,1],[4.5,1]],"tone":"third"},{"type":"dots","points":[[4.5,0.96]],"tone":"main","big":true},{"type":"dots","points":[[4.5,1]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[-0.5,8.5,13.5,9.5],[-0.5,7.5,13.5,8.5],[-0.5,6.5,13.5,7.5],[-0.5,5.5,13.5,6.5],[-0.5,4.5,13.5,5.5],[-0.5,3.5,13.5,4.5],[-0.5,2.5,13.5,3.5],[-0.5,1.5,13.5,2.5],[-0.5,0.5,13.5,1.5],[-0.5,-0.5,13.5,0.5]],"tone":"mute"},{"type":"dots","points":[[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[3,6],[10,6],[3,5],[10,5],[3,4],[10,4],[4,3],[6,3],[7,3],[8,3],[9,3],[10,3],[4,2],[5,2],[4,1],[5,1],[12,0],[13,0]],"tone":"good","big":true},{"type":"line","points":[[0,0.24],[0.5,0.24],[1,0.84],[1.5,0.84],[2,0.92],[2.5,0.92],[3,0.92],[4,0.92],[4.5,0.96],[5,1]],"tone":"main"},{"type":"line","points":[[0,0.25],[0.5,0.25],[1,0.8333],[1.5,0.9583],[2,0.9583],[2.5,1],[3,1],[4,1],[4.5,1],[5,1]],"tone":"third"},{"type":"dots","points":[[5,1]],"tone":"main","big":true},{"type":"dots","points":[[5,1]],"tone":"third","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Tolerance 0: 6 of the 25 guessed edge pixels lie in the band around the true edge. Precision is 0.24.","hi-Latn":"Tolerance 0: guess ke 25 edge pixels mein se 6 asli kinare ki patti mein hain. Precision 0.24 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[0,1,2,3],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,6,7],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.24","tone":"main"},{"label":"Recall","value":"0.25","tone":"third"},{"label":"F","value":"0.24"}]}]},{"frames":[{"caption":{"en":"Tolerance 0: 6 of the 24 true edge pixels lie in the band around the guessed edge. Recall is 0.25.","hi-Latn":"Tolerance 0: asli 24 edge pixels mein se 6 guess ke kinare ki patti mein hain. Recall 0.25 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[8,9,2,10],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,6,7],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.24","tone":"main"},{"label":"Recall","value":"0.25","tone":"third"},{"label":"F","value":"0.24"}]}]},{"frames":[{"caption":{"en":"Tolerance 0.5: 6 of the 25 guessed edge pixels lie in the band around the true edge. Precision is 0.24.","hi-Latn":"Tolerance 0.5: guess ke 25 edge pixels mein se 6 asli kinare ki patti mein hain. Precision 0.24 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[0,1,2,3],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,11,12,13,14],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.24","tone":"main"},{"label":"Recall","value":"0.25","tone":"third"},{"label":"F","value":"0.24"}]}]},{"frames":[{"caption":{"en":"Tolerance 0.5: 6 of the 24 true edge pixels lie in the band around the guessed edge. Recall is 0.25.","hi-Latn":"Tolerance 0.5: asli 24 edge pixels mein se 6 guess ke kinare ki patti mein hain. Recall 0.25 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[8,9,2,10],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,11,12,13,14],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.24","tone":"main"},{"label":"Recall","value":"0.25","tone":"third"},{"label":"F","value":"0.24"}]}]},{"frames":[{"caption":{"en":"Tolerance 1: 21 of the 25 guessed edge pixels lie in the band around the true edge. Precision is 0.84.","hi-Latn":"Tolerance 1: guess ke 25 edge pixels mein se 21 asli kinare ki patti mein hain. Precision 0.84 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[15,1,16,17],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,18,19,20,21],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.84","tone":"main"},{"label":"Recall","value":"0.83","tone":"third"},{"label":"F","value":"0.84"}]}]},{"frames":[{"caption":{"en":"Tolerance 1: 20 of the 24 true edge pixels lie in the band around the guessed edge. Recall is 0.83.","hi-Latn":"Tolerance 1: asli 24 edge pixels mein se 20 guess ke kinare ki patti mein hain. Recall 0.83 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[22,9,23,24],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,18,19,20,21],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.84","tone":"main"},{"label":"Recall","value":"0.83","tone":"third"},{"label":"F","value":"0.84"}]}]},{"frames":[{"caption":{"en":"Tolerance 1.5: 21 of the 25 guessed edge pixels lie in the band around the true edge. Precision is 0.84.","hi-Latn":"Tolerance 1.5: guess ke 25 edge pixels mein se 21 asli kinare ki patti mein hain. Precision 0.84 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[25,1,16,17],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,26,27,28,29],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.84","tone":"main"},{"label":"Recall","value":"0.96","tone":"third"},{"label":"F","value":"0.90"}]}]},{"frames":[{"caption":{"en":"Tolerance 1.5: 23 of the 24 true edge pixels lie in the band around the guessed edge. Recall is 0.96.","hi-Latn":"Tolerance 1.5: asli 24 edge pixels mein se 23 guess ke kinare ki patti mein hain. Recall 0.96 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[30,9,31,32],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,26,27,28,29],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.84","tone":"main"},{"label":"Recall","value":"0.96","tone":"third"},{"label":"F","value":"0.90"}]}]},{"frames":[{"caption":{"en":"Tolerance 2: 23 of the 25 guessed edge pixels lie in the band around the true edge. Precision is 0.92.","hi-Latn":"Tolerance 2: guess ke 25 edge pixels mein se 23 asli kinare ki patti mein hain. Precision 0.92 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[33,1,34,35],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,36,37,38,39],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.92","tone":"main"},{"label":"Recall","value":"0.96","tone":"third"},{"label":"F","value":"0.94"}]}]},{"frames":[{"caption":{"en":"Tolerance 2: 23 of the 24 true edge pixels lie in the band around the guessed edge. Recall is 0.96.","hi-Latn":"Tolerance 2: asli 24 edge pixels mein se 23 guess ke kinare ki patti mein hain. Recall 0.96 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[40,9,31,32],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,36,37,38,39],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.92","tone":"main"},{"label":"Recall","value":"0.96","tone":"third"},{"label":"F","value":"0.94"}]}]},{"frames":[{"caption":{"en":"Tolerance 2.5: 23 of the 25 guessed edge pixels lie in the band around the true edge. Precision is 0.92.","hi-Latn":"Tolerance 2.5: guess ke 25 edge pixels mein se 23 asli kinare ki patti mein hain. Precision 0.92 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[41,1,34,35],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,42,43,44,45],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.92","tone":"main"},{"label":"Recall","value":"1.00","tone":"third"},{"label":"F","value":"0.96"}]}]},{"frames":[{"caption":{"en":"Tolerance 2.5: 24 of the 24 true edge pixels lie in the band around the guessed edge. Recall is 1.00.","hi-Latn":"Tolerance 2.5: asli 24 edge pixels mein se 24 guess ke kinare ki patti mein hain. Recall 1.00 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[46,9,47],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,42,43,44,45],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.92","tone":"main"},{"label":"Recall","value":"1.00","tone":"third"},{"label":"F","value":"0.96"}]}]},{"frames":[{"caption":{"en":"Tolerance 3: 23 of the 25 guessed edge pixels lie in the band around the true edge. Precision is 0.92.","hi-Latn":"Tolerance 3: guess ke 25 edge pixels mein se 23 asli kinare ki patti mein hain. Precision 0.92 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[48,1,34,35],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,49,50,51,52],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.92","tone":"main"},{"label":"Recall","value":"1.00","tone":"third"},{"label":"F","value":"0.96"}]}]},{"frames":[{"caption":{"en":"Tolerance 3: 24 of the 24 true edge pixels lie in the band around the guessed edge. Recall is 1.00.","hi-Latn":"Tolerance 3: asli 24 edge pixels mein se 24 guess ke kinare ki patti mein hain. Recall 1.00 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[53,9,47],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,49,50,51,52],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.92","tone":"main"},{"label":"Recall","value":"1.00","tone":"third"},{"label":"F","value":"0.96"}]}]},{"frames":[{"caption":{"en":"Tolerance 4: 23 of the 25 guessed edge pixels lie in the band around the true edge. Precision is 0.92.","hi-Latn":"Tolerance 4: guess ke 25 edge pixels mein se 23 asli kinare ki patti mein hain. Precision 0.92 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[54,1,34,35],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,55,56,57,58],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.92","tone":"main"},{"label":"Recall","value":"1.00","tone":"third"},{"label":"F","value":"0.96"}]}]},{"frames":[{"caption":{"en":"Tolerance 4: 24 of the 24 true edge pixels lie in the band around the guessed edge. Recall is 1.00.","hi-Latn":"Tolerance 4: asli 24 edge pixels mein se 24 guess ke kinare ki patti mein hain. Recall 1.00 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[59,9,47],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,55,56,57,58],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.92","tone":"main"},{"label":"Recall","value":"1.00","tone":"third"},{"label":"F","value":"0.96"}]}]},{"frames":[{"caption":{"en":"Tolerance 4.5: 24 of the 25 guessed edge pixels lie in the band around the true edge. Precision is 0.96.","hi-Latn":"Tolerance 4.5: guess ke 25 edge pixels mein se 24 asli kinare ki patti mein hain. Precision 0.96 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[60,1,61,62],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,63,64,65,66],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.96","tone":"main"},{"label":"Recall","value":"1.00","tone":"third"},{"label":"F","value":"0.98"}]}]},{"frames":[{"caption":{"en":"Tolerance 4.5: 24 of the 24 true edge pixels lie in the band around the guessed edge. Recall is 1.00.","hi-Latn":"Tolerance 4.5: asli 24 edge pixels mein se 24 guess ke kinare ki patti mein hain. Recall 1.00 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[67,9,47],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,63,64,65,66],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"0.96","tone":"main"},{"label":"Recall","value":"1.00","tone":"third"},{"label":"F","value":"0.98"}]}]},{"frames":[{"caption":{"en":"Tolerance 5: 25 of the 25 guessed edge pixels lie in the band around the true edge. Precision is 1.00.","hi-Latn":"Tolerance 5: guess ke 25 edge pixels mein se 25 asli kinare ki patti mein hain. Precision 1.00 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[67,1,68],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,69,70,71,72],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"1.00","tone":"main"},{"label":"Recall","value":"1.00","tone":"third"},{"label":"F","value":"1.00"}]}]},{"frames":[{"caption":{"en":"Tolerance 5: 24 of the 24 true edge pixels lie in the band around the guessed edge. Recall is 1.00.","hi-Latn":"Tolerance 5: asli 24 edge pixels mein se 24 guess ke kinare ki patti mein hain. Recall 1.00 hai."},"panels":[{"type":"plot","x":[-0.8,13.8],"y":[-0.8,9.8],"marks":[67,9,47],"xLabel":"column","yLabel":"rows from below","equal":true,"title":{"en":"Green in the band, red outside","hi-Latn":"Hara patti mein, laal bahar"}},{"type":"plot","x":[0,5.2],"y":[0,1.08],"marks":[4,5,69,70,71,72],"xLabel":"tolerance","yLabel":"share","title":{"en":"Precision: dot. Recall: square","hi-Latn":"Precision: gola. Recall: chaukor"}}],"readouts":[{"label":"Precision","value":"1.00","tone":"main"},{"label":"Recall","value":"1.00","tone":"third"},{"label":"F","value":"1.00"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you score a boundary for many tolerances without comparing all pairs of edge pixels?",
+    "back": "Find each edge pixel's exact distance to the other edge once: nearest in every column by two sweeps, then the smallest sum of squares over the columns. Sort, and look up each tolerance."
+  },
+  "related": [
+    "ml-field-pixels-right-count",
+    "ml-clean-specks-from-field-mask",
+    "ml-one-map-things-and-stuff"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Banaya hua kinara asli kinare se kitna door hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `H W Q` wali line aur `Q` tolerances wali line se shuru hota hai. Phir `H` lines mein asli mask ki rows, aur `H` lines mein guess ki rows. Row bina space ke 0 aur 1 mein likhi hai.",
+      "output_format": "Har case ke liye `Q` lines: diye hue kram mein har tolerance ke liye `P`, `R` aur `F`, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 1000, the sum of H · W over all cases ≤ 250000`\n- `1 ≤ Q ≤ 200`\n- `0 ≤ d ≤ 2000, at most 1 decimal`",
+      "statement_rules": {
+        "output_when_empty": "Dono masks mein koi edge pixel na ho to teeno numbers 1 hain; sirf ek mask mein na ho to teeno 0 hain.",
+        "ties": "Tolerance ke barabar doori paas gini jaati hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Tolerances badalte hain, masks nahi. Har edge pixel ka kaunsa ek number har tolerance ka jawab de dega?",
+        "Har edge pixel se doosre mask ke sabse paas wale edge pixel ki doori chahiye. Ise do hisson mein todo: pehle, har pixel ke liye, **usi column** mein sabse paas wala kitni rows door hai? Neeche aur upar ki do sweeps poori picture ke liye ye de deti hain.",
+        "Row `r` aur column `c` ke pixel ke liye sabse paas wala kisi column `k` mein hai. Uski squared doori hai `c` se `k` tak ke column step ka square, plus row `r`, column `k` par usi column wale jawab ka square. Saare `k` par sabse chhota lo, phir in values ko sort karke har squared tolerance dhoondo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono masks ke edge pixels ki list banao aur har tolerance ke liye har ek ko doosre mask ke har edge pixel se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do sweeps har column mein sabse paas wala edge pixel deti hain; columns par squares ka sabse chhota sum har edge pixel ki sahi doori deta hai, aur sorted dooriyan saari tolerances ka jawab deti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: har khet mein 8 edge pixels hain, uske centre ko chhod kar sab. Tolerance 1 par ek column ka khiskaav maaf hai; 0 par sirf 4 edge pixels ek hi jagah hain. Case 2: guess khaali hai, isliye teeno 0 hain."
+            },
+            {
+              "explanation": "Ek hi row mein har 1 edge pixel hai. Guess ka akela aakhri pixel khet se 4 columns door hai: 1.5 ke liye bahut door, 4 ke liye theek paas."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Asli khet aur guess ke edge pixels. Slider ek kinare ke aas paas ki grey patti ko chauda karta hai; doosre kinare ke pixels patti ke pahunchte hi laal cross se hare gole ban jaate hain. Doosra plot precision aur recall ko badhte dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Saare edge pixels ke jode milaye bina kai tolerances ke liye boundary score kaise nikalta hai?",
+        "back": "Har edge pixel ki doosre kinare se sahi doori ek baar nikalo: do sweeps se har column ka sabse paas wala, phir columns par squares ka sabse chhota sum. Sort karo aur har tolerance dhoondo."
+      }
+    }
+  }
+}

@@ -1,0 +1,461 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-map-things-and-stuff",
+  "version": 1,
+  "title": "Cars, buses, road and grass on one map",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "segmentation",
+      "metrics",
+      "panoptic"
+    ],
+    "patterns": [
+      "greedy-by-score",
+      "joint-histogram"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the task and the score follow \"Panoptic Segmentation\" by Kirillov and others (2019).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Segmentation",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line `H W N S K T keep area_min`; a line with the `N` scores; a line with the `N` classes; `N` times `H` lines, the rows of each mask, as 0s and 1s without spaces; `H` lines with the `W` numbers of `stuff`; a line with the `S` classes of the true pieces; `H` lines with the `W` numbers of `truth`.",
+  "output_format": "For every case: a line with the number of painted pieces followed by their classes; `H` lines with the map; a line with the `K` values of the classes and then the mean, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 300, the sum of N · H · W over all cases ≤ 500000`\n- `1 ≤ N ≤ 60, 1 ≤ S ≤ 200, 1 ≤ T < K ≤ 20`\n- `0 ≤ keep ≤ 100, a whole number`\n- `1 ≤ area_min ≤ 10000`\n- `0 ≤ score ≤ 1, at most 4 decimals`\n- `every mask and every true piece has at least one pixel`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 300,
+      "note": "the sum of N * H * W over all cases is at most 500000"
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 2,
+      "max": 20
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 19
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "area_min",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always a true piece, so at least one class takes part in the mean. If nothing is painted, the first line is 0 alone.",
+    "ties": "Of two masks with equal scores the one with the smaller index is painted first.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-later-mask-paints-over.py"
+      },
+      "expect": "WA",
+      "why": "Paints the whole mask instead of its free pixels, so a weaker mask takes pixels from a stronger one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-scores-turned-round.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by rising score and reads it backwards, so of two equal scores the later mask is painted first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stuff-area-before-things.py"
+      },
+      "expect": "WA",
+      "why": "Counts all pixels of a stuff class, also those already covered by vehicles, when it checks the smallest area."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-void-stays-in-the-union.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the pixels on void in the painted area, so the IoU comes out too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-void-piece-is-a-mistake.py"
+      },
+      "expect": "WA",
+      "why": "Counts a painted piece that lies mostly on void as a false one, though nobody knows what is there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 6 3 3 4 2 50 3\n0.9 0.8 0.7\n0 1 0\n111000\n111000\n000000\n001110\n001110\n000000\n000000\n011100\n001000\n2 2 2 2 2 3\n2 2 2 2 2 3\n2 2 2 2 3 3\n0 1 2\n1 1 1 2 2 0\n1 1 2 2 2 0\n3 3 3 3 3 0\n",
+          "expected": "4 0 1 2 3\n1 1 1 2 2 4\n1 1 1 2 2 4\n3 3 3 3 4 4\n0.833333 0.800000 0.800000 -1.000000 0.811111\n",
+          "explanation": "The bus keeps 4 of 6 pixels, enough for 50 percent; the third mask has 1 of 4 free and is skipped. The grass piece has 3 of 4 pixels on void, so it is no mistake, and class 3 takes no part in the mean."
+        },
+        {
+          "input": "1\n1 8 2 3 2 1 60 4\n0.5 0.5\n0 0\n11110000\n00111100\n1 1 1 1 1 1 1 1\n0 0 1\n1 1 1 1 2 2 3 3\n",
+          "expected": "2 0 1\n1 1 1 1 2 2 2 2\n0.666667 0.000000 0.333333\n",
+          "explanation": "Equal scores: the first mask goes first, and the second has only 50 percent free. Class 0 has one match and one missed vehicle, 1 / 1.5. The road piece has IoU 2 / 4, not more than 0.5, so it is wrong and the true road is missed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 2 1 50 1\n0.5\n0\n1\n1\n0\n1\n",
+          "note": "one pixel, all right"
+        },
+        {
+          "input": "1\n1 2 1 1 3 2 0 9\n0.1\n1\n10\n2 2\n0\n1 1\n",
+          "note": "nothing is painted for stuff, the vehicle is of the wrong class"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 6 2 3 3 1 50 4\n0.9 0.8\n0 0\n111000\n000000\n011110\n000000\n1 1 1 1 1 1\n1 1 1 1 2 2\n0 0 1\n1 1 1 2 2 0\n3 3 3 3 3 3\n",
+          "note": "exactly keep percent free, exactly area_min pixels"
+        },
+        {
+          "input": "2\n1 5 3 2 2 1 0 1\n0.9 0.8 0.7\n0 0 0\n11100\n01100\n00110\n1 1 1 1 1\n0 1\n1 1 1 2 2\n1 5 3 2 2 1 100 1\n0.9 0.8 0.7\n0 0 0\n11100\n01100\n00110\n1 1 1 1 1\n0 1\n1 1 1 2 2\n",
+          "note": "keep 0: a mask without free pixels is still skipped; keep 100: one lost pixel is too many"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 6 1 1 2 1 0 6\n1\n0\n001100\n1 1 1 1 1 1\n1\n1 1 1 0 0 0\n",
+          "note": "exactly half of a piece on void: it counts as a mistake"
+        },
+        {
+          "input": "1\n2 4 1 2 2 1 50 1\n0.3\n0\n1110\n1110\n1 1 1 1\n1 1 1 1\n0 1\n1 1 0 2\n1 1 0 2\n",
+          "note": "void inside a matched piece is left out of the union"
+        },
+        {
+          "input": "1\n2 5 1 2 4 2 50 2\n0.8\n1\n11000\n00000\n0 0 0 1 2\n3 3 1 2 2\n1 2\n1 1 2 2 2\n2 2 2 2 2\n",
+          "note": "stuff names a thing class: those pixels stay empty"
+        },
+        {
+          "input": "1\n2 5 1 2 3 1 10 5\n0.8\n0\n11100\n00000\n1 1 1 1 1\n1 2 2 2 2\n0 1\n1 1 1 2 2\n2 2 2 2 2\n",
+          "note": "covered stuff falls under the smallest area"
+        },
+        {
+          "input": "1\n2 6 2 3 2 1 50 3\n0.6 0.7\n0 0\n111000\n111000\n000111\n000011\n1 1 1 1 1 1\n1 1 1 1 1 1\n0 0 1\n2 2 2 1 1 1\n2 2 3 3 1 1\n",
+          "note": "two pieces of one class, touching, numbers in the truth the other way round"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          6,
+          "tie"
+        ],
+        [
+          14,
+          40,
+          6,
+          "void"
+        ],
+        [
+          15,
+          30,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          9,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          "full"
+        ],
+        [
+          22,
+          5,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          14,
+          "tie"
+        ],
+        [
+          32,
+          60,
+          16,
+          "void"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep one thing up to date while you paint: which pixels are still free. Every rule of part 1 asks only about those.",
+    "For the score you need one table: how many pixels carry painted number `p` and true number `g` at the same time, with 0 allowed for both. Every area, every shared part and every void part is in it.",
+    "Glue the two numbers of a pixel into one number, `p * (S + 1) + g`, and count these once. Row sums are the painted areas, column sums the true ones, column 0 is the void part. Take it off the painted area before you form the union."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N * H * W + M * S * H * W), M the painted pieces",
+      "space": "O(H * W)",
+      "summary": "Paint pixel by pixel with sets of places, then compare every painted piece with every true piece of its class as two sets."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N * H * W + M * S), M the painted pieces",
+      "space": "O(H * W + M * S)",
+      "summary": "Paint in order of score while the map itself shows the free pixels; then one count of glued number pairs gives a table with every area, shared part and void part at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left one map is painted layer by layer: vehicle masks from the highest score down, then road and grass. On the right the layer that wants to be painted, later the true map for the score. The choice changes the share a mask must still find free.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"keep","kind":"choice","label":{"en":"Free share needed","hi-Latn":"Kitna khaali chahiye"},"values":["30","50"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Mask of a car, score 0.95: 9 of its 9 pixels are free, 100%. That is enough for 30%, so it becomes piece 1.","hi-Latn":"car ka mask, score 0.95: 9 mein se 9 pixels khaali, 100%. 30% ke liye kaafi hai, isliye ye tukda 1 banta hai."},"panels":[{"type":"cells","rows":[[null,1,1,1,null,null,null,null,null,null],[null,1,1,1,null,null,null,null,null,null],[null,1,1,1,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,"main","main","main",null,null,null,null,null,null],[null,"main","main","main",null,null,null,null,null,null],[null,"main","main","main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[null,"c","c","c",null,null,null,null,null,null],[null,"c","c","c",null,null,null,null,null,null],[null,"c","c","c",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,"second","second","second",null,null,null,null,null,null],[null,"second","second","second",null,null,null,null,null,null],[null,"second","second","second",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"Next mask, red is taken","hi-Latn":"Agla mask, laal bhara hua"}}],"readouts":[{"label":"Free share","value":"100%","tone":"good"},{"label":"Needed","value":"30%"},{"label":"Pieces","value":"1","tone":"main"}]},{"caption":{"en":"Mask of a bus, score 0.9: 12 of its 15 pixels are free, 80%. That is enough for 30%, so it becomes piece 2.","hi-Latn":"bus ka mask, score 0.9: 15 mein se 12 pixels khaali, 80%. 30% ke liye kaafi hai, isliye ye tukda 2 banta hai."},"panels":[{"type":"cells","rows":[[null,1,1,1,2,2,2,2,null,null],[null,1,1,1,2,2,2,2,null,null],[null,1,1,1,2,2,2,2,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,"mute","mute","mute","main","main","main","main",null,null],[null,"mute","mute","mute","main","main","main","main",null,null],[null,"mute","mute","mute","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[null,null,null,"b","b","b","b","b",null,null],[null,null,null,"b","b","b","b","b",null,null],[null,null,null,"b","b","b","b","b",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,"bad","second","second","second","second",null,null],[null,null,null,"bad","second","second","second","second",null,null],[null,null,null,"bad","second","second","second","second",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"Next mask, red is taken","hi-Latn":"Agla mask, laal bhara hua"}}],"readouts":[{"label":"Free share","value":"80%","tone":"good"},{"label":"Needed","value":"30%"},{"label":"Pieces","value":"2","tone":"main"}]},{"caption":{"en":"Mask of a car, score 0.6: 3 of its 9 pixels are free, 33%. That is enough for 30%, so it becomes piece 3.","hi-Latn":"car ka mask, score 0.6: 9 mein se 3 pixels khaali, 33%. 30% ke liye kaafi hai, isliye ye tukda 3 banta hai."},"panels":[{"type":"cells","rows":[[null,1,1,1,2,2,2,2,null,null],[null,1,1,1,2,2,2,2,null,null],[null,1,1,1,2,2,2,2,null,null],[null,null,3,3,3,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,"mute","mute","mute","mute","mute","mute","mute",null,null],[null,"mute","mute","mute","mute","mute","mute","mute",null,null],[null,"mute","mute","mute","mute","mute","mute","mute",null,null],[null,null,"main","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null,null],[null,null,"c","c","c",null,null,null,null,null],[null,null,"c","c","c",null,null,null,null,null],[null,null,"c","c","c",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,"bad","bad","bad",null,null,null,null,null],[null,null,"bad","bad","bad",null,null,null,null,null],[null,null,"second","second","second",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"Next mask, red is taken","hi-Latn":"Agla mask, laal bhara hua"}}],"readouts":[{"label":"Free share","value":"33%","tone":"good"},{"label":"Needed","value":"30%"},{"label":"Pieces","value":"3","tone":"main"}]},{"caption":{"en":"Mask of a car, score 0.4: 7 of its 9 pixels are free, 78%. That is enough for 30%, so it becomes piece 4.","hi-Latn":"car ka mask, score 0.4: 9 mein se 7 pixels khaali, 78%. 30% ke liye kaafi hai, isliye ye tukda 4 banta hai."},"panels":[{"type":"cells","rows":[[null,1,1,1,2,2,2,2,null,null],[null,1,1,1,2,2,2,2,null,null],[null,1,1,1,2,2,2,2,4,null],[null,null,3,3,3,null,4,4,4,null],[null,null,null,null,null,null,4,4,4,null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,"mute","mute","mute","mute","mute","mute","mute",null,null],[null,"mute","mute","mute","mute","mute","mute","mute",null,null],[null,"mute","mute","mute","mute","mute","mute","mute","main",null],[null,null,"mute","mute","mute",null,"main","main","main",null],[null,null,null,null,null,null,"main","main","main",null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"c","c","c",null],[null,null,null,null,null,null,"c","c","c",null],[null,null,null,null,null,null,"c","c","c",null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"bad","bad","second",null],[null,null,null,null,null,null,"second","second","second",null],[null,null,null,null,null,null,"second","second","second",null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"Next mask, red is taken","hi-Latn":"Agla mask, laal bhara hua"}}],"readouts":[{"label":"Free share","value":"78%","tone":"good"},{"label":"Needed","value":"30%"},{"label":"Pieces","value":"4","tone":"main"}]},{"caption":{"en":"Stuff, road: 22 pixels are still free, at least 5 are needed. They become piece 5.","hi-Latn":"Stuff, road: 22 pixels abhi khaali hain, kam se kam 5 chahiye. Ye tukda 5 bante hain."},"panels":[{"type":"cells","rows":[[5,1,1,1,2,2,2,2,5,null],[5,1,1,1,2,2,2,2,5,null],[5,1,1,1,2,2,2,2,4,null],[5,5,3,3,3,5,4,4,4,null],[5,5,5,5,5,5,4,4,4,null],[5,5,5,5,5,5,5,5,null,null]],"tones":[["main","mute","mute","mute","mute","mute","mute","mute","main",null],["main","mute","mute","mute","mute","mute","mute","mute","main",null],["main","mute","mute","mute","mute","mute","mute","mute","mute",null],["main","main","mute","mute","mute","main","mute","mute","mute",null],["main","main","main","main","main","main","mute","mute","mute",null],["main","main","main","main","main","main","main","main",null,null]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[["r","r","r","r","r","r","r","r","r",null],["r","r","r","r","r","r","r","r","r",null],["r","r","r","r","r","r","r","r","r",null],["r","r","r","r","r","r","r","r","r",null],["r","r","r","r","r","r","r","r","r",null],["r","r","r","r","r","r","r","r",null,null]],"tones":[["second","bad","bad","bad","bad","bad","bad","bad","second",null],["second","bad","bad","bad","bad","bad","bad","bad","second",null],["second","bad","bad","bad","bad","bad","bad","bad","bad",null],["second","second","bad","bad","bad","second","bad","bad","bad",null],["second","second","second","second","second","second","bad","bad","bad",null],["second","second","second","second","second","second","second","second",null,null]],"title":{"en":"Stuff map, red is taken","hi-Latn":"Stuff map, laal bhara hua"}}],"readouts":[{"label":"Free pixels","value":"22","tone":"good"},{"label":"Needed","value":"5"},{"label":"Pieces","value":"5","tone":"main"}]},{"caption":{"en":"Stuff, grass: 7 pixels are still free, at least 5 are needed. They become piece 6.","hi-Latn":"Stuff, grass: 7 pixels abhi khaali hain, kam se kam 5 chahiye. Ye tukda 6 bante hain."},"panels":[{"type":"cells","rows":[[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,4,6],[5,5,3,3,3,5,4,4,4,6],[5,5,5,5,5,5,4,4,4,6],[5,5,5,5,5,5,5,5,6,6]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","main","main"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null,"g"],[null,null,null,null,null,null,null,null,null,"g"],[null,null,null,null,null,null,null,null,null,"g"],[null,null,null,null,null,null,null,null,null,"g"],[null,null,null,null,null,null,null,null,null,"g"],[null,null,null,null,null,null,null,null,"g","g"]],"tones":[[null,null,null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null,"second","second"]],"title":{"en":"Stuff map, red is taken","hi-Latn":"Stuff map, laal bhara hua"}}],"readouts":[{"label":"Free pixels","value":"7","tone":"good"},{"label":"Needed","value":"5"},{"label":"Pieces","value":"6","tone":"main"}]},{"caption":{"en":"Piece 1 (car) against true piece 1: 9 shared pixels, 9 in either, IoU 1.00. A match.","hi-Latn":"Tukda 1 (car) aur asli tukda 1: 9 common pixels, dono milakar 9, IoU 1.00. Match hai."},"panels":[{"type":"cells","rows":[[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,4,6],[5,5,3,3,3,5,4,4,4,6],[5,5,5,5,5,5,4,4,4,6],[5,5,5,5,5,5,5,5,6,6]],"tones":[["mute","main","main","main","mute","mute","mute","mute","mute","mute"],["mute","main","main","main","mute","mute","mute","mute","mute","mute"],["mute","main","main","main","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,3,3,3,3,3,4,4,4,3],[3,3,3,3,3,3,4,4,4,5],[3,3,3,3,3,3,3,3,5,5]],"tones":[[null,"good","good","good",null,null,null,null,null,null],[null,"good","good","good",null,null,null,null,null,null],[null,"good","good","good",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True map, green is shared","hi-Latn":"Asli map, hara common hai"}}],"readouts":[{"label":"IoU","value":"1.00","tone":"good"},{"label":"Matches","value":"1"}]},{"caption":{"en":"Piece 2 (bus) against true piece 2: 12 shared pixels, 15 in either, IoU 0.80. A match.","hi-Latn":"Tukda 2 (bus) aur asli tukda 2: 12 common pixels, dono milakar 15, IoU 0.80. Match hai."},"panels":[{"type":"cells","rows":[[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,4,6],[5,5,3,3,3,5,4,4,4,6],[5,5,5,5,5,5,4,4,4,6],[5,5,5,5,5,5,5,5,6,6]],"tones":[["mute","mute","mute","mute","main","main","main","main","mute","mute"],["mute","mute","mute","mute","main","main","main","main","mute","mute"],["mute","mute","mute","mute","main","main","main","main","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,3,3,3,3,3,4,4,4,3],[3,3,3,3,3,3,4,4,4,5],[3,3,3,3,3,3,3,3,5,5]],"tones":[[null,null,null,null,"good","good","good","good","second",null],[null,null,null,null,"good","good","good","good","second",null],[null,null,null,null,"good","good","good","good","second",null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True map, green is shared","hi-Latn":"Asli map, hara common hai"}}],"readouts":[{"label":"IoU","value":"0.80","tone":"good"},{"label":"Matches","value":"2"}]},{"caption":{"en":"Piece 3 (car) against true piece 1: 0 shared pixels, 12 in either, IoU 0.00. No match.","hi-Latn":"Tukda 3 (car) aur asli tukda 1: 0 common pixels, dono milakar 12, IoU 0.00. Match nahi."},"panels":[{"type":"cells","rows":[[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,4,6],[5,5,3,3,3,5,4,4,4,6],[5,5,5,5,5,5,4,4,4,6],[5,5,5,5,5,5,5,5,6,6]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","main","main","main","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,3,3,3,3,3,4,4,4,3],[3,3,3,3,3,3,4,4,4,5],[3,3,3,3,3,3,3,3,5,5]],"tones":[[null,"second","second","second",null,null,null,null,null,null],[null,"second","second","second",null,null,null,null,null,null],[null,"second","second","second",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True map, green is shared","hi-Latn":"Asli map, hara common hai"}}],"readouts":[{"label":"IoU","value":"0.00","tone":"bad"},{"label":"Matches","value":"2"}]},{"caption":{"en":"Piece 4 (car) against true piece 4: 6 shared pixels, 7 in either, IoU 0.86. A match.","hi-Latn":"Tukda 4 (car) aur asli tukda 4: 6 common pixels, dono milakar 7, IoU 0.86. Match hai."},"panels":[{"type":"cells","rows":[[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,4,6],[5,5,3,3,3,5,4,4,4,6],[5,5,5,5,5,5,4,4,4,6],[5,5,5,5,5,5,5,5,6,6]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","main","mute"],["mute","mute","mute","mute","mute","mute","main","main","main","mute"],["mute","mute","mute","mute","mute","mute","main","main","main","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,3,3,3,3,3,4,4,4,3],[3,3,3,3,3,3,4,4,4,5],[3,3,3,3,3,3,3,3,5,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"good","good","good",null],[null,null,null,null,null,null,"good","good","good",null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True map, green is shared","hi-Latn":"Asli map, hara common hai"}}],"readouts":[{"label":"IoU","value":"0.86","tone":"good"},{"label":"Matches","value":"3"}]},{"caption":{"en":"Piece 5 (road) against true piece 3: 20 shared pixels, 29 in either, IoU 0.69. A match.","hi-Latn":"Tukda 5 (road) aur asli tukda 3: 20 common pixels, dono milakar 29, IoU 0.69. Match hai."},"panels":[{"type":"cells","rows":[[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,4,6],[5,5,3,3,3,5,4,4,4,6],[5,5,5,5,5,5,4,4,4,6],[5,5,5,5,5,5,5,5,6,6]],"tones":[["main","mute","mute","mute","mute","mute","mute","mute","main","mute"],["main","mute","mute","mute","mute","mute","mute","mute","main","mute"],["main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["main","main","mute","mute","mute","main","mute","mute","mute","mute"],["main","main","main","main","main","main","mute","mute","mute","mute"],["main","main","main","main","main","main","main","main","mute","mute"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,3,3,3,3,3,4,4,4,3],[3,3,3,3,3,3,4,4,4,5],[3,3,3,3,3,3,3,3,5,5]],"tones":[["good",null,null,null,null,null,null,null,null,"second"],["good",null,null,null,null,null,null,null,null,"second"],["good",null,null,null,null,null,null,null,null,"second"],["good","good","second","second","second","good",null,null,null,"second"],["good","good","good","good","good","good",null,null,null,null],["good","good","good","good","good","good","good","good",null,null]],"title":{"en":"True map, green is shared","hi-Latn":"Asli map, hara common hai"}}],"readouts":[{"label":"IoU","value":"0.69","tone":"good"},{"label":"Matches","value":"4"}]},{"caption":{"en":"Piece 6 (grass) against true piece 5: 3 shared pixels, 7 in either, IoU 0.43. No match.","hi-Latn":"Tukda 6 (grass) aur asli tukda 5: 3 common pixels, dono milakar 7, IoU 0.43. Match nahi."},"panels":[{"type":"cells","rows":[[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,4,6],[5,5,3,3,3,5,4,4,4,6],[5,5,5,5,5,5,4,4,4,6],[5,5,5,5,5,5,5,5,6,6]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","main","main"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,3,3,3,3,3,4,4,4,3],[3,3,3,3,3,3,4,4,4,5],[3,3,3,3,3,3,3,3,5,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,"good"],[null,null,null,null,null,null,null,null,"good","good"]],"title":{"en":"True map, green is shared","hi-Latn":"Asli map, hara common hai"}}],"readouts":[{"label":"IoU","value":"0.43","tone":"bad"},{"label":"Matches","value":"4"}]},{"caption":{"en":"Quality of each class: matched IoU, made smaller by pieces without a match on either side. The mean is 0.56.","hi-Latn":"Har class ki quality: match ka IoU, jise dono taraf ke bina match wale tukde ghatate hain. Mean 0.56 hai."},"panels":[{"type":"cells","rows":[[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,5,6],[5,1,1,1,2,2,2,2,4,6],[5,5,3,3,3,5,4,4,4,6],[5,5,5,5,5,5,4,4,4,6],[5,5,5,5,5,5,5,5,6,6]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"bars","names":["car","bus","road","grass"],"values":[0.7429,0.8,0.6897,0],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Quality by class","hi-Latn":"Class ki quality"}}],"readouts":[{"label":"Mean","value":"0.56","tone":"good"},{"label":"Matches","value":"4"}]}]},{"frames":[{"caption":{"en":"Mask of a car, score 0.95: 9 of its 9 pixels are free, 100%. That is enough for 50%, so it becomes piece 1.","hi-Latn":"car ka mask, score 0.95: 9 mein se 9 pixels khaali, 100%. 50% ke liye kaafi hai, isliye ye tukda 1 banta hai."},"panels":[{"type":"cells","rows":[[null,1,1,1,null,null,null,null,null,null],[null,1,1,1,null,null,null,null,null,null],[null,1,1,1,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,"main","main","main",null,null,null,null,null,null],[null,"main","main","main",null,null,null,null,null,null],[null,"main","main","main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[null,"c","c","c",null,null,null,null,null,null],[null,"c","c","c",null,null,null,null,null,null],[null,"c","c","c",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,"second","second","second",null,null,null,null,null,null],[null,"second","second","second",null,null,null,null,null,null],[null,"second","second","second",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"Next mask, red is taken","hi-Latn":"Agla mask, laal bhara hua"}}],"readouts":[{"label":"Free share","value":"100%","tone":"good"},{"label":"Needed","value":"50%"},{"label":"Pieces","value":"1","tone":"main"}]},{"caption":{"en":"Mask of a bus, score 0.9: 12 of its 15 pixels are free, 80%. That is enough for 50%, so it becomes piece 2.","hi-Latn":"bus ka mask, score 0.9: 15 mein se 12 pixels khaali, 80%. 50% ke liye kaafi hai, isliye ye tukda 2 banta hai."},"panels":[{"type":"cells","rows":[[null,1,1,1,2,2,2,2,null,null],[null,1,1,1,2,2,2,2,null,null],[null,1,1,1,2,2,2,2,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,"mute","mute","mute","main","main","main","main",null,null],[null,"mute","mute","mute","main","main","main","main",null,null],[null,"mute","mute","mute","main","main","main","main",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[null,null,null,"b","b","b","b","b",null,null],[null,null,null,"b","b","b","b","b",null,null],[null,null,null,"b","b","b","b","b",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,"bad","second","second","second","second",null,null],[null,null,null,"bad","second","second","second","second",null,null],[null,null,null,"bad","second","second","second","second",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"Next mask, red is taken","hi-Latn":"Agla mask, laal bhara hua"}}],"readouts":[{"label":"Free share","value":"80%","tone":"good"},{"label":"Needed","value":"50%"},{"label":"Pieces","value":"2","tone":"main"}]},{"caption":{"en":"Mask of a car, score 0.6: only 3 of its 9 pixels are free, 33%. Less than 50%, so it is skipped.","hi-Latn":"car ka mask, score 0.6: 9 mein se sirf 3 pixels khaali, 33%. 50% se kam, isliye chhoot jaata hai."},"panels":[{"type":"cells","rows":[[null,1,1,1,2,2,2,2,null,null],[null,1,1,1,2,2,2,2,null,null],[null,1,1,1,2,2,2,2,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,"mute","mute","mute","mute","mute","mute","mute",null,null],[null,"mute","mute","mute","mute","mute","mute","mute",null,null],[null,"mute","mute","mute","mute","mute","mute","mute",null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null,null],[null,null,"c","c","c",null,null,null,null,null],[null,null,"c","c","c",null,null,null,null,null],[null,null,"c","c","c",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,"bad","bad","bad",null,null,null,null,null],[null,null,"bad","bad","bad",null,null,null,null,null],[null,null,"second","second","second",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"Next mask, red is taken","hi-Latn":"Agla mask, laal bhara hua"}}],"readouts":[{"label":"Free share","value":"33%","tone":"bad"},{"label":"Needed","value":"50%"},{"label":"Pieces","value":"2","tone":"main"}]},{"caption":{"en":"Mask of a car, score 0.4: 7 of its 9 pixels are free, 78%. That is enough for 50%, so it becomes piece 3.","hi-Latn":"car ka mask, score 0.4: 9 mein se 7 pixels khaali, 78%. 50% ke liye kaafi hai, isliye ye tukda 3 banta hai."},"panels":[{"type":"cells","rows":[[null,1,1,1,2,2,2,2,null,null],[null,1,1,1,2,2,2,2,null,null],[null,1,1,1,2,2,2,2,3,null],[null,null,null,null,null,null,3,3,3,null],[null,null,null,null,null,null,3,3,3,null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,"mute","mute","mute","mute","mute","mute","mute",null,null],[null,"mute","mute","mute","mute","mute","mute","mute",null,null],[null,"mute","mute","mute","mute","mute","mute","mute","main",null],[null,null,null,null,null,null,"main","main","main",null],[null,null,null,null,null,null,"main","main","main",null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"c","c","c",null],[null,null,null,null,null,null,"c","c","c",null],[null,null,null,null,null,null,"c","c","c",null],[null,null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"bad","bad","second",null],[null,null,null,null,null,null,"second","second","second",null],[null,null,null,null,null,null,"second","second","second",null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"Next mask, red is taken","hi-Latn":"Agla mask, laal bhara hua"}}],"readouts":[{"label":"Free share","value":"78%","tone":"good"},{"label":"Needed","value":"50%"},{"label":"Pieces","value":"3","tone":"main"}]},{"caption":{"en":"Stuff, road: 25 pixels are still free, at least 5 are needed. They become piece 4.","hi-Latn":"Stuff, road: 25 pixels abhi khaali hain, kam se kam 5 chahiye. Ye tukda 4 bante hain."},"panels":[{"type":"cells","rows":[[4,1,1,1,2,2,2,2,4,null],[4,1,1,1,2,2,2,2,4,null],[4,1,1,1,2,2,2,2,3,null],[4,4,4,4,4,4,3,3,3,null],[4,4,4,4,4,4,3,3,3,null],[4,4,4,4,4,4,4,4,null,null]],"tones":[["main","mute","mute","mute","mute","mute","mute","mute","main",null],["main","mute","mute","mute","mute","mute","mute","mute","main",null],["main","mute","mute","mute","mute","mute","mute","mute","mute",null],["main","main","main","main","main","main","mute","mute","mute",null],["main","main","main","main","main","main","mute","mute","mute",null],["main","main","main","main","main","main","main","main",null,null]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[["r","r","r","r","r","r","r","r","r",null],["r","r","r","r","r","r","r","r","r",null],["r","r","r","r","r","r","r","r","r",null],["r","r","r","r","r","r","r","r","r",null],["r","r","r","r","r","r","r","r","r",null],["r","r","r","r","r","r","r","r",null,null]],"tones":[["second","bad","bad","bad","bad","bad","bad","bad","second",null],["second","bad","bad","bad","bad","bad","bad","bad","second",null],["second","bad","bad","bad","bad","bad","bad","bad","bad",null],["second","second","second","second","second","second","bad","bad","bad",null],["second","second","second","second","second","second","bad","bad","bad",null],["second","second","second","second","second","second","second","second",null,null]],"title":{"en":"Stuff map, red is taken","hi-Latn":"Stuff map, laal bhara hua"}}],"readouts":[{"label":"Free pixels","value":"25","tone":"good"},{"label":"Needed","value":"5"},{"label":"Pieces","value":"4","tone":"main"}]},{"caption":{"en":"Stuff, grass: 7 pixels are still free, at least 5 are needed. They become piece 5.","hi-Latn":"Stuff, grass: 7 pixels abhi khaali hain, kam se kam 5 chahiye. Ye tukda 5 bante hain."},"panels":[{"type":"cells","rows":[[4,1,1,1,2,2,2,2,4,5],[4,1,1,1,2,2,2,2,4,5],[4,1,1,1,2,2,2,2,3,5],[4,4,4,4,4,4,3,3,3,5],[4,4,4,4,4,4,3,3,3,5],[4,4,4,4,4,4,4,4,5,5]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","main","main"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null,"g"],[null,null,null,null,null,null,null,null,null,"g"],[null,null,null,null,null,null,null,null,null,"g"],[null,null,null,null,null,null,null,null,null,"g"],[null,null,null,null,null,null,null,null,null,"g"],[null,null,null,null,null,null,null,null,"g","g"]],"tones":[[null,null,null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null,"second","second"]],"title":{"en":"Stuff map, red is taken","hi-Latn":"Stuff map, laal bhara hua"}}],"readouts":[{"label":"Free pixels","value":"7","tone":"good"},{"label":"Needed","value":"5"},{"label":"Pieces","value":"5","tone":"main"}]},{"caption":{"en":"Piece 1 (car) against true piece 1: 9 shared pixels, 9 in either, IoU 1.00. A match.","hi-Latn":"Tukda 1 (car) aur asli tukda 1: 9 common pixels, dono milakar 9, IoU 1.00. Match hai."},"panels":[{"type":"cells","rows":[[4,1,1,1,2,2,2,2,4,5],[4,1,1,1,2,2,2,2,4,5],[4,1,1,1,2,2,2,2,3,5],[4,4,4,4,4,4,3,3,3,5],[4,4,4,4,4,4,3,3,3,5],[4,4,4,4,4,4,4,4,5,5]],"tones":[["mute","main","main","main","mute","mute","mute","mute","mute","mute"],["mute","main","main","main","mute","mute","mute","mute","mute","mute"],["mute","main","main","main","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,3,3,3,3,3,4,4,4,3],[3,3,3,3,3,3,4,4,4,5],[3,3,3,3,3,3,3,3,5,5]],"tones":[[null,"good","good","good",null,null,null,null,null,null],[null,"good","good","good",null,null,null,null,null,null],[null,"good","good","good",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True map, green is shared","hi-Latn":"Asli map, hara common hai"}}],"readouts":[{"label":"IoU","value":"1.00","tone":"good"},{"label":"Matches","value":"1"}]},{"caption":{"en":"Piece 2 (bus) against true piece 2: 12 shared pixels, 15 in either, IoU 0.80. A match.","hi-Latn":"Tukda 2 (bus) aur asli tukda 2: 12 common pixels, dono milakar 15, IoU 0.80. Match hai."},"panels":[{"type":"cells","rows":[[4,1,1,1,2,2,2,2,4,5],[4,1,1,1,2,2,2,2,4,5],[4,1,1,1,2,2,2,2,3,5],[4,4,4,4,4,4,3,3,3,5],[4,4,4,4,4,4,3,3,3,5],[4,4,4,4,4,4,4,4,5,5]],"tones":[["mute","mute","mute","mute","main","main","main","main","mute","mute"],["mute","mute","mute","mute","main","main","main","main","mute","mute"],["mute","mute","mute","mute","main","main","main","main","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,3,3,3,3,3,4,4,4,3],[3,3,3,3,3,3,4,4,4,5],[3,3,3,3,3,3,3,3,5,5]],"tones":[[null,null,null,null,"good","good","good","good","second",null],[null,null,null,null,"good","good","good","good","second",null],[null,null,null,null,"good","good","good","good","second",null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True map, green is shared","hi-Latn":"Asli map, hara common hai"}}],"readouts":[{"label":"IoU","value":"0.80","tone":"good"},{"label":"Matches","value":"2"}]},{"caption":{"en":"Piece 3 (car) against true piece 4: 6 shared pixels, 7 in either, IoU 0.86. A match.","hi-Latn":"Tukda 3 (car) aur asli tukda 4: 6 common pixels, dono milakar 7, IoU 0.86. Match hai."},"panels":[{"type":"cells","rows":[[4,1,1,1,2,2,2,2,4,5],[4,1,1,1,2,2,2,2,4,5],[4,1,1,1,2,2,2,2,3,5],[4,4,4,4,4,4,3,3,3,5],[4,4,4,4,4,4,3,3,3,5],[4,4,4,4,4,4,4,4,5,5]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","main","mute"],["mute","mute","mute","mute","mute","mute","main","main","main","mute"],["mute","mute","mute","mute","mute","mute","main","main","main","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,3,3,3,3,3,4,4,4,3],[3,3,3,3,3,3,4,4,4,5],[3,3,3,3,3,3,3,3,5,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"good","good","good",null],[null,null,null,null,null,null,"good","good","good",null],[null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True map, green is shared","hi-Latn":"Asli map, hara common hai"}}],"readouts":[{"label":"IoU","value":"0.86","tone":"good"},{"label":"Matches","value":"3"}]},{"caption":{"en":"Piece 4 (road) against true piece 3: 23 shared pixels, 29 in either, IoU 0.79. A match.","hi-Latn":"Tukda 4 (road) aur asli tukda 3: 23 common pixels, dono milakar 29, IoU 0.79. Match hai."},"panels":[{"type":"cells","rows":[[4,1,1,1,2,2,2,2,4,5],[4,1,1,1,2,2,2,2,4,5],[4,1,1,1,2,2,2,2,3,5],[4,4,4,4,4,4,3,3,3,5],[4,4,4,4,4,4,3,3,3,5],[4,4,4,4,4,4,4,4,5,5]],"tones":[["main","mute","mute","mute","mute","mute","mute","mute","main","mute"],["main","mute","mute","mute","mute","mute","mute","mute","main","mute"],["main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["main","main","main","main","main","main","mute","mute","mute","mute"],["main","main","main","main","main","main","mute","mute","mute","mute"],["main","main","main","main","main","main","main","main","mute","mute"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,3,3,3,3,3,4,4,4,3],[3,3,3,3,3,3,4,4,4,5],[3,3,3,3,3,3,3,3,5,5]],"tones":[["good",null,null,null,null,null,null,null,null,"second"],["good",null,null,null,null,null,null,null,null,"second"],["good",null,null,null,null,null,null,null,null,"second"],["good","good","good","good","good","good",null,null,null,"second"],["good","good","good","good","good","good",null,null,null,null],["good","good","good","good","good","good","good","good",null,null]],"title":{"en":"True map, green is shared","hi-Latn":"Asli map, hara common hai"}}],"readouts":[{"label":"IoU","value":"0.79","tone":"good"},{"label":"Matches","value":"4"}]},{"caption":{"en":"Piece 5 (grass) against true piece 5: 3 shared pixels, 7 in either, IoU 0.43. No match.","hi-Latn":"Tukda 5 (grass) aur asli tukda 5: 3 common pixels, dono milakar 7, IoU 0.43. Match nahi."},"panels":[{"type":"cells","rows":[[4,1,1,1,2,2,2,2,4,5],[4,1,1,1,2,2,2,2,4,5],[4,1,1,1,2,2,2,2,3,5],[4,4,4,4,4,4,3,3,3,5],[4,4,4,4,4,4,3,3,3,5],[4,4,4,4,4,4,4,4,5,5]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","mute","mute","main","main"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"cells","rows":[[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,1,1,1,2,2,2,2,2,3],[3,3,3,3,3,3,4,4,4,3],[3,3,3,3,3,3,4,4,4,5],[3,3,3,3,3,3,3,3,5,5]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,"good"],[null,null,null,null,null,null,null,null,"good","good"]],"title":{"en":"True map, green is shared","hi-Latn":"Asli map, hara common hai"}}],"readouts":[{"label":"IoU","value":"0.43","tone":"bad"},{"label":"Matches","value":"4"}]},{"caption":{"en":"Quality of each class: matched IoU, made smaller by pieces without a match on either side. The mean is 0.63.","hi-Latn":"Har class ki quality: match ka IoU, jise dono taraf ke bina match wale tukde ghatate hain. Mean 0.63 hai."},"panels":[{"type":"cells","rows":[[4,1,1,1,2,2,2,2,4,5],[4,1,1,1,2,2,2,2,4,5],[4,1,1,1,2,2,2,2,3,5],[4,4,4,4,4,4,3,3,3,5],[4,4,4,4,4,4,3,3,3,5],[4,4,4,4,4,4,4,4,5,5]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"title":{"en":"The map, by piece number","hi-Latn":"Map, tukde ke number se"}},{"type":"bars","names":["car","bus","road","grass"],"values":[0.9286,0.8,0.7931,0],"range":[0,1],"tones":["main","main","main","main"],"title":{"en":"Quality by class","hi-Latn":"Class ki quality"}}],"readouts":[{"label":"Mean","value":"0.63","tone":"good"},{"label":"Matches","value":"4"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How is one panoptic map made from vehicle masks and a class map, and how is it scored?",
+    "back": "Paint masks by falling score on free pixels only, drop those mostly covered, then fill with stuff. Quality per class: summed IoU of matches (over 0.5) divided by TP + FP/2 + FN/2."
+  },
+  "related": [
+    "ml-field-pixels-right-count",
+    "ml-count-parked-patches",
+    "ml-field-masks-as-runs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Car, bus, sadak aur ghaas ek hi map par",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein hai: line `H W N S K T keep area_min`; ek line mein `N` scores; ek line mein `N` classes; `N` baar `H` lines, har mask ki rows, bina space ke 0 aur 1 mein; `H` lines mein `stuff` ke `W` numbers; ek line mein asli tukdon ki `S` classes; `H` lines mein `truth` ke `W` numbers.",
+      "output_format": "Har case ke liye: ek line mein paint kiye tukdon ki ginti aur phir unki classes; `H` lines mein map; ek line mein classes ki `K` values aur phir mean, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 300, the sum of N · H · W over all cases ≤ 500000`\n- `1 ≤ N ≤ 60, 1 ≤ S ≤ 200, 1 ≤ T < K ≤ 20`\n- `0 ≤ keep ≤ 100, a whole number`\n- `1 ≤ area_min ≤ 10000`\n- `0 ≤ score ≤ 1, at most 4 decimals`\n- `every mask and every true piece has at least one pixel`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek asli tukda hamesha hota hai, isliye mean mein kam se kam ek class aati hai. Kuch paint na ho to pehli line mein akela 0 hota hai.",
+        "ties": "Barabar score wale do masks mein chhote index wala pehle paint hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Paint karte waqt ek cheez hamesha taaza rakho: kaunse pixels abhi khaali hain. Part 1 ka har rule sirf unhi ke baare mein poochta hai.",
+        "Score ke liye ek table chahiye: kitne pixels par paint number `p` aur asli number `g` ek saath hain, dono mein 0 bhi chalega. Har area, har common hissa aur har void hissa isi mein hai.",
+        "Pixel ke dono numbers ko ek number mein jodo, `p * (S + 1) + g`, aur inhe ek baar gino. Row sums paint kiye areas hain, column sums asli areas, aur column 0 void hissa. Union banane se pehle ise paint kiye area mein se ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jagahon ke sets ke saath pixel dar pixel paint karo, phir har paint kiye tukde ko uski class ke har asli tukde se do sets ki tarah milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Score ke kram mein paint karo, map khud batata hai ki kya khaali hai; phir jode hue number pairs ki ek ginti ek table deti hai jisme har area, common hissa aur void hissa ek saath hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bus ke 6 mein se 4 pixels bachte hain, 50 percent ke liye kaafi; teesre mask ke 4 mein se 1 khaali hai, wo chhoot jaata hai. Ghaas ke tukde ke 4 mein se 3 pixels void par hain, isliye wo galti nahi, aur class 3 mean mein nahi aati."
+            },
+            {
+              "explanation": "Barabar score: pehla mask pehle, aur doosre ka sirf 50 percent khaali hai. Class 0 mein ek match aur ek chhooti gaadi hai, 1 / 1.5. Sadak ke tukde ka IoU 2 / 4 hai, 0.5 se zyada nahi, isliye wo galat hai aur asli sadak chhoot gayi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein ek map parat dar parat paint hota hai: pehle gaadi masks sabse bade score se neeche, phir sadak aur ghaas. Daayein wo parat jo paint hona chahti hai, baad mein score ke liye asli map. Choice wo hissa badalta hai jo mask ko khaali milna chahiye."
+        }
+      ],
+      "revision_card": {
+        "front": "Gaadi masks aur class map se ek panoptic map kaise banta hai, aur uska score kaise nikalta hai?",
+        "back": "Masks ko ghatte score se sirf khaali pixels par paint karo, zyada dhake hue chhodo, phir stuff bharo. Har class ki quality: matches (0.5 se upar) ke IoU ka sum bhaag TP + FP/2 + FN/2."
+      }
+    }
+  }
+}

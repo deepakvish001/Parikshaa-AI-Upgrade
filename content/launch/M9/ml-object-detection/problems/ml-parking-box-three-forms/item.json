@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-parking-box-three-forms",
+  "version": 1,
+  "title": "Three ways to write a parking box",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1180,
+  "tags": {
+    "topics": [
+      "numpy",
+      "boxes",
+      "object-detection"
+    ],
+    "patterns": [
+      "box-formats",
+      "clipping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of box formats in object detection.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Object detection",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line of `n`, `have`, `want`, `width` and `height`. Then come `n` lines with four numbers each, one box a line.",
+  "output_format": "For every box one line: its four new numbers with 4 decimals, then `1` if it is kept or `0` if it is empty. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 12000`\n- `the sum of n over all cases ≤ 12000`\n- `1 ≤ width, height ≤ 4000, whole numbers`\n- `-9000 ≤ each box number ≤ 9000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 12000,
+      "note": "the sum over all cases is at most 12000"
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "height",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "box",
+      "type": "float",
+      "min": -9000,
+      "max": 9000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one box. An empty box gives four zeros and the flag 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-old-size.py"
+      },
+      "expect": "WA",
+      "why": "Clips the edges but writes the width and height the box had before clipping."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-centre-read-as-corner.py"
+      },
+      "expect": "WA",
+      "why": "Takes the centre as the left top corner, so every box given in the centre form sits half a box too far."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-negatives-look-fine.py"
+      },
+      "expect": "WA",
+      "why": "Tests the area only, and a box with both sizes negative has a positive area."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-width-and-height-swapped.py"
+      },
+      "expect": "WA",
+      "why": "Clips x with the height and y with the width, which only a square image hides."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 centre corners 100 60\n10 20 40 20\n120 30 20 20\n1 corners centre 50 40\n30 10 70 20\n",
+          "expected": "0.0000 10.0000 30.0000 30.0000 1\n0.0000 0.0000 0.0000 0.0000 0\n40.0000 15.0000 20.0000 10.0000 1\n",
+          "explanation": "The first box runs from -10 to 30 in x, so its left edge moves to 0. The second runs from 110 to 130, outside a width of 100, so nothing is left. The third is cut to x from 30 to 50: its middle is 40 and its width 20."
+        },
+        {
+          "input": "1\n3 corner_size corner_size 20 10\n5 2 4 3\n15 8 10 10\n6 6 -2 -3\n",
+          "expected": "5.0000 2.0000 4.0000 3.0000 1\n15.0000 8.0000 5.0000 2.0000 1\n0.0000 0.0000 0.0000 0.0000 0\n",
+          "explanation": "The first box is inside and stays the same. The second is cut at the right and the bottom to 5 by 2. The third has negative sizes, so it is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 corners corners 1 1\n0 0 1 1\n",
+          "note": "one box that is the whole image"
+        },
+        {
+          "input": "1\n1 centre corners 1 1\n0.5 0.5 0 0\n",
+          "note": "one point is an empty box"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 corners centre 4000 4000\n-9000 -9000 9000 9000\n9000 9000 9000 9000\n0 0 4000 4000\n3999.99 3999.99 4000 4000\n",
+          "note": "the largest numbers on the largest image"
+        },
+        {
+          "input": "1\n3 centre corner_size 4000 3\n9000 9000 9000 9000\n-9000 -9000 9000 9000\n4500 1.5 9000 3\n",
+          "note": "largest sizes in the centre form"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 corners corner_size 10 6\n-3 1 0 4\n10 1 12 4\n2 -5 6 0\n2 6 6 9\n",
+          "note": "boxes that only touch the image edge from outside"
+        },
+        {
+          "input": "1\n4 corners centre 10 6\n8 1 2 4\n2 5 8 1\n8 5 2 1\n2 1 8 5\n",
+          "note": "corners given the wrong way round, one side or both"
+        },
+        {
+          "input": "1\n3 corner_size corners 30 20\n20 15 -10 -5\n20 15 -10 5\n20 15 5 -5\n",
+          "note": "negative width and height together look like a positive area"
+        },
+        {
+          "input": "1\n3 centre centre 40 8\n30 6 4 6\n9 9 4 4\n35 4 20 2\n",
+          "note": "a wide image, boxes past its height but not past its width"
+        },
+        {
+          "input": "1\n3 corner_size centre 9 9\n1 1 5 0\n1 1 0 5\n1 1 0.01 0.01\n",
+          "note": "a line with no height and a line with no width"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          27,
+          5,
+          "small"
+        ],
+        [
+          12,
+          27,
+          5,
+          "small"
+        ],
+        [
+          13,
+          27,
+          5,
+          "flip"
+        ],
+        [
+          14,
+          36,
+          4,
+          "flip"
+        ],
+        [
+          15,
+          18,
+          8,
+          "real"
+        ],
+        [
+          16,
+          60,
+          3,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12000,
+          "full"
+        ],
+        [
+          22,
+          12,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          200,
+          "flip"
+        ],
+        [
+          32,
+          9,
+          1300,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Nine pairs of forms look like nine formulas. Is there one form you could always pass through?",
+    "Turn every box into its four edges first. Clipping is easy there, and wrong in the other two forms.",
+    "After clipping, work out width and height again from the clipped edges. They decide the flag, and the `centre` and `corner_size` forms use them too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Take one box at a time, find its edges with plain numbers, clip each edge and write the new form."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Turn every form into the four edges, clip whole columns at once, find the flags from the clipped edges, and only then write the wanted form."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A box slides from left to right across an image 80 wide and 50 high. The part inside the image is drawn strongly, and a table writes that clipped box in the three forms.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"left","kind":"slider","label":{"en":"Left edge","hi-Latn":"Left kinara"},"values":["-40","-30","-20","-10","0","10","20","30","40","50","60","70","80","90"],"start":3}],"marks":[{"type":"rects","boxes":[[0,0,80,50]],"tone":"mute"},{"type":"segments","pairs":[[-40,34,-10,34],[-10,34,-10,58],[-10,58,-40,58],[-40,58,-40,34]],"tone":"second","dashed":true},{"type":"segments","pairs":[[-30,34,0,34],[0,34,0,58],[0,58,-30,58],[-30,58,-30,34]],"tone":"second","dashed":true},{"type":"segments","pairs":[[-20,34,10,34],[10,34,10,58],[10,58,-20,58],[-20,58,-20,34]],"tone":"second","dashed":true},{"type":"rects","boxes":[[0,34,10,50]],"tone":"main"},{"type":"dots","points":[[5,42]],"tone":"good","big":true},{"type":"segments","pairs":[[-10,34,20,34],[20,34,20,58],[20,58,-10,58],[-10,58,-10,34]],"tone":"second","dashed":true},{"type":"rects","boxes":[[0,34,20,50]],"tone":"main"},{"type":"dots","points":[[10,42]],"tone":"good","big":true},{"type":"segments","pairs":[[0,34,30,34],[30,34,30,58],[30,58,0,58],[0,58,0,34]],"tone":"second","dashed":true},{"type":"rects","boxes":[[0,34,30,50]],"tone":"main"},{"type":"dots","points":[[15,42]],"tone":"good","big":true},{"type":"segments","pairs":[[10,34,40,34],[40,34,40,58],[40,58,10,58],[10,58,10,34]],"tone":"second","dashed":true},{"type":"rects","boxes":[[10,34,40,50]],"tone":"main"},{"type":"dots","points":[[25,42]],"tone":"good","big":true},{"type":"segments","pairs":[[20,34,50,34],[50,34,50,58],[50,58,20,58],[20,58,20,34]],"tone":"second","dashed":true},{"type":"rects","boxes":[[20,34,50,50]],"tone":"main"},{"type":"dots","points":[[35,42]],"tone":"good","big":true},{"type":"segments","pairs":[[30,34,60,34],[60,34,60,58],[60,58,30,58],[30,58,30,34]],"tone":"second","dashed":true},{"type":"rects","boxes":[[30,34,60,50]],"tone":"main"},{"type":"dots","points":[[45,42]],"tone":"good","big":true},{"type":"segments","pairs":[[40,34,70,34],[70,34,70,58],[70,58,40,58],[40,58,40,34]],"tone":"second","dashed":true},{"type":"rects","boxes":[[40,34,70,50]],"tone":"main"},{"type":"dots","points":[[55,42]],"tone":"good","big":true},{"type":"segments","pairs":[[50,34,80,34],[80,34,80,58],[80,58,50,58],[50,58,50,34]],"tone":"second","dashed":true},{"type":"rects","boxes":[[50,34,80,50]],"tone":"main"},{"type":"dots","points":[[65,42]],"tone":"good","big":true},{"type":"segments","pairs":[[60,34,90,34],[90,34,90,58],[90,58,60,58],[60,58,60,34]],"tone":"second","dashed":true},{"type":"rects","boxes":[[60,34,80,50]],"tone":"main"},{"type":"dots","points":[[70,42]],"tone":"good","big":true},{"type":"segments","pairs":[[70,34,100,34],[100,34,100,58],[100,58,70,58],[70,58,70,34]],"tone":"second","dashed":true},{"type":"rects","boxes":[[70,34,80,50]],"tone":"main"},{"type":"dots","points":[[75,42]],"tone":"good","big":true},{"type":"segments","pairs":[[80,34,110,34],[110,34,110,58],[110,58,80,58],[80,58,80,34]],"tone":"second","dashed":true},{"type":"segments","pairs":[[90,34,120,34],[120,34,120,58],[120,58,90,58],[90,58,90,34]],"tone":"second","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"The left edge starts at -40. Clipped, both x edges land on 0: the width is 0, so the box is empty.","hi-Latn":"Left kinara -40 par hai. Clip ke baad dono x kinare 0 par aa gaye: width 0 hai, isliye box khaali hai."},"panels":[{"type":"plot","x":[-45,125],"y":[-5,65],"marks":[0,1],"xLabel":"x","yLabel":"y (grows upward here)","title":{"en":"Grey: image. Dashed: the whole box","hi-Latn":"Grey: image. Dashed: poora box"}},{"type":"cells","rows":[["0","0","0","0"],["0","0","0","0"],["0","0","0","0"]],"tones":[["bad","bad","bad","bad"],["bad","bad","bad","bad"],["bad","bad","bad","bad"]],"rowNames":["corners","centre","corner_size"],"colNames":["1st","2nd","3rd","4th"],"title":{"en":"The clipped box in three forms","hi-Latn":"Clip kiya box teen forms mein"}}],"readouts":[{"label":"Width","value":"0","tone":"main"},{"label":"Height","value":"16","tone":"main"},{"label":"Flag","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The left edge starts at -30. Clipped, both x edges land on 0: the width is 0, so the box is empty.","hi-Latn":"Left kinara -30 par hai. Clip ke baad dono x kinare 0 par aa gaye: width 0 hai, isliye box khaali hai."},"panels":[{"type":"plot","x":[-45,125],"y":[-5,65],"marks":[0,2],"xLabel":"x","yLabel":"y (grows upward here)","title":{"en":"Grey: image. Dashed: the whole box","hi-Latn":"Grey: image. Dashed: poora box"}},{"type":"cells","rows":[["0","0","0","0"],["0","0","0","0"],["0","0","0","0"]],"tones":[["bad","bad","bad","bad"],["bad","bad","bad","bad"],["bad","bad","bad","bad"]],"rowNames":["corners","centre","corner_size"],"colNames":["1st","2nd","3rd","4th"],"title":{"en":"The clipped box in three forms","hi-Latn":"Clip kiya box teen forms mein"}}],"readouts":[{"label":"Width","value":"0","tone":"main"},{"label":"Height","value":"16","tone":"main"},{"label":"Flag","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The left edge starts at -20. After the clip x runs from 0 to 10 and y from 34 to 50: 10 wide, 16 high.","hi-Latn":"Left kinara -20 par hai. Clip ke baad x 0 se 10 tak hai aur y 34 se 50 tak: width 10, height 16."},"panels":[{"type":"plot","x":[-45,125],"y":[-5,65],"marks":[0,3,4,5],"xLabel":"x","yLabel":"y (grows upward here)","title":{"en":"Grey: image. Dashed: the whole box","hi-Latn":"Grey: image. Dashed: poora box"}},{"type":"cells","rows":[["0","34","10","50"],["5","42","10","16"],["0","34","10","16"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["corners","centre","corner_size"],"colNames":["1st","2nd","3rd","4th"],"title":{"en":"The clipped box in three forms","hi-Latn":"Clip kiya box teen forms mein"}}],"readouts":[{"label":"Width","value":"10","tone":"main"},{"label":"Height","value":"16","tone":"main"},{"label":"Flag","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The left edge starts at -10. After the clip x runs from 0 to 20 and y from 34 to 50: 20 wide, 16 high.","hi-Latn":"Left kinara -10 par hai. Clip ke baad x 0 se 20 tak hai aur y 34 se 50 tak: width 20, height 16."},"panels":[{"type":"plot","x":[-45,125],"y":[-5,65],"marks":[0,6,7,8],"xLabel":"x","yLabel":"y (grows upward here)","title":{"en":"Grey: image. Dashed: the whole box","hi-Latn":"Grey: image. Dashed: poora box"}},{"type":"cells","rows":[["0","34","20","50"],["10","42","20","16"],["0","34","20","16"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["corners","centre","corner_size"],"colNames":["1st","2nd","3rd","4th"],"title":{"en":"The clipped box in three forms","hi-Latn":"Clip kiya box teen forms mein"}}],"readouts":[{"label":"Width","value":"20","tone":"main"},{"label":"Height","value":"16","tone":"main"},{"label":"Flag","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The left edge starts at 0. After the clip x runs from 0 to 30 and y from 34 to 50: 30 wide, 16 high.","hi-Latn":"Left kinara 0 par hai. Clip ke baad x 0 se 30 tak hai aur y 34 se 50 tak: width 30, height 16."},"panels":[{"type":"plot","x":[-45,125],"y":[-5,65],"marks":[0,9,10,11],"xLabel":"x","yLabel":"y (grows upward here)","title":{"en":"Grey: image. Dashed: the whole box","hi-Latn":"Grey: image. Dashed: poora box"}},{"type":"cells","rows":[["0","34","30","50"],["15","42","30","16"],["0","34","30","16"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["corners","centre","corner_size"],"colNames":["1st","2nd","3rd","4th"],"title":{"en":"The clipped box in three forms","hi-Latn":"Clip kiya box teen forms mein"}}],"readouts":[{"label":"Width","value":"30","tone":"main"},{"label":"Height","value":"16","tone":"main"},{"label":"Flag","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The left edge starts at 10. After the clip x runs from 10 to 40 and y from 34 to 50: 30 wide, 16 high.","hi-Latn":"Left kinara 10 par hai. Clip ke baad x 10 se 40 tak hai aur y 34 se 50 tak: width 30, height 16."},"panels":[{"type":"plot","x":[-45,125],"y":[-5,65],"marks":[0,12,13,14],"xLabel":"x","yLabel":"y (grows upward here)","title":{"en":"Grey: image. Dashed: the whole box","hi-Latn":"Grey: image. Dashed: poora box"}},{"type":"cells","rows":[["10","34","40","50"],["25","42","30","16"],["10","34","30","16"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["corners","centre","corner_size"],"colNames":["1st","2nd","3rd","4th"],"title":{"en":"The clipped box in three forms","hi-Latn":"Clip kiya box teen forms mein"}}],"readouts":[{"label":"Width","value":"30","tone":"main"},{"label":"Height","value":"16","tone":"main"},{"label":"Flag","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The left edge starts at 20. After the clip x runs from 20 to 50 and y from 34 to 50: 30 wide, 16 high.","hi-Latn":"Left kinara 20 par hai. Clip ke baad x 20 se 50 tak hai aur y 34 se 50 tak: width 30, height 16."},"panels":[{"type":"plot","x":[-45,125],"y":[-5,65],"marks":[0,15,16,17],"xLabel":"x","yLabel":"y (grows upward here)","title":{"en":"Grey: image. Dashed: the whole box","hi-Latn":"Grey: image. Dashed: poora box"}},{"type":"cells","rows":[["20","34","50","50"],["35","42","30","16"],["20","34","30","16"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["corners","centre","corner_size"],"colNames":["1st","2nd","3rd","4th"],"title":{"en":"The clipped box in three forms","hi-Latn":"Clip kiya box teen forms mein"}}],"readouts":[{"label":"Width","value":"30","tone":"main"},{"label":"Height","value":"16","tone":"main"},{"label":"Flag","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The left edge starts at 30. After the clip x runs from 30 to 60 and y from 34 to 50: 30 wide, 16 high.","hi-Latn":"Left kinara 30 par hai. Clip ke baad x 30 se 60 tak hai aur y 34 se 50 tak: width 30, height 16."},"panels":[{"type":"plot","x":[-45,125],"y":[-5,65],"marks":[0,18,19,20],"xLabel":"x","yLabel":"y (grows upward here)","title":{"en":"Grey: image. Dashed: the whole box","hi-Latn":"Grey: image. Dashed: poora box"}},{"type":"cells","rows":[["30","34","60","50"],["45","42","30","16"],["30","34","30","16"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["corners","centre","corner_size"],"colNames":["1st","2nd","3rd","4th"],"title":{"en":"The clipped box in three forms","hi-Latn":"Clip kiya box teen forms mein"}}],"readouts":[{"label":"Width","value":"30","tone":"main"},{"label":"Height","value":"16","tone":"main"},{"label":"Flag","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The left edge starts at 40. After the clip x runs from 40 to 70 and y from 34 to 50: 30 wide, 16 high.","hi-Latn":"Left kinara 40 par hai. Clip ke baad x 40 se 70 tak hai aur y 34 se 50 tak: width 30, height 16."},"panels":[{"type":"plot","x":[-45,125],"y":[-5,65],"marks":[0,21,22,23],"xLabel":"x","yLabel":"y (grows upward here)","title":{"en":"Grey: image. Dashed: the whole box","hi-Latn":"Grey: image. Dashed: poora box"}},{"type":"cells","rows":[["40","34","70","50"],["55","42","30","16"],["40","34","30","16"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["corners","centre","corner_size"],"colNames":["1st","2nd","3rd","4th"],"title":{"en":"The clipped box in three forms","hi-Latn":"Clip kiya box teen forms mein"}}],"readouts":[{"label":"Width","value":"30","tone":"main"},{"label":"Height","value":"16","tone":"main"},{"label":"Flag","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The left edge starts at 50. After the clip x runs from 50 to 80 and y from 34 to 50: 30 wide, 16 high.","hi-Latn":"Left kinara 50 par hai. Clip ke baad x 50 se 80 tak hai aur y 34 se 50 tak: width 30, height 16."},"panels":[{"type":"plot","x":[-45,125],"y":[-5,65],"marks":[0,24,25,26],"xLabel":"x","yLabel":"y (grows upward here)","title":{"en":"Grey: image. Dashed: the whole box","hi-Latn":"Grey: image. Dashed: poora box"}},{"type":"cells","rows":[["50","34","80","50"],["65","42","30","16"],["50","34","30","16"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["corners","centre","corner_size"],"colNames":["1st","2nd","3rd","4th"],"title":{"en":"The clipped box in three forms","hi-Latn":"Clip kiya box teen forms mein"}}],"readouts":[{"label":"Width","value":"30","tone":"main"},{"label":"Height","value":"16","tone":"main"},{"label":"Flag","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The left edge starts at 60. After the clip x runs from 60 to 80 and y from 34 to 50: 20 wide, 16 high.","hi-Latn":"Left kinara 60 par hai. Clip ke baad x 60 se 80 tak hai aur y 34 se 50 tak: width 20, height 16."},"panels":[{"type":"plot","x":[-45,125],"y":[-5,65],"marks":[0,27,28,29],"xLabel":"x","yLabel":"y (grows upward here)","title":{"en":"Grey: image. Dashed: the whole box","hi-Latn":"Grey: image. Dashed: poora box"}},{"type":"cells","rows":[["60","34","80","50"],["70","42","20","16"],["60","34","20","16"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["corners","centre","corner_size"],"colNames":["1st","2nd","3rd","4th"],"title":{"en":"The clipped box in three forms","hi-Latn":"Clip kiya box teen forms mein"}}],"readouts":[{"label":"Width","value":"20","tone":"main"},{"label":"Height","value":"16","tone":"main"},{"label":"Flag","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The left edge starts at 70. After the clip x runs from 70 to 80 and y from 34 to 50: 10 wide, 16 high.","hi-Latn":"Left kinara 70 par hai. Clip ke baad x 70 se 80 tak hai aur y 34 se 50 tak: width 10, height 16."},"panels":[{"type":"plot","x":[-45,125],"y":[-5,65],"marks":[0,30,31,32],"xLabel":"x","yLabel":"y (grows upward here)","title":{"en":"Grey: image. Dashed: the whole box","hi-Latn":"Grey: image. Dashed: poora box"}},{"type":"cells","rows":[["70","34","80","50"],["75","42","10","16"],["70","34","10","16"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["corners","centre","corner_size"],"colNames":["1st","2nd","3rd","4th"],"title":{"en":"The clipped box in three forms","hi-Latn":"Clip kiya box teen forms mein"}}],"readouts":[{"label":"Width","value":"10","tone":"main"},{"label":"Height","value":"16","tone":"main"},{"label":"Flag","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"The left edge starts at 80. Clipped, both x edges land on 80: the width is 0, so the box is empty.","hi-Latn":"Left kinara 80 par hai. Clip ke baad dono x kinare 80 par aa gaye: width 0 hai, isliye box khaali hai."},"panels":[{"type":"plot","x":[-45,125],"y":[-5,65],"marks":[0,33],"xLabel":"x","yLabel":"y (grows upward here)","title":{"en":"Grey: image. Dashed: the whole box","hi-Latn":"Grey: image. Dashed: poora box"}},{"type":"cells","rows":[["0","0","0","0"],["0","0","0","0"],["0","0","0","0"]],"tones":[["bad","bad","bad","bad"],["bad","bad","bad","bad"],["bad","bad","bad","bad"]],"rowNames":["corners","centre","corner_size"],"colNames":["1st","2nd","3rd","4th"],"title":{"en":"The clipped box in three forms","hi-Latn":"Clip kiya box teen forms mein"}}],"readouts":[{"label":"Width","value":"0","tone":"main"},{"label":"Height","value":"16","tone":"main"},{"label":"Flag","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The left edge starts at 90. Clipped, both x edges land on 80: the width is 0, so the box is empty.","hi-Latn":"Left kinara 90 par hai. Clip ke baad dono x kinare 80 par aa gaye: width 0 hai, isliye box khaali hai."},"panels":[{"type":"plot","x":[-45,125],"y":[-5,65],"marks":[0,34],"xLabel":"x","yLabel":"y (grows upward here)","title":{"en":"Grey: image. Dashed: the whole box","hi-Latn":"Grey: image. Dashed: poora box"}},{"type":"cells","rows":[["0","0","0","0"],["0","0","0","0"],["0","0","0","0"]],"tones":[["bad","bad","bad","bad"],["bad","bad","bad","bad"],["bad","bad","bad","bad"]],"rowNames":["corners","centre","corner_size"],"colNames":["1st","2nd","3rd","4th"],"title":{"en":"The clipped box in three forms","hi-Latn":"Clip kiya box teen forms mein"}}],"readouts":[{"label":"Width","value":"0","tone":"main"},{"label":"Height","value":"16","tone":"main"},{"label":"Flag","value":"0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you change a box from one form to another and clip it safely?",
+    "back": "Go through the four edges. Clip the edges, then work out width, height and centre again from them. Width and height must both be above 0."
+  },
+  "related": [
+    "ml-two-cars-one-overlap-table",
+    "ml-anchor-boxes-over-lot"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parking box likhne ke teen tareeke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `have`, `want`, `width` aur `height` hain. Phir `n` lines hain, har line mein chaar numbers, yaani ek box.",
+      "output_format": "Har box ke liye ek line: uske chaar naye numbers 4 decimals ke saath, phir `1` agar box bacha hai ya `0` agar khaali hai. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 12000`\n- `the sum of n over all cases ≤ 12000`\n- `1 ≤ width, height ≤ 4000, whole numbers`\n- `-9000 ≤ each box number ≤ 9000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek box hamesha hota hai. Khaali box chaar zero aur flag 0 deta hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Forms ke nau jode nau formulas jaise lagte hain. Kya koi ek form hai jisse hamesha guzar sakte ho?",
+        "Pehle har box ko uske chaar kinaron mein badlo. Clip karna wahan aasan hai, aur baaki do forms mein galat.",
+        "Clip ke baad width aur height ko naye kinaron se dobara nikalo. Flag unhi se banta hai, aur `centre` aur `corner_size` forms mein bhi wahi lagte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek box lo, saade numbers se uske kinare nikalo, har kinara clip karo aur naya form likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har form ko chaar kinaron mein badlo, poore columns ek saath clip karo, clip kiye kinaron se flags nikalo, aur tabhi maanga hua form likho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla box x mein -10 se 30 tak hai, isliye uska left kinara 0 par aata hai. Doosra 110 se 130 tak hai, 100 width ke bahar, isliye kuch nahi bachta. Teesra x mein 30 se 50 tak kat jaata hai: beech 40 aur width 20."
+            },
+            {
+              "explanation": "Pehla box andar hai aur waisa hi rehta hai. Doosra daayein aur neeche se kat kar 5 by 2 bachta hai. Teesre ke size negative hain, isliye wo khaali hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek box 80 chaudi aur 50 oonchi image par left se right khisakta hai. Image ke andar ka hissa gehra dikhta hai, aur table us clip kiye box ko teeno forms mein likhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Box ko ek form se doosre form mein badal kar sahi se clip kaise karte hain?",
+        "back": "Chaar kinaron se hokar jao. Kinare clip karo, phir unse width, height aur centre dobara nikalo. Width aur height dono 0 se upar honi chahiye."
+      }
+    }
+  }
+}

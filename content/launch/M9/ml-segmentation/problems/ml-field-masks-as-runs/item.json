@@ -1,0 +1,432 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-field-masks-as-runs",
+  "version": 1,
+  "title": "A field written as runs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "segmentation",
+      "compression"
+    ],
+    "patterns": [
+      "run-length-encoding",
+      "merge-of-boundaries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic column-by-column run-length code used by segmentation datasets.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Segmentation",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of questions. A question starts with a letter.\n\n- `E H W`: then `H` lines of `W` numbers, a mask to turn into runs.\n- `D H W n`: then a line of `n` runs to turn into a mask.\n- `C n m`: then a line of `n` runs and a line of `m` runs to compare.",
+  "output_format": "For `E` one line with the runs. For `D` the `H` rows of the mask. For `C` one line: the three counts and the IoU with 6 decimals. A difference up to `0.000001` is accepted in the IoU.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W, the sum of H · W over all E and D questions ≤ 200000`\n- `1 ≤ n, m, the sum of all n and m ≤ 200000`\n- `0 ≤ run ≤ 10^12`\n- `the runs of a D question add up to H · W`\n- `both rows of runs of a C question add up to the same number, from 1 to 10^12`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "the sum of H * W over all cases is at most 200000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "the sum of all n and m is at most 200000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "run",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000
+    },
+    {
+      "name": "mask",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A mask without any 1 has a single run. If neither mask of a comparison has a 1, the IoU is 1.",
+    "floating": "The IoU is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-row-by-row.py"
+      },
+      "expect": "WA",
+      "why": "Flattens the mask row by row, the order NumPy uses on its own, so the runs belong to another picture."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-zero-in-front.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the first number counts 0s, so a mask that starts with a 1 comes back with its colours swapped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-belongs-to-the-run.py"
+      },
+      "expect": "WA",
+      "why": "Does not count an end that lies exactly at the start of a piece, so each piece gets the value of the run before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-integers.py"
+      },
+      "expect": "WA",
+      "why": "Adds the runs up in 32-bit integers, which is fine for a photo and wraps around for a whole district."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nE 2 4\n1 0 0 1\n1 1 0 1\nD 3 2 3\n1 4 1\nC 3 4\n2 5 3\n0 4 5 1\n",
+          "expected": "0 2 1 1 2 2\n0 1\n1 1\n1 0\n5 5 2 0.250000\n",
+          "explanation": "The first mask is read 1 1 0 1 0 0 1 1 and begins with a 1, so its runs begin with 0. In the last question the 1s are at places 2 to 6 and at places 0 to 3 and 9: places 2 and 3 are shared, 8 are covered, 2/8."
+        },
+        {
+          "input": "2\nC 3 1\n3 0 2\n5\nC 4 2\n1 2 0 2\n0 5\n",
+          "expected": "0 0 0 1.000000\n4 5 4 0.800000\n",
+          "explanation": "Case 1: both are five 0s, so the IoU is 1. Case 2: `1 2 0 2` is one 0, two 1s, no 0s and two more 1s, so four 1s in a row, all inside the other mask."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nE 1 1\n0\nE 1 1\n1\nD 1 1 2\n0 1\n",
+          "note": "one pixel each way"
+        },
+        {
+          "input": "2\nC 2 2\n0 1\n0 1\nC 1 2\n1\n0 1\n",
+          "note": "one pixel compared"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nE 1 5\n1 1 1 1 1\nE 5 1\n0\n0\n0\n0\n0\nD 1 6 4\n2 1 2 1\nD 6 1 4\n2 1 2 1\n",
+          "note": "one row and one column, all ones and all zeros"
+        },
+        {
+          "input": "2\nC 3 3\n1 999999999998 1\n500000000000 499999999999 1\nC 1 1\n1000000000000\n1000000000000\n",
+          "note": "the largest picture with very few runs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nE 2 5\n1 1 1 0 0\n0 0 1 1 1\nE 5 2\n1 0\n1 0\n1 1\n0 1\n0 1\n",
+          "note": "a wide mask and a tall one: rows and columns must not be mixed"
+        },
+        {
+          "input": "3\nD 2 3 7\n0 0 2 0 0 4 0\nD 3 2 5\n0 3 0 2 1\nC 7 5\n0 0 2 0 0 4 0\n0 3 0 2 1\n",
+          "note": "zeros in the middle, in front and at the end"
+        },
+        {
+          "input": "2\nC 3 3\n0 5 5\n5 5 0\nC 4 3\n2 3 1 4\n5 1 4\n",
+          "note": "masks that touch but do not share a pixel"
+        },
+        {
+          "input": "2\nC 3 3\n2 6 2\n4 2 4\nC 3 5\n2 6 2\n2 3 0 3 2\n",
+          "note": "one inside the other, and equal masks written in two ways"
+        },
+        {
+          "input": "2\nE 3 4\n0 1 0 1\n1 0 1 0\n0 1 0 1\nE 4 3\n1 0 1\n0 1 0\n1 0 1\n0 1 0\n",
+          "note": "a chess board: every run is 1 or 2 long"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          5,
+          "compare"
+        ],
+        [
+          14,
+          60,
+          10,
+          "compare"
+        ],
+        [
+          15,
+          45,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          35000,
+          "huge"
+        ],
+        [
+          22,
+          10,
+          100,
+          "photo"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          30,
+          "sparse"
+        ],
+        [
+          32,
+          60,
+          600,
+          "sparse"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "NumPy flattens an array row by row. What must you do to the mask first so that this order becomes column by column, and what undoes it on the way back?",
+    "Runs become positions when you add them up: the running sum says where each stretch ends. Nothing changes in either mask between two neighbouring ends.",
+    "Put the ends of both masks together in order. For each small piece between two of them, count how many ends of `a` lie at or before its start: an odd count means `a` is 1 there. The same for `b`, and add up the lengths."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(H * W) for each question",
+      "space": "O(H * W)",
+      "summary": "Unpack every run into single pixels and compare the two long lists one pixel at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(H * W) to encode and decode, O((n + m) log(n + m)) to compare",
+      "space": "O(H * W + n + m)",
+      "summary": "Work on the places where a value changes. For the comparison, merge the ends of both run lists; between two neighbouring ends both masks are constant, and the parity of the ends passed gives their values."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small field mask is read along a path, and each stretch of equal pixels becomes one number in the strip below. Play adds one run at a time; the choice reads by columns or by rows.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"order","kind":"choice","label":{"en":"Reading order","hi-Latn":"Padhne ka kram"},"values":["by columns","by rows"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Read column by column. The first number counts 0s, but the first pixel is a 1, so the first run is 0.","hi-Latn":"Padho column by column. Pehla number 0s ginta hai, par pehla pixel 1 hai, isliye pehla run 0 hai."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"title":{"en":"Mask, read column by column","hi-Latn":"Mask, padha column by column"}},{"type":"cells","rows":[["0",null,null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"0 of 35"},{"label":"Ones so far","value":"0","tone":"main"}]},{"caption":{"en":"Run 2: value 1, length 2. Now 2 of 35 pixels are written with 2 numbers.","hi-Latn":"Run 2: value 1, lambai 2. Ab 35 mein se 2 pixels 2 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["main",null,null,null,null,null,null],["main",null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"title":{"en":"Mask, read column by column","hi-Latn":"Mask, padha column by column"}},{"type":"cells","rows":[["0","2",null,null,null,null,null,null,null]],"tones":[["mute","main",null,null,null,null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"2 of 35"},{"label":"Ones so far","value":"2","tone":"main"}]},{"caption":{"en":"Run 3: value 0, length 9. Now 11 of 35 pixels are written with 3 numbers.","hi-Latn":"Run 3: value 0, lambai 9. Ab 35 mein se 11 pixels 3 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","second","second",null,null,null,null],["mute","second",null,null,null,null,null],["second","second",null,null,null,null,null],["second","second",null,null,null,null,null],["second","second",null,null,null,null,null]],"title":{"en":"Mask, read column by column","hi-Latn":"Mask, padha column by column"}},{"type":"cells","rows":[["0","2","9",null,null,null,null,null,null]],"tones":[["mute","mute","second",null,null,null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"11 of 35"},{"label":"Ones so far","value":"2","tone":"main"}]},{"caption":{"en":"Run 4: value 1, length 3. Now 14 of 35 pixels are written with 4 numbers.","hi-Latn":"Run 4: value 1, lambai 3. Ab 35 mein se 14 pixels 4 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute",null,null,null,null],["mute","mute","main",null,null,null,null],["mute","mute","main",null,null,null,null],["mute","mute","main",null,null,null,null],["mute","mute",null,null,null,null,null]],"title":{"en":"Mask, read column by column","hi-Latn":"Mask, padha column by column"}},{"type":"cells","rows":[["0","2","9","3",null,null,null,null,null]],"tones":[["mute","mute","mute","main",null,null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"14 of 35"},{"label":"Ones so far","value":"5","tone":"main"}]},{"caption":{"en":"Run 5: value 0, length 1. Now 15 of 35 pixels are written with 5 numbers.","hi-Latn":"Run 5: value 0, lambai 1. Ab 35 mein se 15 pixels 5 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute",null,null,null,null],["mute","mute","mute",null,null,null,null],["mute","mute","mute",null,null,null,null],["mute","mute","mute",null,null,null,null],["mute","mute","second",null,null,null,null]],"title":{"en":"Mask, read column by column","hi-Latn":"Mask, padha column by column"}},{"type":"cells","rows":[["0","2","9","3","1",null,null,null,null]],"tones":[["mute","mute","mute","mute","second",null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"15 of 35"},{"label":"Ones so far","value":"5","tone":"main"}]},{"caption":{"en":"Run 6: value 1, length 9. Now 24 of 35 pixels are written with 6 numbers.","hi-Latn":"Run 6: value 1, lambai 9. Ab 35 mein se 24 pixels 6 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","main","main",null,null],["mute","mute","mute","main","main",null,null],["mute","mute","mute","main","main",null,null],["mute","mute","mute","main","main",null,null],["mute","mute","mute","main",null,null,null]],"title":{"en":"Mask, read column by column","hi-Latn":"Mask, padha column by column"}},{"type":"cells","rows":[["0","2","9","3","1","9",null,null,null]],"tones":[["mute","mute","mute","mute","mute","main",null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"24 of 35"},{"label":"Ones so far","value":"14","tone":"main"}]},{"caption":{"en":"Run 7: value 0, length 2. Now 26 of 35 pixels are written with 7 numbers.","hi-Latn":"Run 7: value 0, lambai 2. Ab 35 mein se 26 pixels 7 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","mute","mute","second",null],["mute","mute","mute","mute","mute",null,null],["mute","mute","mute","mute","mute",null,null],["mute","mute","mute","mute","mute",null,null],["mute","mute","mute","mute","second",null,null]],"title":{"en":"Mask, read column by column","hi-Latn":"Mask, padha column by column"}},{"type":"cells","rows":[["0","2","9","3","1","9","2",null,null]],"tones":[["mute","mute","mute","mute","mute","mute","second",null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"26 of 35"},{"label":"Ones so far","value":"14","tone":"main"}]},{"caption":{"en":"Run 8: value 1, length 2. Now 28 of 35 pixels are written with 8 numbers.","hi-Latn":"Run 8: value 1, lambai 2. Ab 35 mein se 28 pixels 8 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute","main",null],["mute","mute","mute","mute","mute","main",null],["mute","mute","mute","mute","mute",null,null],["mute","mute","mute","mute","mute",null,null]],"title":{"en":"Mask, read column by column","hi-Latn":"Mask, padha column by column"}},{"type":"cells","rows":[["0","2","9","3","1","9","2","2",null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","main",null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"28 of 35"},{"label":"Ones so far","value":"16","tone":"main"}]},{"caption":{"en":"Run 9: value 0, length 7. Now 35 of 35 pixels are written with 9 numbers.","hi-Latn":"Run 9: value 0, lambai 7. Ab 35 mein se 35 pixels 9 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","mute","mute","mute","second"],["mute","mute","mute","mute","mute","mute","second"],["mute","mute","mute","mute","mute","mute","second"],["mute","mute","mute","mute","mute","second","second"],["mute","mute","mute","mute","mute","second","second"]],"title":{"en":"Mask, read column by column","hi-Latn":"Mask, padha column by column"}},{"type":"cells","rows":[["0","2","9","3","1","9","2","2","7"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","second"]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"35 of 35"},{"label":"Ones so far","value":"16","tone":"main"}]}]},{"frames":[{"caption":{"en":"Read row by row. The first number counts 0s, but the first pixel is a 1, so the first run is 0.","hi-Latn":"Padho row by row. Pehla number 0s ginta hai, par pehla pixel 1 hai, isliye pehla run 0 hai."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0",null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"0 of 35"},{"label":"Ones so far","value":"0","tone":"main"}]},{"caption":{"en":"Run 2: value 1, length 1. Now 1 of 35 pixels are written with 2 numbers.","hi-Latn":"Run 2: value 1, lambai 1. Ab 35 mein se 1 pixels 2 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["main",null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0","1",null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","main",null,null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"1 of 35"},{"label":"Ones so far","value":"1","tone":"main"}]},{"caption":{"en":"Run 3: value 0, length 2. Now 3 of 35 pixels are written with 3 numbers.","hi-Latn":"Run 3: value 0, lambai 2. Ab 35 mein se 3 pixels 3 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","second","second",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0","1","2",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","second",null,null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"3 of 35"},{"label":"Ones so far","value":"1","tone":"main"}]},{"caption":{"en":"Run 4: value 1, length 2. Now 5 of 35 pixels are written with 4 numbers.","hi-Latn":"Run 4: value 1, lambai 2. Ab 35 mein se 5 pixels 4 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","main","main",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0","1","2","2",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","main",null,null,null,null,null,null,null,null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"5 of 35"},{"label":"Ones so far","value":"3","tone":"main"}]},{"caption":{"en":"Run 5: value 0, length 2. Now 7 of 35 pixels are written with 5 numbers.","hi-Latn":"Run 5: value 0, lambai 2. Ab 35 mein se 7 pixels 5 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","mute","mute","second","second"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0","1","2","2","2",null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","second",null,null,null,null,null,null,null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"7 of 35"},{"label":"Ones so far","value":"3","tone":"main"}]},{"caption":{"en":"Run 6: value 1, length 1. Now 8 of 35 pixels are written with 6 numbers.","hi-Latn":"Run 6: value 1, lambai 1. Ab 35 mein se 8 pixels 6 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["main",null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0","1","2","2","2","1",null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","main",null,null,null,null,null,null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"8 of 35"},{"label":"Ones so far","value":"4","tone":"main"}]},{"caption":{"en":"Run 7: value 0, length 1. Now 9 of 35 pixels are written with 7 numbers.","hi-Latn":"Run 7: value 0, lambai 1. Ab 35 mein se 9 pixels 7 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","second",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0","1","2","2","2","1","1",null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","second",null,null,null,null,null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"9 of 35"},{"label":"Ones so far","value":"4","tone":"main"}]},{"caption":{"en":"Run 8: value 1, length 4. Now 13 of 35 pixels are written with 8 numbers.","hi-Latn":"Run 8: value 1, lambai 4. Ab 35 mein se 13 pixels 8 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","main","main","main","main",null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0","1","2","2","2","1","1","4",null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"13 of 35"},{"label":"Ones so far","value":"8","tone":"main"}]},{"caption":{"en":"Run 9: value 0, length 3. Now 16 of 35 pixels are written with 9 numbers.","hi-Latn":"Run 9: value 0, lambai 3. Ab 35 mein se 16 pixels 9 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","second"],["second","second",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0","1","2","2","2","1","1","4","3",null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","second",null,null,null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"16 of 35"},{"label":"Ones so far","value":"8","tone":"main"}]},{"caption":{"en":"Run 10: value 1, length 4. Now 20 of 35 pixels are written with 10 numbers.","hi-Latn":"Run 10: value 1, lambai 4. Ab 35 mein se 20 pixels 10 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","main","main","main","main",null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0","1","2","2","2","1","1","4","3","4",null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"20 of 35"},{"label":"Ones so far","value":"12","tone":"main"}]},{"caption":{"en":"Run 11: value 0, length 3. Now 23 of 35 pixels are written with 11 numbers.","hi-Latn":"Run 11: value 0, lambai 3. Ab 35 mein se 23 pixels 11 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","second"],["second","second",null,null,null,null,null],[null,null,null,null,null,null,null]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0","1","2","2","2","1","1","4","3","4","3",null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","second",null,null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"23 of 35"},{"label":"Ones so far","value":"12","tone":"main"}]},{"caption":{"en":"Run 12: value 1, length 3. Now 26 of 35 pixels are written with 12 numbers.","hi-Latn":"Run 12: value 1, lambai 3. Ab 35 mein se 26 pixels 12 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","main","main","main",null,null],[null,null,null,null,null,null,null]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0","1","2","2","2","1","1","4","3","4","3","3",null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"26 of 35"},{"label":"Ones so far","value":"15","tone":"main"}]},{"caption":{"en":"Run 13: value 0, length 5. Now 31 of 35 pixels are written with 13 numbers.","hi-Latn":"Run 13: value 0, lambai 5. Ab 35 mein se 31 pixels 13 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","second","second"],["second","second","second",null,null,null,null]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0","1","2","2","2","1","1","4","3","4","3","3","5",null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","second",null,null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"31 of 35"},{"label":"Ones so far","value":"15","tone":"main"}]},{"caption":{"en":"Run 14: value 1, length 1. Now 32 of 35 pixels are written with 14 numbers.","hi-Latn":"Run 14: value 1, lambai 1. Ab 35 mein se 32 pixels 14 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","main",null,null,null]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0","1","2","2","2","1","1","4","3","4","3","3","5","1",null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"32 of 35"},{"label":"Ones so far","value":"16","tone":"main"}]},{"caption":{"en":"Run 15: value 0, length 3. Now 35 of 35 pixels are written with 15 numbers.","hi-Latn":"Run 15: value 0, lambai 3. Ab 35 mein se 35 pixels 15 numbers mein likhe gaye."},"panels":[{"type":"cells","rows":[[1,0,0,1,1,0,0],[1,0,1,1,1,1,0],[0,0,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]],"tones":[["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","second","second","second"]],"title":{"en":"Mask, read row by row","hi-Latn":"Mask, padha row by row"}},{"type":"cells","rows":[["0","1","2","2","2","1","1","4","3","4","3","3","5","1","3"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","second"]],"colNames":["0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s","1s","0s"],"title":{"en":"The runs so far","hi-Latn":"Ab tak ke runs"}}],"readouts":[{"label":"Pixels read","value":"35 of 35"},{"label":"Ones so far","value":"16","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the IoU of two run-length coded masks without unpacking them?",
+    "back": "Running sums turn runs into ends. Merge the ends of both masks; between two neighbours nothing changes, and an odd number of ends passed means the value is 1. Add up the pieces where both are 1."
+  },
+  "related": [
+    "ml-field-pixels-right-count",
+    "ml-count-parked-patches",
+    "ml-one-map-things-and-stuff"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khet ko runs mein likhna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, sawaalon ki ginti. Har sawaal ek letter se shuru hota hai.\n\n- `E H W`: phir `H` lines mein `W` numbers, ek mask jise runs mein badalna hai.\n- `D H W n`: phir ek line mein `n` runs, jinhe mask mein badalna hai.\n- `C n m`: phir ek line mein `n` runs aur ek line mein `m` runs, jinki tulna karni hai.",
+      "output_format": "`E` ke liye runs ki ek line. `D` ke liye mask ki `H` rows. `C` ke liye ek line: teeno ginti aur 6 decimals ke saath IoU. IoU mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W, the sum of H · W over all E and D questions ≤ 200000`\n- `1 ≤ n, m, the sum of all n and m ≤ 200000`\n- `0 ≤ run ≤ 10^12`\n- `the runs of a D question add up to H · W`\n- `both rows of runs of a C question add up to the same number, from 1 to 10^12`",
+      "statement_rules": {
+        "output_when_empty": "Jis mask mein ek bhi 1 nahi, uska ek hi run hai. Tulna ke dono masks mein 1 na ho to IoU 1 hai.",
+        "floating": "IoU 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "NumPy array ko row by row flatten karta hai. Ye kram column by column ban jaaye, iske liye mask ke saath pehle kya karna hoga, aur wapasi mein use kya ulta karega?",
+        "Runs ko jodte jao to positions ban jaati hain: running sum batata hai ki har tukda kahan khatam hota hai. Do padosi ends ke beech kisi bhi mask mein kuch nahi badalta.",
+        "Dono masks ke ends ko kram mein ek saath rakho. Unke beech ke har chhote tukde ke liye gino ki `a` ke kitne ends uske start par ya usse pehle hain: ginti odd ho to `a` wahan 1 hai. `b` ke liye bhi yahi, aur lambaiyan jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har run ko ek ek pixel mein kholo aur dono lambi lists ko pixel by pixel milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Un jagahon par kaam karo jahan value badalti hai. Tulna ke liye dono run lists ke ends ko milao; do padosi ends ke beech dono masks ek jaise rehte hain, aur paar kiye ends ki ginti odd hai ya even, isse value milti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla mask 1 1 0 1 0 0 1 1 padha jaata hai aur 1 se shuru hota hai, isliye runs 0 se shuru hote hain. Aakhri sawaal mein 1s jagah 2 se 6 par, aur jagah 0 se 3 aur 9 par hain: jagah 2 aur 3 common hain, 8 dhaki hain, 2/8."
+            },
+            {
+              "explanation": "Case 1: dono paanch 0s hain, isliye IoU 1 hai. Case 2: `1 2 0 2` yaani ek 0, do 1s, koi 0 nahi aur do aur 1s, to lagataar chaar 1s, sab doosre mask ke andar."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Khet ka chhota mask ek raaste par padha jaata hai, aur barabar pixels ka har tukda neeche ki patti mein ek number banta hai. Play har baar ek run jodta hai; choice column se ya row se padhne ka hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Run-length code wale do masks ka IoU unhe khole bina kaise milta hai?",
+        "back": "Running sum runs ko ends mein badalta hai. Dono masks ke ends milao; do padosi ends ke beech kuch nahi badalta, aur paar kiye ends odd hon to value 1 hai. Jahan dono 1 hain un tukdon ko jodo."
+      }
+    }
+  }
+}

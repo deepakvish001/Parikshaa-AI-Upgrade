@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-views-same-field",
+  "version": 1,
+  "title": "Two views of one field pull together",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "contrastive-loss",
+      "gradients"
+    ],
+    "patterns": [
+      "log-softmax",
+      "chain-rule",
+      "vectorization"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, tests and the free order of partners; the classic idea is the contrastive loss of SimCLR (Chen and others, 2020), here with its gradient by hand.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Vision transformers and self-supervision",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n`, `D` and `T`; a line with the `n` values of `mate`, rows counted from 0; then `n` lines with the `D` numbers of a row of `x`.",
+  "output_format": "For every case first a line with the loss, then `n` lines with the `D` numbers of the gradient. All with 6 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `2 ≤ n ≤ 400`, `n` is even\n- `1 ≤ D ≤ 32`\n- `0.001 ≤ T ≤ 10`\n- every number of `x`: `-100 ≤ value ≤ 100`\n- the length of every row of `x` is at least `0.05`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 400
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "T",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.001"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two views. With exactly two, the loss and the whole gradient are 0.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-its-own-row.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the loss of the view itself and forgets that the view also stands in the sums of all others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-unit-rows.py"
+      },
+      "expect": "WA",
+      "why": "Returns the gradient for the unit rows and forgets the step back to the raw rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-length.py"
+      },
+      "expect": "WA",
+      "why": "Removes the part along the row but does not divide by the raw length, so long rows get too large a push."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-itself.py"
+      },
+      "expect": "WA",
+      "why": "Leaves each view in its own sum, where its cosine of 1 is the strongest of all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-next-row-is-the-mate.py"
+      },
+      "expect": "WA",
+      "why": "Assumes the second half of the table holds the partners in order and does not read mate."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-exp.py"
+      },
+      "expect": "WA",
+      "why": "Takes the exponential of a cosine over a tiny temperature, which overflows to infinity."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 1\n2 3 0 1\n2 0\n0 1\n3 4\n-4 3\n",
+          "expected": "0.802079\n0.000000 -0.024628\n0.474626 0.000000\n-0.075940 0.056955\n-0.005911 -0.007881\n",
+          "explanation": "As unit rows the views are (1, 0), (0, 1), (0.6, 0.8) and (-0.8, 0.6). View 0 has cosines 0, 0.6 and -0.8 with the others, and its partner is view 2 with 0.6, so its own loss is about 0.58. Its raw row is 2 long, which halves its gradient; pushing the first row up in the second number brings it nearer to view 2."
+        },
+        {
+          "input": "2\n2 3 0.5\n1 0\n1 2 2\n0 3 4\n4 1 0.5\n1 0 3 2\n1\n-2\n0.5\n3\n",
+          "expected": "0.000000\n0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000\n1.801351\n0.000000\n0.000000\n0.000000\n0.000000\n",
+          "explanation": "In case 1 there are only two views, so each partner stands alone in the sum: loss 0 and nothing to push. In case 2 a row has one number, so its unit row is 1 or -1 and small changes do not turn it: the gradient is 0, though the loss is not."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1\n1 0\n3\n-0.5\n",
+          "note": "two views, one number each"
+        },
+        {
+          "input": "1\n2 2 0.1\n1 0\n1 1\n2 2\n",
+          "note": "two views that point the same way"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 0.001\n1 0 3 2\n1 0\n0.9 0.1\n0 1\n0.1 0.9\n",
+          "note": "the smallest temperature: the plain exponential overflows"
+        },
+        {
+          "input": "1\n4 3 10\n3 2 1 0\n0.05 0 0\n100 -100 100\n0 0.04 0.03\n100 100 -50\n",
+          "note": "the largest temperature and the shortest and longest rows"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 0.5\n2 3 0 1\n1 2\n1 2\n1 2\n1 2\n",
+          "note": "all views are the same: every share is equal"
+        },
+        {
+          "input": "1\n4 2 0.2\n1 0 3 2\n1 0\n-1 0\n0 1\n0 -1\n",
+          "note": "partners point in opposite ways"
+        },
+        {
+          "input": "1\n6 2 0.3\n5 2 1 4 3 0\n10 1\n0.1 0.02\n0 7\n-3 3\n-0.2 -0.1\n1 2\n",
+          "note": "a stranger is nearer than the partner and the lengths differ much"
+        },
+        {
+          "input": "1\n6 1 0.7\n1 0 3 2 5 4\n2\n1\n-1\n-4\n0.3\n-6\n",
+          "note": "one number a row and three fields"
+        },
+        {
+          "input": "1\n4 6 0.4\n3 2 1 0\n1 0 2 0 1 0\n0 1 0 2 0 1\n0 1 1 2 0 0\n1 0 1 0 2 0.5\n",
+          "note": "more numbers than views"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          3,
+          4,
+          "same"
+        ],
+        [
+          14,
+          20,
+          4,
+          3,
+          "cold"
+        ],
+        [
+          15,
+          15,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          15,
+          4,
+          2,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          32,
+          "full"
+        ],
+        [
+          22,
+          3,
+          100,
+          24,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          12,
+          6,
+          3,
+          "cold"
+        ],
+        [
+          32,
+          10,
+          7,
+          4,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go in two steps: first how the loss changes with the unit rows `z`, then how a unit row changes with its raw row `x`.",
+    "Let `P[i][j]` be the share view `i` gives to view `j`, with 0 for itself. For the score between `i` and `j` the change of the loss is the share minus 1 if they are partners. Row `a` of `z` meets these scores as a row and as a column of the table.",
+    "A longer raw row points the same way, so the part of the gradient along `z` must go. Take away `z` times its dot product with the gradient, and divide what is left by the length of the raw row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3 D)",
+      "space": "O(n^2)",
+      "summary": "For every single number of the table, follow its small change through the unit row, the scores and each view's loss, one after another."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 D)",
+      "space": "O(n^2)",
+      "summary": "One table of shares P gives everything: the gradient for the unit rows is (P + its transpose) times z minus twice the partner, over n T; then drop the part along z and divide by the raw length."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight views of four fields as dots on a circle, partners joined by a dashed line. Each step the arrows show where every view is pushed; partners come together and the fields spread out. A slider sets the temperature.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"T","kind":"slider","label":{"en":"Temperature","hi-Latn":"Temperature"},"values":["0.1","0.3","1"],"start":1}],"marks":[{"type":"line","points":[[1,0],[0.9808,0.1951],[0.9239,0.3827],[0.8315,0.5556],[0.7071,0.7071],[0.5556,0.8315],[0.3827,0.9239],[0.1951,0.9808],[6.123e-17,1],[-0.1951,0.9808],[-0.3827,0.9239],[-0.5556,0.8315],[-0.7071,0.7071],[-0.8315,0.5556],[-0.9239,0.3827],[-0.9808,0.1951],[-1,1.225e-16],[-0.9808,-0.1951],[-0.9239,-0.3827],[-0.8315,-0.5556],[-0.7071,-0.7071],[-0.5556,-0.8315],[-0.3827,-0.9239],[-0.1951,-0.9808],[-1.837e-16,-1],[0.1951,-0.9808],[0.3827,-0.9239],[0.5556,-0.8315],[0.7071,-0.7071],[0.8315,-0.5556],[0.9239,-0.3827],[0.9808,-0.1951],[1,-2.449e-16]],"tone":"mute"},{"type":"segments","pairs":[[0.9397,0.342,-0.08716,0.9962],[0.5,0.866,-0.766,0.6428],[-0.342,0.9397,-0.9397,-0.342],[-0.9848,0.1736,-0.342,-0.9397]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.9397,0.342,0.852,0.583],[-0.08716,0.9962,0.3862,1.038],[0.5,0.866,0.02369,1.141],[-0.766,0.6428,-0.457,1.011],[-0.342,0.9397,-0.8155,0.7673],[-0.9397,-0.342,-1.113,0.1333],[-0.9848,0.1736,-1.058,-0.2414],[-0.342,-0.9397,-0.5958,-0.8473]],"tone":"third"},{"type":"dots","points":[[0.9397,0.342],[-0.08716,0.9962],[0.5,0.866],[-0.766,0.6428],[-0.342,0.9397],[-0.9397,-0.342],[-0.9848,0.1736],[-0.342,-0.9397]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"line","points":[[0,7.286],[1,2.301],[2,0.2964],[3,0.1126],[4,0.0808],[5,0.06602],[6,0.05711],[7,0.05099],[8,0.04645],[9,0.0429],[10,0.04001]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,7.286]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.859,0.5119,0.2497,0.9683],[0.135,0.9908,-0.505,0.8631],[-0.6499,0.76,-0.9999,0.01062],[-0.9917,-0.1288,-0.5203,-0.854]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.859,0.5119,0.7835,0.6387],[0.2497,0.9683,0.506,0.9022],[0.135,0.9908,-0.1928,1.036],[-0.505,0.8631,-0.2433,1.016],[-0.6499,0.76,-0.9591,0.4956],[-0.9999,0.01062,-0.9954,0.4408],[-0.9917,-0.1288,-0.9553,-0.409],[-0.5203,-0.854,-0.6674,-0.7644]],"tone":"third"},{"type":"dots","points":[[0.859,0.5119],[0.2497,0.9683],[0.135,0.9908],[-0.505,0.8631],[-0.6499,0.76],[-0.9999,0.01062],[-0.9917,-0.1288],[-0.5203,-0.854]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"dots","points":[[1,2.301]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.7992,0.601,0.4221,0.9065],[-0.08828,0.9961,-0.3148,0.9492],[-0.8324,0.5542,-0.9549,0.2969],[-0.947,-0.3212,-0.6226,-0.7825]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.7992,0.601,0.7681,0.6425],[0.4221,0.9065,0.5638,0.8406],[-0.08828,0.9961,-0.1804,0.9879],[-0.3148,0.9492,-0.2763,0.9619],[-0.8324,0.5542,-0.8628,0.5085],[-0.9549,0.2969,-0.9276,0.3846],[-0.947,-0.3212,-0.9003,-0.4591],[-0.6226,-0.7825,-0.6662,-0.7479]],"tone":"third"},{"type":"dots","points":[[0.7992,0.601],[0.4221,0.9065],[-0.08828,0.9961],[-0.8324,0.5542],[-0.9549,0.2969],[-0.947,-0.3212],[-0.6226,-0.7825]],"tone":"main","big":true,"labels":["A","a","B","C","c","D","d"]},{"type":"dots","points":[[-0.3148,0.9492]],"tone":"main","big":true},{"type":"dots","points":[[2,0.2964]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.7761,0.6307,0.5168,0.8561],[-0.1498,0.9887,-0.2884,0.9575],[-0.8522,0.5232,-0.935,0.3547],[-0.9098,-0.415,-0.6536,-0.7568]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.5168,0.8561,0.5718,0.8229],[-0.1498,0.9887,-0.1824,0.9838],[-0.2884,0.9575,-0.2662,0.9642],[-0.8522,0.5232,-0.8699,0.4944],[-0.935,0.3547,-0.9259,0.3786],[-0.9098,-0.415,-0.8905,-0.4574]],"tone":"third"},{"type":"dots","points":[[0.7761,0.6307],[0.5168,0.8561],[-0.1498,0.9887],[-0.8522,0.5232],[-0.9098,-0.415],[-0.6536,-0.7568]],"tone":"main","big":true,"labels":["A","a","B","C","D","d"]},{"type":"dots","points":[[-0.2884,0.9575],[-0.935,0.3547]],"tone":"main","big":true},{"type":"dots","points":[[3,0.1126]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.7707,0.6372,0.554,0.8325],[-0.1716,0.9852,-0.2732,0.962],[-0.8638,0.5038,-0.9288,0.3706],[-0.896,-0.4441,-0.6604,-0.7509]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.554,0.8325,0.5894,0.809],[-0.8638,0.5038,-0.8771,0.4811],[-0.896,-0.4441,-0.8819,-0.4725]],"tone":"third"},{"type":"dots","points":[[0.7707,0.6372],[0.554,0.8325],[-0.1716,0.9852],[-0.8638,0.5038],[-0.896,-0.4441],[-0.6604,-0.7509]],"tone":"main","big":true,"labels":["A","a","B","C","D","d"]},{"type":"dots","points":[[-0.2732,0.962],[-0.9288,0.3706]],"tone":"main","big":true},{"type":"dots","points":[[4,0.0808]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.7684,0.64,0.578,0.8161],[-0.1828,0.9831,-0.2618,0.9651],[-0.8725,0.4885,-0.9255,0.3788],[-0.886,-0.4636,-0.6642,-0.7475]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.578,0.8161,0.6047,0.7971],[-0.8725,0.4885,-0.8831,0.4696],[-0.886,-0.4636,-0.8745,-0.4857]],"tone":"third"},{"type":"dots","points":[[0.7684,0.64],[0.578,0.8161],[-0.1828,0.9831],[-0.8725,0.4885],[-0.886,-0.4636],[-0.6642,-0.7475]],"tone":"main","big":true,"labels":["A","a","B","C","D","d"]},{"type":"dots","points":[[-0.2618,0.9651],[-0.9255,0.3788]],"tone":"main","big":true},{"type":"dots","points":[[5,0.06602]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.7674,0.6411,0.5961,0.8029],[-0.1893,0.9819,-0.2527,0.9676],[-0.8795,0.4758,-0.9236,0.3834],[-0.8779,-0.4788,-0.6669,-0.7451]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.5961,0.8029,0.6178,0.7868],[-0.8779,-0.4788,-0.8679,-0.4971]],"tone":"third"},{"type":"dots","points":[[0.7674,0.6411],[-0.1893,0.9819],[-0.8795,0.4758],[-0.8779,-0.4788],[-0.6669,-0.7451]],"tone":"main","big":true,"labels":["A","B","C","D","d"]},{"type":"dots","points":[[0.5961,0.8029],[-0.2527,0.9676],[-0.9236,0.3834]],"tone":"main","big":true},{"type":"dots","points":[[6,0.05711]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.7671,0.6415,0.6109,0.7917],[-0.1932,0.9812,-0.2451,0.9695],[-0.8853,0.465,-0.9225,0.3859],[-0.8709,-0.4914,-0.6689,-0.7433]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.6109,0.7917,0.6293,0.7775]],"tone":"third"},{"type":"dots","points":[[0.7671,0.6415],[-0.1932,0.9812],[-0.8853,0.465],[-0.8709,-0.4914],[-0.6689,-0.7433]],"tone":"main","big":true,"labels":["A","B","C","D","d"]},{"type":"dots","points":[[0.6109,0.7917],[-0.2451,0.9695],[-0.9225,0.3859]],"tone":"main","big":true},{"type":"dots","points":[[7,0.05099]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.7672,0.6413,0.6234,0.7819],[-0.1955,0.9807,-0.2387,0.9711],[-0.8902,0.4555,-0.922,0.3871],[-0.8646,-0.5024,-0.6705,-0.7419]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.6234,0.7819,0.6394,0.7691]],"tone":"third"},{"type":"dots","points":[[0.7672,0.6413],[-0.1955,0.9807],[-0.8902,0.4555],[-0.8646,-0.5024],[-0.6705,-0.7419]],"tone":"main","big":true,"labels":["A","B","C","D","d"]},{"type":"dots","points":[[0.6234,0.7819],[-0.2387,0.9711],[-0.922,0.3871]],"tone":"main","big":true},{"type":"dots","points":[[8,0.04645]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.7677,0.6408,0.6343,0.7731],[-0.1968,0.9804,-0.2332,0.9724],[-0.8945,0.4472,-0.9219,0.3874],[-0.8589,-0.5121,-0.6717,-0.7408]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.7677,0.6408,0.7677,0.6408]],"tone":"third"},{"type":"dots","points":[[0.7677,0.6408],[-0.1968,0.9804],[-0.8945,0.4472],[-0.8589,-0.5121],[-0.6717,-0.7408]],"tone":"main","big":true,"labels":["A","B","C","D","d"]},{"type":"dots","points":[[0.6343,0.7731],[-0.2332,0.9724],[-0.9219,0.3874]],"tone":"main","big":true},{"type":"dots","points":[[9,0.0429]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.7683,0.6401,0.644,0.765],[-0.1974,0.9803,-0.2283,0.9736],[-0.8981,0.4397,-0.922,0.3872],[-0.8536,-0.521,-0.6727,-0.7399]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.7683,0.6401,0.7683,0.6401]],"tone":"third"},{"type":"dots","points":[[0.7683,0.6401],[-0.1974,0.9803],[-0.8981,0.4397],[-0.8536,-0.521],[-0.6727,-0.7399]],"tone":"main","big":true,"labels":["A","B","C","D","d"]},{"type":"dots","points":[[0.644,0.765],[-0.2283,0.9736],[-0.922,0.3872]],"tone":"main","big":true},{"type":"dots","points":[[10,0.04001]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0.9397,0.342,0.8505,0.587],[-0.08716,0.9962,0.4454,1.043],[0.5,0.866,0.05022,1.126],[-0.766,0.6428,-0.435,1.037],[-0.342,0.9397,-0.8576,0.752],[-0.9397,-0.342,-1.128,0.1748],[-0.9848,0.1736,-1.076,-0.3455],[-0.342,-0.9397,-0.5828,-0.8521]],"tone":"third"},{"type":"line","points":[[0,3.03],[1,2.029],[2,1.32],[3,0.8936],[4,0.6689],[5,0.5509],[6,0.4828],[7,0.4381],[8,0.405],[9,0.3784],[10,0.3559]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,3.03]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.9014,0.4331,0.1131,0.9936],[0.3227,0.9465,-0.6282,0.7781],[-0.5268,0.85,-0.9898,-0.1424],[-0.9997,-0.02335,-0.4316,-0.9021]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.9014,0.4331,0.8227,0.5969],[0.1131,0.9936,0.5623,0.9425],[0.3227,0.9465,-0.08101,1.084],[-0.6282,0.7781,-0.3091,1.036],[-0.5268,0.85,-0.9671,0.5771],[-0.9898,-0.1424,-1.062,0.359],[-0.9997,-0.02335,-0.9895,-0.4611],[-0.4316,-0.9021,-0.6079,-0.8177]],"tone":"third"},{"type":"dots","points":[[0.9014,0.4331],[0.1131,0.9936],[0.3227,0.9465],[-0.6282,0.7781],[-0.5268,0.85],[-0.9898,-0.1424],[-0.9997,-0.02335],[-0.4316,-0.9021]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"dots","points":[[1,2.029]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.8695,0.4939,0.2766,0.961],[0.1699,0.9855,-0.5032,0.8641],[-0.6782,0.7349,-0.9991,0.04352],[-0.9829,-0.1842,-0.497,-0.8678]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.8695,0.4939,0.8192,0.5824],[0.2766,0.961,0.6416,0.8559],[0.1699,0.9855,-0.1599,1.042],[-0.5032,0.8641,-0.232,1.022],[-0.6782,0.7349,-0.9639,0.4712],[-0.9991,0.04352,-0.9819,0.4369],[-0.9829,-0.1842,-0.9112,-0.5669],[-0.497,-0.8678,-0.608,-0.8042]],"tone":"third"},{"type":"dots","points":[[0.8695,0.4939],[0.2766,0.961],[0.1699,0.9855],[-0.5032,0.8641],[-0.6782,0.7349],[-0.9991,0.04352],[-0.9829,-0.1842],[-0.497,-0.8678]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"dots","points":[[2,1.32]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.8499,0.5269,0.4068,0.9135],[0.04801,0.9988,-0.4005,0.9163],[-0.7749,0.6321,-0.9826,0.1855],[-0.9468,-0.3218,-0.5383,-0.8428]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.8499,0.5269,0.8277,0.5628],[0.4068,0.9135,0.7032,0.7815],[0.04801,0.9988,-0.1911,1.01],[-0.4005,0.9163,-0.2055,1.002],[-0.7749,0.6321,-0.9325,0.4389],[-0.9826,0.1855,-0.9359,0.4332],[-0.9468,-0.3218,-0.8416,-0.6314],[-0.5383,-0.8428,-0.597,-0.8052]],"tone":"third"},{"type":"dots","points":[[0.8499,0.5269],[0.4068,0.9135],[0.04801,0.9988],[-0.4005,0.9163],[-0.7749,0.6321],[-0.9826,0.1855],[-0.9468,-0.3218],[-0.5383,-0.8428]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"dots","points":[[3,0.8936]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.8414,0.5404,0.5111,0.8595],[-0.03928,0.9992,-0.328,0.9447],[-0.8286,0.5599,-0.9617,0.2741],[-0.9021,-0.4315,-0.5602,-0.8283]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.5111,0.8595,0.7451,0.7203],[-0.03928,0.9992,-0.1958,0.9931],[-0.328,0.9447,-0.1993,0.9894],[-0.8286,0.5599,-0.9203,0.4242],[-0.9617,0.2741,-0.9223,0.4122],[-0.9021,-0.4315,-0.7913,-0.6631],[-0.5602,-0.8283,-0.5831,-0.8128]],"tone":"third"},{"type":"dots","points":[[0.8414,0.5404],[0.5111,0.8595],[-0.03928,0.9992],[-0.328,0.9447],[-0.8286,0.5599],[-0.9617,0.2741],[-0.9021,-0.4315],[-0.5602,-0.8283]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"dots","points":[[4,0.6689]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.8411,0.5408,0.5929,0.8053],[-0.09616,0.9954,-0.2806,0.9598],[-0.8601,0.5101,-0.9462,0.3235],[-0.8583,-0.5131,-0.5688,-0.8225]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.8411,0.5408,0.8543,0.5204],[0.5929,0.8053,0.7752,0.6711],[-0.09616,0.9954,-0.19,0.9863],[-0.2806,0.9598,-0.193,0.9854],[-0.8601,0.5101,-0.9207,0.408],[-0.9462,0.3235,-0.9225,0.3929],[-0.8583,-0.5131,-0.754,-0.6877]],"tone":"third"},{"type":"dots","points":[[0.8411,0.5408],[0.5929,0.8053],[-0.09616,0.9954],[-0.8601,0.5101],[-0.8583,-0.5131],[-0.5688,-0.8225]],"tone":"main","big":true,"labels":["A","a","B","C","D","d"]},{"type":"dots","points":[[-0.2806,0.9598],[-0.9462,0.3235]],"tone":"main","big":true},{"type":"dots","points":[[5,0.5509]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.8461,0.5331,0.6563,0.7545],[-0.1302,0.9915,-0.2485,0.9686],[-0.8811,0.4729,-0.9374,0.3484],[-0.8185,-0.5744,-0.5695,-0.822]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.8461,0.5331,0.8673,0.4994],[0.6563,0.7545,0.8002,0.6294],[-0.1302,0.9915,-0.1808,0.9848],[-0.2485,0.9686,-0.1846,0.985],[-0.8811,0.4729,-0.9252,0.3907],[-0.9374,0.3484,-0.9268,0.3767],[-0.8185,-0.5744,-0.722,-0.712]],"tone":"third"},{"type":"dots","points":[[0.8461,0.5331],[0.6563,0.7545],[-0.1302,0.9915],[-0.8811,0.4729],[-0.8185,-0.5744],[-0.5695,-0.822]],"tone":"main","big":true,"labels":["A","a","B","C","D","d"]},{"type":"dots","points":[[-0.2485,0.9686],[-0.9374,0.3484]],"tone":"main","big":true},{"type":"dots","points":[[6,0.4828]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.854,0.5203,0.7062,0.708],[-0.1486,0.9889,-0.2251,0.9743],[-0.8965,0.4431,-0.9335,0.3585],[-0.7824,-0.6227,-0.5655,-0.8248]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.854,0.5203,0.8795,0.4784],[0.7062,0.708,0.8224,0.5921],[-0.1486,0.9889,-0.1711,0.9855],[-0.2251,0.9743,-0.175,0.9859],[-0.8965,0.4431,-0.9307,0.3739],[-0.7824,-0.6227,-0.6925,-0.7357],[-0.5655,-0.8248,-0.5466,-0.8377]],"tone":"third"},{"type":"dots","points":[[0.854,0.5203],[-0.1486,0.9889],[-0.8965,0.4431],[-0.7824,-0.6227],[-0.5655,-0.8248]],"tone":"main","big":true,"labels":["A","B","C","D","d"]},{"type":"dots","points":[[0.7062,0.708],[-0.2251,0.9743],[-0.9335,0.3585]],"tone":"main","big":true},{"type":"dots","points":[[7,0.4381]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.8635,0.5044,0.7465,0.6654],[-0.1568,0.9876,-0.2068,0.9784],[-0.9084,0.4181,-0.933,0.3599],[-0.7492,-0.6624,-0.5583,-0.8296]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.8635,0.5044,0.891,0.4573],[0.7465,0.6654,0.8425,0.5577],[-0.2068,0.9784,-0.165,0.9872],[-0.9084,0.4181,-0.9361,0.358],[-0.7492,-0.6624,-0.6646,-0.7581],[-0.5583,-0.8296,-0.5336,-0.8462]],"tone":"third"},{"type":"dots","points":[[0.8635,0.5044],[-0.1568,0.9876],[-0.9084,0.4181],[-0.7492,-0.6624],[-0.5583,-0.8296]],"tone":"main","big":true,"labels":["A","B","C","D","d"]},{"type":"dots","points":[[0.7465,0.6654],[-0.2068,0.9784],[-0.933,0.3599]],"tone":"main","big":true},{"type":"dots","points":[[8,0.405]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.8737,0.4865,0.7798,0.6261],[-0.1584,0.9874,-0.1916,0.9815],[-0.9181,0.3964,-0.9345,0.3559],[-0.7181,-0.6959,-0.549,-0.8358]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.8737,0.4865,0.9018,0.436],[0.7798,0.6261,0.8606,0.5254],[-0.1916,0.9815,-0.155,0.9886],[-0.9181,0.3964,-0.9411,0.3431],[-0.9345,0.3559,-0.9422,0.3358],[-0.7181,-0.6959,-0.6378,-0.7788],[-0.549,-0.8358,-0.52,-0.8549]],"tone":"third"},{"type":"dots","points":[[0.8737,0.4865],[-0.1584,0.9874],[-0.9181,0.3964],[-0.7181,-0.6959]],"tone":"main","big":true,"labels":["A","B","C","D"]},{"type":"dots","points":[[0.7798,0.6261],[-0.1916,0.9815],[-0.9345,0.3559],[-0.549,-0.8358]],"tone":"main","big":true},{"type":"dots","points":[[9,0.3784]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.8841,0.4674,0.8077,0.5896],[-0.1561,0.9877,-0.1782,0.984],[-0.9262,0.3772,-0.9373,0.3486],[-0.6888,-0.725,-0.538,-0.8429]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.8841,0.4674,0.9119,0.4147],[0.8077,0.5896,0.8768,0.4949],[-0.1782,0.984,-0.1451,0.99],[-0.9262,0.3772,-0.9457,0.3292],[-0.9373,0.3486,-0.9466,0.3235],[-0.6888,-0.725,-0.6121,-0.7979],[-0.538,-0.8429,-0.5057,-0.8636]],"tone":"third"},{"type":"dots","points":[[0.8841,0.4674],[-0.1561,0.9877],[-0.9262,0.3772],[-0.6888,-0.725]],"tone":"main","big":true,"labels":["A","B","C","D"]},{"type":"dots","points":[[0.8077,0.5896],[-0.1782,0.984],[-0.9373,0.3486],[-0.538,-0.8429]],"tone":"main","big":true},{"type":"dots","points":[[10,0.3559]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0.9397,0.342,0.8625,0.554],[-0.08716,0.9962,0.4299,1.041],[0.5,0.866,0.2218,1.027],[-0.766,0.6428,-0.4876,0.9746],[-0.342,0.9397,-0.7628,0.7865],[-0.9397,-0.342,-1.057,-0.02048],[-0.9848,0.1736,-1.08,-0.368],[-0.342,-0.9397,-0.5773,-0.8541]],"tone":"third"},{"type":"line","points":[[0,2.021],[1,1.862],[2,1.717],[3,1.591],[4,1.485],[5,1.4],[6,1.332],[7,1.278],[8,1.235],[9,1.201],[10,1.174]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,2.021]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.9201,0.3918,0.03525,0.9994],[0.4327,0.9015,-0.6963,0.7177],[-0.4394,0.8983,-0.9643,-0.2649],[-0.999,0.04475,-0.3971,-0.9178]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.9201,0.3918,0.8485,0.5598],[0.03525,0.9994,0.5357,0.9817],[0.4327,0.9015,0.1596,1.033],[-0.6963,0.7177,-0.3959,1.009],[-0.4394,0.8983,-0.848,0.6984],[-0.9643,-0.2649,-1.054,0.06343],[-0.999,0.04475,-1.023,-0.4831],[-0.3971,-0.9178,-0.5897,-0.8344]],"tone":"third"},{"type":"dots","points":[[0.9201,0.3918],[0.03525,0.9994],[0.4327,0.9015],[-0.6963,0.7177],[-0.4394,0.8983],[-0.9643,-0.2649],[-0.999,0.04475],[-0.3971,-0.9178]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"dots","points":[[1,1.862]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.9023,0.4312,0.152,0.9884],[0.3672,0.9302,-0.6224,0.7827],[-0.5327,0.8463,-0.9824,-0.1866],[-0.9969,-0.07883,-0.4422,-0.8969]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.9023,0.4312,0.8435,0.5542],[0.152,0.9884,0.6218,0.9161],[0.3672,0.9302,0.1074,1.033],[-0.6224,0.7827,-0.3167,1.026],[-0.5327,0.8463,-0.9072,0.6106],[-0.9824,-0.1866,-1.044,0.1351],[-0.9969,-0.07883,-0.9577,-0.5747],[-0.4422,-0.8969,-0.589,-0.8245]],"tone":"third"},{"type":"dots","points":[[0.9023,0.4312],[0.152,0.9884],[0.3672,0.9302],[-0.6224,0.7827],[-0.5327,0.8463],[-0.9824,-0.1866],[-0.9969,-0.07883],[-0.4422,-0.8969]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"dots","points":[[2,1.717]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.8879,0.4601,0.2603,0.9655],[0.3052,0.9523,-0.5483,0.8363],[-0.6173,0.7868,-0.9939,-0.1105],[-0.9811,-0.1933,-0.4766,-0.8791]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.8879,0.4601,0.8459,0.541],[0.2603,0.9655,0.6911,0.8494],[0.3052,0.9523,0.06518,1.029],[-0.5483,0.8363,-0.2522,1.03],[-0.6173,0.7868,-0.9416,0.5323],[-0.9939,-0.1105,-1.027,0.1908],[-0.9811,-0.1933,-0.8916,-0.6476],[-0.4766,-0.8791,-0.5797,-0.8232]],"tone":"third"},{"type":"dots","points":[[0.8879,0.4601],[0.2603,0.9655],[0.3052,0.9523],[-0.5483,0.8363],[-0.6173,0.7868],[-0.9939,-0.1105],[-0.9811,-0.1933],[-0.4766,-0.8791]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"dots","points":[[3,1.591]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.8778,0.4791,0.3585,0.9335],[0.2482,0.9687,-0.4774,0.8787],[-0.6898,0.724,-0.9992,-0.03954],[-0.9549,-0.297,-0.5008,-0.8656]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.8778,0.4791,0.8538,0.5229],[0.3585,0.9335,0.7469,0.7843],[0.2482,0.9687,0.03209,1.024],[-0.4774,0.8787,-0.2021,1.028],[-0.6898,0.724,-0.9574,0.469],[-0.9992,-0.03954,-1.01,0.2304],[-0.9549,-0.297,-0.8277,-0.706],[-0.5008,-0.8656,-0.565,-0.8284]],"tone":"third"},{"type":"dots","points":[[0.8778,0.4791],[0.3585,0.9335],[0.2482,0.9687],[-0.4774,0.8787],[-0.6898,0.724],[-0.9992,-0.03954],[-0.9549,-0.297],[-0.5008,-0.8656]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"dots","points":[[4,1.485]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.872,0.4894,0.4463,0.8949],[0.1972,0.9804,-0.4121,0.9111],[-0.7492,0.6624,-0.9997,0.0237],[-0.9211,-0.3894,-0.5159,-0.8567]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.4463,0.8949,0.7923,0.7223],[0.1972,0.9804,0.006855,1.019],[-0.4121,0.9111,-0.1648,1.023],[-0.7492,0.6624,-0.9623,0.4213],[-0.9997,0.0237,-0.9942,0.2563],[-0.9211,-0.3894,-0.7673,-0.753],[-0.5159,-0.8567,-0.5471,-0.8378]],"tone":"third"},{"type":"dots","points":[[0.872,0.4894],[0.4463,0.8949],[0.1972,0.9804],[-0.4121,0.9111],[-0.7492,0.6624],[-0.9997,0.0237],[-0.9211,-0.3894],[-0.5159,-0.8567]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"dots","points":[[5,1.4]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.8704,0.4923,0.5238,0.8518],[0.1523,0.9883,-0.3539,0.9353],[-0.7963,0.6049,-0.997,0.078],[-0.8822,-0.4709,-0.5232,-0.8522]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.5238,0.8518,0.8296,0.6638],[0.1523,0.9883,-0.01195,1.014],[-0.3539,0.9353,-0.1376,1.017],[-0.7963,0.6049,-0.9622,0.3865],[-0.997,0.078,-0.9818,0.2719],[-0.8822,-0.4709,-0.7113,-0.7911]],"tone":"third"},{"type":"dots","points":[[0.8704,0.4923],[0.5238,0.8518],[0.1523,0.9883],[-0.3539,0.9353],[-0.7963,0.6049],[-0.997,0.078],[-0.8822,-0.4709],[-0.5232,-0.8522]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"dots","points":[[6,1.332]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.8723,0.4889,0.5919,0.806],[0.1137,0.9935,-0.3033,0.9529],[-0.8329,0.5534,-0.9924,0.1232],[-0.8402,-0.5422,-0.5242,-0.8516]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.8723,0.4889,0.8925,0.453],[0.5919,0.806,0.8605,0.6087],[0.1137,0.9935,-0.02566,1.009],[-0.3033,0.9529,-0.1179,1.012],[-0.8329,0.5534,-0.9606,0.3613],[-0.9924,0.1232,-0.9729,0.2805],[-0.8402,-0.5422,-0.6596,-0.8221],[-0.5242,-0.8516,-0.5063,-0.8626]],"tone":"third"},{"type":"dots","points":[[0.8723,0.4889],[0.5919,0.806],[0.1137,0.9935],[-0.3033,0.9529],[-0.8329,0.5534],[-0.9924,0.1232],[-0.8402,-0.5422],[-0.5242,-0.8516]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"dots","points":[[7,1.278]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.877,0.4804,0.6514,0.7587],[0.08102,0.9967,-0.2601,0.9656],[-0.8611,0.5084,-0.9872,0.1598],[-0.7968,-0.6042,-0.52,-0.8542]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.877,0.4804,0.9063,0.427],[0.6514,0.7587,0.8862,0.5571],[0.08102,0.9967,-0.03542,1.006],[-0.2601,0.9656,-0.1035,1.008],[-0.8611,0.5084,-0.9591,0.3424],[-0.9872,0.1598,-0.967,0.2843],[-0.7968,-0.6042,-0.6122,-0.8477],[-0.52,-0.8542,-0.4846,-0.8757]],"tone":"third"},{"type":"dots","points":[[0.877,0.4804],[0.6514,0.7587],[0.08102,0.9967],[-0.2601,0.9656],[-0.8611,0.5084],[-0.9872,0.1598],[-0.7968,-0.6042],[-0.52,-0.8542]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"dots","points":[[8,1.235]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.8839,0.4677,0.7032,0.711],[0.05373,0.9986,-0.2237,0.9747],[-0.8828,0.4698,-0.982,0.1887],[-0.7531,-0.6579,-0.5116,-0.8592]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.8839,0.4677,0.9195,0.4003],[0.7032,0.711,0.9076,0.5088],[0.05373,0.9986,-0.04213,1.004],[-0.2237,0.9747,-0.09275,1.005],[-0.8828,0.4698,-0.9584,0.3277],[-0.982,0.1887,-0.9635,0.285],[-0.7531,-0.6579,-0.5686,-0.869],[-0.5116,-0.8592,-0.4626,-0.8884]],"tone":"third"},{"type":"dots","points":[[0.8839,0.4677],[0.7032,0.711],[0.05373,0.9986],[-0.2237,0.9747],[-0.8828,0.4698],[-0.982,0.1887],[-0.7531,-0.6579],[-0.5116,-0.8592]],"tone":"main","big":true,"labels":["A","a","B","b","C","c","D","d"]},{"type":"dots","points":[[9,1.201]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.8922,0.4517,0.748,0.6637],[0.03128,0.9995,-0.1933,0.9811],[-0.8995,0.4368,-0.9775,0.2111],[-0.7099,-0.7044,-0.5,-0.866]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0.8922,0.4517,0.9318,0.3735],[0.748,0.6637,0.9254,0.4638],[0.03128,0.9995,-0.04647,1.002],[-0.1933,0.9811,-0.08433,1.003],[-0.8995,0.4368,-0.9584,0.3156],[-0.9775,0.2111,-0.9618,0.2836],[-0.7099,-0.7044,-0.5287,-0.887],[-0.5,-0.866,-0.4404,-0.9004]],"tone":"third"},{"type":"dots","points":[[0.8922,0.4517],[0.748,0.6637],[0.03128,0.9995],[-0.8995,0.4368],[-0.7099,-0.7044],[-0.5,-0.866]],"tone":"main","big":true,"labels":["A","a","B","C","D","d"]},{"type":"dots","points":[[-0.1933,0.9811],[-0.9775,0.2111]],"tone":"main","big":true},{"type":"dots","points":[[10,1.174]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 0: partners have mean cosine 0.15, strangers 0.04. View B gets the strongest push.","hi-Latn":"Step 0: saathiyon ka mean cosine 0.15, anjaanon ka 0.04. View B ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,2,3],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,8.015],"marks":[4,5],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"7.286","tone":"bad"},{"label":"Partners","value":"0.15","tone":"second"},{"label":"Strangers","value":"0.04","tone":"mute"}]},{"caption":{"en":"Step 1: partners have mean cosine 0.70, strangers 0.04. View c gets the strongest push.","hi-Latn":"Step 1: saathiyon ka mean cosine 0.70, anjaanon ka 0.04. View c ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,6,7,8],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,8.015],"marks":[4,9],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"2.301","tone":"bad"},{"label":"Partners","value":"0.70","tone":"second"},{"label":"Strangers","value":"0.04","tone":"mute"}]},{"caption":{"en":"Step 2: partners have mean cosine 0.91, strangers 0.03. View a gets the strongest push.","hi-Latn":"Step 2: saathiyon ka mean cosine 0.91, anjaanon ka 0.03. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,10,11,12,13],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,8.015],"marks":[4,14],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.296","tone":"bad"},{"label":"Partners","value":"0.91","tone":"second"},{"label":"Strangers","value":"0.03","tone":"mute"}]},{"caption":{"en":"Step 3: partners have mean cosine 0.96, strangers 0.01. View a gets the strongest push.","hi-Latn":"Step 3: saathiyon ka mean cosine 0.96, anjaanon ka 0.01. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,15,16,17,18],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,8.015],"marks":[4,19],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.113","tone":"bad"},{"label":"Partners","value":"0.96","tone":"second"},{"label":"Strangers","value":"0.01","tone":"mute"}]},{"caption":{"en":"Step 4: partners have mean cosine 0.97, strangers -0.00. View a gets the strongest push.","hi-Latn":"Step 4: saathiyon ka mean cosine 0.97, anjaanon ka -0.00. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,20,21,22,23],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,8.015],"marks":[4,24],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.081","tone":"bad"},{"label":"Partners","value":"0.97","tone":"second"},{"label":"Strangers","value":"-0.00","tone":"mute"}]},{"caption":{"en":"Step 5: partners have mean cosine 0.97, strangers -0.01. View a gets the strongest push.","hi-Latn":"Step 5: saathiyon ka mean cosine 0.97, anjaanon ka -0.01. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,25,26,27,28],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,8.015],"marks":[4,29],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.066","tone":"bad"},{"label":"Partners","value":"0.97","tone":"second"},{"label":"Strangers","value":"-0.01","tone":"mute"}]},{"caption":{"en":"Step 6: partners have mean cosine 0.98, strangers -0.02. View a gets the strongest push.","hi-Latn":"Step 6: saathiyon ka mean cosine 0.98, anjaanon ka -0.02. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,30,31,32,33],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,8.015],"marks":[4,34],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.057","tone":"bad"},{"label":"Partners","value":"0.98","tone":"second"},{"label":"Strangers","value":"-0.02","tone":"mute"}]},{"caption":{"en":"Step 7: partners have mean cosine 0.98, strangers -0.02. View a gets the strongest push.","hi-Latn":"Step 7: saathiyon ka mean cosine 0.98, anjaanon ka -0.02. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,35,36,37,38],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,8.015],"marks":[4,39],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.051","tone":"bad"},{"label":"Partners","value":"0.98","tone":"second"},{"label":"Strangers","value":"-0.02","tone":"mute"}]},{"caption":{"en":"Step 8: partners have mean cosine 0.98, strangers -0.03. View a gets the strongest push.","hi-Latn":"Step 8: saathiyon ka mean cosine 0.98, anjaanon ka -0.03. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,40,41,42,43],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,8.015],"marks":[4,44],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.046","tone":"bad"},{"label":"Partners","value":"0.98","tone":"second"},{"label":"Strangers","value":"-0.03","tone":"mute"}]},{"caption":{"en":"Step 9: partners have mean cosine 0.98, strangers -0.03. View a gets the strongest push.","hi-Latn":"Step 9: saathiyon ka mean cosine 0.98, anjaanon ka -0.03. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,45,46,47,48],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,8.015],"marks":[4,49],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.043","tone":"bad"},{"label":"Partners","value":"0.98","tone":"second"},{"label":"Strangers","value":"-0.03","tone":"mute"}]},{"caption":{"en":"Step 10: partners have mean cosine 0.99, strangers -0.04. View a gets the strongest push.","hi-Latn":"Step 10: saathiyon ka mean cosine 0.99, anjaanon ka -0.04. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,50,51,52,53],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,8.015],"marks":[4,54],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.040","tone":"bad"},{"label":"Partners","value":"0.99","tone":"second"},{"label":"Strangers","value":"-0.04","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Step 0: partners have mean cosine 0.15, strangers 0.04. View c gets the strongest push.","hi-Latn":"Step 0: saathiyon ka mean cosine 0.15, anjaanon ka 0.04. View c ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,55,3],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,3.333],"marks":[56,57],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"3.030","tone":"bad"},{"label":"Partners","value":"0.15","tone":"second"},{"label":"Strangers","value":"0.04","tone":"mute"}]},{"caption":{"en":"Step 1: partners have mean cosine 0.48, strangers 0.04. View C gets the strongest push.","hi-Latn":"Step 1: saathiyon ka mean cosine 0.48, anjaanon ka 0.04. View C ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,58,59,60],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,3.333],"marks":[56,61],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"2.029","tone":"bad"},{"label":"Partners","value":"0.48","tone":"second"},{"label":"Strangers","value":"0.04","tone":"mute"}]},{"caption":{"en":"Step 2: partners have mean cosine 0.71, strangers 0.02. View c gets the strongest push.","hi-Latn":"Step 2: saathiyon ka mean cosine 0.71, anjaanon ka 0.02. View c ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,62,63,64],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,3.333],"marks":[56,65],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"1.320","tone":"bad"},{"label":"Partners","value":"0.71","tone":"second"},{"label":"Strangers","value":"0.02","tone":"mute"}]},{"caption":{"en":"Step 3: partners have mean cosine 0.85, strangers -0.01. View D gets the strongest push.","hi-Latn":"Step 3: saathiyon ka mean cosine 0.85, anjaanon ka -0.01. View D ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,66,67,68],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,3.333],"marks":[56,69],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.894","tone":"bad"},{"label":"Partners","value":"0.85","tone":"second"},{"label":"Strangers","value":"-0.01","tone":"mute"}]},{"caption":{"en":"Step 4: partners have mean cosine 0.92, strangers -0.03. View a gets the strongest push.","hi-Latn":"Step 4: saathiyon ka mean cosine 0.92, anjaanon ka -0.03. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,70,71,72],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,3.333],"marks":[56,73],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.669","tone":"bad"},{"label":"Partners","value":"0.92","tone":"second"},{"label":"Strangers","value":"-0.03","tone":"mute"}]},{"caption":{"en":"Step 5: partners have mean cosine 0.95, strangers -0.06. View a gets the strongest push.","hi-Latn":"Step 5: saathiyon ka mean cosine 0.95, anjaanon ka -0.06. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,74,75,76,77],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,3.333],"marks":[56,78],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.551","tone":"bad"},{"label":"Partners","value":"0.95","tone":"second"},{"label":"Strangers","value":"-0.06","tone":"mute"}]},{"caption":{"en":"Step 6: partners have mean cosine 0.97, strangers -0.09. View a gets the strongest push.","hi-Latn":"Step 6: saathiyon ka mean cosine 0.97, anjaanon ka -0.09. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,79,80,81,82],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,3.333],"marks":[56,83],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.483","tone":"bad"},{"label":"Partners","value":"0.97","tone":"second"},{"label":"Strangers","value":"-0.09","tone":"mute"}]},{"caption":{"en":"Step 7: partners have mean cosine 0.98, strangers -0.11. View a gets the strongest push.","hi-Latn":"Step 7: saathiyon ka mean cosine 0.98, anjaanon ka -0.11. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,84,85,86,87],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,3.333],"marks":[56,88],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.438","tone":"bad"},{"label":"Partners","value":"0.98","tone":"second"},{"label":"Strangers","value":"-0.11","tone":"mute"}]},{"caption":{"en":"Step 8: partners have mean cosine 0.99, strangers -0.13. View a gets the strongest push.","hi-Latn":"Step 8: saathiyon ka mean cosine 0.99, anjaanon ka -0.13. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,89,90,91,92],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,3.333],"marks":[56,93],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.405","tone":"bad"},{"label":"Partners","value":"0.99","tone":"second"},{"label":"Strangers","value":"-0.13","tone":"mute"}]},{"caption":{"en":"Step 9: partners have mean cosine 0.99, strangers -0.15. View a gets the strongest push.","hi-Latn":"Step 9: saathiyon ka mean cosine 0.99, anjaanon ka -0.15. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,94,95,96,97],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,3.333],"marks":[56,98],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.378","tone":"bad"},{"label":"Partners","value":"0.99","tone":"second"},{"label":"Strangers","value":"-0.15","tone":"mute"}]},{"caption":{"en":"Step 10: partners have mean cosine 0.99, strangers -0.17. View a gets the strongest push.","hi-Latn":"Step 10: saathiyon ka mean cosine 0.99, anjaanon ka -0.17. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,99,100,101,102],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,3.333],"marks":[56,103],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"0.356","tone":"bad"},{"label":"Partners","value":"0.99","tone":"second"},{"label":"Strangers","value":"-0.17","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Step 0: partners have mean cosine 0.15, strangers 0.04. View D gets the strongest push.","hi-Latn":"Step 0: saathiyon ka mean cosine 0.15, anjaanon ka 0.04. View D ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,1,104,3],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,2.223],"marks":[105,106],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"2.021","tone":"bad"},{"label":"Partners","value":"0.15","tone":"second"},{"label":"Strangers","value":"0.04","tone":"mute"}]},{"caption":{"en":"Step 1: partners have mean cosine 0.33, strangers 0.03. View D gets the strongest push.","hi-Latn":"Step 1: saathiyon ka mean cosine 0.33, anjaanon ka 0.03. View D ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,107,108,109],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,2.223],"marks":[105,110],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"1.862","tone":"bad"},{"label":"Partners","value":"0.33","tone":"second"},{"label":"Strangers","value":"0.03","tone":"mute"}]},{"caption":{"en":"Step 2: partners have mean cosine 0.48, strangers 0.01. View D gets the strongest push.","hi-Latn":"Step 2: saathiyon ka mean cosine 0.48, anjaanon ka 0.01. View D ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,111,112,113],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,2.223],"marks":[105,114],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"1.717","tone":"bad"},{"label":"Partners","value":"0.48","tone":"second"},{"label":"Strangers","value":"0.01","tone":"mute"}]},{"caption":{"en":"Step 3: partners have mean cosine 0.62, strangers -0.01. View D gets the strongest push.","hi-Latn":"Step 3: saathiyon ka mean cosine 0.62, anjaanon ka -0.01. View D ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,115,116,117],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,2.223],"marks":[105,118],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"1.591","tone":"bad"},{"label":"Partners","value":"0.62","tone":"second"},{"label":"Strangers","value":"-0.01","tone":"mute"}]},{"caption":{"en":"Step 4: partners have mean cosine 0.72, strangers -0.03. View D gets the strongest push.","hi-Latn":"Step 4: saathiyon ka mean cosine 0.72, anjaanon ka -0.03. View D ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,119,120,121],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,2.223],"marks":[105,122],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"1.485","tone":"bad"},{"label":"Partners","value":"0.72","tone":"second"},{"label":"Strangers","value":"-0.03","tone":"mute"}]},{"caption":{"en":"Step 5: partners have mean cosine 0.80, strangers -0.06. View D gets the strongest push.","hi-Latn":"Step 5: saathiyon ka mean cosine 0.80, anjaanon ka -0.06. View D ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,123,124,125],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,2.223],"marks":[105,126],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"1.400","tone":"bad"},{"label":"Partners","value":"0.80","tone":"second"},{"label":"Strangers","value":"-0.06","tone":"mute"}]},{"caption":{"en":"Step 6: partners have mean cosine 0.86, strangers -0.08. View D gets the strongest push.","hi-Latn":"Step 6: saathiyon ka mean cosine 0.86, anjaanon ka -0.08. View D ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,127,128,129],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,2.223],"marks":[105,130],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"1.332","tone":"bad"},{"label":"Partners","value":"0.86","tone":"second"},{"label":"Strangers","value":"-0.08","tone":"mute"}]},{"caption":{"en":"Step 7: partners have mean cosine 0.90, strangers -0.11. View a gets the strongest push.","hi-Latn":"Step 7: saathiyon ka mean cosine 0.90, anjaanon ka -0.11. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,131,132,133],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,2.223],"marks":[105,134],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"1.278","tone":"bad"},{"label":"Partners","value":"0.90","tone":"second"},{"label":"Strangers","value":"-0.11","tone":"mute"}]},{"caption":{"en":"Step 8: partners have mean cosine 0.93, strangers -0.13. View a gets the strongest push.","hi-Latn":"Step 8: saathiyon ka mean cosine 0.93, anjaanon ka -0.13. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,135,136,137],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,2.223],"marks":[105,138],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"1.235","tone":"bad"},{"label":"Partners","value":"0.93","tone":"second"},{"label":"Strangers","value":"-0.13","tone":"mute"}]},{"caption":{"en":"Step 9: partners have mean cosine 0.96, strangers -0.16. View a gets the strongest push.","hi-Latn":"Step 9: saathiyon ka mean cosine 0.96, anjaanon ka -0.16. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,139,140,141],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,2.223],"marks":[105,142],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"1.201","tone":"bad"},{"label":"Partners","value":"0.96","tone":"second"},{"label":"Strangers","value":"-0.16","tone":"mute"}]},{"caption":{"en":"Step 10: partners have mean cosine 0.97, strangers -0.18. View a gets the strongest push.","hi-Latn":"Step 10: saathiyon ka mean cosine 0.97, anjaanon ka -0.18. View a ko sabse tez dhakka lagta hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,143,144,145,146],"xLabel":"z, number 1","yLabel":"z, number 2","equal":true,"title":{"en":"Views as unit rows","hi-Latn":"Views, unit rows ki tarah"}},{"type":"plot","x":[0,10],"y":[0,2.223],"marks":[105,147],"xLabel":"step","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Loss","value":"1.174","tone":"bad"},{"label":"Partners","value":"0.97","tone":"second"},{"label":"Strangers","value":"-0.18","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the gradient of the two-view contrastive loss for the raw rows?",
+    "back": "With shares P (no self), the unit rows get ((P + P transposed) z - 2 z of the partner) / (n T). Then drop the part along z and divide by the raw length. Each view counts as one who looks and as one who is looked at."
+  },
+  "related": [
+    "ml-photo-meets-caption-zero-shot",
+    "ml-queue-of-old-keys",
+    "ml-centre-that-stops-collapse"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek khet ke do views paas aate hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `n`, `D` aur `T`; ek line mein `mate` ki `n` values, rows 0 se gini hui; phir `n` lines mein `x` ki ek ek row ke `D` numbers.",
+      "output_format": "Har case ke liye pehle loss ki ek line, phir `n` lines mein gradient ke `D` numbers. Sab 6 decimals ke saath; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `2 ≤ n ≤ 400`, `n` even hai\n- `1 ≤ D ≤ 32`\n- `0.001 ≤ T ≤ 10`\n- `x` ka har number: `-100 ≤ value ≤ 100`\n- `x` ki har row ki length kam se kam `0.05` hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do views hamesha hote hain. Theek do hon to loss aur poora gradient 0 hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Do kadam mein chalo: pehle unit rows `z` ke saath loss kaise badalta hai, phir raw row `x` ke saath unit row kaise badalti hai.",
+        "`P[i][j]` wo share hai jo view `i` view `j` ko deta hai, khud ke liye 0. `i` aur `j` ke score ke liye loss ka badlaav hai share, minus 1 agar wo saathi hain. `z` ki row `a` in scores se table ki row mein bhi milti hai aur column mein bhi.",
+        "Raw row lambi ho jaaye to bhi disha wahi rehti hai, isliye gradient ka `z` ki disha wala hissa hatana hai. `z` guna uska gradient se dot product ghatao, aur jo bache use raw row ki length se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Table ke har ek number ke liye uske chhote badlaav ka peecha karo: unit row, scores aur har view ke loss tak, ek ek karke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shares ki ek table P se sab milta hai: unit rows ka gradient hai (P + uska transpose) guna z, minus saathi ka do guna, n T se divide; phir z ki disha wala hissa hatao aur raw length se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Unit rows ki tarah views (1, 0), (0, 1), (0.6, 0.8) aur (-0.8, 0.6) hain. View 0 ke cosines baaki sab ke saath 0, 0.6 aur -0.8 hain, aur uska saathi view 2 hai jiska 0.6 hai, isliye uska apna loss lagbhag 0.58 hai. Uski raw row 2 lambi hai, isse gradient aadha ho jaata hai; pehli row ka doosra number badhao to wo view 2 ke paas aati hai."
+            },
+            {
+              "explanation": "Case 1 mein sirf do views hain, isliye sum mein saathi akela hai: loss 0 aur dhakka kuch nahi. Case 2 mein har row mein ek number hai, uski unit row 1 ya -1 hai aur chhota badlaav use nahi ghumata: gradient 0 hai, jabki loss 0 nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar kheton ke aath views ek circle par dots hain, saathi dashed line se jude hain. Har step mein arrows dikhate hain ki kaunsa view kidhar dhakela jaata hai; saathi paas aate hain aur khet phailte hain. Slider temperature set karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Do views wale contrastive loss ka raw rows ke liye gradient kya hai?",
+        "back": "Shares P (khud ke bina) ho to unit rows ko milta hai ((P + P transpose) z - 2 guna saathi ka z) / (n T). Phir z ki disha wala hissa hatao aur raw length se divide karo. Har view dekhne wala bhi hai aur dekha jaane wala bhi."
+      }
+    }
+  }
+}

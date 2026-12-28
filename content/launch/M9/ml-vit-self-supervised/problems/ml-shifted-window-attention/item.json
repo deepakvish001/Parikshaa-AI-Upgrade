@@ -1,0 +1,469 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shifted-window-attention",
+  "version": 1,
+  "title": "Tiles talk only inside their own fence",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2090,
+  "tags": {
+    "topics": [
+      "numpy",
+      "window-attention",
+      "position-bias"
+    ],
+    "patterns": [
+      "reshape",
+      "cyclic-shift",
+      "masking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the shifted window attention of the Swin Transformer (Liu and others, 2021), here told by the lines that cut the photo.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Vision transformers and self-supervision",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `H`, `W`, `D`, `d`; a line with `mh`, `mw`, `sh`, `sw`; `H · W` lines with the `D` numbers of a tile, row by row from the top and from left to right; then for each of `WQ`, `WK` and `WV` `D` lines with `d` numbers; then `2·mh - 1` lines with the `2·mw - 1` numbers of `bias`.",
+  "output_format": "For every case `H · W` lines in the same order of tiles, each with the `d` numbers of its output with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ H, W ≤ 64`, `1 ≤ D, d ≤ 8`\n- `1 ≤ mh, mw ≤ 8`, `H` is a multiple of `mh` and `W` of `mw`\n- `0 ≤ sh < mh`, `0 ≤ sw < mw`\n- every number of the tables: `-50 ≤ value ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "mh",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "mw",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one tile. A tile alone in its piece gets its own value.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-fence-at-the-border.py"
+      },
+      "expect": "WA",
+      "why": "Moves the grid round but lets the tiles of opposite borders talk, though they are far apart on the photo."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-distance-the-other-way.py"
+      },
+      "expect": "WA",
+      "why": "Takes the place of the answering tile minus the asking one, so the bias for left is used for right."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-moves-back.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the outputs in the moved grid, so each one stands at the place of another tile."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minus-a-hundred.py"
+      },
+      "expect": "WA",
+      "why": "Lowers a forbidden score by 100 only; with scores in the thousands the forbidden tile still wins."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-exp.py"
+      },
+      "expect": "WA",
+      "why": "Takes the exponential of scores in the thousands, which overflows to infinity."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 4 1 1\n2 2 0 1\n1\n2\n4\n8\n3\n5\n7\n9\n0\n0\n1\n0 0 0\n0 0 0\n0 0 0\n",
+          "expected": "2.000000\n4.500000\n4.500000\n8.500000\n2.000000\n4.500000\n4.500000\n8.500000\n",
+          "explanation": "All scores are 0, so each output is the plain mean of its piece. The fences stand left of columns 1 and 3, so the pieces are column 0 with 1 and 3, columns 1 and 2 with 2, 4, 5 and 7, and column 3 with 8 and 9. The means are 2, 4.5 and 8.5."
+        },
+        {
+          "input": "1\n1 4 1 1\n1 2 0 0\n1\n2\n0\n4\n0\n0\n1\n2 0 -1\n",
+          "expected": "1.880797\n1.731059\n3.523188\n2.924234\n",
+          "explanation": "The windows are the tiles 0, 1 and the tiles 2, 3. Tile 0 asks tile 1 at distance -1 with the bias 2, so it mostly takes the value 2. Tile 1 asks tile 0 at distance 1 with the bias -1, so it mostly keeps its own 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1 1 0 0\n3\n1\n2\n-4\n5\n",
+          "note": "one tile"
+        },
+        {
+          "input": "1\n2 1 1 1\n2 1 1 0\n3\n-2\n1\n1\n1\n9\n0\n-9\n",
+          "note": "one window, two tiles above each other, cut apart by the shift"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 1\n1 1 0 0\n1 2\n3 4\n5 6\n-1 0\n0 -1\n2 2\n50\n50\n-50\n50\n1\n10\n50\n",
+          "note": "windows of one tile: every tile keeps its own value"
+        },
+        {
+          "input": "1\n1 4 1 1\n1 4 0 2\n50\n-50\n49\n50\n50\n50\n2\n1 2 3 4 5 6 7\n",
+          "note": "the largest numbers: scores far beyond what the exponential can hold"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 6 1 1\n1 3 0 1\n30\n1\n2\n3\n1\n40\n5\n5\n1\n0 0 0 0 0\n",
+          "note": "the border tiles would win if they could be reached"
+        },
+        {
+          "input": "1\n2 2 1 2\n2 2 1 1\n1\n2\n3\n4\n1 0\n0 1\n1 -1\n1 2 3\n4 5 6\n7 8 9\n",
+          "note": "shift in both directions, one photo of one window: four pieces"
+        },
+        {
+          "input": "1\n2 6 1 1\n2 3 1 2\n1\n-1\n2\n0.5\n3\n1\n2\n1\n-2\n4\n0\n1\n0.5\n1\n2\n1 0 -1 0.5 2\n0 1 2 3 -1\n2 -2 0 1 1\n",
+          "note": "window wider than high, bias different in each direction"
+        },
+        {
+          "input": "1\n2 2 1 1\n2 2 0 0\n0\n0\n0\n0\n1\n1\n1\n3 2 1\n0 5 0\n1 2 3\n",
+          "note": "all tokens zero: only the bias decides, and the output is zero"
+        },
+        {
+          "input": "1\n4 3 1 1\n4 3 3 2\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n0.1\n0.1\n1\n0 1 0 2 0\n1 0 1 0 1\n0 2 0 1 0\n1 0 1 0 2\n0 1 0 1 0\n2 0 1 0 1\n0 1 2 1 0\n",
+          "note": "the largest shift: the first piece is one tile less than a window"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          8,
+          8,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          6,
+          9,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          15,
+          8,
+          8,
+          3,
+          2,
+          "still"
+        ],
+        [
+          14,
+          15,
+          8,
+          8,
+          2,
+          3,
+          "last"
+        ],
+        [
+          15,
+          15,
+          8,
+          8,
+          3,
+          3,
+          "hot"
+        ],
+        [
+          16,
+          15,
+          4,
+          8,
+          2,
+          2,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          64,
+          56,
+          8,
+          8,
+          "full"
+        ],
+        [
+          22,
+          2,
+          40,
+          48,
+          6,
+          8,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          12,
+          12,
+          12,
+          4,
+          4,
+          "hot"
+        ],
+        [
+          32,
+          10,
+          12,
+          12,
+          4,
+          3,
+          "last"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With shift 0 this is easy: cut the grid into equal windows and do the attention for all of them at once. How could you turn any other shift into that case?",
+    "Move the whole grid up by `sh` and left by `sw`, and let what falls off come back on the other side. Now the big pieces are whole windows, but the last windows hold tiles from several border pieces.",
+    "Give every tile the number of its piece before you move the grid, and move those numbers along. Inside a window, a score between two different piece numbers becomes minus infinity. At the end move the outputs back."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(H W mh mw d)",
+      "space": "O(H W d)",
+      "summary": "For each tile go through the whole photo, keep the tiles with no fence in between, and do its softmax alone."
+    },
+    {
+      "name": "optimal",
+      "time": "O(H W mh mw d)",
+      "space": "O(H W mh mw)",
+      "summary": "Move the grid round by the shift so that all windows are equal blocks, forbid pairs with different piece numbers, attend in all windows in one product, and move the result back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A photo of 6 rows and 9 columns of tiles, cut by fences into lettered pieces. One tile asks, the tiles it may ask are marked, and a second grid shows how much each of them counts. A slider moves the fences.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"shift","kind":"slider","label":{"en":"Shift of the fences","hi-Latn":"Baad ka shift"},"values":["0","1","2"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Shift 0: the tile in row 1, column 1 is in piece A, 3 by 3 tiles. It counts row 0, column 0 most: 0.22.","hi-Latn":"Shift 0: row 1, column 1 ki tile tukde A mein hai, 3 x 3 tiles. Sabse zyada row 0, column 0 ko ginti hai: 0.22."},"panels":[{"type":"cells","rows":[["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"]],"tones":[["second","second","second",null,null,null,null,null,null],["second","main","second",null,null,null,null,null,null],["second","second","second",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[["0.22","0.05","0.14",null,null,null,null,null,null],["0.02","0.16","0.16",null,null,null,null,null,null],["0.09","0.07","0.08",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["good","second","second",null,null,null,null,null,null],["second","second","second",null,null,null,null,null,null],["second","second","second",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"6"},{"label":"May ask","value":"9 tiles","tone":"second"},{"label":"Largest weight","value":"0.22","tone":"good"}]},{"caption":{"en":"Shift 0: the tile in row 1, column 4 is in piece B, 3 by 3 tiles. It counts row 1, column 5 most: 0.22.","hi-Latn":"Shift 0: row 1, column 4 ki tile tukde B mein hai, 3 x 3 tiles. Sabse zyada row 1, column 5 ko ginti hai: 0.22."},"panels":[{"type":"cells","rows":[["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"]],"tones":[[null,null,null,"second","second","second",null,null,null],[null,null,null,"second","main","second",null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,"0.08","0.12","0.05",null,null,null],[null,null,null,"0.06","0.19","0.22",null,null,null],[null,null,null,"0.10","0.10","0.06",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,"second","second","second",null,null,null],[null,null,null,"second","second","good",null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"6"},{"label":"May ask","value":"9 tiles","tone":"second"},{"label":"Largest weight","value":"0.22","tone":"good"}]},{"caption":{"en":"Shift 0: the tile in row 1, column 8 is in piece C, 3 by 3 tiles. It counts row 2, column 7 most: 0.17.","hi-Latn":"Shift 0: row 1, column 8 ki tile tukde C mein hai, 3 x 3 tiles. Sabse zyada row 2, column 7 ko ginti hai: 0.17."},"panels":[{"type":"cells","rows":[["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"]],"tones":[[null,null,null,null,null,null,"second","second","second"],[null,null,null,null,null,null,"second","second","main"],[null,null,null,null,null,null,"second","second","second"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,"0.06","0.06","0.11"],[null,null,null,null,null,null,"0.12","0.14","0.15"],[null,null,null,null,null,null,"0.05","0.17","0.14"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,"second","second","second"],[null,null,null,null,null,null,"second","second","second"],[null,null,null,null,null,null,"second","good","second"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"6"},{"label":"May ask","value":"9 tiles","tone":"second"},{"label":"Largest weight","value":"0.17","tone":"good"}]},{"caption":{"en":"Shift 0: the tile in row 0, column 0 is in piece A, 3 by 3 tiles. It counts row 1, column 0 most: 0.51.","hi-Latn":"Shift 0: row 0, column 0 ki tile tukde A mein hai, 3 x 3 tiles. Sabse zyada row 1, column 0 ko ginti hai: 0.51."},"panels":[{"type":"cells","rows":[["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"]],"tones":[["main","second","second",null,null,null,null,null,null],["second","second","second",null,null,null,null,null,null],["second","second","second",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[["0.01","0.12","0.02",null,null,null,null,null,null],["0.51","0.05","0.01",null,null,null,null,null,null],["0.10","0.16","0.01",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["second","second","second",null,null,null,null,null,null],["good","second","second",null,null,null,null,null,null],["second","second","second",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"6"},{"label":"May ask","value":"9 tiles","tone":"second"},{"label":"Largest weight","value":"0.51","tone":"good"}]},{"caption":{"en":"Shift 0: the tile in row 3, column 0 is in piece D, 3 by 3 tiles. It counts row 4, column 1 most: 0.72.","hi-Latn":"Shift 0: row 3, column 0 ki tile tukde D mein hai, 3 x 3 tiles. Sabse zyada row 4, column 1 ko ginti hai: 0.72."},"panels":[{"type":"cells","rows":[["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["main","second","second",null,null,null,null,null,null],["second","second","second",null,null,null,null,null,null],["second","second","second",null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["0.00","0.00","0.04",null,null,null,null,null,null],["0.00","0.72","0.00",null,null,null,null,null,null],["0.21","0.01","0.00",null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["second","second","second",null,null,null,null,null,null],["second","good","second",null,null,null,null,null,null],["second","second","second",null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"6"},{"label":"May ask","value":"9 tiles","tone":"second"},{"label":"Largest weight","value":"0.72","tone":"good"}]},{"caption":{"en":"Shift 0: the tile in row 3, column 5 is in piece E, 3 by 3 tiles. It counts row 5, column 4 most: 0.21.","hi-Latn":"Shift 0: row 3, column 5 ki tile tukde E mein hai, 3 x 3 tiles. Sabse zyada row 5, column 4 ko ginti hai: 0.21."},"panels":[{"type":"cells","rows":[["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"second","second","main",null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,"second","second","second",null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"0.17","0.04","0.17",null,null,null],[null,null,null,"0.07","0.13","0.11",null,null,null],[null,null,null,"0.06","0.21","0.05",null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,"second","good","second",null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"6"},{"label":"May ask","value":"9 tiles","tone":"second"},{"label":"Largest weight","value":"0.21","tone":"good"}]},{"caption":{"en":"Shift 0: the tile in row 5, column 5 is in piece E, 3 by 3 tiles. It counts row 5, column 4 most: 0.45.","hi-Latn":"Shift 0: row 5, column 5 ki tile tukde E mein hai, 3 x 3 tiles. Sabse zyada row 5, column 4 ko ginti hai: 0.45."},"panels":[{"type":"cells","rows":[["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,"second","second","main",null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"0.15","0.01","0.04",null,null,null],[null,null,null,"0.08","0.12","0.05",null,null,null],[null,null,null,"0.06","0.45","0.03",null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,"second","good","second",null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"6"},{"label":"May ask","value":"9 tiles","tone":"second"},{"label":"Largest weight","value":"0.45","tone":"good"}]},{"caption":{"en":"Shift 0: the tile in row 5, column 8 is in piece F, 3 by 3 tiles. It counts row 4, column 7 most: 0.37.","hi-Latn":"Shift 0: row 5, column 8 ki tile tukde F mein hai, 3 x 3 tiles. Sabse zyada row 4, column 7 ko ginti hai: 0.37."},"panels":[{"type":"cells","rows":[["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["A","A","A","B","B","B","C","C","C"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"],["D","D","D","E","E","E","F","F","F"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"second","second","second"],[null,null,null,null,null,null,"second","second","second"],[null,null,null,null,null,null,"second","second","main"]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"0.07","0.06","0.14"],[null,null,null,null,null,null,"0.04","0.37","0.09"],[null,null,null,null,null,null,"0.09","0.01","0.14"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"second","second","second"],[null,null,null,null,null,null,"second","good","second"],[null,null,null,null,null,null,"second","second","second"]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"6"},{"label":"May ask","value":"9 tiles","tone":"second"},{"label":"Largest weight","value":"0.37","tone":"good"}]}]},{"frames":[{"caption":{"en":"Shift 1: the tile in row 1, column 1 is in piece F, 3 by 3 tiles. It counts row 1, column 1 most: 0.19.","hi-Latn":"Shift 1: row 1, column 1 ki tile tukde F mein hai, 3 x 3 tiles. Sabse zyada row 1, column 1 ko ginti hai: 0.19."},"panels":[{"type":"cells","rows":[["A","B","B","B","C","C","C","D","D"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["I","J","J","J","K","K","K","L","L"],["I","J","J","J","K","K","K","L","L"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,"main","second","second",null,null,null,null,null],[null,"second","second","second",null,null,null,null,null],[null,"second","second","second",null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],[null,"0.19","0.19","0.19",null,null,null,null,null],[null,"0.09","0.09","0.05",null,null,null,null,null],[null,"0.08","0.05","0.06",null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,"good","second","second",null,null,null,null,null],[null,"second","second","second",null,null,null,null,null],[null,"second","second","second",null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"9 tiles","tone":"second"},{"label":"Largest weight","value":"0.19","tone":"good"}]},{"caption":{"en":"Shift 1: the tile in row 1, column 4 is in piece G, 3 by 3 tiles. It counts row 1, column 6 most: 0.31.","hi-Latn":"Shift 1: row 1, column 4 ki tile tukde G mein hai, 3 x 3 tiles. Sabse zyada row 1, column 6 ko ginti hai: 0.31."},"panels":[{"type":"cells","rows":[["A","B","B","B","C","C","C","D","D"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["I","J","J","J","K","K","K","L","L"],["I","J","J","J","K","K","K","L","L"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main","second","second",null,null],[null,null,null,null,"second","second","second",null,null],[null,null,null,null,"second","second","second",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,"0.16","0.19","0.31",null,null],[null,null,null,null,"0.09","0.05","0.04",null,null],[null,null,null,null,"0.02","0.07","0.07",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,"second","second","good",null,null],[null,null,null,null,"second","second","second",null,null],[null,null,null,null,"second","second","second",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"9 tiles","tone":"second"},{"label":"Largest weight","value":"0.31","tone":"good"}]},{"caption":{"en":"Shift 1: the tile in row 1, column 8 is in piece H, 3 by 2 tiles. It counts row 2, column 7 most: 0.23.","hi-Latn":"Shift 1: row 1, column 8 ki tile tukde H mein hai, 3 x 2 tiles. Sabse zyada row 2, column 7 ko ginti hai: 0.23."},"panels":[{"type":"cells","rows":[["A","B","B","B","C","C","C","D","D"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["I","J","J","J","K","K","K","L","L"],["I","J","J","J","K","K","K","L","L"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"second","main"],[null,null,null,null,null,null,null,"second","second"],[null,null,null,null,null,null,null,"second","second"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"0.19","0.20"],[null,null,null,null,null,null,null,"0.23","0.19"],[null,null,null,null,null,null,null,"0.10","0.10"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"second","second"],[null,null,null,null,null,null,null,"good","second"],[null,null,null,null,null,null,null,"second","second"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"6 tiles","tone":"second"},{"label":"Largest weight","value":"0.23","tone":"good"}]},{"caption":{"en":"Shift 1: the tile in row 0, column 0 is in piece A, 1 by 1 tiles. It counts row 0, column 0 most: 1.00.","hi-Latn":"Shift 1: row 0, column 0 ki tile tukde A mein hai, 1 x 1 tiles. Sabse zyada row 0, column 0 ko ginti hai: 1.00."},"panels":[{"type":"cells","rows":[["A","B","B","B","C","C","C","D","D"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["I","J","J","J","K","K","K","L","L"],["I","J","J","J","K","K","K","L","L"]],"tones":[["main",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"1 tiles","tone":"second"},{"label":"Largest weight","value":"1.00","tone":"good"}]},{"caption":{"en":"Shift 1: the tile in row 3, column 0 is in piece E, 3 by 1 tiles. It counts row 3, column 0 most: 0.51.","hi-Latn":"Shift 1: row 3, column 0 ki tile tukde E mein hai, 3 x 1 tiles. Sabse zyada row 3, column 0 ko ginti hai: 0.51."},"panels":[{"type":"cells","rows":[["A","B","B","B","C","C","C","D","D"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["I","J","J","J","K","K","K","L","L"],["I","J","J","J","K","K","K","L","L"]],"tones":[[null,null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],["0.16",null,null,null,null,null,null,null,null],["0.33",null,null,null,null,null,null,null,null],["0.51",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"3 tiles","tone":"second"},{"label":"Largest weight","value":"0.51","tone":"good"}]},{"caption":{"en":"Shift 1: the tile in row 3, column 5 is in piece G, 3 by 3 tiles. It counts row 1, column 6 most: 0.20.","hi-Latn":"Shift 1: row 3, column 5 ki tile tukde G mein hai, 3 x 3 tiles. Sabse zyada row 1, column 6 ko ginti hai: 0.20."},"panels":[{"type":"cells","rows":[["A","B","B","B","C","C","C","D","D"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["I","J","J","J","K","K","K","L","L"],["I","J","J","J","K","K","K","L","L"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,"second","second","second",null,null],[null,null,null,null,"second","second","second",null,null],[null,null,null,null,"second","main","second",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,"0.06","0.15","0.20",null,null],[null,null,null,null,"0.08","0.07","0.06",null,null],[null,null,null,null,"0.04","0.16","0.18",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,"second","second","good",null,null],[null,null,null,null,"second","second","second",null,null],[null,null,null,null,"second","second","second",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"9 tiles","tone":"second"},{"label":"Largest weight","value":"0.20","tone":"good"}]},{"caption":{"en":"Shift 1: the tile in row 5, column 5 is in piece K, 2 by 3 tiles. It counts row 5, column 4 most: 0.59.","hi-Latn":"Shift 1: row 5, column 5 ki tile tukde K mein hai, 2 x 3 tiles. Sabse zyada row 5, column 4 ko ginti hai: 0.59."},"panels":[{"type":"cells","rows":[["A","B","B","B","C","C","C","D","D"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["I","J","J","J","K","K","K","L","L"],["I","J","J","J","K","K","K","L","L"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"second","second","second",null,null],[null,null,null,null,"second","main","second",null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"0.16","0.06","0.03",null,null],[null,null,null,null,"0.59","0.04","0.12",null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"second","second","second",null,null],[null,null,null,null,"good","second","second",null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"6 tiles","tone":"second"},{"label":"Largest weight","value":"0.59","tone":"good"}]},{"caption":{"en":"Shift 1: the tile in row 5, column 8 is in piece L, 2 by 2 tiles. It counts row 4, column 7 most: 0.60.","hi-Latn":"Shift 1: row 5, column 8 ki tile tukde L mein hai, 2 x 2 tiles. Sabse zyada row 4, column 7 ko ginti hai: 0.60."},"panels":[{"type":"cells","rows":[["A","B","B","B","C","C","C","D","D"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["E","F","F","F","G","G","G","H","H"],["I","J","J","J","K","K","K","L","L"],["I","J","J","J","K","K","K","L","L"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"second","second"],[null,null,null,null,null,null,null,"second","main"]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"0.60","0.14"],[null,null,null,null,null,null,null,"0.02","0.23"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"good","second"],[null,null,null,null,null,null,null,"second","second"]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"4 tiles","tone":"second"},{"label":"Largest weight","value":"0.60","tone":"good"}]}]},{"frames":[{"caption":{"en":"Shift 2: the tile in row 1, column 1 is in piece A, 2 by 2 tiles. It counts row 0, column 0 most: 0.48.","hi-Latn":"Shift 2: row 1, column 1 ki tile tukde A mein hai, 2 x 2 tiles. Sabse zyada row 0, column 0 ko ginti hai: 0.48."},"panels":[{"type":"cells","rows":[["A","A","B","B","B","C","C","C","D"],["A","A","B","B","B","C","C","C","D"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["I","I","J","J","J","K","K","K","L"]],"tones":[["second","second",null,null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[["0.48","0.11",null,null,null,null,null,null,null],["0.05","0.36",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["good","second",null,null,null,null,null,null,null],["second","second",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"4 tiles","tone":"second"},{"label":"Largest weight","value":"0.48","tone":"good"}]},{"caption":{"en":"Shift 2: the tile in row 1, column 4 is in piece B, 2 by 3 tiles. It counts row 1, column 4 most: 0.33.","hi-Latn":"Shift 2: row 1, column 4 ki tile tukde B mein hai, 2 x 3 tiles. Sabse zyada row 1, column 4 ko ginti hai: 0.33."},"panels":[{"type":"cells","rows":[["A","A","B","B","B","C","C","C","D"],["A","A","B","B","B","C","C","C","D"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["I","I","J","J","J","K","K","K","L"]],"tones":[[null,null,"second","second","second",null,null,null,null],[null,null,"second","second","main",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,"0.09","0.14","0.22",null,null,null,null],[null,null,"0.11","0.11","0.33",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,"second","second","second",null,null,null,null],[null,null,"second","second","good",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"6 tiles","tone":"second"},{"label":"Largest weight","value":"0.33","tone":"good"}]},{"caption":{"en":"Shift 2: the tile in row 1, column 8 is in piece D, 2 by 1 tiles. It counts row 1, column 8 most: 0.57.","hi-Latn":"Shift 2: row 1, column 8 ki tile tukde D mein hai, 2 x 1 tiles. Sabse zyada row 1, column 8 ko ginti hai: 0.57."},"panels":[{"type":"cells","rows":[["A","A","B","B","B","C","C","C","D"],["A","A","B","B","B","C","C","C","D"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["I","I","J","J","J","K","K","K","L"]],"tones":[[null,null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,"0.43"],[null,null,null,null,null,null,null,null,"0.57"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null,"good"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"2 tiles","tone":"second"},{"label":"Largest weight","value":"0.57","tone":"good"}]},{"caption":{"en":"Shift 2: the tile in row 0, column 0 is in piece A, 2 by 2 tiles. It counts row 1, column 0 most: 0.74.","hi-Latn":"Shift 2: row 0, column 0 ki tile tukde A mein hai, 2 x 2 tiles. Sabse zyada row 1, column 0 ko ginti hai: 0.74."},"panels":[{"type":"cells","rows":[["A","A","B","B","B","C","C","C","D"],["A","A","B","B","B","C","C","C","D"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["I","I","J","J","J","K","K","K","L"]],"tones":[["main","second",null,null,null,null,null,null,null],["second","second",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[["0.01","0.18",null,null,null,null,null,null,null],["0.74","0.08",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[["second","second",null,null,null,null,null,null,null],["good","second",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"4 tiles","tone":"second"},{"label":"Largest weight","value":"0.74","tone":"good"}]},{"caption":{"en":"Shift 2: the tile in row 3, column 0 is in piece E, 3 by 2 tiles. It counts row 4, column 1 most: 0.98.","hi-Latn":"Shift 2: row 3, column 0 ki tile tukde E mein hai, 3 x 2 tiles. Sabse zyada row 4, column 1 ko ginti hai: 0.98."},"panels":[{"type":"cells","rows":[["A","A","B","B","B","C","C","C","D"],["A","A","B","B","B","C","C","C","D"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["I","I","J","J","J","K","K","K","L"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["second","second",null,null,null,null,null,null,null],["main","second",null,null,null,null,null,null,null],["second","second",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["0.00","0.00",null,null,null,null,null,null,null],["0.01","0.00",null,null,null,null,null,null,null],["0.00","0.98",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["second","second",null,null,null,null,null,null,null],["second","second",null,null,null,null,null,null,null],["second","good",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"6 tiles","tone":"second"},{"label":"Largest weight","value":"0.98","tone":"good"}]},{"caption":{"en":"Shift 2: the tile in row 3, column 5 is in piece G, 3 by 3 tiles. It counts row 4, column 7 most: 0.22.","hi-Latn":"Shift 2: row 3, column 5 ki tile tukde G mein hai, 3 x 3 tiles. Sabse zyada row 4, column 7 ko ginti hai: 0.22."},"panels":[{"type":"cells","rows":[["A","A","B","B","B","C","C","C","D"],["A","A","B","B","B","C","C","C","D"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["I","I","J","J","J","K","K","K","L"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"second","second","second",null],[null,null,null,null,null,"main","second","second",null],[null,null,null,null,null,"second","second","second",null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"0.07","0.05","0.09",null],[null,null,null,null,null,"0.16","0.17","0.09",null],[null,null,null,null,null,"0.10","0.05","0.22",null],[null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"second","second","second",null],[null,null,null,null,null,"second","second","second",null],[null,null,null,null,null,"second","second","good",null],[null,null,null,null,null,null,null,null,null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"9 tiles","tone":"second"},{"label":"Largest weight","value":"0.22","tone":"good"}]},{"caption":{"en":"Shift 2: the tile in row 5, column 5 is in piece K, 1 by 3 tiles. It counts row 5, column 6 most: 0.71.","hi-Latn":"Shift 2: row 5, column 5 ki tile tukde K mein hai, 1 x 3 tiles. Sabse zyada row 5, column 6 ko ginti hai: 0.71."},"panels":[{"type":"cells","rows":[["A","A","B","B","B","C","C","C","D"],["A","A","B","B","B","C","C","C","D"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["I","I","J","J","J","K","K","K","L"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"main","second","second",null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"0.25","0.71","0.04",null]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"second","good","second",null]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"3 tiles","tone":"second"},{"label":"Largest weight","value":"0.71","tone":"good"}]},{"caption":{"en":"Shift 2: the tile in row 5, column 8 is in piece L, 1 by 1 tiles. It counts row 5, column 8 most: 1.00.","hi-Latn":"Shift 2: row 5, column 8 ki tile tukde L mein hai, 1 x 1 tiles. Sabse zyada row 5, column 8 ko ginti hai: 1.00."},"panels":[{"type":"cells","rows":[["A","A","B","B","B","C","C","C","D"],["A","A","B","B","B","C","C","C","D"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["E","E","F","F","F","G","G","G","H"],["I","I","J","J","J","K","K","K","L"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"main"]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Pieces of the photo","hi-Latn":"Photo ke tukde"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"1.00"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"good"]],"rowNames":["r0","r1","r2","r3","r4","r5"],"colNames":["c0","c1","c2","c3","c4","c5","c6","c7","c8"],"title":{"en":"Weights of the asking tile","hi-Latn":"Poochne wali tile ke weights"}}],"readouts":[{"label":"Pieces","value":"12"},{"label":"May ask","value":"1 tiles","tone":"second"},{"label":"Largest weight","value":"1.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How is attention in shifted windows computed without handling the small border pieces one by one?",
+    "back": "Roll the grid by the shift, so all windows are equal blocks. Border blocks now mix tiles that are far apart: set scores between different piece numbers to minus infinity. Attend, then roll back."
+  },
+  "related": [
+    "ml-one-token-reads-all",
+    "ml-stretch-position-grid",
+    "ml-cut-photo-into-tiles"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tiles sirf apni baad ke andar baat karti hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `H`, `W`, `D`, `d`; ek line mein `mh`, `mw`, `sh`, `sw`; `H · W` lines mein ek ek tile ke `D` numbers, upar se row by row aur baayein se daayein; phir `WQ`, `WK` aur `WV` mein se har ek ki `D` lines jinmein `d` numbers hain; phir `2·mh - 1` lines mein `bias` ke `2·mw - 1` numbers.",
+      "output_format": "Har case ke liye tiles ke usi kram mein `H · W` lines, har ek mein uske output ke `d` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ H, W ≤ 64`, `1 ≤ D, d ≤ 8`\n- `1 ≤ mh, mw ≤ 8`, `H` `mh` ka multiple hai aur `W` `mw` ka\n- `0 ≤ sh < mh`, `0 ≤ sw < mw`\n- tables ka har number: `-50 ≤ value ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek tile hamesha hoti hai. Apne tukde mein akeli tile ko apni hi value milti hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Shift 0 par ye aasaan hai: grid ko barabar windows mein kaato aur sab par ek saath attention lagao. Kisi bhi doosre shift ko is case mein kaise badloge?",
+        "Poori grid ko `sh` upar aur `sw` baayein khiskao, aur jo bahar gire wo doosri taraf se wapas aaye. Ab bade tukde poori windows hain, par aakhri windows mein kinaare ke kai tukdon ki tiles hain.",
+        "Grid khiskane se pehle har tile ko uske tukde ka number do, aur wo numbers bhi saath khiskao. Window ke andar do alag tukda numbers ke beech ka score minus infinity ban jaata hai. Ant mein outputs ko wapas khiskao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tile ke liye poori photo dekho, wo tiles rakho jinke beech koi baad nahi, aur uska softmax akele karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Grid ko shift se ghumao taaki saari windows barabar blocks hon, alag tukda number wale pairs ko roko, saari windows mein ek hi product se attention karo, aur nateeja wapas ghumao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saare scores 0 hain, isliye har output apne tukde ka seedha mean hai. Baad columns 1 aur 3 ke baayein hai, isliye tukde hain column 0 jismein 1 aur 3 hain, columns 1 aur 2 jinmein 2, 4, 5 aur 7 hain, aur column 3 jismein 8 aur 9 hain. Means 2, 4.5 aur 8.5 hain."
+            },
+            {
+              "explanation": "Windows hain tiles 0, 1 aur tiles 2, 3. Tile 0 tile 1 se doori -1 par poochti hai, bias 2 hai, isliye wo zyada tar value 2 leti hai. Tile 1 tile 0 se doori 1 par poochti hai, bias -1 hai, isliye wo zyada tar apna 2 rakhti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "6 rows aur 9 columns tiles ki photo, baad se akshar wale tukdon mein kati hui. Ek tile poochti hai, jinse wo pooch sakti hai wo dikhte hain, aur doosri grid batati hai ki har ek ka kitna asar hai. Slider baad ko khiskata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Shifted windows mein attention kinaare ke chhote tukdon ko ek ek karke dekhe bina kaise nikalti hai?",
+        "back": "Grid ko shift se roll karo, taaki saari windows barabar blocks hon. Kinaare ke blocks mein ab door ki tiles mil gayi hain: alag tukda numbers ke beech scores minus infinity karo. Attention lagao, phir wapas roll karo."
+      }
+    }
+  }
+}

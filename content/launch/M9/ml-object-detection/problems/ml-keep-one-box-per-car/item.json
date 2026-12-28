@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-keep-one-box-per-car",
+  "version": 1,
+  "title": "Five boxes, one scooter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "numpy",
+      "object-detection",
+      "nms"
+    ],
+    "patterns": [
+      "greedy",
+      "vectorised-iou"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are greedy non-maximum suppression per class and its soft version with a Gaussian decay.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Object detection",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n mode iou_line sigma cut`. Then come `n` lines `x1 y1 x2 y2 score label`.",
+  "output_format": "For every case one line with `n` numbers, 6 decimals each, or `-` when `n` is 0. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ n ≤ 4000, the sum of n over all cases ≤ 4000`\n- `0 ≤ x1 ≤ x2 ≤ 2000, 0 ≤ y1 ≤ y2 ≤ 2000, whole numbers`\n- `0 < score ≤ 1, at most 4 decimals`\n- `0 ≤ label ≤ 20`\n- `0.05 ≤ iou_line ≤ 0.95`\n- `0.05 ≤ sigma ≤ 2`\n- `0.001 ≤ cut ≤ 0.9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 4000,
+      "note": "the sum over all cases is at most 4000"
+    },
+    {
+      "name": "x1",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "iou_line",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.05 to 0.95"
+    },
+    {
+      "name": "sigma",
+      "type": "float",
+      "min": 0,
+      "max": 2,
+      "note": "from 0.05"
+    },
+    {
+      "name": "cut",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.001 to 0.9"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no boxes, return an empty array; the program prints a dash.",
+    "ties": "The box with the smallest index is picked first.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mixes-the-classes.py"
+      },
+      "expect": "WA",
+      "why": "Runs all boxes in one pool, so a car's box wipes out the box of a person standing in front of it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-only-once.py"
+      },
+      "expect": "WA",
+      "why": "Fixes the order by the first scores, so after a soft decay it settles a box that is no longer the highest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-on-the-line.py"
+      },
+      "expect": "WA",
+      "why": "Drops a waiting box whose overlap is exactly the line, although only a greater overlap counts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 hard 0.5 0.5 0.3\n0 0 4 2 0.8000 1\n1 0 5 2 0.9000 1\n1 0 5 2 0.7000 2\n3 0 7 2 0.6000 1\n3 soft 0.5 0.5 0.2\n0 0 4 2 0.9000 0\n0 0 4 2 0.8000 0\n2 0 6 2 0.7000 0\n",
+          "expected": "0.000000 0.900000 0.700000 0.600000\n0.900000 0.000000 0.560516\n",
+          "explanation": "In case 1 the 0.9 box overlaps the first by 0.6 and drops it; it overlaps the last by only 1/3; the third box is another class. In case 2 the twin falls to 0.8 times exp(-2), then loses a little more, and ends under the cut; the last box falls to 0.7 times exp(-2/9) = 0.5605 when the first is picked, and stays at that score because it is picked before the twin."
+        },
+        {
+          "input": "2\n0 hard 0.5 0.5 0.5\n2 soft 0.5 1 0.1\n3 3 3 6 0.5000 4\n3 3 3 6 0.5000 4\n",
+          "expected": "-\n0.500000 0.500000\n",
+          "explanation": "No boxes print a dash. Two boxes of zero width have IoU 0, so nothing fades."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 hard 0.5 0.5 0.5\n0 0 2 2 0.7500 0\n",
+          "note": "one box above the cut"
+        },
+        {
+          "input": "1\n1 soft 0.5 0.5 0.8\n0 0 2 2 0.7500 0\n",
+          "note": "one box below the cut"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 hard 0.95 2 0.9\n0 0 2000 2000 0.9000 20\n0 0 1999 2000 0.8999 20\n2 soft 0.05 0.05 0.001\n0 0 2000 2000 1.0000 0\n0 0 2000 2000 1.0000 0\n",
+          "note": "score exactly at the cut stays, largest coordinates"
+        },
+        {
+          "input": "2\n0 soft 0.5 0.5 0.5\n2 hard 0.5 0.5 0.001\n0 0 4 1 0.9000 1\n0 0 2 1 0.8000 1\n",
+          "note": "no boxes at all, and an overlap exactly on the line"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 hard 0.3 0.5 0.1\n0 0 4 4 0.9000 0\n2 0 6 4 0.8000 0\n4 0 8 4 0.7000 0\n6 0 10 4 0.6000 0\n",
+          "note": "a dropped box must not drop others: the chain"
+        },
+        {
+          "input": "1\n4 soft 0.5 0.3 0.05\n0 0 10 4 0.9500 2\n1 0 11 4 0.9000 2\n7 0 17 4 0.6000 2\n9 0 19 4 0.5500 2\n",
+          "note": "a soft decay changes who comes next"
+        },
+        {
+          "input": "2\n3 hard 0.5 0.5 0.1\n1 1 5 5 0.6000 0\n1 1 5 5 0.6000 0\n1 1 5 5 0.6000 0\n3 soft 0.5 0.5 0.01\n1 1 5 5 0.6000 0\n1 1 5 5 0.6000 0\n1 1 5 5 0.6000 0\n",
+          "note": "equal scores and the same box: the smaller index wins"
+        },
+        {
+          "input": "1\n5 hard 0.05 0.5 0.1\n1 1 5 5 0.6000 0\n1 1 5 5 0.9000 1\n1 1 5 5 0.7000 2\n1 1 5 5 0.8000 1\n1 1 5 5 0.6500 20\n",
+          "note": "the same box in many classes"
+        },
+        {
+          "input": "2\n3 hard 0.05 0.5 0.1\n0 0 6 6 0.9000 0\n2 2 2 5 0.8000 0\n2 2 2 2 0.7000 0\n3 soft 0.05 0.05 0.1\n0 0 6 6 0.9000 0\n2 2 2 5 0.8000 0\n2 2 2 2 0.7000 0\n",
+          "note": "zero-area boxes inside a real box"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "hard"
+        ],
+        [
+          12,
+          40,
+          6,
+          "soft"
+        ],
+        [
+          13,
+          40,
+          8,
+          "tie"
+        ],
+        [
+          14,
+          40,
+          9,
+          "many"
+        ],
+        [
+          15,
+          30,
+          6,
+          "same"
+        ],
+        [
+          16,
+          40,
+          12,
+          "soft"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          "fullhard"
+        ],
+        [
+          22,
+          1,
+          4000,
+          "fullsoft"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          "soft"
+        ],
+        [
+          32,
+          60,
+          40,
+          "hard"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the overlap of one picked box with all the others at once, then ask what one round changes.",
+    "In soft mode the order is not known at the start: a strong box can fall below a weaker one after a round, so look for the highest score again each time.",
+    "Keep three arrays for the waiting boxes of one class: index, corners, current score. After a pick, shrink all three with the same mask. You may stop the class when the highest score is under `cut`, because scores never rise."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For each class keep a plain list of waiting boxes and work out one overlap at a time in Python loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "The same rounds, but each round finds the pick with one argmax and changes all waiting boxes of the class with one vectorised overlap, then shrinks the arrays."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six boxes from a lot camera over two parked cars and one more close by, with their scores as bars. Round by round one box is picked; the others are dropped in hard mode or lose score in soft mode.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"mode","kind":"choice","label":{"en":"Mode","hi-Latn":"Mode"},"values":["hard","soft"],"start":1}],"marks":[{"type":"rects","boxes":[[1,1,5,4],[1.6,1.3,5.6,4.3],[3.6,1,7.6,4],[4,1.4,8,4.4],[8.4,1,11.4,4],[8.8,1.3,11.8,4.3]],"tone":"second"},{"type":"words","at":[1.35,0.7],"text":{"en":"A"},"tone":"second"},{"type":"words","at":[1.95,4.6],"text":{"en":"B"},"tone":"second"},{"type":"words","at":[3.95,0.7],"text":{"en":"C"},"tone":"second"},{"type":"words","at":[4.35,4.7],"text":{"en":"D"},"tone":"second"},{"type":"words","at":[8.75,0.7],"text":{"en":"E"},"tone":"second"},{"type":"words","at":[9.15,4.6],"text":{"en":"F"},"tone":"second"},{"type":"rects","boxes":[[1.6,1.3,5.6,4.3],[3.6,1,7.6,4],[4,1.4,8,4.4],[8.4,1,11.4,4],[8.8,1.3,11.8,4.3]],"tone":"second"},{"type":"rects","boxes":[[1,1,5,4]],"tone":"main"},{"type":"words","at":[1.35,0.7],"text":{"en":"A"},"tone":"main"},{"type":"rects","boxes":[[1.6,1.3,5.6,4.3],[3.6,1,7.6,4]],"tone":"mute"},{"type":"rects","boxes":[[4,1.4,8,4.4],[8.4,1,11.4,4],[8.8,1.3,11.8,4.3]],"tone":"second"},{"type":"words","at":[1.95,4.6],"text":{"en":"B"},"tone":"mute"},{"type":"words","at":[3.95,0.7],"text":{"en":"C"},"tone":"mute"},{"type":"rects","boxes":[[4,1.4,8,4.4],[8.8,1.3,11.8,4.3]],"tone":"second"},{"type":"rects","boxes":[[1,1,5,4]],"tone":"good"},{"type":"rects","boxes":[[8.4,1,11.4,4]],"tone":"main"},{"type":"words","at":[1.35,0.7],"text":{"en":"A"},"tone":"good"},{"type":"words","at":[8.75,0.7],"text":{"en":"E"},"tone":"main"},{"type":"rects","boxes":[[1.6,1.3,5.6,4.3],[3.6,1,7.6,4],[8.8,1.3,11.8,4.3]],"tone":"mute"},{"type":"rects","boxes":[[4,1.4,8,4.4]],"tone":"second"},{"type":"words","at":[9.15,4.6],"text":{"en":"F"},"tone":"mute"},{"type":"rects","boxes":[[1,1,5,4],[8.4,1,11.4,4]],"tone":"good"},{"type":"rects","boxes":[[4,1.4,8,4.4]],"tone":"main"},{"type":"words","at":[4.35,4.7],"text":{"en":"D"},"tone":"main"},{"type":"words","at":[8.75,0.7],"text":{"en":"E"},"tone":"good"},{"type":"rects","boxes":[[1,1,5,4],[4,1.4,8,4.4],[8.4,1,11.4,4]],"tone":"good"},{"type":"words","at":[4.35,4.7],"text":{"en":"D"},"tone":"good"},{"type":"rects","boxes":[[1.6,1.3,5.6,4.3],[3.6,1,7.6,4],[4,1.4,8,4.4],[8.8,1.3,11.8,4.3]],"tone":"second"},{"type":"rects","boxes":[[1.6,1.3,5.6,4.3],[4,1.4,8,4.4],[8.8,1.3,11.8,4.3]],"tone":"second"},{"type":"rects","boxes":[[3.6,1,7.6,4]],"tone":"main"},{"type":"words","at":[3.95,0.7],"text":{"en":"C"},"tone":"main"},{"type":"rects","boxes":[[1,1,5,4],[3.6,1,7.6,4],[8.4,1,11.4,4]],"tone":"good"},{"type":"rects","boxes":[[1.6,1.3,5.6,4.3]],"tone":"main"},{"type":"words","at":[1.95,4.6],"text":{"en":"B"},"tone":"main"},{"type":"words","at":[3.95,0.7],"text":{"en":"C"},"tone":"good"},{"type":"rects","boxes":[[1,1,5,4],[1.6,1.3,5.6,4.3],[3.6,1,7.6,4],[8.4,1,11.4,4]],"tone":"good"},{"type":"rects","boxes":[[8.8,1.3,11.8,4.3]],"tone":"main"},{"type":"words","at":[1.95,4.6],"text":{"en":"B"},"tone":"good"},{"type":"words","at":[9.15,4.6],"text":{"en":"F"},"tone":"main"},{"type":"rects","boxes":[[1,1,5,4],[1.6,1.3,5.6,4.3],[3.6,1,7.6,4],[8.4,1,11.4,4],[8.8,1.3,11.8,4.3]],"tone":"good"},{"type":"words","at":[9.15,4.6],"text":{"en":"F"},"tone":"good"},{"type":"rects","boxes":[[1.6,1.3,5.6,4.3],[4,1.4,8,4.4],[8.8,1.3,11.8,4.3]],"tone":"mute"},{"type":"words","at":[4.35,4.7],"text":{"en":"D"},"tone":"mute"}],"scenes":[{"frames":[{"caption":{"en":"Six boxes wait. Real cars: one under A and B, one under C and D, one under E and F.","hi-Latn":"Chhah box intezaar mein. Asli cars: ek A aur B ke neeche, ek C aur D ke, ek E aur F ke."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[0,1,2,3,4,5,6],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.8,0.86,0.6,0.75,0.55],"range":[0,1],"tones":["second","second","second","second","second","second"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"6"},{"label":"Settled","value":"0","tone":"good"}]},{"caption":{"en":"Round 1: box A has the highest score still waiting, 0.92.","hi-Latn":"Round 1: intezaar mein sabse bada score box A ka hai, 0.92."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[7,8,9,2,3,4,5,6],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.8,0.86,0.6,0.75,0.55],"range":[0,1],"tones":["main","second","second","second","second","second"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"5"},{"label":"Settled","value":"1","tone":"good"}]},{"caption":{"en":"Line 0.2: B overlaps 0.62, dropped; C overlaps 0.21, dropped; D overlaps 0.12, stays.","hi-Latn":"Line 0.2: B ka overlap 0.62, hata; C ka overlap 0.21, hata; D ka overlap 0.12, bacha."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[10,11,8,9,12,13,4,5,6],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0,0,0.6,0.75,0.55],"range":[0,1],"tones":["main","mute","mute","second","second","second"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"3"},{"label":"Settled","value":"1","tone":"good"}]},{"caption":{"en":"Round 2: box E has the highest score still waiting, 0.75.","hi-Latn":"Round 2: intezaar mein sabse bada score box E ka hai, 0.75."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[10,14,15,16,17,12,13,4,18,6],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0,0,0.6,0.75,0.55],"range":[0,1],"tones":["good","mute","mute","second","main","second"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"2"},{"label":"Settled","value":"2","tone":"good"}]},{"caption":{"en":"Line 0.2: F overlaps 0.64, dropped.","hi-Latn":"Line 0.2: F ka overlap 0.64, hata."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[19,20,15,16,17,12,13,4,18,21],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0,0,0.6,0.75,0],"range":[0,1],"tones":["good","mute","mute","second","main","mute"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"1"},{"label":"Settled","value":"2","tone":"good"}]},{"caption":{"en":"Round 3: box D has the highest score still waiting, 0.60.","hi-Latn":"Round 3: intezaar mein sabse bada score box D ka hai, 0.60."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[19,22,23,17,12,13,24,25,21],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0,0,0.6,0.75,0],"range":[0,1],"tones":["good","mute","mute","main","good","mute"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"0"},{"label":"Settled","value":"3","tone":"good"}]},{"caption":{"en":"Final cut 0.3: A, D, E stay.","hi-Latn":"Aakhri cut 0.3: A, D, E bache."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[19,26,17,12,13,27,25,21],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0,0,0.6,0.75,0],"range":[0,1],"tones":["good","mute","mute","good","good","mute"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"0"},{"label":"Settled","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Six boxes wait. Real cars: one under A and B, one under C and D, one under E and F.","hi-Latn":"Chhah box intezaar mein. Asli cars: ek A aur B ke neeche, ek C aur D ke, ek E aur F ke."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[0,1,2,3,4,5,6],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.8,0.86,0.6,0.75,0.55],"range":[0,1],"tones":["second","second","second","second","second","second"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"6"},{"label":"Settled","value":"0","tone":"good"}]},{"caption":{"en":"Round 1: box A has the highest score still waiting, 0.92.","hi-Latn":"Round 1: intezaar mein sabse bada score box A ka hai, 0.92."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[7,8,9,2,3,4,5,6],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.8,0.86,0.6,0.75,0.55],"range":[0,1],"tones":["main","second","second","second","second","second"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"5"},{"label":"Settled","value":"1","tone":"good"}]},{"caption":{"en":"Scores fade by overlap: B 0.80 to 0.22; C 0.86 to 0.74; D 0.60 to 0.57.","hi-Latn":"Overlap se score ghate: B 0.80 se 0.22; C 0.86 se 0.74; D 0.60 se 0.57."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[7,8,9,2,3,4,5,6],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2227,0.7402,0.5712,0.75,0.55],"range":[0,1],"tones":["main","second","second","second","second","second"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"5"},{"label":"Settled","value":"1","tone":"good"}]},{"caption":{"en":"Round 2: box E has the highest score still waiting, 0.75.","hi-Latn":"Round 2: intezaar mein sabse bada score box E ka hai, 0.75."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[28,15,16,17,2,3,4,18,6],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2227,0.7402,0.5712,0.75,0.55],"range":[0,1],"tones":["good","second","second","second","main","second"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"4"},{"label":"Settled","value":"2","tone":"good"}]},{"caption":{"en":"Scores fade by overlap: F 0.55 to 0.14.","hi-Latn":"Overlap se score ghate: F 0.55 se 0.14."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[28,15,16,17,2,3,4,18,6],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2227,0.7402,0.5712,0.75,0.1408],"range":[0,1],"tones":["good","second","second","second","main","second"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"4"},{"label":"Settled","value":"2","tone":"good"}]},{"caption":{"en":"Round 3: box C has the highest score still waiting, 0.74.","hi-Latn":"Round 3: intezaar mein sabse bada score box C ka hai, 0.74."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[29,22,30,17,2,31,4,25,6],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2227,0.7402,0.5712,0.75,0.1408],"range":[0,1],"tones":["good","second","main","second","good","second"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"3"},{"label":"Settled","value":"3","tone":"good"}]},{"caption":{"en":"Scores fade by overlap: B 0.22 to 0.17; D 0.57 to 0.15.","hi-Latn":"Overlap se score ghate: B 0.22 se 0.17; D 0.57 se 0.15."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[29,22,30,17,2,31,4,25,6],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.1681,0.7402,0.1462,0.75,0.1408],"range":[0,1],"tones":["good","second","main","second","good","second"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"3"},{"label":"Settled","value":"3","tone":"good"}]},{"caption":{"en":"Round 4: box B has the highest score still waiting, 0.17.","hi-Latn":"Round 4: intezaar mein sabse bada score box B ka hai, 0.17."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[14,32,33,17,34,35,4,25,6],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.1681,0.7402,0.1462,0.75,0.1408],"range":[0,1],"tones":["good","main","good","second","good","second"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"2"},{"label":"Settled","value":"4","tone":"good"}]},{"caption":{"en":"Scores fade by overlap: D 0.15 to 0.12.","hi-Latn":"Overlap se score ghate: D 0.15 se 0.12."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[14,32,33,17,34,35,4,25,6],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.1681,0.7402,0.1207,0.75,0.1408],"range":[0,1],"tones":["good","main","good","second","good","second"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"2"},{"label":"Settled","value":"4","tone":"good"}]},{"caption":{"en":"Round 5: box F has the highest score still waiting, 0.14.","hi-Latn":"Round 5: intezaar mein sabse bada score box F ka hai, 0.14."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[20,36,37,17,38,35,4,25,39],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.1681,0.7402,0.1207,0.75,0.1408],"range":[0,1],"tones":["good","good","good","second","good","main"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"1"},{"label":"Settled","value":"5","tone":"good"}]},{"caption":{"en":"Round 6: box D has the highest score still waiting, 0.12.","hi-Latn":"Round 6: intezaar mein sabse bada score box D ka hai, 0.12."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[40,23,17,38,35,24,25,41],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.1681,0.7402,0.1207,0.75,0.1408],"range":[0,1],"tones":["good","good","good","main","good","good"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"0"},{"label":"Settled","value":"6","tone":"good"}]},{"caption":{"en":"Final cut 0.3: A, C, E stay.","hi-Latn":"Aakhri cut 0.3: A, C, E bache."},"panels":[{"type":"plot","x":[0,13],"y":[0,5],"marks":[42,32,17,12,35,43,25,21],"xLabel":"metres along the lot","yLabel":"metres","title":{"en":"Boxes from the lot camera","hi-Latn":"Lot camera ke boxes"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.1681,0.7402,0.1207,0.75,0.1408],"range":[0,1],"tones":["good","mute","good","mute","good","mute"],"title":{"en":"Current score","hi-Latn":"Current score"}}],"readouts":[{"label":"Waiting","value":"0"},{"label":"Settled","value":"3","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does soft suppression change, compared with dropping boxes over an overlap line?",
+    "back": "A waiting box is not removed; its score is multiplied by exp(-IoU²/sigma). Near twins fade away, neighbours lose little. The highest score must be found again each round."
+  },
+  "related": [
+    "ml-two-cars-one-overlap-table",
+    "ml-anchors-pick-their-cars",
+    "ml-average-precision-traffic-camera"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paanch box, ek scooter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n mode iou_line sigma cut` se shuru hota hai. Phir `n` lines `x1 y1 x2 y2 score label` aati hain.",
+      "output_format": "Har case ke liye ek line mein `n` numbers, har ek 6 decimals ke saath, ya `n` 0 ho to `-`. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ n ≤ 4000, the sum of n over all cases ≤ 4000`\n- `0 ≤ x1 ≤ x2 ≤ 2000, 0 ≤ y1 ≤ y2 ≤ 2000, whole numbers`\n- `0 < score ≤ 1, at most 4 decimals`\n- `0 ≤ label ≤ 20`\n- `0.05 ≤ iou_line ≤ 0.95`\n- `0.05 ≤ sigma ≤ 2`\n- `0.001 ≤ cut ≤ 0.9`",
+      "statement_rules": {
+        "output_when_empty": "Koi box na ho to khaali array return karo; program dash print karta hai.",
+        "ties": "Sabse chhote index wala box pehle chuna jaata hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek chune hue box ka baaki sabke saath overlap ek saath nikaalo, phir socho ki ek round kya badalta hai.",
+        "Soft mode mein kram shuru mein pata nahi hota: ek round ke baad mazboot box kamzor box se neeche aa sakta hai, isliye har baar sabse bada score dobara dhoondho.",
+        "Ek class ke intezaar wale boxes ke liye teen array rakho: index, corners, current score. Chunne ke baad teeno ko ek hi mask se chhota karo. Sabse bada score `cut` se kam ho to class rok sakte ho, kyunki score kabhi badhta nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har class ke liye intezaar wale boxes ki saadi list rakho aur Python loops mein ek ek overlap nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wahi rounds, par har round ek argmax se box chunta hai aur class ke saare intezaar wale boxes ko ek vectorised overlap se badalta hai, phir arrays chhote karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein 0.9 wala box pehle se 0.6 overlap karta hai aur use hataata hai; aakhri se sirf 1/3; teesra box doosri class ka hai. Case 2 mein judwa box 0.8 guna exp(-2) par girta hai, thoda aur ghatta hai, aur cut se neeche rehta hai; aakhri box pehle ke chune jaane par 0.7 guna exp(-2/9) = 0.5605 ho jaata hai aur judwa se pehle chuna jaata hai, isliye wahi rehta hai."
+            },
+            {
+              "explanation": "Koi box nahi to dash. Zero chaudai ke do boxes ka IoU 0 hai, isliye kuch nahi ghatta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Lot camera ke chhah box, do khadi cars aur paas ki ek aur car par, aur unke scores bars mein. Har round mein ek box chuna jaata hai; baaki hard mode mein hatte hain ya soft mode mein score khote hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Overlap line ke upar box hataane ke mukaable soft tareeka kya badalta hai?",
+        "back": "Intezaar wala box hatta nahi; uska score exp(-IoU²/sigma) se multiply hota hai. Judwa box mit jaate hain, padosi thoda hi khote hain. Sabse bada score har round mein dobara dhoondhna padta hai."
+      }
+    }
+  }
+}

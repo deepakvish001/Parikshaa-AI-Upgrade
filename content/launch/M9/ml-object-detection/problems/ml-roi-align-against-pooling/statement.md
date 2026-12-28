@@ -1,0 +1,9 @@
+A drone photo has become a small feature map in which one cell stands for `stride` × `stride` pixels. For each box of a car, the next layer wants a table of fixed size `out_h` × `out_w`, whatever the size of the box. There are two ways to fill it. One rounds to whole cells, the other never rounds. Do both for the same boxes, so that they can be compared.
+
+`fmap` has shape `(C, H, W)`: channels, rows, columns. `boxes` has shape `(R, 4)` with rows `x1, y1, x2, y2` in **pixels**; `x` runs along the columns and `y` down the rows. In map units a box edge is the pixel value divided by `stride`, with no rounding yet. The cell of row $r$ covers the space from $r$ to $r + 1$, so its middle is at $r + 0.5$; the same holds for columns.
+
+**Pooled.** Round the box outwards: first row $\lfloor y_1 / \text{stride} \rfloor$, end row $\lceil y_2 / \text{stride} \rceil$ (not included), and the same for columns. Say this gives $h$ rows. Bin $i$ of `out_h` covers the rows from $\lfloor i \cdot h / \text{out\_h} \rfloor$ up to, not including, $\lceil (i + 1) \cdot h / \text{out\_h} \rceil$, counted from the first row. Columns work the same way with `out_w`. The value is the **largest** cell of the bin. Bins may share cells.
+
+**Aligned.** Cut the unrounded box into `out_h` × `out_w` equal bins. In each bin put `s` × `s` points: along each side they sit at the fractions $\frac{k + 0.5}{s}$ of the bin, for $k = 0, \dots, s - 1$. The value of the map at a point comes from the **middles** of the four cells around it, by linear interpolation in both directions. A point that lies beyond the outermost middles, near the border of the map, is first moved to the nearest middle line in that direction. The value of the bin is the **mean** of its `s` × `s` points.
+
+**Write `region_two_ways(fmap, boxes, stride, out_h, out_w, s)`** that returns `pooled` and `aligned`, both of shape `(R, C, out_h, out_w)`. Do not change the inputs.

@@ -1,0 +1,432 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stretch-position-grid",
+  "version": 1,
+  "title": "The same map of places for a bigger photo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "numpy",
+      "position-embedding",
+      "interpolation"
+    ],
+    "patterns": [
+      "bilinear-interpolation",
+      "vectorization"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is resizing the position table of a vision transformer for another image size (Dosovitskiy and others, 2020).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Vision transformers and self-supervision",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `gh gw nh nw D`. Then come `1 + gh · gw` lines with `D` numbers each: the table.",
+  "output_format": "For every case print the new table: `1 + nh · nw` lines with `D` numbers each, 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ gh, gw, nh, nw ≤ 300`\n- `1 ≤ D ≤ 64`\n- `the sum of (1 + gh · gw) · D over all cases ≤ 60000`\n- `the sum of (1 + nh · nw) · D over all cases ≤ 60000`\n- `-100 ≤ every number ≤ 100, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "gh",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "gw",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "nh",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "nw",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Both grids always hold at least one tile.",
+    "ties": "A place exactly on an old centre takes that old position alone.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-corners-on-corners.py"
+      },
+      "expect": "WA",
+      "why": "Spreads the new places from the first old centre to the last one, as if positions stood on the corners and not in the middle of the tiles."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-limit-at-the-edge.py"
+      },
+      "expect": "WA",
+      "why": "Forgets to limit the place, so new tiles near the edge run past the last known position."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-and-columns-mixed-up.py"
+      },
+      "expect": "WA",
+      "why": "Shapes the tiles as columns by rows, which only a square grid forgives."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-tile-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the half tile, so every new position is read too far up and to the left."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 2 1 3 1\n99\n10\n20\n2 2 1 3 1\n-5\n0\n6\n12\n30\n",
+          "expected": "99.000000\n10.000000\n15.000000\n20.000000\n-5.000000\n6.000000\n12.000000\n18.000000\n",
+          "explanation": "In case 1 the new column centres lie at -1/6, 1/2 and 7/6 of the old ones, limited to 0, 1/2 and 1. In case 2 the only new row reads halfway between the two old rows. The first row of each table never changes."
+        },
+        {
+          "input": "1\n2 1 4 1 2\n1 1\n0 8\n4 -8\n",
+          "expected": "1.000000 1.000000\n0.000000 8.000000\n1.000000 4.000000\n3.000000 -4.000000\n4.000000 -8.000000\n",
+          "explanation": "Two old rows become four, read at 0, 0.25, 0.75 and 1. Each of the two numbers is mixed on its own."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n5\n-7.5\n",
+          "note": "one tile stays one tile"
+        },
+        {
+          "input": "1\n1 1 2 3 2\n1 2\n3.25 -4.5\n",
+          "note": "one tile becomes many: all the same"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 6 6 1 1\n0\n-100\n100\n-100\n100\n-100\n100\n",
+          "note": "extreme values, one long row to one long column"
+        },
+        {
+          "input": "1\n7 1 1 1 1\n1\n1\n2\n4\n8\n16\n32\n64\n",
+          "note": "many rows down to one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 3 2\n9 9\n1 2\n3 4\n5 6\n7 8\n9 10\n11 12\n",
+          "note": "the size stays the same: nothing may change"
+        },
+        {
+          "input": "1\n2 3 3 2 1\n0\n1\n2\n3\n4\n5\n6\n",
+          "note": "the sides swap: same count of tiles, other shape"
+        },
+        {
+          "input": "1\n2 3 5 3 1\n50\n1\n2\n3\n10\n20\n30\n",
+          "note": "taller only"
+        },
+        {
+          "input": "1\n3 6 1 2 1\n7\n1\n2\n3\n4\n5\n6\n11\n12\n13\n14\n15\n16\n21\n22\n23\n24\n25\n99\n",
+          "note": "smaller by three: the centre of each group is read, no average"
+        },
+        {
+          "input": "1\n4 2 2 5 1\n-1\n0\n10\n20\n30\n40\n50\n60\n80\n",
+          "note": "one side grows while the other shrinks"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          4,
+          "up"
+        ],
+        [
+          14,
+          30,
+          3,
+          "down"
+        ],
+        [
+          15,
+          40,
+          5,
+          "strip"
+        ],
+        [
+          16,
+          40,
+          6,
+          "ramp"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          7,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          6,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Put the class row aside first. Give the other rows their real shape: a grid of `gh` by `gw` places with `D` numbers at each.",
+    "The places `u` depend only on the new row, and the places `v` only on the new column. So you can work out all of them as two short lists.",
+    "Stretch the rows first and the columns of that result afterwards. After limiting `u`, the lower neighbour is `u` rounded down and the upper one is the smaller of that plus 1 and the last row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(nh nw D)",
+      "space": "O(nh nw D)",
+      "summary": "For every new tile find its place in the old grid and mix the four old neighbours, one number at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O((gw + nw) nh D)",
+      "space": "O(nh nw D)",
+      "summary": "Work out the places of all new rows and new columns as two lists, mix whole old rows first and whole columns after that, and put the class row back on top."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Old tile centres as squares over one photo, and the centre of each new tile as a dot. The dot walks through the new tiles, arrows show which old centres it mixes, and a table fills with the results. A choice changes the new size.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"choice","label":{"en":"New rows x columns","hi-Latn":"Naye rows x columns"},"values":["3x5","2x4","1x2"],"start":0}],"marks":[{"type":"rects","boxes":[[-0.5,0.5,0.5,1.5],[0.5,0.5,1.5,1.5],[1.5,0.5,2.5,1.5],[-0.5,-0.5,0.5,0.5],[0.5,-0.5,1.5,0.5],[1.5,-0.5,2.5,0.5]],"tone":"mute"},{"type":"dots","points":[[0,1],[1,1],[2,1],[0,0],[1,0],[2,0]],"tone":"second","shape":"square","big":true,"labels":["10","40","20","70","30","90"]},{"type":"words","at":[-0.95,1],"text":{"en":"row 0","hi-Latn":"row 0"},"tone":"second"},{"type":"words","at":[-0.95,0],"text":{"en":"row 1","hi-Latn":"row 1"},"tone":"second"},{"type":"dots","points":[[-0.2,1.167]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-0.2,1.167,0,1]],"tone":"bad","dashed":true},{"type":"dots","points":[[0,1]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,1,0.4,1],[1,1,0.4,1]],"tone":"good"},{"type":"dots","points":[[0.4,1.167]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.4,1.167,0.4,1]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.4,1]],"tone":"main","big":true},{"type":"dots","points":[[1,1.167]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[1,1.167,1,1]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,1,1.6,1],[2,1,1.6,1]],"tone":"good"},{"type":"dots","points":[[1.6,1.167]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[1.6,1.167,1.6,1]],"tone":"bad","dashed":true},{"type":"dots","points":[[1.6,1]],"tone":"main","big":true},{"type":"dots","points":[[2.2,1.167]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[2.2,1.167,2,1]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,1]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,1,0,0.5],[0,0,0,0.5]],"tone":"good"},{"type":"dots","points":[[-0.2,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-0.2,0.5,0,0.5]],"tone":"bad","dashed":true},{"type":"dots","points":[[0,0.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,1,0.4,0.5],[1,1,0.4,0.5],[0,0,0.4,0.5],[1,0,0.4,0.5]],"tone":"good"},{"type":"dots","points":[[0.4,0.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,1,1,0.5],[1,0,1,0.5]],"tone":"good"},{"type":"dots","points":[[1,0.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,1,1.6,0.5],[2,1,1.6,0.5],[1,0,1.6,0.5],[2,0,1.6,0.5]],"tone":"good"},{"type":"dots","points":[[1.6,0.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,1,2,0.5],[2,0,2,0.5]],"tone":"good"},{"type":"dots","points":[[2.2,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[2.2,0.5,2,0.5]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,0.5]],"tone":"main","big":true},{"type":"dots","points":[[-0.2,-0.1667]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-0.2,-0.1667,0,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.4,0],[1,0,0.4,0]],"tone":"good"},{"type":"dots","points":[[0.4,-0.1667]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.4,-0.1667,0.4,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.4,0]],"tone":"main","big":true},{"type":"dots","points":[[1,-0.1667]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[1,-0.1667,1,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,0]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,0,1.6,0],[2,0,1.6,0]],"tone":"good"},{"type":"dots","points":[[1.6,-0.1667]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[1.6,-0.1667,1.6,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[1.6,0]],"tone":"main","big":true},{"type":"dots","points":[[2.2,-0.1667]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[2.2,-0.1667,2,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,0]],"tone":"main","big":true},{"type":"dots","points":[[-0.125,1]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-0.125,1,0,1]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,1,0.625,1],[1,1,0.625,1]],"tone":"good"},{"type":"dots","points":[[0.625,1]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,1,1.375,1],[2,1,1.375,1]],"tone":"good"},{"type":"dots","points":[[1.375,1]],"tone":"main","big":true},{"type":"dots","points":[[2.125,1]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[2.125,1,2,1]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.125,0]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-0.125,0,0,0]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,0.625,0],[1,0,0.625,0]],"tone":"good"},{"type":"dots","points":[[0.625,0]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,0,1.375,0],[2,0,1.375,0]],"tone":"good"},{"type":"dots","points":[[1.375,0]],"tone":"main","big":true},{"type":"dots","points":[[2.125,0]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[2.125,0,2,0]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,1,0.25,0.5],[1,1,0.25,0.5],[0,0,0.25,0.5],[1,0,0.25,0.5]],"tone":"good"},{"type":"dots","points":[[0.25,0.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[1,1,1.75,0.5],[2,1,1.75,0.5],[1,0,1.75,0.5],[2,0,1.75,0.5]],"tone":"good"},{"type":"dots","points":[[1.75,0.5]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"New tile (0, 0) reads at row 0.00, column 0.00 (pulled in from the edge): 1 x 10 = 10.0.","hi-Latn":"Nayi tile (0, 0) row 0.00, column 0.00 par padhti hai (kinaare se andar laayi gayi): 1 x 10 = 10.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,4,5,6],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"1","tone":"good"},{"label":"New value","value":"10.0","tone":"main"}]},{"caption":{"en":"New tile (0, 1) reads at row 0.00, column 0.40 (pulled in from the edge): 0.6 x 10 + 0.4 x 40 = 22.0.","hi-Latn":"Nayi tile (0, 1) row 0.00, column 0.40 par padhti hai (kinaare se andar laayi gayi): 0.6 x 10 + 0.4 x 40 = 22.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,7,8,9,10],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","22.0",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","main",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"2","tone":"good"},{"label":"New value","value":"22.0","tone":"main"}]},{"caption":{"en":"New tile (0, 2) reads at row 0.00, column 1.00 (pulled in from the edge): 1 x 40 = 40.0.","hi-Latn":"Nayi tile (0, 2) row 0.00, column 1.00 par padhti hai (kinaare se andar laayi gayi): 1 x 40 = 40.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,11,12,13],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","22.0","40.0",null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","main",null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"1","tone":"good"},{"label":"New value","value":"40.0","tone":"main"}]},{"caption":{"en":"New tile (0, 3) reads at row 0.00, column 1.60 (pulled in from the edge): 0.4 x 40 + 0.6 x 20 = 28.0.","hi-Latn":"Nayi tile (0, 3) row 0.00, column 1.60 par padhti hai (kinaare se andar laayi gayi): 0.4 x 40 + 0.6 x 20 = 28.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,14,15,16,17],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","22.0","40.0","28.0",null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","main",null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"2","tone":"good"},{"label":"New value","value":"28.0","tone":"main"}]},{"caption":{"en":"New tile (0, 4) reads at row 0.00, column 2.00 (pulled in from the edge): 1 x 20 = 20.0.","hi-Latn":"Nayi tile (0, 4) row 0.00, column 2.00 par padhti hai (kinaare se andar laayi gayi): 1 x 20 = 20.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,18,19,20],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","22.0","40.0","28.0","20.0"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"1","tone":"good"},{"label":"New value","value":"20.0","tone":"main"}]},{"caption":{"en":"New tile (1, 0) reads at row 0.50, column 0.00 (pulled in from the edge): 0.5 x 10 + 0.5 x 70 = 40.0.","hi-Latn":"Nayi tile (1, 0) row 0.50, column 0.00 par padhti hai (kinaare se andar laayi gayi): 0.5 x 10 + 0.5 x 70 = 40.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,21,22,23,24],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","22.0","40.0","28.0","20.0"],["40.0",null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["main",null,null,null,null],[null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"2","tone":"good"},{"label":"New value","value":"40.0","tone":"main"}]},{"caption":{"en":"New tile (1, 1) reads at row 0.50, column 0.40: 0.3 x 10 + 0.2 x 40 + 0.3 x 70 + 0.2 x 30 = 38.0.","hi-Latn":"Nayi tile (1, 1) row 0.50, column 0.40 par padhti hai: 0.3 x 10 + 0.2 x 40 + 0.3 x 70 + 0.2 x 30 = 38.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,25,26],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","22.0","40.0","28.0","20.0"],["40.0","38.0",null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","main",null,null,null],[null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"4","tone":"good"},{"label":"New value","value":"38.0","tone":"main"}]},{"caption":{"en":"New tile (1, 2) reads at row 0.50, column 1.00: 0.5 x 40 + 0.5 x 30 = 35.0.","hi-Latn":"Nayi tile (1, 2) row 0.50, column 1.00 par padhti hai: 0.5 x 40 + 0.5 x 30 = 35.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,27,28],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","22.0","40.0","28.0","20.0"],["40.0","38.0","35.0",null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","main",null,null],[null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"2","tone":"good"},{"label":"New value","value":"35.0","tone":"main"}]},{"caption":{"en":"New tile (1, 3) reads at row 0.50, column 1.60: 0.2 x 40 + 0.3 x 20 + 0.2 x 30 + 0.3 x 90 = 47.0.","hi-Latn":"Nayi tile (1, 3) row 0.50, column 1.60 par padhti hai: 0.2 x 40 + 0.3 x 20 + 0.2 x 30 + 0.3 x 90 = 47.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,29,30],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","22.0","40.0","28.0","20.0"],["40.0","38.0","35.0","47.0",null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","main",null],[null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"4","tone":"good"},{"label":"New value","value":"47.0","tone":"main"}]},{"caption":{"en":"New tile (1, 4) reads at row 0.50, column 2.00 (pulled in from the edge): 0.5 x 20 + 0.5 x 90 = 55.0.","hi-Latn":"Nayi tile (1, 4) row 0.50, column 2.00 par padhti hai (kinaare se andar laayi gayi): 0.5 x 20 + 0.5 x 90 = 55.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,31,32,33,34],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","22.0","40.0","28.0","20.0"],["40.0","38.0","35.0","47.0","55.0"],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","good","main"],[null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"2","tone":"good"},{"label":"New value","value":"55.0","tone":"main"}]},{"caption":{"en":"New tile (2, 0) reads at row 1.00, column 0.00 (pulled in from the edge): 1 x 70 = 70.0.","hi-Latn":"Nayi tile (2, 0) row 1.00, column 0.00 par padhti hai (kinaare se andar laayi gayi): 1 x 70 = 70.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,35,36,37],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","22.0","40.0","28.0","20.0"],["40.0","38.0","35.0","47.0","55.0"],["70.0",null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"],["main",null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"1","tone":"good"},{"label":"New value","value":"70.0","tone":"main"}]},{"caption":{"en":"New tile (2, 1) reads at row 1.00, column 0.40 (pulled in from the edge): 0.6 x 70 + 0.4 x 30 = 54.0.","hi-Latn":"Nayi tile (2, 1) row 1.00, column 0.40 par padhti hai (kinaare se andar laayi gayi): 0.6 x 70 + 0.4 x 30 = 54.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,38,39,40,41],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","22.0","40.0","28.0","20.0"],["40.0","38.0","35.0","47.0","55.0"],["70.0","54.0",null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"],["good","main",null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"2","tone":"good"},{"label":"New value","value":"54.0","tone":"main"}]},{"caption":{"en":"New tile (2, 2) reads at row 1.00, column 1.00 (pulled in from the edge): 1 x 30 = 30.0.","hi-Latn":"Nayi tile (2, 2) row 1.00, column 1.00 par padhti hai (kinaare se andar laayi gayi): 1 x 30 = 30.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,42,43,44],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","22.0","40.0","28.0","20.0"],["40.0","38.0","35.0","47.0","55.0"],["70.0","54.0","30.0",null,null]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"],["good","good","main",null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"1","tone":"good"},{"label":"New value","value":"30.0","tone":"main"}]},{"caption":{"en":"New tile (2, 3) reads at row 1.00, column 1.60 (pulled in from the edge): 0.4 x 30 + 0.6 x 90 = 66.0.","hi-Latn":"Nayi tile (2, 3) row 1.00, column 1.60 par padhti hai (kinaare se andar laayi gayi): 0.4 x 30 + 0.6 x 90 = 66.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,45,46,47,48],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","22.0","40.0","28.0","20.0"],["40.0","38.0","35.0","47.0","55.0"],["70.0","54.0","30.0","66.0",null]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"],["good","good","good","main",null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"2","tone":"good"},{"label":"New value","value":"66.0","tone":"main"}]},{"caption":{"en":"New tile (2, 4) reads at row 1.00, column 2.00 (pulled in from the edge): 1 x 90 = 90.0.","hi-Latn":"Nayi tile (2, 4) row 1.00, column 2.00 par padhti hai (kinaare se andar laayi gayi): 1 x 90 = 90.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,49,50,51],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","22.0","40.0","28.0","20.0"],["40.0","38.0","35.0","47.0","55.0"],["70.0","54.0","30.0","66.0","90.0"]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"],["good","good","good","good","main"]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3","col 4"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"1","tone":"good"},{"label":"New value","value":"90.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"New tile (0, 0) reads at row 0.00, column 0.00 (pulled in from the edge): 1 x 10 = 10.0.","hi-Latn":"Nayi tile (0, 0) row 0.00, column 0.00 par padhti hai (kinaare se andar laayi gayi): 1 x 10 = 10.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,52,53,6],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0",null,null,null],[null,null,null,null]],"tones":[["main",null,null,null],[null,null,null,null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"1","tone":"good"},{"label":"New value","value":"10.0","tone":"main"}]},{"caption":{"en":"New tile (0, 1) reads at row 0.00, column 0.62: 0.375 x 10 + 0.625 x 40 = 28.8.","hi-Latn":"Nayi tile (0, 1) row 0.00, column 0.62 par padhti hai: 0.375 x 10 + 0.625 x 40 = 28.8."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,54,55],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","28.8",null,null],[null,null,null,null]],"tones":[["good","main",null,null],[null,null,null,null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"2","tone":"good"},{"label":"New value","value":"28.8","tone":"main"}]},{"caption":{"en":"New tile (0, 2) reads at row 0.00, column 1.38: 0.625 x 40 + 0.375 x 20 = 32.5.","hi-Latn":"Nayi tile (0, 2) row 0.00, column 1.38 par padhti hai: 0.625 x 40 + 0.375 x 20 = 32.5."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,56,57],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","28.8","32.5",null],[null,null,null,null]],"tones":[["good","good","main",null],[null,null,null,null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"2","tone":"good"},{"label":"New value","value":"32.5","tone":"main"}]},{"caption":{"en":"New tile (0, 3) reads at row 0.00, column 2.00 (pulled in from the edge): 1 x 20 = 20.0.","hi-Latn":"Nayi tile (0, 3) row 0.00, column 2.00 par padhti hai (kinaare se andar laayi gayi): 1 x 20 = 20.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,58,59,20],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","28.8","32.5","20.0"],[null,null,null,null]],"tones":[["good","good","good","main"],[null,null,null,null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"1","tone":"good"},{"label":"New value","value":"20.0","tone":"main"}]},{"caption":{"en":"New tile (1, 0) reads at row 1.00, column 0.00 (pulled in from the edge): 1 x 70 = 70.0.","hi-Latn":"Nayi tile (1, 0) row 1.00, column 0.00 par padhti hai (kinaare se andar laayi gayi): 1 x 70 = 70.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,60,61,37],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","28.8","32.5","20.0"],["70.0",null,null,null]],"tones":[["good","good","good","good"],["main",null,null,null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"1","tone":"good"},{"label":"New value","value":"70.0","tone":"main"}]},{"caption":{"en":"New tile (1, 1) reads at row 1.00, column 0.62: 0.375 x 70 + 0.625 x 30 = 45.0.","hi-Latn":"Nayi tile (1, 1) row 1.00, column 0.62 par padhti hai: 0.375 x 70 + 0.625 x 30 = 45.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,62,63],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","28.8","32.5","20.0"],["70.0","45.0",null,null]],"tones":[["good","good","good","good"],["good","main",null,null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"2","tone":"good"},{"label":"New value","value":"45.0","tone":"main"}]},{"caption":{"en":"New tile (1, 2) reads at row 1.00, column 1.38: 0.625 x 30 + 0.375 x 90 = 52.5.","hi-Latn":"Nayi tile (1, 2) row 1.00, column 1.38 par padhti hai: 0.625 x 30 + 0.375 x 90 = 52.5."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,64,65],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","28.8","32.5","20.0"],["70.0","45.0","52.5",null]],"tones":[["good","good","good","good"],["good","good","main",null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"2","tone":"good"},{"label":"New value","value":"52.5","tone":"main"}]},{"caption":{"en":"New tile (1, 3) reads at row 1.00, column 2.00 (pulled in from the edge): 1 x 90 = 90.0.","hi-Latn":"Nayi tile (1, 3) row 1.00, column 2.00 par padhti hai (kinaare se andar laayi gayi): 1 x 90 = 90.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,66,67,51],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["10.0","28.8","32.5","20.0"],["70.0","45.0","52.5","90.0"]],"tones":[["good","good","good","good"],["good","good","good","main"]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"1","tone":"good"},{"label":"New value","value":"90.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"New tile (0, 0) reads at row 0.50, column 0.25: 0.375 x 10 + 0.125 x 40 + 0.375 x 70 + 0.125 x 30 = 38.8.","hi-Latn":"Nayi tile (0, 0) row 0.50, column 0.25 par padhti hai: 0.375 x 10 + 0.125 x 40 + 0.375 x 70 + 0.125 x 30 = 38.8."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,68,69],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["38.8",null]],"tones":[["main",null]],"rowNames":["row 0"],"colNames":["col 0","col 1"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"4","tone":"good"},{"label":"New value","value":"38.8","tone":"main"}]},{"caption":{"en":"New tile (0, 1) reads at row 0.50, column 1.75: 0.125 x 40 + 0.375 x 20 + 0.125 x 30 + 0.375 x 90 = 50.0.","hi-Latn":"Nayi tile (0, 1) row 0.50, column 1.75 par padhti hai: 0.125 x 40 + 0.375 x 20 + 0.125 x 30 + 0.375 x 90 = 50.0."},"panels":[{"type":"plot","x":[-1.4,2.6],"y":[-0.6,1.6],"marks":[0,1,2,3,70,71],"xLabel":"old column","yLabel":"up on the photo","title":{"en":"One photo, two grids","hi-Latn":"Ek photo, do grid"}},{"type":"cells","rows":[["38.8","50.0"]],"tones":[["good","main"]],"rowNames":["row 0"],"colNames":["col 0","col 1"],"title":{"en":"New positions","hi-Latn":"Nayi positions"}}],"readouts":[{"label":"Neighbours","value":"4","tone":"good"},{"label":"New value","value":"50.0","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How is a position table resized for a larger image, and where is each new tile read?",
+    "back": "Keep the class row, shape the rest as a grid and mix bilinearly. New index `i` reads at (i + 1/2) · old / new − 1/2, limited to the grid, because positions stand at tile centres."
+  },
+  "related": [
+    "ml-one-token-reads-all",
+    "ml-cut-photo-into-tiles",
+    "ml-shifted-window-attention"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badi photo ke liye wahi jagah ka naksha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `gh gw nh nw D` wali line se shuru hota hai. Phir `1 + gh · gw` lines aati hain, har ek mein `D` numbers: table.",
+      "output_format": "Har case ke liye nayi table print karo: `1 + nh · nw` lines, har ek mein `D` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ gh, gw, nh, nw ≤ 300`\n- `1 ≤ D ≤ 64`\n- `the sum of (1 + gh · gw) · D over all cases ≤ 60000`\n- `the sum of (1 + nh · nw) · D over all cases ≤ 60000`\n- `-100 ≤ every number ≤ 100, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Dono grid mein kam se kam ek tile hamesha hoti hai.",
+        "ties": "Jo jagah theek purane beech par ho, wo sirf usi purani position ko leti hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle class row ko alag rakho. Baaki rows ko unka asli shape do: `gh` by `gw` jagah ka grid, har jagah `D` numbers.",
+        "Jagah `u` sirf nayi row par tiki hai, aur jagah `v` sirf naye column par. Isliye in sabko do chhoti lists ki tarah nikal sakte ho.",
+        "Pehle rows ko kheencho aur phir us result ke columns ko. `u` ko seema mein laane ke baad, neeche wala padosi `u` ko neeche round karke milta hai, aur upar wala us se 1 zyada aur aakhri row mein se jo chhota ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har nayi tile ki jagah purane grid mein nikalo aur chaar purane padosi milao, ek ek number karke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari nayi rows aur naye columns ki jagah do lists mein nikalo, pehle poori purani rows milao, phir poore columns, aur class row ko wapas upar rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein naye columns ke beech purane mein -1/6, 1/2 aur 7/6 par hain, seema ke baad 0, 1/2 aur 1. Case 2 mein iklauti nayi row dono purani rows ke theek beech padhti hai. Har table ki pehli row kabhi nahi badalti."
+            },
+            {
+              "explanation": "Do purani rows chaar ban jaati hain, 0, 0.25, 0.75 aur 1 par padhi hui. Dono numbers alag alag milaye jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek photo par purani tiles ke beech squares ki tarah, aur har nayi tile ka beech ek dot. Dot nayi tiles par chalta hai, arrows dikhate hain ki wo kaunse purane beech milata hai, aur ek table results se bharti hai. Ek choice naya size badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Badi image ke liye position table ka size kaise badalte hain, aur har nayi tile kahan padhti hai?",
+        "back": "Class row waise hi rakho, baaki ko grid ka shape do aur bilinear milao. Naya index `i` jagah (i + 1/2) · old / new − 1/2 par padhta hai, grid ki seema mein, kyunki positions tile ke beech mein khadi hain."
+      }
+    }
+  }
+}

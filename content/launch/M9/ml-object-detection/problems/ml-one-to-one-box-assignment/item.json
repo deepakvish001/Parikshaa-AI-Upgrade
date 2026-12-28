@@ -1,0 +1,464 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-to-one-box-assignment",
+  "version": 1,
+  "title": "Every guess answers for one car",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "object-detection",
+      "matching",
+      "loss"
+    ],
+    "patterns": [
+      "assignment-problem",
+      "shortest-augmenting-path"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are the assignment problem (the Hungarian method) and the set loss of DETR (Carion and others, 2020).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Object detection",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line `N M K w_class w_box w_giou w_empty`, then `N` lines with `K + 1` logits and `cx cy w h`, then `M` lines `label cx cy w h`.",
+  "output_format": "For every case one line: the smallest sum of costs and the loss, with 8 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 200, 0 ≤ M ≤ 200, 1 ≤ K ≤ 10`\n- `the sum of N · M over all cases ≤ 40000`\n- `-1000 ≤ logit ≤ 1000`\n- `0 ≤ cx, cy ≤ 1, 0.01 ≤ w, h ≤ 1; a box may reach over the edge of the photo and is not cut`\n- `0.1 ≤ w_class, w_box, w_giou ≤ 10`\n- `0.01 ≤ w_empty ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "logit",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "cx",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.01"
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    },
+    {
+      "name": "w_class",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "from 0.1"
+    },
+    {
+      "name": "w_empty",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.01"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no vehicles the sum is 0 and every guess has the target \"nothing\".",
+    "ties": "Several cheapest pairings may exist, but only when they give the same loss.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheapest-pair-first.py"
+      },
+      "expect": "WA",
+      "why": "Takes the cheapest free pair again and again, which can leave a very dear pair for the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-over-all-guesses.py"
+      },
+      "expect": "WA",
+      "why": "Divides the class loss by the number of guesses and not by the sum of their weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-overlap-without-the-enclosing-box.py"
+      },
+      "expect": "WA",
+      "why": "Uses the plain IoU, so all guesses that miss a vehicle look equally far from it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-distance-between-corners.py"
+      },
+      "expect": "WA",
+      "why": "Takes the L1 distance of the corners and not of the centre, width and height."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1 1 1 0.5\n0 0 0.5 0.5 0.2 0.2\n0 0 0.5 0.7 0.2 0.2\n0 0.5 0.5 0.2 0.2\n",
+          "expected": "-0.50000000 0.69314718\n",
+          "explanation": "The first guess is exactly on the car: its cost is minus the probability 1/2. The second is 0.2 away. Both class losses are log 2, so their weighted mean is log 2 and the box parts are 0."
+        },
+        {
+          "input": "2\n1 2 1 1 2 1 0.5\n0 0 0.5 0.5 0.2 0.2\n0 0.5 0.8 0.2 0.2\n0 0.5 0.6 0.2 0.2\n2 0 1 2 1 1 0.5\n0 0 0.5 0.5 0.2 0.2\n0 0 0.1 0.1 0.2 0.2\n",
+          "expected": "0.36666667 1.55981385\n0.00000000 1.38629436\n",
+          "explanation": "One guess, two cars: the nearer car is 0.1 away with IoU and GIoU 1/3, so the cost is -0.5 + 0.2 + 2/3, and the loss is log 2 + 0.2 + 2/3. With no cars the loss is 2 times log 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 0.1\n2 -1 0.1 0.1 0.1 0.1\n0 0.9 0.8 0.2 0.1\n",
+          "note": "one guess, one car, far apart"
+        },
+        {
+          "input": "1\n1 0 2 1 1 1 0.01\n0.5 -0.5 1.5 0.5 0.5 0.5 0.5\n",
+          "note": "one guess, no car"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 1 5 2 0.1\n1000 -1000 0 0.2 0.2 0.1 0.1\n-1000 1000 1000 0.8 0.8 0.1 0.1\n-1000 -1000 1000 0.5 0.5 1 1\n1 0.2 0.25 0.1 0.1\n0 0.8 0.75 0.1 0.1\n",
+          "note": "logits at the limits"
+        },
+        {
+          "input": "1\n2 2 1 10 0.1 10 1\n1 0 0 0 0.01 0.01\n0 1 1 1 1 1\n0 1 1 0.01 0.01\n0 0 0 1 1\n",
+          "note": "the smallest boxes and the largest ones"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 0.1 5 0.1 0.5\n0 0 0.50 0.5 0.1 0.1\n0 0 0.30 0.5 0.1 0.1\n0 0.42 0.5 0.1 0.1\n0 0.95 0.5 0.1 0.1\n",
+          "note": "the cheapest pair first is a trap"
+        },
+        {
+          "input": "1\n3 1 2 1 5 2 0.1\n1 2 0.5 0.4 0.4 0.2 0.3\n1 2 0.5 0.4 0.4 0.2 0.3\n0 0 3 0.9 0.9 0.2 0.3\n1 0.42 0.4 0.2 0.3\n",
+          "note": "two equal guesses on one car"
+        },
+        {
+          "input": "1\n2 4 2 1 5 2 0.1\n1 2 0.5 0.4 0.4 0.2 0.3\n0 0 3 0.9 0.9 0.2 0.3\n1 0.1 0.1 0.2 0.3\n0 0.45 0.4 0.25 0.3\n1 0.8 0.8 0.2 0.2\n0 0.5 0.9 0.1 0.1\n",
+          "note": "more cars than guesses"
+        },
+        {
+          "input": "1\n2 2 2 5 1 1 0.25\n3 -1 0 0.5 0.5 0.2 0.2\n-1 3 0 0.52 0.5 0.2 0.2\n1 0.5 0.5 0.2 0.2\n0 0.52 0.5 0.2 0.2\n",
+          "note": "the class decides between two cars in the same place"
+        },
+        {
+          "input": "1\n4 0 3 1 5 2 0.1\n1 2 3 4 0.1 0.1 0.1 0.1\n4 3 2 1 0.2 0.2 0.1 0.1\n0 0 0 0 0.3 0.3 0.1 0.1\n-5 5 -5 5 0.4 0.4 0.1 0.1\n",
+          "note": "no car in the photo, many guesses"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          25,
+          6,
+          5,
+          "huge"
+        ],
+        [
+          14,
+          25,
+          6,
+          6,
+          "crowd"
+        ],
+        [
+          15,
+          25,
+          6,
+          4,
+          "twins"
+        ],
+        [
+          16,
+          30,
+          5,
+          5,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          120,
+          200,
+          "fullcrowd"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          200,
+          200,
+          "fullcrowd"
+        ],
+        [
+          32,
+          40,
+          40,
+          20,
+          "crowd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Taking the cheapest pair first can force a very dear pair later. Think of adding the vehicles one at a time while always keeping the best pairing of those added so far.",
+    "A new vehicle may take a guess that is in use; that guess's vehicle then moves to another one, and so on, until a free guess is reached. The cheapest such chain is a shortest path in which each step costs the new pair minus the old one.",
+    "Give each row and each column a price. Cost minus both prices is never negative, and it is 0 on the chosen pairs. Then the chain can be grown like Dijkstra, one column at a time. Each step is a few NumPy operations on a whole row. Turn the table so that the shorter side is the one you add."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(max(N, M)! / (difference)!)",
+      "space": "O(N M)",
+      "summary": "Try every way to give the shorter side different partners from the longer side, and keep the cheapest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(min(N, M)^2 max(N, M))",
+      "space": "O(N M)",
+      "summary": "Build the cost table with broadcasting, add the rows of the shorter side one by one along the cheapest chain of moves found with row and column prices, then gather the loss from the pairs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five guesses on the left, four vehicles on the right, and the table of their costs. Pairs are made one by one, either cheapest first or by keeping the best total, where earlier pairs may move.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"Way","hi-Latn":"Tareeka"},"values":["cheapest first","best total"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Five guesses, four cars. One guess will end up alone.","hi-Latn":"Paanch guesses, chaar cars. Ek guess akela rahega."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"mute"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"mute"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"mute"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"mute"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"mute"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"mute"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"mute"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"mute"}],"edges":[],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"0"},{"label":"Total cost","value":"0.0","tone":"main"}]},{"caption":{"en":"Cheapest pair still free: guess 3 with car C, 0.8.","hi-Latn":"Sabse sasta khaali pair: guess 3 aur car C, 0.8."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"mute"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"mute"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"mute"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"mute"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"mute"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"mute"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"main"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"mute"}],"edges":[{"from":"g2","to":"c2","text":"0.8","tone":"main"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null],[null,null,null,null],[null,null,null,null]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"0"},{"label":"Total cost","value":"0.0","tone":"main"}]},{"caption":{"en":"They are fixed for good. Total 0.8.","hi-Latn":"Ye hamesha ke liye tay. Total 0.8."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"mute"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"mute"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"good"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"mute"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"mute"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"mute"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"good"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"mute"}],"edges":[{"from":"g2","to":"c2","text":"0.8","tone":"good"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[[null,null,"mute",null],[null,null,"mute",null],["mute","mute","good","mute"],[null,null,"mute",null],[null,null,"mute",null]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"1"},{"label":"Total cost","value":"0.8","tone":"main"}]},{"caption":{"en":"Cheapest pair still free: guess 1 with car A, 1.0.","hi-Latn":"Sabse sasta khaali pair: guess 1 aur car A, 1.0."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"mute"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"mute"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"good"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"mute"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"main"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"mute"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"good"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"mute"}],"edges":[{"from":"g2","to":"c2","text":"0.8","tone":"good"},{"from":"g0","to":"c0","text":"1.0","tone":"main"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["main",null,"mute",null],[null,null,"mute",null],["mute","mute","good","mute"],[null,null,"mute",null],[null,null,"mute",null]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"1"},{"label":"Total cost","value":"0.8","tone":"main"}]},{"caption":{"en":"They are fixed for good. Total 1.8.","hi-Latn":"Ye hamesha ke liye tay. Total 1.8."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"good"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"mute"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"good"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"mute"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"good"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"mute"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"good"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"mute"}],"edges":[{"from":"g0","to":"c0","tone":"good"},{"from":"g2","to":"c2","tone":"good"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["good","mute","mute","mute"],["mute",null,"mute",null],["mute","mute","good","mute"],["mute",null,"mute",null],["mute",null,"mute",null]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"2"},{"label":"Total cost","value":"1.8","tone":"main"}]},{"caption":{"en":"Cheapest pair still free: guess 4 with car D, 3.7.","hi-Latn":"Sabse sasta khaali pair: guess 4 aur car D, 3.7."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"good"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"mute"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"good"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"mute"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"good"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"mute"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"good"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"main"}],"edges":[{"from":"g0","to":"c0","tone":"good"},{"from":"g2","to":"c2","tone":"good"},{"from":"g3","to":"c3","text":"3.7","tone":"main"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["good","mute","mute","mute"],["mute",null,"mute",null],["mute","mute","good","mute"],["mute",null,"mute","main"],["mute",null,"mute",null]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"2"},{"label":"Total cost","value":"1.8","tone":"main"}]},{"caption":{"en":"They are fixed for good. Total 5.5.","hi-Latn":"Ye hamesha ke liye tay. Total 5.5."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"good"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"mute"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"good"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"good"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"good"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"mute"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"good"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"good"}],"edges":[{"from":"g0","to":"c0","tone":"good"},{"from":"g2","to":"c2","tone":"good"},{"from":"g3","to":"c3","tone":"good"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["good","mute","mute","mute"],["mute",null,"mute","mute"],["mute","mute","good","mute"],["mute","mute","mute","good"],["mute",null,"mute","mute"]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"3"},{"label":"Total cost","value":"5.5","tone":"main"}]},{"caption":{"en":"Cheapest pair still free: guess 2 with car B, 3.9.","hi-Latn":"Sabse sasta khaali pair: guess 2 aur car B, 3.9."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"good"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"mute"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"good"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"good"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"good"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"main"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"good"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"good"}],"edges":[{"from":"g0","to":"c0","tone":"good"},{"from":"g2","to":"c2","tone":"good"},{"from":"g3","to":"c3","tone":"good"},{"from":"g1","to":"c1","text":"3.9","tone":"main"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["good","mute","mute","mute"],["mute","main","mute","mute"],["mute","mute","good","mute"],["mute","mute","mute","good"],["mute",null,"mute","mute"]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"3"},{"label":"Total cost","value":"5.5","tone":"main"}]},{"caption":{"en":"They are fixed for good. Total 9.4.","hi-Latn":"Ye hamesha ke liye tay. Total 9.4."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"good"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"good"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"good"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"good"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"good"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"good"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"good"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"good"}],"edges":[{"from":"g0","to":"c0","tone":"good"},{"from":"g1","to":"c1","tone":"good"},{"from":"g2","to":"c2","tone":"good"},{"from":"g3","to":"c3","tone":"good"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["good","mute","mute","mute"],["mute","good","mute","mute"],["mute","mute","good","mute"],["mute","mute","mute","good"],["mute","mute","mute","mute"]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"4"},{"label":"Total cost","value":"9.4","tone":"main"}]},{"caption":{"en":"Total 9.4, but the best possible is 5.0: the early bargains made the last pairs dear.","hi-Latn":"Total 9.4, par sabse achha 5.0 ho sakta hai: shuru ke saste pairs ne aakhri mehnge kar diye."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"good"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"good"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"good"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"good"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"good"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"good"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"good"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"good"}],"edges":[{"from":"g0","to":"c0","tone":"good"},{"from":"g1","to":"c1","tone":"good"},{"from":"g2","to":"c2","tone":"good"},{"from":"g3","to":"c3","tone":"good"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["good","mute","mute","mute"],["mute","good","mute","mute"],["mute","mute","good","mute"],["mute","mute","mute","good"],["mute","mute","mute","mute"]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"4"},{"label":"Total cost","value":"9.4","tone":"main"}]}]},{"frames":[{"caption":{"en":"Five guesses, four cars. One guess will end up alone.","hi-Latn":"Paanch guesses, chaar cars. Ek guess akela rahega."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"mute"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"mute"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"mute"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"mute"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"mute"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"mute"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"mute"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"mute"}],"edges":[],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"0"},{"label":"Total cost","value":"0.0","tone":"main"}]},{"caption":{"en":"Car A joins. Its cheapest guess is 1 at 1.0, and it is free.","hi-Latn":"Car A aayi. Uska sabse sasta guess 1 hai, 1.0, aur wo khaali hai."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"mute"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"mute"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"mute"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"mute"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"main"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"mute"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"mute"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"mute"}],"edges":[{"from":"g0","to":"c0","text":"1.0","tone":"main"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"0"},{"label":"Total cost","value":"0.0","tone":"main"}]},{"caption":{"en":"Best total for 1: 1.0. Car A gets guess 1.","hi-Latn":"1 ka sabse achha total: 1.0. Car A ko guess 1 mila."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"good"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"mute"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"mute"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"mute"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"good"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"mute"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"mute"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"mute"}],"edges":[{"from":"g0","to":"c0","text":"1.0","tone":"good"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["good","mute","mute","mute"],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"1"},{"label":"Total cost","value":"1.0","tone":"main"}]},{"caption":{"en":"Car B joins. Its cheapest guess is 1 at 1.2, already in use.","hi-Latn":"Car B aayi. Uska sabse sasta guess 1 hai, 1.2, par wo kisi aur ka hai."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"good"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"mute"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"mute"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"mute"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"good"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"main"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"mute"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"mute"}],"edges":[{"from":"g0","to":"c0","text":"1.0","tone":"good"},{"from":"g0","to":"c1","text":"1.2","tone":"main"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["good","main","mute","mute"],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null],["mute",null,null,null]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"1"},{"label":"Total cost","value":"1.0","tone":"main"}]},{"caption":{"en":"Best total for 2: 2.6. Car B gets guess 1; car A moves to guess 2.","hi-Latn":"2 ka sabse achha total: 2.6. Car B ko guess 1 mila; car A guess 2 par gayi."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"good"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"good"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"mute"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"mute"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"good"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"good"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"mute"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"mute"}],"edges":[{"from":"g0","to":"c1","tone":"good"},{"from":"g1","to":"c0","tone":"second"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["mute","good","mute","mute"],["good","mute","mute","mute"],["mute","mute",null,null],["mute","mute",null,null],["mute","mute",null,null]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"2"},{"label":"Total cost","value":"2.6","tone":"main"}]},{"caption":{"en":"Car C joins. Its cheapest guess is 3 at 0.8, and it is free.","hi-Latn":"Car C aayi. Uska sabse sasta guess 3 hai, 0.8, aur wo khaali hai."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"good"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"good"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"mute"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"mute"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"good"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"good"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"main"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"mute"}],"edges":[{"from":"g0","to":"c1","tone":"good"},{"from":"g1","to":"c0","tone":"good"},{"from":"g2","to":"c2","text":"0.8","tone":"main"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["mute","good","mute","mute"],["good","mute","mute","mute"],["mute","mute","main",null],["mute","mute",null,null],["mute","mute",null,null]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"2"},{"label":"Total cost","value":"2.6","tone":"main"}]},{"caption":{"en":"Best total for 3: 3.4. Car C gets guess 3.","hi-Latn":"3 ka sabse achha total: 3.4. Car C ko guess 3 mila."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"good"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"good"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"good"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"mute"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"good"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"good"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"good"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"mute"}],"edges":[{"from":"g0","to":"c1","tone":"good"},{"from":"g1","to":"c0","tone":"good"},{"from":"g2","to":"c2","tone":"good"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["mute","good","mute","mute"],["good","mute","mute","mute"],["mute","mute","good","mute"],["mute","mute","mute",null],["mute","mute","mute",null]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"3"},{"label":"Total cost","value":"3.4","tone":"main"}]},{"caption":{"en":"Car D joins. Its cheapest guess is 3 at 1.1, already in use.","hi-Latn":"Car D aayi. Uska sabse sasta guess 3 hai, 1.1, par wo kisi aur ka hai."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"good"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"good"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"good"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"mute"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"good"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"good"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"good"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"main"}],"edges":[{"from":"g0","to":"c1","tone":"good"},{"from":"g1","to":"c0","tone":"good"},{"from":"g2","to":"c2","tone":"good"},{"from":"g2","to":"c3","text":"1.1","tone":"main"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["mute","good","mute","mute"],["good","mute","mute","mute"],["mute","mute","good","main"],["mute","mute","mute",null],["mute","mute","mute",null]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"3"},{"label":"Total cost","value":"3.4","tone":"main"}]},{"caption":{"en":"Best total for 4: 5.0. Car D gets guess 3; car C moves to guess 4.","hi-Latn":"4 ka sabse achha total: 5.0. Car D ko guess 3 mila; car C guess 4 par gayi."},"panels":[{"type":"net","nodes":[{"id":"g0","x":0.12,"y":0.08,"text":"guess 1","tone":"good"},{"id":"g1","x":0.12,"y":0.29,"text":"guess 2","tone":"good"},{"id":"g2","x":0.12,"y":0.5,"text":"guess 3","tone":"good"},{"id":"g3","x":0.12,"y":0.71,"text":"guess 4","tone":"good"},{"id":"g4","x":0.12,"y":0.92,"text":"guess 5","tone":"mute"},{"id":"c0","x":0.88,"y":0.14,"text":"car A","tone":"good"},{"id":"c1","x":0.88,"y":0.38,"text":"car B","tone":"good"},{"id":"c2","x":0.88,"y":0.62,"text":"car C","tone":"good"},{"id":"c3","x":0.88,"y":0.86,"text":"car D","tone":"good"}],"edges":[{"from":"g0","to":"c1","tone":"good"},{"from":"g1","to":"c0","tone":"good"},{"from":"g2","to":"c3","tone":"good"},{"from":"g3","to":"c2","tone":"second"}],"title":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"}},{"type":"cells","rows":[["1.0","1.2","4.0","5.0"],["1.4","3.9","4.4","4.8"],["3.0","2.6","0.8","1.1"],["4.2","4.0","1.3","3.7"],["5.0","4.5","3.9","4.1"]],"tones":[["mute","good","mute","mute"],["good","mute","mute","mute"],["mute","mute","mute","good"],["mute","mute","good","mute"],["mute","mute","mute","mute"]],"rowNames":["guess 1","guess 2","guess 3","guess 4","guess 5"],"colNames":["car A","car B","car C","car D"],"title":{"en":"Cost of each pair","hi-Latn":"Har pair ki cost"}}],"readouts":[{"label":"Pairs","value":"4"},{"label":"Total cost","value":"5.0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a set detector pair guesses and objects by the smallest total cost, and how is that pairing found?",
+    "back": "Each object must have exactly one guess, so the others learn \"nothing\" and no clean-up is needed. Add objects one by one; each may push earlier ones along the cheapest chain of moves. Row and column prices make every step a simple search for the smallest value."
+  },
+  "related": [
+    "ml-two-cars-one-overlap-table",
+    "ml-focal-loss-crowded-negatives",
+    "ml-follow-cars-by-overlap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har guess ek car ka jawabdeh",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `N M K w_class w_box w_giou w_empty`, phir `N` lines jinmein `K + 1` logits aur `cx cy w h` hain, phir `M` lines `label cx cy w h`.",
+      "output_format": "Har case ke liye ek line: costs ka sabse chhota sum aur loss, har ek 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 200, 0 ≤ M ≤ 200, 1 ≤ K ≤ 10`\n- `the sum of N · M over all cases ≤ 40000`\n- `-1000 ≤ logit ≤ 1000`\n- `0 ≤ cx, cy ≤ 1, 0.01 ≤ w, h ≤ 1; a box may reach over the edge of the photo and is not cut`\n- `0.1 ≤ w_class, w_box, w_giou ≤ 10`\n- `0.01 ≤ w_empty ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Gaadi na ho to sum 0 hai aur har guess ka target \"kuch nahi\" hai.",
+        "ties": "Kai sabse sasti jodiyan ho sakti hain, par tabhi jab unka loss barabar ho.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Sabse sasta pair pehle lena baad mein bahut mehnga pair laad sakta hai. Socho ki gaadiyan ek ek karke jodi jaati hain aur ab tak ki gaadiyon ki sabse achhi jodi hamesha bani rehti hai.",
+        "Nayi gaadi aisa guess le sakti hai jo kisi aur ke paas hai; tab us guess ki gaadi doosre par jaati hai, aur aise hi aage, jab tak khaali guess na mil jaye. Sabse sasti aisi chain ek shortest path hai jismein har step ki cost naya pair minus purana pair hai.",
+        "Har row aur har column ko ek price do taaki cost minus dono prices kabhi negative na ho aur chune hue pairs par 0 ho. Tab chain Dijkstra ki tarah ek ek column karke badhti hai, aur har step poori row par kuch NumPy operations hai. Table ko aise ghumao ki chhoti side wahi ho jise tum jodte ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chhoti side ko badi side se alag alag saathi dene ka har tareeka aazmao aur sabse sasta rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Cost table broadcasting se banao, chhoti side ki rows ek ek karke sabse sasti chain se jodo jo row aur column prices se milti hai, phir pairs se loss nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla guess theek car par hai: uski cost minus probability 1/2 hai. Doosra 0.2 door hai. Dono class losses log 2 hain, isliye unka weighted mean log 2 hai aur box wale hisse 0 hain."
+            },
+            {
+              "explanation": "Ek guess, do cars: paas wali car 0.1 door hai, IoU aur GIoU 1/3 hai, isliye cost -0.5 + 0.2 + 2/3 hai, aur loss log 2 + 0.2 + 2/3. Koi car na ho to loss 2 guna log 2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein paanch guesses, daayein chaar gaadiyan, aur unki costs ki table. Pairs ek ek karke bante hain, ya to sabse sasta pehle, ya sabse achha total bana kar, jismein purane pair hat sakte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Set detector guesses aur objects ko sabse kam total cost se kyun jodta hai, aur wo jodi kaise milti hai?",
+        "back": "Har object ka theek ek guess hona chahiye, taaki baaki \"kuch nahi\" seekhen aur safai na lage. Objects ek ek karke jodo; har naya purane walon ko sabse sasti chain par khiska sakta hai. Row aur column prices har step ko sabse chhoti value ki saadi khoj bana dete hain."
+      }
+    }
+  }
+}

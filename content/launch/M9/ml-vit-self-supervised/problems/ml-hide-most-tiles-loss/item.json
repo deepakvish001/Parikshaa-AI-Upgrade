@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-hide-most-tiles-loss",
+  "version": 1,
+  "title": "Hide most of the field and guess it back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1590,
+  "tags": {
+    "topics": [
+      "numpy",
+      "masked-patches",
+      "self-supervised"
+    ],
+    "patterns": [
+      "argsort",
+      "masking",
+      "normalization"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, tests and the small neighbour decoder; the classic idea is the masked autoencoder (He and others, 2021).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Vision transformers and self-supervision",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has six lines: `N P keep d`; the `N` noise numbers; the tiles, `N · P` numbers, tile after tile; `enc`, `keep · d` numbers, row after row; `hole`, `d` numbers; `dec`, `d · P` numbers, row after row.",
+  "output_format": "For every case two lines: the `N` marks, 0 or 1, with spaces between them, and the loss with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 20000`\n- `2 ≤ P ≤ 64`\n- `1 ≤ keep ≤ N`\n- `1 ≤ d ≤ 16`\n- `the sum of N · P over all cases ≤ 80000`\n- `the sum of keep · d over all cases ≤ 40000`\n- `0 ≤ noise ≤ 1, at most 4 decimals`\n- `0 ≤ pixel ≤ 255, whole numbers`\n- `-10 ≤ every number of enc, hole and dec ≤ 10, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "P",
+      "type": "int",
+      "min": 2,
+      "max": 64
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "noise",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "pixel",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every tile is visible the loss is 0.",
+    "ties": "With equal noise the tile with the smaller index comes first.",
+    "floating": "The loss is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-visible-tiles-too.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean error over all tiles, although the visible ones were shown to the model."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-the-shuffled-order.py"
+      },
+      "expect": "WA",
+      "why": "Puts the encoder's rows first and the holes behind them and forgets to bring them back to the order of the photo."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-order-the-wrong-way-round.py"
+      },
+      "expect": "WA",
+      "why": "Picks from the shuffled table with the sorting order itself; going back needs the place of each tile in that order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-variance-divides-by-p.py"
+      },
+      "expect": "WA",
+      "why": "Uses NumPy's usual variance, which divides by `P` and not by `P - 1`."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 2 1\n0.8 0.1 0.5 0.2\n1 3 10 10 0 4 7 5\n1 2\n0.5\n1 -1\n",
+          "expected": "1 0 1 0\n2.817093\n",
+          "explanation": "Tiles 1 and 3 (counted from 0) have the smallest noise, so `enc` belongs to them in that order and the full table is 0.5, 1, 0.5, 2. The means for tiles 0 and 2 are 0.75 and 3.5/3. Both targets are about -0.707 and 0.707, and the two errors 2.123 and 3.511 have the mean 2.817."
+        },
+        {
+          "input": "2\n3 2 1 1\n0.5 0.5 0.5\n4 4 6 6 1 3\n3\n0\n1 0\n2 2 2 1\n0.3 0.9\n1 2 3 4\n1 2\n5\n1 1\n",
+          "expected": "0 1 1\n0.500000\n0 0\n0.000000\n",
+          "explanation": "In case 1 all noise is equal, so tile 0 stays. Tile 1 is flat and its target is 0, 0. In case 2 nothing is hidden, so the loss is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 1\n0.5\n3 9\n1\n2\n1 -1\n",
+          "note": "one tile, visible"
+        },
+        {
+          "input": "1\n2 3 1 2\n0.9 0.1\n1 2 3 9 9 9\n1 -1\n0.5 0.25\n1 0 2 0 1 1\n",
+          "note": "two tiles, one hidden"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 1\n1 0 1\n0 255 255 0 0 0\n10\n-10\n10 -10\n",
+          "note": "largest weights and pixels at both ends"
+        },
+        {
+          "input": "1\n4 2 3 1\n0 1 0 0\n1 2 8 4 5 6 7 8\n1 2 3\n-1\n0.5 1\n",
+          "note": "noise at 0 and 1, all but one visible"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 2 1\n0.4 0.3 0.2 0.1\n5 5 5 0 0 0 255 255 255 9 9 9\n1 -2\n3\n1 2 -1\n",
+          "note": "all tiles flat: every target is zero"
+        },
+        {
+          "input": "1\n5 2 3 1\n0.9 0.7 0.5 0.3 0.1\n1 2 3 5 8 13 21 34 55 89\n1 2 3\n0\n1 -0.5\n",
+          "note": "falling noise: the encoder's order is the photo turned round"
+        },
+        {
+          "input": "1\n5 2 4 1\n0.4 0.1 0.2 0.9 0.3\n1 2 2 1 3 9 4 1 7 7\n1 5 -3 2\n0\n1 1\n",
+          "note": "a cycle of three: going back is not the same as sorting"
+        },
+        {
+          "input": "1\n6 2 3 2\n0.5 0.2 0.5 0.5 0.2 0.5\n1 2 3 4 5 7 7 5 9 12 0 1\n1 0 0 1 2 2\n-1 1\n1 0.5 -0.5 1\n",
+          "note": "ties across the line between visible and hidden"
+        },
+        {
+          "input": "1\n4 4 1 1\n0.6 0.1 0.8 0.7\n7 7 7 8 9 9 9 9 100 100 101 100 0 1 0 0\n2\n1\n0.1 0.2 0.3 0.4\n",
+          "note": "pixels that differ by one only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          8,
+          "flat"
+        ],
+        [
+          14,
+          30,
+          12,
+          "few"
+        ],
+        [
+          15,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          10,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          "tie"
+        ],
+        [
+          32,
+          60,
+          60,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Sort the tile numbers by noise. The first `keep` of them are the visible ones, and the first row of `enc` belongs to the very first of them.",
+    "Start with a table full of `hole`. Then each row of `enc` must be written to the photo place it came from.",
+    "For the neighbour mean, add up the table shifted by one up and by one down, and divide by how many rows really exist: 3 inside, 2 at an end, 1 when there is a single tile."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N log N + N d P)",
+      "space": "O(N d)",
+      "summary": "Give every tile its rank by noise, look up its row by that rank, and compute guess, target and error tile by tile."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N log N + N d P)",
+      "space": "O(N (d + P))",
+      "summary": "Sort the tile numbers by noise with a stable sort, write the encoder's rows to the places named by the first part of that order, and average the squared error over the hidden rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve tiles of a small photo. Step by step each gets a number by chance, the smallest stay visible, the rest become holes, the row is put back into photo order and only the holes are scored. A choice sets how many stay.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"keep","kind":"choice","label":{"en":"Visible tiles","hi-Latn":"Dikhne wali tiles"},"values":["3","6","9"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Twelve tiles, A to L, with their grey values. Each one gets a number by chance, its noise.","hi-Latn":"Baarah tiles, A se L, apni grey values ke saath. Har ek ko kismat se ek number milta hai, uska noise."},"panels":[{"type":"cells","rows":[["A 2","B 3","C 5","D 6"],["E 3","F 4","G 6","H 8"],["I 5","J 6","K 8","L 9"]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","second","second"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"cells","rows":[["A","B","C","D","E","F","G","H","I","J","K","L"],["0.62","0.18","0.91","0.35","0.77","0.49","0.07","0.84","0.29","0.56","0.95","0.41"]],"tones":[["second","second","second","second","second","second","second","second","second","second","second","second"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["tile","noise"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"In photo order","hi-Latn":"Photo ke kram mein"}}],"readouts":[{"label":"Visible","value":"3","tone":"good"},{"label":"Hidden","value":"9","tone":"bad"}]},{"caption":{"en":"Sorted by noise, the first 3 stay. The last one in is I with noise 0.29.","hi-Latn":"Noise se sort karke pehli 3 rehti hain. Andar aane wali aakhri tile I hai, noise 0.29."},"panels":[{"type":"cells","rows":[["A 2","B 3","C 5","D 6"],["E 3","F 4","G 6","H 8"],["I 5","J 6","K 8","L 9"]],"tones":[["mute","good","mute","mute"],["mute","mute","good","mute"],["good","mute","mute","mute"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"cells","rows":[["G","B","I","D","L","F","J","A","E","H","C","K"],["0.07","0.18","0.29","0.35","0.41","0.49","0.56","0.62","0.77","0.84","0.91","0.95"]],"tones":[["good","good","good","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["good","good","good","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["tile","noise"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Sorted by noise","hi-Latn":"Noise se sort"}}],"readouts":[{"label":"Visible","value":"3","tone":"good"},{"label":"Hidden","value":"9","tone":"bad"}]},{"caption":{"en":"The model reads only G, B, I. Then 9 equal holes are put behind them, still in the sorted order.","hi-Latn":"Model sirf G, B, I padhta hai. Phir unke peeche 9 ek jaise hole lagte hain, abhi sorted kram mein."},"panels":[{"type":"cells","rows":[["hole","B 3","hole","hole"],["hole","hole","G 6","hole"],["I 5","hole","hole","hole"]],"tones":[["bad","good","bad","bad"],["bad","bad","good","bad"],["good","bad","bad","bad"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"What the model sees","hi-Latn":"Model ko kya dikhta hai"}},{"type":"cells","rows":[["G","B","I","hole","hole","hole","hole","hole","hole","hole","hole","hole"]],"tones":[["good","good","good","bad","bad","bad","bad","bad","bad","bad","bad","bad"]],"rowNames":["token"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Sorted order","hi-Latn":"Sorted kram"}}],"readouts":[{"label":"Visible","value":"3","tone":"good"},{"label":"Hidden","value":"9","tone":"bad"}]},{"caption":{"en":"Back to photo order: G, first in the sorted row, returns to place 7. The holes fall where tiles are missing.","hi-Latn":"Wapas photo ke kram mein: G, jo sorted row mein pehli thi, jagah 7 par lauti. Hole wahan hain jahan tiles gayab hain."},"panels":[{"type":"cells","rows":[["hole","B 3","hole","hole"],["hole","hole","G 6","hole"],["I 5","hole","hole","hole"]],"tones":[["bad","good","bad","bad"],["bad","bad","good","bad"],["good","bad","bad","bad"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"What the model sees","hi-Latn":"Model ko kya dikhta hai"}},{"type":"cells","rows":[["hole","B","hole","hole","hole","hole","G","hole","I","hole","hole","hole"]],"tones":[["bad","good","bad","bad","bad","bad","main","bad","good","bad","bad","bad"]],"rowNames":["token"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Photo order again","hi-Latn":"Phir se photo ka kram"}}],"readouts":[{"label":"Visible","value":"3","tone":"good"},{"label":"Hidden","value":"9","tone":"bad"}]},{"caption":{"en":"Each hole gets a guess, here from the two nearest visible tiles. H: guess 4.5, truth 8, error 12.25.","hi-Latn":"Har hole ko andaaza milta hai, yahan do sabse paas ki dikhti tiles se. H: andaaza 4.5, sach 8, error 12.25."},"panels":[{"type":"cells","rows":[["A ~4.0","B 3","C ~4.5","D ~4.5"],["E ~4.0","F ~4.5","G 6","H ~4.5"],["I 5","J ~4.0","K ~5.5","L ~5.5"]],"tones":[["main","good","main","main"],["main","main","good","main"],["good","main","main","main"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"Guesses in the holes","hi-Latn":"Holes mein andaaze"}},{"type":"cells","rows":[["4.00",null,"0.25","2.25","1.00","0.25",null,"12.25",null,"4.00","6.25","12.25"]],"tones":[["main",null,"main","main","main","main",null,"bad",null,"main","main","main"]],"rowNames":["error"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Squared errors","hi-Latn":"Squared errors"}}],"readouts":[{"label":"Visible","value":"3","tone":"good"},{"label":"Hidden","value":"9","tone":"bad"}]},{"caption":{"en":"The loss is the mean over the 9 holes: 4.72. The 3 visible tiles are not counted.","hi-Latn":"Loss 9 holes par mean hai: 4.72. 3 dikhne wali tiles nahi gini jaatin."},"panels":[{"type":"cells","rows":[["4.00","seen","0.25","2.25"],["1.00","0.25","seen","12.25"],["seen","4.00","6.25","12.25"]],"tones":[["bad","mute","bad","bad"],["bad","bad","mute","bad"],["mute","bad","bad","bad"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"Error of each tile","hi-Latn":"Har tile ka error"}},{"type":"bars","names":["A","B","C","D","E","F","G","H","I","J","K","L"],"values":[4,0,0.25,2.25,1,0.25,0,12.25,0,4,6.25,12.25],"range":[0,13.48],"tones":["bad","mute","bad","bad","bad","bad","mute","bad","mute","bad","bad","bad"],"title":{"en":"Errors that count","hi-Latn":"Jo errors gine jaate hain"}}],"readouts":[{"label":"Visible","value":"3","tone":"good"},{"label":"Hidden","value":"9","tone":"bad"},{"label":"Loss","value":"4.72","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Twelve tiles, A to L, with their grey values. Each one gets a number by chance, its noise.","hi-Latn":"Baarah tiles, A se L, apni grey values ke saath. Har ek ko kismat se ek number milta hai, uska noise."},"panels":[{"type":"cells","rows":[["A 2","B 3","C 5","D 6"],["E 3","F 4","G 6","H 8"],["I 5","J 6","K 8","L 9"]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","second","second"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"cells","rows":[["A","B","C","D","E","F","G","H","I","J","K","L"],["0.62","0.18","0.91","0.35","0.77","0.49","0.07","0.84","0.29","0.56","0.95","0.41"]],"tones":[["second","second","second","second","second","second","second","second","second","second","second","second"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["tile","noise"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"In photo order","hi-Latn":"Photo ke kram mein"}}],"readouts":[{"label":"Visible","value":"6","tone":"good"},{"label":"Hidden","value":"6","tone":"bad"}]},{"caption":{"en":"Sorted by noise, the first 6 stay. The last one in is F with noise 0.49.","hi-Latn":"Noise se sort karke pehli 6 rehti hain. Andar aane wali aakhri tile F hai, noise 0.49."},"panels":[{"type":"cells","rows":[["A 2","B 3","C 5","D 6"],["E 3","F 4","G 6","H 8"],["I 5","J 6","K 8","L 9"]],"tones":[["mute","good","mute","good"],["mute","good","good","mute"],["good","mute","mute","good"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"cells","rows":[["G","B","I","D","L","F","J","A","E","H","C","K"],["0.07","0.18","0.29","0.35","0.41","0.49","0.56","0.62","0.77","0.84","0.91","0.95"]],"tones":[["good","good","good","good","good","good","mute","mute","mute","mute","mute","mute"],["good","good","good","good","good","good","mute","mute","mute","mute","mute","mute"]],"rowNames":["tile","noise"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Sorted by noise","hi-Latn":"Noise se sort"}}],"readouts":[{"label":"Visible","value":"6","tone":"good"},{"label":"Hidden","value":"6","tone":"bad"}]},{"caption":{"en":"The model reads only G, B, I, D, L, F. Then 6 equal holes are put behind them, still in the sorted order.","hi-Latn":"Model sirf G, B, I, D, L, F padhta hai. Phir unke peeche 6 ek jaise hole lagte hain, abhi sorted kram mein."},"panels":[{"type":"cells","rows":[["hole","B 3","hole","D 6"],["hole","F 4","G 6","hole"],["I 5","hole","hole","L 9"]],"tones":[["bad","good","bad","good"],["bad","good","good","bad"],["good","bad","bad","good"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"What the model sees","hi-Latn":"Model ko kya dikhta hai"}},{"type":"cells","rows":[["G","B","I","D","L","F","hole","hole","hole","hole","hole","hole"]],"tones":[["good","good","good","good","good","good","bad","bad","bad","bad","bad","bad"]],"rowNames":["token"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Sorted order","hi-Latn":"Sorted kram"}}],"readouts":[{"label":"Visible","value":"6","tone":"good"},{"label":"Hidden","value":"6","tone":"bad"}]},{"caption":{"en":"Back to photo order: G, first in the sorted row, returns to place 7. The holes fall where tiles are missing.","hi-Latn":"Wapas photo ke kram mein: G, jo sorted row mein pehli thi, jagah 7 par lauti. Hole wahan hain jahan tiles gayab hain."},"panels":[{"type":"cells","rows":[["hole","B 3","hole","D 6"],["hole","F 4","G 6","hole"],["I 5","hole","hole","L 9"]],"tones":[["bad","good","bad","good"],["bad","good","good","bad"],["good","bad","bad","good"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"What the model sees","hi-Latn":"Model ko kya dikhta hai"}},{"type":"cells","rows":[["hole","B","hole","D","hole","F","G","hole","I","hole","hole","L"]],"tones":[["bad","good","bad","good","bad","good","main","bad","good","bad","bad","good"]],"rowNames":["token"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Photo order again","hi-Latn":"Phir se photo ka kram"}}],"readouts":[{"label":"Visible","value":"6","tone":"good"},{"label":"Hidden","value":"6","tone":"bad"}]},{"caption":{"en":"Each hole gets a guess, here from the two nearest visible tiles. H: guess 6.0, truth 8, error 4.00.","hi-Latn":"Har hole ko andaaza milta hai, yahan do sabse paas ki dikhti tiles se. H: andaaza 6.0, sach 8, error 4.00."},"panels":[{"type":"cells","rows":[["A ~3.5","B 3","C ~4.5","D 6"],["E ~4.5","F 4","G 6","H ~6.0"],["I 5","J ~4.5","K ~7.5","L 9"]],"tones":[["main","good","main","good"],["main","good","good","main"],["good","main","main","good"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"Guesses in the holes","hi-Latn":"Holes mein andaaze"}},{"type":"cells","rows":[["2.25",null,"0.25",null,"2.25",null,null,"4.00",null,"2.25","0.25",null]],"tones":[["main",null,"main",null,"main",null,null,"bad",null,"main","main",null]],"rowNames":["error"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Squared errors","hi-Latn":"Squared errors"}}],"readouts":[{"label":"Visible","value":"6","tone":"good"},{"label":"Hidden","value":"6","tone":"bad"}]},{"caption":{"en":"The loss is the mean over the 6 holes: 1.88. The 6 visible tiles are not counted.","hi-Latn":"Loss 6 holes par mean hai: 1.88. 6 dikhne wali tiles nahi gini jaatin."},"panels":[{"type":"cells","rows":[["2.25","seen","0.25","seen"],["2.25","seen","seen","4.00"],["seen","2.25","0.25","seen"]],"tones":[["bad","mute","bad","mute"],["bad","mute","mute","bad"],["mute","bad","bad","mute"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"Error of each tile","hi-Latn":"Har tile ka error"}},{"type":"bars","names":["A","B","C","D","E","F","G","H","I","J","K","L"],"values":[2.25,0,0.25,0,2.25,0,0,4,0,2.25,0.25,0],"range":[0,4.4],"tones":["bad","mute","bad","mute","bad","mute","mute","bad","mute","bad","bad","mute"],"title":{"en":"Errors that count","hi-Latn":"Jo errors gine jaate hain"}}],"readouts":[{"label":"Visible","value":"6","tone":"good"},{"label":"Hidden","value":"6","tone":"bad"},{"label":"Loss","value":"1.88","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Twelve tiles, A to L, with their grey values. Each one gets a number by chance, its noise.","hi-Latn":"Baarah tiles, A se L, apni grey values ke saath. Har ek ko kismat se ek number milta hai, uska noise."},"panels":[{"type":"cells","rows":[["A 2","B 3","C 5","D 6"],["E 3","F 4","G 6","H 8"],["I 5","J 6","K 8","L 9"]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","second","second"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"cells","rows":[["A","B","C","D","E","F","G","H","I","J","K","L"],["0.62","0.18","0.91","0.35","0.77","0.49","0.07","0.84","0.29","0.56","0.95","0.41"]],"tones":[["second","second","second","second","second","second","second","second","second","second","second","second"],["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"rowNames":["tile","noise"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"In photo order","hi-Latn":"Photo ke kram mein"}}],"readouts":[{"label":"Visible","value":"9","tone":"good"},{"label":"Hidden","value":"3","tone":"bad"}]},{"caption":{"en":"Sorted by noise, the first 9 stay. The last one in is E with noise 0.77.","hi-Latn":"Noise se sort karke pehli 9 rehti hain. Andar aane wali aakhri tile E hai, noise 0.77."},"panels":[{"type":"cells","rows":[["A 2","B 3","C 5","D 6"],["E 3","F 4","G 6","H 8"],["I 5","J 6","K 8","L 9"]],"tones":[["good","good","mute","good"],["good","good","good","mute"],["good","good","mute","good"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"The photo","hi-Latn":"Photo"}},{"type":"cells","rows":[["G","B","I","D","L","F","J","A","E","H","C","K"],["0.07","0.18","0.29","0.35","0.41","0.49","0.56","0.62","0.77","0.84","0.91","0.95"]],"tones":[["good","good","good","good","good","good","good","good","good","mute","mute","mute"],["good","good","good","good","good","good","good","good","good","mute","mute","mute"]],"rowNames":["tile","noise"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Sorted by noise","hi-Latn":"Noise se sort"}}],"readouts":[{"label":"Visible","value":"9","tone":"good"},{"label":"Hidden","value":"3","tone":"bad"}]},{"caption":{"en":"The model reads only G, B, I, D, L, F, J, A, E. Then 3 equal holes are put behind them, still in the sorted order.","hi-Latn":"Model sirf G, B, I, D, L, F, J, A, E padhta hai. Phir unke peeche 3 ek jaise hole lagte hain, abhi sorted kram mein."},"panels":[{"type":"cells","rows":[["A 2","B 3","hole","D 6"],["E 3","F 4","G 6","hole"],["I 5","J 6","hole","L 9"]],"tones":[["good","good","bad","good"],["good","good","good","bad"],["good","good","bad","good"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"What the model sees","hi-Latn":"Model ko kya dikhta hai"}},{"type":"cells","rows":[["G","B","I","D","L","F","J","A","E","hole","hole","hole"]],"tones":[["good","good","good","good","good","good","good","good","good","bad","bad","bad"]],"rowNames":["token"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Sorted order","hi-Latn":"Sorted kram"}}],"readouts":[{"label":"Visible","value":"9","tone":"good"},{"label":"Hidden","value":"3","tone":"bad"}]},{"caption":{"en":"Back to photo order: G, first in the sorted row, returns to place 7. The holes fall where tiles are missing.","hi-Latn":"Wapas photo ke kram mein: G, jo sorted row mein pehli thi, jagah 7 par lauti. Hole wahan hain jahan tiles gayab hain."},"panels":[{"type":"cells","rows":[["A 2","B 3","hole","D 6"],["E 3","F 4","G 6","hole"],["I 5","J 6","hole","L 9"]],"tones":[["good","good","bad","good"],["good","good","good","bad"],["good","good","bad","good"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"What the model sees","hi-Latn":"Model ko kya dikhta hai"}},{"type":"cells","rows":[["A","B","hole","D","E","F","G","hole","I","J","hole","L"]],"tones":[["good","good","bad","good","good","good","main","bad","good","good","bad","good"]],"rowNames":["token"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Photo order again","hi-Latn":"Phir se photo ka kram"}}],"readouts":[{"label":"Visible","value":"9","tone":"good"},{"label":"Hidden","value":"3","tone":"bad"}]},{"caption":{"en":"Each hole gets a guess, here from the two nearest visible tiles. H: guess 6.0, truth 8, error 4.00.","hi-Latn":"Har hole ko andaaza milta hai, yahan do sabse paas ki dikhti tiles se. H: andaaza 6.0, sach 8, error 4.00."},"panels":[{"type":"cells","rows":[["A 2","B 3","C ~4.5","D 6"],["E 3","F 4","G 6","H ~6.0"],["I 5","J 6","K ~6.0","L 9"]],"tones":[["good","good","main","good"],["good","good","good","main"],["good","good","main","good"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"Guesses in the holes","hi-Latn":"Holes mein andaaze"}},{"type":"cells","rows":[[null,null,"0.25",null,null,null,null,"4.00",null,null,"4.00",null]],"tones":[[null,null,"main",null,null,null,null,"bad",null,null,"main",null]],"rowNames":["error"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12"],"title":{"en":"Squared errors","hi-Latn":"Squared errors"}}],"readouts":[{"label":"Visible","value":"9","tone":"good"},{"label":"Hidden","value":"3","tone":"bad"}]},{"caption":{"en":"The loss is the mean over the 3 holes: 2.75. The 9 visible tiles are not counted.","hi-Latn":"Loss 3 holes par mean hai: 2.75. 9 dikhne wali tiles nahi gini jaatin."},"panels":[{"type":"cells","rows":[["seen","seen","0.25","seen"],["seen","seen","seen","4.00"],["seen","seen","4.00","seen"]],"tones":[["mute","mute","bad","mute"],["mute","mute","mute","bad"],["mute","mute","bad","mute"]],"rowNames":["row 1","row 2","row 3"],"title":{"en":"Error of each tile","hi-Latn":"Har tile ka error"}},{"type":"bars","names":["A","B","C","D","E","F","G","H","I","J","K","L"],"values":[0,0,0.25,0,0,0,0,4,0,0,4,0],"range":[0,4.4],"tones":["mute","mute","bad","mute","mute","mute","mute","bad","mute","mute","bad","mute"],"title":{"en":"Errors that count","hi-Latn":"Jo errors gine jaate hain"}}],"readouts":[{"label":"Visible","value":"9","tone":"good"},{"label":"Hidden","value":"3","tone":"bad"},{"label":"Loss","value":"2.75","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In masked image training, how are the tokens put back and which tiles enter the loss?",
+    "back": "The visible tiles come in noise order; write each encoder row to its photo place and fill the rest with one shared hole row. Only hidden tiles count, against pixels normalised per tile."
+  },
+  "related": [
+    "ml-cut-photo-into-tiles",
+    "ml-frozen-features-linear-line",
+    "ml-one-token-reads-all"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khet ka zyada hissa chhupao aur wapas andaaza lagao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chhah lines hain: `N P keep d`; `N` noise numbers; tiles, `N · P` numbers, ek tile ke baad doosri; `enc`, `keep · d` numbers, row ke baad row; `hole`, `d` numbers; `dec`, `d · P` numbers, row ke baad row.",
+      "output_format": "Har case ke liye do lines: `N` nishaan, 0 ya 1, beech mein space ke saath, aur loss 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 20000`\n- `2 ≤ P ≤ 64`\n- `1 ≤ keep ≤ N`\n- `1 ≤ d ≤ 16`\n- `the sum of N · P over all cases ≤ 80000`\n- `the sum of keep · d over all cases ≤ 40000`\n- `0 ≤ noise ≤ 1, at most 4 decimals`\n- `0 ≤ pixel ≤ 255, whole numbers`\n- `-10 ≤ every number of enc, hole and dec ≤ 10, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Saari tiles dikhti hon to loss 0 hai.",
+        "ties": "Noise barabar ho to chhote index wali tile pehle aati hai.",
+        "floating": "Loss 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Tile numbers ko noise se sort karo. Pehle `keep` dikhne wale hain, aur `enc` ki pehli row unmein se sabse pehle wale ki hai.",
+        "`hole` se bhari table se shuru karo. Phir `enc` ki har row ko photo ki usi jagah likhna hai jahan se wo aayi thi.",
+        "Padosiyon ke mean ke liye table ko ek upar aur ek neeche khiska kar jodo, aur jitni rows sach mein hain unse bhaag do: andar 3, sire par 2, aur ek hi tile ho to 1."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tile ko noise se uska rank do, us rank se uski row dekho, aur andaaza, target aur error ek ek tile karke nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tile numbers ko stable sort se noise par lagao, encoder ki rows un jagahon par likho jo us kram ka pehla hissa batata hai, aur squared error ka mean sirf chhupi rows par lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tile 1 aur 3 (0 se ginkar) ka noise sabse kam hai, isliye `enc` isi kram mein unka hai aur poori table 0.5, 1, 0.5, 2 hai. Tile 0 aur 2 ke mean 0.75 aur 3.5/3 hain. Dono targets lagbhag -0.707 aur 0.707 hain, aur do errors 2.123 aur 3.511 ka mean 2.817 hai."
+            },
+            {
+              "explanation": "Case 1 mein saara noise barabar hai, isliye tile 0 rehti hai. Tile 1 sapaat hai aur uska target 0, 0 hai. Case 2 mein kuch chhupa nahi, isliye loss 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhoti photo ki baarah tiles. Ek ek step mein har tile ko kismat se ek number milta hai, sabse chhote dikhte rehte hain, baaki hole ban jaate hain, row photo ke kram mein lautti hai aur sirf holes ka loss ginte hain. Ek choice batati hai kitni tiles rahengi."
+        }
+      ],
+      "revision_card": {
+        "front": "Masked image training mein tokens wapas kaise rakhte hain aur loss mein kaunsi tiles aati hain?",
+        "back": "Dikhne wali tiles noise ke kram mein aati hain; encoder ki har row uski photo wali jagah likho aur baaki mein ek hi hole row bharo. Sirf chhupi tiles gini jaati hain, har tile ke normalised pixels ke saamne."
+      }
+    }
+  }
+}

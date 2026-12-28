@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-field-pixels-right-count",
+  "version": 1,
+  "title": "How much of the field did the map get right?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "segmentation",
+      "metrics"
+    ],
+    "patterns": [
+      "confusion-matrix",
+      "counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic overlap scores (accuracy, IoU, Dice) of a label map.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Segmentation",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `H W K ignore`. Then come `H` lines of `W` numbers, the true map, and `H` lines of `W` numbers, the guess.",
+  "output_format": "For every case three lines: accuracy, mean IoU and mean Dice; then the `K` IoU values; then the `K` Dice values. All have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 1000, the sum of H · W over all cases ≤ 180000`\n- `1 ≤ K ≤ 20`\n- `ignore is -1, or a number from K to 255`\n- `the true labels are 0 to K - 1 or ignore, the guesses are 0 to K - 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of H * W over all cases is at most 180000"
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "ignore",
+      "type": "int",
+      "min": -1,
+      "max": 255
+    },
+    {
+      "name": "truth",
+      "type": "int",
+      "min": -1,
+      "max": 255
+    },
+    {
+      "name": "guess",
+      "type": "int",
+      "min": 0,
+      "max": 19
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every pixel is ignored, the accuracy and both means are 0 and every class is -1.",
+    "no_answer": "An absent class prints -1 and is left out of the means.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-guesses-under-clouds.py"
+      },
+      "expect": "WA",
+      "why": "Drops the ignored pixels from the true map only, so guesses under the cloud still make the guessed area bigger."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-absent-class-counts-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Divides the sum of the scores by all K classes, so a class that is nowhere pulls the mean down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-union-counts-shared-twice.py"
+      },
+      "expect": "WA",
+      "why": "Uses the two sizes added as the union, so the shared pixels are counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-true-classes-in-the-mean.py"
+      },
+      "expect": "WA",
+      "why": "Calls a class absent when the true map lacks it, so a class that was only guessed is not punished."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 4 255\n0 1 1\n0 1 255\n0 1 2\n0 1 1\n",
+          "expected": "0.800000 0.555556 0.600000\n1.000000 0.666667 0.000000 -1.000000\n1.000000 0.800000 0.000000 -1.000000\n",
+          "explanation": "Five pixels count and four are right. Class 1 has 3 true pixels, 2 guessed and 2 shared: IoU 2/3, Dice 4/5. Class 2 is only guessed, so it scores 0. Class 3 is absent, so the means are over three classes."
+        },
+        {
+          "input": "2\n1 2 2 -1\n-1 -1\n0 1\n1 4 2 7\n0 0 1 7\n0 1 1 0\n",
+          "expected": "0.000000 0.000000 0.000000\n-1.000000 -1.000000\n-1.000000 -1.000000\n0.666667 0.500000 0.666667\n0.500000 0.500000\n0.666667 0.666667\n",
+          "explanation": "In case 1 every pixel is under a cloud, so nothing counts. In case 2 the last pixel is dropped; each class shares 1 pixel out of a union of 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 255\n0\n0\n",
+          "note": "one pixel, right"
+        },
+        {
+          "input": "1\n1 1 2 -1\n0\n1\n",
+          "note": "one pixel, wrong"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 20 20\n0 19 19 20 7\n0 19 7 19 7\n",
+          "note": "twenty classes, most of them absent"
+        },
+        {
+          "input": "1\n2 2 3 3\n2 3\n3 0\n2 2\n0 0\n",
+          "note": "ignore is the number right after the last class"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 3 200\n200 200 200\n200 200 200\n0 1 2\n2 1 0\n",
+          "note": "every pixel ignored"
+        },
+        {
+          "input": "1\n2 3 3 -1\n0 0 1\n1 2 2\n1 1 2\n2 0 0\n",
+          "note": "nothing right: every true class is guessed as another"
+        },
+        {
+          "input": "1\n1 4 3 9\n0 0 1 9\n0 0 1 2\n",
+          "note": "a class only guessed, and only under a cloud: it stays absent"
+        },
+        {
+          "input": "1\n1 5 3 9\n0 0 1 1 9\n0 0 1 2 2\n",
+          "note": "a class only guessed on a counted pixel: it scores 0"
+        },
+        {
+          "input": "1\n8 1 2 255\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n",
+          "note": "one tall column with a rare class"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          "cloud"
+        ],
+        [
+          13,
+          40,
+          5,
+          "clear"
+        ],
+        [
+          14,
+          40,
+          4,
+          "miss"
+        ],
+        [
+          15,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          9,
+          "cloud"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          250,
+          "full"
+        ],
+        [
+          22,
+          10,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          "cloud"
+        ],
+        [
+          32,
+          60,
+          40,
+          "miss"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Clean first: build one True/False table of the pixels that count, and use it on both maps before any counting.",
+    "For each class you need only three counts: how many true, how many guessed, how many both. The size of the union follows from these three.",
+    "The union is true plus guessed minus both. A class is absent exactly when that union is zero; take the means only over the others, and check first that there are any."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K * H * W)",
+      "space": "O(K)",
+      "summary": "For every class walk over the whole map and count the pixels in the shared part and in the union one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(H * W + K)",
+      "space": "O(H * W)",
+      "summary": "Drop the ignored pixels, then three counts per class (true, guessed, both) from `np.bincount` give every score at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small map of a field. Each cell says whether the true map, the guess, both or neither call it field. A slider pushes the guess to the right, and three bars show accuracy, IoU and Dice of the field.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"choice","label":{"en":"Size of the field","hi-Latn":"Khet ka size"},"values":["small","large"],"start":0},{"id":"shift","kind":"slider","label":{"en":"Guess moved right by","hi-Latn":"Guess daayein khiska"},"values":["0","1","2","3","4","5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Guess moved 0 right: 6 cells shared (B), 0 only true (T), 0 only guessed (G). Accuracy 1.00, IoU 1.00. The 5 cloud cells (?) do not count.","hi-Latn":"Guess 0 daayein: 6 cells common (B), 0 sirf sahi (T), 0 sirf guess (G). Accuracy 1.00, IoU 1.00. Baadal ke 5 cells (?) nahi gine."},"panels":[{"type":"cells","rows":[[".",".",".",".",".",".",".",".",".","?","?","?"],[".",".",".",".",".",".",".",".",".",".","?","?"],[".","B","B","B",".",".",".",".",".",".",".","."],[".","B","B","B",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."]],"tones":[[null,null,null,null,null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,"mute","mute"],[null,"good","good","good",null,null,null,null,null,null,null,null],[null,"good","good","good",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True field T, guess G, both B","hi-Latn":"Sahi khet T, guess G, dono B"}},{"type":"bars","names":["accuracy","IoU","Dice"],"values":[1,1,1],"range":[0,1],"tones":["mute","main","third"],"title":{"en":"Three scores","hi-Latn":"Teen scores"}}],"readouts":[{"label":"Accuracy","value":"1.000"},{"label":"IoU","value":"1.000","tone":"main"},{"label":"Dice","value":"1.000","tone":"third"}]}]},{"frames":[{"caption":{"en":"Guess moved 1 right: 4 cells shared (B), 2 only true (T), 2 only guessed (G). Accuracy 0.96, IoU 0.50. The 5 cloud cells (?) do not count.","hi-Latn":"Guess 1 daayein: 4 cells common (B), 2 sirf sahi (T), 2 sirf guess (G). Accuracy 0.96, IoU 0.50. Baadal ke 5 cells (?) nahi gine."},"panels":[{"type":"cells","rows":[[".",".",".",".",".",".",".",".",".","?","?","?"],[".",".",".",".",".",".",".",".",".",".","?","?"],[".","T","B","B","G",".",".",".",".",".",".","."],[".","T","B","B","G",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."]],"tones":[[null,null,null,null,null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,"mute","mute"],[null,"second","good","good","bad",null,null,null,null,null,null,null],[null,"second","good","good","bad",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True field T, guess G, both B","hi-Latn":"Sahi khet T, guess G, dono B"}},{"type":"bars","names":["accuracy","IoU","Dice"],"values":[0.956,0.5,0.6667],"range":[0,1],"tones":["mute","main","third"],"title":{"en":"Three scores","hi-Latn":"Teen scores"}}],"readouts":[{"label":"Accuracy","value":"0.956"},{"label":"IoU","value":"0.500","tone":"main"},{"label":"Dice","value":"0.667","tone":"third"}]}]},{"frames":[{"caption":{"en":"Guess moved 2 right: 2 cells shared (B), 4 only true (T), 4 only guessed (G). Accuracy 0.91, IoU 0.20. The 5 cloud cells (?) do not count.","hi-Latn":"Guess 2 daayein: 2 cells common (B), 4 sirf sahi (T), 4 sirf guess (G). Accuracy 0.91, IoU 0.20. Baadal ke 5 cells (?) nahi gine."},"panels":[{"type":"cells","rows":[[".",".",".",".",".",".",".",".",".","?","?","?"],[".",".",".",".",".",".",".",".",".",".","?","?"],[".","T","T","B","G","G",".",".",".",".",".","."],[".","T","T","B","G","G",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."]],"tones":[[null,null,null,null,null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,"mute","mute"],[null,"second","second","good","bad","bad",null,null,null,null,null,null],[null,"second","second","good","bad","bad",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True field T, guess G, both B","hi-Latn":"Sahi khet T, guess G, dono B"}},{"type":"bars","names":["accuracy","IoU","Dice"],"values":[0.9121,0.2,0.3333],"range":[0,1],"tones":["mute","main","third"],"title":{"en":"Three scores","hi-Latn":"Teen scores"}}],"readouts":[{"label":"Accuracy","value":"0.912"},{"label":"IoU","value":"0.200","tone":"main"},{"label":"Dice","value":"0.333","tone":"third"}]}]},{"frames":[{"caption":{"en":"Guess moved 3 right: 0 cells shared (B), 6 only true (T), 6 only guessed (G). Accuracy 0.87, IoU 0.00. The 5 cloud cells (?) do not count.","hi-Latn":"Guess 3 daayein: 0 cells common (B), 6 sirf sahi (T), 6 sirf guess (G). Accuracy 0.87, IoU 0.00. Baadal ke 5 cells (?) nahi gine."},"panels":[{"type":"cells","rows":[[".",".",".",".",".",".",".",".",".","?","?","?"],[".",".",".",".",".",".",".",".",".",".","?","?"],[".","T","T","T","G","G","G",".",".",".",".","."],[".","T","T","T","G","G","G",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."]],"tones":[[null,null,null,null,null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,"mute","mute"],[null,"second","second","second","bad","bad","bad",null,null,null,null,null],[null,"second","second","second","bad","bad","bad",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True field T, guess G, both B","hi-Latn":"Sahi khet T, guess G, dono B"}},{"type":"bars","names":["accuracy","IoU","Dice"],"values":[0.8681,0,0],"range":[0,1],"tones":["mute","main","third"],"title":{"en":"Three scores","hi-Latn":"Teen scores"}}],"readouts":[{"label":"Accuracy","value":"0.868"},{"label":"IoU","value":"0.000","tone":"main"},{"label":"Dice","value":"0.000","tone":"third"}]}]},{"frames":[{"caption":{"en":"Guess moved 4 right: 0 cells shared (B), 6 only true (T), 6 only guessed (G). Accuracy 0.87, IoU 0.00. The 5 cloud cells (?) do not count.","hi-Latn":"Guess 4 daayein: 0 cells common (B), 6 sirf sahi (T), 6 sirf guess (G). Accuracy 0.87, IoU 0.00. Baadal ke 5 cells (?) nahi gine."},"panels":[{"type":"cells","rows":[[".",".",".",".",".",".",".",".",".","?","?","?"],[".",".",".",".",".",".",".",".",".",".","?","?"],[".","T","T","T",".","G","G","G",".",".",".","."],[".","T","T","T",".","G","G","G",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."]],"tones":[[null,null,null,null,null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,"mute","mute"],[null,"second","second","second",null,"bad","bad","bad",null,null,null,null],[null,"second","second","second",null,"bad","bad","bad",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True field T, guess G, both B","hi-Latn":"Sahi khet T, guess G, dono B"}},{"type":"bars","names":["accuracy","IoU","Dice"],"values":[0.8681,0,0],"range":[0,1],"tones":["mute","main","third"],"title":{"en":"Three scores","hi-Latn":"Teen scores"}}],"readouts":[{"label":"Accuracy","value":"0.868"},{"label":"IoU","value":"0.000","tone":"main"},{"label":"Dice","value":"0.000","tone":"third"}]}]},{"frames":[{"caption":{"en":"Guess moved 5 right: 0 cells shared (B), 6 only true (T), 6 only guessed (G). Accuracy 0.87, IoU 0.00. The 5 cloud cells (?) do not count.","hi-Latn":"Guess 5 daayein: 0 cells common (B), 6 sirf sahi (T), 6 sirf guess (G). Accuracy 0.87, IoU 0.00. Baadal ke 5 cells (?) nahi gine."},"panels":[{"type":"cells","rows":[[".",".",".",".",".",".",".",".",".","?","?","?"],[".",".",".",".",".",".",".",".",".",".","?","?"],[".","T","T","T",".",".","G","G","G",".",".","."],[".","T","T","T",".",".","G","G","G",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."]],"tones":[[null,null,null,null,null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,"mute","mute"],[null,"second","second","second",null,null,"bad","bad","bad",null,null,null],[null,"second","second","second",null,null,"bad","bad","bad",null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True field T, guess G, both B","hi-Latn":"Sahi khet T, guess G, dono B"}},{"type":"bars","names":["accuracy","IoU","Dice"],"values":[0.8681,0,0],"range":[0,1],"tones":["mute","main","third"],"title":{"en":"Three scores","hi-Latn":"Teen scores"}}],"readouts":[{"label":"Accuracy","value":"0.868"},{"label":"IoU","value":"0.000","tone":"main"},{"label":"Dice","value":"0.000","tone":"third"}]}]},{"frames":[{"caption":{"en":"Guess moved 0 right: 30 cells shared (B), 0 only true (T), 0 only guessed (G). Accuracy 1.00, IoU 1.00. The 5 cloud cells (?) do not count.","hi-Latn":"Guess 0 daayein: 30 cells common (B), 0 sirf sahi (T), 0 sirf guess (G). Accuracy 1.00, IoU 1.00. Baadal ke 5 cells (?) nahi gine."},"panels":[{"type":"cells","rows":[[".",".",".",".",".",".",".",".",".","?","?","?"],[".",".",".",".",".",".",".",".",".",".","?","?"],[".","B","B","B","B","B","B",".",".",".",".","."],[".","B","B","B","B","B","B",".",".",".",".","."],[".","B","B","B","B","B","B",".",".",".",".","."],[".","B","B","B","B","B","B",".",".",".",".","."],[".","B","B","B","B","B","B",".",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."]],"tones":[[null,null,null,null,null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,"mute","mute"],[null,"good","good","good","good","good","good",null,null,null,null,null],[null,"good","good","good","good","good","good",null,null,null,null,null],[null,"good","good","good","good","good","good",null,null,null,null,null],[null,"good","good","good","good","good","good",null,null,null,null,null],[null,"good","good","good","good","good","good",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True field T, guess G, both B","hi-Latn":"Sahi khet T, guess G, dono B"}},{"type":"bars","names":["accuracy","IoU","Dice"],"values":[1,1,1],"range":[0,1],"tones":["mute","main","third"],"title":{"en":"Three scores","hi-Latn":"Teen scores"}}],"readouts":[{"label":"Accuracy","value":"1.000"},{"label":"IoU","value":"1.000","tone":"main"},{"label":"Dice","value":"1.000","tone":"third"}]}]},{"frames":[{"caption":{"en":"Guess moved 1 right: 25 cells shared (B), 5 only true (T), 5 only guessed (G). Accuracy 0.89, IoU 0.71. The 5 cloud cells (?) do not count.","hi-Latn":"Guess 1 daayein: 25 cells common (B), 5 sirf sahi (T), 5 sirf guess (G). Accuracy 0.89, IoU 0.71. Baadal ke 5 cells (?) nahi gine."},"panels":[{"type":"cells","rows":[[".",".",".",".",".",".",".",".",".","?","?","?"],[".",".",".",".",".",".",".",".",".",".","?","?"],[".","T","B","B","B","B","B","G",".",".",".","."],[".","T","B","B","B","B","B","G",".",".",".","."],[".","T","B","B","B","B","B","G",".",".",".","."],[".","T","B","B","B","B","B","G",".",".",".","."],[".","T","B","B","B","B","B","G",".",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."]],"tones":[[null,null,null,null,null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,"mute","mute"],[null,"second","good","good","good","good","good","bad",null,null,null,null],[null,"second","good","good","good","good","good","bad",null,null,null,null],[null,"second","good","good","good","good","good","bad",null,null,null,null],[null,"second","good","good","good","good","good","bad",null,null,null,null],[null,"second","good","good","good","good","good","bad",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True field T, guess G, both B","hi-Latn":"Sahi khet T, guess G, dono B"}},{"type":"bars","names":["accuracy","IoU","Dice"],"values":[0.8901,0.7143,0.8333],"range":[0,1],"tones":["mute","main","third"],"title":{"en":"Three scores","hi-Latn":"Teen scores"}}],"readouts":[{"label":"Accuracy","value":"0.890"},{"label":"IoU","value":"0.714","tone":"main"},{"label":"Dice","value":"0.833","tone":"third"}]}]},{"frames":[{"caption":{"en":"Guess moved 2 right: 20 cells shared (B), 10 only true (T), 10 only guessed (G). Accuracy 0.78, IoU 0.50. The 5 cloud cells (?) do not count.","hi-Latn":"Guess 2 daayein: 20 cells common (B), 10 sirf sahi (T), 10 sirf guess (G). Accuracy 0.78, IoU 0.50. Baadal ke 5 cells (?) nahi gine."},"panels":[{"type":"cells","rows":[[".",".",".",".",".",".",".",".",".","?","?","?"],[".",".",".",".",".",".",".",".",".",".","?","?"],[".","T","T","B","B","B","B","G","G",".",".","."],[".","T","T","B","B","B","B","G","G",".",".","."],[".","T","T","B","B","B","B","G","G",".",".","."],[".","T","T","B","B","B","B","G","G",".",".","."],[".","T","T","B","B","B","B","G","G",".",".","."],[".",".",".",".",".",".",".",".",".",".",".","."]],"tones":[[null,null,null,null,null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,"mute","mute"],[null,"second","second","good","good","good","good","bad","bad",null,null,null],[null,"second","second","good","good","good","good","bad","bad",null,null,null],[null,"second","second","good","good","good","good","bad","bad",null,null,null],[null,"second","second","good","good","good","good","bad","bad",null,null,null],[null,"second","second","good","good","good","good","bad","bad",null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True field T, guess G, both B","hi-Latn":"Sahi khet T, guess G, dono B"}},{"type":"bars","names":["accuracy","IoU","Dice"],"values":[0.7802,0.5,0.6667],"range":[0,1],"tones":["mute","main","third"],"title":{"en":"Three scores","hi-Latn":"Teen scores"}}],"readouts":[{"label":"Accuracy","value":"0.780"},{"label":"IoU","value":"0.500","tone":"main"},{"label":"Dice","value":"0.667","tone":"third"}]}]},{"frames":[{"caption":{"en":"Guess moved 3 right: 15 cells shared (B), 15 only true (T), 15 only guessed (G). Accuracy 0.67, IoU 0.33. The 5 cloud cells (?) do not count.","hi-Latn":"Guess 3 daayein: 15 cells common (B), 15 sirf sahi (T), 15 sirf guess (G). Accuracy 0.67, IoU 0.33. Baadal ke 5 cells (?) nahi gine."},"panels":[{"type":"cells","rows":[[".",".",".",".",".",".",".",".",".","?","?","?"],[".",".",".",".",".",".",".",".",".",".","?","?"],[".","T","T","T","B","B","B","G","G","G",".","."],[".","T","T","T","B","B","B","G","G","G",".","."],[".","T","T","T","B","B","B","G","G","G",".","."],[".","T","T","T","B","B","B","G","G","G",".","."],[".","T","T","T","B","B","B","G","G","G",".","."],[".",".",".",".",".",".",".",".",".",".",".","."]],"tones":[[null,null,null,null,null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,"mute","mute"],[null,"second","second","second","good","good","good","bad","bad","bad",null,null],[null,"second","second","second","good","good","good","bad","bad","bad",null,null],[null,"second","second","second","good","good","good","bad","bad","bad",null,null],[null,"second","second","second","good","good","good","bad","bad","bad",null,null],[null,"second","second","second","good","good","good","bad","bad","bad",null,null],[null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True field T, guess G, both B","hi-Latn":"Sahi khet T, guess G, dono B"}},{"type":"bars","names":["accuracy","IoU","Dice"],"values":[0.6703,0.3333,0.5],"range":[0,1],"tones":["mute","main","third"],"title":{"en":"Three scores","hi-Latn":"Teen scores"}}],"readouts":[{"label":"Accuracy","value":"0.670"},{"label":"IoU","value":"0.333","tone":"main"},{"label":"Dice","value":"0.500","tone":"third"}]}]},{"frames":[{"caption":{"en":"Guess moved 4 right: 10 cells shared (B), 20 only true (T), 20 only guessed (G). Accuracy 0.56, IoU 0.20. The 5 cloud cells (?) do not count.","hi-Latn":"Guess 4 daayein: 10 cells common (B), 20 sirf sahi (T), 20 sirf guess (G). Accuracy 0.56, IoU 0.20. Baadal ke 5 cells (?) nahi gine."},"panels":[{"type":"cells","rows":[[".",".",".",".",".",".",".",".",".","?","?","?"],[".",".",".",".",".",".",".",".",".",".","?","?"],[".","T","T","T","T","B","B","G","G","G","G","."],[".","T","T","T","T","B","B","G","G","G","G","."],[".","T","T","T","T","B","B","G","G","G","G","."],[".","T","T","T","T","B","B","G","G","G","G","."],[".","T","T","T","T","B","B","G","G","G","G","."],[".",".",".",".",".",".",".",".",".",".",".","."]],"tones":[[null,null,null,null,null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,"mute","mute"],[null,"second","second","second","second","good","good","bad","bad","bad","bad",null],[null,"second","second","second","second","good","good","bad","bad","bad","bad",null],[null,"second","second","second","second","good","good","bad","bad","bad","bad",null],[null,"second","second","second","second","good","good","bad","bad","bad","bad",null],[null,"second","second","second","second","good","good","bad","bad","bad","bad",null],[null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True field T, guess G, both B","hi-Latn":"Sahi khet T, guess G, dono B"}},{"type":"bars","names":["accuracy","IoU","Dice"],"values":[0.5604,0.2,0.3333],"range":[0,1],"tones":["mute","main","third"],"title":{"en":"Three scores","hi-Latn":"Teen scores"}}],"readouts":[{"label":"Accuracy","value":"0.560"},{"label":"IoU","value":"0.200","tone":"main"},{"label":"Dice","value":"0.333","tone":"third"}]}]},{"frames":[{"caption":{"en":"Guess moved 5 right: 5 cells shared (B), 25 only true (T), 25 only guessed (G). Accuracy 0.45, IoU 0.09. The 5 cloud cells (?) do not count.","hi-Latn":"Guess 5 daayein: 5 cells common (B), 25 sirf sahi (T), 25 sirf guess (G). Accuracy 0.45, IoU 0.09. Baadal ke 5 cells (?) nahi gine."},"panels":[{"type":"cells","rows":[[".",".",".",".",".",".",".",".",".","?","?","?"],[".",".",".",".",".",".",".",".",".",".","?","?"],[".","T","T","T","T","T","B","G","G","G","G","G"],[".","T","T","T","T","T","B","G","G","G","G","G"],[".","T","T","T","T","T","B","G","G","G","G","G"],[".","T","T","T","T","T","B","G","G","G","G","G"],[".","T","T","T","T","T","B","G","G","G","G","G"],[".",".",".",".",".",".",".",".",".",".",".","."]],"tones":[[null,null,null,null,null,null,null,null,null,"mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,"mute","mute"],[null,"second","second","second","second","second","good","bad","bad","bad","bad","bad"],[null,"second","second","second","second","second","good","bad","bad","bad","bad","bad"],[null,"second","second","second","second","second","good","bad","bad","bad","bad","bad"],[null,"second","second","second","second","second","good","bad","bad","bad","bad","bad"],[null,"second","second","second","second","second","good","bad","bad","bad","bad","bad"],[null,null,null,null,null,null,null,null,null,null,null,null]],"title":{"en":"True field T, guess G, both B","hi-Latn":"Sahi khet T, guess G, dono B"}},{"type":"bars","names":["accuracy","IoU","Dice"],"values":[0.4505,0.09091,0.1667],"range":[0,1],"tones":["mute","main","third"],"title":{"en":"Three scores","hi-Latn":"Teen scores"}}],"readouts":[{"label":"Accuracy","value":"0.451"},{"label":"IoU","value":"0.091","tone":"main"},{"label":"Dice","value":"0.167","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why look at IoU and not only at pixel accuracy when judging a segmentation map?",
+    "back": "Accuracy is filled by the large easy background. IoU of a class divides the shared pixels by everything either map gave to it, so missing a small field shows at once."
+  },
+  "related": [
+    "ml-clean-specks-from-field-mask",
+    "ml-boundary-score-field-edge",
+    "ml-one-map-things-and-stuff"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Naksha khet ka kitna hissa sahi pakad paaya?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `H W K ignore` wali line se shuru hota hai. Phir `H` lines mein `W` numbers, yaani sahi map, aur phir `H` lines mein `W` numbers, yaani guess.",
+      "output_format": "Har case ke liye teen lines: accuracy, mean IoU aur mean Dice; phir `K` IoU values; phir `K` Dice values. Sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 1000, the sum of H · W over all cases ≤ 180000`\n- `1 ≤ K ≤ 20`\n- `ignore is -1, or a number from K to 255`\n- `the true labels are 0 to K - 1 or ignore, the guesses are 0 to K - 1`",
+      "statement_rules": {
+        "output_when_empty": "Agar har pixel ignore ho, to accuracy aur dono means 0 hain aur har class -1 hai.",
+        "no_answer": "Absent class -1 print karti hai aur means se bahar rehti hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle safai: gine jaane wale pixels ki ek True/False table banao, aur ginti se pehle use dono maps par lagao.",
+        "Har class ke liye sirf teen ginti chahiye: kitne sahi map mein, kitne guess mein, kitne dono mein. Union ka size inhi teen se nikal aata hai.",
+        "Union = sahi plus guess minus dono. Class tabhi absent hai jab ye union zero ho; mean sirf baaki classes par lo, aur pehle dekho ki koi bachi bhi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har class ke liye poore map par chalo aur common hisse aur union ke pixels ek ek karke gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ignore wale pixels hatao, phir `np.bincount` se har class ki teen ginti (sahi, guess, dono) saare scores ek saath de deti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Paanch pixels gine jaate hain aur chaar sahi hain. Class 1 ke 3 sahi pixels, 2 guess aur 2 common hain: IoU 2/3, Dice 4/5. Class 2 sirf guess mein hai, isliye 0. Class 3 absent hai, isliye mean teen classes par hai."
+            },
+            {
+              "explanation": "Case 1 mein har pixel baadal ke neeche hai, isliye kuch nahi gina. Case 2 mein aakhri pixel hat jaata hai; har class mein union ke 2 mein se 1 pixel common hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Khet ka chhota map. Har cell batata hai ki use sahi map, guess, dono ya koi bhi nahi khet kehta. Slider guess ko daayein khiskata hai, aur teen bars khet ki accuracy, IoU aur Dice dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Segmentation map ko jaanchne ke liye sirf pixel accuracy kyun nahi, IoU kyun dekhte hain?",
+        "back": "Accuracy bade aasaan background se bhar jaati hai. Class ka IoU common pixels ko us sab se bhaag deta hai jo kisi bhi map ne use diya, isliye chhota khet chhootna turant dikhta hai."
+      }
+    }
+  }
+}

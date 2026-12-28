@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-roi-align-against-pooling",
+  "version": 1,
+  "title": "The car that lost half a cell",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "object-detection",
+      "feature-maps"
+    ],
+    "patterns": [
+      "bilinear-sampling",
+      "adaptive-bins"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the two readings are region max pooling (Fast R-CNN) and region align (Mask R-CNN), with our own fixed rules for edges and rounding.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Object detection",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line `C H W R stride out_h out_w s`, then the map, channel after channel, each as `H` lines of `W` numbers, then `R` lines `x1 y1 x2 y2`.",
+  "output_format": "For every case, box after box and channel after channel, two lines: the `out_h · out_w` pooled values row by row, then the aligned values, each with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ C ≤ 8, 1 ≤ H, W ≤ 64`\n- `1 ≤ R ≤ 80, 1 ≤ stride ≤ 64`\n- `1 ≤ out_h, out_w ≤ 8, 1 ≤ s ≤ 8`\n- `0 ≤ x1 < x2 ≤ W · stride, 0 ≤ y1 < y2 ≤ H · stride, at most 1 decimal`\n- `-100 ≤ map value ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 80
+    },
+    {
+      "name": "stride",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "out_h",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "out_w",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one box, and every box has a positive width and height.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-half-cell.py"
+      },
+      "expect": "WA",
+      "why": "Treats a cell's value as if it sat at the cell's corner, which shifts the whole table by half a cell."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-points-on-the-bin-edge.py"
+      },
+      "expect": "WA",
+      "why": "Puts the points at k / s of the bin, so they lean towards the top left corner."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-steps-for-bins.py"
+      },
+      "expect": "WA",
+      "why": "Gives every bin the same whole number of cells, so the cells left over at the end are never read."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-the-box-first.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the box to whole cells before aligning too, which is the very loss that aligning should avoid."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 3 1 4 1 2 1\n1 2 4\n5 7 3\n2 2 10 6\n",
+          "expected": "7.00000000 7.00000000\n3.75000000 4.00000000\n",
+          "explanation": "In map units the box goes from 0.5 to 2.5 across and 0.5 to 1.5 down. Rounded, it is the whole map: 3 columns in 2 bins, so both bins share column 1 and its 7. Aligned, the points are at x = 1 and x = 2, y = 1: exactly between four middles. The means of 1, 2, 5, 7 and of 2, 4, 7, 3 are 3.75 and 4."
+        },
+        {
+          "input": "2\n1 1 1 1 8 2 1 2\n-3.5\n1 2 3 7\n2 2 2 1 2 1 1 1\n1 2\n3 4\n-1 -2\n-3 -4\n0 0 1 1\n",
+          "expected": "-3.50000000 -3.50000000\n-3.50000000 -3.50000000\n1.00000000\n1.00000000\n-1.00000000\n-1.00000000\n",
+          "explanation": "A map of one cell gives that cell everywhere. In case 2 the box is the top left quarter of the first cell; its point lies outside the first middle, so it is moved there."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 1 1\n2.5\n0 0 1 1\n",
+          "note": "one cell, one point"
+        },
+        {
+          "input": "1\n1 1 4 1 2 1 1 1\n1 5 2 8\n1 0 5 2\n",
+          "note": "one row, one bin"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 4 1 10 3 4 1\n1 2 3 4\n5 6 7 8\n9 1 2 3\n0 0 40 30\n",
+          "note": "the box is the whole map, and the table is as large as the map"
+        },
+        {
+          "input": "1\n1 3 3 2 8 5 4 2\n1 9 2\n8 3 7\n4 6 5\n7 7 9 9\n8 8 16 16\n",
+          "note": "the table is larger than the box"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 3 1 4 2 2 2\n-1 -2 -3\n-4 -5 -6\n-7 -8 -9\n-9 -8 -7\n-6 -5 -4\n-3 -2 -1\n1 1 11 11\n",
+          "note": "only negative values: the largest is not 0"
+        },
+        {
+          "input": "1\n1 4 4 2 5 2 2 1\n1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16\n5 5 15 15\n5.1 4.9 15 15.1\n",
+          "note": "edges exactly on cell lines are not rounded further"
+        },
+        {
+          "input": "2\n1 5 1 1 1 2 1 1\n1\n2\n9\n4\n5\n0 0 1 5\n1 5 2 1 1 3 2 1\n1 2\n2 1\n9 3\n4 8\n5 6\n0 0 2 5\n",
+          "note": "five rows in two bins and in three bins: shared rows"
+        },
+        {
+          "input": "1\n1 2 5 1 3 2 3 2\n0 1 2 3 4\n10 11 12 13 14\n2.5 1 14 5.2\n",
+          "note": "rows and columns behave differently"
+        },
+        {
+          "input": "1\n1 3 3 1 10 2 2 3\n1 2 3\n4 5 6\n7 8 9\n24.5 26 30 30\n",
+          "note": "a corner box: points moved to the last middles"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          "whole"
+        ],
+        [
+          13,
+          30,
+          "tiny"
+        ],
+        [
+          14,
+          30,
+          "thin"
+        ],
+        [
+          15,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "full",
+          4
+        ],
+        [
+          22,
+          1,
+          "wide",
+          8
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          "full",
+          8
+        ],
+        [
+          32,
+          40,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Rows and columns never mix. Solve one direction as a small problem of its own, then use the answer twice.",
+    "For the aligned table, turn a point into a place counted in cell middles: subtract half a cell, hold it inside the first and last middle, then split it into a whole part and a fraction.",
+    "One box needs only `out_h · s` row places and `out_w · s` column places. Pick the four corner grids with rows and columns as two index arrays, blend them, then reshape to `(C, out_h, s, out_w, s)` and take the mean over the two `s` axes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(R C out_h out_w (s^2 + H W))",
+      "space": "O(R C out_h out_w)",
+      "summary": "Fill one bin at a time with loops: walk over its cells for the largest, and over its points for the mean."
+    },
+    {
+      "name": "optimal",
+      "time": "O(R C (out_h out_w s^2 + H W))",
+      "space": "O(R C out_h out_w)",
+      "summary": "Work out row places and column places apart, read the four neighbours of all points of a box with one fancy index each, blend, reshape and average; pool each bin as one slice."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A feature map with a box that slides right a few pixels at a time, its rounded box, and the sample points. A second plot follows the top left bin: the pooled value stays still and then jumps, the aligned value moves smoothly.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"s","kind":"choice","label":{"en":"Points a side","hi-Latn":"Har side ke points"},"values":["1","2"],"start":1}],"marks":[{"type":"rects","boxes":[[0,4,1,5],[1,4,2,5],[2,4,3,5],[3,4,4,5],[4,4,5,5],[5,4,6,5],[6,4,7,5],[7,4,8,5],[0,3,1,4],[1,3,2,4],[2,3,3,4],[3,3,4,4],[4,3,5,4],[5,3,6,4],[6,3,7,4],[7,3,8,4],[0,2,1,3],[1,2,2,3],[2,2,3,3],[3,2,4,3],[4,2,5,3],[5,2,6,3],[6,2,7,3],[7,2,8,3],[0,1,1,2],[1,1,2,2],[2,1,3,2],[3,1,4,2],[4,1,5,2],[5,1,6,2],[6,1,7,2],[7,1,8,2],[0,0,1,1],[1,0,2,1],[2,0,3,1],[3,0,4,1],[4,0,5,1],[5,0,6,1],[6,0,7,1],[7,0,8,1]],"tone":"mute","labels":["0.1","0.4","1.5","3.0","3.2","1.8","0.6","0.1","0.1","0.9","3.5","7.0","7.5","4.2","1.3","0.2","0.1","1.0","3.8","7.6","8.1","4.6","1.4","0.2","0.1","0.5","1.9","3.8","4.0","2.3","0.7","0.1","0.0","0.1","0.4","0.9","0.9","0.5","0.2","0.0"]},{"type":"rects","boxes":[[0,1,4,5]],"tone":"second"},{"type":"rects","boxes":[[0.25,1.625,3.5,4.375]],"tone":"main"},{"type":"dots","points":[[1.062,3.688]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[2,0.9]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2,0.4973]],"tone":"main","big":true},{"type":"words","at":[8,10.3],"text":{"en":"square: pooled","hi-Latn":"square: pooled"},"tone":"second"},{"type":"words","at":[25,10.3],"text":{"en":"circle: aligned","hi-Latn":"circle: aligned"},"tone":"main"},{"type":"rects","boxes":[[0.625,1.625,3.875,4.375]],"tone":"main"},{"type":"dots","points":[[1.438,3.688]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[5,0.9]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[5,0.7621]],"tone":"main","big":true},{"type":"line","points":[[2,0.9],[5,0.9]],"tone":"second"},{"type":"line","points":[[2,0.4973],[5,0.7621]],"tone":"main"},{"type":"rects","boxes":[[1,1,5,5]],"tone":"second"},{"type":"rects","boxes":[[1,1.625,4.25,4.375]],"tone":"main"},{"type":"dots","points":[[1.812,3.688]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[8,3.5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[8,1.531]],"tone":"main","big":true},{"type":"line","points":[[2,0.9],[5,0.9],[8,3.5]],"tone":"second"},{"type":"line","points":[[2,0.4973],[5,0.7621],[8,1.531]],"tone":"main"},{"type":"rects","boxes":[[1.375,1.625,4.625,4.375]],"tone":"main"},{"type":"dots","points":[[2.188,3.688]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[11,3.5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[11,2.4]],"tone":"main","big":true},{"type":"line","points":[[2,0.9],[5,0.9],[8,3.5],[11,3.5]],"tone":"second"},{"type":"line","points":[[2,0.4973],[5,0.7621],[8,1.531],[11,2.4]],"tone":"main"},{"type":"rects","boxes":[[1.75,1.625,5,4.375]],"tone":"main"},{"type":"dots","points":[[2.562,3.688]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[14,3.5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[14,3.32]],"tone":"main","big":true},{"type":"line","points":[[2,0.9],[5,0.9],[8,3.5],[11,3.5],[14,3.5]],"tone":"second"},{"type":"line","points":[[2,0.4973],[5,0.7621],[8,1.531],[11,2.4],[14,3.32]],"tone":"main"},{"type":"rects","boxes":[[2,1,6,5]],"tone":"second"},{"type":"rects","boxes":[[2.125,1.625,5.375,4.375]],"tone":"main"},{"type":"dots","points":[[2.938,3.688]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[17,7]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[17,4.492]],"tone":"main","big":true},{"type":"line","points":[[2,0.9],[5,0.9],[8,3.5],[11,3.5],[14,3.5],[17,7]],"tone":"second"},{"type":"line","points":[[2,0.4973],[5,0.7621],[8,1.531],[11,2.4],[14,3.32],[17,4.492]],"tone":"main"},{"type":"rects","boxes":[[2.5,1.625,5.75,4.375]],"tone":"main"},{"type":"dots","points":[[3.312,3.688]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[20,7]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[20,5.664]],"tone":"main","big":true},{"type":"line","points":[[2,0.9],[5,0.9],[8,3.5],[11,3.5],[14,3.5],[17,7],[20,7]],"tone":"second"},{"type":"line","points":[[2,0.4973],[5,0.7621],[8,1.531],[11,2.4],[14,3.32],[17,4.492],[20,5.664]],"tone":"main"},{"type":"rects","boxes":[[2,1,7,5]],"tone":"second"},{"type":"rects","boxes":[[2.875,1.625,6.125,4.375]],"tone":"main"},{"type":"dots","points":[[3.688,3.688]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[23,7.5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[23,6.333]],"tone":"main","big":true},{"type":"line","points":[[2,0.9],[5,0.9],[8,3.5],[11,3.5],[14,3.5],[17,7],[20,7],[23,7.5]],"tone":"second"},{"type":"line","points":[[2,0.4973],[5,0.7621],[8,1.531],[11,2.4],[14,3.32],[17,4.492],[20,5.664],[23,6.333]],"tone":"main"},{"type":"rects","boxes":[[3,1,7,5]],"tone":"second"},{"type":"rects","boxes":[[3.25,1.625,6.5,4.375]],"tone":"main"},{"type":"dots","points":[[4.062,3.688]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[26,7.5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[26,6.5]],"tone":"main","big":true},{"type":"line","points":[[2,0.9],[5,0.9],[8,3.5],[11,3.5],[14,3.5],[17,7],[20,7],[23,7.5],[26,7.5]],"tone":"second"},{"type":"line","points":[[2,0.4973],[5,0.7621],[8,1.531],[11,2.4],[14,3.32],[17,4.492],[20,5.664],[23,6.333],[26,6.5]],"tone":"main"},{"type":"rects","boxes":[[3.625,1.625,6.875,4.375]],"tone":"main"},{"type":"dots","points":[[4.438,3.688]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[29,7.5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[29,6.666]],"tone":"main","big":true},{"type":"line","points":[[2,0.9],[5,0.9],[8,3.5],[11,3.5],[14,3.5],[17,7],[20,7],[23,7.5],[26,7.5],[29,7.5]],"tone":"second"},{"type":"line","points":[[2,0.4973],[5,0.7621],[8,1.531],[11,2.4],[14,3.32],[17,4.492],[20,5.664],[23,6.333],[26,6.5],[29,6.666]],"tone":"main"},{"type":"rects","boxes":[[4,1,8,5]],"tone":"second"},{"type":"rects","boxes":[[4,1.625,7.25,4.375]],"tone":"main"},{"type":"dots","points":[[4.812,3.688]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[32,7.5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[32,5.774]],"tone":"main","big":true},{"type":"line","points":[[2,0.9],[5,0.9],[8,3.5],[11,3.5],[14,3.5],[17,7],[20,7],[23,7.5],[26,7.5],[29,7.5],[32,7.5]],"tone":"second"},{"type":"line","points":[[2,0.4973],[5,0.7621],[8,1.531],[11,2.4],[14,3.32],[17,4.492],[20,5.664],[23,6.333],[26,6.5],[29,6.666],[32,5.774]],"tone":"main"},{"type":"rects","boxes":[[4.375,1.625,7.625,4.375]],"tone":"main"},{"type":"dots","points":[[5.188,3.688]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[35,7.5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[35,4.67]],"tone":"main","big":true},{"type":"line","points":[[2,0.9],[5,0.9],[8,3.5],[11,3.5],[14,3.5],[17,7],[20,7],[23,7.5],[26,7.5],[29,7.5],[32,7.5],[35,7.5]],"tone":"second"},{"type":"line","points":[[2,0.4973],[5,0.7621],[8,1.531],[11,2.4],[14,3.32],[17,4.492],[20,5.664],[23,6.333],[26,6.5],[29,6.666],[32,5.774],[35,4.67]],"tone":"main"},{"type":"dots","points":[[0.6562,4.031],[1.469,4.031],[0.6562,3.344],[1.469,3.344]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[2,0.4797]],"tone":"main","big":true},{"type":"dots","points":[[1.031,4.031],[1.844,4.031],[1.031,3.344],[1.844,3.344]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[5,0.9979]],"tone":"main","big":true},{"type":"line","points":[[2,0.4797],[5,0.9979]],"tone":"main"},{"type":"dots","points":[[1.406,4.031],[2.219,4.031],[1.406,3.344],[2.219,3.344]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[8,1.54]],"tone":"main","big":true},{"type":"line","points":[[2,0.4797],[5,0.9979],[8,1.54]],"tone":"main"},{"type":"dots","points":[[1.781,4.031],[2.594,4.031],[1.781,3.344],[2.594,3.344]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[11,2.336]],"tone":"main","big":true},{"type":"line","points":[[2,0.4797],[5,0.9979],[8,1.54],[11,2.336]],"tone":"main"},{"type":"dots","points":[[2.156,4.031],[2.969,4.031],[2.156,3.344],[2.969,3.344]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[14,3.312]],"tone":"main","big":true},{"type":"line","points":[[2,0.4797],[5,0.9979],[8,1.54],[11,2.336],[14,3.312]],"tone":"main"},{"type":"dots","points":[[2.531,4.031],[3.344,4.031],[2.531,3.344],[3.344,3.344]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[17,4.301]],"tone":"main","big":true},{"type":"line","points":[[2,0.4797],[5,0.9979],[8,1.54],[11,2.336],[14,3.312],[17,4.301]],"tone":"main"},{"type":"dots","points":[[2.906,4.031],[3.719,4.031],[2.906,3.344],[3.719,3.344]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[20,5.142]],"tone":"main","big":true},{"type":"line","points":[[2,0.4797],[5,0.9979],[8,1.54],[11,2.336],[14,3.312],[17,4.301],[20,5.142]],"tone":"main"},{"type":"dots","points":[[3.281,4.031],[4.094,4.031],[3.281,3.344],[4.094,3.344]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[23,5.782]],"tone":"main","big":true},{"type":"line","points":[[2,0.4797],[5,0.9979],[8,1.54],[11,2.336],[14,3.312],[17,4.301],[20,5.142],[23,5.782]],"tone":"main"},{"type":"dots","points":[[3.656,4.031],[4.469,4.031],[3.656,3.344],[4.469,3.344]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[26,6.221]],"tone":"main","big":true},{"type":"line","points":[[2,0.4797],[5,0.9979],[8,1.54],[11,2.336],[14,3.312],[17,4.301],[20,5.142],[23,5.782],[26,6.221]],"tone":"main"},{"type":"dots","points":[[4.031,4.031],[4.844,4.031],[4.031,3.344],[4.844,3.344]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[29,5.823]],"tone":"main","big":true},{"type":"line","points":[[2,0.4797],[5,0.9979],[8,1.54],[11,2.336],[14,3.312],[17,4.301],[20,5.142],[23,5.782],[26,6.221],[29,5.823]],"tone":"main"},{"type":"dots","points":[[4.406,4.031],[5.219,4.031],[4.406,3.344],[5.219,3.344]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[32,5.375]],"tone":"main","big":true},{"type":"line","points":[[2,0.4797],[5,0.9979],[8,1.54],[11,2.336],[14,3.312],[17,4.301],[20,5.142],[23,5.782],[26,6.221],[29,5.823],[32,5.375]],"tone":"main"},{"type":"dots","points":[[4.781,4.031],[5.594,4.031],[4.781,3.344],[5.594,3.344]],"tone":"main","shape":"cross","big":true},{"type":"dots","points":[[35,4.488]],"tone":"main","big":true},{"type":"line","points":[[2,0.4797],[5,0.9979],[8,1.54],[11,2.336],[14,3.312],[17,4.301],[20,5.142],[23,5.782],[26,6.221],[29,5.823],[32,5.375],[35,4.488]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Left edge at pixel 2 is cell 0.25; rounding starts at cell 0.","hi-Latn":"Baayan kinara pixel 2 yaani cell 0.25; rounding cell 0 se shuru."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,1,2,3],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[4,5,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"0.9","tone":"second"},{"label":"Aligned","value":"0.50","tone":"main"}]},{"caption":{"en":"Left edge at pixel 5 is cell 0.62; rounding starts at cell 0. Pooled did not move, aligned moved +0.26.","hi-Latn":"Baayan kinara pixel 5 yaani cell 0.62; rounding cell 0 se shuru. Pooled nahi badla, aligned +0.26 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,1,8,9],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[10,11,12,13,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"0.9","tone":"second"},{"label":"Aligned","value":"0.76","tone":"main"}]},{"caption":{"en":"Left edge at pixel 8 is cell 1.00; rounding starts at cell 1. Pooled jumped +2.6, aligned moved +0.77.","hi-Latn":"Baayan kinara pixel 8 yaani cell 1.00; rounding cell 1 se shuru. Pooled +2.6 kooda, aligned +0.77 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,14,15,16],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[17,18,19,20,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"3.5","tone":"second"},{"label":"Aligned","value":"1.53","tone":"main"}]},{"caption":{"en":"Left edge at pixel 11 is cell 1.38; rounding starts at cell 1. Pooled did not move, aligned moved +0.87.","hi-Latn":"Baayan kinara pixel 11 yaani cell 1.38; rounding cell 1 se shuru. Pooled nahi badla, aligned +0.87 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,14,21,22],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[23,24,25,26,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"3.5","tone":"second"},{"label":"Aligned","value":"2.40","tone":"main"}]},{"caption":{"en":"Left edge at pixel 14 is cell 1.75; rounding starts at cell 1. Pooled did not move, aligned moved +0.92.","hi-Latn":"Baayan kinara pixel 14 yaani cell 1.75; rounding cell 1 se shuru. Pooled nahi badla, aligned +0.92 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,14,27,28],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[29,30,31,32,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"3.5","tone":"second"},{"label":"Aligned","value":"3.32","tone":"main"}]},{"caption":{"en":"Left edge at pixel 17 is cell 2.12; rounding starts at cell 2. Pooled jumped +3.5, aligned moved +1.17.","hi-Latn":"Baayan kinara pixel 17 yaani cell 2.12; rounding cell 2 se shuru. Pooled +3.5 kooda, aligned +1.17 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,33,34,35],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[36,37,38,39,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"7.0","tone":"second"},{"label":"Aligned","value":"4.49","tone":"main"}]},{"caption":{"en":"Left edge at pixel 20 is cell 2.50; rounding starts at cell 2. Pooled did not move, aligned moved +1.17.","hi-Latn":"Baayan kinara pixel 20 yaani cell 2.50; rounding cell 2 se shuru. Pooled nahi badla, aligned +1.17 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,33,40,41],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[42,43,44,45,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"7.0","tone":"second"},{"label":"Aligned","value":"5.66","tone":"main"}]},{"caption":{"en":"Left edge at pixel 23 is cell 2.88; rounding starts at cell 2. Pooled jumped +0.5, aligned moved +0.67.","hi-Latn":"Baayan kinara pixel 23 yaani cell 2.88; rounding cell 2 se shuru. Pooled +0.5 kooda, aligned +0.67 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,46,47,48],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[49,50,51,52,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"7.5","tone":"second"},{"label":"Aligned","value":"6.33","tone":"main"}]},{"caption":{"en":"Left edge at pixel 26 is cell 3.25; rounding starts at cell 3. Pooled did not move, aligned moved +0.17.","hi-Latn":"Baayan kinara pixel 26 yaani cell 3.25; rounding cell 3 se shuru. Pooled nahi badla, aligned +0.17 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,53,54,55],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[56,57,58,59,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"7.5","tone":"second"},{"label":"Aligned","value":"6.50","tone":"main"}]},{"caption":{"en":"Left edge at pixel 29 is cell 3.62; rounding starts at cell 3. Pooled did not move, aligned moved +0.17.","hi-Latn":"Baayan kinara pixel 29 yaani cell 3.62; rounding cell 3 se shuru. Pooled nahi badla, aligned +0.17 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,53,60,61],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[62,63,64,65,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"7.5","tone":"second"},{"label":"Aligned","value":"6.67","tone":"main"}]},{"caption":{"en":"Left edge at pixel 32 is cell 4.00; rounding starts at cell 4. Pooled did not move, aligned moved -0.89.","hi-Latn":"Baayan kinara pixel 32 yaani cell 4.00; rounding cell 4 se shuru. Pooled nahi badla, aligned -0.89 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,66,67,68],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[69,70,71,72,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"7.5","tone":"second"},{"label":"Aligned","value":"5.77","tone":"main"}]},{"caption":{"en":"Left edge at pixel 35 is cell 4.38; rounding starts at cell 4. Pooled did not move, aligned moved -1.10.","hi-Latn":"Baayan kinara pixel 35 yaani cell 4.38; rounding cell 4 se shuru. Pooled nahi badla, aligned -1.10 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,66,73,74],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[75,76,77,78,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"7.5","tone":"second"},{"label":"Aligned","value":"4.67","tone":"main"}]}]},{"frames":[{"caption":{"en":"Left edge at pixel 2 is cell 0.25; rounding starts at cell 0.","hi-Latn":"Baayan kinara pixel 2 yaani cell 0.25; rounding cell 0 se shuru."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,1,2,79],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[4,80,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"0.9","tone":"second"},{"label":"Aligned","value":"0.48","tone":"main"}]},{"caption":{"en":"Left edge at pixel 5 is cell 0.62; rounding starts at cell 0. Pooled did not move, aligned moved +0.52.","hi-Latn":"Baayan kinara pixel 5 yaani cell 0.62; rounding cell 0 se shuru. Pooled nahi badla, aligned +0.52 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,1,8,81],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[10,82,12,83,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"0.9","tone":"second"},{"label":"Aligned","value":"1.00","tone":"main"}]},{"caption":{"en":"Left edge at pixel 8 is cell 1.00; rounding starts at cell 1. Pooled jumped +2.6, aligned moved +0.54.","hi-Latn":"Baayan kinara pixel 8 yaani cell 1.00; rounding cell 1 se shuru. Pooled +2.6 kooda, aligned +0.54 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,14,15,84],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[17,85,19,86,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"3.5","tone":"second"},{"label":"Aligned","value":"1.54","tone":"main"}]},{"caption":{"en":"Left edge at pixel 11 is cell 1.38; rounding starts at cell 1. Pooled did not move, aligned moved +0.80.","hi-Latn":"Baayan kinara pixel 11 yaani cell 1.38; rounding cell 1 se shuru. Pooled nahi badla, aligned +0.80 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,14,21,87],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[23,88,25,89,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"3.5","tone":"second"},{"label":"Aligned","value":"2.34","tone":"main"}]},{"caption":{"en":"Left edge at pixel 14 is cell 1.75; rounding starts at cell 1. Pooled did not move, aligned moved +0.98.","hi-Latn":"Baayan kinara pixel 14 yaani cell 1.75; rounding cell 1 se shuru. Pooled nahi badla, aligned +0.98 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,14,27,90],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[29,91,31,92,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"3.5","tone":"second"},{"label":"Aligned","value":"3.31","tone":"main"}]},{"caption":{"en":"Left edge at pixel 17 is cell 2.12; rounding starts at cell 2. Pooled jumped +3.5, aligned moved +0.99.","hi-Latn":"Baayan kinara pixel 17 yaani cell 2.12; rounding cell 2 se shuru. Pooled +3.5 kooda, aligned +0.99 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,33,34,93],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[36,94,38,95,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"7.0","tone":"second"},{"label":"Aligned","value":"4.30","tone":"main"}]},{"caption":{"en":"Left edge at pixel 20 is cell 2.50; rounding starts at cell 2. Pooled did not move, aligned moved +0.84.","hi-Latn":"Baayan kinara pixel 20 yaani cell 2.50; rounding cell 2 se shuru. Pooled nahi badla, aligned +0.84 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,33,40,96],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[42,97,44,98,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"7.0","tone":"second"},{"label":"Aligned","value":"5.14","tone":"main"}]},{"caption":{"en":"Left edge at pixel 23 is cell 2.88; rounding starts at cell 2. Pooled jumped +0.5, aligned moved +0.64.","hi-Latn":"Baayan kinara pixel 23 yaani cell 2.88; rounding cell 2 se shuru. Pooled +0.5 kooda, aligned +0.64 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,46,47,99],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[49,100,51,101,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"7.5","tone":"second"},{"label":"Aligned","value":"5.78","tone":"main"}]},{"caption":{"en":"Left edge at pixel 26 is cell 3.25; rounding starts at cell 3. Pooled did not move, aligned moved +0.44.","hi-Latn":"Baayan kinara pixel 26 yaani cell 3.25; rounding cell 3 se shuru. Pooled nahi badla, aligned +0.44 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,53,54,102],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[56,103,58,104,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"7.5","tone":"second"},{"label":"Aligned","value":"6.22","tone":"main"}]},{"caption":{"en":"Left edge at pixel 29 is cell 3.62; rounding starts at cell 3. Pooled did not move, aligned moved -0.40.","hi-Latn":"Baayan kinara pixel 29 yaani cell 3.62; rounding cell 3 se shuru. Pooled nahi badla, aligned -0.40 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,53,60,105],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[62,106,64,107,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"7.5","tone":"second"},{"label":"Aligned","value":"5.82","tone":"main"}]},{"caption":{"en":"Left edge at pixel 32 is cell 4.00; rounding starts at cell 4. Pooled did not move, aligned moved -0.45.","hi-Latn":"Baayan kinara pixel 32 yaani cell 4.00; rounding cell 4 se shuru. Pooled nahi badla, aligned -0.45 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,66,67,108],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[69,109,71,110,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"7.5","tone":"second"},{"label":"Aligned","value":"5.37","tone":"main"}]},{"caption":{"en":"Left edge at pixel 35 is cell 4.38; rounding starts at cell 4. Pooled did not move, aligned moved -0.89.","hi-Latn":"Baayan kinara pixel 35 yaani cell 4.38; rounding cell 4 se shuru. Pooled nahi badla, aligned -0.89 badla."},"panels":[{"type":"plot","x":[0,8],"y":[0,5],"marks":[0,66,73,111],"xLabel":"columns of the map","yLabel":"rows","equal":true,"title":{"en":"Box, rounded box, points of one bin","hi-Latn":"Box, round box, ek bin ke points"}},{"type":"plot","x":[0,36],"y":[0,11],"marks":[75,112,77,113,6,7],"xLabel":"left edge of the box, pixels","yLabel":"value","title":{"en":"Top left bin of a 2 by 2 table","hi-Latn":"2 by 2 table ka upar baayan bin"}}],"readouts":[{"label":"Pooled","value":"7.5","tone":"second"},{"label":"Aligned","value":"4.49","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What goes wrong when a region is pooled from a feature map after rounding, and what fixes it?",
+    "back": "Rounding to whole cells shifts the region by up to a cell, many pixels in the image, and small moves of the box are lost. Region align keeps the exact box, samples points between cell middles with linear interpolation and averages them."
+  },
+  "related": [
+    "ml-parking-box-three-forms",
+    "ml-anchor-boxes-over-lot",
+    "ml-average-precision-traffic-camera"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo car jiska aadha cell kho gaya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `C H W R stride out_h out_w s`, phir map, channel ke baad channel, har ek `W` numbers ki `H` lines mein, phir `R` lines `x1 y1 x2 y2`.",
+      "output_format": "Har case ke liye, box ke baad box aur channel ke baad channel, do lines: `out_h · out_w` pooled values row dar row, phir aligned values, har ek 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ C ≤ 8, 1 ≤ H, W ≤ 64`\n- `1 ≤ R ≤ 80, 1 ≤ stride ≤ 64`\n- `1 ≤ out_h, out_w ≤ 8, 1 ≤ s ≤ 8`\n- `0 ≤ x1 < x2 ≤ W · stride, 0 ≤ y1 < y2 ≤ H · stride, at most 1 decimal`\n- `-100 ≤ map value ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek box hamesha hota hai, aur har box ki chaudai aur unchai positive hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Rows aur columns kabhi nahi milte. Ek disha ko apne aap mein chhoti problem ki tarah hal karo, phir wahi jawab do baar lagao.",
+        "Aligned table ke liye point ko cells ke beech se gini jagah mein badlo: aadha cell ghatao, use pehle aur aakhri beech ke andar roko, phir poore hisse aur fraction mein todo.",
+        "Ek box ko sirf `out_h · s` row jagah aur `out_w · s` column jagah chahiye. Rows aur columns ke do index arrays se chaaron kone ke grid uthao, unhe milao, phir `(C, out_h, s, out_w, s)` mein reshape karke dono `s` axes par mean lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Loops se ek ek bin bharo: sabse bade ke liye uske cells par chalo, aur mean ke liye uske points par."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row ki jagah aur column ki jagah alag nikaalo, box ke saare points ke chaar padosi ek ek fancy index se padho, milao, reshape karke mean lo; har bin ko ek slice ki tarah pool karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Map ki unit mein box chaudai mein 0.5 se 2.5 aur unchai mein 0.5 se 1.5 tak hai. Round karke wo poora map hai: 3 columns, 2 bins, isliye dono bins mein column 1 aur uska 7 aata hai. Aligned mein points x = 1 aur x = 2, y = 1 par hain: chaar beech ke theek beech. 1, 2, 5, 7 ka aur 2, 4, 7, 3 ka mean 3.75 aur 4 hai."
+            },
+            {
+              "explanation": "Ek cell ka map har jagah wahi cell deta hai. Case 2 mein box pehle cell ka upar baayan chauthai hai; uska point pehle beech se baahar hai, isliye wahan le aaya jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Feature map par ek box jo thode thode pixels daayein khisakta hai, uska round kiya box, aur sample points. Doosra plot upar baayein wale bin ko dekhta hai: pooled value ruki rehti hai phir koodti hai, aligned value aaram se chalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Rounding ke baad feature map se region pool karne mein kya bigadta hai, aur kya theek karta hai?",
+        "back": "Poore cells tak rounding region ko ek cell tak khiska deti hai, jo image mein kai pixels hain, aur box ki chhoti harkat kho jaati hai. Region align asli box rakhta hai, cells ke beech ke darmiyan points linear interpolation se padhta hai aur unka mean leta hai."
+      }
+    }
+  }
+}
