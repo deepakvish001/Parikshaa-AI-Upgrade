@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-songs-closest-by-direction",
+  "version": 1,
+  "title": "The song finder that worked only in the demo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "retrieval",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "find-the-bug",
+      "row-norms"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of nearest vectors by cosine, with the norm taken along the wrong axis.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `d` and `k`; then a line with the `d` numbers of the listener; then `n` lines with the `d` numbers of a song.",
+  "output_format": "For every case two lines: the `k` row numbers (from 0), then their closeness with 6 decimals. A difference up to `0.000001` is accepted in the closeness.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ d ≤ 50`\n- `the sum of n · d over all cases ≤ 200000`\n- `1 ≤ k ≤ n, k ≤ 100`\n- `-100 ≤ every number ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "the sum of n times d over all cases is at most 200000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "query",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "table",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one song and k is at least 1.",
+    "ties": "The smaller row number first, after rounding to 9 decimals.",
+    "floating": "Closeness is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lengths-down-the-columns.py"
+      },
+      "expect": "FAIL",
+      "why": "This is the program as found: it measures the columns, so a table that is not square stops it and a square one is ranked wrongly."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-length-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Takes one length for the whole table, which removes the error message but lets long songs win again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-later-row-wins-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Sorts upwards and turns the list round, so of two equal songs the larger row number comes first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n1 0\n3 4\n10 0\n1 1\n",
+          "expected": "1 2\n1.000000 0.707107\n",
+          "explanation": "Song 1 points exactly the way of the listener. Song 2 has 1 / 1.414214 and song 0 only 3 / 5, so song 0 stays out."
+        },
+        {
+          "input": "1\n2 2 2\n1 0\n3 0\n4 4\n",
+          "expected": "0 1\n1.000000 0.707107\n",
+          "explanation": "Two songs with two numbers each. Song 0 points the listener's way; song 1 has 4 / 5.656854."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n-3\n5\n",
+          "note": "one song with one number"
+        },
+        {
+          "input": "1\n1 2 1\n1 2\n0 0\n",
+          "note": "one song of zeros"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 3\n100 -100\n100 100\n-100 100\n100 -100\n",
+          "note": "the largest numbers and all songs asked for"
+        },
+        {
+          "input": "1\n1 50 1\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+          "note": "many numbers a song, one song"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 3\n1 2 3\n2 4 6\n0 0 1\n1 2 3\n10 20 30\n",
+          "note": "the same direction with different lengths is a tie"
+        },
+        {
+          "input": "1\n3 2 2\n0 0\n1 5\n0 0\n-2 7\n",
+          "note": "a listener of zeros: every closeness is 0"
+        },
+        {
+          "input": "1\n3 2 3\n1 1\n-1 -1\n0 0\n-3 1\n",
+          "note": "a song of zeros comes before songs that point away"
+        },
+        {
+          "input": "1\n4 4 4\n1 1 0 0\n90 10 5 1\n1 1 0 0\n2 1 0 0\n0 0 9 9\n",
+          "note": "a square table where the longest song is not the closest"
+        },
+        {
+          "input": "1\n5 1 5\n2\n-1\n7\n0\n3\n-9\n",
+          "note": "one number a song: only the sign matters"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          7,
+          3,
+          "same"
+        ],
+        [
+          13,
+          30,
+          6,
+          3,
+          "zero"
+        ],
+        [
+          14,
+          30,
+          5,
+          5,
+          "square"
+        ],
+        [
+          15,
+          30,
+          9,
+          2,
+          "same"
+        ],
+        [
+          16,
+          30,
+          10,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          10,
+          "full"
+        ],
+        [
+          22,
+          4,
+          1000,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          50,
+          50,
+          "square"
+        ],
+        [
+          32,
+          30,
+          600,
+          5,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not read the code first. Take a table of 3 songs with 2 numbers each and write down the shape every line should make.",
+    "One length is needed for each song. Print how many lengths the program makes for your 3 by 2 table.",
+    "A table with as many rows as columns hides a sum that runs down instead of across. Check the direction in which the squares are added."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d + n log n)",
+      "space": "O(n)",
+      "summary": "Take one song at a time, add its products and squares by hand, and sort the pairs of closeness and row number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d + n log n)",
+      "space": "O(n)",
+      "summary": "Give every row its own length by adding the squares across the columns, divide the dot products by it with a guard for zero, and sort in a stable way."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four songs are arrows of very different length and the listener is a dashed arrow. The slider turns the listener, and bars show how close each song is by direction; the closest one is marked.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"turn","kind":"slider","label":{"en":"Listener turn, degrees","hi-Latn":"Sunne wale ka mod, deg"},"values":["0","15","30","45","60","75","90","105","120","135","150","165","180"],"start":3}],"marks":[{"type":"arrows","pairs":[[0,0,1.2,1.6],[0,0,-1,4.4],[0,0,-1.6,0.5]],"tone":"second"},{"type":"arrows","pairs":[[0,0,5,1]],"tone":"good"},{"type":"arrows","pairs":[[0,0,3,0]],"tone":"main","dashed":true},{"type":"dots","points":[[5,1],[1.2,1.6],[-1,4.4],[-1.6,0.5]],"tone":"second","labels":["A","B","C","D"]},{"type":"arrows","pairs":[[0,0,2.898,0.7765]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,2.598,1.5]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,5,1],[0,0,-1,4.4],[0,0,-1.6,0.5]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.2,1.6]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2.121,2.121]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,1.5,2.598]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,0.7765,2.898]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,5,1],[0,0,1.2,1.6],[0,0,-1.6,0.5]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-1,4.4]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1.837e-16,3]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,-0.7765,2.898]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,-1.5,2.598]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,5,1],[0,0,1.2,1.6],[0,0,-1,4.4]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-1.6,0.5]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-2.121,2.121]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,-2.598,1.5]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,-2.898,0.7765]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[0,0,-3,3.674e-16]],"tone":"main","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"The listener points at 0 degrees. Song A is closest with 0.98; its arrow is 5.1 long, and that does not matter.","hi-Latn":"Sunne wale ki disha 0 degree hai. Gaana A sabse nazdeek hai, 0.98; uska teer 5.1 lamba hai, par isse farq nahi padta."},"panels":[{"type":"plot","x":[-4,6],"y":[-3,5],"marks":[0,1,2,3],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["A","B","C","D"],"values":[0.9806,0.6,-0.2216,-0.9545],"range":[-1,1],"tones":["good","second","second","second"],"title":{"en":"Closeness","hi-Latn":"Nazdeeki"}}],"readouts":[{"label":"Closest","value":"A","tone":"good"},{"label":"Closeness","value":"0.98"}]}]},{"frames":[{"caption":{"en":"The listener points at 15 degrees. Song A is closest with 1.00; its arrow is 5.1 long, and that does not matter.","hi-Latn":"Sunne wale ki disha 15 degree hai. Gaana A sabse nazdeek hai, 1.00; uska teer 5.1 lamba hai, par isse farq nahi padta."},"panels":[{"type":"plot","x":[-4,6],"y":[-3,5],"marks":[0,1,4,3],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["A","B","C","D"],"values":[0.9979,0.7866,0.03831,-0.8448],"range":[-1,1],"tones":["good","second","second","second"],"title":{"en":"Closeness","hi-Latn":"Nazdeeki"}}],"readouts":[{"label":"Closest","value":"A","tone":"good"},{"label":"Closeness","value":"1.00"}]}]},{"frames":[{"caption":{"en":"The listener points at 30 degrees. Song A is closest with 0.95; its arrow is 5.1 long, and that does not matter.","hi-Latn":"Sunne wale ki disha 30 degree hai. Gaana A sabse nazdeek hai, 0.95; uska teer 5.1 lamba hai, par isse farq nahi padta."},"panels":[{"type":"plot","x":[-4,6],"y":[-3,5],"marks":[0,1,5,3],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["A","B","C","D"],"values":[0.9473,0.9196,0.2956,-0.6775],"range":[-1,1],"tones":["good","second","second","second"],"title":{"en":"Closeness","hi-Latn":"Nazdeeki"}}],"readouts":[{"label":"Closest","value":"A","tone":"good"},{"label":"Closeness","value":"0.95"}]}]},{"frames":[{"caption":{"en":"The listener points at 45 degrees. Song B is closest with 0.99; its arrow is 2.0 long, and that does not matter.","hi-Latn":"Sunne wale ki disha 45 degree hai. Gaana B sabse nazdeek hai, 0.99; uska teer 2.0 lamba hai, par isse farq nahi padta."},"panels":[{"type":"plot","x":[-4,6],"y":[-3,5],"marks":[6,7,8,3],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["A","B","C","D"],"values":[0.8321,0.9899,0.5328,-0.464],"range":[-1,1],"tones":["second","good","second","second"],"title":{"en":"Closeness","hi-Latn":"Nazdeeki"}}],"readouts":[{"label":"Closest","value":"B","tone":"good"},{"label":"Closeness","value":"0.99"}]}]},{"frames":[{"caption":{"en":"The listener points at 60 degrees. Song B is closest with 0.99; its arrow is 2.0 long, and that does not matter.","hi-Latn":"Sunne wale ki disha 60 degree hai. Gaana B sabse nazdeek hai, 0.99; uska teer 2.0 lamba hai, par isse farq nahi padta."},"panels":[{"type":"plot","x":[-4,6],"y":[-3,5],"marks":[6,7,9,3],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["A","B","C","D"],"values":[0.6601,0.9928,0.7337,-0.2189],"range":[-1,1],"tones":["second","good","second","second"],"title":{"en":"Closeness","hi-Latn":"Nazdeeki"}}],"readouts":[{"label":"Closest","value":"B","tone":"good"},{"label":"Closeness","value":"0.99"}]}]},{"frames":[{"caption":{"en":"The listener points at 75 degrees. Song B is closest with 0.93; its arrow is 2.0 long, and that does not matter.","hi-Latn":"Sunne wale ki disha 75 degree hai. Gaana B sabse nazdeek hai, 0.93; uska teer 2.0 lamba hai, par isse farq nahi padta."},"panels":[{"type":"plot","x":[-4,6],"y":[-3,5],"marks":[6,7,10,3],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["A","B","C","D"],"values":[0.4432,0.928,0.8845,0.04107],"range":[-1,1],"tones":["second","good","second","second"],"title":{"en":"Closeness","hi-Latn":"Nazdeeki"}}],"readouts":[{"label":"Closest","value":"B","tone":"good"},{"label":"Closeness","value":"0.93"}]}]},{"frames":[{"caption":{"en":"The listener points at 90 degrees. Song C is closest with 0.98; its arrow is 4.5 long, and that does not matter.","hi-Latn":"Sunne wale ki disha 90 degree hai. Gaana C sabse nazdeek hai, 0.98; uska teer 4.5 lamba hai, par isse farq nahi padta."},"panels":[{"type":"plot","x":[-4,6],"y":[-3,5],"marks":[11,12,13,3],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["A","B","C","D"],"values":[0.1961,0.8,0.9751,0.2983],"range":[-1,1],"tones":["second","second","good","second"],"title":{"en":"Closeness","hi-Latn":"Nazdeeki"}}],"readouts":[{"label":"Closest","value":"C","tone":"good"},{"label":"Closeness","value":"0.98"}]}]},{"frames":[{"caption":{"en":"The listener points at 105 degrees. Song C is closest with 1.00; its arrow is 4.5 long, and that does not matter.","hi-Latn":"Sunne wale ki disha 105 degree hai. Gaana C sabse nazdeek hai, 1.00; uska teer 4.5 lamba hai, par isse farq nahi padta."},"panels":[{"type":"plot","x":[-4,6],"y":[-3,5],"marks":[11,12,14,3],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["A","B","C","D"],"values":[-0.06436,0.6174,0.9993,0.5351],"range":[-1,1],"tones":["second","second","good","second"],"title":{"en":"Closeness","hi-Latn":"Nazdeeki"}}],"readouts":[{"label":"Closest","value":"C","tone":"good"},{"label":"Closeness","value":"1.00"}]}]},{"frames":[{"caption":{"en":"The listener points at 120 degrees. Song C is closest with 0.96; its arrow is 4.5 long, and that does not matter.","hi-Latn":"Sunne wale ki disha 120 degree hai. Gaana C sabse nazdeek hai, 0.96; uska teer 4.5 lamba hai, par isse farq nahi padta."},"panels":[{"type":"plot","x":[-4,6],"y":[-3,5],"marks":[11,12,15,3],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["A","B","C","D"],"values":[-0.3204,0.3928,0.9553,0.7356],"range":[-1,1],"tones":["second","second","good","second"],"title":{"en":"Closeness","hi-Latn":"Nazdeeki"}}],"readouts":[{"label":"Closest","value":"C","tone":"good"},{"label":"Closeness","value":"0.96"}]}]},{"frames":[{"caption":{"en":"The listener points at 135 degrees. Song D is closest with 0.89; its arrow is 1.7 long, and that does not matter.","hi-Latn":"Sunne wale ki disha 135 degree hai. Gaana D sabse nazdeek hai, 0.89; uska teer 1.7 lamba hai, par isse farq nahi padta."},"panels":[{"type":"plot","x":[-4,6],"y":[-3,5],"marks":[16,17,18,3],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["A","B","C","D"],"values":[-0.5547,0.1414,0.8462,0.8858],"range":[-1,1],"tones":["second","second","second","good"],"title":{"en":"Closeness","hi-Latn":"Nazdeeki"}}],"readouts":[{"label":"Closest","value":"D","tone":"good"},{"label":"Closeness","value":"0.89"}]}]},{"frames":[{"caption":{"en":"The listener points at 150 degrees. Song D is closest with 0.98; its arrow is 1.7 long, and that does not matter.","hi-Latn":"Sunne wale ki disha 150 degree hai. Gaana D sabse nazdeek hai, 0.98; uska teer 1.7 lamba hai, par isse farq nahi padta."},"panels":[{"type":"plot","x":[-4,6],"y":[-3,5],"marks":[16,17,19,3],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["A","B","C","D"],"values":[-0.7511,-0.1196,0.6795,0.9757],"range":[-1,1],"tones":["second","second","second","good"],"title":{"en":"Closeness","hi-Latn":"Nazdeeki"}}],"readouts":[{"label":"Closest","value":"D","tone":"good"},{"label":"Closeness","value":"0.98"}]}]},{"frames":[{"caption":{"en":"The listener points at 165 degrees. Song D is closest with 1.00; its arrow is 1.7 long, and that does not matter.","hi-Latn":"Sunne wale ki disha 165 degree hai. Gaana D sabse nazdeek hai, 1.00; uska teer 1.7 lamba hai, par isse farq nahi padta."},"panels":[{"type":"plot","x":[-4,6],"y":[-3,5],"marks":[16,17,20,3],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["A","B","C","D"],"values":[-0.8964,-0.3725,0.4665,0.9992],"range":[-1,1],"tones":["second","second","second","good"],"title":{"en":"Closeness","hi-Latn":"Nazdeeki"}}],"readouts":[{"label":"Closest","value":"D","tone":"good"},{"label":"Closeness","value":"1.00"}]}]},{"frames":[{"caption":{"en":"The listener points at 180 degrees. Song D is closest with 0.95; its arrow is 1.7 long, and that does not matter.","hi-Latn":"Sunne wale ki disha 180 degree hai. Gaana D sabse nazdeek hai, 0.95; uska teer 1.7 lamba hai, par isse farq nahi padta."},"panels":[{"type":"plot","x":[-4,6],"y":[-3,5],"marks":[16,17,21,3],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["A","B","C","D"],"values":[-0.9806,-0.6,0.2216,0.9545],"range":[-1,1],"tones":["second","second","second","good"],"title":{"en":"Closeness","hi-Latn":"Nazdeeki"}}],"readouts":[{"label":"Closest","value":"D","tone":"good"},{"label":"Closeness","value":"0.95"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A row-by-row calculation works on a square table and fails on others. What do you check first?",
+    "back": "The axis. For an (n, d) table, one value a row means the sum runs over axis 1 and the result has shape (n,). Test with n and d different, because a square table hides the mistake."
+  },
+  "related": [
+    "ml-helpdesk-desk-report-card",
+    "ml-next-word-from-one-draw"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gaana khojne wala program jo sirf demo mein chala",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `n`, `d` aur `k` ki hai; phir ek line sunne wale ke `d` numbers ki; phir `n` lines, har ek mein ek gaane ke `d` numbers.",
+      "output_format": "Har case ke liye do lines: `k` row numbers (0 se), phir unki nazdeeki 6 decimals ke saath. Nazdeeki mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ d ≤ 50`\n- `the sum of n · d over all cases ≤ 200000`\n- `1 ≤ k ≤ n, k ≤ 100`\n- `-100 ≤ every number ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek gaana hamesha hota hai aur k kam se kam 1 hai.",
+        "ties": "9 decimals tak round karne ke baad chhota row number pehle.",
+        "floating": "Nazdeeki 0.000001 ki chhoot ke saath dekhi jaati hai."
+      },
+      "hints": [
+        "Code pehle mat padho. 3 gaanon ki table lo jisme har ek ke 2 numbers hain aur likho ki har line se kaunsi shape banni chahiye.",
+        "Har gaane ki ek lambai chahiye. Print karke dekho ki tumhari 3 by 2 table par program kitni lambaiyan banata hai.",
+        "Jis table mein rows aur columns barabar hon, wo aise jod ko chhupa leti hai jo aadi ki jagah khadi disha mein chalta hai. Dekho ki squares kis disha mein jud rahe hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek gaana lo, uske products aur squares haath se jodo, aur nazdeeki aur row number ke jodon ko sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Squares ko columns ke aar paar jodkar har row ko uski apni lambai do, dot products ko zero se bachkar usse divide karo, aur stable tareeke se sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gaana 1 ki disha bilkul sunne wale jaisi hai. Gaana 2 ka 1 / 1.414214 hai aur gaana 0 ka sirf 3 / 5, isliye gaana 0 bahar hai."
+            },
+            {
+              "explanation": "Do gaane, har ek ke do numbers. Gaana 0 ki disha sunne wale jaisi hai; gaana 1 ka 4 / 5.656854 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar gaane bahut alag lambai ke teer hain aur sunne wala ek tooti line ka teer hai. Slider sunne wale ko ghumata hai, aur bars dikhate hain ki disha se har gaana kitna nazdeek hai; sabse nazdeek par nishaan hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Har row ka hisaab square table par chalta hai aur baaki par nahi. Sabse pehle kya dekhoge?",
+        "back": "Axis. (n, d) table mein har row ki ek value ka matlab hai ki jod axis 1 par chale aur result ki shape (n,) ho. Test mein n aur d alag rakho, kyunki square table galti chhupa leti hai."
+      }
+    }
+  }
+}

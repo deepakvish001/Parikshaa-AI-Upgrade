@@ -1,0 +1,423 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ration-vans-settle-down",
+  "version": 1,
+  "title": "Ration vans that move until nobody switches",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "k-means"
+    ],
+    "patterns": [
+      "alternate-assign-and-move",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of k-means from given starts, with an empty group that stays in place.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `d`, `k` and `limit`; then `n` lines with the `d` numbers of a house; then `k` lines with the `d` numbers of a van's start.",
+  "output_format": "For every case: a line with the number of rounds and the spread; a line with the `n` van numbers; then `k` lines with the final places. Places and spread have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `1 ≤ d ≤ 4`\n- `1 ≤ k ≤ 12`\n- `1 ≤ limit ≤ 60`\n- `0 ≤ every number ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "house",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one house; a van nobody picked keeps its place.",
+    "ties": "The smallest van number among those within 0.0000001 of the smallest squared distance.",
+    "floating": "Places and spread are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-van-goes-to-zero.py"
+      },
+      "expect": "WA",
+      "why": "Divides the sums of a van nobody picked by 1, so that van jumps to the point 0 and may collect houses there later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-from-the-morning.py"
+      },
+      "expect": "WA",
+      "why": "Uses the distances of the last choice, before the vans moved, which is wrong when the limit ends the run."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-round-not-counted.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the round in which nobody switched, although that round was needed to find out."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 2 10\n0 0\n0 2\n4 0\n4 2\n10 1\n0 0\n1 0\n",
+          "expected": "2 5.600000\n0 0 1 1 1\n0.000000 1.000000\n6.000000 1.000000\n",
+          "explanation": "In round 1 the first two houses pick van 0 and the other three van 1. The vans move to (0, 1) and (6, 1). In round 2 nobody switches. The squared distances are 1, 1, 5, 5 and 16, so the spread is 28 / 5."
+        },
+        {
+          "input": "1\n3 1 3 1\n1\n2\n9\n0\n50\n3\n",
+          "expected": "1 8.166667\n0 2 2\n1.000000\n50.000000\n5.500000\n",
+          "explanation": "Only one round is allowed. Van 1 gets no house and stays at 50. Van 2 moves to 5.5, and the spread is taken from there: (0 + 12.25 + 12.25) / 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n5\n9\n",
+          "note": "one house, one van, one round"
+        },
+        {
+          "input": "1\n1 2 1 60\n3 4\n0 0\n",
+          "note": "one house, one van, time to settle"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 4 60\n0\n100\n100\n0\n50\n100\n",
+          "note": "more vans than houses"
+        },
+        {
+          "input": "1\n4 4 2 2\n0 0 0 0\n100 100 100 100\n0 0 0 100\n100 100 100 0\n0 0 0 0\n100 100 100 100\n",
+          "note": "the corners of the map, four numbers a house"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 3 10\n1 1\n2 2\n3 3\n4 4\n5 5\n5 5\n5 5\n",
+          "note": "all vans start at one place: the smallest number takes every house"
+        },
+        {
+          "input": "1\n3 1 2 5\n0\n2\n4\n0\n4\n",
+          "note": "a house exactly between two vans"
+        },
+        {
+          "input": "1\n4 2 2 20\n1 1\n2 1\n1 2\n2 2\n0 0\n90 95\n",
+          "note": "an empty van that must stay far away"
+        },
+        {
+          "input": "1\n4 2 2 5\n7 7\n7 7\n7 7\n7 7\n7 8\n8 7\n",
+          "note": "all houses at one point"
+        },
+        {
+          "input": "1\n6 1 2 2\n0\n10\n20\n30\n40\n100\n0\n1\n",
+          "note": "the limit cuts the run before it settles"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          10,
+          "short"
+        ],
+        [
+          13,
+          30,
+          9,
+          "far"
+        ],
+        [
+          14,
+          30,
+          9,
+          "same"
+        ],
+        [
+          15,
+          30,
+          14,
+          "blobs"
+        ],
+        [
+          16,
+          40,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          2,
+          15000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          500,
+          "far"
+        ],
+        [
+          32,
+          60,
+          500,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one round first: a table with a row for each house and a column for each van, filled with squared distances. The choice of every house is then one look along its row.",
+    "For the move you need, for each van, how many houses came and the sum of each of their numbers. Both are counts by van number, and only vans with at least one house may be divided.",
+    "Keep the picks of the last round to compare with. Work out the spread at the very end, from the places the vans have then."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(limit n k d)",
+      "space": "O(n + k d)",
+      "summary": "Follow the rules with plain loops: every house looks at every van, and every van adds up its houses one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(limit n k d)",
+      "space": "O(n k d)",
+      "summary": "The same rounds, but the whole distance table is one broadcast subtraction and the sums of every van are weighted counts, so no Python loop touches a house."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Fifteen houses on a map and three vans, drawn as squares. Each step either lets the houses choose their nearest van or moves the vans to the middle of their houses. Pick one of three starts and press Play.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Start of the vans","hi-Latn":"Vans ki shuruaat"},"values":["A","B","C"],"start":0}],"marks":[{"type":"dots","points":[[1,2],[2,1],[2,3],[3,2],[1.5,4],[7,1],[8,2],[9,1.5],[8,3.5],[6.5,2.5],[5,8],[6,9],[4,7.5],[6.5,7],[5,6]],"tone":"mute"},{"type":"dots","points":[[1,1]],"tone":"main","shape":"square","big":true,"labels":["0"]},{"type":"dots","points":[[2,2]],"tone":"second","shape":"square","big":true,"labels":["1"]},{"type":"dots","points":[[3,3]],"tone":"third","shape":"square","big":true,"labels":["2"]},{"type":"dots","points":[[1,2],[2,1]],"tone":"main"},{"type":"dots","points":[[2,3],[3,2]],"tone":"second"},{"type":"dots","points":[[1.5,4],[7,1],[8,2],[9,1.5],[8,3.5],[6.5,2.5],[5,8],[6,9],[4,7.5],[6.5,7],[5,6]],"tone":"third"},{"type":"arrows","pairs":[[1,1,1.5,1.5]],"tone":"mute"},{"type":"dots","points":[[1.5,1.5]],"tone":"main","shape":"square","big":true,"labels":["0"]},{"type":"arrows","pairs":[[2,2,2.5,2.5]],"tone":"mute"},{"type":"dots","points":[[2.5,2.5]],"tone":"second","shape":"square","big":true,"labels":["1"]},{"type":"arrows","pairs":[[3,3,6.045,4.727]],"tone":"mute"},{"type":"dots","points":[[6.045,4.727]],"tone":"third","shape":"square","big":true,"labels":["2"]},{"type":"dots","points":[[2,3],[3,2],[1.5,4]],"tone":"second"},{"type":"dots","points":[[7,1],[8,2],[9,1.5],[8,3.5],[6.5,2.5],[5,8],[6,9],[4,7.5],[6.5,7],[5,6]],"tone":"third"},{"type":"arrows","pairs":[[2.5,2.5,2.167,3]],"tone":"mute"},{"type":"dots","points":[[2.167,3]],"tone":"second","shape":"square","big":true,"labels":["1"]},{"type":"arrows","pairs":[[6.045,4.727,6.5,4.8]],"tone":"mute"},{"type":"dots","points":[[6.5,4.8]],"tone":"third","shape":"square","big":true,"labels":["2"]},{"type":"dots","points":[[1,8]],"tone":"main","shape":"square","big":true,"labels":["0"]},{"type":"dots","points":[[5,1]],"tone":"second","shape":"square","big":true,"labels":["1"]},{"type":"dots","points":[[9,8]],"tone":"third","shape":"square","big":true,"labels":["2"]},{"type":"dots","points":[[1.5,4],[5,8],[4,7.5],[5,6]],"tone":"main"},{"type":"dots","points":[[1,2],[2,1],[2,3],[3,2],[7,1],[8,2],[9,1.5],[8,3.5],[6.5,2.5]],"tone":"second"},{"type":"dots","points":[[6,9],[6.5,7]],"tone":"third"},{"type":"arrows","pairs":[[1,8,3.875,6.375]],"tone":"mute"},{"type":"dots","points":[[3.875,6.375]],"tone":"main","shape":"square","big":true,"labels":["0"]},{"type":"arrows","pairs":[[5,1,5.167,2.056]],"tone":"mute"},{"type":"dots","points":[[5.167,2.056]],"tone":"second","shape":"square","big":true,"labels":["1"]},{"type":"arrows","pairs":[[9,8,6.25,8]],"tone":"mute"},{"type":"dots","points":[[6.25,8]],"tone":"third","shape":"square","big":true,"labels":["2"]},{"type":"dots","points":[[1.5,4],[4,7.5],[5,6]],"tone":"main"},{"type":"dots","points":[[5,8],[6,9],[6.5,7]],"tone":"third"},{"type":"arrows","pairs":[[3.875,6.375,3.5,5.833]],"tone":"mute"},{"type":"dots","points":[[3.5,5.833]],"tone":"main","shape":"square","big":true,"labels":["0"]},{"type":"arrows","pairs":[[6.25,8,5.833,8]],"tone":"mute"},{"type":"dots","points":[[5.833,8]],"tone":"third","shape":"square","big":true,"labels":["2"]},{"type":"dots","points":[[2,3],[1.5,4],[4,7.5],[5,6]],"tone":"main"},{"type":"dots","points":[[1,2],[2,1],[3,2],[7,1],[8,2],[9,1.5],[8,3.5],[6.5,2.5]],"tone":"second"},{"type":"arrows","pairs":[[3.5,5.833,3.125,5.125]],"tone":"mute"},{"type":"dots","points":[[3.125,5.125]],"tone":"main","shape":"square","big":true,"labels":["0"]},{"type":"arrows","pairs":[[5.167,2.056,5.562,1.938]],"tone":"mute"},{"type":"dots","points":[[5.562,1.938]],"tone":"second","shape":"square","big":true,"labels":["1"]},{"type":"dots","points":[[1,2],[2,3],[1.5,4],[5,6]],"tone":"main"},{"type":"dots","points":[[2,1],[3,2],[7,1],[8,2],[9,1.5],[8,3.5],[6.5,2.5]],"tone":"second"},{"type":"dots","points":[[5,8],[6,9],[4,7.5],[6.5,7]],"tone":"third"},{"type":"arrows","pairs":[[3.125,5.125,2.375,3.75]],"tone":"mute"},{"type":"dots","points":[[2.375,3.75]],"tone":"main","shape":"square","big":true,"labels":["0"]},{"type":"arrows","pairs":[[5.562,1.938,6.214,1.929]],"tone":"mute"},{"type":"dots","points":[[6.214,1.929]],"tone":"second","shape":"square","big":true,"labels":["1"]},{"type":"arrows","pairs":[[5.833,8,5.375,7.875]],"tone":"mute"},{"type":"dots","points":[[5.375,7.875]],"tone":"third","shape":"square","big":true,"labels":["2"]},{"type":"dots","points":[[1,2],[2,1],[2,3],[3,2],[1.5,4]],"tone":"main"},{"type":"dots","points":[[7,1],[8,2],[9,1.5],[8,3.5],[6.5,2.5]],"tone":"second"},{"type":"dots","points":[[5,8],[6,9],[4,7.5],[6.5,7],[5,6]],"tone":"third"},{"type":"arrows","pairs":[[2.375,3.75,1.9,2.4]],"tone":"mute"},{"type":"dots","points":[[1.9,2.4]],"tone":"main","shape":"square","big":true,"labels":["0"]},{"type":"arrows","pairs":[[6.214,1.929,7.7,2.1]],"tone":"mute"},{"type":"dots","points":[[7.7,2.1]],"tone":"second","shape":"square","big":true,"labels":["1"]},{"type":"arrows","pairs":[[5.375,7.875,5.3,7.5]],"tone":"mute"},{"type":"dots","points":[[5.3,7.5]],"tone":"third","shape":"square","big":true,"labels":["2"]},{"type":"dots","points":[[3,4]],"tone":"main","shape":"square","big":true,"labels":["0"]},{"type":"dots","points":[[7,5]],"tone":"second","shape":"square","big":true,"labels":["1"]},{"type":"dots","points":[[0,9.7]],"tone":"third","shape":"square","big":true,"labels":["2"]},{"type":"dots","points":[[1,2],[2,1],[2,3],[3,2],[1.5,4],[4,7.5]],"tone":"main"},{"type":"dots","points":[[7,1],[8,2],[9,1.5],[8,3.5],[6.5,2.5],[5,8],[6,9],[6.5,7],[5,6]],"tone":"second"},{"type":"arrows","pairs":[[3,4,2.25,3.25]],"tone":"mute"},{"type":"dots","points":[[2.25,3.25]],"tone":"main","shape":"square","big":true,"labels":["0"]},{"type":"arrows","pairs":[[7,5,6.778,4.5]],"tone":"mute"},{"type":"dots","points":[[6.778,4.5]],"tone":"second","shape":"square","big":true,"labels":["1"]},{"type":"dots","points":[[7,1],[8,2],[9,1.5],[8,3.5],[6.5,2.5],[5,8],[6,9],[4,7.5],[6.5,7],[5,6]],"tone":"second"},{"type":"arrows","pairs":[[2.25,3.25,1.9,2.4]],"tone":"mute"},{"type":"arrows","pairs":[[6.778,4.5,6.5,4.8]],"tone":"mute"},{"type":"dots","points":[[6.5,4.8]],"tone":"second","shape":"square","big":true,"labels":["1"]}],"scenes":[{"frames":[{"caption":{"en":"Start A: the three vans wait, no house has chosen yet.","hi-Latn":"Shuruaat A: teeno vans khadi hain, kisi ghar ne abhi nahi chuna."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"0"}]},{"caption":{"en":"Round 1, morning: houses that pick a new van: 15. The vans have 2, 2 and 11 houses.","hi-Latn":"Round 1, subah: 15 ghar nayi van chunte hain. Vans par 2, 2 aur 11 ghar hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[4,1,5,2,6,3],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"1"},{"label":"Spread","value":"17.72","tone":"main"}]},{"caption":{"en":"Round 1, evening: each van goes to the middle of its houses.","hi-Latn":"Round 1, shaam: har van apne gharon ke beech mein jaati hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[4,7,8,5,9,10,6,11,12],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"1"},{"label":"Spread","value":"8.59","tone":"main"}]},{"caption":{"en":"Round 2, morning: houses that pick a new van: 1. The vans have 2, 3 and 10 houses.","hi-Latn":"Round 2, subah: 1 ghar nayi van chunte hain. Vans par 2, 3 aur 10 ghar hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[4,8,13,10,14,12],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"2"},{"label":"Spread","value":"7.40","tone":"main"}]},{"caption":{"en":"Round 2, evening: each van goes to the middle of its houses.","hi-Latn":"Round 2, shaam: har van apne gharon ke beech mein jaati hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[4,8,13,15,16,14,17,18],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"2"},{"label":"Spread","value":"7.18","tone":"main"}]},{"caption":{"en":"Round 3: nobody switches, so the vans stay for good.","hi-Latn":"Round 3: koi van nahi badalta, isliye vans ab yahin rehti hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[4,8,13,16,14,18],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"3"},{"label":"Spread","value":"7.18","tone":"main"}]}]},{"frames":[{"caption":{"en":"Start B: the three vans wait, no house has chosen yet.","hi-Latn":"Shuruaat B: teeno vans khadi hain, kisi ghar ne abhi nahi chuna."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,19,20,21],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"0"}]},{"caption":{"en":"Round 1, morning: houses that pick a new van: 15. The vans have 4, 9 and 2 houses.","hi-Latn":"Round 1, subah: 15 ghar nayi van chunte hain. Vans par 4, 9 aur 2 ghar hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[22,19,23,20,24,21],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"1"},{"label":"Spread","value":"11.52","tone":"main"}]},{"caption":{"en":"Round 1, evening: each van goes to the middle of its houses.","hi-Latn":"Round 1, shaam: har van apne gharon ke beech mein jaati hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[22,25,26,23,27,28,24,29,30],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"1"},{"label":"Spread","value":"6.91","tone":"main"}]},{"caption":{"en":"Round 2, morning: houses that pick a new van: 1. The vans have 3, 9 and 3 houses.","hi-Latn":"Round 2, subah: 1 ghar nayi van chunte hain. Vans par 3, 9 aur 3 ghar hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[31,26,23,28,32,30],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"2"},{"label":"Spread","value":"6.76","tone":"main"}]},{"caption":{"en":"Round 2, evening: each van goes to the middle of its houses.","hi-Latn":"Round 2, shaam: har van apne gharon ke beech mein jaati hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[31,33,34,23,28,32,35,36],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"2"},{"label":"Spread","value":"6.64","tone":"main"}]},{"caption":{"en":"Round 3, morning: houses that pick a new van: 1. The vans have 4, 8 and 3 houses.","hi-Latn":"Round 3, subah: 1 ghar nayi van chunte hain. Vans par 4, 8 aur 3 ghar hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[37,34,38,28,32,36],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"3"},{"label":"Spread","value":"6.59","tone":"main"}]},{"caption":{"en":"Round 3, evening: each van goes to the middle of its houses.","hi-Latn":"Round 3, shaam: har van apne gharon ke beech mein jaati hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[37,39,40,38,41,42,32,36],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"3"},{"label":"Spread","value":"6.33","tone":"main"}]},{"caption":{"en":"Round 4, morning: houses that pick a new van: 2. The vans have 4, 7 and 4 houses.","hi-Latn":"Round 4, subah: 2 ghar nayi van chunte hain. Vans par 4, 7 aur 4 ghar hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[43,40,44,42,45,36],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"4"},{"label":"Spread","value":"5.71","tone":"main"}]},{"caption":{"en":"Round 4, evening: each van goes to the middle of its houses.","hi-Latn":"Round 4, shaam: har van apne gharon ke beech mein jaati hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[43,46,47,44,48,49,45,50,51],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"4"},{"label":"Spread","value":"4.80","tone":"main"}]},{"caption":{"en":"Round 5, morning: houses that pick a new van: 3. The vans have 5, 5 and 5 houses.","hi-Latn":"Round 5, subah: 3 ghar nayi van chunte hain. Vans par 5, 5 aur 5 ghar hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[52,47,53,49,54,51],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"5"},{"label":"Spread","value":"3.06","tone":"main"}]},{"caption":{"en":"Round 5, evening: each van goes to the middle of its houses.","hi-Latn":"Round 5, shaam: har van apne gharon ke beech mein jaati hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[52,55,56,53,57,58,54,59,60],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"5"},{"label":"Spread","value":"1.58","tone":"main"}]},{"caption":{"en":"Round 6: nobody switches, so the vans stay for good.","hi-Latn":"Round 6: koi van nahi badalta, isliye vans ab yahin rehti hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[52,56,53,58,54,60],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"6"},{"label":"Spread","value":"1.58","tone":"main"}]}]},{"frames":[{"caption":{"en":"Start C: the three vans wait, no house has chosen yet.","hi-Latn":"Shuruaat C: teeno vans khadi hain, kisi ghar ne abhi nahi chuna."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,61,62,63],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"0"}]},{"caption":{"en":"Round 1, morning: houses that pick a new van: 15. The vans have 6, 9 and 0 houses.","hi-Latn":"Round 1, subah: 15 ghar nayi van chunte hain. Vans par 6, 9 aur 0 ghar hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[64,61,65,62,63],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"1"},{"label":"Spread","value":"8.72","tone":"main"}]},{"caption":{"en":"Round 1, evening: each van goes to the middle of its houses. Van 2 had none and stays.","hi-Latn":"Round 1, shaam: har van apne gharon ke beech mein jaati hai. Van 2 par koi nahi aaya, wo wahin hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[64,66,67,65,68,69,63],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"1"},{"label":"Spread","value":"8.09","tone":"main"}]},{"caption":{"en":"Round 2, morning: houses that pick a new van: 1. The vans have 5, 10 and 0 houses.","hi-Latn":"Round 2, subah: 1 ghar nayi van chunte hain. Vans par 5, 10 aur 0 ghar hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[52,67,70,69,63],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"2"},{"label":"Spread","value":"7.79","tone":"main"}]},{"caption":{"en":"Round 2, evening: each van goes to the middle of its houses. Van 2 had none and stays.","hi-Latn":"Round 2, shaam: har van apne gharon ke beech mein jaati hai. Van 2 par koi nahi aaya, wo wahin hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[52,71,56,70,72,73,63],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"2"},{"label":"Spread","value":"7.40","tone":"main"}]},{"caption":{"en":"Round 3: nobody switches, so the vans stay for good.","hi-Latn":"Round 3: koi van nahi badalta, isliye vans ab yahin rehti hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[52,56,70,73,63],"xLabel":"east","yLabel":"north","equal":true}],"readouts":[{"label":"Round","value":"3"},{"label":"Spread","value":"7.40","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the two steps of a k-means round, and what needs care?",
+    "back": "Each point picks its nearest centre, then each centre moves to the mean of its points. Fix the tie rule, leave a centre without points where it is, and measure the final spread from the final centres."
+  },
+  "related": [
+    "ml-next-word-from-one-draw",
+    "ml-songs-closest-by-direction"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ration vans jo tab tak hilti hain jab tak koi van na badle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `n`, `d`, `k` aur `limit` ki hai; phir `n` lines, har ek mein ek ghar ke `d` numbers; phir `k` lines, har ek mein ek van ki shuruaati jagah ke `d` numbers.",
+      "output_format": "Har case ke liye: ek line mein rounds ki ginti aur spread; ek line mein `n` van numbers; phir `k` lines mein aakhri jagah. Jagah aur spread 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `1 ≤ d ≤ 4`\n- `1 ≤ k ≤ 12`\n- `1 ≤ limit ≤ 60`\n- `0 ≤ every number ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ghar hamesha hota hai; jis van ko kisi ne nahi chuna, wo apni jagah rehti hai.",
+        "ties": "Sabse kam squared distance se 0.0000001 ke andar wali vans mein sabse chhota number.",
+        "floating": "Jagah aur spread 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle ek round likho: ek table jisme har ghar ki ek row aur har van ka ek column ho, squared distances se bhari. Phir har ghar ka chunaav uski row par ek nazar hai.",
+        "Hilne ke liye har van par chahiye ki kitne ghar aaye aur unke har number ka jod. Dono van number ke hisaab se ginti hain, aur sirf un vans ko divide karo jin par kam se kam ek ghar aaya.",
+        "Pichhle round ke chunaav rakho taaki tulna ho sake. Spread bilkul ant mein nikalo, vans ki us waqt ki jagah se."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Niyam ko seedhe loops se chalao: har ghar har van ko dekhta hai, aur har van apne gharon ko ek ek karke jodti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rounds wahi hain, par poori distance table ek broadcast subtraction hai aur har van ke jod weighted counts hain, isliye koi Python loop kisi ghar ko nahi chhoota."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Round 1 mein pehle do ghar van 0 chunte hain aur baaki teen van 1. Vans (0, 1) aur (6, 1) par jaati hain. Round 2 mein koi nahi badalta. Squared distances 1, 1, 5, 5 aur 16 hain, isliye spread 28 / 5 hai."
+            },
+            {
+              "explanation": "Sirf ek round ki ijazat hai. Van 1 par koi ghar nahi aata aur wo 50 par rehti hai. Van 2 5.5 par jaati hai, aur spread wahin se nikalta hai: (0 + 12.25 + 12.25) / 3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Naqshe par pandrah ghar aur teen vans, jo square hain. Har step mein ya to ghar apni nazdeek van chunte hain ya vans apne gharon ke beech mein jaati hain. Teen mein se ek shuruaat chuno aur Play dabao."
+        }
+      ],
+      "revision_card": {
+        "front": "k-means ke ek round ke do kadam kya hain, aur kahan dhyaan chahiye?",
+        "back": "Har point sabse nazdeek centre chunta hai, phir har centre apne points ke mean par jaata hai. Tie ka niyam tay karo, bina points wale centre ko wahin chhodo, aur aakhri spread aakhri centres se naapo."
+      }
+    }
+  }
+}

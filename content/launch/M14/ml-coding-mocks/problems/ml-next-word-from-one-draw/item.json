@@ -1,0 +1,417 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-next-word-from-one-draw",
+  "version": 1,
+  "title": "One draw decides the next word",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "language-models"
+    ],
+    "patterns": [
+      "stable-softmax",
+      "inverse-cdf"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of temperature and top-k sampling from a softmax.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `k`, the temperature and `u`; then the `n` scores of words `0` to `n - 1`.",
+  "output_format": "For every case one line: the word number and its chance with 6 decimals. A difference up to `0.000001` is accepted in the chance.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 100000`\n- `1 ≤ k ≤ n`\n- `temperature is 0 or from 0.05 to 10`\n- `0.0001 ≤ u ≤ 0.9999, at most 6 decimals`\n- `-2000 ≤ score ≤ 2000, at most 3 decimals`\n- `u is never within 0.0000001 of a running sum`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "temperature",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -2000,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word and k is at least 1.",
+    "ties": "Equal scores at the cut, or for temperature 0, go to the smaller word number.",
+    "floating": "The chance is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-of-raw-scores.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of the scores as they are, so large scores become infinity and every chance becomes nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-later-words-at-the-cut.py"
+      },
+      "expect": "WA",
+      "why": "Sorts upwards and takes the last k, so among equal scores at the cut the larger word numbers stay."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-chances-over-all-words.py"
+      },
+      "expect": "WA",
+      "why": "Makes the chances over the whole dictionary and cuts afterwards, so the kept chances no longer add up to 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 2 1 0.5\n2 1 0 3\n4 2 0 0.5\n2 1 0 3\n",
+          "expected": "3 0.731059\n3 1.000000\n",
+          "explanation": "In case 1 words 0 and 3 are kept with chances 0.268941 and 0.731059. The running sum is 0.268941 after word 0 and 1 after word 3, so 0.5 is passed at word 3. In case 2 the temperature is 0: take the largest score."
+        },
+        {
+          "input": "2\n3 3 0.5 0.6\n1000 1000 999\n3 2 2 0.9\n1.5 1.5 1.5\n",
+          "expected": "1 0.468311\n1 0.500000\n",
+          "explanation": "In case 1 the scores differ by 1, which counts double at temperature 0.5: the chances are 0.468311, 0.468311 and 0.063379. In case 2 all scores are equal, so words 0 and 1 are kept."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.3\n-5\n",
+          "note": "one word"
+        },
+        {
+          "input": "1\n2 1 0.7 0.9999\n1 2\n",
+          "note": "two words, only the best is kept"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 0.05 0.0001\n-2000 2000 1999.99\n",
+          "note": "the largest and the smallest scores at the lowest temperature"
+        },
+        {
+          "input": "1\n4 4 10 0.9999\n-2000 -2000 -2000 -1999\n",
+          "note": "all scores at the bottom, highest temperature"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 3 0 0.9999\n1 7 7 2 7\n3 1 0 0.0001\n-1 -1 -1\n",
+          "note": "temperature 0 with several largest scores"
+        },
+        {
+          "input": "1\n5 3 1 0.7\n0 4 4 9 4\n",
+          "note": "equal scores at the cut: words 1 and 2 stay, word 4 goes"
+        },
+        {
+          "input": "1\n4 3 1 0.01\n2 -8 1 6\n",
+          "note": "the best word comes last, the draw is small"
+        },
+        {
+          "input": "1\n4 4 1 0.9999\n9 1 2 0\n",
+          "note": "a large k with a tiny chance at the end"
+        },
+        {
+          "input": "1\n3 3 1 0.5\n-1500 -1501 -1500.5\n",
+          "note": "very negative scores must not all turn into zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          6,
+          "huge"
+        ],
+        [
+          14,
+          40,
+          7,
+          "wide"
+        ],
+        [
+          15,
+          30,
+          6,
+          "zero"
+        ],
+        [
+          16,
+          40,
+          12,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          2,
+          50000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1500,
+          "huge"
+        ],
+        [
+          32,
+          60,
+          1000,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Taking the same number away from all kept scores does not change any chance. Which number keeps `exp` from growing too big?",
+    "Find the `k` best words with a sort that keeps equal scores in their old order, then put the kept word numbers back in rising order.",
+    "The running sums of the chances rise from left to right. You need the first place where they pass `u`, and the word number that sits there in the kept list."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort pairs of score and word number, keep the first k, and walk over the kept words adding one chance at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Cut with a stable sort, put the kept words back in order, subtract the largest score before the exponential, and look up u in the running sums."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five words with bars for their chances, and below a strip from 0 to 1 cut into pieces as wide as the chances. A fixed draw at 0.55 falls into one piece. Move the temperature and the number of kept words.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"temperature","kind":"slider","label":{"en":"Temperature","hi-Latn":"Temperature"},"values":["0.2","0.5","1","2","5","10"],"start":2},{"id":"k","kind":"choice","label":{"en":"Words kept","hi-Latn":"Rakhe hue words"},"values":["2","3","5"],"start":1}],"marks":[{"type":"rects","boxes":[[0,0,0.9241,1]],"tone":"good","labels":["chai"]},{"type":"rects","boxes":[[0.9241,0,1,1]],"tone":"second","labels":[""]},{"type":"segments","pairs":[[0.55,-0.2,0.55,1.2]],"tone":"main"},{"type":"rects","boxes":[[0,0,0.9148,1]],"tone":"good","labels":["chai"]},{"type":"rects","boxes":[[0.9148,0,0.9898,1]],"tone":"second","labels":[""]},{"type":"rects","boxes":[[0.9898,0,1,1]],"tone":"mute","labels":[""]},{"type":"rects","boxes":[[0,0,0.0008334,1]],"tone":"mute","labels":[""]},{"type":"rects","boxes":[[0.0008334,0,0.9148,1]],"tone":"good","labels":["chai"]},{"type":"rects","boxes":[[0.9148,0,0.9148,1]],"tone":"mute","labels":[""]},{"type":"rects","boxes":[[0,0,0.7311,1]],"tone":"good","labels":["chai"]},{"type":"rects","boxes":[[0.7311,0,1,1]],"tone":"second","labels":["kal"]},{"type":"rects","boxes":[[0,0,0.6522,1]],"tone":"good","labels":["chai"]},{"type":"rects","boxes":[[0.6522,0,0.8922,1]],"tone":"second","labels":["kal"]},{"type":"rects","boxes":[[0.8922,0,1,1]],"tone":"mute","labels":["phir"]},{"type":"rects","boxes":[[0,0,0.03786,1]],"tone":"mute","labels":[""]},{"type":"rects","boxes":[[0.03786,0,0.6604,1]],"tone":"good","labels":["chai"]},{"type":"rects","boxes":[[0.6604,0,0.6681,1]],"tone":"mute","labels":[""]},{"type":"rects","boxes":[[0.6681,0,0.8971,1]],"tone":"second","labels":["kal"]},{"type":"rects","boxes":[[0.8971,0,1,1]],"tone":"mute","labels":["phir"]},{"type":"rects","boxes":[[0,0,0.6225,1]],"tone":"good","labels":["chai"]},{"type":"rects","boxes":[[0.6225,0,1,1]],"tone":"second","labels":["kal"]},{"type":"rects","boxes":[[0,0,0.4967,1]],"tone":"mute","labels":["chai"]},{"type":"rects","boxes":[[0.4967,0,0.798,1]],"tone":"good","labels":["kal"]},{"type":"rects","boxes":[[0.798,0,1,1]],"tone":"mute","labels":["phir"]},{"type":"rects","boxes":[[0,0,0.104,1]],"tone":"mute","labels":["aaj"]},{"type":"rects","boxes":[[0.104,0,0.5259,1]],"tone":"second","labels":["chai"]},{"type":"rects","boxes":[[0.5259,0,0.5726,1]],"tone":"good","labels":[""]},{"type":"rects","boxes":[[0.5726,0,0.8285,1]],"tone":"second","labels":["kal"]},{"type":"rects","boxes":[[0.8285,0,1,1]],"tone":"mute","labels":["phir"]},{"type":"rects","boxes":[[0,0,0.5622,1]],"tone":"good","labels":["chai"]},{"type":"rects","boxes":[[0.5622,0,1,1]],"tone":"second","labels":["kal"]},{"type":"rects","boxes":[[0,0,0.4138,1]],"tone":"mute","labels":["chai"]},{"type":"rects","boxes":[[0.4138,0,0.7361,1]],"tone":"good","labels":["kal"]},{"type":"rects","boxes":[[0.7361,0,1,1]],"tone":"mute","labels":["phir"]},{"type":"rects","boxes":[[0,0,0.153,1]],"tone":"mute","labels":["aaj"]},{"type":"rects","boxes":[[0.153,0,0.4611,1]],"tone":"second","labels":["chai"]},{"type":"rects","boxes":[[0.4611,0,0.5636,1]],"tone":"good","labels":["ghar"]},{"type":"rects","boxes":[[0.5636,0,0.8036,1]],"tone":"second","labels":["kal"]},{"type":"rects","boxes":[[0.8036,0,1,1]],"tone":"mute","labels":["phir"]},{"type":"rects","boxes":[[0,0,0.525,1]],"tone":"mute","labels":["chai"]},{"type":"rects","boxes":[[0.525,0,1,1]],"tone":"good","labels":["kal"]},{"type":"rects","boxes":[[0,0,0.3649,1]],"tone":"mute","labels":["chai"]},{"type":"rects","boxes":[[0.3649,0,0.6952,1]],"tone":"good","labels":["kal"]},{"type":"rects","boxes":[[0.6952,0,1,1]],"tone":"mute","labels":["phir"]},{"type":"rects","boxes":[[0,0,0.1826,1]],"tone":"mute","labels":["aaj"]},{"type":"rects","boxes":[[0.1826,0,0.4241,1]],"tone":"second","labels":["chai"]},{"type":"rects","boxes":[[0.4241,0,0.5797,1]],"tone":"good","labels":["ghar"]},{"type":"rects","boxes":[[0.5797,0,0.7982,1]],"tone":"second","labels":["kal"]},{"type":"rects","boxes":[[0.7982,0,1,1]],"tone":"mute","labels":["phir"]},{"type":"rects","boxes":[[0,0,0.5125,1]],"tone":"mute","labels":["chai"]},{"type":"rects","boxes":[[0.5125,0,1,1]],"tone":"good","labels":["kal"]},{"type":"rects","boxes":[[0,0,0.349,1]],"tone":"mute","labels":["chai"]},{"type":"rects","boxes":[[0.349,0,0.681,1]],"tone":"good","labels":["kal"]},{"type":"rects","boxes":[[0.681,0,1,1]],"tone":"mute","labels":["phir"]},{"type":"rects","boxes":[[0,0,0.1916,1]],"tone":"mute","labels":["aaj"]},{"type":"rects","boxes":[[0.1916,0,0.412,1]],"tone":"second","labels":["chai"]},{"type":"rects","boxes":[[0.412,0,0.5889,1]],"tone":"good","labels":["ghar"]},{"type":"rects","boxes":[[0.5889,0,0.7986,1]],"tone":"second","labels":["kal"]},{"type":"rects","boxes":[[0.7986,0,1,1]],"tone":"mute","labels":["phir"]}],"scenes":[{"frames":[{"caption":{"en":"Temperature 0.2, 2 words kept. The draw 0.55 lands in 'chai', whose piece is 0.92 wide.","hi-Latn":"Temperature 0.2, 2 words rakhe. Draw 0.55 'chai' ke tukde mein girta hai, jo 0.92 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0,0.9241,0,0.07586,0],"range":[0,1],"tones":["mute","good","mute","second","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[0,1,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"chai","tone":"good"},{"label":"Its chance","value":"0.92"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 0.2, 3 words kept. The draw 0.55 lands in 'chai', whose piece is 0.91 wide.","hi-Latn":"Temperature 0.2, 3 words rakhe. Draw 0.55 'chai' ke tukde mein girta hai, jo 0.91 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0,0.9148,0,0.07509,0.01016],"range":[0,1],"tones":["mute","good","mute","second","second"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[3,4,5,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"chai","tone":"good"},{"label":"Its chance","value":"0.91"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 0.2, 5 words kept. The draw 0.55 lands in 'chai', whose piece is 0.91 wide.","hi-Latn":"Temperature 0.2, 5 words rakhe. Draw 0.55 'chai' ke tukde mein girta hai, jo 0.91 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0.0008334,0.914,0.00001526,0.07502,0.01015],"range":[0,1],"tones":["second","good","second","second","second"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[6,7,8,4,5,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"chai","tone":"good"},{"label":"Its chance","value":"0.91"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 0.5, 2 words kept. The draw 0.55 lands in 'chai', whose piece is 0.73 wide.","hi-Latn":"Temperature 0.5, 2 words rakhe. Draw 0.55 'chai' ke tukde mein girta hai, jo 0.73 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0,0.7311,0,0.2689,0],"range":[0,1],"tones":["mute","good","mute","second","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[9,10,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"chai","tone":"good"},{"label":"Its chance","value":"0.73"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 0.5, 3 words kept. The draw 0.55 lands in 'chai', whose piece is 0.65 wide.","hi-Latn":"Temperature 0.5, 3 words rakhe. Draw 0.55 'chai' ke tukde mein girta hai, jo 0.65 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0,0.6522,0,0.2399,0.1078],"range":[0,1],"tones":["mute","good","mute","second","second"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[11,12,13,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"chai","tone":"good"},{"label":"Its chance","value":"0.65"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 0.5, 5 words kept. The draw 0.55 lands in 'chai', whose piece is 0.62 wide.","hi-Latn":"Temperature 0.5, 5 words rakhe. Draw 0.55 'chai' ke tukde mein girta hai, jo 0.62 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0.03786,0.6226,0.007643,0.229,0.1029],"range":[0,1],"tones":["second","good","second","second","second"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[14,15,16,17,18,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"chai","tone":"good"},{"label":"Its chance","value":"0.62"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 1.0, 2 words kept. The draw 0.55 lands in 'chai', whose piece is 0.62 wide.","hi-Latn":"Temperature 1.0, 2 words rakhe. Draw 0.55 'chai' ke tukde mein girta hai, jo 0.62 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0,0.6225,0,0.3775,0],"range":[0,1],"tones":["mute","good","mute","second","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[19,20,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"chai","tone":"good"},{"label":"Its chance","value":"0.62"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 1.0, 3 words kept. The draw 0.55 lands in 'kal', whose piece is 0.30 wide.","hi-Latn":"Temperature 1.0, 3 words rakhe. Draw 0.55 'kal' ke tukde mein girta hai, jo 0.30 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0,0.4967,0,0.3013,0.202],"range":[0,1],"tones":["mute","second","mute","good","second"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[21,22,23,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"kal","tone":"good"},{"label":"Its chance","value":"0.30"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 1.0, 5 words kept. The draw 0.55 lands in 'ghar', whose piece is 0.05 wide.","hi-Latn":"Temperature 1.0, 5 words rakhe. Draw 0.55 'ghar' ke tukde mein girta hai, jo 0.05 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0.104,0.4219,0.04674,0.2559,0.1715],"range":[0,1],"tones":["second","second","good","second","second"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[24,25,26,27,28,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"ghar","tone":"good"},{"label":"Its chance","value":"0.05"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 2.0, 2 words kept. The draw 0.55 lands in 'chai', whose piece is 0.56 wide.","hi-Latn":"Temperature 2.0, 2 words rakhe. Draw 0.55 'chai' ke tukde mein girta hai, jo 0.56 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0,0.5622,0,0.4378,0],"range":[0,1],"tones":["mute","good","mute","second","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[29,30,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"chai","tone":"good"},{"label":"Its chance","value":"0.56"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 2.0, 3 words kept. The draw 0.55 lands in 'kal', whose piece is 0.32 wide.","hi-Latn":"Temperature 2.0, 3 words rakhe. Draw 0.55 'kal' ke tukde mein girta hai, jo 0.32 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0,0.4138,0,0.3223,0.2639],"range":[0,1],"tones":["mute","second","mute","good","second"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[31,32,33,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"kal","tone":"good"},{"label":"Its chance","value":"0.32"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 2.0, 5 words kept. The draw 0.55 lands in 'ghar', whose piece is 0.10 wide.","hi-Latn":"Temperature 2.0, 5 words rakhe. Draw 0.55 'ghar' ke tukde mein girta hai, jo 0.10 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0.153,0.3081,0.1026,0.2399,0.1964],"range":[0,1],"tones":["second","second","good","second","second"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[34,35,36,37,38,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"ghar","tone":"good"},{"label":"Its chance","value":"0.10"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 5.0, 2 words kept. The draw 0.55 lands in 'kal', whose piece is 0.48 wide.","hi-Latn":"Temperature 5.0, 2 words rakhe. Draw 0.55 'kal' ke tukde mein girta hai, jo 0.48 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0,0.525,0,0.475,0],"range":[0,1],"tones":["mute","second","mute","good","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[39,40,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"kal","tone":"good"},{"label":"Its chance","value":"0.48"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 5.0, 3 words kept. The draw 0.55 lands in 'kal', whose piece is 0.33 wide.","hi-Latn":"Temperature 5.0, 3 words rakhe. Draw 0.55 'kal' ke tukde mein girta hai, jo 0.33 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0,0.3649,0,0.3302,0.3048],"range":[0,1],"tones":["mute","second","mute","good","second"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[41,42,43,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"kal","tone":"good"},{"label":"Its chance","value":"0.33"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 5.0, 5 words kept. The draw 0.55 lands in 'ghar', whose piece is 0.16 wide.","hi-Latn":"Temperature 5.0, 5 words rakhe. Draw 0.55 'ghar' ke tukde mein girta hai, jo 0.16 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0.1826,0.2416,0.1556,0.2186,0.2018],"range":[0,1],"tones":["second","second","good","second","second"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[44,45,46,47,48,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"ghar","tone":"good"},{"label":"Its chance","value":"0.16"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 10.0, 2 words kept. The draw 0.55 lands in 'kal', whose piece is 0.49 wide.","hi-Latn":"Temperature 10.0, 2 words rakhe. Draw 0.55 'kal' ke tukde mein girta hai, jo 0.49 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0,0.5125,0,0.4875,0],"range":[0,1],"tones":["mute","second","mute","good","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[49,50,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"kal","tone":"good"},{"label":"Its chance","value":"0.49"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 10.0, 3 words kept. The draw 0.55 lands in 'kal', whose piece is 0.33 wide.","hi-Latn":"Temperature 10.0, 3 words rakhe. Draw 0.55 'kal' ke tukde mein girta hai, jo 0.33 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0,0.349,0,0.332,0.319],"range":[0,1],"tones":["mute","second","mute","good","second"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[51,52,53,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"kal","tone":"good"},{"label":"Its chance","value":"0.33"},{"label":"Draw","value":"0.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Temperature 10.0, 5 words kept. The draw 0.55 lands in 'ghar', whose piece is 0.18 wide.","hi-Latn":"Temperature 10.0, 5 words rakhe. Draw 0.55 'ghar' ke tukde mein girta hai, jo 0.18 chauda hai."},"panels":[{"type":"bars","names":["aaj","chai","ghar","kal","phir"],"values":[0.1916,0.2204,0.1769,0.2097,0.2014],"range":[0,1],"tones":["second","second","good","second","second"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}},{"type":"plot","x":[0,1],"y":[-0.3,1.3],"marks":[54,55,56,57,58,2],"xLabel":"running sum of chances","title":{"en":"The pieces side by side, and the draw","hi-Latn":"Tukde saath saath, aur draw"}}],"readouts":[{"label":"Word","value":"ghar","tone":"good"},{"label":"Its chance","value":"0.18"},{"label":"Draw","value":"0.55","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you draw the next word from scores with a temperature and only the k best words?",
+    "back": "Keep the k best, divide by the temperature, subtract the largest, take exp and divide by the sum of the kept ones. Then add the chances up and take the first word whose running sum passes u."
+  },
+  "related": [
+    "ml-crates-in-opposite-corners",
+    "ml-ration-vans-settle-down"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek draw se agla word",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `k`, temperature aur `u`; phir words `0` se `n - 1` tak ke `n` scores.",
+      "output_format": "Har case ke liye ek line: word number aur uska chance 6 decimals ke saath. Chance mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 100000`\n- `1 ≤ k ≤ n`\n- `temperature is 0 or from 0.05 to 10`\n- `0.0001 ≤ u ≤ 0.9999, at most 6 decimals`\n- `-2000 ≤ score ≤ 2000, at most 3 decimals`\n- `u is never within 0.0000001 of a running sum`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek word hamesha hota hai aur k kam se kam 1 hai.",
+        "ties": "Katne ki jagah par, ya temperature 0 par, barabar scores mein chhota word number jeetta hai.",
+        "floating": "Chance 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Saare rakhe hue scores se ek hi number ghatao to koi chance nahi badalta. Kaunsa number `exp` ko bahut bada hone se rokta hai?",
+        "Sabse achhe `k` words aise sort se nikalo jo barabar scores ka purana kram rakhe, phir rakhe hue word numbers ko wapas badhte kram mein lagao.",
+        "Chances ke running sums baayein se daayein badhte hain. Tumhe wo pehli jagah chahiye jahan wo `u` ko paar karein, aur rakhi hui list mein us jagah ka word number."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Score aur word number ke jode sort karo, pehle k rakho, aur rakhe hue words par ek ek chance jodte hue chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stable sort se kaato, rakhe hue words ko wapas kram mein lagao, exponential se pehle sabse bada score ghatao, aur running sums mein u ki jagah dhoondo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein words 0 aur 3 bachte hain, chances 0.268941 aur 0.731059. Running sum word 0 ke baad 0.268941 aur word 3 ke baad 1 hai, isliye 0.5 word 3 par paar hota hai. Case 2 mein temperature 0 hai: sabse bada score lo."
+            },
+            {
+              "explanation": "Case 1 mein scores ka farq 1 hai, jo temperature 0.5 par dugna ginta hai: chances 0.468311, 0.468311 aur 0.063379 hain. Case 2 mein saare scores barabar hain, isliye words 0 aur 1 bachte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch words, unke chances ke bars, aur neeche 0 se 1 tak ki patti jo chances jitne chaude tukdon mein kati hai. 0.55 ka draw ek tukde mein girta hai. Temperature aur rakhe hue words ki ginti badlo."
+        }
+      ],
+      "revision_card": {
+        "front": "Scores se temperature aur sirf k sabse achhe words ke saath agla word kaise chunte hain?",
+        "back": "Sabse achhe k rakho, temperature se divide karo, sabse bada ghatao, exp lo aur rakhe hue ke jod se divide karo. Phir chances jodte jao aur wo pehla word lo jiska running sum u ko paar kare."
+      }
+    }
+  }
+}
