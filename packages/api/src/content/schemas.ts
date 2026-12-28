@@ -3993,12 +3993,12 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "seed": {
             "type": "object",
             "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "object"
-              }
+              "type": [
+                "array",
+                "object"
+              ]
             },
-            "description": "With runs: the problem has a MongoDB database (its address in MONGO_URL), and these documents, by collection, when a check starts. Extended JSON."
+            "description": "With runs: the problem has a MongoDB database (its address in MONGO_URL) that holds this when a check starts: by collection, a list of documents or {docs, indexes, validator}. Extended JSON."
           }
         },
         "description": "What the learner starts from. The starter must fail at least one check.",
@@ -4144,10 +4144,10 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
             "seed": {
               "type": "object",
               "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "object"
-                }
+                "type": [
+                  "array",
+                  "object"
+                ]
               },
               "description": "Server side: in place of the setup's seed."
             },

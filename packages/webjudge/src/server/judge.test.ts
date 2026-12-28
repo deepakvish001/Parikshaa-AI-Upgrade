@@ -46,6 +46,25 @@ it("runs a program with its words and input, more than once on the same files", 
   expect(t?.status).toBe("passed");
 }, 30_000);
 
+/** Both stages do the same with it: this one, and the sandbox (sandbox.test.ts). */
+it("gives a problem its database: the seed afresh for each check, kept over a restart, asked by the judge", async () => {
+  const server = `import express from "express"; import { MongoClient } from "mongodb";
+    const db = (await new MongoClient(process.env.MONGO_URL).connect()).db(); const app = express(); app.use(express.json());
+    app.get("/orders", async (req, res) => res.json(await db.collection("orders").find().sort({ n: 1 }).toArray()));
+    app.post("/orders", async (req, res) => { try { await db.collection("orders").insertOne(req.body); res.status(201).end(); } catch (e) { res.status(e.code === 11000 ? 409 : 500).end(); } });
+    app.listen(process.env.PORT);`;
+  const run: ServerRun = { ...EXPRESS, seed: { orders: { docs: [{ _id: { $oid: "65a000000000000000000001" }, n: 1, item: "chai" }], indexes: [{ key: { n: 1 }, unique: true }] } } };
+  const add = (n: number, item: string): ServerStep => ({ do: "request", method: "POST", path: "/orders", json: { n, item } });
+  const steps: ServerStep[] = [
+    { do: "request", path: "/orders" }, { expect: "json", is: [{ _id: "65a000000000000000000001", n: 1, item: "chai" }] },
+    add(2, "a\u2028b"), { expect: "status", is: 201 }, add(1, "poha"), { expect: "status", is: 409 }, { do: "restart" },
+    { expect: "db", in: "orders", count: 2 }, { expect: "db", in: "orders", find: { n: 2 }, has: { item: "a\u2028b" } }, { expect: "db", in: "orders", lacks: "password" },
+  ];
+  const [a, b, wrong] = await judge({ "server.js": server }, run, steps, steps, [{ do: "request", path: "/orders" }, { expect: "db", in: "orders", count: 3 }]);
+  expect([a?.message, a?.status, b?.status]).toEqual([undefined, "passed", "passed"]);
+  expect(wrong?.message?.en).toBe("orders: expected 3 documents, got 1 documents.");
+}, 30_000);
+
 it("refuses a server where servers are off", async () => {
   await expect(webJudge(() => "/none")({ language: "web", source: encodeProject({ "server.js": "" }, EXPRESS), tests: [] }, { workRoot, slot: null })).rejects.toMatchObject({ statusCode: 503 });
 });
