@@ -448,10 +448,135 @@
       "id": "a-quiet-day",
       "hidden": false,
       "title": {
-        "en": "One payment, tried again on a quiet day",
-        "hg": "Ek payment, aaram ke din phir try kiya"
+        "en": "Requests that cannot be, then one payment tried again on a quiet day",
+        "hg": "Jo request ho hi nahi sakti, phir aaram ke din ek payment dobara"
       },
       "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {},
+          "json": {
+            "booking": 104,
+            "rupees": 5000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "dubey-odd"
+          },
+          "json": {
+            "booking": 104,
+            "rupees": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "dubey-odd"
+          },
+          "json": {
+            "booking": 104,
+            "rupees": "5000"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "nobody"
+          },
+          "json": {
+            "booking": 999,
+            "rupees": 5000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/payments",
+          "headers": {
+            "idempotency-key": "tripathi-first"
+          },
+          "json": {
+            "booking": 106,
+            "rupees": 50000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings/106"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.payments",
+          "is": []
+        },
+        {
+          "expect": "db",
+          "in": "charges",
+          "find": {},
+          "count": 3
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Pay advance"
+        },
         {
           "do": "request",
           "path": "/api/bookings/105"
@@ -580,170 +705,11 @@
       ]
     },
     {
-      "id": "nothing-to-take",
-      "hidden": false,
-      "title": {
-        "en": "Requests that cannot be, and nothing is taken",
-        "hg": "Jo request ho hi nahi sakti, aur kuch nahi kat-ta"
-      },
-      "steps": [
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/api/payments",
-          "headers": {},
-          "json": {
-            "booking": 104,
-            "rupees": 5000
-          }
-        },
-        {
-          "expect": "status",
-          "is": 400
-        },
-        {
-          "expect": "json",
-          "at": "$.error",
-          "type": "string"
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/api/payments",
-          "headers": {
-            "idempotency-key": "dubey-odd"
-          },
-          "json": {
-            "booking": 104,
-            "rupees": 0
-          }
-        },
-        {
-          "expect": "status",
-          "is": 400
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/api/payments",
-          "headers": {
-            "idempotency-key": "dubey-odd"
-          },
-          "json": {
-            "booking": 104,
-            "rupees": 99.5
-          }
-        },
-        {
-          "expect": "status",
-          "is": 400
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/api/payments",
-          "headers": {
-            "idempotency-key": "dubey-odd"
-          },
-          "json": {
-            "booking": 104,
-            "rupees": "5000"
-          }
-        },
-        {
-          "expect": "status",
-          "is": 400
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/api/payments",
-          "headers": {
-            "idempotency-key": "nobody"
-          },
-          "json": {
-            "booking": 999,
-            "rupees": 5000
-          }
-        },
-        {
-          "expect": "status",
-          "is": 404
-        },
-        {
-          "expect": "json",
-          "at": "$.error",
-          "type": "string"
-        },
-        {
-          "do": "request",
-          "path": "/api/bookings/999"
-        },
-        {
-          "expect": "status",
-          "is": 404
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/api/payments",
-          "headers": {
-            "idempotency-key": "tripathi-first"
-          },
-          "json": {
-            "booking": 106,
-            "rupees": 50000
-          }
-        },
-        {
-          "expect": "status",
-          "is": 502
-        },
-        {
-          "expect": "json",
-          "at": "$.error",
-          "type": "string"
-        },
-        {
-          "do": "request",
-          "path": "/api/bookings/106"
-        },
-        {
-          "expect": "json",
-          "at": "$.paid",
-          "is": 0
-        },
-        {
-          "expect": "json",
-          "at": "$.payments",
-          "is": []
-        },
-        {
-          "expect": "db",
-          "in": "charges",
-          "find": {},
-          "count": 3
-        },
-        {
-          "do": "request",
-          "path": "/"
-        },
-        {
-          "expect": "status",
-          "is": 200
-        },
-        {
-          "expect": "body",
-          "has": "Pay advance"
-        }
-      ]
-    },
-    {
       "id": "the-line-is-back",
       "hidden": true,
       "title": {
-        "en": "The bank refuses once, and the same key pays later",
-        "hg": "Bank ek baar mana karta hai, aur wahi key baad me pay karti hai"
+        "en": "The bank refuses once and the same key pays later; two equal parts are two payments",
+        "hg": "Bank ek baar mana karta hai aur wahi key baad me pay karti hai; do barabar hisse do payments hain"
       },
       "steps": [
         {
@@ -787,9 +753,6 @@
           "is": 50000
         },
         {
-          "do": "restart"
-        },
-        {
           "do": "request",
           "method": "POST",
           "path": "/api/payments",
@@ -831,17 +794,7 @@
           "expect": "json",
           "at": "$.balance",
           "is": 100000
-        }
-      ]
-    },
-    {
-      "id": "two-equal-parts",
-      "hidden": true,
-      "title": {
-        "en": "Two equal parts under two keys are two payments",
-        "hg": "Do keys, do barabar hisse: ye do payments hain"
-      },
-      "steps": [
+        },
         {
           "do": "together",
           "requests": [

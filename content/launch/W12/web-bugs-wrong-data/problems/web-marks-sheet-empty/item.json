@@ -482,10 +482,67 @@
       "id": "test-lists",
       "hidden": false,
       "title": {
-        "en": "The lists of the tests are as before",
-        "hg": "Tests ki lists pehle jaisi hain"
+        "en": "Impossible marks are refused, and the lists of the tests are as before",
+        "hg": "Jo marks ho nahi sakte wo mana hote hain, aur tests ki lists pehle jaisi hain"
       },
       "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tests/66f0a1b2c3d4e5f600000202/marks",
+          "json": {
+            "student": "66f0a1b2c3d4e5f600000103",
+            "marks": 41
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tests/66f0a1b2c3d4e5f600000202/marks",
+          "json": {
+            "student": "66f0a1b2c3d4e5f600000103",
+            "marks": -1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tests/66f0a1b2c3d4e5f600000202/marks",
+          "json": {
+            "student": "66f0a1b2c3d4e5f600000103",
+            "marks": "30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/api/tests/66f0a1b2c3d4e5f600000202"
+        },
+        {
+          "expect": "json",
+          "at": "$.marks[*].name",
+          "is": [
+            "Asha Kulkarni",
+            "Bilal Ansari",
+            "Esha Rawat"
+          ]
+        },
         {
           "do": "request",
           "path": "/api/students"
@@ -576,152 +633,11 @@
       ]
     },
     {
-      "id": "marks-out-of-range",
-      "hidden": false,
-      "title": {
-        "en": "Marks that cannot be: 400, and nothing is saved",
-        "hg": "Jo marks ho hi nahi sakte: 400, aur kuch save nahi"
-      },
-      "steps": [
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/api/tests/66f0a1b2c3d4e5f600000202/marks",
-          "json": {
-            "student": "66f0a1b2c3d4e5f600000103",
-            "marks": 41
-          }
-        },
-        {
-          "expect": "status",
-          "is": 400
-        },
-        {
-          "expect": "json",
-          "at": "$.error",
-          "type": "string"
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/api/tests/66f0a1b2c3d4e5f600000202/marks",
-          "json": {
-            "student": "66f0a1b2c3d4e5f600000103",
-            "marks": -1
-          }
-        },
-        {
-          "expect": "status",
-          "is": 400
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/api/tests/66f0a1b2c3d4e5f600000202/marks",
-          "json": {
-            "student": "66f0a1b2c3d4e5f600000103",
-            "marks": "30"
-          }
-        },
-        {
-          "expect": "status",
-          "is": 400
-        },
-        {
-          "do": "request",
-          "path": "/api/tests/66f0a1b2c3d4e5f600000202"
-        },
-        {
-          "expect": "json",
-          "at": "$.marks[*].name",
-          "is": [
-            "Asha Kulkarni",
-            "Bilal Ansari",
-            "Esha Rawat"
-          ]
-        }
-      ]
-    },
-    {
       "id": "a-corrected-mark",
       "hidden": true,
       "title": {
-        "en": "A mark that is corrected stays one mark",
-        "hg": "Mark theek karne par bhi ek hi mark"
-      },
-      "steps": [
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/api/tests/66f0a1b2c3d4e5f600000202/marks",
-          "json": {
-            "student": "66f0a1b2c3d4e5f600000102",
-            "marks": 27
-          }
-        },
-        {
-          "expect": "status",
-          "is": 201
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/api/tests/66f0a1b2c3d4e5f600000202/marks",
-          "json": {
-            "student": "66f0a1b2c3d4e5f600000102",
-            "marks": 28
-          }
-        },
-        {
-          "expect": "status",
-          "is": 201
-        },
-        {
-          "do": "request",
-          "path": "/api/tests/66f0a1b2c3d4e5f600000202"
-        },
-        {
-          "expect": "json",
-          "at": "$.marks",
-          "is": [
-            {
-              "roll": 1,
-              "name": "Asha Kulkarni",
-              "marks": 31
-            },
-            {
-              "roll": 2,
-              "name": "Bilal Ansari",
-              "marks": 28
-            },
-            {
-              "roll": 5,
-              "name": "Esha Rawat",
-              "marks": 36
-            }
-          ]
-        },
-        {
-          "do": "request",
-          "path": "/api/students/66f0a1b2c3d4e5f600000102"
-        },
-        {
-          "expect": "json",
-          "at": "$.marks[*].marks",
-          "is": [
-            45,
-            28,
-            40
-          ]
-        }
-      ]
-    },
-    {
-      "id": "nobodys-id",
-      "hidden": true,
-      "title": {
-        "en": "An id of nobody, or no id at all: 404",
-        "hg": "Kisi ki bhi id nahi, ya id hi nahi: 404"
+        "en": "An id of nobody is 404, and a corrected mark stays one mark",
+        "hg": "Kisi ki bhi id nahi to 404, aur theek kiya hua mark ek hi rehta hai"
       },
       "steps": [
         {
@@ -791,6 +707,70 @@
           "expect": "json",
           "at": "$.name",
           "is": "Bilal Ansari"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tests/66f0a1b2c3d4e5f600000202/marks",
+          "json": {
+            "student": "66f0a1b2c3d4e5f600000102",
+            "marks": 27
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/tests/66f0a1b2c3d4e5f600000202/marks",
+          "json": {
+            "student": "66f0a1b2c3d4e5f600000102",
+            "marks": 28
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/api/tests/66f0a1b2c3d4e5f600000202"
+        },
+        {
+          "expect": "json",
+          "at": "$.marks",
+          "is": [
+            {
+              "roll": 1,
+              "name": "Asha Kulkarni",
+              "marks": 31
+            },
+            {
+              "roll": 2,
+              "name": "Bilal Ansari",
+              "marks": 28
+            },
+            {
+              "roll": 5,
+              "name": "Esha Rawat",
+              "marks": 36
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/students/66f0a1b2c3d4e5f600000102"
+        },
+        {
+          "expect": "json",
+          "at": "$.marks[*].marks",
+          "is": [
+            45,
+            28,
+            40
+          ]
         }
       ]
     },
