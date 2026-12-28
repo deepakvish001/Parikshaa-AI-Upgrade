@@ -1,4 +1,4 @@
-A gauge below the dam notes the river every 20 seconds. After the rains the engineers want to know the longest time without one good day. **Write `longestRed(file)` in `red-days.js`.** It gives a promise of `{ days, from }`: the length of the longest run of red days, and its first day as text.
+A gauge below the dam notes the river every 10 seconds. After the rains the engineers want to know the longest time without one good day. **Write `longestRed(file)` in `red-days.js`.** It gives a promise of `{ days, from }`: the length of the longest run of red days, and its first day as text.
 
 **The log**
 
@@ -12,7 +12,7 @@ A gauge below the dam notes the river every 20 seconds. After the rains the engi
 - Of two equal runs the earlier one counts.
 - No red day at all: `{ days: 0, from: null }`.
 
-**The size.** The program has 32 MB of memory for its values. `year.txt`, written by `main.js` when you ask for it, has a million and a half lines. Together they do not fit in there.
+**The size.** The program has 16 MB of memory for its values. `year.txt`, written by `main.js` when you ask for it, has three million lines. Together they do not fit in there.
 
 **Example.** `node main.js july.txt` prints
 

@@ -1,7 +1,7 @@
 import { closeSync, openSync, writeSync } from "node:fs";
 
-// A reading every 20 seconds, for a whole year.
-const READINGS = 4320;
+// A reading every 10 seconds, for a whole year.
+const READINGS = 8640;
 
 // The red days of the year: the first day of each run, and its length.
 const RUNS = [

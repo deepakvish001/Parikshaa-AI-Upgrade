@@ -2,7 +2,7 @@
 
 `readFile` puts the whole file into memory, and `split` then makes one more value for every line. A small log never shows it. A log of a year does: Node stops with "heap out of memory", and `try` cannot catch that.
 
-But to answer the question you never need two lines at the same time. You need **the line in your hand and a few numbers about what came before**. Then a file of 9 MB and one of 9 GB need the same memory.
+But to answer the question you never need two lines at the same time. You need **the line in your hand and a few numbers about what came before**. Then a file of 15 MB and one of 9 GB need the same memory.
 
 ## Step by step
 
