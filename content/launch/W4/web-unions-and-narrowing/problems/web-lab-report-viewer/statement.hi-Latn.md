@@ -1,4 +1,4 @@
-Sehat Lab ka page ek baar me ek report kholta hai. Wo `loading`, `error` aur `report` ko alag variables me rakhta hai, aur ye ek doosre ki baat kaat dete hain: `Blood sugar` chuno, phir `Kidney`, aur naye error ke neeche purani report khadi rehti hai. **`viewer.ts` ko ek hi variable par dobara banao, jiska type aisa ghaalmel rakh hi na sake.** Baaki files fixed hain; `parts.ts` ka `reportCard` report banata hai.
+Sehat Lab ka page `loading`, `error` aur `report` ko alag variables me rakhta hai, aur ye ek doosre ki baat kaat dete hain: `Blood sugar` chuno, phir `Kidney`, aur naye error ke neeche purani report khadi rehti hai. **`viewer.ts` ko ek hi variable par dobara banao, jiska type aisa ghaalmel rakh hi na sake.** Baaki files fixed hain; `parts.ts` ka `reportCard` report banata hai.
 
 | Abhi | Status line | Panel |
 |---|---|---|
@@ -15,4 +15,4 @@ Sehat Lab ka page ek baar me ek report kholta hai. Wo `loading`, `error` aur `re
 
 **Types sahi baithne chahiye.** Koi type error bachna nahi chahiye. `viewer.ts` me `any`, `as`, `@ts-` comment, value ke baad `!`, aur `loading` ya `error` naam ke variables mat likho.
 
-**Example.** `Thyroid` chuno, phir turant `Blood sugar`: `Blood sugar is open.` hi rehta hai, tab bhi jab dheemi Thyroid report aa jaati hai.
+**Example.** `Thyroid` chuno, phir turant `Blood sugar`: `Blood sugar is open.` hi rehta hai, tab bhi jab dheemi Thyroid report aa jaati hai. **Bring the answers** dheeme jawab turant le aata hai.
