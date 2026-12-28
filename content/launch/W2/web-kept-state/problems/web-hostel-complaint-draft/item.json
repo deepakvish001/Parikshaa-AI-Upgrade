@@ -1,0 +1,728 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-hostel-complaint-draft",
+  "version": 1,
+  "title": "A complaint half written",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "dom",
+      "forms",
+      "storage"
+    ],
+    "patterns": [
+      "json-storage",
+      "form-draft"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of a form that keeps its draft is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "State that is kept",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Three moments: something is written, the page opens, the complaint is sent. Write a few lines for each.",
+    "The storage keeps only text. Put the three values in one object and turn it into JSON text, then turn it back when you read it.",
+    "An event from any field also reaches the form, so one listener there is enough. On opening, first ask whether anything was saved at all."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "notices.html",
+        "content": {
+          "$file": "start/notices.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "phone.js",
+        "content": {
+          "$file": "start/phone.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "saves-on-leaving-field",
+      "why": "Listens for `change`, so what is being written is not saved until the person leaves the field.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/saves-on-leaving-field/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "choice-not-filled-in",
+      "why": "Brings back the two written fields and forgets the choice in the list.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/choice-not-filled-in/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-draft-crashes",
+      "why": "On the first visit the saved text is `null`, and reading `room` from it is an error.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/no-draft-crashes/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "draft-stays-after-sending",
+      "why": "The complaint is sent, but the draft stays and comes back at the next visit.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/draft-stays-after-sending/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-open",
+      "hidden": false,
+      "title": {
+        "en": "The first visit opens an empty form",
+        "hg": "Pehli visit par form khaali khulta hai"
+      },
+      "steps": [
+        {
+          "expect": "value",
+          "on": {
+            "label": "Room"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "What is wrong"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tell us more"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "is": "nothing yet",
+          "say": {
+            "en": "Nothing should be saved now: the key itself is gone, and the panel says \"nothing yet\"",
+            "hg": "Ab kuch save nahi hona chahiye: key hi hat gayi, aur panel \"nothing yet\" kehta hai"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "every-key",
+      "hidden": false,
+      "title": {
+        "en": "The draft is saved with every key",
+        "hg": "Draft har key ke saath save hota hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Room"
+          },
+          "text": "B-2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "has": "\"room\":\"B-2\"",
+          "say": {
+            "en": "The panel \"Saved on this phone\" should have: \"room\":\"B-2\"",
+            "hg": "\"Saved on this phone\" panel me ye hona chahiye: \"room\":\"B-2\""
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Room"
+          },
+          "text": "14"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "has": "\"room\":\"B-214\"",
+          "say": {
+            "en": "The panel \"Saved on this phone\" should have: \"room\":\"B-214\"",
+            "hg": "\"Saved on this phone\" panel me ye hona chahiye: \"room\":\"B-214\""
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "What is wrong"
+          },
+          "value": "water"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "has": "\"kind\":\"water\"",
+          "say": {
+            "en": "The panel \"Saved on this phone\" should have: \"kind\":\"water\"",
+            "hg": "\"Saved on this phone\" panel me ye hona chahiye: \"kind\":\"water\""
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Tell us more"
+          },
+          "text": "Tap leaks"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "has": "\"details\":\"Tap leaks\"",
+          "say": {
+            "en": "The panel \"Saved on this phone\" should have: \"details\":\"Tap leaks\"",
+            "hg": "\"Saved on this phone\" panel me ye hona chahiye: \"details\":\"Tap leaks\""
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Tell us more"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "has": "\"room\":\"B-214\"",
+          "say": {
+            "en": "The panel \"Saved on this phone\" should have: \"room\":\"B-214\"",
+            "hg": "\"Saved on this phone\" panel me ye hona chahiye: \"room\":\"B-214\""
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "send",
+      "hidden": false,
+      "title": {
+        "en": "Sending says so and empties the form",
+        "hg": "Bhejne par message aata hai aur form khaali hota hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Room"
+          },
+          "text": "B-214"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "What is wrong"
+          },
+          "value": "water"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Tell us more"
+          },
+          "text": "Tap leaks"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send complaint"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Complaint sent for room B-214"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Room"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "What is wrong"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tell us more"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "is": "nothing yet",
+          "say": {
+            "en": "Nothing should be saved now: the key itself is gone, and the panel says \"nothing yet\"",
+            "hg": "Ab kuch save nahi hona chahiye: key hi hat gayi, aur panel \"nothing yet\" kehta hai"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "leave-and-return",
+      "hidden": true,
+      "title": {
+        "en": "All three fields are filled in after leaving",
+        "hg": "Page chhodkar lautne par teeno fields bhari hain"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Room"
+          },
+          "text": "C-007"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "What is wrong"
+          },
+          "value": "wifi"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Tell us more"
+          },
+          "text": "Router says \"hello\", then sleeps"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Notice board"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Notice board"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Back to the complaint"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Room"
+          },
+          "is": "C-007"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "What is wrong"
+          },
+          "is": "wifi"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tell us more"
+          },
+          "is": "Router says \"hello\", then sleeps"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Room"
+          },
+          "text": "A-9",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Notice board"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Notice board"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Back to the complaint"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Room"
+          },
+          "is": "A-9"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "What is wrong"
+          },
+          "is": "wifi"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "half-a-draft",
+      "hidden": true,
+      "title": {
+        "en": "A half written draft comes back as it was",
+        "hg": "Aadha likha draft waisa hi lautta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Tell us more"
+          },
+          "text": "Fan makes a noise at"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Notice board"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Notice board"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Back to the complaint"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Room"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "What is wrong"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tell us more"
+          },
+          "is": "Fan makes a noise at"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "sent-then-return",
+      "hidden": true,
+      "title": {
+        "en": "A sent complaint does not come back, a new one does",
+        "hg": "Bheji hui complaint nahi lautti, nayi lautti hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Room"
+          },
+          "text": "D-31"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "What is wrong"
+          },
+          "value": "door"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Tell us more"
+          },
+          "text": "Latch is loose"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send complaint"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Complaint sent for room D-31"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Notice board"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Notice board"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Back to the complaint"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Room"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "What is wrong"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tell us more"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#saved"
+          },
+          "is": "nothing yet",
+          "say": {
+            "en": "Nothing should be saved now: the key itself is gone, and the panel says \"nothing yet\"",
+            "hg": "Ab kuch save nahi hona chahiye: key hi hat gayi, aur panel \"nothing yet\" kehta hai"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Room"
+          },
+          "text": "D-32"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Notice board"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "heading",
+            "name": "Notice board"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "link",
+            "name": "Back to the complaint"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Room"
+          },
+          "is": "D-32"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Tell us more"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you keep an object in `localStorage`?",
+    "back": "As text: `setItem(key, JSON.stringify(object))`, and `JSON.parse` when reading. First check for `null`."
+  },
+  "related": [
+    "web-reading-hall-theme",
+    "web-mess-leave-days",
+    "web-fest-stage-address"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aadhi likhi complaint",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teen pal hain: kuch likha jaata hai, page khulta hai, complaint bheji jaati hai. Har ek ke liye kuch lines likho.",
+        "Storage sirf text rakhta hai. Teeno values ko ek object me rakho aur use JSON text banao, phir padhte waqt wapas object banao.",
+        "Kisi bhi field ka event form tak bhi pahunchta hai, isliye wahan ek listener kaafi hai. Page khulne par pehle poochho ki kuch save hua bhi tha ya nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`localStorage` me object kaise rakhte hain?",
+        "back": "Text banakar: `setItem(key, JSON.stringify(object))`, aur padhte waqt `JSON.parse`. Pehle `null` jaancho."
+      }
+    }
+  }
+}

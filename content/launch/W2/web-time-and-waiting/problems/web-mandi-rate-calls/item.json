@@ -1,0 +1,644 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-mandi-rate-calls",
+  "version": 1,
+  "title": "Mandi rates, fewer calls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dom",
+      "events",
+      "timers"
+    ],
+    "patterns": [
+      "debounce",
+      "throttle"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common ideas of waiting for quiet and of resting after a call are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Time and waiting",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The two parts want different things. Someone who types wants you to wait. Someone who presses Refresh wants an answer now, but not again and again.",
+    "For typing, each key calls off the waiting question and starts a new wait. For Refresh, remember for 2 seconds that it has just asked.",
+    "Call off the waiting question in three places: at each change of the field, also when it becomes empty, and when Refresh asks. A Refresh press that is ignored should start nothing."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "asks-on-every-key",
+      "why": "The older waits are not cancelled, so every key still makes a call, only later.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/asks-on-every-key/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-press-asks",
+      "why": "Refresh has no rest, so three quick presses make three calls.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/every-press-asks/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wait-goes-on",
+      "why": "The waiting question is not dropped when the field is emptied or when Refresh has just asked.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/wait-goes-on/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ignored-press-counts",
+      "why": "A press that is ignored starts the 2 seconds again, so an eager person never gets new rates.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/ignored-press-counts/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "types",
+      "hidden": false,
+      "title": {
+        "en": "One call after someone has typed",
+        "hg": "Type karne ke baad ek call"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Vegetable"
+          },
+          "text": "onion",
+          "clear": true
+        },
+        {
+          "do": "wait",
+          "ms": 1300
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#calls li"
+          },
+          "are": [
+            "Asked for: onion"
+          ],
+          "say": {
+            "en": "After `onion` and 1 second of quiet, the slip should have one line.",
+            "hg": "`onion` aur 1 second ki khamoshi ke baad parchi par ek line honi chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 700
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#calls li"
+          },
+          "is": 1
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rates td:first-child"
+          },
+          "are": [
+            "Onion",
+            "Spring onion"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "refresh",
+      "hidden": false,
+      "title": {
+        "en": "Three quick presses, one call",
+        "hg": "Teen jaldi presses, ek call"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Vegetable"
+          },
+          "text": "tomato",
+          "clear": true
+        },
+        {
+          "do": "wait",
+          "ms": 1300
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#calls li"
+          },
+          "is": 1
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Refresh"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Refresh"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Refresh"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#calls li"
+          },
+          "are": [
+            "Asked for: tomato",
+            "Asked for: tomato"
+          ],
+          "say": {
+            "en": "Three quick presses on Refresh should add one line.",
+            "hg": "Refresh ke teen jaldi presses se ek hi line judni chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#calls li"
+          },
+          "is": 2,
+          "say": {
+            "en": "A press that came too early should not be kept for later.",
+            "hg": "Jo press jaldi aaya use baad ke liye nahi rakhna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "emptied",
+      "hidden": false,
+      "title": {
+        "en": "An empty field clears the table",
+        "hg": "Khaali field table saaf karta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Vegetable"
+          },
+          "text": "potato",
+          "clear": true
+        },
+        {
+          "do": "wait",
+          "ms": 1300
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rates td:first-child"
+          },
+          "are": [
+            "Potato",
+            "Sweet potato"
+          ]
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vegetable"
+          },
+          "text": " ",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rates td:first-child"
+          },
+          "are": [
+            "Type a vegetable to see its rate"
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#calls li"
+          },
+          "is": 1,
+          "say": {
+            "en": "An empty field, or one with only spaces, should not be asked for.",
+            "hg": "Khaali field, ya sirf spaces wale field ke liye nahi poochhna chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "dropped",
+      "hidden": true,
+      "title": {
+        "en": "Emptied before the second is over: no call",
+        "hg": "Second poora hone se pehle khaali: koi call nahi"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Vegetable"
+          },
+          "text": "b",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "on": {
+            "label": "Vegetable"
+          },
+          "key": "Backspace"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Vegetable"
+          },
+          "is": ""
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#calls li"
+          },
+          "is": 0,
+          "say": {
+            "en": "The question was still waiting when the field was emptied, so it should be dropped.",
+            "hg": "Field khaali hua tab sawaal intezaar me tha, isliye use chhod dena chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rates td:first-child"
+          },
+          "are": [
+            "Type a vegetable to see its rate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "takes-over",
+      "hidden": true,
+      "title": {
+        "en": "Refresh takes over from a waiting question",
+        "hg": "Refresh intezaar wale sawaal ki jagah leta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Vegetable"
+          },
+          "text": " bhindi ",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Refresh"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#calls li"
+          },
+          "are": [
+            "Asked for: bhindi"
+          ],
+          "say": {
+            "en": "Refresh should ask at once, without the spaces.",
+            "hg": "Refresh ko turant poochhna chahiye, spaces ke bina."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#calls li"
+          },
+          "is": 1,
+          "say": {
+            "en": "Refresh has already asked, so the waiting question should be dropped.",
+            "hg": "Refresh poochh chuka hai, isliye intezaar wala sawaal chhod dena chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rest-ends",
+      "hidden": true,
+      "title": {
+        "en": "An ignored press does not make the rest longer",
+        "hg": "Ignore hua press aaraam ko lamba nahi karta"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Vegetable"
+          },
+          "text": "cabbage",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Refresh"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Refresh"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Refresh"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#calls li"
+          },
+          "are": [
+            "Asked for: cabbage",
+            "Asked for: cabbage"
+          ],
+          "say": {
+            "en": "More than 2 seconds after the last call, Refresh should ask again.",
+            "hg": "Pichhli call ke 2 seconds se zyada baad Refresh ko phir poochhna chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "nothing-typed",
+      "hidden": true,
+      "title": {
+        "en": "Refresh on an empty field, then new texts",
+        "hg": "Khaali field par Refresh, phir naye text"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Refresh"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#calls li"
+          },
+          "is": 0,
+          "say": {
+            "en": "Refresh should do nothing with an empty field.",
+            "hg": "Khaali field par Refresh ko kuch nahi karna chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vegetable"
+          },
+          "text": "chilli",
+          "clear": true
+        },
+        {
+          "do": "wait",
+          "ms": 1300
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#calls li"
+          },
+          "are": [
+            "Asked for: chilli"
+          ],
+          "say": {
+            "en": "The last text should be asked for once.",
+            "hg": "Aakhri text ke liye ek baar poochhna chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vegetable"
+          },
+          "text": "brinjal",
+          "clear": true
+        },
+        {
+          "do": "wait",
+          "ms": 1300
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#calls li"
+          },
+          "are": [
+            "Asked for: chilli",
+            "Asked for: brinjal"
+          ],
+          "say": {
+            "en": "The last text should be asked for once.",
+            "hg": "Aakhri text ke liye ek baar poochhna chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#rates td:first-child"
+          },
+          "are": [
+            "Brinjal"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Debounce or throttle: which one for typing, which one for a Refresh button?",
+    "back": "Typing: debounce, ask after it has gone quiet. Refresh: throttle, ask at once and then rest."
+  },
+  "related": [
+    "web-geyser-auto-off",
+    "web-drinks-break-clock",
+    "web-gate-parcel-status"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mandi ke rates, kam calls",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dono hisse alag cheez chahte hain. Type karne wala chahta hai ki tum ruko. Refresh dabane wala jawab abhi chahta hai, par baar-baar nahi.",
+        "Typing me har key intezaar wala sawaal radd karti hai aur naya intezaar shuru karti hai. Refresh ke liye 2 seconds tak yaad rakho ki usne abhi poochha hai.",
+        "Intezaar wala sawaal teen jagah radd karo: field ke har badlaav par, khaali hone par bhi, aur jab Refresh poochhe. Refresh ka jo press ignore ho wo kuch shuru na kare."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Debounce ya throttle: typing ke liye kaunsa, Refresh button ke liye kaunsa?",
+        "back": "Typing: debounce, khamoshi ke baad poochho. Refresh: throttle, turant poochho aur phir ruko."
+      }
+    }
+  }
+}
