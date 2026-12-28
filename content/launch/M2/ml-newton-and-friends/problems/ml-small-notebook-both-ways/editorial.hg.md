@@ -48,7 +48,7 @@ Ek `Notebook` banao, input ke operations kram se us par chalao, aur har jawab pr
 
 ## Jaancho aur seekho
 
-Time complexity O(m * d) a question, O(m^2 * d) after a new pair hai aur extra space O(m * d) hai.
+Time complexity ek sawaal ke liye O(m * d) aur naye pair ke baad O(m^2 * d) hai, aur extra space O(m * d) hai.
 
 Aam galti: Na rakhe gaye pair se kisi purane ko bahar nikalwa dena. Notebook ko uska pata bhi nahi chalna chahiye.
 

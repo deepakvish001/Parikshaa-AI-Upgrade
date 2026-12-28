@@ -10,6 +10,6 @@ Har reading ki apni khoj hai. Wo apna interval rakhti hai, jo `lo` se `hi` tak s
 2. Interval chhota karo. Agar $e$ ka sign wahi hai jo interval ke neeche wale sire ki miss ka hai, to $x$ naya neeche ka sira banta hai. Nahi to $x$ naya upar ka sira banta hai.
 3. Tangent par chalo, yaani us seedhi line par jo curve ko $x$ par chhooti hai: uske hisaab se agli gehraai $x - e / p'(x)$ hai, jahan $p'(x)$ slope hai. Agar slope 0 nahi hai aur ye gehraai naye interval ke andar hai (sira bhi andar gina jaata hai), to wahan jao. Nahi to naye interval ke beech mein jao. Ye ek **halving** hai.
 
-**`depths_for(c, y, lo, hi, x0, steps)` likho.** `c` ka shape `(m + 1,)` hai aur $c_0$ pehle aata hai, `y` ka shape `(n,)` hai, baaki chaar saade numbers hain. `(n,)` shape ke do arrays return karo: aakhri step ke baad ki gehraaiyan, aur har khoj ne kitni halvings ki. Inputs ko mat badalna. Readings bahut ho sakti hain, isliye NumPy se saari khoj ek saath chalao.
+**`depths_for(c, y, lo, hi, x0, steps)` likho.** `c` ka shape `(m + 1,)` hai aur $c_0$ pehle aata hai, `y` ka shape `(n,)` hai, baaki chaar saade numbers hain. `(n,)` shape ke do arrays return karo: aakhri step ke baad ki gehraaiyan, aur har khoj ne kitni halvings ki. Inputs ko mat badalna. Maqsad ye hai ki NumPy saari khoj ek saath chalaye, readings par loop ke bina.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

@@ -34,7 +34,7 @@ y = 6, X = 2, lam = 4, w = 1. The miss is 4 and the cost is 8 + 4 = 12. The colu
 
 ### Brute force
 
-Let each column cut the range of `s`, then halve the range about 200 times. In plain Python the products alone take 80 million steps on the largest table.
+Let each column cut the range of `s`, then halve the range about 200 times. In plain Python the products alone take 180 million steps on the largest table.
 
 ### Optimal
 

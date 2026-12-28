@@ -10,6 +10,6 @@ Every reading has its own search. It keeps its own interval, which starts as `lo
 2. Make the interval smaller. If $e$ has the same sign as the miss at the interval's lower end, $x$ becomes the new lower end. Otherwise $x$ becomes the new upper end.
 3. Follow the tangent, the straight line that touches the curve at $x$: it says the next depth is $x - e / p'(x)$, where $p'(x)$ is the slope. If the slope is not 0 and this depth lies inside the new interval (an end counts as inside), go there. Otherwise go to the middle of the new interval. This is one **halving**.
 
-**Write `depths_for(c, y, lo, hi, x0, steps)`.** `c` has shape `(m + 1,)` with $c_0$ first, `y` has shape `(n,)`, the other four are plain numbers. Return two arrays of shape `(n,)`: the depths after the last step, and how many halvings each search made. Do not change the inputs. There can be many readings, so let NumPy move all searches together.
+**Write `depths_for(c, y, lo, hi, x0, steps)`.** `c` has shape `(m + 1,)` with $c_0$ first, `y` has shape `(n,)`, the other four are plain numbers. Return two arrays of shape `(n,)`: the depths after the last step, and how many halvings each search made. Do not change the inputs. The aim is to let NumPy move all searches together, without a loop over the readings.
 
 The program around your function reads the cases and prints the results.

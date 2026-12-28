@@ -1,7 +1,7 @@
 A program plans positions for kites, one position a row, with `d` coordinates. Many planned positions are not allowed. There are two separate rules, and we want to see what each rule does **on its own**.
 
-- **The ground.** Coordinate $j$ must lie from $lo_j$ to $hi_j$, both included. This allowed region is called a **box**.
-- **The string.** The kite may be at most $r$ away from the flyer's hand, who stands at the point $c$. The distance is the usual straight one, $\|p - c\| = \sqrt{\sum_j (p_j - c_j)^2}$. This allowed region is called a **ball**; its edge and its inside both belong to it.
+- **The ground.** Coordinate $j$ must lie from $\text{lo}_j$ to $\text{hi}_j$, both included. This allowed region is called a **box**.
+- **The string.** The kite may be at most $r$ away from the flyer's hand, which is at the point $c$. The distance is the usual straight one, $\|p - c\| = \sqrt{\sum_j (p_j - c_j)^2}$. This allowed region is called a **ball**; its edge and its inside both belong to it.
 
 For each rule, move every planned position $p$ to the allowed point that is **nearest** to $p$ in the usual straight distance. There is always exactly one such point. A position that is allowed already does not move.
 

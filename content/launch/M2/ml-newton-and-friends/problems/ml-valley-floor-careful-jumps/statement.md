@@ -7,7 +7,7 @@ $A$ is a symmetric table and every $c_j$ is above 0, so the ground rises at last
 Let $g$ be the vector of slopes and $H$ the table of second derivatives of $f$ at the present $x$. Repeat these rules:
 
 1. If the length $\|g\| \le$ `tol`, or if `most` jumps have been made, stop.
-2. Let $e$ be the smallest eigenvalue of $H$. If $e <$ `floor`, add the number $\text{floor} - e$ to every diagonal entry of $H$, so that the smallest eigenvalue becomes `floor`. This makes the jump a **shifted** one. Otherwise leave $H$ as it is.
+2. Let $e$ be the smallest eigenvalue of $H$. If $e < \text{floor}$, add the number $\text{floor} - e$ to every diagonal entry of $H$, so that the smallest eigenvalue becomes `floor`. This makes the jump a **shifted** one. Otherwise leave $H$ as it is.
 3. Solve $H s = -g$ with this $H$.
 4. Start with $t = 1$. While $f(x + t s) > f(x) + \text{share} \cdot t \cdot (g \cdot s)$, make $t$ half as large. Each time counts as one **halving**.
 5. Move to $x + t s$. This is one jump.

@@ -7,7 +7,7 @@ $A$ ek symmetric table hai aur har $c_j$ 0 se upar hai, isliye zameen aakhir mei
 Maano $g$ slopes ka vector hai aur $H$ abhi ke $x$ par $f$ ke second derivatives ki table. Ye niyam dohrao:
 
 1. Agar length $\|g\| \le$ `tol` hai, ya `most` chhalaangein lag chuki hain, to ruko.
-2. Maano $e$ $H$ ka sabse chhota eigenvalue hai. Agar $e <$ `floor` hai, to $H$ ki har diagonal entry mein number $\text{floor} - e$ jodo, taaki sabse chhota eigenvalue `floor` ban jaaye. Isse chhalaang **shifted** kehlati hai. Nahi to $H$ ko waisa hi rehne do.
+2. Maano $e$ $H$ ka sabse chhota eigenvalue hai. Agar $e < \text{floor}$ hai, to $H$ ki har diagonal entry mein number $\text{floor} - e$ jodo, taaki sabse chhota eigenvalue `floor` ban jaaye. Isse chhalaang **shifted** kehlati hai. Nahi to $H$ ko waisa hi rehne do.
 3. Is $H$ ke saath $H s = -g$ solve karo.
 4. $t = 1$ se shuru karo. Jab tak $f(x + t s) > f(x) + \text{share} \cdot t \cdot (g \cdot s)$ hai, $t$ ko aadha karo. Har baar ek **halving** gini jaati hai.
 5. $x + t s$ par jao. Ye ek chhalaang hai.

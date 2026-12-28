@@ -2,7 +2,7 @@ Ek canal office ke paas table $X$ hai: har din ki ek row, har chhote gauge ka ek
 
 $$f(w) = \tfrac{1}{2} \, w^\top M w - b^\top w, \qquad M = X^\top X + \lambda I$$
 
-ko jitna ho sake chhota kare. Har jagah ka apna right side $b$ hai, yaani array `B` ka ek column. Gauges 20000 tak ho sakte hain, aur tab floats ki `d` by `d` table 3.2 GB leti. Judge 1 GB deta hai.
+ko jitna ho sake chhota kare. Har jagah ka apna right side $b$ hai, yaani array `B` ka ek column. Gauges 20000 tak ho sakte hain, aur tab floats ki `d` by `d` table 3.2 GB leti. Judge 256 MB deta hai.
 
 Isliye office **rounds** mein kaam karta hai. $j$ rounds ke baad ek jagah sirf wo vectors use kar sakti hai jo aise likhe ja sakein
 

@@ -34,7 +34,7 @@ y = 6, X = 2, lam = 4, w = 1. Miss 4 hai aur cost 8 + 4 = 12. Column product 8 h
 
 ### Brute force
 
-Har column se `s` ki range kaato, phir range ko lagbhag 200 baar aadha karo. Seedhe Python mein sabse bade table par sirf products hi 80 million steps lete hain.
+Har column se `s` ki range kaato, phir range ko lagbhag 200 baar aadha karo. Seedhe Python mein sabse bade table par sirf products hi 180 million steps lete hain.
 
 ### Optimal
 

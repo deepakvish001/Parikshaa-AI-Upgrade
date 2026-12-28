@@ -12,4 +12,4 @@ $$H \leftarrow V H V^\top + \frac{s s^\top}{s^\top y}, \qquad V = I - \frac{s y^
 
 Drone do tarah ke sawaal poochhta hai. "Kis taraf?" ek slope $g$ deta hai aur $-H g$ chahta hai. "Kitna mod?" ek move $v$ deta hai aur wo vector $u$ chahta hai jisme $H u = v$ ho, yaani move $v$ ke baad notebook slope mein kitna badlaav maanti hai.
 
-**Class `Notebook(d, m)` likho** jisme ye methods hon: `add(s, y)`, jo kuch return nahi karta, `which_way(g)` aur `what_bend(v)`, jo dono shape `(d,)` ka float array return karte hain. Saare arguments shape `(d,)` ke float arrays hain; unhe mat badalna. `d` 20000 tak jaata hai, aur memory 1 GB hai.
+**Class `Notebook(d, m)` likho** jisme ye methods hon: `add(s, y)`, jo kuch return nahi karta, `which_way(g)` aur `what_bend(v)`, jo dono shape `(d,)` ka float array return karte hain. Saare arguments shape `(d,)` ke float arrays hain; unhe mat badalna. `d` 20000 tak jaata hai, jahan poori table 3.2 GB leti; judge 256 MB deta hai.

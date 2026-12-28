@@ -46,10 +46,10 @@ for _ in range(t):
     head = line().split()
     need(len(head) == 4, "four numbers in the first line of a case")
     n, d, K, lam = int(head[0]), int(head[1]), int(head[2]), float(head[3])
-    need(min(n, d, K) >= 1 and max(n, d, K) <= 400, "sizes from 1 to 400")
+    need(min(n, d, K) >= 1 and max(n, d, K) <= 500, "sizes from 1 to 500")
     need(0.25 <= lam <= 100000 and lam * 4 == int(lam * 4), "lam in range")
     total += (n + K) * d
-    need(total <= 200000, "the sum of (n + K) times d is at most 200000")
+    need(total <= 360000, "the sum of (n + K) times d is at most 360000")
     row(n, 1000)
     for _ in range(n):
         row(d, 10)

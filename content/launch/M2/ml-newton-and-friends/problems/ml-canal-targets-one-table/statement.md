@@ -2,7 +2,7 @@ A canal office has a table $X$: one row per day, one column per small gauge. For
 
 $$f(w) = \tfrac{1}{2} \, w^\top M w - b^\top w, \qquad M = X^\top X + \lambda I$$
 
-as small as possible. Every place has its own right side $b$, a column of the array `B`. There can be 20000 gauges, and a `d` by `d` table of floats would then need 3.2 GB. The judge gives 1 GB.
+as small as possible. Every place has its own right side $b$, a column of the array `B`. There can be 20000 gauges, and a `d` by `d` table of floats would then need 3.2 GB. The judge gives 256 MB.
 
 So the office works in **rounds**. After $j$ rounds a place may use only the vectors that can be written as
 

@@ -39,7 +39,7 @@
   },
   "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d`, `steps` and `lam`. Then come `n` lines, each with the `d` numbers of a row, and one line with the `n` labels.",
   "output_format": "For every case two lines: the `d` weights, then the `steps + 1` losses, all with 9 decimals. A difference up to `0.000001` is accepted, absolute or relative.",
-  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ d ≤ 50`\n- `the sum of n · d over all cases ≤ 100000`\n- `0 ≤ steps ≤ 12`\n- `0.01 ≤ lam ≤ 1000`\n- `-1000 ≤ x ≤ 1000`",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ d ≤ 50`\n- the sum of `n · d` over all cases is at most `100000`\n- `0 ≤ steps ≤ 12`\n- `0.01 ≤ lam ≤ 1000`\n- `-1000 ≤ x ≤ 1000`",
   "constraints_structured": [
     {
       "name": "t",
@@ -164,12 +164,12 @@
         {
           "input": "1\n1 1 1 1\n1\n1\n",
           "expected": "0.400000000\n0.693147181 0.593015252\n",
-          "explanation": "At 0 the chance is 0.5, so the slope is -0.5. The bend is 0.25 from the row plus 1 from lam, 1.25 in all, and the jump is 0.5 / 1.25 = 0.4. The loss falls from log 2 to 0.593."
+          "explanation": "Worked on paper, the first jump goes from 0 to 0.4. The loss falls from log 2, which is 0.693, to 0.593."
         },
         {
           "input": "2\n1 2 1 0.5\n1 -1\n0\n2 1 0 3\n4\n-1\n1 0\n",
           "expected": "-0.500000000 0.500000000\n0.693147181 0.438261688\n0.000000000\n1.386294361\n",
-          "explanation": "Case 1 has more columns than rows. The slopes are 0.5 and -0.5 and the bend along this direction is 0.25 times 2 plus 0.5, which is 1, so the jump is just the slopes with the sign turned. Case 2 makes no jump: two rows give 2 log 2."
+          "explanation": "Case 1 has more columns than rows. At the start the slopes are 0.5 and -0.5. The jump leads to -0.5 and 0.5, and the loss falls from log 2 to 0.438. Case 2 makes no jump: two rows give 2 log 2."
         }
       ]
     },
@@ -340,7 +340,7 @@
   },
   "hints": [
     "Take the one-row case and write down $g$ and $H$ at $w = 0$ by hand. Which of the two does the program get wrong?",
-    "The slope of $p$ along the score is not $p$ itself. And the loss has two parts: each of them adds something to the slopes, and each of them bends too.",
+    "Test $H$ without trusting the program: change one weight by 0.001 and see how much each slope in $g$ changes. Divided by 0.001, these changes are one column of the true $H$. For the losses, print $p$ for the scores 800 and -800.",
     "$H$ is the sum of $p_i (1 - p_i) x_i x_i^\\top$ plus `lam` on the diagonal. For the loss, do not go through $p$: NumPy's `np.logaddexp(0, z)` gives $\\log(1 + e^z)$ without ever forming a huge number."
   ],
   "approaches": [
@@ -389,14 +389,14 @@
       },
       "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d`, `steps` aur `lam` hain. Phir `n` lines aati hain, har ek mein ek row ke `d` numbers, aur ek line mein `n` labels.",
       "output_format": "Har case ke liye do lines: `d` weights, phir `steps + 1` losses, sab 9 decimals ke saath. `0.000001` tak ka farq chalega, absolute ya relative.",
-      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ d ≤ 50`\n- `the sum of n · d over all cases ≤ 100000`\n- `0 ≤ steps ≤ 12`\n- `0.01 ≤ lam ≤ 1000`\n- `-1000 ≤ x ≤ 1000`",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ d ≤ 50`\n- saare cases mein `n · d` ka sum zyada se zyada `100000`\n- `0 ≤ steps ≤ 12`\n- `0.01 ≤ lam ≤ 1000`\n- `-1000 ≤ x ≤ 1000`",
       "statement_rules": {
         "output_when_empty": "Kam se kam ek row aur ek column hamesha hota hai. `steps = 0` par saare weights 0 hain aur ek hi loss hai.",
         "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
       },
       "hints": [
         "Ek row wala case lo aur $w = 0$ par $g$ aur $H$ haath se likho. Dono mein se program kaunsa galat nikaalta hai?",
-        "Score ke saath $p$ ka slope khud $p$ nahi hai. Aur loss ke do hisse hain: har hissa slopes mein kuch jodta hai, aur har hissa mudta bhi hai.",
+        "$H$ ko program par bharosa kiye bina jaancho: ek weight ko 0.001 badlo aur dekho ki $g$ ka har slope kitna badalta hai. 0.001 se divide karo to ye badlaav asli $H$ ka ek column hain. Losses ke liye score 800 aur -800 par $p$ print karo.",
         "$H$ hai $p_i (1 - p_i) x_i x_i^\\top$ ka sum, plus diagonal par `lam`. Loss ke liye $p$ ke raaste mat jao: NumPy ka `np.logaddexp(0, z)` bina koi bahut bada number banaye $\\log(1 + e^z)$ deta hai."
       ],
       "approaches": [
@@ -417,10 +417,10 @@
           "group": "samples",
           "tests": [
             {
-              "explanation": "0 par chance 0.5 hai, isliye slope -0.5 hai. Bend row se 0.25 aur lam se 1 hai, kul 1.25, aur chhalaang 0.5 / 1.25 = 0.4 hai. Loss log 2 se 0.593 ho jaata hai."
+              "explanation": "Kaagaz par hisaab karo to pehli chhalaang 0 se 0.4 par jaati hai. Loss log 2 yaani 0.693 se 0.593 ho jaata hai."
             },
             {
-              "explanation": "Case 1 mein columns rows se zyada hain. Slopes 0.5 aur -0.5 hain aur is direction mein bend 0.25 guna 2 plus 0.5 yaani 1 hai, isliye chhalaang bas ulte sign wale slopes hai. Case 2 mein koi chhalaang nahi: do rows 2 log 2 deti hain."
+              "explanation": "Case 1 mein columns rows se zyada hain. Shuru mein slopes 0.5 aur -0.5 hain. Chhalaang -0.5 aur 0.5 par le jaati hai, aur loss log 2 se 0.438 ho jaata hai. Case 2 mein koi chhalaang nahi: do rows 2 log 2 deti hain."
             }
           ]
         }

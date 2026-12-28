@@ -12,4 +12,4 @@ $$H \leftarrow V H V^\top + \frac{s s^\top}{s^\top y}, \qquad V = I - \frac{s y^
 
 The drone asks two kinds of question. "Which way?" gives a slope $g$ and wants $-H g$. "What bend?" gives a move $v$ and wants the vector $u$ with $H u = v$, which is the change of slope the notebook expects after the move $v$.
 
-**Write the class `Notebook(d, m)`** with the methods `add(s, y)`, which returns nothing, `which_way(g)` and `what_bend(v)`, which each return a float array of shape `(d,)`. All arguments are float arrays of shape `(d,)`; do not change them. `d` goes up to 20000, and the memory is 1 GB.
+**Write the class `Notebook(d, m)`** with the methods `add(s, y)`, which returns nothing, `which_way(g)` and `what_bend(v)`, which each return a float array of shape `(d,)`. All arguments are float arrays of shape `(d,)`; do not change them. `d` goes up to 20000, where the full table would need 3.2 GB; the judge gives 256 MB.
