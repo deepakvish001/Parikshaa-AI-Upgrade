@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-seat-rows-that-learn",
+  "version": 1,
+  "title": "Seat rows that learn",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "positions",
+      "gradients"
+    ],
+    "patterns": [
+      "learned-positions",
+      "scatter-add"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the classic idea is a trained table of position vectors, with the gradient written out by hand.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Position",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `B T d L`. Then come `B` lines with the rows of `real`, `B * T` lines with the vectors of `E` (text by text, place by place), `L` lines with the rows of `P`, and `B * T` lines with the vectors of `G`.",
+  "output_format": "For every case `B * T` lines with the vectors of `H` in the same order as `E`, then `L` lines with the rows of `D`, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B, T, L ≤ 2000`\n- `1 ≤ d ≤ 64`\n- `the sum of (B * T + L) * d over all cases ≤ 40000`\n- `real has zeros first and ones after them in each row; the number of ones is at most L and can be 0`\n- `every number of E, P and G is from -100 to 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "real",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A text can be all padding: its vectors stay as they are and it adds nothing to D.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeated-seat-counts-once.py"
+      },
+      "expect": "WA",
+      "why": "Adds with an index list that holds the same seat many times; NumPy then keeps only the last addition for each seat."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-padding-sits-on-the-last-row.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the mask, so padding gets seat -1, which NumPy reads as the last row of the table."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-seat-is-the-stored-place.py"
+      },
+      "expect": "WA",
+      "why": "Uses the place in the padded row as the seat, so the first word of a short text does not sit on seat 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 2 4\n0 1 1\n1 1 1\n5 5\n1 0\n2 0\n3 0\n4 0\n5 0\n0.1 1\n0.2 2\n0.3 3\n0.4 4\n9 9\n1 10\n2 20\n3 30\n4 40\n5 50\n",
+          "expected": "5.000000 5.000000\n1.100000 1.000000\n2.200000 2.000000\n3.100000 1.000000\n4.200000 2.000000\n5.300000 3.000000\n4.000000 40.000000\n6.000000 60.000000\n5.000000 50.000000\n0.000000 0.000000\n",
+          "explanation": "The first text has one empty place, so its two tokens sit on seats 0 and 1. Row 0 collects 1 10 and 3 30, row 1 collects 2 20 and 4 40, row 2 only 5 50, and row 3 nothing. The 9 9 on the empty place does not count."
+        },
+        {
+          "input": "2\n1 2 1 2\n0 0\n7\n8\n1\n2\n3\n4\n3 1 1 1\n1\n1\n1\n0.5\n-1.5\n2.5\n10\n-0.25\n0.75\n4\n",
+          "expected": "7.000000\n8.000000\n0.000000\n0.000000\n10.500000\n8.500000\n12.500000\n4.500000\n",
+          "explanation": "Case 1 is only padding: the vectors 7 and 8 stay and both gradients are 0. In case 2 three texts of one token share row 0, so its gradient is -0.25 + 0.75 + 4 = 4.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1\n2.5\n-1\n3\n",
+          "note": "one real token"
+        },
+        {
+          "input": "1\n1 1 2 1\n0\n2.5 -2.5\n1 1\n3 4\n",
+          "note": "one empty place"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 2\n1 1\n0 1\n100\n-100\n100\n-100\n100\n-100\n100\n-100\n100\n-100\n",
+          "note": "largest values with both signs"
+        },
+        {
+          "input": "1\n5 1 1 1\n1\n1\n0\n1\n1\n1\n2\n3\n4\n5\n10\n1\n2\n4\n8\n16\n",
+          "note": "many texts of one place, one row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 2\n1 1\n0 0\n1 1\n1\n2\n3\n4\n5\n6\n0.5\n0.25\n1\n10\n100\n-100\n2\n20\n",
+          "note": "empty text between two full ones"
+        },
+        {
+          "input": "1\n1 3 2 5\n0 0 1\n1 2\n3 4\n5 6\n1 1\n2 2\n3 3\n4 4\n5 5\n7 7\n8 8\n9 9\n",
+          "note": "the table has rows nobody sits on"
+        },
+        {
+          "input": "1\n2 1 2 1\n1\n1\n0 0\n1 1\n3 -3\n5 -5\n-5 5\n",
+          "note": "gradients that cancel to 0"
+        },
+        {
+          "input": "1\n2 3 1 3\n1 1 1\n1 1 1\n1\n2\n3\n4\n5\n6\n0.1\n0.2\n0.3\n1\n2\n3\n4\n5\n6\n",
+          "note": "no padding at all"
+        },
+        {
+          "input": "1\n4 3 1 3\n0 0 0\n0 0 1\n0 1 1\n1 1 1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n2\n4\n1\n1\n1\n2\n2\n2\n3\n3\n3\n4\n4\n4\n",
+          "note": "every text has another length"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          6,
+          "tight"
+        ],
+        [
+          13,
+          15,
+          6,
+          "full"
+        ],
+        [
+          14,
+          20,
+          7,
+          "short"
+        ],
+        [
+          15,
+          30,
+          4,
+          "tight"
+        ],
+        [
+          16,
+          10,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          "tall"
+        ],
+        [
+          22,
+          1,
+          1200,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          7,
+          "short"
+        ],
+        [
+          32,
+          12,
+          25,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one row of `real`, such as 0 0 1 1 1. The seats should be 0, 1, 2 for the last three places. Which running count gives that?",
+    "Pick out the real places with a mask first. Then you have a flat list of seats and a list of vectors of the same length, and padding is gone from both steps.",
+    "In the backward step the same seat comes many times in the list. Check on a tiny array what `D[seats] += values` does with a repeated index, and look for a NumPy tool that adds every time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((B·T + L)·d)",
+      "space": "O((B·T + L)·d)",
+      "summary": "Go through each text from the left, count the real tokens met so far, and do both sums number by number."
+    },
+    {
+      "name": "optimal",
+      "time": "O((B·T + L)·d)",
+      "space": "O((B·T + L)·d)",
+      "summary": "A running sum of the mask gives the seats; the mask picks the real tokens, and an unbuffered add collects their gradients row by row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three texts of a batch as rows of cells; each real token shows its seat and empty places stand on the left. As Play visits the tokens one by one, bars below collect the gradient of each row of the seat table.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lens","kind":"choice","label":{"en":"Real tokens in A, B, C","hi-Latn":"A, B, C ke asli tokens"},"values":["5, 3, 2","4, 4, 4","1, 5, 0"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Text A, place 0 sits on seat 0. Its 0.5 goes to row 0, which has now 0.5 from 1 token(s).","hi-Latn":"Text A ki place 0 seat 0 par hai. Uska 0.5 row 0 mein gaya, jisme ab 1 token se 0.5 hai."},"panels":[{"type":"cells","rows":[["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","seat 0","seat 1","seat 2"],["empty","empty","empty","seat 0","seat 1"]],"tones":[["main",null,null,null,null],["mute","mute",null,null,null],["mute","mute","mute",null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[0.5,0,0,0,0],"range":[0,3],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"0","tone":"main"},{"label":"Tokens on it","value":"1","tone":"second"},{"label":"Its gradient","value":"0.5","tone":"main"}]},{"caption":{"en":"Text A, place 1 sits on seat 1. Its 1.0 goes to row 1, which has now 1.0 from 1 token(s).","hi-Latn":"Text A ki place 1 seat 1 par hai. Uska 1.0 row 1 mein gaya, jisme ab 1 token se 1.0 hai."},"panels":[{"type":"cells","rows":[["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","seat 0","seat 1","seat 2"],["empty","empty","empty","seat 0","seat 1"]],"tones":[[null,"main",null,null,null],["mute","mute",null,null,null],["mute","mute","mute",null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[0.5,1,0,0,0],"range":[0,3],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"1","tone":"main"},{"label":"Tokens on it","value":"1","tone":"second"},{"label":"Its gradient","value":"1.0","tone":"main"}]},{"caption":{"en":"Text A, place 2 sits on seat 2. Its 0.7 goes to row 2, which has now 0.7 from 1 token(s).","hi-Latn":"Text A ki place 2 seat 2 par hai. Uska 0.7 row 2 mein gaya, jisme ab 1 token se 0.7 hai."},"panels":[{"type":"cells","rows":[["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","seat 0","seat 1","seat 2"],["empty","empty","empty","seat 0","seat 1"]],"tones":[[null,null,"main",null,null],["mute","mute",null,null,null],["mute","mute","mute",null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[0.5,1,0.7,0,0],"range":[0,3],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"2","tone":"main"},{"label":"Tokens on it","value":"1","tone":"second"},{"label":"Its gradient","value":"0.7","tone":"main"}]},{"caption":{"en":"Text A, place 3 sits on seat 3. Its 0.4 goes to row 3, which has now 0.4 from 1 token(s).","hi-Latn":"Text A ki place 3 seat 3 par hai. Uska 0.4 row 3 mein gaya, jisme ab 1 token se 0.4 hai."},"panels":[{"type":"cells","rows":[["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","seat 0","seat 1","seat 2"],["empty","empty","empty","seat 0","seat 1"]],"tones":[[null,null,null,"main",null],["mute","mute",null,null,null],["mute","mute","mute",null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[0.5,1,0.7,0.4,0],"range":[0,3],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"3","tone":"main"},{"label":"Tokens on it","value":"1","tone":"second"},{"label":"Its gradient","value":"0.4","tone":"main"}]},{"caption":{"en":"Text A, place 4 sits on seat 4. Its 0.9 goes to row 4, which has now 0.9 from 1 token(s).","hi-Latn":"Text A ki place 4 seat 4 par hai. Uska 0.9 row 4 mein gaya, jisme ab 1 token se 0.9 hai."},"panels":[{"type":"cells","rows":[["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","seat 0","seat 1","seat 2"],["empty","empty","empty","seat 0","seat 1"]],"tones":[[null,null,null,null,"main"],["mute","mute",null,null,null],["mute","mute","mute",null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[0.5,1,0.7,0.4,0.9],"range":[0,3],"tones":["mute","mute","mute","mute","main"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"4","tone":"main"},{"label":"Tokens on it","value":"1","tone":"second"},{"label":"Its gradient","value":"0.9","tone":"main"}]},{"caption":{"en":"Text B, place 2 sits on seat 0. Its 1.1 goes to row 0, which has now 1.6 from 2 token(s).","hi-Latn":"Text B ki place 2 seat 0 par hai. Uska 1.1 row 0 mein gaya, jisme ab 2 token se 1.6 hai."},"panels":[{"type":"cells","rows":[["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","seat 0","seat 1","seat 2"],["empty","empty","empty","seat 0","seat 1"]],"tones":[["second",null,null,null,null],["mute","mute","main",null,null],["mute","mute","mute",null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1.6,1,0.7,0.4,0.9],"range":[0,3],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"0","tone":"main"},{"label":"Tokens on it","value":"2","tone":"second"},{"label":"Its gradient","value":"1.6","tone":"main"}]},{"caption":{"en":"Text B, place 3 sits on seat 1. Its 0.8 goes to row 1, which has now 1.8 from 2 token(s).","hi-Latn":"Text B ki place 3 seat 1 par hai. Uska 0.8 row 1 mein gaya, jisme ab 2 token se 1.8 hai."},"panels":[{"type":"cells","rows":[["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","seat 0","seat 1","seat 2"],["empty","empty","empty","seat 0","seat 1"]],"tones":[[null,"second",null,null,null],["mute","mute",null,"main",null],["mute","mute","mute",null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1.6,1.8,0.7,0.4,0.9],"range":[0,3],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"1","tone":"main"},{"label":"Tokens on it","value":"2","tone":"second"},{"label":"Its gradient","value":"1.8","tone":"main"}]},{"caption":{"en":"Text B, place 4 sits on seat 2. Its 0.2 goes to row 2, which has now 0.9 from 2 token(s).","hi-Latn":"Text B ki place 4 seat 2 par hai. Uska 0.2 row 2 mein gaya, jisme ab 2 token se 0.9 hai."},"panels":[{"type":"cells","rows":[["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","seat 0","seat 1","seat 2"],["empty","empty","empty","seat 0","seat 1"]],"tones":[[null,null,"second",null,null],["mute","mute",null,null,"main"],["mute","mute","mute",null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1.6,1.8,0.9,0.4,0.9],"range":[0,3],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"2","tone":"main"},{"label":"Tokens on it","value":"2","tone":"second"},{"label":"Its gradient","value":"0.9","tone":"main"}]},{"caption":{"en":"Text C, place 3 sits on seat 0. Its 0.9 goes to row 0, which has now 2.5 from 3 token(s).","hi-Latn":"Text C ki place 3 seat 0 par hai. Uska 0.9 row 0 mein gaya, jisme ab 3 token se 2.5 hai."},"panels":[{"type":"cells","rows":[["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","seat 0","seat 1","seat 2"],["empty","empty","empty","seat 0","seat 1"]],"tones":[["second",null,null,null,null],["mute","mute","second",null,null],["mute","mute","mute","main",null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[2.5,1.8,0.9,0.4,0.9],"range":[0,3],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"0","tone":"main"},{"label":"Tokens on it","value":"3","tone":"second"},{"label":"Its gradient","value":"2.5","tone":"main"}]},{"caption":{"en":"Text C, place 4 sits on seat 1. Its 0.5 goes to row 1, which has now 2.3 from 3 token(s).","hi-Latn":"Text C ki place 4 seat 1 par hai. Uska 0.5 row 1 mein gaya, jisme ab 3 token se 2.3 hai."},"panels":[{"type":"cells","rows":[["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","seat 0","seat 1","seat 2"],["empty","empty","empty","seat 0","seat 1"]],"tones":[[null,"second",null,null,null],["mute","mute",null,"second",null],["mute","mute","mute",null,"main"]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[2.5,2.3,0.9,0.4,0.9],"range":[0,3],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"1","tone":"main"},{"label":"Tokens on it","value":"3","tone":"second"},{"label":"Its gradient","value":"2.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"Text A, place 1 sits on seat 0. Its 1.0 goes to row 0, which has now 1.0 from 1 token(s).","hi-Latn":"Text A ki place 1 seat 0 par hai. Uska 1.0 row 0 mein gaya, jisme ab 1 token se 1.0 hai."},"panels":[{"type":"cells","rows":[["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"]],"tones":[["mute","main",null,null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1,0,0,0,0],"range":[0,3],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"0","tone":"main"},{"label":"Tokens on it","value":"1","tone":"second"},{"label":"Its gradient","value":"1.0","tone":"main"}]},{"caption":{"en":"Text A, place 2 sits on seat 1. Its 0.7 goes to row 1, which has now 0.7 from 1 token(s).","hi-Latn":"Text A ki place 2 seat 1 par hai. Uska 0.7 row 1 mein gaya, jisme ab 1 token se 0.7 hai."},"panels":[{"type":"cells","rows":[["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"]],"tones":[["mute",null,"main",null,null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1,0.7,0,0,0],"range":[0,3],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"1","tone":"main"},{"label":"Tokens on it","value":"1","tone":"second"},{"label":"Its gradient","value":"0.7","tone":"main"}]},{"caption":{"en":"Text A, place 3 sits on seat 2. Its 0.4 goes to row 2, which has now 0.4 from 1 token(s).","hi-Latn":"Text A ki place 3 seat 2 par hai. Uska 0.4 row 2 mein gaya, jisme ab 1 token se 0.4 hai."},"panels":[{"type":"cells","rows":[["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"]],"tones":[["mute",null,null,"main",null],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1,0.7,0.4,0,0],"range":[0,3],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"2","tone":"main"},{"label":"Tokens on it","value":"1","tone":"second"},{"label":"Its gradient","value":"0.4","tone":"main"}]},{"caption":{"en":"Text A, place 4 sits on seat 3. Its 0.9 goes to row 3, which has now 0.9 from 1 token(s).","hi-Latn":"Text A ki place 4 seat 3 par hai. Uska 0.9 row 3 mein gaya, jisme ab 1 token se 0.9 hai."},"panels":[{"type":"cells","rows":[["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"]],"tones":[["mute",null,null,null,"main"],["mute",null,null,null,null],["mute",null,null,null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1,0.7,0.4,0.9,0],"range":[0,3],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"3","tone":"main"},{"label":"Tokens on it","value":"1","tone":"second"},{"label":"Its gradient","value":"0.9","tone":"main"}]},{"caption":{"en":"Text B, place 1 sits on seat 0. Its 0.6 goes to row 0, which has now 1.6 from 2 token(s).","hi-Latn":"Text B ki place 1 seat 0 par hai. Uska 0.6 row 0 mein gaya, jisme ab 2 token se 1.6 hai."},"panels":[{"type":"cells","rows":[["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"]],"tones":[["mute","second",null,null,null],["mute","main",null,null,null],["mute",null,null,null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1.6,0.7,0.4,0.9,0],"range":[0,3],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"0","tone":"main"},{"label":"Tokens on it","value":"2","tone":"second"},{"label":"Its gradient","value":"1.6","tone":"main"}]},{"caption":{"en":"Text B, place 2 sits on seat 1. Its 1.1 goes to row 1, which has now 1.8 from 2 token(s).","hi-Latn":"Text B ki place 2 seat 1 par hai. Uska 1.1 row 1 mein gaya, jisme ab 2 token se 1.8 hai."},"panels":[{"type":"cells","rows":[["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"]],"tones":[["mute",null,"second",null,null],["mute",null,"main",null,null],["mute",null,null,null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1.6,1.8,0.4,0.9,0],"range":[0,3],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"1","tone":"main"},{"label":"Tokens on it","value":"2","tone":"second"},{"label":"Its gradient","value":"1.8","tone":"main"}]},{"caption":{"en":"Text B, place 3 sits on seat 2. Its 0.8 goes to row 2, which has now 1.2 from 2 token(s).","hi-Latn":"Text B ki place 3 seat 2 par hai. Uska 0.8 row 2 mein gaya, jisme ab 2 token se 1.2 hai."},"panels":[{"type":"cells","rows":[["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"]],"tones":[["mute",null,null,"second",null],["mute",null,null,"main",null],["mute",null,null,null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1.6,1.8,1.2,0.9,0],"range":[0,3],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"2","tone":"main"},{"label":"Tokens on it","value":"2","tone":"second"},{"label":"Its gradient","value":"1.2","tone":"main"}]},{"caption":{"en":"Text B, place 4 sits on seat 3. Its 0.2 goes to row 3, which has now 1.1 from 2 token(s).","hi-Latn":"Text B ki place 4 seat 3 par hai. Uska 0.2 row 3 mein gaya, jisme ab 2 token se 1.1 hai."},"panels":[{"type":"cells","rows":[["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"]],"tones":[["mute",null,null,null,"second"],["mute",null,null,null,"main"],["mute",null,null,null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1.6,1.8,1.2,1.1,0],"range":[0,3],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"3","tone":"main"},{"label":"Tokens on it","value":"2","tone":"second"},{"label":"Its gradient","value":"1.1","tone":"main"}]},{"caption":{"en":"Text C, place 1 sits on seat 0. Its 0.4 goes to row 0, which has now 2.0 from 3 token(s).","hi-Latn":"Text C ki place 1 seat 0 par hai. Uska 0.4 row 0 mein gaya, jisme ab 3 token se 2.0 hai."},"panels":[{"type":"cells","rows":[["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"]],"tones":[["mute","second",null,null,null],["mute","second",null,null,null],["mute","main",null,null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[2,1.8,1.2,1.1,0],"range":[0,3],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"0","tone":"main"},{"label":"Tokens on it","value":"3","tone":"second"},{"label":"Its gradient","value":"2.0","tone":"main"}]},{"caption":{"en":"Text C, place 2 sits on seat 1. Its 0.6 goes to row 1, which has now 2.4 from 3 token(s).","hi-Latn":"Text C ki place 2 seat 1 par hai. Uska 0.6 row 1 mein gaya, jisme ab 3 token se 2.4 hai."},"panels":[{"type":"cells","rows":[["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"]],"tones":[["mute",null,"second",null,null],["mute",null,"second",null,null],["mute",null,"main",null,null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[2,2.4,1.2,1.1,0],"range":[0,3],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"1","tone":"main"},{"label":"Tokens on it","value":"3","tone":"second"},{"label":"Its gradient","value":"2.4","tone":"main"}]},{"caption":{"en":"Text C, place 3 sits on seat 2. Its 0.9 goes to row 2, which has now 2.1 from 3 token(s).","hi-Latn":"Text C ki place 3 seat 2 par hai. Uska 0.9 row 2 mein gaya, jisme ab 3 token se 2.1 hai."},"panels":[{"type":"cells","rows":[["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"]],"tones":[["mute",null,null,"second",null],["mute",null,null,"second",null],["mute",null,null,"main",null]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[2,2.4,2.1,1.1,0],"range":[0,3],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"2","tone":"main"},{"label":"Tokens on it","value":"3","tone":"second"},{"label":"Its gradient","value":"2.1","tone":"main"}]},{"caption":{"en":"Text C, place 4 sits on seat 3. Its 0.5 goes to row 3, which has now 1.6 from 3 token(s).","hi-Latn":"Text C ki place 4 seat 3 par hai. Uska 0.5 row 3 mein gaya, jisme ab 3 token se 1.6 hai."},"panels":[{"type":"cells","rows":[["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"],["empty","seat 0","seat 1","seat 2","seat 3"]],"tones":[["mute",null,null,null,"second"],["mute",null,null,null,"second"],["mute",null,null,null,"main"]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[2,2.4,2.1,1.6,0],"range":[0,3],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"3","tone":"main"},{"label":"Tokens on it","value":"3","tone":"second"},{"label":"Its gradient","value":"1.6","tone":"main"}]}]},{"frames":[{"caption":{"en":"Text A, place 4 sits on seat 0. Its 0.9 goes to row 0, which has now 0.9 from 1 token(s).","hi-Latn":"Text A ki place 4 seat 0 par hai. Uska 0.9 row 0 mein gaya, jisme ab 1 token se 0.9 hai."},"panels":[{"type":"cells","rows":[["empty","empty","empty","empty","seat 0"],["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","empty","empty","empty"]],"tones":[["mute","mute","mute","mute","main"],[null,null,null,null,null],["mute","mute","mute","mute","mute"]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[0.9,0,0,0,0],"range":[0,3],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"0","tone":"main"},{"label":"Tokens on it","value":"1","tone":"second"},{"label":"Its gradient","value":"0.9","tone":"main"}]},{"caption":{"en":"Text B, place 0 sits on seat 0. Its 0.3 goes to row 0, which has now 1.2 from 2 token(s).","hi-Latn":"Text B ki place 0 seat 0 par hai. Uska 0.3 row 0 mein gaya, jisme ab 2 token se 1.2 hai."},"panels":[{"type":"cells","rows":[["empty","empty","empty","empty","seat 0"],["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","empty","empty","empty"]],"tones":[["mute","mute","mute","mute","second"],["main",null,null,null,null],["mute","mute","mute","mute","mute"]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1.2,0,0,0,0],"range":[0,3],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"0","tone":"main"},{"label":"Tokens on it","value":"2","tone":"second"},{"label":"Its gradient","value":"1.2","tone":"main"}]},{"caption":{"en":"Text B, place 1 sits on seat 1. Its 0.6 goes to row 1, which has now 0.6 from 1 token(s).","hi-Latn":"Text B ki place 1 seat 1 par hai. Uska 0.6 row 1 mein gaya, jisme ab 1 token se 0.6 hai."},"panels":[{"type":"cells","rows":[["empty","empty","empty","empty","seat 0"],["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","empty","empty","empty"]],"tones":[["mute","mute","mute","mute",null],[null,"main",null,null,null],["mute","mute","mute","mute","mute"]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1.2,0.6,0,0,0],"range":[0,3],"tones":["mute","main","mute","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"1","tone":"main"},{"label":"Tokens on it","value":"1","tone":"second"},{"label":"Its gradient","value":"0.6","tone":"main"}]},{"caption":{"en":"Text B, place 2 sits on seat 2. Its 1.1 goes to row 2, which has now 1.1 from 1 token(s).","hi-Latn":"Text B ki place 2 seat 2 par hai. Uska 1.1 row 2 mein gaya, jisme ab 1 token se 1.1 hai."},"panels":[{"type":"cells","rows":[["empty","empty","empty","empty","seat 0"],["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","empty","empty","empty"]],"tones":[["mute","mute","mute","mute",null],[null,null,"main",null,null],["mute","mute","mute","mute","mute"]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1.2,0.6,1.1,0,0],"range":[0,3],"tones":["mute","mute","main","mute","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"2","tone":"main"},{"label":"Tokens on it","value":"1","tone":"second"},{"label":"Its gradient","value":"1.1","tone":"main"}]},{"caption":{"en":"Text B, place 3 sits on seat 3. Its 0.8 goes to row 3, which has now 0.8 from 1 token(s).","hi-Latn":"Text B ki place 3 seat 3 par hai. Uska 0.8 row 3 mein gaya, jisme ab 1 token se 0.8 hai."},"panels":[{"type":"cells","rows":[["empty","empty","empty","empty","seat 0"],["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","empty","empty","empty"]],"tones":[["mute","mute","mute","mute",null],[null,null,null,"main",null],["mute","mute","mute","mute","mute"]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1.2,0.6,1.1,0.8,0],"range":[0,3],"tones":["mute","mute","mute","main","mute"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"3","tone":"main"},{"label":"Tokens on it","value":"1","tone":"second"},{"label":"Its gradient","value":"0.8","tone":"main"}]},{"caption":{"en":"Text B, place 4 sits on seat 4. Its 0.2 goes to row 4, which has now 0.2 from 1 token(s).","hi-Latn":"Text B ki place 4 seat 4 par hai. Uska 0.2 row 4 mein gaya, jisme ab 1 token se 0.2 hai."},"panels":[{"type":"cells","rows":[["empty","empty","empty","empty","seat 0"],["seat 0","seat 1","seat 2","seat 3","seat 4"],["empty","empty","empty","empty","empty"]],"tones":[["mute","mute","mute","mute",null],[null,null,null,null,"main"],["mute","mute","mute","mute","mute"]],"rowNames":["text A","text B","text C"],"colNames":["place 0","place 1","place 2","place 3","place 4"],"title":{"en":"Which token sits on which seat","hi-Latn":"Kaunsa token kis seat par hai"}},{"type":"bars","names":["row 0","row 1","row 2","row 3","row 4"],"values":[1.2,0.6,1.1,0.8,0.2],"range":[0,3],"tones":["mute","mute","mute","mute","main"],"title":{"en":"Gradient collected by each row","hi-Latn":"Har row mein jama gradient"}}],"readouts":[{"label":"Seat","value":"4","tone":"main"},{"label":"Tokens on it","value":"1","tone":"second"},{"label":"Its gradient","value":"0.2","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does the gradient reach a learned table of positions when many tokens share a row?",
+    "back": "Each row gets the sum of the gradients of all real tokens on that seat. In NumPy use `np.add.at`: with `D[seats] += G` a repeated seat is added only once."
+  },
+  "related": [
+    "ml-waves-for-every-seat",
+    "ml-next-seat-after-the-memory",
+    "ml-how-far-behind-buckets"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Seat ki rows jo seekhti hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `B T d L` hai. Phir `B` lines mein `real` ki rows, `B * T` lines mein `E` ke vectors (text ke baad text, jagah ke baad jagah), `L` lines mein `P` ki rows, aur `B * T` lines mein `G` ke vectors.",
+      "output_format": "Har case ke liye `B * T` lines mein `H` ke vectors, `E` wale kram mein, phir `L` lines mein `D` ki rows, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ B, T, L ≤ 2000`\n- `1 ≤ d ≤ 64`\n- `the sum of (B * T + L) * d over all cases ≤ 40000`\n- `real has zeros first and ones after them in each row; the number of ones is at most L and can be 0`\n- `every number of E, P and G is from -100 to 100`",
+      "statement_rules": {
+        "output_when_empty": "Poora text padding ho sakta hai: tab uske vectors waise hi rehte hain aur D mein kuch nahi judta.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "`real` ki ek row dekho, jaise 0 0 1 1 1. Aakhri teen jagahon ki seats 0, 1, 2 honi chahiye. Kaunsi running ginti ye deti hai?",
+        "Pehle mask se asli jagahein nikaal lo. Phir seats ki ek seedhi list aur utne hi vectors ki list milti hai, aur padding dono steps se bahar ho jaati hai.",
+        "Backward mein ek hi seat list mein kai baar aati hai. Chhote array par dekho ki `D[seats] += values` dohraaye index ke saath kya karta hai, aur NumPy ka wo tool dhoondho jo har baar jodta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har text mein baayein se chalo, ab tak mile asli tokens gino, aur dono jod ek ek number karke karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mask ka running sum seats deta hai; mask asli tokens chunta hai, aur aisa add jo har dohraav ko ginta hai, unke gradients row by row jama karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle text mein ek khaali jagah hai, isliye uske do tokens seat 0 aur 1 par hain. Row 0 mein 1 10 aur 3 30 judte hain, row 1 mein 2 20 aur 4 40, row 2 mein sirf 5 50, aur row 3 mein kuch nahi. Khaali jagah ka 9 9 nahi ginte."
+            },
+            {
+              "explanation": "Case 1 mein sirf padding hai: vectors 7 aur 8 waise hi rehte hain aur dono gradients 0 hain. Case 2 mein ek ek token wale teen texts row 0 baantte hain, to uska gradient -0.25 + 0.75 + 4 = 4.5 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Batch ke teen texts cells ki rows hain; har asli token apni seat dikhata hai aur khaali jagahein baayein hain. Play ek ek token par jaata hai aur neeche ke bars seat table ki har row ka gradient jama karte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab kai tokens ek row baantte hain, to seekhi hui positions ki table tak gradient kaise pahunchta hai?",
+        "back": "Har row ko us seat ke saare asli tokens ke gradients ka jod milta hai. NumPy mein `np.add.at` lo: `D[seats] += G` dohraayi hui seat ko sirf ek baar jodta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-how-far-behind-buckets",
+  "version": 1,
+  "title": "How far behind, in a few boxes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "positions",
+      "attention"
+    ],
+    "patterns": [
+      "relative-bias",
+      "integer-bucketing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rule for the boxes, statement and tests; the classic idea is a learned bias for each range of distances, as in the T5 paper.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Position",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `H n m c e g`. Then come one line with `qpos`, one line with `kpos`, `H` lines with the rows of `B`, and `H * n` lines with the rows of `S`, head by head.",
+  "output_format": "For every case `n` lines with the rows of `R`, then `H * n` lines with the rows of `W`, head by head, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H ≤ 16`\n- `1 ≤ n, m ≤ 400`\n- `the sum of (H + 1) * n * m over all cases ≤ 40000`\n- `0 ≤ seat ≤ 1000000`\n- `1 ≤ e ≤ 20, 2 ≤ g ≤ 10, e < c ≤ e + 16`\n- `-1000 ≤ score ≤ 1000, -100 ≤ bias ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 2,
+      "max": 36
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "name": "seat",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "bias",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one query and one key.",
+    "ties": "A distance equal to e * g^j belongs to the box e + j, the farther of the two that meet there.",
+    "floating": "Weights are compared with a tolerance of 0.000001; the boxes are whole numbers and must be exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-box-from-a-logarithm.py"
+      },
+      "expect": "WA",
+      "why": "Finds the wide box with logarithms; at some exact edges the quotient comes out a hair too small and is rounded down to the box before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-edge-in-the-nearer-box.py"
+      },
+      "expect": "WA",
+      "why": "A distance equal to an edge is put into the box before the edge instead of the box that starts there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ahead-and-behind-swapped.py"
+      },
+      "expect": "WA",
+      "why": "Takes query minus key, so words ahead get the biases that belong to the words behind."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 4 4 2 2\n3 10\n0 3 4 10\n0 1 -1 -2 0 0.5 0 -3\n0 0 0 0\n0 0 0 0\n",
+          "expected": "2 0 5 7\n3 3 3 0\n0.119972 0.326117 0.537675 0.016236\n0.096255 0.096255 0.096255 0.711235\n",
+          "explanation": "Behind, the boxes hold 0, then 1, then 2 to 3, then 4 and more. From seat 3 the keys are 3 behind (box 2), on the same seat (box 0), 1 ahead (4 + 1 = 5) and 7 ahead (4 + 3 = 7). From seat 10 three keys are at least 6 behind: box 3."
+        },
+        {
+          "input": "1\n2 1 3 3 1 5\n20\n19 20 23\n0 1 -1 0 2 0\n0.5 0 0 0 0 0\n1 0 -1\n0 0 0\n",
+          "expected": "1 0 4\n0.665241 0.090031 0.244728\n0.274069 0.451863 0.274069\n",
+          "explanation": "With `e = 1` and `g = 5` box 1 holds the distances 1 to 4 and box 2 all from 5 on. The keys are 1 behind (box 1), on the seat (box 0) and 3 ahead (3 + 1 = 4). Head 0 has the sums 2, 0 and 1; head 1 has 0, 0.5 and 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2 1 2\n7\n7\n1 2 3 4\n5\n",
+          "note": "one query on one key"
+        },
+        {
+          "input": "1\n1 1 2 2 1 3\n5\n4 6\n1 0 0 2\n0 0\n",
+          "note": "one key ahead, one behind"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 3 17 1 10\n0 1000000\n0 1000000 500000\n100 -100 100 -100 100 -100 100 -100 100 -100 100 -100 100 -100 100 -100 100 -100 100 -100 100 -100 100 -100 100 -100 100 -100 100 -100 100 -100 100 -100\n1000 -1000 1000\n-1000 1000 1000\n",
+          "note": "the farthest seats, the largest scores and biases"
+        },
+        {
+          "input": "1\n1 1 5 21 20 2\n500\n480 481 500 520 999\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 5\n0 0 0 0 0\n",
+          "note": "only one wide box on each side"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 9 9 1 3\n1000\n919 757 271 758 756 1243 1242 1244 1081\n0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 1 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8\n0 0 0 0 0 0 0 0 0\n",
+          "note": "exact powers of 3: 81, 243, 729 and their neighbours"
+        },
+        {
+          "input": "2\n1 1 4 6 1 10\n2000\n1000 1001 3000 2999\n0 1 2 3 4 5 0 1 2 3 4 5\n0 0 0 0\n1 1 4 6 2 5\n2000\n1750 1751 2250 2249\n0 1 2 3 4 5 0 1 2 3 4 5\n0 0 0 0\n",
+          "note": "exact powers of 10 and of 5"
+        },
+        {
+          "input": "1\n2 3 2 4 2 3\n9 1 9\n9 2\n0 1 2 3 4 5 6 7\n7 6 5 4 3 2 1 0\n0 0\n1 1\n0 1\n2 0\n0 2\n0 0\n",
+          "note": "seats out of order and used twice"
+        },
+        {
+          "input": "1\n1 2 3 3 2 2\n0 4\n0 2 4\n0 0 1 0 0 -1\n1000 999 998\n-1000 -999 -1000\n",
+          "note": "scores of one thousand on one key"
+        },
+        {
+          "input": "1\n1 1 4 3 1 4\n5\n5 5 5 5\n2 1 0 1 2 3\n0 1 2 3\n",
+          "note": "one query, many keys on one seat"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          15,
+          8,
+          "loud"
+        ],
+        [
+          14,
+          20,
+          6,
+          "edges"
+        ],
+        [
+          15,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          12,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          120,
+          "big"
+        ],
+        [
+          22,
+          4,
+          60,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          14,
+          "edges"
+        ],
+        [
+          32,
+          40,
+          18,
+          "edges"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First make the whole table of signed offsets, keys minus queries, with shape `(n, m)`. Its size gives the distance and its sign gives the side.",
+    "A logarithm finds the wide box on paper, but `log(243) / log(3)` comes out a hair under 5 on a computer. The edges `e*g, e*g*g, ...` are whole numbers: how many of them has the distance reached?",
+    "Count the edges that are at most `r` with a sorted search over the few edges. Then `B[:, R]` has shape `(H, n, m)`, ready to be added; take the row's largest value away before the exponential."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((H + c)·n·m)",
+      "space": "O(H·n·m)",
+      "summary": "For each pair of words multiply the edge by g until it passes the distance, then do one softmax a row with plain sums."
+    },
+    {
+      "name": "optimal",
+      "time": "O(H·n·m + n·m·log c)",
+      "space": "O(H·n·m)",
+      "summary": "Build the whole-number edges once, find every distance's box with a sorted search, pick the biases with the box table as an index, and take a safe softmax."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A staircase of box number against distance, with one side for words behind and one for words ahead. Play moves a word farther and farther away; the steps get wider, and a strip of bars lights up the bias of the box in use.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"g","kind":"choice","label":{"en":"Growth of the boxes","hi-Latn":"Box kitna guna badhe"},"values":["2","3"],"start":0}],"marks":[{"type":"rects","boxes":[[-0.5,-0.5,0.5,0.3]],"tone":"good"},{"type":"dots","points":[[-32,4],[-31,4],[-30,4],[-29,4],[-28,4],[-27,4],[-26,4],[-25,4],[-24,4],[-23,4],[-22,4],[-21,4],[-20,4],[-19,4],[-18,4],[-17,4],[-16,4],[-15,4],[-14,4],[-13,4],[-12,4],[-11,4],[-10,4],[-9,4],[-8,4],[-7,3],[-6,3],[-5,3],[-4,3],[-3,2],[-2,2],[-1,1],[0,0]],"tone":"second"},{"type":"dots","points":[[1,6],[2,7],[3,7],[4,8],[5,8],[6,8],[7,8],[8,9],[9,9],[10,9],[11,9],[12,9],[13,9],[14,9],[15,9],[16,9],[17,9],[18,9],[19,9],[20,9],[21,9],[22,9],[23,9],[24,9],[25,9],[26,9],[27,9],[28,9],[29,9],[30,9],[31,9],[32,9]],"tone":"third","shape":"square"},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"rects","boxes":[[-1.5,-0.5,-0.5,1.3]],"tone":"good"},{"type":"dots","points":[[-1,1]],"tone":"main","big":true},{"type":"rects","boxes":[[-3.5,-0.5,-1.5,2.3]],"tone":"good"},{"type":"dots","points":[[-2,2]],"tone":"main","big":true},{"type":"dots","points":[[-3,2]],"tone":"main","big":true},{"type":"rects","boxes":[[-7.5,-0.5,-3.5,3.3]],"tone":"good"},{"type":"dots","points":[[-4,3]],"tone":"main","big":true},{"type":"dots","points":[[-7,3]],"tone":"main","big":true},{"type":"rects","boxes":[[-32.5,-0.5,-7.5,4.3]],"tone":"good"},{"type":"dots","points":[[-8,4]],"tone":"main","big":true},{"type":"dots","points":[[-17,4]],"tone":"main","big":true},{"type":"dots","points":[[-30,4]],"tone":"main","big":true},{"type":"rects","boxes":[[0.5,-0.5,1.5,6.3]],"tone":"good"},{"type":"dots","points":[[1,6]],"tone":"main","big":true},{"type":"rects","boxes":[[1.5,-0.5,3.5,7.3]],"tone":"good"},{"type":"dots","points":[[3,7]],"tone":"main","big":true},{"type":"rects","boxes":[[7.5,-0.5,32.5,9.3]],"tone":"good"},{"type":"dots","points":[[9,9]],"tone":"main","big":true},{"type":"dots","points":[[18,9]],"tone":"main","big":true},{"type":"dots","points":[[31,9]],"tone":"main","big":true},{"type":"dots","points":[[-32,4],[-31,4],[-30,4],[-29,4],[-28,4],[-27,4],[-26,4],[-25,4],[-24,4],[-23,4],[-22,4],[-21,4],[-20,4],[-19,4],[-18,4],[-17,3],[-16,3],[-15,3],[-14,3],[-13,3],[-12,3],[-11,3],[-10,3],[-9,3],[-8,3],[-7,3],[-6,3],[-5,2],[-4,2],[-3,2],[-2,2],[-1,1],[0,0]],"tone":"second"},{"type":"dots","points":[[1,6],[2,7],[3,7],[4,7],[5,7],[6,8],[7,8],[8,8],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[15,8],[16,8],[17,8],[18,9],[19,9],[20,9],[21,9],[22,9],[23,9],[24,9],[25,9],[26,9],[27,9],[28,9],[29,9],[30,9],[31,9],[32,9]],"tone":"third","shape":"square"},{"type":"rects","boxes":[[-5.5,-0.5,-1.5,2.3]],"tone":"good"},{"type":"dots","points":[[-4,2]],"tone":"main","big":true},{"type":"rects","boxes":[[-17.5,-0.5,-5.5,3.3]],"tone":"good"},{"type":"dots","points":[[-8,3]],"tone":"main","big":true},{"type":"dots","points":[[-17,3]],"tone":"main","big":true},{"type":"rects","boxes":[[-32.5,-0.5,-17.5,4.3]],"tone":"good"},{"type":"rects","boxes":[[1.5,-0.5,5.5,7.3]],"tone":"good"},{"type":"rects","boxes":[[5.5,-0.5,17.5,8.3]],"tone":"good"},{"type":"dots","points":[[9,8]],"tone":"main","big":true},{"type":"rects","boxes":[[17.5,-0.5,32.5,9.3]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"The key is on the same seat: box 0, shared by 1 distance(s) of this picture. The score gets +0.9.","hi-Latn":"Key usi seat par hai: box 0, jise is picture ki 1 doriyan baantti hain. Score mein +0.9 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[0,1,2,3],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"0","tone":"mute"},{"label":"Box","value":"0","tone":"main"},{"label":"Bias","value":"+0.9","tone":"main"}]},{"caption":{"en":"The key is 1 seats behind: box 1, shared by 1 distance(s) of this picture. The score gets +1.4.","hi-Latn":"Key 1 seat peeche hai: box 1, jise is picture ki 1 doriyan baantti hain. Score mein +1.4 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[4,1,2,5],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"1","tone":"mute"},{"label":"Box","value":"1","tone":"main"},{"label":"Bias","value":"+1.4","tone":"main"}]},{"caption":{"en":"The key is 2 seats behind: box 2, shared by 2 distance(s) of this picture. The score gets +0.6.","hi-Latn":"Key 2 seat peeche hai: box 2, jise is picture ki 2 doriyan baantti hain. Score mein +0.6 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[6,1,2,7],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"2","tone":"mute"},{"label":"Box","value":"2","tone":"main"},{"label":"Bias","value":"+0.6","tone":"main"}]},{"caption":{"en":"The key is 3 seats behind: box 2, shared by 2 distance(s) of this picture. The score gets +0.6.","hi-Latn":"Key 3 seat peeche hai: box 2, jise is picture ki 2 doriyan baantti hain. Score mein +0.6 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[6,1,2,8],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"3","tone":"mute"},{"label":"Box","value":"2","tone":"main"},{"label":"Bias","value":"+0.6","tone":"main"}]},{"caption":{"en":"The key is 4 seats behind: box 3, shared by 4 distance(s) of this picture. The score gets -0.2.","hi-Latn":"Key 4 seat peeche hai: box 3, jise is picture ki 4 doriyan baantti hain. Score mein -0.2 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[9,1,2,10],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"4","tone":"mute"},{"label":"Box","value":"3","tone":"main"},{"label":"Bias","value":"-0.2","tone":"main"}]},{"caption":{"en":"The key is 7 seats behind: box 3, shared by 4 distance(s) of this picture. The score gets -0.2.","hi-Latn":"Key 7 seat peeche hai: box 3, jise is picture ki 4 doriyan baantti hain. Score mein -0.2 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[9,1,2,11],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"7","tone":"mute"},{"label":"Box","value":"3","tone":"main"},{"label":"Bias","value":"-0.2","tone":"main"}]},{"caption":{"en":"The key is 8 seats behind: box 4, shared by 25 distance(s) of this picture. The score gets -1.1.","hi-Latn":"Key 8 seat peeche hai: box 4, jise is picture ki 25 doriyan baantti hain. Score mein -1.1 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[12,1,2,13],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"8","tone":"mute"},{"label":"Box","value":"4","tone":"main"},{"label":"Bias","value":"-1.1","tone":"main"}]},{"caption":{"en":"The key is 17 seats behind: box 4, shared by 25 distance(s) of this picture. The score gets -1.1.","hi-Latn":"Key 17 seat peeche hai: box 4, jise is picture ki 25 doriyan baantti hain. Score mein -1.1 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[12,1,2,14],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"17","tone":"mute"},{"label":"Box","value":"4","tone":"main"},{"label":"Bias","value":"-1.1","tone":"main"}]},{"caption":{"en":"The key is 30 seats behind: box 4, shared by 25 distance(s) of this picture. The score gets -1.1.","hi-Latn":"Key 30 seat peeche hai: box 4, jise is picture ki 25 doriyan baantti hain. Score mein -1.1 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[12,1,2,15],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"30","tone":"mute"},{"label":"Box","value":"4","tone":"main"},{"label":"Bias","value":"-1.1","tone":"main"}]},{"caption":{"en":"The key is 1 seats ahead: box 6, shared by 1 distance(s) of this picture. The score gets +0.7.","hi-Latn":"Key 1 seat aage hai: box 6, jise is picture ki 1 doriyan baantti hain. Score mein +0.7 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[16,1,2,17],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","mute","mute","mute","main","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"1","tone":"mute"},{"label":"Box","value":"6","tone":"main"},{"label":"Bias","value":"+0.7","tone":"main"}]},{"caption":{"en":"The key is 3 seats ahead: box 7, shared by 2 distance(s) of this picture. The score gets +0.3.","hi-Latn":"Key 3 seat aage hai: box 7, jise is picture ki 2 doriyan baantti hain. Score mein +0.3 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[18,1,2,19],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","mute","mute","mute","mute","main","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"3","tone":"mute"},{"label":"Box","value":"7","tone":"main"},{"label":"Bias","value":"+0.3","tone":"main"}]},{"caption":{"en":"The key is 9 seats ahead: box 9, shared by 25 distance(s) of this picture. The score gets -1.5.","hi-Latn":"Key 9 seat aage hai: box 9, jise is picture ki 25 doriyan baantti hain. Score mein -1.5 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[20,1,2,21],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"9","tone":"mute"},{"label":"Box","value":"9","tone":"main"},{"label":"Bias","value":"-1.5","tone":"main"}]},{"caption":{"en":"The key is 18 seats ahead: box 9, shared by 25 distance(s) of this picture. The score gets -1.5.","hi-Latn":"Key 18 seat aage hai: box 9, jise is picture ki 25 doriyan baantti hain. Score mein -1.5 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[20,1,2,22],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"18","tone":"mute"},{"label":"Box","value":"9","tone":"main"},{"label":"Bias","value":"-1.5","tone":"main"}]},{"caption":{"en":"The key is 31 seats ahead: box 9, shared by 25 distance(s) of this picture. The score gets -1.5.","hi-Latn":"Key 31 seat aage hai: box 9, jise is picture ki 25 doriyan baantti hain. Score mein -1.5 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[20,1,2,23],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"31","tone":"mute"},{"label":"Box","value":"9","tone":"main"},{"label":"Bias","value":"-1.5","tone":"main"}]}]},{"frames":[{"caption":{"en":"The key is on the same seat: box 0, shared by 1 distance(s) of this picture. The score gets +0.9.","hi-Latn":"Key usi seat par hai: box 0, jise is picture ki 1 doriyan baantti hain. Score mein +0.9 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[0,24,25,3],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"0","tone":"mute"},{"label":"Box","value":"0","tone":"main"},{"label":"Bias","value":"+0.9","tone":"main"}]},{"caption":{"en":"The key is 1 seats behind: box 1, shared by 1 distance(s) of this picture. The score gets +1.4.","hi-Latn":"Key 1 seat peeche hai: box 1, jise is picture ki 1 doriyan baantti hain. Score mein +1.4 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[4,24,25,5],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"1","tone":"mute"},{"label":"Box","value":"1","tone":"main"},{"label":"Bias","value":"+1.4","tone":"main"}]},{"caption":{"en":"The key is 2 seats behind: box 2, shared by 4 distance(s) of this picture. The score gets +0.6.","hi-Latn":"Key 2 seat peeche hai: box 2, jise is picture ki 4 doriyan baantti hain. Score mein +0.6 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[26,24,25,7],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"2","tone":"mute"},{"label":"Box","value":"2","tone":"main"},{"label":"Bias","value":"+0.6","tone":"main"}]},{"caption":{"en":"The key is 3 seats behind: box 2, shared by 4 distance(s) of this picture. The score gets +0.6.","hi-Latn":"Key 3 seat peeche hai: box 2, jise is picture ki 4 doriyan baantti hain. Score mein +0.6 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[26,24,25,8],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"3","tone":"mute"},{"label":"Box","value":"2","tone":"main"},{"label":"Bias","value":"+0.6","tone":"main"}]},{"caption":{"en":"The key is 4 seats behind: box 2, shared by 4 distance(s) of this picture. The score gets +0.6.","hi-Latn":"Key 4 seat peeche hai: box 2, jise is picture ki 4 doriyan baantti hain. Score mein +0.6 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[26,24,25,27],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"4","tone":"mute"},{"label":"Box","value":"2","tone":"main"},{"label":"Bias","value":"+0.6","tone":"main"}]},{"caption":{"en":"The key is 7 seats behind: box 3, shared by 12 distance(s) of this picture. The score gets -0.2.","hi-Latn":"Key 7 seat peeche hai: box 3, jise is picture ki 12 doriyan baantti hain. Score mein -0.2 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[28,24,25,11],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"7","tone":"mute"},{"label":"Box","value":"3","tone":"main"},{"label":"Bias","value":"-0.2","tone":"main"}]},{"caption":{"en":"The key is 8 seats behind: box 3, shared by 12 distance(s) of this picture. The score gets -0.2.","hi-Latn":"Key 8 seat peeche hai: box 3, jise is picture ki 12 doriyan baantti hain. Score mein -0.2 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[28,24,25,29],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"8","tone":"mute"},{"label":"Box","value":"3","tone":"main"},{"label":"Bias","value":"-0.2","tone":"main"}]},{"caption":{"en":"The key is 17 seats behind: box 3, shared by 12 distance(s) of this picture. The score gets -0.2.","hi-Latn":"Key 17 seat peeche hai: box 3, jise is picture ki 12 doriyan baantti hain. Score mein -0.2 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[28,24,25,30],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"17","tone":"mute"},{"label":"Box","value":"3","tone":"main"},{"label":"Bias","value":"-0.2","tone":"main"}]},{"caption":{"en":"The key is 30 seats behind: box 4, shared by 15 distance(s) of this picture. The score gets -1.1.","hi-Latn":"Key 30 seat peeche hai: box 4, jise is picture ki 15 doriyan baantti hain. Score mein -1.1 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[31,24,25,15],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"30","tone":"mute"},{"label":"Box","value":"4","tone":"main"},{"label":"Bias","value":"-1.1","tone":"main"}]},{"caption":{"en":"The key is 1 seats ahead: box 6, shared by 1 distance(s) of this picture. The score gets +0.7.","hi-Latn":"Key 1 seat aage hai: box 6, jise is picture ki 1 doriyan baantti hain. Score mein +0.7 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[16,24,25,17],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","mute","mute","mute","main","mute","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"1","tone":"mute"},{"label":"Box","value":"6","tone":"main"},{"label":"Bias","value":"+0.7","tone":"main"}]},{"caption":{"en":"The key is 3 seats ahead: box 7, shared by 4 distance(s) of this picture. The score gets +0.3.","hi-Latn":"Key 3 seat aage hai: box 7, jise is picture ki 4 doriyan baantti hain. Score mein +0.3 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[32,24,25,19],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","mute","mute","mute","mute","main","mute","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"3","tone":"mute"},{"label":"Box","value":"7","tone":"main"},{"label":"Bias","value":"+0.3","tone":"main"}]},{"caption":{"en":"The key is 9 seats ahead: box 8, shared by 12 distance(s) of this picture. The score gets -0.6.","hi-Latn":"Key 9 seat aage hai: box 8, jise is picture ki 12 doriyan baantti hain. Score mein -0.6 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[33,24,25,34],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"9","tone":"mute"},{"label":"Box","value":"8","tone":"main"},{"label":"Bias","value":"-0.6","tone":"main"}]},{"caption":{"en":"The key is 18 seats ahead: box 9, shared by 15 distance(s) of this picture. The score gets -1.5.","hi-Latn":"Key 18 seat aage hai: box 9, jise is picture ki 15 doriyan baantti hain. Score mein -1.5 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[35,24,25,22],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"18","tone":"mute"},{"label":"Box","value":"9","tone":"main"},{"label":"Bias","value":"-1.5","tone":"main"}]},{"caption":{"en":"The key is 31 seats ahead: box 9, shared by 15 distance(s) of this picture. The score gets -1.5.","hi-Latn":"Key 31 seat aage hai: box 9, jise is picture ki 15 doriyan baantti hain. Score mein -1.5 judta hai."},"panels":[{"type":"plot","x":[-33,33],"y":[-0.5,10],"marks":[35,24,25,23],"xLabel":"seat of the key minus seat of the query","yLabel":"box","title":{"en":"Steps get wider with distance","hi-Latn":"Doori ke saath paaydaan chaude"}},{"type":"bars","names":["box 0","box 1","box 2","box 3","box 4","box 5","box 6","box 7","box 8","box 9"],"values":[0.9,1.4,0.6,-0.2,-1.1,0,0.7,0.3,-0.6,-1.5],"range":[-2,2],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Bias of each box for one head","hi-Latn":"Ek head ke har box ka bias"}}],"readouts":[{"label":"Distance","value":"31","tone":"mute"},{"label":"Box","value":"9","tone":"main"},{"label":"Bias","value":"-1.5","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can attention use the distance between two words with only a few learned numbers?",
+    "back": "Put distances into boxes: near ones exact, far ones in boxes that grow by a factor. Each head has one bias a box and side, added to the score before softmax. Compare whole-number edges, not logarithms."
+  },
+  "related": [
+    "ml-farther-costs-more",
+    "ml-seat-rows-that-learn",
+    "ml-waves-for-every-seat"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitna peeche, bas kuch dibbon mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `H n m c e g` hai. Phir ek line mein `qpos`, ek line mein `kpos`, `H` lines mein `B` ki rows, aur `H * n` lines mein `S` ki rows, head ke baad head.",
+      "output_format": "Har case ke liye `n` lines mein `R` ki rows, phir `H * n` lines mein `W` ki rows, head ke baad head, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H ≤ 16`\n- `1 ≤ n, m ≤ 400`\n- `the sum of (H + 1) * n * m over all cases ≤ 40000`\n- `0 ≤ seat ≤ 1000000`\n- `1 ≤ e ≤ 20, 2 ≤ g ≤ 10, e < c ≤ e + 16`\n- `-1000 ≤ score ≤ 1000, -100 ≤ bias ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek query aur ek key hamesha hoti hai.",
+        "ties": "e * g^j ke barabar doori box e + j ki hai, yaani wahan milne wale do boxes mein se door wala.",
+        "floating": "Weights 0.000001 ki chhoot ke saath dekhe jaate hain; boxes poore numbers hain aur bilkul sahi hone chahiye."
+      },
+      "hints": [
+        "Pehle signed offsets ki poori table banao, key minus query, shape `(n, m)`. Uska size doori deta hai aur sign taraf batata hai.",
+        "Kaagaz par logarithm chauda box dhoondh leta hai, par computer mein `log(243) / log(3)` 5 se zara sa kam aata hai. Kinaare `e*g, e*g*g, ...` poore numbers hain: doori unmein se kitnon tak pahunchi?",
+        "Jo kinaare `r` ke barabar ya usse kam hain, unhe thode se kinaaron par sorted search se gino. Phir `B[:, R]` ka shape `(H, n, m)` hai, seedha jodne layak; exponential se pehle row ki sabse badi value ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Shabdon ke har jode ke liye kinaare ko g se tab tak multiply karo jab tak wo doori ke paar na jaaye, phir har row ka softmax seedhe jod se karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore numbers wale kinaare ek baar banao, sorted search se har doori ka box dhoondho, box table ko index bana kar biases uthao, aur safe softmax lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Peeche ki taraf boxes mein 0, phir 1, phir 2 se 3, phir 4 aur zyada hain. Seat 3 se keys 3 peeche (box 2), usi seat par (box 0), 1 aage (4 + 1 = 5) aur 7 aage (4 + 3 = 7) hain. Seat 10 se teen keys kam se kam 6 peeche hain: box 3."
+            },
+            {
+              "explanation": "`e = 1` aur `g = 5` ho to box 1 mein doori 1 se 4 aur box 2 mein 5 se aage sab hai. Keys 1 peeche (box 1), usi seat par (box 0) aur 3 aage (3 + 1 = 4) hain. Head 0 ke jod 2, 0 aur 1 hain; head 1 ke 0, 0.5 aur 0."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Doori ke saamne box number ki seedhi, ek taraf peeche wale shabd aur doosri taraf aage wale. Play shabd ko door le jaata hai; paaydaan chaude hote jaate hain, aur bars mein us box ka bias chamakta hai jo use ho raha hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Thode se seekhe hue numbers se attention do shabdon ki doori kaise use karta hai?",
+        "back": "Doriyon ko boxes mein daalo: paas wali exact, door wali aise boxes mein jo guna mein badhte hain. Har head ka har box aur taraf ka ek bias softmax se pehle score mein judta hai. Logarithm nahi, poore numbers wale kinaare dekho."
+      }
+    }
+  }
+}
