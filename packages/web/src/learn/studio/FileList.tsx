@@ -80,6 +80,20 @@ export function FileList({
         ) : null}
       </div>
       <ul ref={list} data-content>
+        {/* First, beside its button: at the end of a long list its words and buttons would be out of sight. */}
+        {naming === "" ? (
+          <li>
+            <NameForm
+              start=""
+              files={files}
+              runs={setup.runs}
+              onDone={(name) => {
+                if (name !== null) onAdd(name);
+                done(name);
+              }}
+            />
+          </li>
+        ) : null}
         {inFolders(Object.keys(files)).flatMap((path, at, all) => {
           const folder = folderOf(path);
           // Said to a screen reader in each file's own name.
@@ -146,19 +160,6 @@ export function FileList({
             </li>,
           ];
         })}
-        {naming === "" ? (
-          <li>
-            <NameForm
-              start=""
-              files={files}
-              runs={setup.runs}
-              onDone={(name) => {
-                if (name !== null) onAdd(name);
-                done(name);
-              }}
-            />
-          </li>
-        ) : null}
       </ul>
     </nav>
   );

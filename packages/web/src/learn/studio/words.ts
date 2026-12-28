@@ -103,7 +103,9 @@ export const SW = {
   ahead: ["{n} before yours in the queue."],
   awayRun: ["The judge is not available just now. Your work is saved: run it again in a while."],
   tooFast: ["Too many runs in a short while. Wait a little, then run again."],
-  noRun: ["A Next.js site is built before it is checked, so there is no Run here: Submit builds it and does every check."],
+  noRun: ["Submit builds your site on our server, opens it in a browser and does every check. That takes up to a minute, so there is no Run here."],
+  noRunNote: ["Submit builds your site and does these checks, and hidden ones. There is no Run for a Next.js site."],
+  buildingSite: ["Building your site, then checking it. This can take a minute."],
   // The preview
   frame: ["Preview of your page"],
   size: ["Screen size"],

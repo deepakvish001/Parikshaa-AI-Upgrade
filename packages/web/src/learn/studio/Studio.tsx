@@ -403,7 +403,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
               <BuildProblems build={building.build} run={ranBroken} onOpen={goTo} again={building.again} />
             ) : submit.isPending ? (
               <p className="ln-faint" role="status">
-                {t(SW.judging)}
+                {t(runs === "next" ? SW.buildingSite : SW.judging)}
               </p>
             ) : submit.isError ? (
               away ? (
@@ -430,7 +430,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
                 running={running}
                 changed={ranOn !== null && ranOn !== files}
                 words={words}
-                {...(judged ? { note: t(SW.serverNote), wait: `${t(SW.serverRunning)}${judgedRun.ahead === null ? "" : ` ${judgedRun.ahead === 0 ? t(SW.aheadNone) : fill(t(SW.ahead), { n: judgedRun.ahead })}`}` } : runs === "next" ? { note: t(SW.noRun) } : {})}
+                {...(judged ? { note: t(SW.serverNote), wait: `${t(SW.serverRunning)}${judgedRun.ahead === null ? "" : ` ${judgedRun.ahead === 0 ? t(SW.aheadNone) : fill(t(SW.ahead), { n: judgedRun.ahead })}`}` } : runs === "next" ? { note: t(SW.noRunNote) } : {})}
               />
             )}
           </div>

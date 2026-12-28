@@ -229,6 +229,9 @@ describe("Learn's settings (0097)", () => {
 });
 
 describe("topicsToRead", () => {
+  it("spells the names of the web as they are spelt", () => {
+    expect(topicsToRead({ slug: "web-a", tags: ["typescript", "mongodb", "nextjs", "node", "jwt", "css", "status-codes"] }, [])).toEqual(["TypeScript", "MongoDB", "Next.js", "Node.js", "JWT", "CSS", "Status codes"]);
+  });
   it("names a problem's topics, staff's patterns first, and never a stage, a type or a language", () => {
     const read = (tags: readonly string[], patterns = DEFAULT_PATTERNS) => topicsToRead({ tags }, patternsOfTags(tags, patterns));
     expect(read(["s1", "arrays", "64-bit", "two-pointers", "java", "long-long"])).toEqual(["Two pointers", "Arrays"]);

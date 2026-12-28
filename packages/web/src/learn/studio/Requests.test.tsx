@@ -218,7 +218,8 @@ describe("a problem with a server side in Code Studio", () => {
     const files = [{ path: "app/page.tsx", content: "export default function Page() { return null; }\n" }, { path: "app/layout.tsx", content: "export default function Layout({ children }: { children: React.ReactNode }) { return children; }\n" }];
     api.routes[`GET ${PATH}`] = () => ({ body: problem({ runs: "next", entry: "app/page.tsx", allowNew: false, files }) });
     renderLearn();
-    expect((await screen.findAllByText(/there is no Run here: Submit builds it/, {}, { timeout: 15_000 })).length).toBe(2);
+    expect(await screen.findByText(/Submit builds your site on our server/, {}, { timeout: 15_000 })).toBeTruthy();
+    expect(screen.getByText(/There is no Run for a Next.js site/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Run" })).toBeNull();
     expect(screen.getByRole("button", { name: "Submit" })).toBeTruthy();
     expect(screen.queryByTitle("Preview of your page")).toBeNull();

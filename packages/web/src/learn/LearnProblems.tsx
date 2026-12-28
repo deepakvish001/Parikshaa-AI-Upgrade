@@ -92,8 +92,8 @@ export const PB = {
   // ML Problems and Web Problems
   mlSub: ["Machine learning and AI, built by hand: from your first array to research papers. {n} problems so far."],
   mlSubNone: ["Machine learning and AI, built by hand: from your first array to research papers."],
-  webSub: ["Pages and parts of pages to build and test. {n} problems so far."],
-  webSubNone: ["Pages and parts of pages to build and test: HTML, CSS and JavaScript."],
+  webSub: ["Pages, components, servers and whole sites to build and mend. {n} problems so far."],
+  webSubNone: ["Pages, components, servers and whole sites to build and mend."],
   mlNoneTitle: ["The first ML problems are being written"],
   mlNoneBody: ["Above is the whole path, stage by stage. Each stage opens here once its problems have been checked."],
   webNoneTitle: ["No web problems yet"],

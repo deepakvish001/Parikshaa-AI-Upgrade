@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { CoursePart, ProblemSummary } from "../practice/client.ts";
 import { Bar, toneAt, toneClass } from "./box.tsx";
-import { lookOf, type Look } from "./catalog-look.ts";
+import { lookOf, webStageLook, type Look } from "./catalog-look.ts";
 import type { CourseProblem } from "./course-order.ts";
 import { art } from "./page-head.tsx";
 import { count } from "./page-kit.tsx";
@@ -51,6 +51,9 @@ export interface PathStage {
   readonly done: number;
 }
 
+const lookOfStage = (part: CoursePart, at: number): Look =>
+  part.id?.startsWith("W") === true && part.stage !== null ? webStageLook(part.stage) : { ...lookOf({ slug: part.track ?? "", group: "ml", codeLang: null }), ...(part.track === undefined ? { tone: toneAt(at) } : {}) };
+
 /** The stages and chapters the API lists, with how many of `all` each has and how many the learner solved. */
 export function stagesOfParts(parts: readonly CoursePart[], all: readonly ProblemSummary[]): readonly PathStage[] {
   const tally = new Map<number, { n: number; done: number }>();
@@ -65,7 +68,7 @@ export function stagesOfParts(parts: readonly CoursePart[], all: readonly Proble
   for (const part of parts) {
     if (part.id === undefined || part.stage === null) continue;
     let stage = stages.at(-1);
-    if (stage === undefined || stage.id !== part.id) stages.push((stage = { key: part.id.toLowerCase(), id: part.id, title: part.stage, lang: part.lang, look: { ...lookOf({ slug: part.track ?? "", group: "ml", codeLang: null }), ...(part.track === undefined ? { tone: toneAt(stages.length) } : {}) }, chapters: [], n: 0, done: 0 }));
+    if (stage === undefined || stage.id !== part.id) stages.push((stage = { key: part.id.toLowerCase(), id: part.id, title: part.stage, lang: part.lang, look: lookOfStage(part, stages.length), chapters: [], n: 0, done: 0 }));
     const { n, done } = tally.get(part.index) ?? { n: 0, done: 0 };
     stage.chapters.push({ index: part.index, title: part.title, lang: part.lang, n, done });
     stage.n += n;
