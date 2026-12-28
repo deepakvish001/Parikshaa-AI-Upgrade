@@ -1,0 +1,698 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-closed-kitchen",
+  "version": 1,
+  "title": "The closed kitchen",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "middleware"
+    ],
+    "patterns": [
+      "middleware-order",
+      "not-found-at-the-end"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea that a middleware's place in the file decides what it sees is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Middleware and its order",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Express goes through the file from the top. Where must a function stand to stop an order, and where to see only what no route has taken?",
+    "One function above the order routes looks at the kitchen and either answers or passes the request on. Another one below all routes always answers.",
+    "Give the first one the address `/orders` and let it look at the method; after the 503 it must stop. The second needs no address at all."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "kitchen.js",
+        "content": {
+          "$file": "start/kitchen.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "answers-and-goes-on",
+      "why": "Sends the 503 but passes the request on as well, so the refused order is kept.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/answers-and-goes-on/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-post",
+      "why": "Refuses every POST while closed, so the kitchen can never be opened again.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/every-post/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-route-only",
+      "why": "Guards only `POST /orders`, so an extra roti is still added while the kitchen is closed.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/first-route-only/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-found-for-get",
+      "why": "Gives its own 404 only to GET, so a wrong address with another method still gets HTML.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/not-found-for-get/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "closed",
+      "hidden": false,
+      "title": {
+        "en": "A closed kitchen takes no order",
+        "hg": "Band kitchen order nahi leta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/kitchen/close"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "name": "Sameer Tambe",
+            "rotis": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The kitchen is closed"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Neha Gokhale",
+              "rotis": 4
+            }
+          ],
+          "say": {
+            "en": "The order was refused with 503, but GET /orders does not show the old list.",
+            "hg": "Order ko 503 se mana kiya gaya, par GET /orders purani list nahi dikhata."
+          }
+        }
+      ]
+    },
+    {
+      "id": "open-again",
+      "hidden": false,
+      "title": {
+        "en": "Open, closed and open again",
+        "hg": "Khula, band aur phir khula"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "name": "Sameer Tambe",
+            "rotis": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "name": "Sameer Tambe",
+            "rotis": 5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/kitchen/close"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/kitchen/open"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "name": "Ruta Salvi",
+            "rotis": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 3
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Neha Gokhale",
+            "Sameer Tambe",
+            "Ruta Salvi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-route",
+      "hidden": false,
+      "title": {
+        "en": "An address that nobody has",
+        "hg": "Aisa address jo kisi ka nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/menus?day=2"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing at GET /menus?day=2"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Neha Gokhale",
+              "rotis": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extra-roti",
+      "hidden": true,
+      "title": {
+        "en": "An extra roti while closed",
+        "hg": "Band kitchen me extra roti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/1/extra-roti"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.rotis",
+          "is": 5
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/kitchen/close"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/1/extra-roti"
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The kitchen is closed"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "rotis": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The kitchen is closed"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/1/extra-dal"
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The kitchen is closed"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Neha Gokhale",
+              "rotis": 5
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/kitchen/open"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/1/extra-roti"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.rotis",
+          "is": 6
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/1/extra-dal"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing at POST /orders/1/extra-dal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-methods",
+      "hidden": true,
+      "title": {
+        "en": "Wrong addresses with other methods",
+        "hg": "Doosre methods ke saath galat address"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/orders/1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing at DELETE /orders/1"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/order",
+          "json": {
+            "name": "Sameer Tambe",
+            "rotis": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing at POST /order"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/kitchen/open"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing at GET /kitchen/open"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/9/extra-roti"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such order"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "name": "Ruta Salvi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "An order needs a name and rotis"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Neha Gokhale",
+              "rotis": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closed-in-the-morning",
+      "hidden": true,
+      "title": {
+        "en": "A kitchen that is closed at the start",
+        "hg": "Kitchen jo shuru se band hai"
+      },
+      "files": {
+        "kitchen.js": "export const kitchen = { open: false };\nexport const orders = [\n  { id: 1, name: \"Parvez Attar\", rotis: 3 },\n  { id: 2, name: \"Gauri Phadke\", rotis: 7 },\n];\n\nexport function addOrder(name, rotis) {\n  const order = { id: orders.length + 1, name, rotis };\n  orders.push(order);\n  return order;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "name": "Sameer Tambe",
+            "rotis": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The kitchen is closed"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tiffins"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing at GET /tiffins"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/kitchen/close"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing at PUT /kitchen/close"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Parvez Attar",
+            "Gauri Phadke"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/kitchen/open"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "name": "Sameer Tambe",
+            "rotis": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "name": "Sameer Tambe",
+            "rotis": 5
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Band kitchen",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Express file ko upar se neeche dekhta hai. Order rokne wala function kahan hona chahiye, aur sirf wo request dekhne wala kahan jo kisi route ne nahi li?",
+        "Order wale routes ke upar ek function kitchen ko dekhta hai, aur ya to jawab deta hai ya request aage bhejta hai. Sab routes ke neeche doosra function hamesha jawab deta hai.",
+        "Pehle function ko address `/orders` do aur use method dekhne do; 503 ke baad use rukna hai. Doosre ko kisi address ki zaroorat nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

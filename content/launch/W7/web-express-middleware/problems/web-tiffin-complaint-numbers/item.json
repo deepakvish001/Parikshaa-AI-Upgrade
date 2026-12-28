@@ -1,0 +1,594 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-complaint-numbers",
+  "version": 1,
+  "title": "Complaint numbers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "middleware"
+    ],
+    "patterns": [
+      "request-id",
+      "res-locals"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a request id kept with its request is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Middleware and its order",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The number is needed for the header of every answer and again in the JSON. Make it once, before anything else sees the request.",
+    "Between the top of the file and the route, other requests come in. Keep the number in a place that belongs to this request, not in a variable of the file.",
+    "One function above all others, the reading of the body too: make the text, keep it in `res.locals`, set the header, pass the request on. The routes read it from there."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-shared-variable",
+      "why": "Keeps the number in a variable of the file, so two complaints at the same moment get one number.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-shared-variable/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "put-on-every-answer",
+      "why": "Adds the number of the present request to every JSON, so a complaint read later does not show the number it was made with.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/put-on-every-answer/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-for-the-day",
+      "why": "Makes the number once when the server starts, so all requests share it.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-for-the-day/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-the-body",
+      "why": "Gives the number after the body is read, so the answer to broken JSON has none.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/after-the-body/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-complaint",
+      "hidden": false,
+      "title": {
+        "en": "A complaint with its number",
+        "hg": "Ek complaint apne number ke saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "json": {
+            "about": "The dal was cold"
+          },
+          "save": {
+            "mine": "header:x-request-id"
+          },
+          "say": {
+            "en": "This request got no answer with the header X-Request-Id.",
+            "hg": "Is request ko header X-Request-Id wala jawab nahi mila."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "has": {
+            "id": 1,
+            "about": "The dal was cold"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "is": "{{mine}}",
+          "say": {
+            "en": "The requestId in the JSON is not the text of the header X-Request-Id of the same answer.",
+            "hg": "JSON ka requestId wo text nahi hai jo usi jawab ke header X-Request-Id me hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "errors",
+      "hidden": false,
+      "title": {
+        "en": "The number in the errors",
+        "hg": "Errors me number"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/complaints/8",
+          "save": {
+            "a": "header:x-request-id"
+          },
+          "say": {
+            "en": "This request got no answer with the header X-Request-Id.",
+            "hg": "Is request ko header X-Request-Id wala jawab nahi mila."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such complaint",
+            "requestId": "{{a}}"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "json": {},
+          "save": {
+            "b": "header:x-request-id"
+          },
+          "say": {
+            "en": "This request got no answer with the header X-Request-Id.",
+            "hg": "Is request ko header X-Request-Id wala jawab nahi mila."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "What went wrong?",
+            "requestId": "{{b}}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "not": "{{a}}",
+          "say": {
+            "en": "Two requests got the same number.",
+            "hg": "Do requests ko ek hi number mila."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/complaint",
+          "save": {
+            "c": "header:x-request-id"
+          },
+          "say": {
+            "en": "This request got no answer with the header X-Request-Id.",
+            "hg": "Is request ko header X-Request-Id wala jawab nahi mila."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing here",
+            "requestId": "{{c}}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "not": "{{a}}",
+          "say": {
+            "en": "Two requests got the same number.",
+            "hg": "Do requests ko ek hi number mila."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "not": "{{b}}",
+          "say": {
+            "en": "Two requests got the same number.",
+            "hg": "Do requests ko ek hi number mila."
+          }
+        }
+      ]
+    },
+    {
+      "id": "read-later",
+      "hidden": false,
+      "title": {
+        "en": "A complaint that is read later",
+        "hg": "Complaint jo baad me padhi jaati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "json": {
+            "about": "The lid was open"
+          },
+          "save": {
+            "made": "header:x-request-id"
+          },
+          "say": {
+            "en": "This request got no answer with the header X-Request-Id.",
+            "hg": "Is request ko header X-Request-Id wala jawab nahi mila."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "is": "{{made}}",
+          "say": {
+            "en": "The requestId in the JSON is not the text of the header X-Request-Id of the same answer.",
+            "hg": "JSON ka requestId wo text nahi hai jo usi jawab ke header X-Request-Id me hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/complaints/1",
+          "save": {
+            "read": "header:x-request-id"
+          },
+          "say": {
+            "en": "This request got no answer with the header X-Request-Id.",
+            "hg": "Is request ko header X-Request-Id wala jawab nahi mila."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.about",
+          "is": "The lid was open"
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "is": "{{made}}",
+          "say": {
+            "en": "The complaint is not kept with the number of the request that made it.",
+            "hg": "Complaint us request ke number ke saath nahi rakhi gayi jisne use banaya tha."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "not": "{{read}}",
+          "say": {
+            "en": "Two requests got the same number.",
+            "hg": "Do requests ko ek hi number mila."
+          }
+        }
+      ]
+    },
+    {
+      "id": "at-once",
+      "hidden": true,
+      "title": {
+        "en": "Three complaints at the same moment",
+        "hg": "Teen complaints ek hi pal me"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/complaints",
+              "json": {
+                "about": "No pickle"
+              },
+              "save": {
+                "a": "header:x-request-id"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/complaints",
+              "json": {
+                "about": "Two rotis less"
+              },
+              "save": {
+                "b": "header:x-request-id"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/complaints",
+              "json": {
+                "about": "The dabba leaks"
+              },
+              "save": {
+                "c": "header:x-request-id"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "is": "{{a}}",
+          "say": {
+            "en": "The requestId in the JSON is not the text of the header X-Request-Id of the same answer.",
+            "hg": "JSON ka requestId wo text nahi hai jo usi jawab ke header X-Request-Id me hai."
+          },
+          "of": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "is": "{{b}}",
+          "say": {
+            "en": "The requestId in the JSON is not the text of the header X-Request-Id of the same answer.",
+            "hg": "JSON ka requestId wo text nahi hai jo usi jawab ke header X-Request-Id me hai."
+          },
+          "of": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "is": "{{c}}",
+          "say": {
+            "en": "The requestId in the JSON is not the text of the header X-Request-Id of the same answer.",
+            "hg": "JSON ka requestId wo text nahi hai jo usi jawab ke header X-Request-Id me hai."
+          },
+          "of": 2
+        },
+        {
+          "expect": "json",
+          "of": 0,
+          "at": "$.about",
+          "is": "No pickle"
+        },
+        {
+          "expect": "json",
+          "of": 2,
+          "at": "$.about",
+          "is": "The dabba leaks"
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "not": "{{a}}",
+          "say": {
+            "en": "Two requests got the same number.",
+            "hg": "Do requests ko ek hi number mila."
+          },
+          "of": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "not": "{{b}}",
+          "say": {
+            "en": "Two requests got the same number.",
+            "hg": "Do requests ko ek hi number mila."
+          },
+          "of": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "not": "{{a}}",
+          "say": {
+            "en": "Two requests got the same number.",
+            "hg": "Do requests ko ek hi number mila."
+          },
+          "of": 2
+        }
+      ]
+    },
+    {
+      "id": "broken-body",
+      "hidden": true,
+      "title": {
+        "en": "A body that is broken JSON",
+        "hg": "Body jiska JSON toota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "body": "{\"about\": \"Too salty\"",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "save": {
+            "broken": "header:x-request-id"
+          },
+          "say": {
+            "en": "This request got no answer with the header X-Request-Id.",
+            "hg": "Is request ko header X-Request-Id wala jawab nahi mila."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "json": {
+            "about": "Too salty"
+          },
+          "save": {
+            "next": "header:x-request-id"
+          },
+          "say": {
+            "en": "This request got no answer with the header X-Request-Id.",
+            "hg": "Is request ko header X-Request-Id wala jawab nahi mila."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "is": "{{next}}",
+          "say": {
+            "en": "The requestId in the JSON is not the text of the header X-Request-Id of the same answer.",
+            "hg": "JSON ka requestId wo text nahi hai jo usi jawab ke header X-Request-Id me hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.requestId",
+          "not": "{{broken}}",
+          "say": {
+            "en": "Two requests got the same number.",
+            "hg": "Do requests ko ek hi number mila."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.about",
+          "is": "Too salty"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/complaints/1",
+          "save": {
+            "gone": "header:x-request-id"
+          },
+          "say": {
+            "en": "This request got no answer with the header X-Request-Id.",
+            "hg": "Is request ko header X-Request-Id wala jawab nahi mila."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing here",
+            "requestId": "{{gone}}"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Complaint ke number",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Number har jawab ke header me chahiye aur phir JSON me bhi. Use ek baar banao, isse pehle ki koi aur request ko dekhe.",
+        "File ke top se route tak pahunchne ke beech doosri requests aa jaati hain. Number aisi jagah rakho jo isi request ki ho, file ke variable me nahi.",
+        "Sabse upar ek function, body padhne se bhi pehle: text banao, use `res.locals` me rakho, header set karo, request aage bhejo. Routes wahin se padhte hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
