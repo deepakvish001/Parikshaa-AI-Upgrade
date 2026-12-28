@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-parcel-check-stop-early",
+  "version": 1,
+  "title": "Stop checking when it is settled",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "early-exit",
+      "additive-model",
+      "error-bound"
+    ],
+    "patterns": [
+      "suffix-bounds",
+      "cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of evaluating an additive model only until the remaining terms cannot change the sign.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Faster and cheaper",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m k start`. Then come `m` lines with the `k` points of each question, and `n` lines with the `m` answers of each parcel.",
+  "output_format": "For every case two lines: the `n` decisions, then the `n` numbers of questions asked.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, 1 ≤ m ≤ 200, 1 ≤ k ≤ 10`\n- `the sum of n * m over all cases ≤ 300000`\n- `-1000000 ≤ points ≤ 1000000`\n- `-1000000000 ≤ start ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "the sum of n * m over all cases is at most 300000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "answer",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one parcel and one question. A parcel settled at once has 0 questions.",
+    "ties": "A score of exactly 0 means 1. With equal spread the question with the smaller index goes first.",
+    "floating": "Every number is whole, so nothing is rounded."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-limit-on-both-sides.py"
+      },
+      "expect": "WA",
+      "why": "Bounds the rest by the sum of its largest absolute points on both sides, which is safe but stops too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-orders-by-largest-points.py"
+      },
+      "expect": "WA",
+      "why": "Asks first the question with the largest absolute points; a question that always gives 900 comes early and settles nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-on-at-exactly-zero.py"
+      },
+      "expect": "WA",
+      "why": "Wants the lowest possible score to be above 0, although a score of exactly 0 already means 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-asks-one.py"
+      },
+      "expect": "WA",
+      "why": "Never checks before the first question, so a parcel settled by the start value still costs one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3 3 -1\n0 1 1\n-5 5 0\n2 -4 0\n0 1 1\n1 0 0\n1 2 0\n",
+          "expected": "1 0 1\n1 1 2\n",
+          "explanation": "The spreads are 1, 10 and 6, so the order is 1, 2, 0. Parcel 0 reaches 4 and the rest can take away 4 at most: exactly 0 is still 1. Parcel 1 falls to -6 and can gain only 3. Parcel 2 stays at -1, then reaches 1, and the last question cannot take anything away."
+        },
+        {
+          "input": "1\n2 2 2 10\n1 -2\n3 -4\n0 0\n1 1\n",
+          "expected": "1 1\n0 0\n",
+          "explanation": "Even the worst answers take away only 6 from the start of 10, so no question is needed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0\n-1\n0\n",
+          "note": "one question with one possible answer"
+        },
+        {
+          "input": "1\n2 1 2 0\n-1 0\n0\n1\n",
+          "note": "one question that decides"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 1000000\n-1000000 1000000\n1000000 -1000000\n0 0\n0 1\n",
+          "note": "largest points and start"
+        },
+        {
+          "input": "1\n3 2 3 -1000000000\n1 2 3\n1000000 0 -1000000\n0 0\n1 1\n2 2\n",
+          "note": "the start is far below everything"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 -3\n1 0\n1 0\n1 0\n0 0 0\n0 0 1\n",
+          "note": "exactly zero in the end after every question"
+        },
+        {
+          "input": "1\n3 3 2 -900\n900 900\n-3 3\n-2 2\n0 0 0\n0 1 1\n1 0 0\n",
+          "note": "a constant question with large points must come last"
+        },
+        {
+          "input": "1\n4 4 2 1\n4 -2\n-3 3\n0 6\n2 -4\n0 0 0 0\n1 1 1 1\n0 1 0 1\n1 0 1 0\n",
+          "note": "equal spreads: index order decides how many are asked"
+        },
+        {
+          "input": "1\n2 3 1 -5\n2\n3\n0\n0 0 0\n0 0 0\n",
+          "note": "all questions constant: settled before the first"
+        },
+        {
+          "input": "1\n2 3 3 0\n0 1 -1\n9 -9 0\n4 -4 0\n2 0 1\n1 2 0\n",
+          "note": "answers stand by question index and not by asking order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          5,
+          3,
+          "shift"
+        ],
+        [
+          13,
+          30,
+          6,
+          4,
+          3,
+          "sure"
+        ],
+        [
+          14,
+          40,
+          8,
+          7,
+          4,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          8,
+          7,
+          2,
+          "shift"
+        ],
+        [
+          16,
+          40,
+          10,
+          9,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          6000,
+          50,
+          10,
+          "full"
+        ],
+        [
+          22,
+          6,
+          1000,
+          50,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1500,
+          200,
+          8,
+          "shifted"
+        ],
+        [
+          32,
+          1,
+          20000,
+          15,
+          2,
+          "even"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What the questions still to come can add at least and at most depends only on how many have been asked, not on the parcel.",
+    "Put the questions in order, then find for every step the sum of the smallest points of the rest and the sum of the largest. Both are running sums from the back, with a 0 at the end.",
+    "For all parcels at once: the running score after 0, 1, …, `m` questions is a table of shape `(n, m + 1)`. Compare every column with its two limits. The first true place in a row is the number of questions."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n m^2)",
+      "space": "O(m)",
+      "summary": "For every parcel ask one question at a time and add up the smallest and largest points of all the remaining questions again at each step."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m k + m log m + n m)",
+      "space": "O(n m)",
+      "summary": "Order the questions by spread, sum the smallest and largest points from the back once, and compare the running scores of all parcels with these two limits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A funnel over the number of questions asked. Its middle line is the score so far, its edges are the highest and lowest score still possible. The funnel narrows with each question, and asking stops when it lies wholly on one side of zero. Controls change the parcel and the order.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"who","kind":"choice","label":{"en":"Parcel","hi-Latn":"Parcel"},"values":["A","B"],"start":0},{"id":"how","kind":"choice","label":{"en":"Order of questions","hi-Latn":"Sawaalon ka kram"},"values":["as given","spread"],"start":1}],"marks":[{"type":"segments","pairs":[[0,0,8,0]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0,-24,0,25]],"tone":"second"},{"type":"dots","points":[[0,-3]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-23,1,24]],"tone":"second"},{"type":"line","points":[[0,25],[1,24]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-23]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-2]],"tone":"main"},{"type":"dots","points":[[1,-2]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-23,1,24],[2,-23,2,22]],"tone":"second"},{"type":"line","points":[[0,25],[1,24],[2,22]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-23],[2,-23]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-2],[2,-3]],"tone":"main"},{"type":"dots","points":[[2,-3]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-23,1,24],[2,-23,2,22],[3,-14,3,14]],"tone":"second"},{"type":"line","points":[[0,25],[1,24],[2,22],[3,14]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-23],[2,-23],[3,-14]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-2],[2,-3],[3,-2]],"tone":"main"},{"type":"dots","points":[[3,-2]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-23,1,24],[2,-23,2,22],[3,-14,3,14],[4,-13,4,13]],"tone":"second"},{"type":"line","points":[[0,25],[1,24],[2,22],[3,14],[4,13]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-23],[2,-23],[3,-14],[4,-13]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-2],[2,-3],[3,-2],[4,2]],"tone":"main"},{"type":"dots","points":[[4,2]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-23,1,24],[2,-23,2,22],[3,-14,3,14],[4,-13,4,13],[5,-13,5,8]],"tone":"second"},{"type":"line","points":[[0,25],[1,24],[2,22],[3,14],[4,13],[5,8]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-23],[2,-23],[3,-14],[4,-13],[5,-13]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-2],[2,-3],[3,-2],[4,2],[5,-1]],"tone":"main"},{"type":"dots","points":[[5,-1]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-23,1,24],[2,-23,2,22],[3,-14,3,14],[4,-13,4,13],[5,-13,5,8],[6,-7,6,2]],"tone":"second"},{"type":"line","points":[[0,25],[1,24],[2,22],[3,14],[4,13],[5,8],[6,2]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-23],[2,-23],[3,-14],[4,-13],[5,-13],[6,-7]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-2],[2,-3],[3,-2],[4,2],[5,-1],[6,-1]],"tone":"main"},{"type":"dots","points":[[6,-1]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-23,1,24],[2,-23,2,22],[3,-14,3,14],[4,-13,4,13],[5,-13,5,8],[6,-7,6,2],[7,-7,7,-1]],"tone":"second"},{"type":"line","points":[[0,25],[1,24],[2,22],[3,14],[4,13],[5,8],[6,2],[7,-1]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-23],[2,-23],[3,-14],[4,-13],[5,-13],[6,-7],[7,-7]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-2],[2,-3],[3,-2],[4,2],[5,-1],[6,-1],[7,-3]],"tone":"main"},{"type":"dots","points":[[7,-3]],"tone":"good","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-15,1,17]],"tone":"second"},{"type":"line","points":[[0,25],[1,17]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-15]],"tone":"second"},{"type":"segments","pairs":[[0,-24,0,25],[1,-15,1,17],[2,-9,2,11]],"tone":"second"},{"type":"line","points":[[0,25],[1,17],[2,11]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-15],[2,-9]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-2],[2,-2]],"tone":"main"},{"type":"dots","points":[[2,-2]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-15,1,17],[2,-9,2,11],[3,-9,3,5]],"tone":"second"},{"type":"line","points":[[0,25],[1,17],[2,11],[3,5]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-15],[2,-9],[3,-9]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-2],[2,-2],[3,-6]],"tone":"main"},{"type":"dots","points":[[3,-6]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-15,1,17],[2,-9,2,11],[3,-9,3,5],[4,-9,4,0]],"tone":"second"},{"type":"line","points":[[0,25],[1,17],[2,11],[3,5],[4,0]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-15],[2,-9],[3,-9],[4,-9]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-2],[2,-2],[3,-6],[4,-9]],"tone":"main"},{"type":"dots","points":[[4,-9]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-15,1,17],[2,-9,2,11],[3,-9,3,5],[4,-9,4,0],[5,-9,5,-3]],"tone":"second"},{"type":"line","points":[[0,25],[1,17],[2,11],[3,5],[4,0],[5,-3]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-15],[2,-9],[3,-9],[4,-9],[5,-9]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-2],[2,-2],[3,-6],[4,-9],[5,-11]],"tone":"main"},{"type":"dots","points":[[5,-11]],"tone":"good","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-24,1,23]],"tone":"second"},{"type":"line","points":[[0,25],[1,23]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-24]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-3]],"tone":"main"},{"type":"dots","points":[[1,-3]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-24,1,23],[2,-23,2,22]],"tone":"second"},{"type":"line","points":[[0,25],[1,23],[2,22]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-24],[2,-23]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-3],[2,-3]],"tone":"main"},{"type":"segments","pairs":[[0,-24,0,25],[1,-24,1,23],[2,-23,2,22],[3,-23,3,5]],"tone":"second"},{"type":"line","points":[[0,25],[1,23],[2,22],[3,5]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-24],[2,-23],[3,-23]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-3],[2,-3],[3,-11]],"tone":"main"},{"type":"dots","points":[[3,-11]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-24,1,23],[2,-23,2,22],[3,-23,3,5],[4,-21,4,5]],"tone":"second"},{"type":"line","points":[[0,25],[1,23],[2,22],[3,5],[4,5]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-24],[2,-23],[3,-23],[4,-21]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-3],[2,-3],[3,-11],[4,-6]],"tone":"main"},{"type":"dots","points":[[4,-6]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-24,1,23],[2,-23,2,22],[3,-23,3,5],[4,-21,4,5],[5,-16,5,5]],"tone":"second"},{"type":"line","points":[[0,25],[1,23],[2,22],[3,5],[4,5],[5,5]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-24],[2,-23],[3,-23],[4,-21],[5,-16]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-3],[2,-3],[3,-11],[4,-6],[5,-4]],"tone":"main"},{"type":"dots","points":[[5,-4]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-24,1,23],[2,-23,2,22],[3,-23,3,5],[4,-21,4,5],[5,-16,5,5],[6,-16,6,-7]],"tone":"second"},{"type":"line","points":[[0,25],[1,23],[2,22],[3,5],[4,5],[5,5],[6,-7]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-24],[2,-23],[3,-23],[4,-21],[5,-16],[6,-16]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-3],[2,-3],[3,-11],[4,-6],[5,-4],[6,-10]],"tone":"main"},{"type":"dots","points":[[6,-10]],"tone":"good","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-24,1,8]],"tone":"second"},{"type":"line","points":[[0,25],[1,8]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-11]],"tone":"main"},{"type":"dots","points":[[1,-11]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-24,0,25],[1,-24,1,8],[2,-24,2,-4]],"tone":"second"},{"type":"line","points":[[0,25],[1,8],[2,-4]],"tone":"second"},{"type":"line","points":[[0,-24],[1,-24],[2,-24]],"tone":"second"},{"type":"line","points":[[0,-3],[1,-11],[2,-17]],"tone":"main"},{"type":"dots","points":[[2,-17]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Nothing asked yet: score -3. It can still end from -24 to 25. Zero is inside: ask on.","hi-Latn":"Abhi kuch nahi poocha: score -3. Ant -24 se 25 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,1,2],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-3","tone":"main"},{"label":"Asked","value":"0 of 8","tone":"mute"}]},{"caption":{"en":"Question 0 gives 1: score -2. It can still end from -23 to 24. Zero is inside: ask on.","hi-Latn":"Sawaal 0 se 1 mile: score -2. Ant -23 se 24 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,3,4,5,6,7],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["good","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-2","tone":"main"},{"label":"Asked","value":"1 of 8","tone":"mute"}]},{"caption":{"en":"Question 1 gives -1: score -3. It can still end from -23 to 22. Zero is inside: ask on.","hi-Latn":"Sawaal 1 se -1 mile: score -3. Ant -23 se 22 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,8,9,10,11,12],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["good","good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-3","tone":"main"},{"label":"Asked","value":"2 of 8","tone":"mute"}]},{"caption":{"en":"Question 2 gives 1: score -2. It can still end from -14 to 14. Zero is inside: ask on.","hi-Latn":"Sawaal 2 se 1 mile: score -2. Ant -14 se 14 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,13,14,15,16,17],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["good","good","good","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-2","tone":"main"},{"label":"Asked","value":"3 of 8","tone":"mute"}]},{"caption":{"en":"Question 3 gives 4: score 2. It can still end from -13 to 13. Zero is inside: ask on.","hi-Latn":"Sawaal 3 se 4 mile: score 2. Ant -13 se 13 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,18,19,20,21,22],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["good","good","good","good","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"2","tone":"main"},{"label":"Asked","value":"4 of 8","tone":"mute"}]},{"caption":{"en":"Question 4 gives -3: score -1. It can still end from -13 to 8. Zero is inside: ask on.","hi-Latn":"Sawaal 4 se -3 mile: score -1. Ant -13 se 8 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,23,24,25,26,27],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["good","good","good","good","good","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-1","tone":"main"},{"label":"Asked","value":"5 of 8","tone":"mute"}]},{"caption":{"en":"Question 5 gives 0: score -1. It can still end from -7 to 2. Zero is inside: ask on.","hi-Latn":"Sawaal 5 se 0 mile: score -1. Ant -7 se 2 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,28,29,30,31,32],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["good","good","good","good","good","good","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-1","tone":"main"},{"label":"Asked","value":"6 of 8","tone":"mute"}]},{"caption":{"en":"Question 6 gives -2: score -3. It can still end from -7 to -1. Settled: 0 after 7 questions.","hi-Latn":"Sawaal 6 se -2 mile: score -3. Ant -7 se -1 tak ho sakta hai. Tay ho gaya: 7 sawaalon ke baad 0."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,33,34,35,36,37],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["good","good","good","good","good","good","good","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-3","tone":"main"},{"label":"Asked","value":"7 of 8","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing asked yet: score -3. It can still end from -24 to 25. Zero is inside: ask on.","hi-Latn":"Abhi kuch nahi poocha: score -3. Ant -24 se 25 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,1,2],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q2","q5","q7","q4","q6","q0","q1","q3"],"values":[17,12,6,5,3,2,2,2],"range":[0,18],"tones":["mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-3","tone":"main"},{"label":"Asked","value":"0 of 8","tone":"mute"}]},{"caption":{"en":"Question 2 gives 1: score -2. It can still end from -15 to 17. Zero is inside: ask on.","hi-Latn":"Sawaal 2 se 1 mile: score -2. Ant -15 se 17 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,38,39,40,6,7],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q2","q5","q7","q4","q6","q0","q1","q3"],"values":[17,12,6,5,3,2,2,2],"range":[0,18],"tones":["good","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-2","tone":"main"},{"label":"Asked","value":"1 of 8","tone":"mute"}]},{"caption":{"en":"Question 5 gives 0: score -2. It can still end from -9 to 11. Zero is inside: ask on.","hi-Latn":"Sawaal 5 se 0 mile: score -2. Ant -9 se 11 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,41,42,43,44,45],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q2","q5","q7","q4","q6","q0","q1","q3"],"values":[17,12,6,5,3,2,2,2],"range":[0,18],"tones":["good","good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-2","tone":"main"},{"label":"Asked","value":"2 of 8","tone":"mute"}]},{"caption":{"en":"Question 7 gives -4: score -6. It can still end from -9 to 5. Zero is inside: ask on.","hi-Latn":"Sawaal 7 se -4 mile: score -6. Ant -9 se 5 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,46,47,48,49,50],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q2","q5","q7","q4","q6","q0","q1","q3"],"values":[17,12,6,5,3,2,2,2],"range":[0,18],"tones":["good","good","good","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-6","tone":"main"},{"label":"Asked","value":"3 of 8","tone":"mute"}]},{"caption":{"en":"Question 4 gives -3: score -9. It can still end from -9 to 0. Zero is inside: ask on.","hi-Latn":"Sawaal 4 se -3 mile: score -9. Ant -9 se 0 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,51,52,53,54,55],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q2","q5","q7","q4","q6","q0","q1","q3"],"values":[17,12,6,5,3,2,2,2],"range":[0,18],"tones":["good","good","good","good","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-9","tone":"main"},{"label":"Asked","value":"4 of 8","tone":"mute"}]},{"caption":{"en":"Question 6 gives -2: score -11. It can still end from -9 to -3. Settled: 0 after 5 questions.","hi-Latn":"Sawaal 6 se -2 mile: score -11. Ant -9 se -3 tak ho sakta hai. Tay ho gaya: 5 sawaalon ke baad 0."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,56,57,58,59,60],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q2","q5","q7","q4","q6","q0","q1","q3"],"values":[17,12,6,5,3,2,2,2],"range":[0,18],"tones":["good","good","good","good","good","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-11","tone":"main"},{"label":"Asked","value":"5 of 8","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing asked yet: score -3. It can still end from -24 to 25. Zero is inside: ask on.","hi-Latn":"Abhi kuch nahi poocha: score -3. Ant -24 se 25 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,1,2],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-3","tone":"main"},{"label":"Asked","value":"0 of 8","tone":"mute"}]},{"caption":{"en":"Question 0 gives 0: score -3. It can still end from -24 to 23. Zero is inside: ask on.","hi-Latn":"Sawaal 0 se 0 mile: score -3. Ant -24 se 23 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,61,62,63,64,65],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["good","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-3","tone":"main"},{"label":"Asked","value":"1 of 8","tone":"mute"}]},{"caption":{"en":"Question 1 gives 0: score -3. It can still end from -23 to 22. Zero is inside: ask on.","hi-Latn":"Sawaal 1 se 0 mile: score -3. Ant -23 se 22 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,66,67,68,69,12],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["good","good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-3","tone":"main"},{"label":"Asked","value":"2 of 8","tone":"mute"}]},{"caption":{"en":"Question 2 gives -8: score -11. It can still end from -23 to 5. Zero is inside: ask on.","hi-Latn":"Sawaal 2 se -8 mile: score -11. Ant -23 se 5 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,70,71,72,73,74],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["good","good","good","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-11","tone":"main"},{"label":"Asked","value":"3 of 8","tone":"mute"}]},{"caption":{"en":"Question 3 gives 5: score -6. It can still end from -21 to 5. Zero is inside: ask on.","hi-Latn":"Sawaal 3 se 5 mile: score -6. Ant -21 se 5 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,75,76,77,78,79],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["good","good","good","good","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-6","tone":"main"},{"label":"Asked","value":"4 of 8","tone":"mute"}]},{"caption":{"en":"Question 4 gives 2: score -4. It can still end from -16 to 5. Zero is inside: ask on.","hi-Latn":"Sawaal 4 se 2 mile: score -4. Ant -16 se 5 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,80,81,82,83,84],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["good","good","good","good","good","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-4","tone":"main"},{"label":"Asked","value":"5 of 8","tone":"mute"}]},{"caption":{"en":"Question 5 gives -6: score -10. It can still end from -16 to -7. Settled: 0 after 6 questions.","hi-Latn":"Sawaal 5 se -6 mile: score -10. Ant -16 se -7 tak ho sakta hai. Tay ho gaya: 6 sawaalon ke baad 0."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,85,86,87,88,89],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q0","q1","q2","q3","q4","q5","q6","q7"],"values":[2,2,17,2,5,12,3,6],"range":[0,18],"tones":["good","good","good","good","good","good","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-10","tone":"main"},{"label":"Asked","value":"6 of 8","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing asked yet: score -3. It can still end from -24 to 25. Zero is inside: ask on.","hi-Latn":"Abhi kuch nahi poocha: score -3. Ant -24 se 25 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,1,2],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q2","q5","q7","q4","q6","q0","q1","q3"],"values":[17,12,6,5,3,2,2,2],"range":[0,18],"tones":["mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-3","tone":"main"},{"label":"Asked","value":"0 of 8","tone":"mute"}]},{"caption":{"en":"Question 2 gives -8: score -11. It can still end from -24 to 8. Zero is inside: ask on.","hi-Latn":"Sawaal 2 se -8 mile: score -11. Ant -24 se 8 tak ho sakta hai. Zero andar hai: aage poocho."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,90,91,63,92,93],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q2","q5","q7","q4","q6","q0","q1","q3"],"values":[17,12,6,5,3,2,2,2],"range":[0,18],"tones":["good","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-11","tone":"main"},{"label":"Asked","value":"1 of 8","tone":"mute"}]},{"caption":{"en":"Question 5 gives -6: score -17. It can still end from -24 to -4. Settled: 0 after 2 questions.","hi-Latn":"Sawaal 5 se -6 mile: score -17. Ant -24 se -4 tak ho sakta hai. Tay ho gaya: 2 sawaalon ke baad 0."},"panels":[{"type":"plot","x":[-0.3,8.3],"y":[-30,30],"marks":[0,94,95,96,97,98],"xLabel":"questions asked","yLabel":"score","title":{"en":"Score so far and possible range","hi-Latn":"Ab tak ka score aur possible range"}},{"type":"bars","names":["q2","q5","q7","q4","q6","q0","q1","q3"],"values":[17,12,6,5,3,2,2,2],"range":[0,18],"tones":["good","good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Spread, in order (green: asked)","hi-Latn":"Spread, kram mein (green: pooche)"}}],"readouts":[{"label":"Score","value":"-17","tone":"main"},{"label":"Asked","value":"2 of 8","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An additive model has many small terms and you need only the sign. When may you stop adding?",
+    "back": "Keep, for each step, the smallest and largest sum the remaining terms can give (running sums from the back). Stop when the whole range lies on one side of zero. Terms with the largest spread first make the range shrink fastest."
+  },
+  "related": [
+    "ml-parcel-photos-to-ask-first",
+    "ml-parcel-scan-small-count-board",
+    "ml-best-penalty-one-round"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Faisla pakka ho jaaye to ruk jao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n m k start` wali line se shuru hota hai. Phir `m` lines, har sawaal ke `k` points, aur `n` lines, har parcel ke `m` jawab.",
+      "output_format": "Har case ke liye do lines: `n` decisions, phir pooche gaye sawaalon ki `n` ginti.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, 1 ≤ m ≤ 200, 1 ≤ k ≤ 10`\n- `the sum of n * m over all cases ≤ 300000`\n- `-1000000 ≤ points ≤ 1000000`\n- `-1000000000 ≤ start ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek parcel aur ek sawaal hamesha hota hai. Jo parcel turant tay ho jaaye uske 0 sawaal hain.",
+        "ties": "Score theek 0 ho to 1. Spread barabar ho to chhote index wala sawaal pehle.",
+        "floating": "Har number whole hai, isliye kuch round nahi hota."
+      },
+      "hints": [
+        "Bache hue sawaal kam se kam aur zyada se zyada kitna jod sakte hain, ye sirf is par depend karta hai ki kitne pooche ja chuke hain, parcel par nahi.",
+        "Sawaalon ko kram mein rakho, phir har step ke liye bache sawaalon ke sabse chhote points ka jod aur sabse bade points ka jod nikalo. Dono peeche se running sum hain, ant mein 0.",
+        "Saare parcels ek saath: 0, 1, …, `m` sawaalon ke baad ka running score shape `(n, m + 1)` ki table hai. Har column ko uski do limits se compare karo. Row mein pehla true hi sawaalon ki ginti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har parcel ke liye ek ek sawaal poocho aur har step par saare bache sawaalon ke sabse chhote aur sabse bade points dobara jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sawaalon ko spread se lagao, sabse chhote aur sabse bade points ka jod peeche se ek baar nikalo, aur saare parcels ke running score ko in do limits se compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Spread 1, 10 aur 6 hain, isliye kram 1, 2, 0 hai. Parcel 0 ka score 4 hota hai aur baaki zyada se zyada 4 ghata sakte hain: theek 0 bhi 1 hai. Parcel 1 -6 par girta hai aur sirf 3 paa sakta hai. Parcel 2 -1 par rehta hai, phir 1 par aata hai, aur aakhri sawaal kuch ghata nahi sakta."
+            },
+            {
+              "explanation": "Sabse bure jawab bhi start ke 10 mein se sirf 6 ghatate hain, isliye koi sawaal nahi chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Pooche gaye sawaalon par ek funnel. Beech ki line ab tak ka score hai, kinaare sabse bada aur sabse chhota score hain jo abhi ho sakta hai. Har sawaal ke saath funnel patla hota hai, aur jab wo zero ke ek hi taraf ho to poochna rukta hai. Control se parcel aur kram badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Additive model mein bahut saare chhote terms hain aur tumhe sirf sign chahiye. Jodna kab rok sakte ho?",
+        "back": "Har step ke liye bache terms ka sabse chhota aur sabse bada possible jod rakho (peeche se running sum). Jab poori range zero ke ek hi taraf ho to ruk jao. Sabse bade spread wale terms pehle rakhne se range sabse jaldi chhoti hoti hai."
+      }
+    }
+  }
+}

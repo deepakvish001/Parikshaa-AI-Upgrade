@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-late-parcel-changing-list",
+  "version": 1,
+  "title": "The model that never starts again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2120,
+  "tags": {
+    "topics": [
+      "numpy",
+      "online-learning",
+      "ridge-regression",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "rank-one-update",
+      "inverse-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of keeping a ridge inverse up to date with rank-one changes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Faster and cheaper",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `d lam e`. Then come `e` lines, one an event: `add y x1 … xd`, `remove k`, `fix k y`, or `ask x1 … xd`. Each case has at least one `ask`.",
+  "output_format": "For every `ask` one line: the guess and the strangeness, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 150, 1 ≤ e ≤ 2400`\n- `the sum of d * e over all cases ≤ 360000`\n- `-5 ≤ x ≤ 5, whole numbers`\n- `-50 ≤ y ≤ 50, at most 1 decimal`\n- `0.5 ≤ lam ≤ 100, at most 1 decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.5"
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 2400,
+      "note": "the sum of d * e over all cases is at most 360000"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 2400
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no trip on the list the guess is 0 and the strangeness is the squared length of x divided by lam.",
+    "no_answer": "A removed or fixed trip is always on the list, so there is always an answer.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removes-with-a-plus.py"
+      },
+      "expect": "WA",
+      "why": "Changes the sign of the update but not the sign under the line, so the inverse after a removal is not the true one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-removed-hours.py"
+      },
+      "expect": "WA",
+      "why": "Takes the removed trip out of the inverse but leaves its hours in `b`."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-does-not-remember-the-fix.py"
+      },
+      "expect": "WA",
+      "why": "Moves `b` to the corrected hours but keeps the old hours on the list, so a later removal takes off the wrong amount."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-diagonal.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the diagonal of the inverse to save time, as if the numbers of a trip never moved together."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1.0 7\nadd 6.0 2\nask 1\nadd 0.0 1\nask 3\nremove 1\nfix 2 5.0\nask 2\n",
+          "expected": "2.400000 0.200000\n6.000000 1.500000\n5.000000 2.000000\n",
+          "explanation": "After the first trip A = 5 and b = 12, so the guess at 1 is 2.4. With the second A = 6 and b = 12. When trip 1 leaves, A = 2 and b = 0; correcting trip 2 to 5 hours makes b = 5, and the guess at 2 is 2.5 times 2."
+        },
+        {
+          "input": "1\n2 2.0 5\nask 1 1\nadd 3.0 1 0\nask 1 1\nremove 1\nask 2 0\n",
+          "expected": "0.000000 1.000000\n1.000000 0.833333\n0.000000 2.000000\n",
+          "explanation": "The empty model guesses 0 and finds (1, 1) strange by 2/2 = 1. After one trip A has 3 and 2 on its diagonal: 1/3 + 1/2. When the trip leaves, the model is empty again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.5 1\nask 5\n",
+          "note": "a question to an empty model"
+        },
+        {
+          "input": "1\n2 1.0 3\nadd 9.0 0 0\nask 1 2\nask 0 0\n",
+          "note": "a row of zeros teaches nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0.5 5\nadd 50.0 5 5 5\nadd -50.0 5 5 -5\nask 5 -5 5\nremove 1\nask 5 5 5\n",
+          "note": "largest numbers with the smallest penalty, removed again"
+        },
+        {
+          "input": "1\n2 100.0 3\nadd 50.0 -5 5\nask 5 5\nask -5 5\n",
+          "note": "the largest penalty"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0.5 6\nadd 4.0 1 2\nadd 8.0 1 2\nask 1 2\nremove 1\nask 1 2\nask 2 -1\n",
+          "note": "the same row twice, only one of them leaves"
+        },
+        {
+          "input": "1\n2 1.0 6\nadd 10.0 2 1\nadd 3.0 1 -1\nfix 1 -7.5\nremove 1\nask 1 1\nask 1 -1\n",
+          "note": "corrected and then removed: the new hours must leave"
+        },
+        {
+          "input": "1\n1 1.0 7\nadd 1.0 1\nremove 1\nadd 2.0 2\nadd 9.0 3\nremove 3\nask 1\nask -4\n",
+          "note": "numbers are not reused: trip 3 is the third added"
+        },
+        {
+          "input": "1\n2 2.5 6\nadd 5.0 3 1\nfix 1 6.0\nfix 1 6.0\nask 1 1\nfix 1 0.0\nask 1 1\n",
+          "note": "corrected twice, and to the same hours"
+        },
+        {
+          "input": "1\n3 0.5 5\nadd 6.0 1 1 1\nadd 5.0 1 1 0\nadd 1.0 0 1 1\nask 1 0 0\nask 0 1 0\n",
+          "note": "the numbers of a trip move together"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          3,
+          15,
+          "low"
+        ],
+        [
+          13,
+          30,
+          4,
+          20,
+          "same"
+        ],
+        [
+          14,
+          30,
+          4,
+          25,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          5,
+          25,
+          "low"
+        ],
+        [
+          16,
+          30,
+          6,
+          30,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          150,
+          2400,
+          "full"
+        ],
+        [
+          22,
+          4,
+          60,
+          1500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          150,
+          2400,
+          "swap"
+        ],
+        [
+          32,
+          2,
+          75,
+          2400,
+          "swap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One trip changes $A$ by a table made of a single row times itself. A change that simple should change $A^{-1}$ in a simple way too.",
+    "Let $u = A^{-1} x$. Try to write the new inverse as $A^{-1} - c \\cdot u u^\\top$ and multiply by $A + x x^\\top$ to find the number $c$. For a removal do the same with a minus.",
+    "Adding: $c = 1 / (1 + x \\cdot u)$. Removing: the inverse becomes $A^{-1} + u u^\\top / (1 - x \\cdot u)$. Fixing the hours leaves $A$ alone and moves $b$ by (new minus old) times $x$. Keep the row and hours of each trip."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d^2 + d^3) for a question",
+      "space": "O(n d)",
+      "summary": "Keep the list, and at each question build the equations from all trips on it and solve them by elimination."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d^2) for every event",
+      "space": "O(d^2 + n d)",
+      "summary": "Keep the inverse itself; a trip that joins or leaves changes it by one column times itself, and a corrected hour changes only the vector b."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Trips on a plot of distance against hours late. With each event a dot joins, leaves or moves, and the line of the model turns at once. Bars below show how strange each distance looks to the model. A control changes the penalty.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"choice","label":{"en":"Penalty","hi-Latn":"Penalty"},"values":["0.5","15"],"start":0}],"marks":[{"type":"line","points":[[0,0],[7,0]],"tone":"main"},{"type":"dots","points":[[5,0]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.4],[7,3.2]],"tone":"main"},{"type":"dots","points":[[1,1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,2.4]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.2632],[7,6.895]],"tone":"main"},{"type":"dots","points":[[1,1]],"tone":"second","big":true},{"type":"dots","points":[[2,2.5]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,5]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.7076],[7,4.228]],"tone":"main"},{"type":"dots","points":[[1,1],[2,2.5]],"tone":"second","big":true},{"type":"dots","points":[[5,3]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,3.222]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.04094],[7,8.228]],"tone":"main"},{"type":"dots","points":[[5,3]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5,6]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,5.889]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.04598],[7,8.092]],"tone":"main"},{"type":"dots","points":[[1,1],[2,2.5],[5,6]],"tone":"second","big":true},{"type":"dots","points":[[4,4.5]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,5.793]],"tone":"main","shape":"square"},{"type":"line","points":[[0,1.312],[7,4.145]],"tone":"main"},{"type":"dots","points":[[1,1],[2,2.5],[5,6],[4,4.5]],"tone":"second","big":true},{"type":"dots","points":[[6,0.5]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,3.335]],"tone":"main","shape":"square"},{"type":"line","points":[[0,1.493],[7,4.259]],"tone":"main"},{"type":"dots","points":[[1,1],[2,2.5],[5,6],[4,4.5],[6,0.5]],"tone":"second","big":true},{"type":"dots","points":[[3,3.5]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,3.468]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.04673],[7,8.093]],"tone":"main"},{"type":"dots","points":[[1,1],[2,2.5],[5,6],[4,4.5],[3,3.5]],"tone":"second","big":true},{"type":"dots","points":[[6,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5,5.794]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.03415],[7,8.127]],"tone":"main"},{"type":"dots","points":[[6,7]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,5.815]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.4927],[7,7.925]],"tone":"main"},{"type":"dots","points":[[2,2.5],[5,6],[4,4.5],[3,3.5],[6,7]],"tone":"second","big":true},{"type":"dots","points":[[1,1]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,2]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,5.802]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.5405],[7,7.919]],"tone":"main"},{"type":"dots","points":[[1,2],[5,6],[4,4.5],[3,3.5],[6,7]],"tone":"second","big":true},{"type":"dots","points":[[2,2.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5,5.811]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.1707],[7,7.967]],"tone":"main"},{"type":"dots","points":[[2,1.5]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,5.74]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.05882],[7,0.4706]],"tone":"main"},{"type":"dots","points":[[5,0.3529]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.1571],[7,2.092]],"tone":"main"},{"type":"dots","points":[[5,1.539]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.1669],[7,3.226]],"tone":"main"},{"type":"dots","points":[[5,2.352]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.187],[7,5.554]],"tone":"main"},{"type":"dots","points":[[5,4.021]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.203],[7,6.12]],"tone":"main"},{"type":"dots","points":[[5,4.43]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.2355],[7,4.043]],"tone":"main"},{"type":"dots","points":[[5,2.955]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.2748],[7,4.351]],"tone":"main"},{"type":"dots","points":[[5,3.187]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.2191],[7,6.34]],"tone":"main"},{"type":"dots","points":[[5,4.591]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.202],[7,6.955]],"tone":"main"},{"type":"dots","points":[[5,5.025]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.2496],[7,7.003]],"tone":"main"},{"type":"dots","points":[[5,5.073]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.2373],[7,6.962]],"tone":"main"},{"type":"dots","points":[[5,5.041]],"tone":"main","shape":"square"},{"type":"line","points":[[0,0.2137],[7,6.884]],"tone":"main"},{"type":"dots","points":[[5,4.978]],"tone":"main","shape":"square"}],"scenes":[{"frames":[{"caption":{"en":"The list is empty: every guess is 0. ","hi-Latn":"List khaali hai: har guess 0 hai. "},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[0,1],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2,3,3,3,3,3,3,3],"range":[0,3],"tones":["bad","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"0"},{"label":"Guess at 5","value":"0.00","tone":"main"},{"label":"Strangeness at 5","value":"52.00","tone":"second"}]},{"caption":{"en":"Trip 1 joins: distance 1, 1.0 hours late. The guess at distance 5 goes from 0.00 to 2.40.","hi-Latn":"Trip 1 aayi: distance 1, 1.0 ghante late. Distance 5 par guess 0.00 se 2.40 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[2,3,4],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.2,0.8,2.8,3,3,3,3,3],"range":[0,3],"tones":["bad","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"1"},{"label":"Guess at 5","value":"2.40","tone":"main"},{"label":"Strangeness at 5","value":"23.20","tone":"second"}]},{"caption":{"en":"Trip 2 joins: distance 2, 2.5 hours late. The guess at distance 5 goes from 2.40 to 5.00.","hi-Latn":"Trip 2 aayi: distance 2, 2.5 ghante late. Distance 5 par guess 2.40 se 5.00 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[5,6,7,8],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.158,0.4211,0.7368,2.105,3,3,3,3],"range":[0,3],"tones":["bad","main","main","bad","bad","bad","bad","bad"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"2"},{"label":"Guess at 5","value":"5.00","tone":"main"},{"label":"Strangeness at 5","value":"8.00","tone":"second"}]},{"caption":{"en":"Trip 3 joins: distance 5, 3.0 hours late. The guess at distance 5 goes from 5.00 to 3.22.","hi-Latn":"Trip 3 aayi: distance 5, 3.0 ghante late. Distance 5 par guess 5.00 se 3.22 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[9,10,11,12],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.7135,0.4211,0.2924,0.3275,0.5263,0.8889,1.415,2.105],"range":[0,3],"tones":["main","main","main","main","main","main","bad","bad"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"3"},{"label":"Guess at 5","value":"3.22","tone":"main"},{"label":"Strangeness at 5","value":"0.89","tone":"second"}]},{"caption":{"en":"Trip 3 is corrected from 3.0 to 6.0 hours. The guess at distance 5 goes from 3.22 to 5.89.","hi-Latn":"Trip 3 theek hui: 3.0 se 6.0 ghante. Distance 5 par guess 3.22 se 5.89 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[13,10,14,15,16],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.7135,0.4211,0.2924,0.3275,0.5263,0.8889,1.415,2.105],"range":[0,3],"tones":["main","main","main","main","main","main","bad","bad"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"3"},{"label":"Guess at 5","value":"5.89","tone":"main"},{"label":"Strangeness at 5","value":"0.89","tone":"second"}]},{"caption":{"en":"Trip 4 joins: distance 4, 4.5 hours late. The guess at distance 5 goes from 5.89 to 5.79.","hi-Latn":"Trip 4 aayi: distance 4, 4.5 ghante late. Distance 5 par guess 5.89 se 5.79 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[17,18,19,20],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.7126,0.4138,0.2529,0.2299,0.3448,0.5977,0.9885,1.517],"range":[0,3],"tones":["main","main","main","main","main","main","main","bad"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"4"},{"label":"Guess at 5","value":"5.79","tone":"main"},{"label":"Strangeness at 5","value":"0.60","tone":"second"}]},{"caption":{"en":"Trip 5 joins: distance 6, 0.5 hours late. The guess at distance 5 goes from 5.79 to 3.34.","hi-Latn":"Trip 5 aayi: distance 6, 0.5 ghante late. Distance 5 par guess 5.79 se 3.34 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[21,22,23,24],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.6358,0.4008,0.2505,0.185,0.2042,0.3083,0.4971,0.7707],"range":[0,3],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"5"},{"label":"Guess at 5","value":"3.34","tone":"main"},{"label":"Strangeness at 5","value":"0.31","tone":"second"}]},{"caption":{"en":"Trip 6 joins: distance 3, 3.5 hours late. The guess at distance 5 goes from 3.34 to 3.47.","hi-Latn":"Trip 6 aayi: distance 3, 3.5 ghante late. Distance 5 par guess 3.34 se 3.47 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[25,26,27,28],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.5951,0.3642,0.2179,0.1561,0.1789,0.2862,0.478,0.7545],"range":[0,3],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"6"},{"label":"Guess at 5","value":"3.47","tone":"main"},{"label":"Strangeness at 5","value":"0.29","tone":"second"}]},{"caption":{"en":"Trip 5 leaves the list (distance 6, 0.5 hours). The guess at distance 5 goes from 3.47 to 5.79.","hi-Latn":"Trip 5 list se gayi (distance 6, 0.5 ghante). Distance 5 par guess 3.47 se 5.79 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[29,30,31,32],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.6916,0.3863,0.2181,0.1869,0.2928,0.5358,0.9159,1.433],"range":[0,3],"tones":["main","main","main","main","main","main","main","bad"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"5"},{"label":"Guess at 5","value":"5.79","tone":"main"},{"label":"Strangeness at 5","value":"0.54","tone":"second"}]},{"caption":{"en":"Trip 7 joins: distance 6, 7.0 hours late. The guess at distance 5 goes from 5.79 to 5.81.","hi-Latn":"Trip 7 aayi: distance 6, 7.0 ghante late. Distance 5 par guess 5.79 se 5.81 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[33,30,34,35],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.5951,0.3642,0.2179,0.1561,0.1789,0.2862,0.478,0.7545],"range":[0,3],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"6"},{"label":"Guess at 5","value":"5.81","tone":"main"},{"label":"Strangeness at 5","value":"0.29","tone":"second"}]},{"caption":{"en":"Trip 1 is corrected from 1.0 to 2.0 hours. The guess at distance 5 goes from 5.81 to 5.80.","hi-Latn":"Trip 1 theek hui: 1.0 se 2.0 ghante. Distance 5 par guess 5.81 se 5.80 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[36,37,38,39,40],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.5951,0.3642,0.2179,0.1561,0.1789,0.2862,0.478,0.7545],"range":[0,3],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"6"},{"label":"Guess at 5","value":"5.80","tone":"main"},{"label":"Strangeness at 5","value":"0.29","tone":"second"}]},{"caption":{"en":"Trip 2 leaves the list (distance 2, 2.5 hours). The guess at distance 5 goes from 5.80 to 5.81.","hi-Latn":"Trip 2 list se gayi (distance 2, 2.5 ghante). Distance 5 par guess 5.80 se 5.81 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[41,42,43,44],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.7277,0.4574,0.2786,0.1913,0.1954,0.2911,0.4782,0.7568],"range":[0,3],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"5"},{"label":"Guess at 5","value":"5.81","tone":"main"},{"label":"Strangeness at 5","value":"0.29","tone":"second"}]},{"caption":{"en":"Trip 8 joins: distance 2, 1.5 hours late. The guess at distance 5 goes from 5.81 to 5.74.","hi-Latn":"Trip 8 aayi: distance 2, 1.5 ghante late. Distance 5 par guess 5.81 se 5.74 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[45,42,46,47],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.5951,0.3642,0.2179,0.1561,0.1789,0.2862,0.478,0.7545],"range":[0,3],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"6"},{"label":"Guess at 5","value":"5.74","tone":"main"},{"label":"Strangeness at 5","value":"0.29","tone":"second"}]}]},{"frames":[{"caption":{"en":"The list is empty: every guess is 0. ","hi-Latn":"List khaali hai: har guess 0 hai. "},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[0,1],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.06667,0.1333,0.3333,0.6667,1.133,1.733,2.467,3],"range":[0,3],"tones":["main","main","main","main","bad","bad","bad","bad"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"0"},{"label":"Guess at 5","value":"0.00","tone":"main"},{"label":"Strangeness at 5","value":"1.73","tone":"second"}]},{"caption":{"en":"Trip 1 joins: distance 1, 1.0 hours late. The guess at distance 5 goes from 0.00 to 0.35.","hi-Latn":"Trip 1 aayi: distance 1, 1.0 ghante late. Distance 5 par guess 0.00 se 0.35 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[48,3,49],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.06275,0.1176,0.298,0.6039,1.035,1.592,2.275,3],"range":[0,3],"tones":["main","main","main","main","bad","bad","bad","bad"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"1"},{"label":"Guess at 5","value":"0.35","tone":"main"},{"label":"Strangeness at 5","value":"1.59","tone":"second"}]},{"caption":{"en":"Trip 2 joins: distance 2, 2.5 hours late. The guess at distance 5 goes from 0.35 to 1.54.","hi-Latn":"Trip 2 aayi: distance 2, 2.5 ghante late. Distance 5 par guess 0.35 se 1.54 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[50,6,7,51],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.06042,0.09366,0.2296,0.4683,0.8097,1.254,1.801,2.45],"range":[0,3],"tones":["main","main","main","main","main","bad","bad","bad"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"2"},{"label":"Guess at 5","value":"1.54","tone":"main"},{"label":"Strangeness at 5","value":"1.25","tone":"second"}]},{"caption":{"en":"Trip 3 joins: distance 5, 3.0 hours late. The guess at distance 5 goes from 1.54 to 2.35.","hi-Latn":"Trip 3 aayi: distance 5, 3.0 ghante late. Distance 5 par guess 1.54 se 2.35 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[52,10,11,53],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.06032,0.063,0.1139,0.2131,0.3606,0.5563,0.8003,1.092],"range":[0,3],"tones":["main","main","main","main","main","main","main","bad"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"3"},{"label":"Guess at 5","value":"2.35","tone":"main"},{"label":"Strangeness at 5","value":"0.56","tone":"second"}]},{"caption":{"en":"Trip 3 is corrected from 3.0 to 6.0 hours. The guess at distance 5 goes from 2.35 to 4.02.","hi-Latn":"Trip 3 theek hui: 3.0 se 6.0 ghante. Distance 5 par guess 2.35 se 4.02 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[54,10,14,15,55],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.06032,0.063,0.1139,0.2131,0.3606,0.5563,0.8003,1.092],"range":[0,3],"tones":["main","main","main","main","main","main","main","bad"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"3"},{"label":"Guess at 5","value":"4.02","tone":"main"},{"label":"Strangeness at 5","value":"0.56","tone":"second"}]},{"caption":{"en":"Trip 4 joins: distance 4, 4.5 hours late. The guess at distance 5 goes from 4.02 to 4.43.","hi-Latn":"Trip 4 aayi: distance 4, 4.5 ghante late. Distance 5 par guess 4.02 se 4.43 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[56,18,19,57],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.0601,0.05517,0.08768,0.1576,0.265,0.4099,0.5921,0.8118],"range":[0,3],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"4"},{"label":"Guess at 5","value":"4.43","tone":"main"},{"label":"Strangeness at 5","value":"0.41","tone":"second"}]},{"caption":{"en":"Trip 5 joins: distance 6, 0.5 hours late. The guess at distance 5 goes from 4.43 to 2.96.","hi-Latn":"Trip 5 aayi: distance 6, 0.5 ghante late. Distance 5 par guess 4.43 se 2.96 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[58,22,23,59],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.06002,0.05012,0.06498,0.1046,0.1689,0.258,0.3719,0.5105],"range":[0,3],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"5"},{"label":"Guess at 5","value":"2.96","tone":"main"},{"label":"Strangeness at 5","value":"0.26","tone":"second"}]},{"caption":{"en":"Trip 6 joins: distance 3, 3.5 hours late. The guess at distance 5 goes from 2.96 to 3.19.","hi-Latn":"Trip 6 aayi: distance 3, 3.5 ghante late. Distance 5 par guess 2.96 se 3.19 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[60,26,27,61],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.05938,0.04762,0.05938,0.09468,0.1535,0.2359,0.3417,0.4711],"range":[0,3],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"6"},{"label":"Guess at 5","value":"3.19","tone":"main"},{"label":"Strangeness at 5","value":"0.24","tone":"second"}]},{"caption":{"en":"Trip 5 leaves the list (distance 6, 0.5 hours). The guess at distance 5 goes from 3.19 to 4.59.","hi-Latn":"Trip 5 list se gayi (distance 6, 0.5 ghante). Distance 5 par guess 3.19 se 4.59 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[62,30,31,63],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.05957,0.05106,0.0766,0.1362,0.2298,0.3574,0.5191,0.7149],"range":[0,3],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"5"},{"label":"Guess at 5","value":"4.59","tone":"main"},{"label":"Strangeness at 5","value":"0.36","tone":"second"}]},{"caption":{"en":"Trip 7 joins: distance 6, 7.0 hours late. The guess at distance 5 goes from 4.59 to 5.03.","hi-Latn":"Trip 7 aayi: distance 6, 7.0 ghante late. Distance 5 par guess 4.59 se 5.03 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[64,30,34,65],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.05938,0.04762,0.05938,0.09468,0.1535,0.2359,0.3417,0.4711],"range":[0,3],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"6"},{"label":"Guess at 5","value":"5.03","tone":"main"},{"label":"Strangeness at 5","value":"0.24","tone":"second"}]},{"caption":{"en":"Trip 1 is corrected from 1.0 to 2.0 hours. The guess at distance 5 goes from 5.03 to 5.07.","hi-Latn":"Trip 1 theek hui: 1.0 se 2.0 ghante. Distance 5 par guess 5.03 se 5.07 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[66,37,38,39,67],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.05938,0.04762,0.05938,0.09468,0.1535,0.2359,0.3417,0.4711],"range":[0,3],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"6"},{"label":"Guess at 5","value":"5.07","tone":"main"},{"label":"Strangeness at 5","value":"0.24","tone":"second"}]},{"caption":{"en":"Trip 2 leaves the list (distance 2, 2.5 hours). The guess at distance 5 goes from 5.07 to 5.04.","hi-Latn":"Trip 2 list se gayi (distance 2, 2.5 ghante). Distance 5 par guess 5.07 se 5.04 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[68,42,43,69],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.06075,0.05003,0.06313,0.1001,0.1608,0.2454,0.3538,0.486],"range":[0,3],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"5"},{"label":"Guess at 5","value":"5.04","tone":"main"},{"label":"Strangeness at 5","value":"0.25","tone":"second"}]},{"caption":{"en":"Trip 8 joins: distance 2, 1.5 hours late. The guess at distance 5 goes from 5.04 to 4.98.","hi-Latn":"Trip 8 aayi: distance 2, 1.5 ghante late. Distance 5 par guess 5.04 se 4.98 hua."},"panels":[{"type":"plot","x":[0,7],"y":[-1,9],"marks":[70,42,46,71],"xLabel":"distance","yLabel":"hours late","title":{"en":"Green: new or corrected, cross: gone","hi-Latn":"Green: nayi ya theek hui, cross: gayi"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0.05938,0.04762,0.05938,0.09468,0.1535,0.2359,0.3417,0.4711],"range":[0,3],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Strangeness by distance (cut at 3)","hi-Latn":"Strangeness, distance par (3 par kati)"}}],"readouts":[{"label":"Trips","value":"6"},{"label":"Guess at 5","value":"4.98","tone":"main"},{"label":"Strangeness at 5","value":"0.24","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Rows join and leave a ridge model all day. How do you keep it exact without learning again?",
+    "back": "Keep $A^{-1}$ and $b$. With $u = A^{-1} x$: a row that joins gives $A^{-1} - u u^\\top / (1 + x \\cdot u)$, one that leaves gives $A^{-1} + u u^\\top / (1 - x \\cdot u)$. A corrected label only moves $b$. Every event costs $d^2$."
+  },
+  "related": [
+    "ml-best-penalty-one-round",
+    "ml-parcel-photos-to-ask-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Model jo kabhi shuru se nahi seekhta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `d lam e` wali line se shuru hota hai. Phir `e` lines, har event ki ek: `add y x1 … xd`, `remove k`, `fix k y`, ya `ask x1 … xd`. Har case mein kam se kam ek `ask` hota hai.",
+      "output_format": "Har `ask` ke liye ek line: guess aur strangeness, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 150, 1 ≤ e ≤ 2400`\n- `the sum of d * e over all cases ≤ 360000`\n- `-5 ≤ x ≤ 5, whole numbers`\n- `-50 ≤ y ≤ 50, at most 1 decimal`\n- `0.5 ≤ lam ≤ 100, at most 1 decimal`",
+      "statement_rules": {
+        "output_when_empty": "List khaali ho to guess 0 hai aur strangeness x ki squared length ko lam se divide karke milti hai.",
+        "no_answer": "Jo trip hatayi ya theek ki jaati hai wo hamesha list mein hoti hai, isliye jawab hamesha hota hai.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek trip $A$ ko ek aisi table se badalti hai jo ek hi row ko khud se multiply karke banti hai. Itna seedha badlaav $A^{-1}$ ko bhi seedhe tareeke se badalna chahiye.",
+        "$u = A^{-1} x$ rakho. Naye inverse ko $A^{-1} - c \\cdot u u^\\top$ likh kar dekho aur number $c$ ke liye $A + x x^\\top$ se multiply karo. Hatane ke liye yahi minus ke saath karo.",
+        "Jodna: $c = 1 / (1 + x \\cdot u)$. Hatana: inverse ban jaata hai $A^{-1} + u u^\\top / (1 - x \\cdot u)$. Ghante theek karne se $A$ nahi badalta, sirf $b$ (naya minus purana) guna $x$ se hilta hai. Har trip ki row aur ghante yaad rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "List rakho, aur har sawaal par uski saari trips se equations banao aur elimination se solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Inverse ko hi yaad rakho; aane ya jaane wali trip use ek column guna wahi column se badalti hai, aur theek kiya hua ghanta sirf vector b ko badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli trip ke baad A = 5 aur b = 12, isliye 1 par guess 2.4 hai. Doosri ke saath A = 6 aur b = 12. Trip 1 jaati hai to A = 2 aur b = 0; trip 2 ko 5 ghante karne se b = 5, aur 2 par guess 2.5 guna 2 hai."
+            },
+            {
+              "explanation": "Khaali model 0 guess karta hai aur (1, 1) ki strangeness 2/2 = 1 hai. Ek trip ke baad A ke diagonal par 3 aur 2 hain: 1/3 + 1/2. Trip chali jaaye to model phir khaali hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Distance aur late ghanton ke plot par trips. Har event par ek dot aata hai, jaata hai ya hilta hai, aur model ki line turant ghoomti hai. Neeche bars dikhate hain ki har distance model ko kitna ajeeb lagta hai. Control se penalty badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Din bhar rows ridge model mein aati aur jaati hain. Dobara seekhe bina use bilkul sahi kaise rakhoge?",
+        "back": "$A^{-1}$ aur $b$ rakho. $u = A^{-1} x$ ke saath: aane wali row se $A^{-1} - u u^\\top / (1 + x \\cdot u)$, jaane wali se $A^{-1} + u u^\\top / (1 - x \\cdot u)$. Theek kiya hua label sirf $b$ ko hilata hai. Har event ki cost $d^2$ hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-parcel-photos-to-ask-first",
+  "version": 1,
+  "title": "Which parcel photos to ask about",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1760,
+  "tags": {
+    "topics": [
+      "numpy",
+      "active-learning",
+      "uncertainty",
+      "distance"
+    ],
+    "patterns": [
+      "margin-sampling",
+      "greedy-with-spacing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of margin sampling with a spacing rule for a batch of labels.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Faster and cheaper",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n c k b d`. Then come `n` lines, one a photo: its `c` chances, then its `k` coordinates.",
+  "output_format": "For every case one line: how many photos came from the first walk, then the `b` indices (counted from 0) in the order taken.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `2 ≤ c ≤ 6, 1 ≤ k ≤ 6`\n- `1 ≤ b ≤ min(n, 300)`\n- `0 ≤ d ≤ 5000, a whole number`\n- `-1000 ≤ coordinate ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "chance",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "coordinate",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo and at least one to choose.",
+    "ties": "With equal margins the smaller index stands first in the line.",
+    "floating": "Every number is whole, so margins and squared distances are exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-the-top-chance-only.py"
+      },
+      "expect": "WA",
+      "why": "Calls a photo doubtful when its largest chance is small, and forgets how close the second one is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-passes-over-at-exactly-d.py"
+      },
+      "expect": "WA",
+      "why": "Passes over a photo whose distance is exactly `d`, although \"at least d\" allows it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-with-the-last-one-only.py"
+      },
+      "expect": "WA",
+      "why": "Measures the distance to the newest taken photo only, so a photo close to an older one gets in."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fills-by-index.py"
+      },
+      "expect": "WA",
+      "why": "Fills the gap with the smallest indices and not with the most doubtful photos that were passed over."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3 2 2 3\n500 450 50 0 0\n480 460 60 1 1\n700 200 100 5 1\n400 300 300 4 1\n",
+          "expected": "2 1 3\n",
+          "explanation": "The margins are 50, 20, 500 and 100, so the line is 1, 0, 3, 2. Take 1. Photo 0 is about 1.41 away: too close. Photo 3 is exactly 3 away, which is enough."
+        },
+        {
+          "input": "1\n3 2 1 3 10\n600 400 0\n550 450 2\n900 100 50\n",
+          "expected": "2 1 2 0\n",
+          "explanation": "The line is 1, 0, 2. Photo 1 is taken, photo 0 is only 2 away, photo 2 is 48 away and is taken. One is missing, so the second walk brings back photo 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 1 0\n500 500 7\n",
+          "note": "one photo"
+        },
+        {
+          "input": "1\n2 2 1 1 5000\n1000 0 -1000\n0 1000 -1000\n",
+          "note": "two photos in the same place, take one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 3 5000\n510 490 -1000 -1000\n700 300 1000 1000\n505 495 1000 -1000\n600 400 -1000 1000\n",
+          "note": "the largest distance: only one can come from the first walk"
+        },
+        {
+          "input": "1\n5 2 1 4 0\n900 100 3\n500 500 3\n800 200 3\n500 500 3\n700 300 3\n",
+          "note": "distance zero: nobody is passed over, even in one place"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 1 2 1\n400 400 200 0\n0 500 500 9\n340 330 330 5\n",
+          "note": "the largest chance appears twice: margin 0"
+        },
+        {
+          "input": "1\n5 2 1 4 4\n600 400 0\n400 600 1\n600 400 4\n400 600 5\n600 400 7\n",
+          "note": "all margins equal: index order, then fill in line order"
+        },
+        {
+          "input": "1\n4 2 1 3 5\n500 500 0\n510 490 10\n520 480 1\n530 470 20\n",
+          "note": "close to an old one, far from the newest"
+        },
+        {
+          "input": "1\n3 2 2 2 5\n500 500 0 0\n510 490 3 4\n520 480 90 90\n",
+          "note": "exactly d on a slant, 3-4-5"
+        },
+        {
+          "input": "1\n4 4 1 2 1\n250 250 250 250 1\n350 220 215 215 5\n495 494 11 0 9\n505 495 0 0 14\n",
+          "note": "the smallest top chance is not the smallest margin"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          7,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          9,
+          6,
+          "same"
+        ],
+        [
+          14,
+          40,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          10,
+          9,
+          "tie"
+        ],
+        [
+          16,
+          40,
+          12,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          300,
+          "wide"
+        ],
+        [
+          22,
+          5,
+          4000,
+          200,
+          "clump"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          300,
+          "clump"
+        ],
+        [
+          32,
+          2,
+          10000,
+          300,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Find the order of the line first. It never changes, so everything after it is one walk.",
+    "A photo that is too close to a taken photo stays too close for the whole first walk. So you can cross it out once, for all photos together, right after each take.",
+    "Keep a true/false array \"still allowed\" in line order. The next photo is the first true. After taking it, compute its squared distance to all photos in one step and compare with `d * d`. At the end, the photos not taken, in line order, fill the gap."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n + n b k)",
+      "space": "O(n)",
+      "summary": "Walk photo by photo and measure the distance to every photo already taken, one number at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + n b k)",
+      "space": "O(n k)",
+      "summary": "Sort once by margin, then after each take cross out all photos that are too close with one array operation; the next photo is the first one still allowed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve photos as points in a square, with a dashed line where the model is unsure. Photos are visited from the smallest margin up; each taken photo gets a circle, and photos inside a circle are passed over. Below, bars show the margins in line order.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"d","kind":"choice","label":{"en":"Least distance d","hi-Latn":"Kam se kam distance d"},"values":["0","2.5","4"],"start":1}],"marks":[{"type":"line","points":[[0,10],[10,0]],"tone":"mute","dashed":true},{"type":"dots","points":[[4.6,5.2],[5.1,5.6],[4.2,6.4],[2,7.4],[8.3,2.2],[7.1,3.6],[1.2,3],[8.8,7.6],[3,1.6],[6.4,8.8],[9.2,4.9]],"tone":"mute"},{"type":"dots","points":[[5.4,4.7]],"tone":"main","big":true},{"type":"dots","points":[[5.4,4.7]],"tone":"good","shape":"square","big":true,"labels":["2"]},{"type":"dots","points":[[5.1,5.6],[4.2,6.4],[2,7.4],[8.3,2.2],[7.1,3.6],[1.2,3],[8.8,7.6],[3,1.6],[6.4,8.8],[9.2,4.9]],"tone":"mute"},{"type":"dots","points":[[5.4,4.7],[4.6,5.2]],"tone":"good","shape":"square","big":true,"labels":["2","0"]},{"type":"dots","points":[[5.1,5.6],[4.2,6.4],[2,7.4],[7.1,3.6],[1.2,3],[8.8,7.6],[3,1.6],[6.4,8.8],[9.2,4.9]],"tone":"mute"},{"type":"dots","points":[[5.4,4.7],[4.6,5.2],[8.3,2.2]],"tone":"good","shape":"square","big":true,"labels":["2","0","5"]},{"type":"dots","points":[[5.1,5.6],[4.2,6.4],[7.1,3.6],[1.2,3],[8.8,7.6],[3,1.6],[6.4,8.8],[9.2,4.9]],"tone":"mute"},{"type":"dots","points":[[5.4,4.7],[4.6,5.2],[8.3,2.2],[2,7.4]],"tone":"good","shape":"square","big":true,"labels":["2","0","5","4"]},{"type":"dots","points":[[5.1,5.6],[7.1,3.6],[1.2,3],[8.8,7.6],[3,1.6],[6.4,8.8],[9.2,4.9]],"tone":"mute"},{"type":"dots","points":[[5.4,4.7],[4.6,5.2],[8.3,2.2],[2,7.4],[4.2,6.4]],"tone":"good","shape":"square","big":true,"labels":["2","0","5","4","3"]},{"type":"line","points":[[7.9,4.7],[7.71,5.657],[7.168,6.468],[6.357,7.01],[5.4,7.2],[4.443,7.01],[3.632,6.468],[3.09,5.657],[2.9,4.7],[3.09,3.743],[3.632,2.932],[4.443,2.39],[5.4,2.2],[6.357,2.39],[7.168,2.932],[7.71,3.743],[7.9,4.7]],"tone":"good","dashed":true},{"type":"dots","points":[[4.6,5.2]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[10.8,2.2],[10.61,3.157],[10.07,3.968],[9.257,4.51],[8.3,4.7],[7.343,4.51],[6.532,3.968],[5.99,3.157],[5.8,2.2],[5.99,1.243],[6.532,0.4322],[7.343,-0.1097],[8.3,-0.3],[9.257,-0.1097],[10.07,0.4322],[10.61,1.243],[10.8,2.2]],"tone":"good","dashed":true},{"type":"dots","points":[[5.4,4.7],[8.3,2.2]],"tone":"good","shape":"square","big":true,"labels":["2","5"]},{"type":"line","points":[[4.5,7.4],[4.31,8.357],[3.768,9.168],[2.957,9.71],[2,9.9],[1.043,9.71],[0.2322,9.168],[-0.3097,8.357],[-0.5,7.4],[-0.3097,6.443],[0.2322,5.632],[1.043,5.09],[2,4.9],[2.957,5.09],[3.768,5.632],[4.31,6.443],[4.5,7.4]],"tone":"good","dashed":true},{"type":"dots","points":[[5.4,4.7],[8.3,2.2],[2,7.4]],"tone":"good","shape":"square","big":true,"labels":["2","5","4"]},{"type":"dots","points":[[4.6,5.2],[4.2,6.4]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[7.1,3.6],[1.2,3],[8.8,7.6],[3,1.6],[6.4,8.8],[9.2,4.9]],"tone":"mute"},{"type":"dots","points":[[4.6,5.2],[4.2,6.4],[5.1,5.6]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1.2,3],[8.8,7.6],[3,1.6],[6.4,8.8],[9.2,4.9]],"tone":"mute"},{"type":"dots","points":[[4.6,5.2],[4.2,6.4],[5.1,5.6],[7.1,3.6]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[11.7,4.9],[11.51,5.857],[10.97,6.668],[10.16,7.21],[9.2,7.4],[8.243,7.21],[7.432,6.668],[6.89,5.857],[6.7,4.9],[6.89,3.943],[7.432,3.132],[8.243,2.59],[9.2,2.4],[10.16,2.59],[10.97,3.132],[11.51,3.943],[11.7,4.9]],"tone":"good","dashed":true},{"type":"dots","points":[[1.2,3],[8.8,7.6],[3,1.6],[6.4,8.8]],"tone":"mute"},{"type":"dots","points":[[5.4,4.7],[8.3,2.2],[2,7.4],[9.2,4.9]],"tone":"good","shape":"square","big":true,"labels":["2","5","4","11"]},{"type":"line","points":[[8.9,8.8],[8.71,9.757],[8.168,10.57],[7.357,11.11],[6.4,11.3],[5.443,11.11],[4.632,10.57],[4.09,9.757],[3.9,8.8],[4.09,7.843],[4.632,7.032],[5.443,6.49],[6.4,6.3],[7.357,6.49],[8.168,7.032],[8.71,7.843],[8.9,8.8]],"tone":"good","dashed":true},{"type":"dots","points":[[1.2,3],[8.8,7.6],[3,1.6]],"tone":"mute"},{"type":"dots","points":[[5.4,4.7],[8.3,2.2],[2,7.4],[9.2,4.9],[6.4,8.8]],"tone":"good","shape":"square","big":true,"labels":["2","5","4","11","10"]},{"type":"line","points":[[9.4,4.7],[9.096,6.231],[8.228,7.528],[6.931,8.396],[5.4,8.7],[3.869,8.396],[2.572,7.528],[1.704,6.231],[1.4,4.7],[1.704,3.169],[2.572,1.872],[3.869,1.004],[5.4,0.7],[6.931,1.004],[8.228,1.872],[9.096,3.169],[9.4,4.7]],"tone":"good","dashed":true},{"type":"dots","points":[[4.6,5.2],[8.3,2.2]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[6,7.4],[5.696,8.931],[4.828,10.23],[3.531,11.1],[2,11.4],[0.4693,11.1],[-0.8284,10.23],[-1.696,8.931],[-2,7.4],[-1.696,5.869],[-0.8284,4.572],[0.4693,3.704],[2,3.4],[3.531,3.704],[4.828,4.572],[5.696,5.869],[6,7.4]],"tone":"good","dashed":true},{"type":"dots","points":[[5.4,4.7],[2,7.4]],"tone":"good","shape":"square","big":true,"labels":["2","4"]},{"type":"dots","points":[[4.6,5.2],[8.3,2.2],[4.2,6.4]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[4.6,5.2],[8.3,2.2],[4.2,6.4],[5.1,5.6]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[4.6,5.2],[8.3,2.2],[4.2,6.4],[5.1,5.6],[7.1,3.6]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[4.6,5.2],[8.3,2.2],[4.2,6.4],[5.1,5.6],[7.1,3.6],[9.2,4.9]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[10.4,8.8],[10.1,10.33],[9.228,11.63],[7.931,12.5],[6.4,12.8],[4.869,12.5],[3.572,11.63],[2.704,10.33],[2.4,8.8],[2.704,7.269],[3.572,5.972],[4.869,5.104],[6.4,4.8],[7.931,5.104],[9.228,5.972],[10.1,7.269],[10.4,8.8]],"tone":"good","dashed":true},{"type":"dots","points":[[5.4,4.7],[2,7.4],[6.4,8.8]],"tone":"good","shape":"square","big":true,"labels":["2","4","10"]},{"type":"dots","points":[[1.2,3],[8.8,7.6]],"tone":"mute"},{"type":"dots","points":[[4.6,5.2],[8.3,2.2],[4.2,6.4],[5.1,5.6],[7.1,3.6],[9.2,4.9],[3,1.6]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[5.2,3],[4.896,4.531],[4.028,5.828],[2.731,6.696],[1.2,7],[-0.3307,6.696],[-1.628,5.828],[-2.496,4.531],[-2.8,3],[-2.496,1.469],[-1.628,0.1716],[-0.3307,-0.6955],[1.2,-1],[2.731,-0.6955],[4.028,0.1716],[4.896,1.469],[5.2,3]],"tone":"good","dashed":true},{"type":"dots","points":[[8.8,7.6]],"tone":"mute"},{"type":"dots","points":[[5.4,4.7],[2,7.4],[6.4,8.8],[1.2,3]],"tone":"good","shape":"square","big":true,"labels":["2","4","10","7"]},{"type":"dots","points":[[4.6,5.2],[8.3,2.2],[4.2,6.4],[5.1,5.6],[7.1,3.6],[9.2,4.9],[3,1.6],[8.8,7.6]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[8.6,5.2],[8.296,6.731],[7.428,8.028],[6.131,8.896],[4.6,9.2],[3.069,8.896],[1.772,8.028],[0.9045,6.731],[0.6,5.2],[0.9045,3.669],[1.772,2.372],[3.069,1.504],[4.6,1.2],[6.131,1.504],[7.428,2.372],[8.296,3.669],[8.6,5.2]],"tone":"good","dashed":true},{"type":"dots","points":[[8.3,2.2],[4.2,6.4],[5.1,5.6],[7.1,3.6],[9.2,4.9],[3,1.6],[8.8,7.6]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5.4,4.7],[2,7.4],[6.4,8.8],[1.2,3],[4.6,5.2]],"tone":"good","shape":"square","big":true,"labels":["2","4","10","7","0"]}],"scenes":[{"frames":[{"caption":{"en":"Twelve photos wait. The dashed line is where both kinds are equally likely. We need 5, at least 0 apart.","hi-Latn":"Barah photos hain. Dashed line par dono tarah ka chance barabar hai. Humein 5 chahiye, kam se kam 0 door."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,1,2],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"0 of 5","tone":"good"},{"label":"Passed over","value":"0","tone":"bad"}]},{"caption":{"en":"Photo 2 has the smallest margin, 0.03, and nothing is taken yet: take it.","hi-Latn":"Photo 2 ka margin sabse chhota hai, 0.03, aur abhi kuch nahi liya: ise lo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,1,3],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"1 of 5","tone":"good"},{"label":"Passed over","value":"0","tone":"bad"}]},{"caption":{"en":"Photo 0, margin 0.07: the nearest taken photo is 2, 0.94 away. Far enough: take it.","hi-Latn":"Photo 0, margin 0.07: sabse paas li gayi photo 2 hai, 0.94 door. Kaafi door hai: ise lo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,4,5],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","good","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"2 of 5","tone":"good"},{"label":"Passed over","value":"0","tone":"bad"}]},{"caption":{"en":"Photo 5, margin 0.17: the nearest taken photo is 2, 3.83 away. Far enough: take it.","hi-Latn":"Photo 5, margin 0.17: sabse paas li gayi photo 2 hai, 3.83 door. Kaafi door hai: ise lo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,6,7],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","good","good","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"3 of 5","tone":"good"},{"label":"Passed over","value":"0","tone":"bad"}]},{"caption":{"en":"Photo 4, margin 0.20: the nearest taken photo is 0, 3.41 away. Far enough: take it.","hi-Latn":"Photo 4, margin 0.20: sabse paas li gayi photo 0 hai, 3.41 door. Kaafi door hai: ise lo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,8,9],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","good","good","good","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"4 of 5","tone":"good"},{"label":"Passed over","value":"0","tone":"bad"}]},{"caption":{"en":"Photo 3, margin 0.20: the nearest taken photo is 0, 1.26 away. Far enough: take it.","hi-Latn":"Photo 3, margin 0.20: sabse paas li gayi photo 0 hai, 1.26 door. Kaafi door hai: ise lo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,10,11],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","good","good","good","good","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"5 of 5","tone":"good"},{"label":"Passed over","value":"0","tone":"bad"}]},{"caption":{"en":"Done: photos 2, 0, 5, 4, 3. Mean margin 0.13, the closest two are 0.94 apart.","hi-Latn":"Ho gaya: photos 2, 0, 5, 4, 3. Average margin 0.13, sabse paas wali do ke beech 0.94."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,10,11],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","good","good","good","good","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"5 of 5","tone":"good"},{"label":"Passed over","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Twelve photos wait. The dashed line is where both kinds are equally likely. We need 5, at least 2.5 apart.","hi-Latn":"Barah photos hain. Dashed line par dono tarah ka chance barabar hai. Humein 5 chahiye, kam se kam 2.5 door."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,1,2],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"0 of 5","tone":"good"},{"label":"Passed over","value":"0","tone":"bad"}]},{"caption":{"en":"Photo 2 has the smallest margin, 0.03, and nothing is taken yet: take it.","hi-Latn":"Photo 2 ka margin sabse chhota hai, 0.03, aur abhi kuch nahi liya: ise lo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,12,1,3],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"1 of 5","tone":"good"},{"label":"Passed over","value":"0","tone":"bad"}]},{"caption":{"en":"Photo 0, margin 0.07: only 0.94 from photo 2. Too close: pass over it.","hi-Latn":"Photo 0, margin 0.07: photo 2 se sirf 0.94 door. Bahut paas: ise chhodo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,12,4,13,3],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"1 of 5","tone":"good"},{"label":"Passed over","value":"1","tone":"bad"}]},{"caption":{"en":"Photo 5, margin 0.17: the nearest taken photo is 2, 3.83 away. Far enough: take it.","hi-Latn":"Photo 5, margin 0.17: sabse paas li gayi photo 2 hai, 3.83 door. Kaafi door hai: ise lo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,12,14,6,13,15],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","good","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"2 of 5","tone":"good"},{"label":"Passed over","value":"1","tone":"bad"}]},{"caption":{"en":"Photo 4, margin 0.20: the nearest taken photo is 2, 4.34 away. Far enough: take it.","hi-Latn":"Photo 4, margin 0.20: sabse paas li gayi photo 2 hai, 4.34 door. Kaafi door hai: ise lo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,12,14,16,8,13,17],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","good","good","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"3 of 5","tone":"good"},{"label":"Passed over","value":"1","tone":"bad"}]},{"caption":{"en":"Photo 3, margin 0.20: only 2.08 from photo 2. Too close: pass over it.","hi-Latn":"Photo 3, margin 0.20: photo 2 se sirf 2.08 door. Bahut paas: ise chhodo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,12,14,16,10,18,17],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","good","good","bad","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"3 of 5","tone":"good"},{"label":"Passed over","value":"2","tone":"bad"}]},{"caption":{"en":"Photo 1, margin 0.23: only 0.95 from photo 2. Too close: pass over it.","hi-Latn":"Photo 1, margin 0.23: photo 2 se sirf 0.95 door. Bahut paas: ise chhodo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,12,14,16,19,20,17],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","good","good","bad","bad","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"3 of 5","tone":"good"},{"label":"Passed over","value":"3","tone":"bad"}]},{"caption":{"en":"Photo 6, margin 0.23: only 1.84 from photo 5. Too close: pass over it.","hi-Latn":"Photo 6, margin 0.23: photo 5 se sirf 1.84 door. Bahut paas: ise chhodo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,12,14,16,21,22,17],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","good","good","bad","bad","bad","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"3 of 5","tone":"good"},{"label":"Passed over","value":"4","tone":"bad"}]},{"caption":{"en":"Photo 11, margin 0.88: the nearest taken photo is 5, 2.85 away. Far enough: take it.","hi-Latn":"Photo 11, margin 0.88: sabse paas li gayi photo 5 hai, 2.85 door. Kaafi door hai: ise lo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,12,14,16,23,24,22,25],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","good","good","bad","bad","bad","good","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"4 of 5","tone":"good"},{"label":"Passed over","value":"4","tone":"bad"}]},{"caption":{"en":"Photo 10, margin 0.94: the nearest taken photo is 2, 4.22 away. Far enough: take it.","hi-Latn":"Photo 10, margin 0.94: sabse paas li gayi photo 2 hai, 4.22 door. Kaafi door hai: ise lo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,12,14,16,23,26,27,22,28],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","good","good","bad","bad","bad","good","good","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"5 of 5","tone":"good"},{"label":"Passed over","value":"4","tone":"bad"}]},{"caption":{"en":"Done: photos 2, 5, 4, 11, 10. Mean margin 0.44, the closest two are 2.85 apart.","hi-Latn":"Ho gaya: photos 2, 5, 4, 11, 10. Average margin 0.44, sabse paas wali do ke beech 2.85."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,12,14,16,23,26,27,22,28],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","good","good","bad","bad","bad","good","good","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"5 of 5","tone":"good"},{"label":"Passed over","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Twelve photos wait. The dashed line is where both kinds are equally likely. We need 5, at least 4 apart.","hi-Latn":"Barah photos hain. Dashed line par dono tarah ka chance barabar hai. Humein 5 chahiye, kam se kam 4 door."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,1,2],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"0 of 5","tone":"good"},{"label":"Passed over","value":"0","tone":"bad"}]},{"caption":{"en":"Photo 2 has the smallest margin, 0.03, and nothing is taken yet: take it.","hi-Latn":"Photo 2 ka margin sabse chhota hai, 0.03, aur abhi kuch nahi liya: ise lo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,29,1,3],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"1 of 5","tone":"good"},{"label":"Passed over","value":"0","tone":"bad"}]},{"caption":{"en":"Photo 0, margin 0.07: only 0.94 from photo 2. Too close: pass over it.","hi-Latn":"Photo 0, margin 0.07: photo 2 se sirf 0.94 door. Bahut paas: ise chhodo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,29,4,13,3],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"1 of 5","tone":"good"},{"label":"Passed over","value":"1","tone":"bad"}]},{"caption":{"en":"Photo 5, margin 0.17: only 3.83 from photo 2. Too close: pass over it.","hi-Latn":"Photo 5, margin 0.17: photo 2 se sirf 3.83 door. Bahut paas: ise chhodo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,29,6,30,3],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","bad","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"1 of 5","tone":"good"},{"label":"Passed over","value":"2","tone":"bad"}]},{"caption":{"en":"Photo 4, margin 0.20: the nearest taken photo is 2, 4.34 away. Far enough: take it.","hi-Latn":"Photo 4, margin 0.20: sabse paas li gayi photo 2 hai, 4.34 door. Kaafi door hai: ise lo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,29,31,8,30,32],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","bad","good","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"2 of 5","tone":"good"},{"label":"Passed over","value":"2","tone":"bad"}]},{"caption":{"en":"Photo 3, margin 0.20: only 2.08 from photo 2. Too close: pass over it.","hi-Latn":"Photo 3, margin 0.20: photo 2 se sirf 2.08 door. Bahut paas: ise chhodo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,29,31,10,33,32],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","bad","good","bad","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"2 of 5","tone":"good"},{"label":"Passed over","value":"3","tone":"bad"}]},{"caption":{"en":"Photo 1, margin 0.23: only 0.95 from photo 2. Too close: pass over it.","hi-Latn":"Photo 1, margin 0.23: photo 2 se sirf 0.95 door. Bahut paas: ise chhodo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,29,31,19,34,32],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","bad","good","bad","bad","mute","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"2 of 5","tone":"good"},{"label":"Passed over","value":"4","tone":"bad"}]},{"caption":{"en":"Photo 6, margin 0.23: only 2.02 from photo 2. Too close: pass over it.","hi-Latn":"Photo 6, margin 0.23: photo 2 se sirf 2.02 door. Bahut paas: ise chhodo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,29,31,21,35,32],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","bad","good","bad","bad","bad","mute","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"2 of 5","tone":"good"},{"label":"Passed over","value":"5","tone":"bad"}]},{"caption":{"en":"Photo 11, margin 0.88: only 3.81 from photo 2. Too close: pass over it.","hi-Latn":"Photo 11, margin 0.88: photo 2 se sirf 3.81 door. Bahut paas: ise chhodo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,29,31,24,36,32],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","bad","good","bad","bad","bad","bad","mute","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"2 of 5","tone":"good"},{"label":"Passed over","value":"6","tone":"bad"}]},{"caption":{"en":"Photo 10, margin 0.94: the nearest taken photo is 2, 4.22 away. Far enough: take it.","hi-Latn":"Photo 10, margin 0.94: sabse paas li gayi photo 2 hai, 4.22 door. Kaafi door hai: ise lo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,29,31,37,27,36,38],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","bad","good","bad","bad","bad","bad","good","mute","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"3 of 5","tone":"good"},{"label":"Passed over","value":"6","tone":"bad"}]},{"caption":{"en":"Photo 9, margin 0.95: only 3.92 from photo 2. Too close: pass over it.","hi-Latn":"Photo 9, margin 0.95: photo 2 se sirf 3.92 door. Bahut paas: ise chhodo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,29,31,37,39,40,38],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","bad","good","bad","bad","bad","bad","good","bad","mute","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"3 of 5","tone":"good"},{"label":"Passed over","value":"7","tone":"bad"}]},{"caption":{"en":"Photo 7, margin 0.96: the nearest taken photo is 4, 4.47 away. Far enough: take it.","hi-Latn":"Photo 7, margin 0.96: sabse paas li gayi photo 4 hai, 4.47 door. Kaafi door hai: ise lo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,29,31,37,41,42,40,43],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","bad","good","bad","bad","bad","bad","good","bad","good","mute"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"4 of 5","tone":"good"},{"label":"Passed over","value":"7","tone":"bad"}]},{"caption":{"en":"Photo 8, margin 0.97: only 2.68 from photo 10. Too close: pass over it.","hi-Latn":"Photo 8, margin 0.97: photo 10 se sirf 2.68 door. Bahut paas: ise chhodo."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,29,31,37,41,44,43],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","bad","bad","good","bad","bad","bad","bad","good","bad","good","bad"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"4 of 5","tone":"good"},{"label":"Passed over","value":"8","tone":"bad"}]},{"caption":{"en":"The line has ended with 4. Second walk: photo 0, margin 0.07, comes back.","hi-Latn":"Line 4 par khatam ho gayi. Doosra chakkar: photo 0, margin 0.07, wapas aati hai."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,29,31,37,41,45,46,47],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","good","bad","good","bad","bad","bad","bad","good","bad","good","bad"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"5 of 5","tone":"good"},{"label":"Passed over","value":"7","tone":"bad"}]},{"caption":{"en":"Done: photos 2, 4, 10, 7, 0. Mean margin 0.44, the closest two are 0.94 apart.","hi-Latn":"Ho gaya: photos 2, 4, 10, 7, 0. Average margin 0.44, sabse paas wali do ke beech 0.94."},"panels":[{"type":"plot","x":[-3,13],"y":[-3,13],"marks":[0,29,31,37,41,45,46,47],"xLabel":"look 1","yLabel":"look 2","equal":true,"title":{"en":"Square: taken, cross: passed over","hi-Latn":"Square: li gayi, cross: chhodi"}},{"type":"bars","names":["2","0","5","4","3","1","6","11","10","9","7","8"],"values":[0.03,0.07,0.17,0.2,0.2,0.23,0.23,0.88,0.94,0.95,0.96,0.97],"range":[0,1],"tones":["good","good","bad","good","bad","bad","bad","bad","good","bad","good","bad"],"title":{"en":"Margin, in line order","hi-Latn":"Margin, line ke kram mein"}}],"readouts":[{"label":"Taken","value":"5 of 5","tone":"good"},{"label":"Passed over","value":"7","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You can afford `b` labels. How do you choose rows that are doubtful and also different from each other?",
+    "back": "Sort by margin (best chance minus second best). Walk down and take a row only if it is at least `d` from every taken row; fill up from the passed ones if the line ends early. After each take, cross out all close rows in one array step."
+  },
+  "related": [
+    "ml-parcel-check-stop-early",
+    "ml-parcel-scan-small-count-board",
+    "ml-late-parcel-changing-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsi parcel photos ke baare mein poochein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n c k b d` wali line se shuru hota hai. Phir `n` lines, har photo ki ek: uske `c` chances, phir uske `k` coordinates.",
+      "output_format": "Har case ke liye ek line: pehle chakkar se kitni photos aayin, phir `b` index (0 se ginti) usi kram mein jismein photos li gayin.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `2 ≤ c ≤ 6, 1 ≤ k ≤ 6`\n- `1 ≤ b ≤ min(n, 300)`\n- `0 ≤ d ≤ 5000, a whole number`\n- `-1000 ≤ coordinate ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo hamesha hoti hai aur kam se kam ek chunni hoti hai.",
+        "ties": "Margin barabar ho to chhota index line mein pehle aata hai.",
+        "floating": "Har number whole hai, isliye margin aur squared distance bilkul sahi aate hain."
+      },
+      "hints": [
+        "Pehle line ka kram nikalo. Wo kabhi nahi badalta, isliye baaki sab ek hi chakkar hai.",
+        "Jo photo kisi li gayi photo ke bahut paas hai, wo poore pehle chakkar mein paas hi rahegi. Isliye har baar photo lene ke turant baad saari paas wali photos ek saath kaat sakte ho.",
+        "Line ke kram mein ek true/false array rakho: \"abhi li ja sakti hai\". Agli photo pehla true hai. Use lene ke baad saari photos se uski squared distance ek step mein nikalo aur `d * d` se compare karo. Ant mein jo photos nahi li gayin, wo line ke kram mein kami poori karti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek photo par chalo aur ab tak li gayi har photo se distance ek ek number karke naapo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Margin se ek baar sort karo, phir har photo lene ke baad saari bahut paas wali photos ek array operation se kaat do; agli photo wahi hai jo sabse pehle bachi ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Margin 50, 20, 500 aur 100 hain, isliye line 1, 0, 3, 2 hai. 1 lo. Photo 0 lagbhag 1.41 door hai: bahut paas. Photo 3 theek 3 door hai, itna kaafi hai."
+            },
+            {
+              "explanation": "Line 1, 0, 2 hai. Photo 1 li, photo 0 sirf 2 door hai, photo 2 48 door hai aur li gayi. Ek kam hai, isliye doosra chakkar photo 0 ko wapas laata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Barah photos ek square mein points hain, aur dashed line par model ko shak hai. Photos sabse chhote margin se shuru hokar dekhi jaati hain; har li gayi photo ke aas paas ek gola banta hai, aur gole ke andar wali photos chhod di jaati hain. Neeche bars line ke kram mein margin dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf `b` labels ka kharch utha sakte ho. Aisi rows kaise chunoge jinpar shak bhi ho aur jo ek doosre se alag bhi hon?",
+        "back": "Margin (sabse bada chance minus doosra) se sort karo. Aage badho aur row tab lo jab wo har li gayi row se kam se kam `d` door ho; line pehle khatam ho to chhodi hui rows se bharo. Har baar lene ke baad saari paas wali rows ek array step mein kaat do."
+      }
+    }
+  }
+}

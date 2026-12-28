@@ -1,0 +1,455 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-best-penalty-one-round",
+  "version": 1,
+  "title": "Every trip takes a turn outside",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1860,
+  "tags": {
+    "topics": [
+      "numpy",
+      "cross-validation",
+      "ridge-regression",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "leave-one-out",
+      "svd",
+      "leverage"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of leave-one-out error of ridge regression from one factorisation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Faster and cheaper",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n p m`. Then come `n` lines, each with the `p` numbers of a trip and its `y`; then one line with the `m` penalties.",
+  "output_format": "For every case two lines: the best penalty; then the `m` outside errors. All with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1500, 1 ≤ p ≤ 60, 1 ≤ m ≤ 100`\n- `the sum of n * p over all cases ≤ 80000`\n- `-5 ≤ x ≤ 5 and -20 ≤ y ≤ 20, at most 2 decimals`\n- `0.1 ≤ penalty ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1500
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "the sum of n * p over all cases is at most 80000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "penalty",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one trip and one penalty. With one trip the guess is 0.",
+    "ties": "The first penalty in the list whose error is within 0.000001 of the smallest.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nobody-goes-outside.py"
+      },
+      "expect": "WA",
+      "why": "Uses the gaps of the model that has seen every trip, so the smallest penalty always looks best."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-pull-for-everyone.py"
+      },
+      "expect": "WA",
+      "why": "Divides every gap by one minus the mean pull, as if all trips pulled equally."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-after-squaring.py"
+      },
+      "expect": "WA",
+      "why": "Squares the gap first and divides by one minus the pull only once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-penalty-grows-with-rows.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first sum as a mean, so the penalty is multiplied by the number of trips."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 2\n1.00 1.00\n2.00 3.00\n1.00 4.00\n",
+          "expected": "1.000000\n2.020000 3.411250\n",
+          "explanation": "With penalty 1 and trip 0 outside, w = 6/5 = 1.2 and the gap is -0.2. With trip 1 outside, w = 1/2, the guess is 1 and the gap is 2. The mean of 0.04 and 4 is 2.02. Penalty 4 gives gaps 0.25 and 2.6."
+        },
+        {
+          "input": "1\n1 2 2\n1.00 2.00 3.00\n5.00 0.50\n",
+          "expected": "5.000000\n9.000000 9.000000\n",
+          "explanation": "With the only trip outside nothing is learnt, so the guess is 0 and the error is 9 for both. The first penalty in the list wins."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0.00 0.00\n0.10\n",
+          "note": "one trip, one number, one penalty"
+        },
+        {
+          "input": "1\n1 1 1\n5.00 -20.00\n0.10\n",
+          "note": "one trip with a large pull"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n5.00 -5.00 20.00\n-5.00 -5.00 -20.00\n5.00 5.00 20.00\n1000.00 0.10\n",
+          "note": "smallest and largest penalty, values at both ends"
+        },
+        {
+          "input": "1\n2 5 3\n1.00 0.00 2.00 -1.00 3.00 4.00\n0.00 1.00 -2.00 1.00 1.00 -6.00\n0.50 5.00 50.00\n",
+          "note": "more numbers than trips"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 3\n0.00 0.00 1.00\n0.00 0.00 2.00\n0.00 0.00 -3.00\n7.00 0.10 900.00\n",
+          "note": "all numbers of every trip are zero: all penalties tie"
+        },
+        {
+          "input": "1\n4 2 2\n1.00 0.00 2.00\n2.00 0.00 4.50\n1.50 0.00 2.50\n0.00 5.00 10.00\n0.10 10.00\n",
+          "note": "one trip alone uses a column"
+        },
+        {
+          "input": "1\n4 2 2\n1.00 1.00 3.00\n2.00 2.00 5.00\n-1.00 -1.00 -4.00\n0.50 0.50 0.00\n0.10 2.00\n",
+          "note": "two equal columns"
+        },
+        {
+          "input": "1\n3 1 4\n1.00 2.00\n2.00 5.00\n3.00 5.00\n40.00 3.00 3.00 0.20\n",
+          "note": "the same penalty twice, the list not in order"
+        },
+        {
+          "input": "1\n3 3 2\n1.00 2.00 3.00 0.00\n2.00 -1.00 0.00 0.00\n0.50 0.50 4.00 0.00\n3.00 1.00\n",
+          "note": "y is all zero: every error is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          6,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          7,
+          4,
+          4,
+          "pull"
+        ],
+        [
+          13,
+          20,
+          5,
+          5,
+          3,
+          "wide"
+        ],
+        [
+          14,
+          20,
+          6,
+          3,
+          3,
+          "twin"
+        ],
+        [
+          15,
+          25,
+          8,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          25,
+          8,
+          4,
+          4,
+          "pull"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1500,
+          50,
+          100,
+          "full"
+        ],
+        [
+          22,
+          5,
+          300,
+          50,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1300,
+          60,
+          100,
+          "loud"
+        ],
+        [
+          32,
+          20,
+          70,
+          55,
+          80,
+          "loud"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Learn once from all trips. The guess for trip `i` is then partly its own `y_i`, because it helped to choose the weights. How large is that part?",
+    "All guesses together are $\\hat{y} = H y$. The number $H_{ii}$ is the pull of trip `i` on its own guess. The gap with the trip outside is the gap with it inside, divided by $1 - H_{ii}$.",
+    "Write $X = U S V^\\top$ once. Then $H = U D U^\\top$, where $D$ is diagonal with $s_k^2 / (s_k^2 + \\lambda)$. Only $D$ changes with the penalty, and $H_{ii}$ is a sum over the squares in row `i` of $U$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m n (n p^2 + p^3))",
+      "space": "O(p^2)",
+      "summary": "For every penalty and every trip, build the equations from the other trips, solve them by elimination and guess the trip left out."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n p min(n, p) + m n min(n, p))",
+      "space": "O(n p + n m)",
+      "summary": "Factorise the table once; every penalty then only shrinks the directions differently, and each gap is divided by one minus the trip's pull on its own guess."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two curves over the penalty: the error on trips the model has seen, which only climbs, and the outside error, which falls first and then climbs. A slider moves the penalty; below, each trip shows its gap when it is inside and when it is outside.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"slider","label":{"en":"Penalty","hi-Latn":"Penalty"},"values":["0.01","0.01995","0.03981","0.07943","0.1585","0.3162","0.631","1.259","2.512","5.012","10","19.95","39.81","79.43","158.5","316.2"],"start":3}],"marks":[{"type":"line","points":[[-2,1.435],[-1.7,1.435],[-1.4,1.436],[-1.1,1.436],[-0.8,1.439],[-0.5,1.448],[-0.2,1.477],[0.1,1.559],[0.4,1.768],[0.7,2.194],[1,2.854],[1.3,3.623],[1.6,4.326],[1.9,4.856],[2.2,5.199],[2.5,5.398]],"tone":"second","dashed":true},{"type":"line","points":[[-2,10.85],[-1.7,10.72],[-1.4,10.47],[-1.1,10.02],[-0.8,9.257],[-0.5,8.12],[-0.2,6.709],[0.1,5.362],[0.4,4.503],[0.7,4.326],[1,4.615],[1.3,4.992],[1.6,5.268],[1.9,5.433],[2.2,5.523],[2.5,5.571]],"tone":"main"},{"type":"segments","pairs":[[-2,0,-2,11.93]],"tone":"mute"},{"type":"dots","points":[[-2,1.435]],"tone":"second","big":true},{"type":"dots","points":[[-2,10.85]],"tone":"main","big":true},{"type":"segments","pairs":[[0,1.794,0,4.963],[1,0.5852,1,1.959],[2,0.02121,2,0.07785],[3,1.945,3,3.333],[4,1.385,4,3.234],[5,0.2573,5,0.5831],[6,0.2661,6,0.5438],[7,0.4799,7,1.32],[8,1.941,8,3.032],[9,0.9777,9,6.847]],"tone":"mute"},{"type":"dots","points":[[0,1.794],[1,0.5852],[2,0.02121],[3,1.945],[4,1.385],[5,0.2573],[6,0.2661],[7,0.4799],[8,1.941],[9,0.9777]],"tone":"second"},{"type":"dots","points":[[0,4.963],[1,1.959],[2,0.07785],[3,3.333],[4,3.234],[5,0.5831],[6,0.5438],[7,1.32],[8,3.032],[9,6.847]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[-1.7,0,-1.7,11.93]],"tone":"mute"},{"type":"dots","points":[[-1.7,1.435]],"tone":"second","big":true},{"type":"dots","points":[[-1.7,10.72]],"tone":"main","big":true},{"type":"segments","pairs":[[0,1.789,0,4.926],[1,0.587,1,1.935],[2,0.02001,2,0.07307],[3,1.947,3,3.323],[4,1.392,4,3.23],[5,0.2558,5,0.5764],[6,0.2609,6,0.5319],[7,0.4726,7,1.295],[8,1.941,8,3.022],[9,0.9785,9,6.802]],"tone":"mute"},{"type":"dots","points":[[0,1.789],[1,0.587],[2,0.02001],[3,1.947],[4,1.392],[5,0.2558],[6,0.2609],[7,0.4726],[8,1.941],[9,0.9785]],"tone":"second"},{"type":"dots","points":[[0,4.926],[1,1.935],[2,0.07307],[3,3.323],[4,3.23],[5,0.5764],[6,0.5319],[7,1.295],[8,3.022],[9,6.802]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[-1.4,0,-1.4,11.93]],"tone":"mute"},{"type":"dots","points":[[-1.4,1.436]],"tone":"second","big":true},{"type":"dots","points":[[-1.4,10.47]],"tone":"main","big":true},{"type":"segments","pairs":[[0,1.778,0,4.856],[1,0.5903,1,1.889],[2,0.01749,2,0.06319],[3,1.95,3,3.305],[4,1.405,4,3.222],[5,0.2529,5,0.5637],[6,0.2505,6,0.5088],[7,0.4583,7,1.245],[8,1.941,8,3.002],[9,0.9802,9,6.717]],"tone":"mute"},{"type":"dots","points":[[0,1.778],[1,0.5903],[2,0.01749],[3,1.95],[4,1.405],[5,0.2529],[6,0.2505],[7,0.4583],[8,1.941],[9,0.9802]],"tone":"second"},{"type":"dots","points":[[0,4.856],[1,1.889],[2,0.06319],[3,3.305],[4,3.222],[5,0.5637],[6,0.5088],[7,1.245],[8,3.002],[9,6.717]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[-1.1,0,-1.1,11.93]],"tone":"mute"},{"type":"dots","points":[[-1.1,1.436]],"tone":"second","big":true},{"type":"dots","points":[[-1.1,10.02]],"tone":"main","big":true},{"type":"segments","pairs":[[0,1.757,0,4.725],[1,0.5958,1,1.808],[2,0.01194,2,0.04229],[3,1.957,3,3.269],[4,1.431,4,3.209],[5,0.2475,5,0.5406],[6,0.2303,6,0.4641],[7,0.4304,7,1.151],[8,1.943,8,2.968],[9,0.9832,9,6.555]],"tone":"mute"},{"type":"dots","points":[[0,1.757],[1,0.5958],[2,0.01194],[3,1.957],[4,1.431],[5,0.2475],[6,0.2303],[7,0.4304],[8,1.943],[9,0.9832]],"tone":"second"},{"type":"dots","points":[[0,4.725],[1,1.808],[2,0.04229],[3,3.269],[4,3.209],[5,0.5406],[6,0.4641],[7,1.151],[8,2.968],[9,6.555]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[-0.8,0,-0.8,11.93]],"tone":"mute"},{"type":"dots","points":[[-0.8,1.439]],"tone":"second","big":true},{"type":"dots","points":[[-0.8,9.257]],"tone":"main","big":true},{"type":"segments","pairs":[[0,1.719,0,4.494],[1,0.603,1,1.677],[2,0.0008301,2,0.002837],[3,1.97,3,3.206],[4,1.478,4,3.19],[5,0.2383,5,0.5017],[6,0.1918,6,0.3807],[7,0.3776,7,0.9813],[8,1.948,8,2.912],[9,0.9884,9,6.267]],"tone":"mute"},{"type":"dots","points":[[0,1.719],[1,0.603],[2,0.0008301],[3,1.97],[4,1.478],[5,0.2383],[6,0.1918],[7,0.3776],[8,1.948],[9,0.9884]],"tone":"second"},{"type":"dots","points":[[0,4.494],[1,1.677],[2,0.002837],[3,3.206],[4,3.19],[5,0.5017],[6,0.3807],[7,0.9813],[8,2.912],[9,6.267]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[-0.5,0,-0.5,11.93]],"tone":"mute"},{"type":"dots","points":[[-0.5,1.448]],"tone":"second","big":true},{"type":"dots","points":[[-0.5,8.12]],"tone":"main","big":true},{"type":"segments","pairs":[[0,1.651,0,4.12],[1,0.6065,1,1.486],[2,0.03103,2,0.1],[3,1.989,3,3.099],[4,1.56,4,3.171],[5,0.2244,5,0.4445],[6,0.1203,6,0.2325],[7,0.281,7,0.6957],[8,1.965,8,2.84],[9,0.9961,9,5.792]],"tone":"mute"},{"type":"dots","points":[[0,1.651],[1,0.6065],[2,0.03103],[3,1.989],[4,1.56],[5,0.2244],[6,0.1203],[7,0.281],[8,1.965],[9,0.9961]],"tone":"second"},{"type":"dots","points":[[0,4.12],[1,1.486],[2,0.1],[3,3.099],[4,3.171],[5,0.4445],[6,0.2325],[7,0.6957],[8,2.84],[9,5.792]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[-0.2,0,-0.2,11.93]],"tone":"mute"},{"type":"dots","points":[[-0.2,1.477]],"tone":"second","big":true},{"type":"dots","points":[[-0.2,6.709]],"tone":"main","big":true},{"type":"segments","pairs":[[0,1.537,0,3.578],[1,0.5897,1,1.237],[2,0.1008,2,0.2979],[3,2.013,3,2.942],[4,1.695,4,3.17],[5,0.2067,5,0.3742],[6,0.005572,6,0.01029],[7,0.1129,7,0.2595],[8,2.014,8,2.779],[9,1.005,9,5.102]],"tone":"mute"},{"type":"dots","points":[[0,1.537],[1,0.5897],[2,0.1008],[3,2.013],[4,1.695],[5,0.2067],[6,0.005572],[7,0.1129],[8,2.014],[9,1.005]],"tone":"second"},{"type":"dots","points":[[0,3.578],[1,1.237],[2,0.2979],[3,2.942],[4,3.17],[5,0.3742],[6,0.01029],[7,0.2595],[8,2.779],[9,5.102]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[0.1,0,0.1,11.93]],"tone":"mute"},{"type":"dots","points":[[0.1,1.559]],"tone":"second","big":true},{"type":"dots","points":[[0.1,5.362]],"tone":"main","big":true},{"type":"segments","pairs":[[0,1.36,0,2.88],[1,0.5244,1,0.9368],[2,0.2482,2,0.6533],[3,2.038,3,2.746],[4,1.898,4,3.216],[5,0.187,5,0.3022],[6,0.2108,6,0.3634],[7,0.1604,7,0.3325],[8,2.126,8,2.78],[9,1.014,9,4.251]],"tone":"mute"},{"type":"dots","points":[[0,1.36],[1,0.5244],[2,0.2482],[3,2.038],[4,1.898],[5,0.187],[6,0.2108],[7,0.1604],[8,2.126],[9,1.014]],"tone":"second"},{"type":"dots","points":[[0,2.88],[1,0.9368],[2,0.6533],[3,2.746],[4,3.216],[5,0.3022],[6,0.3634],[7,0.3325],[8,2.78],[9,4.251]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[0.4,0,0.4,11.93]],"tone":"mute"},{"type":"dots","points":[[0.4,1.768]],"tone":"second","big":true},{"type":"dots","points":[[0.4,4.503]],"tone":"main","big":true},{"type":"segments","pairs":[[0,1.109,0,2.084],[1,0.3903,1,0.6017],[2,0.5194,2,1.182],[3,2.056,3,2.544],[4,2.172,4,3.316],[5,0.1609,5,0.2308],[6,0.5069,6,0.7957],[7,0.5649,7,1.029],[8,2.332,8,2.884],[9,1.021,9,3.375]],"tone":"mute"},{"type":"dots","points":[[0,1.109],[1,0.3903],[2,0.5194],[3,2.056],[4,2.172],[5,0.1609],[6,0.5069],[7,0.5649],[8,2.332],[9,1.021]],"tone":"second"},{"type":"dots","points":[[0,2.084],[1,0.6017],[2,1.182],[3,2.544],[4,3.316],[5,0.2308],[6,0.7957],[7,1.029],[8,2.884],[9,3.375]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[0.7,0,0.7,11.93]],"tone":"mute"},{"type":"dots","points":[[0.7,2.194]],"tone":"second","big":true},{"type":"dots","points":[[0.7,4.326]],"tone":"good","big":true},{"type":"segments","pairs":[[0,0.7964,0,1.301],[1,0.2095,1,0.2846],[2,0.9416,2,1.808],[3,2.056,3,2.363],[4,2.495,4,3.437],[5,0.111,5,0.1432],[6,0.8597,6,1.211],[7,1.086,7,1.712],[8,2.631,8,3.083],[9,1.037,9,2.628]],"tone":"mute"},{"type":"dots","points":[[0,0.7964],[1,0.2095],[2,0.9416],[3,2.056],[4,2.495],[5,0.111],[6,0.8597],[7,1.086],[8,2.631],[9,1.037]],"tone":"second"},{"type":"dots","points":[[0,1.301],[1,0.2846],[2,1.808],[3,2.363],[4,3.437],[5,0.1432],[6,1.211],[7,1.712],[8,3.083],[9,2.628]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1,0,1,11.93]],"tone":"mute"},{"type":"dots","points":[[1,2.854]],"tone":"second","big":true},{"type":"dots","points":[[1,4.615]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0.4659,0,0.659],[1,0.04811,1,0.05894],[2,1.488,2,2.388],[3,2.034,3,2.213],[4,2.8,4,3.511],[5,0.0158,5,0.01873],[6,1.183,6,1.498],[7,1.648,7,2.257],[8,2.972,8,3.318],[9,1.084,9,2.107]],"tone":"mute"},{"type":"dots","points":[[0,0.4659],[1,0.04811],[2,1.488],[3,2.034],[4,2.8],[5,0.0158],[6,1.183],[7,1.648],[8,2.972],[9,1.084]],"tone":"second"},{"type":"dots","points":[[0,0.659],[1,0.05894],[2,2.388],[3,2.213],[4,3.511],[5,0.01873],[6,1.498],[7,2.257],[8,3.318],[9,2.107]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1.3,0,1.3,11.93]],"tone":"mute"},{"type":"dots","points":[[1.3,3.623]],"tone":"second","big":true},{"type":"dots","points":[[1.3,4.992]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0.1726,0,0.2154],[1,0.04131,1,0.04681],[2,2.071,2,2.824],[3,1.992,3,2.091],[4,3.024,4,3.503],[5,0.1237,5,0.1378],[6,1.4,6,1.624],[7,2.149,7,2.619],[8,3.288,8,3.526],[9,1.18,9,1.818]],"tone":"mute"},{"type":"dots","points":[[0,0.1726],[1,0.04131],[2,2.071],[3,1.992],[4,3.024],[5,0.1237],[6,1.4],[7,2.149],[8,3.288],[9,1.18]],"tone":"second"},{"type":"dots","points":[[0,0.2154],[1,0.04681],[2,2.824],[3,2.091],[4,3.503],[5,0.1378],[6,1.624],[7,2.619],[8,3.526],[9,1.818]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1.6,0,1.6,11.93]],"tone":"mute"},{"type":"dots","points":[[1.6,4.326]],"tone":"second","big":true},{"type":"dots","points":[[1.6,5.268]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0.0504,0,0.05736],[1,0.06393,1,0.06868],[2,2.579,2,3.105],[3,1.946,3,1.998],[4,3.15,4,3.439],[5,0.2743,5,0.2925],[6,1.507,6,1.643],[7,2.527,7,2.835],[8,3.53,8,3.678],[9,1.307,9,1.693]],"tone":"mute"},{"type":"dots","points":[[0,0.0504],[1,0.06393],[2,2.579],[3,1.946],[4,3.15],[5,0.2743],[6,1.507],[7,2.527],[8,3.53],[9,1.307]],"tone":"second"},{"type":"dots","points":[[0,0.05736],[1,0.06868],[2,3.105],[3,1.998],[4,3.439],[5,0.2925],[6,1.643],[7,2.835],[8,3.678],[9,1.693]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[1.9,0,1.9,11.93]],"tone":"mute"},{"type":"dots","points":[[1.9,4.856]],"tone":"second","big":true},{"type":"dots","points":[[1.9,5.433]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0.1991,0,0.2137],[1,0.05517,1,0.05735],[2,2.947,2,3.269],[3,1.908,3,1.935],[4,3.207,4,3.368],[5,0.3986,5,0.4132],[6,1.547,6,1.621],[7,2.775,7,2.955],[8,3.69,8,3.775],[9,1.428,9,1.649]],"tone":"mute"},{"type":"dots","points":[[0,0.1991],[1,0.05517],[2,2.947],[3,1.908],[4,3.207],[5,0.3986],[6,1.547],[7,2.775],[8,3.69],[9,1.428]],"tone":"second"},{"type":"dots","points":[[0,0.2137],[1,0.05735],[2,3.269],[3,1.935],[4,3.368],[5,0.4132],[6,1.621],[7,2.955],[8,3.775],[9,1.649]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[2.2,0,2.2,11.93]],"tone":"mute"},{"type":"dots","points":[[2.2,5.199]],"tone":"second","big":true},{"type":"dots","points":[[2.2,5.523]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0.2883,0,0.2993],[1,0.04086,1,0.0417],[2,3.179,2,3.36],[3,1.883,3,1.897],[4,3.229,4,3.315],[5,0.4826,5,0.4919],[6,1.558,6,1.597],[7,2.921,7,3.019],[8,3.786,8,3.832],[9,1.516,9,1.636]],"tone":"mute"},{"type":"dots","points":[[0,0.2883],[1,0.04086],[2,3.179],[3,1.883],[4,3.229],[5,0.4826],[6,1.558],[7,2.921],[8,3.786],[9,1.516]],"tone":"second"},{"type":"dots","points":[[0,0.2993],[1,0.0417],[2,3.36],[3,1.897],[4,3.315],[5,0.4919],[6,1.597],[7,3.019],[8,3.832],[9,1.636]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[2.5,0,2.5,11.93]],"tone":"mute"},{"type":"dots","points":[[2.5,5.398]],"tone":"second","big":true},{"type":"dots","points":[[2.5,5.571]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0.3379,0,0.3444],[1,0.03009,1,0.0304],[2,3.311,2,3.407],[3,1.869,3,1.876],[4,3.237,4,3.282],[5,0.5322,5,0.5376],[6,1.56,6,1.58],[7,3.002,7,3.053],[8,3.838,8,3.862],[9,1.57,9,1.633]],"tone":"mute"},{"type":"dots","points":[[0,0.3379],[1,0.03009],[2,3.311],[3,1.869],[4,3.237],[5,0.5322],[6,1.56],[7,3.002],[8,3.838],[9,1.57]],"tone":"second"},{"type":"dots","points":[[0,0.3444],[1,0.0304],[2,3.407],[3,1.876],[4,3.282],[5,0.5376],[6,1.58],[7,3.053],[8,3.862],[9,1.633]],"tone":"main","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Penalty 0.01: inside error 1.44, outside 10.85. Trip 9 changes most: gap 0.98 inside, 6.85 outside.","hi-Latn":"Penalty 0.01: andar ka error 1.44, bahar ka 10.85. Trip 9 sabse zyada badli: gap andar 0.98, bahar 6.85."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,2,3,4],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[5,6,7],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"1.44","tone":"second"},{"label":"Outside error","value":"10.85","tone":"main"}]}]},{"frames":[{"caption":{"en":"Penalty 0.02: inside error 1.44, outside 10.72. Trip 9 changes most: gap 0.98 inside, 6.80 outside.","hi-Latn":"Penalty 0.02: andar ka error 1.44, bahar ka 10.72. Trip 9 sabse zyada badli: gap andar 0.98, bahar 6.80."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,8,9,10],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[11,12,13],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"1.44","tone":"second"},{"label":"Outside error","value":"10.72","tone":"main"}]}]},{"frames":[{"caption":{"en":"Penalty 0.0398: inside error 1.44, outside 10.47. Trip 9 changes most: gap 0.98 inside, 6.72 outside.","hi-Latn":"Penalty 0.0398: andar ka error 1.44, bahar ka 10.47. Trip 9 sabse zyada badli: gap andar 0.98, bahar 6.72."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,14,15,16],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[17,18,19],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"1.44","tone":"second"},{"label":"Outside error","value":"10.47","tone":"main"}]}]},{"frames":[{"caption":{"en":"Penalty 0.0794: inside error 1.44, outside 10.02. Trip 9 changes most: gap 0.98 inside, 6.56 outside.","hi-Latn":"Penalty 0.0794: andar ka error 1.44, bahar ka 10.02. Trip 9 sabse zyada badli: gap andar 0.98, bahar 6.56."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,20,21,22],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[23,24,25],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"1.44","tone":"second"},{"label":"Outside error","value":"10.02","tone":"main"}]}]},{"frames":[{"caption":{"en":"Penalty 0.158: inside error 1.44, outside 9.26. Trip 9 changes most: gap 0.99 inside, 6.27 outside.","hi-Latn":"Penalty 0.158: andar ka error 1.44, bahar ka 9.26. Trip 9 sabse zyada badli: gap andar 0.99, bahar 6.27."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,26,27,28],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[29,30,31],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"1.44","tone":"second"},{"label":"Outside error","value":"9.26","tone":"main"}]}]},{"frames":[{"caption":{"en":"Penalty 0.316: inside error 1.45, outside 8.12. Trip 9 changes most: gap 1.00 inside, 5.79 outside.","hi-Latn":"Penalty 0.316: andar ka error 1.45, bahar ka 8.12. Trip 9 sabse zyada badli: gap andar 1.00, bahar 5.79."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,32,33,34],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[35,36,37],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"1.45","tone":"second"},{"label":"Outside error","value":"8.12","tone":"main"}]}]},{"frames":[{"caption":{"en":"Penalty 0.631: inside error 1.48, outside 6.71. Trip 9 changes most: gap 1.01 inside, 5.10 outside.","hi-Latn":"Penalty 0.631: andar ka error 1.48, bahar ka 6.71. Trip 9 sabse zyada badli: gap andar 1.01, bahar 5.10."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,38,39,40],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[41,42,43],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"1.48","tone":"second"},{"label":"Outside error","value":"6.71","tone":"main"}]}]},{"frames":[{"caption":{"en":"Penalty 1.26: inside error 1.56, outside 5.36. Trip 9 changes most: gap 1.01 inside, 4.25 outside.","hi-Latn":"Penalty 1.26: andar ka error 1.56, bahar ka 5.36. Trip 9 sabse zyada badli: gap andar 1.01, bahar 4.25."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,44,45,46],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[47,48,49],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"1.56","tone":"second"},{"label":"Outside error","value":"5.36","tone":"main"}]}]},{"frames":[{"caption":{"en":"Penalty 2.51: inside error 1.77, outside 4.50. Trip 9 changes most: gap 1.02 inside, 3.38 outside.","hi-Latn":"Penalty 2.51: andar ka error 1.77, bahar ka 4.50. Trip 9 sabse zyada badli: gap andar 1.02, bahar 3.38."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,50,51,52],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[53,54,55],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"1.77","tone":"second"},{"label":"Outside error","value":"4.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"Penalty 5.01: inside error 2.19, outside 4.33 (lowest). Trip 9 changes most: gap 1.04 inside, 2.63 outside.","hi-Latn":"Penalty 5.01: andar ka error 2.19, bahar ka 4.33 (sabse kam). Trip 9 sabse zyada badli: gap andar 1.04, bahar 2.63."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,56,57,58],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[59,60,61],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"2.19","tone":"second"},{"label":"Outside error","value":"4.33","tone":"good"}]}]},{"frames":[{"caption":{"en":"Penalty 10: inside error 2.85, outside 4.61. Trip 9 changes most: gap 1.08 inside, 2.11 outside.","hi-Latn":"Penalty 10: andar ka error 2.85, bahar ka 4.61. Trip 9 sabse zyada badli: gap andar 1.08, bahar 2.11."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,62,63,64],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[65,66,67],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"2.85","tone":"second"},{"label":"Outside error","value":"4.61","tone":"main"}]}]},{"frames":[{"caption":{"en":"Penalty 20: inside error 3.62, outside 4.99. Trip 2 changes most: gap 2.07 inside, 2.82 outside.","hi-Latn":"Penalty 20: andar ka error 3.62, bahar ka 4.99. Trip 2 sabse zyada badli: gap andar 2.07, bahar 2.82."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,68,69,70],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[71,72,73],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"3.62","tone":"second"},{"label":"Outside error","value":"4.99","tone":"main"}]}]},{"frames":[{"caption":{"en":"Penalty 39.8: inside error 4.33, outside 5.27. Trip 2 changes most: gap 2.58 inside, 3.10 outside.","hi-Latn":"Penalty 39.8: andar ka error 4.33, bahar ka 5.27. Trip 2 sabse zyada badli: gap andar 2.58, bahar 3.10."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,74,75,76],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[77,78,79],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"4.33","tone":"second"},{"label":"Outside error","value":"5.27","tone":"main"}]}]},{"frames":[{"caption":{"en":"Penalty 79.4: inside error 4.86, outside 5.43. Trip 2 changes most: gap 2.95 inside, 3.27 outside.","hi-Latn":"Penalty 79.4: andar ka error 4.86, bahar ka 5.43. Trip 2 sabse zyada badli: gap andar 2.95, bahar 3.27."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,80,81,82],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[83,84,85],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"4.86","tone":"second"},{"label":"Outside error","value":"5.43","tone":"main"}]}]},{"frames":[{"caption":{"en":"Penalty 158: inside error 5.20, outside 5.52. Trip 2 changes most: gap 3.18 inside, 3.36 outside.","hi-Latn":"Penalty 158: andar ka error 5.20, bahar ka 5.52. Trip 2 sabse zyada badli: gap andar 3.18, bahar 3.36."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,86,87,88],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[89,90,91],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"5.20","tone":"second"},{"label":"Outside error","value":"5.52","tone":"main"}]}]},{"frames":[{"caption":{"en":"Penalty 316: inside error 5.40, outside 5.57. Trip 2 changes most: gap 3.31 inside, 3.41 outside.","hi-Latn":"Penalty 316: andar ka error 5.40, bahar ka 5.57. Trip 2 sabse zyada badli: gap andar 3.31, bahar 3.41."},"panels":[{"type":"plot","x":[-2,2.5],"y":[0,11.93],"marks":[0,1,92,93,94],"xLabel":"log10 of the penalty","yLabel":"mean squared gap","title":{"en":"Solid: outside, dashed: inside","hi-Latn":"Seedhi: bahar, dashed: andar"}},{"type":"plot","x":[-0.5,9.5],"y":[0,7.394],"marks":[95,96,97],"xLabel":"trip","yLabel":"gap","title":{"en":"Square: gap outside, circle: inside","hi-Latn":"Square: bahar ka gap, gola: andar ka"}}],"readouts":[{"label":"Inside error","value":"5.40","tone":"second"},{"label":"Outside error","value":"5.57","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the leave-one-out error of ridge regression for many penalties without refitting?",
+    "back": "Factorise $X = U S V^\\top$ once. For each penalty the pull of row i is $H_{ii} = \\sum_k U_{ik}^2 s_k^2 / (s_k^2 + \\lambda)$. The gap with the row outside is the usual gap divided by $1 - H_{ii}$."
+  },
+  "related": [
+    "ml-late-parcel-changing-list",
+    "ml-parcel-check-stop-early"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har trip ki baari bahar baithne ki",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n p m` wali line se shuru hota hai. Phir `n` lines, har ek mein trip ke `p` numbers aur uska `y`; phir ek line mein `m` penalties.",
+      "output_format": "Har case ke liye do lines: sabse achhi penalty; phir `m` outside errors. Sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1500, 1 ≤ p ≤ 60, 1 ≤ m ≤ 100`\n- `the sum of n * p over all cases ≤ 80000`\n- `-5 ≤ x ≤ 5 and -20 ≤ y ≤ 20, at most 2 decimals`\n- `0.1 ≤ penalty ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek trip aur ek penalty hamesha hoti hai. Ek hi trip ho to guess 0 hai.",
+        "ties": "List mein pehli penalty jiska error sabse chhote error se 0.000001 ke andar ho.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Saari trips se ek baar seekho. Tab trip `i` ka guess kuch had tak uska apna `y_i` hai, kyunki usne weights chunne mein madad ki. Wo hissa kitna bada hai?",
+        "Saare guess milkar $\\hat{y} = H y$ hain. Number $H_{ii}$ batata hai ki trip `i` apne guess ko kitna kheenchti hai. Trip bahar ho to gap wahi andar wala gap hai, $1 - H_{ii}$ se divide kiya hua.",
+        "$X = U S V^\\top$ ek baar nikalo. Tab $H = U D U^\\top$, jahan $D$ diagonal hai aur usmein $s_k^2 / (s_k^2 + \\lambda)$ hai. Penalty ke saath sirf $D$ badalta hai, aur $H_{ii}$, $U$ ki row `i` ke squares par ek sum hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har penalty aur har trip ke liye baaki trips se equations banao, elimination se solve karo aur bahar rakhi trip ka guess nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table ko ek baar factorise karo; phir har penalty sirf directions ko alag tarah se chhota karti hai, aur har gap ko ek minus trip ka apne guess par khinchaav se divide karte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Penalty 1 aur trip 0 bahar: w = 6/5 = 1.2 aur gap -0.2. Trip 1 bahar: w = 1/2, guess 1 aur gap 2. 0.04 aur 4 ka mean 2.02 hai. Penalty 4 par gap 0.25 aur 2.6 hain."
+            },
+            {
+              "explanation": "Akeli trip bahar ho to kuch nahi seekha, isliye guess 0 hai aur dono ka error 9. List ki pehli penalty jeetti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Penalty par do curve: dekhi hui trips ka error, jo sirf badhta hai, aur outside error, jo pehle girta hai aur phir badhta hai. Slider penalty badalta hai; neeche har trip ka gap dikhta hai jab wo andar ho aur jab wo bahar ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saari penalties ke liye ridge regression ka leave-one-out error dobara fit kiye bina kaise milta hai?",
+        "back": "$X = U S V^\\top$ ek baar nikalo. Har penalty ke liye row i ka khinchaav $H_{ii} = \\sum_k U_{ik}^2 s_k^2 / (s_k^2 + \\lambda)$ hai. Row bahar ho to gap wahi normal gap hai, $1 - H_{ii}$ se divide kiya hua."
+      }
+    }
+  }
+}

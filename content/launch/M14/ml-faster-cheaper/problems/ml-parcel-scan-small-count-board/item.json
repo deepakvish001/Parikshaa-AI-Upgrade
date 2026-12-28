@@ -1,0 +1,462 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-parcel-scan-small-count-board",
+  "version": 1,
+  "title": "A small board that counts scans",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sketching",
+      "hashing",
+      "error-bound"
+    ],
+    "patterns": [
+      "count-min-sketch",
+      "conservative-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a count-min table with conservative update.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Faster and cheaper",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n q r w p`. Then come five lines: the `n` ids, the `n` amounts, the `q` asked ids, the `r` values of `a`, the `r` values of `b`.",
+  "output_format": "For every case two lines. The first holds the `q` readings. The second holds the limit with 6 decimals and the worst excess. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000, 1 ≤ q ≤ 20000`\n- `the sum of n over all cases ≤ 40000, the sum of q ≤ 20000`\n- `1 ≤ r ≤ 6, 1 ≤ w ≤ 5000`\n- `2 ≤ p ≤ 2147483647`\n- `1 ≤ a < p, 0 ≤ b < p`\n- `0 ≤ id ≤ 1000000000, 1 ≤ amount ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 2,
+      "max": 2147483647
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 2147483646
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 2147483646
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one scan and one asked shop.",
+    "ties": "Cells already equal to the new value stay as they are, so nothing depends on a tie.",
+    "floating": "Only the limit has decimals. It is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-to-every-cell.py"
+      },
+      "expect": "WA",
+      "why": "Adds the amount to all cells of the shop, also to those that are already too high."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-while-reading.py"
+      },
+      "expect": "WA",
+      "why": "Works out the smallest cell again before each write, so after the first cells have risen the later ones rise too much."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-worst-of-the-asked-only.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the worst excess among the asked shops and not among all shops that came."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-thirty-two-bit-product.py"
+      },
+      "expect": "WA",
+      "why": "Keeps `a * x + b` in 32 bits, so large ids land in the wrong column."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3 2 3 7\n1 4 1 5\n2 1 1 3\n1 4 2\n1 2\n0 1\n",
+          "expected": "3 1 1\n6.342658 0\n",
+          "explanation": "Shop 1 uses columns 1 and 0, shop 4 columns 1 and 2, shop 5 columns 2 and 1. In the end row 0 is 0, 3, 3 and row 1 is 3, 3, 1. Shop 2 never came, but its cells hold 3 and 1, so its reading is 1. The parcels add up to 7."
+        },
+        {
+          "input": "1\n2 2 1 1 5\n3 8\n1 2\n3 8\n1\n0\n",
+          "expected": "3 3\n8.154845 2\n",
+          "explanation": "There is one cell, so both shops read 3. Shop 3 gave only 1, an excess of 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 2\n0\n1\n0\n1\n0\n",
+          "note": "one scan, one asked shop"
+        },
+        {
+          "input": "1\n1 1 1 2 5\n1\n100\n2\n1\n0\n",
+          "note": "asked shop never came and its cell is empty"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 2 5000 2147483647\n1000000000 999999999 1000000000\n100 100 100\n1000000000 999999999 0\n2147483646 2147483645\n2147483646 0\n",
+          "note": "the largest product a * x + b"
+        },
+        {
+          "input": "1\n4 4 2 3 2\n0 1 2 3\n5 6 7 8\n0 1 2 3\n1 1\n0 1\n",
+          "note": "the smallest p: only two possible values before the second remainder"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 3 4 13\n9 9 9 9 9\n1 2 3 4 5\n9\n2 5 7\n1 0 3\n",
+          "note": "the same shop again and again"
+        },
+        {
+          "input": "1\n3 1 1 2 7\n1 3 2\n50 1 4\n2\n1\n0\n",
+          "note": "the worst excess belongs to a shop nobody asked about"
+        },
+        {
+          "input": "1\n3 3 2 4 11\n6 2 10\n4 4 4\n6 2 10\n3 3\n1 1\n",
+          "note": "two rows send the shop to the same column number: they are different cells"
+        },
+        {
+          "input": "1\n4 3 2 2 5\n1 3 2 3\n9 1 1 1\n1 2 3\n1 2\n0 0\n",
+          "note": "a high cell must not rise when it already covers the new value"
+        },
+        {
+          "input": "1\n3 4 2 3 7\n5 4 5\n1 7 1\n4 5 4 6\n3 5\n2 6\n",
+          "note": "the same shop asked twice, in this order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          10,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          15,
+          6,
+          "ones"
+        ],
+        [
+          13,
+          30,
+          15,
+          5,
+          "far"
+        ],
+        [
+          14,
+          40,
+          25,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          20,
+          8,
+          "ones"
+        ],
+        [
+          16,
+          40,
+          25,
+          6,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          20000,
+          "real"
+        ],
+        [
+          22,
+          4,
+          10000,
+          5000,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40000,
+          2,
+          "crowd"
+        ],
+        [
+          32,
+          10,
+          4000,
+          1000,
+          "crowd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The columns of a shop never change, so they can be worked out for all scans at once, before the walk. How large can `a * x + b` become?",
+    "The walk itself must go scan by scan, because each reading depends on earlier scans. Read all `r` cells first, and only then write.",
+    "After the walk, find the different ids with their true totals, compute their columns again in one step, and take the smallest cell over the rows for each. The asked shops are read in the same way."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((n + q) r + n^2)",
+      "space": "O(r w + n)",
+      "summary": "Work out every column one at a time, follow the rule for each scan, and add up each shop's true total by going over all scans again."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) r + n log n)",
+      "space": "O(r (w + n))",
+      "summary": "Hash all ids of all rows in one array step, walk the scans with plain lists because the order matters, then read all different ids at once and compare with their true totals."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A board of three rows. With each scan the three cells of that shop light up, the smallest is read, and only the low ones rise. Bars below compare every shop's reading with its true total. A control changes the number of columns.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"w","kind":"choice","label":{"en":"Columns w","hi-Latn":"Columns w"},"values":["3","8"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Six shops share a board of 3 rows and 3 columns. Every cell starts at 0.","hi-Latn":"Chhe shops 3 rows aur 3 columns ka board share karti hain. Har cell 0 se shuru."},"panels":[{"type":"cells","rows":[[0,0,0],[0,0,0],[0,0,0]],"tones":[[null,null,null],[null,null,null],[null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"0"},{"label":"Limit e/w * N","value":"0.00","tone":"second"},{"label":"Worst excess","value":"0","tone":"good"}]},{"caption":{"en":"Shop 12 gives 3. Its cells held 0, 0, 0; smallest 0, new value 3. 3 of 3 cells rise.","hi-Latn":"Shop 12 ne 3 diye. Uske cells mein 0, 0, 0 the; sabse chhota 0, nayi value 3. 3 mein se 3 cell badhe."},"panels":[{"type":"cells","rows":[[3,0,0],[3,0,0],[0,0,3]],"tones":[["main",null,null],["main",null,null],[null,null,"main"]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[3,3,0,0,0,0,0,0,0,0,0,0],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"3"},{"label":"Limit e/w * N","value":"2.72","tone":"second"},{"label":"Worst excess","value":"0","tone":"good"}]},{"caption":{"en":"Shop 25 gives 1. Its cells held 3, 3, 0; smallest 0, new value 1. 1 of 3 cells rise.","hi-Latn":"Shop 25 ne 1 diye. Uske cells mein 3, 3, 0 the; sabse chhota 0, nayi value 1. 3 mein se 1 cell badhe."},"panels":[{"type":"cells","rows":[[3,0,0],[3,0,0],[1,0,3]],"tones":[["second",null,null],["second",null,null],["main",null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[3,3,1,1,0,0,0,0,0,0,0,0],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"4"},{"label":"Limit e/w * N","value":"3.62","tone":"second"},{"label":"Worst excess","value":"0","tone":"good"}]},{"caption":{"en":"Shop 12 gives 2. Its cells held 3, 3, 3; smallest 3, new value 5. 3 of 3 cells rise.","hi-Latn":"Shop 12 ne 2 diye. Uske cells mein 3, 3, 3 the; sabse chhota 3, nayi value 5. 3 mein se 3 cell badhe."},"panels":[{"type":"cells","rows":[[5,0,0],[5,0,0],[1,0,5]],"tones":[["main",null,null],["main",null,null],[null,null,"main"]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[5,5,1,1,0,0,0,0,0,0,0,0],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"6"},{"label":"Limit e/w * N","value":"5.44","tone":"second"},{"label":"Worst excess","value":"0","tone":"good"}]},{"caption":{"en":"Shop 40 gives 4. Its cells held 0, 0, 0; smallest 0, new value 4. 3 of 3 cells rise.","hi-Latn":"Shop 40 ne 4 diye. Uske cells mein 0, 0, 0 the; sabse chhota 0, nayi value 4. 3 mein se 3 cell badhe."},"panels":[{"type":"cells","rows":[[5,4,0],[5,4,0],[1,4,5]],"tones":[[null,"main",null],[null,"main",null],[null,"main",null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[5,5,1,1,4,4,0,4,0,1,0,0],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","bad","mute","bad","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"10"},{"label":"Limit e/w * N","value":"9.06","tone":"second"},{"label":"Worst excess","value":"4","tone":"bad"}]},{"caption":{"en":"Shop 58 gives 1. Its cells held 4, 4, 5; smallest 4, new value 5. 2 of 3 cells rise.","hi-Latn":"Shop 58 ne 1 diye. Uske cells mein 4, 4, 5 the; sabse chhota 4, nayi value 5. 3 mein se 2 cell badhe."},"panels":[{"type":"cells","rows":[[5,5,0],[5,5,0],[1,4,5]],"tones":[[null,"main",null],[null,"main",null],[null,null,"second"]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[5,5,1,1,4,4,1,5,0,1,0,0],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","bad","mute","bad","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"11"},{"label":"Limit e/w * N","value":"9.97","tone":"second"},{"label":"Worst excess","value":"4","tone":"bad"}]},{"caption":{"en":"Shop 25 gives 2. Its cells held 5, 5, 1; smallest 1, new value 3. 1 of 3 cells rise.","hi-Latn":"Shop 25 ne 2 diye. Uske cells mein 5, 5, 1 the; sabse chhota 1, nayi value 3. 3 mein se 1 cell badhe."},"panels":[{"type":"cells","rows":[[5,5,0],[5,5,0],[3,4,5]],"tones":[["second",null,null],["second",null,null],["main",null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[5,5,3,3,4,4,1,5,0,3,0,0],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","bad","mute","bad","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"13"},{"label":"Limit e/w * N","value":"11.78","tone":"second"},{"label":"Worst excess","value":"4","tone":"bad"}]},{"caption":{"en":"Shop 63 gives 1. Its cells held 5, 5, 3; smallest 3, new value 4. 1 of 3 cells rise.","hi-Latn":"Shop 63 ne 1 diye. Uske cells mein 5, 5, 3 the; sabse chhota 3, nayi value 4. 3 mein se 1 cell badhe."},"panels":[{"type":"cells","rows":[[5,5,0],[5,5,0],[4,4,5]],"tones":[[null,"second",null],["second",null,null],["main",null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[5,5,3,4,4,4,1,5,1,4,0,0],"range":[0,10],"tones":["mute","good","mute","bad","mute","good","mute","bad","mute","bad","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"14"},{"label":"Limit e/w * N","value":"12.69","tone":"second"},{"label":"Worst excess","value":"4","tone":"bad"}]},{"caption":{"en":"Shop 77 gives 2. Its cells held 5, 0, 5; smallest 0, new value 2. 1 of 3 cells rise.","hi-Latn":"Shop 77 ne 2 diye. Uske cells mein 5, 0, 5 the; sabse chhota 0, nayi value 2. 3 mein se 1 cell badhe."},"panels":[{"type":"cells","rows":[[5,5,0],[5,5,2],[4,4,5]],"tones":[["second",null,null],[null,null,"main"],[null,null,"second"]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[5,5,3,4,4,4,1,5,1,4,2,2],"range":[0,10],"tones":["mute","good","mute","bad","mute","good","mute","bad","mute","bad","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"16"},{"label":"Limit e/w * N","value":"14.50","tone":"second"},{"label":"Worst excess","value":"4","tone":"bad"}]},{"caption":{"en":"Shop 12 gives 1. Its cells held 5, 5, 5; smallest 5, new value 6. 3 of 3 cells rise.","hi-Latn":"Shop 12 ne 1 diye. Uske cells mein 5, 5, 5 the; sabse chhota 5, nayi value 6. 3 mein se 3 cell badhe."},"panels":[{"type":"cells","rows":[[6,5,0],[6,5,2],[4,4,6]],"tones":[["main",null,null],["main",null,null],[null,null,"main"]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[6,6,3,4,4,4,1,5,1,4,2,2],"range":[0,10],"tones":["mute","good","mute","bad","mute","good","mute","bad","mute","bad","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"17"},{"label":"Limit e/w * N","value":"15.40","tone":"second"},{"label":"Worst excess","value":"4","tone":"bad"}]},{"caption":{"en":"Shop 58 gives 3. Its cells held 5, 5, 6; smallest 5, new value 8. 3 of 3 cells rise.","hi-Latn":"Shop 58 ne 3 diye. Uske cells mein 5, 5, 6 the; sabse chhota 5, nayi value 8. 3 mein se 3 cell badhe."},"panels":[{"type":"cells","rows":[[6,8,0],[6,8,2],[4,4,8]],"tones":[[null,"main",null],[null,"main",null],[null,null,"main"]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[6,6,3,4,4,4,4,8,1,4,2,2],"range":[0,10],"tones":["mute","good","mute","bad","mute","good","mute","bad","mute","bad","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"20"},{"label":"Limit e/w * N","value":"18.12","tone":"second"},{"label":"Worst excess","value":"4","tone":"bad"}]},{"caption":{"en":"Shop 63 gives 2. Its cells held 8, 6, 4; smallest 4, new value 6. 1 of 3 cells rise.","hi-Latn":"Shop 63 ne 2 diye. Uske cells mein 8, 6, 4 the; sabse chhota 4, nayi value 6. 3 mein se 1 cell badhe."},"panels":[{"type":"cells","rows":[[6,8,0],[6,8,2],[6,4,8]],"tones":[[null,"second",null],["second",null,null],["main",null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[6,6,3,6,4,4,4,8,3,6,2,2],"range":[0,10],"tones":["mute","good","mute","bad","mute","good","mute","bad","mute","bad","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"22"},{"label":"Limit e/w * N","value":"19.93","tone":"second"},{"label":"Worst excess","value":"4","tone":"bad"}]},{"caption":{"en":"Shop 77 gives 1. Its cells held 6, 2, 8; smallest 2, new value 3. 1 of 3 cells rise.","hi-Latn":"Shop 77 ne 1 diye. Uske cells mein 6, 2, 8 the; sabse chhota 2, nayi value 3. 3 mein se 1 cell badhe."},"panels":[{"type":"cells","rows":[[6,8,0],[6,8,3],[6,4,8]],"tones":[["second",null,null],[null,null,"main"],[null,null,"second"]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[6,6,3,6,4,4,4,8,3,6,3,3],"range":[0,10],"tones":["mute","good","mute","bad","mute","good","mute","bad","mute","bad","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"23"},{"label":"Limit e/w * N","value":"20.84","tone":"second"},{"label":"Worst excess","value":"4","tone":"bad"}]},{"caption":{"en":"Shop 40 gives 1. Its cells held 8, 8, 4; smallest 4, new value 5. 1 of 3 cells rise.","hi-Latn":"Shop 40 ne 1 diye. Uske cells mein 8, 8, 4 the; sabse chhota 4, nayi value 5. 3 mein se 1 cell badhe."},"panels":[{"type":"cells","rows":[[6,8,0],[6,8,3],[6,5,8]],"tones":[[null,"second",null],[null,"second",null],[null,"main",null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[6,6,3,6,5,5,4,8,3,6,3,3],"range":[0,10],"tones":["mute","good","mute","bad","mute","good","mute","bad","mute","bad","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"24"},{"label":"Limit e/w * N","value":"21.75","tone":"second"},{"label":"Worst excess","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Six shops share a board of 3 rows and 8 columns. Every cell starts at 0.","hi-Latn":"Chhe shops 3 rows aur 8 columns ka board share karti hain. Har cell 0 se shuru."},"panels":[{"type":"cells","rows":[[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"0"},{"label":"Limit e/w * N","value":"0.00","tone":"second"},{"label":"Worst excess","value":"0","tone":"good"}]},{"caption":{"en":"Shop 12 gives 3. Its cells held 0, 0, 0; smallest 0, new value 3. 3 of 3 cells rise.","hi-Latn":"Shop 12 ne 3 diye. Uske cells mein 0, 0, 0 the; sabse chhota 0, nayi value 3. 3 mein se 3 cell badhe."},"panels":[{"type":"cells","rows":[[3,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,3],[0,0,0,0,0,3,0,0]],"tones":[["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,"main",null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[3,3,0,0,0,0,0,0,0,0,0,0],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"3"},{"label":"Limit e/w * N","value":"1.02","tone":"second"},{"label":"Worst excess","value":"0","tone":"good"}]},{"caption":{"en":"Shop 25 gives 1. Its cells held 0, 0, 0; smallest 0, new value 1. 3 of 3 cells rise.","hi-Latn":"Shop 25 ne 1 diye. Uske cells mein 0, 0, 0 the; sabse chhota 0, nayi value 1. 3 mein se 3 cell badhe."},"panels":[{"type":"cells","rows":[[3,0,0,1,0,0,0,0],[0,0,0,1,0,0,0,3],[0,0,1,0,0,3,0,0]],"tones":[[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[3,3,1,1,0,0,0,0,0,0,0,0],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"4"},{"label":"Limit e/w * N","value":"1.36","tone":"second"},{"label":"Worst excess","value":"0","tone":"good"}]},{"caption":{"en":"Shop 12 gives 2. Its cells held 3, 3, 3; smallest 3, new value 5. 3 of 3 cells rise.","hi-Latn":"Shop 12 ne 2 diye. Uske cells mein 3, 3, 3 the; sabse chhota 3, nayi value 5. 3 mein se 3 cell badhe."},"panels":[{"type":"cells","rows":[[5,0,0,1,0,0,0,0],[0,0,0,1,0,0,0,5],[0,0,1,0,0,5,0,0]],"tones":[["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,"main",null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[5,5,1,1,0,0,0,0,0,0,0,0],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"6"},{"label":"Limit e/w * N","value":"2.04","tone":"second"},{"label":"Worst excess","value":"0","tone":"good"}]},{"caption":{"en":"Shop 40 gives 4. Its cells held 5, 0, 0; smallest 0, new value 4. 2 of 3 cells rise.","hi-Latn":"Shop 40 ne 4 diye. Uske cells mein 5, 0, 0 the; sabse chhota 0, nayi value 4. 3 mein se 2 cell badhe."},"panels":[{"type":"cells","rows":[[5,0,0,1,0,0,0,0],[0,0,0,1,0,4,0,5],[0,0,1,0,0,5,4,0]],"tones":[["second",null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,"main",null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[5,5,1,1,4,4,0,0,0,0,0,0],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"10"},{"label":"Limit e/w * N","value":"3.40","tone":"second"},{"label":"Worst excess","value":"0","tone":"good"}]},{"caption":{"en":"Shop 58 gives 1. Its cells held 0, 0, 1; smallest 0, new value 1. 2 of 3 cells rise.","hi-Latn":"Shop 58 ne 1 diye. Uske cells mein 0, 0, 1 the; sabse chhota 0, nayi value 1. 3 mein se 2 cell badhe."},"panels":[{"type":"cells","rows":[[5,0,0,1,0,1,0,0],[0,1,0,1,0,4,0,5],[0,0,1,0,0,5,4,0]],"tones":[[null,null,null,null,null,"main",null,null],[null,"main",null,null,null,null,null,null],[null,null,"second",null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[5,5,1,1,4,4,1,1,0,0,0,0],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"11"},{"label":"Limit e/w * N","value":"3.74","tone":"second"},{"label":"Worst excess","value":"0","tone":"good"}]},{"caption":{"en":"Shop 25 gives 2. Its cells held 1, 1, 1; smallest 1, new value 3. 3 of 3 cells rise.","hi-Latn":"Shop 25 ne 2 diye. Uske cells mein 1, 1, 1 the; sabse chhota 1, nayi value 3. 3 mein se 3 cell badhe."},"panels":[{"type":"cells","rows":[[5,0,0,3,0,1,0,0],[0,1,0,3,0,4,0,5],[0,0,3,0,0,5,4,0]],"tones":[[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,"main",null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[5,5,3,3,4,4,1,1,0,0,0,0],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","good"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"13"},{"label":"Limit e/w * N","value":"4.42","tone":"second"},{"label":"Worst excess","value":"0","tone":"good"}]},{"caption":{"en":"Shop 63 gives 1. Its cells held 0, 0, 0; smallest 0, new value 1. 3 of 3 cells rise.","hi-Latn":"Shop 63 ne 1 diye. Uske cells mein 0, 0, 0 the; sabse chhota 0, nayi value 1. 3 mein se 3 cell badhe."},"panels":[{"type":"cells","rows":[[5,0,0,3,0,1,0,1],[0,1,1,3,0,4,0,5],[1,0,3,0,0,5,4,0]],"tones":[[null,null,null,null,null,null,null,"main"],[null,null,"main",null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[5,5,3,3,4,4,1,1,1,1,0,1],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","bad"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"14"},{"label":"Limit e/w * N","value":"4.76","tone":"second"},{"label":"Worst excess","value":"1","tone":"bad"}]},{"caption":{"en":"Shop 77 gives 2. Its cells held 1, 1, 5; smallest 1, new value 3. 2 of 3 cells rise.","hi-Latn":"Shop 77 ne 2 diye. Uske cells mein 1, 1, 5 the; sabse chhota 1, nayi value 3. 3 mein se 2 cell badhe."},"panels":[{"type":"cells","rows":[[5,0,0,3,0,1,0,3],[0,3,1,3,0,4,0,5],[1,0,3,0,0,5,4,0]],"tones":[[null,null,null,null,null,null,null,"main"],[null,"main",null,null,null,null,null,null],[null,null,null,null,null,"second",null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[5,5,3,3,4,4,1,1,1,1,2,3],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","bad"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"16"},{"label":"Limit e/w * N","value":"5.44","tone":"second"},{"label":"Worst excess","value":"1","tone":"bad"}]},{"caption":{"en":"Shop 12 gives 1. Its cells held 5, 5, 5; smallest 5, new value 6. 3 of 3 cells rise.","hi-Latn":"Shop 12 ne 1 diye. Uske cells mein 5, 5, 5 the; sabse chhota 5, nayi value 6. 3 mein se 3 cell badhe."},"panels":[{"type":"cells","rows":[[6,0,0,3,0,1,0,3],[0,3,1,3,0,4,0,6],[1,0,3,0,0,6,4,0]],"tones":[["main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,"main",null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[6,6,3,3,4,4,1,1,1,1,2,3],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","bad"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"17"},{"label":"Limit e/w * N","value":"5.78","tone":"second"},{"label":"Worst excess","value":"1","tone":"bad"}]},{"caption":{"en":"Shop 58 gives 3. Its cells held 1, 3, 3; smallest 1, new value 4. 3 of 3 cells rise.","hi-Latn":"Shop 58 ne 3 diye. Uske cells mein 1, 3, 3 the; sabse chhota 1, nayi value 4. 3 mein se 3 cell badhe."},"panels":[{"type":"cells","rows":[[6,0,0,3,0,4,0,3],[0,4,1,3,0,4,0,6],[1,0,4,0,0,6,4,0]],"tones":[[null,null,null,null,null,"main",null,null],[null,"main",null,null,null,null,null,null],[null,null,"main",null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[6,6,3,3,4,4,4,4,1,1,2,3],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","bad"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"20"},{"label":"Limit e/w * N","value":"6.80","tone":"second"},{"label":"Worst excess","value":"1","tone":"bad"}]},{"caption":{"en":"Shop 63 gives 2. Its cells held 3, 1, 1; smallest 1, new value 3. 2 of 3 cells rise.","hi-Latn":"Shop 63 ne 2 diye. Uske cells mein 3, 1, 1 the; sabse chhota 1, nayi value 3. 3 mein se 2 cell badhe."},"panels":[{"type":"cells","rows":[[6,0,0,3,0,4,0,3],[0,4,3,3,0,4,0,6],[3,0,4,0,0,6,4,0]],"tones":[[null,null,null,null,null,null,null,"second"],[null,null,"main",null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[6,6,3,3,4,4,4,4,3,3,2,3],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","bad"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"22"},{"label":"Limit e/w * N","value":"7.48","tone":"second"},{"label":"Worst excess","value":"1","tone":"bad"}]},{"caption":{"en":"Shop 77 gives 1. Its cells held 3, 4, 6; smallest 3, new value 4. 1 of 3 cells rise.","hi-Latn":"Shop 77 ne 1 diye. Uske cells mein 3, 4, 6 the; sabse chhota 3, nayi value 4. 3 mein se 1 cell badhe."},"panels":[{"type":"cells","rows":[[6,0,0,3,0,4,0,4],[0,4,3,3,0,4,0,6],[3,0,4,0,0,6,4,0]],"tones":[[null,null,null,null,null,null,null,"main"],[null,"second",null,null,null,null,null,null],[null,null,null,null,null,"second",null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[6,6,3,3,4,4,4,4,3,3,3,4],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","bad"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"23"},{"label":"Limit e/w * N","value":"7.82","tone":"second"},{"label":"Worst excess","value":"1","tone":"bad"}]},{"caption":{"en":"Shop 40 gives 1. Its cells held 6, 4, 4; smallest 4, new value 5. 2 of 3 cells rise.","hi-Latn":"Shop 40 ne 1 diye. Uske cells mein 6, 4, 4 the; sabse chhota 4, nayi value 5. 3 mein se 2 cell badhe."},"panels":[{"type":"cells","rows":[[6,0,0,3,0,4,0,4],[0,4,3,3,0,5,0,6],[3,0,4,0,0,6,5,0]],"tones":[["second",null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,"main",null]],"rowNames":["row 0","row 1","row 2"],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The board","hi-Latn":"Board"}},{"type":"bars","names":["12","r12","25","r25","40","r40","58","r58","63","r63","77","r77"],"values":[6,6,3,3,5,5,4,4,3,3,3,4],"range":[0,10],"tones":["mute","good","mute","good","mute","good","mute","good","mute","good","mute","bad"],"title":{"en":"Grey: true. r: read, green ok, red high","hi-Latn":"Grey: asli. r: reading, red: zyada"}}],"readouts":[{"label":"N","value":"24"},{"label":"Limit e/w * N","value":"8.15","tone":"second"},{"label":"Worst excess","value":"1","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count millions of ids in a small table, and what can you promise about the error?",
+    "back": "Give each id one cell in each of `r` rows by hashing and read the smallest cell: it is never below the truth. With `w` columns the excess is usually at most e/w times everything counted. Raising only the cells below \"smallest + amount\" keeps the excess smaller."
+  },
+  "related": [
+    "ml-parcel-photos-to-ask-first",
+    "ml-parcel-check-stop-early"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scan ginne wala chhota board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n q r w p` wali line se shuru hota hai. Phir paanch lines: `n` ids, `n` amounts, `q` asked ids, `a` ki `r` values, `b` ki `r` values.",
+      "output_format": "Har case ke liye do lines. Pehli mein `q` readings. Doosri mein limit 6 decimals ke saath aur sabse bura excess. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000, 1 ≤ q ≤ 20000`\n- `the sum of n over all cases ≤ 40000, the sum of q ≤ 20000`\n- `1 ≤ r ≤ 6, 1 ≤ w ≤ 5000`\n- `2 ≤ p ≤ 2147483647`\n- `1 ≤ a < p, 0 ≤ b < p`\n- `0 ≤ id ≤ 1000000000, 1 ≤ amount ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek scan aur ek asked shop hamesha hoti hai.",
+        "ties": "Jo cells pehle se nayi value ke barabar hain wo waise hi rehte hain, isliye tie se kuch nahi badalta.",
+        "floating": "Sirf limit mein decimals hain. Use 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Shop ke columns kabhi nahi badalte, isliye saare scans ke columns chalne se pehle ek saath nikal sakte ho. `a * x + b` kitna bada ho sakta hai?",
+        "Chalna scan by scan hi padega, kyunki har reading pichhle scans par depend karti hai. Pehle saare `r` cells padho, uske baad hi likho.",
+        "Chalne ke baad alag alag ids aur unke asli total nikalo, unke columns phir ek step mein nikalo, aur har id ke liye rows par sabse chhota cell lo. Asked shops bhi isi tarah padhi jaati hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har column ek ek karke nikalo, har scan par rule chalao, aur har shop ka asli total saare scans dobara dekh kar jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari rows ke liye saari ids ka hash ek array step mein nikalo, scans par plain lists ke saath chalo kyunki kram zaroori hai, phir saari alag ids ek saath padho aur unke asli total se compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shop 1 columns 1 aur 0 use karti hai, shop 4 columns 1 aur 2, shop 5 columns 2 aur 1. Ant mein row 0 hai 0, 3, 3 aur row 1 hai 3, 3, 1. Shop 2 kabhi nahi aayi, par uske cells mein 3 aur 1 hain, isliye reading 1 hai. Parcels ka jod 7 hai."
+            },
+            {
+              "explanation": "Ek hi cell hai, isliye dono shops ki reading 3 hai. Shop 3 ne sirf 1 diya tha, excess 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen rows ka board. Har scan par us shop ke teen cells chamakte hain, sabse chhota padha jaata hai, aur sirf neeche wale badhte hain. Neeche bars har shop ki reading ko asli total se compare karte hain. Control se columns ki ginti badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Laakhon ids ko chhoti table mein kaise ginoge, aur galti ke baare mein kya waada kar sakte ho?",
+        "back": "Hash se har id ko `r` rows mein ek ek cell do aur sabse chhota cell padho: wo sach se kabhi kam nahi hota. `w` columns ke saath excess aksar poori ginti ke e/w guna tak hi hota hai. Sirf \"sabse chhota + amount\" se kam cells badhane se excess aur kam rehta hai."
+      }
+    }
+  }
+}
