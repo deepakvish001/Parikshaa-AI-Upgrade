@@ -17,6 +17,7 @@ import {
   patternsOfTags,
   topicsToRead,
   type SpaceSettings,
+  familyOf,
 } from "@parikshaa/core";
 import {
   askedIn,
@@ -70,6 +71,8 @@ export const listId = (name: string): string => createHash("sha256").update(name
 interface Pool {
   /** Published code problems, in the site's order: the only ones called problems. */
   readonly code: readonly ProblemBrief[];
+  /** Those of DSA Problems, without ML and web ones: what a smart list is drawn from. */
+  readonly dsa: readonly ProblemBrief[];
   readonly codeById: ReadonlyMap<string, ProblemBrief>;
   /** Every published problem (a list may hold a quiz question saved from the older pages). */
   readonly byId: ReadonlyMap<string, ProblemBrief>;
@@ -125,7 +128,7 @@ export class LearnSpace implements LaneService {
     this.#pool = new Kept(base.now, async (orgId) => {
       const all = (await problems.problemBriefs(practiceLearner(orgId, null))).filter((p) => p.published);
       const code = all.filter((p) => p.kind === "code");
-      return { code, codeById: new Map(code.map((p) => [p.id, p])), byId: new Map(all.map((p) => [p.id, p])), bySlug: new Map(all.map((p) => [p.slug, p])) };
+      return { code, dsa: code.filter((p) => familyOf(p.slug) === "dsa"), codeById: new Map(code.map((p) => [p.id, p])), byId: new Map(all.map((p) => [p.id, p])), bySlug: new Map(all.map((p) => [p.slug, p])) };
     });
     this.#settings = new Kept(base.now, async (orgId) => normalizeSpaceSettings((await this.store.settings(orgId))?.config));
   }
@@ -194,11 +197,11 @@ export class LearnSpace implements LaneService {
       asked: null,
       now: this.base.now(),
     };
-    if (rule.company === null) return { picked: smartPick(rule, pool.code, state), locked: 0 };
+    if (rule.company === null) return { picked: smartPick(rule, pool.dsa, state), locked: 0 };
     const [company, access] = await Promise.all([this.store.companies(site.orgId, null, rule.company), this.base.plus.companyAccess(site, learner)]);
     const reports = company[0] === undefined ? [] : await this.store.reports(site.orgId, this.#today(), company[0].id);
     const asked = mostAsked(pool, reports, rule.window);
-    const of = (rows: typeof asked) => smartPick(rule, pool.code, { ...state, asked: new Map(rows.map((r) => [r.problem.id, r.times])) });
+    const of = (rows: typeof asked) => smartPick(rule, pool.dsa, { ...state, asked: new Map(rows.map((r) => [r.problem.id, r.times])) });
     const all = of(asked);
     const picked = access.active ? all : of(asked.slice(0, FREE_COMPANY_PROBLEMS));
     return { picked, locked: all.length - picked.length };

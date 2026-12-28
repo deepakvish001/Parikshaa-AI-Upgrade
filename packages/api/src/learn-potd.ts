@@ -1,3 +1,4 @@
+import { familyOf } from "@parikshaa/core";
 import type { PracticeStore, PrepStore, LedgerStore } from "@parikshaa/store";
 import { practiceStaff, staffScope } from "@parikshaa/store";
 import { POTD_FILL_MAX_DAYS, POTD_WINDOW, type PrepService } from "./prep.js";
@@ -46,10 +47,10 @@ export async function fillPotdFrom(deps: PotdDeps, input: { readonly site: strin
   const used = new Set(scheduled.map((d) => d.problemId));
   const modules = track.modules.map((m) => m.items.flatMap((i) => (i.problemId === null || used.has(i.problemId) ? [] : [i.problemId])));
   const problems = new Map((await deps.practice.problemBriefsByIds(scope, modules.flat())).map((p) => [p.id, p]));
-  // A day's problem is one to write: a quiz question is over in a tap, and a stage test's is kept for its test.
+  // A day's problem is one to write: a quiz question is over in a tap, and a stage test's is kept for its test. And one of DSA Problems, never an ML or web one.
   const fits = (id: string) => {
     const p = problems.get(id);
-    return p !== undefined && p.published && p.kind === "code" && p.reserved !== true;
+    return p !== undefined && p.published && p.kind === "code" && p.reserved !== true && familyOf(p.slug) === "dsa";
   };
   const fit = [...new Set(inTurn(modules.map((ids) => ids.filter(fits))))];
   const has = new Set(scheduled.map((d) => d.day));

@@ -41,6 +41,8 @@ import { addDays } from "./prep-plan.js";
 
 /** The screen a catalog hit opens on. */
 const CATALOG_SCREEN: Readonly<Record<SearchCourseHit["kind"], LearnScreenId>> = { course: "courses", sheet: "sheet", roadmap: "roadmap" };
+/** Said beside a topic that opens one of these pages: the same topic may be in DSA Problems too. */
+const PAGE_NAME = { ml: "ML Problems", web: "Web Problems" } as const;
 /** How far back a company's reported problems are counted (as its card on the practice page). */
 export const SEARCH_COMPANY_DAYS = 180;
 
@@ -163,7 +165,7 @@ export class LearnSearch {
         const items: SearchTopicHit[] = [];
         // Staff's patterns first (an idea, over many tags), then the tags themselves; each name once, none empty.
         const ideas = patterns.map((p, i) => ({ name: p.name, problems: counted[i]!, path: `practice?pattern=${encodeURIComponent(p.name)}` }));
-        for (const hit of [...ideas, ...tags.filter((t) => screenOn(FAMILY_SCREEN[t.family])).map((t) => ({ name: t.tag, problems: t.problems, path: `${FAMILY_SCREEN[t.family]}?topic=${encodeURIComponent(t.tag)}` }))]) {
+        for (const hit of [...ideas, ...tags.filter((t) => screenOn(FAMILY_SCREEN[t.family])).map((t) => ({ name: t.family === "dsa" ? t.tag : `${t.tag} · ${PAGE_NAME[t.family]}`, problems: t.problems, path: `${FAMILY_SCREEN[t.family]}?topic=${encodeURIComponent(t.tag)}` }))]) {
           const key = hit.name.toLowerCase();
           if (hit.problems === 0 || seen.has(key)) continue;
           seen.add(key);
