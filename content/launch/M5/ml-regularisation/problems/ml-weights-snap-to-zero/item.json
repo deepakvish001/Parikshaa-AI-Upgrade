@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-weights-snap-to-zero",
+  "version": 1,
+  "title": "Weights that snap to zero",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "regularisation",
+      "lasso"
+    ],
+    "patterns": [
+      "soft-threshold",
+      "closed-form"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the exact lasso solution when the columns are orthogonal.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Regularisation",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d lam`. Then come `n` lines with the `d` numbers of a row of `X`, and one line with the `n` numbers of `y`.",
+  "output_format": "For every case one line: how many weights are exactly 0, and then the `d` weights with 6 decimals. The program counts the zeros in what you return. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ n ≤ 2048`\n- `d ≤ 32`\n- `the sum of n over all cases ≤ 4096`\n- `-100 ≤ every number of X and y ≤ 100, whole numbers`\n- `0 ≤ lam ≤ 1000000, at most one decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2048,
+      "note": "the sum over all cases is at most 4096"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 1000000,
+      "note": "at most one decimal"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one column.",
+    "ties": "The best answer is always unique, because the columns are orthogonal and not zero.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-full-weight.py"
+      },
+      "expect": "WA",
+      "why": "Sets the small ones to 0 but leaves the others at their full size, as if the price had no effect on them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-first.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the squared length first and takes the whole price off afterwards, which is right only for columns of length 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-negative-weights.py"
+      },
+      "expect": "WA",
+      "why": "Takes the price off without looking at the sign, so every weight that should be negative becomes 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3 2\n1 1 2\n1 -1 2\n1 1 -2\n1 -1 -2\n3 1 2 6\n",
+          "expected": "1 2.500000 0.000000 -0.375000\n",
+          "explanation": "The products of the columns with y are 12, -2 and -8. The price 2 leaves 10, 0 and -6, and dividing by the squared lengths 4, 4 and 16 gives the weights."
+        },
+        {
+          "input": "2\n2 2 0\n3 0\n0 2\n6 -5\n2 1 7\n2\n1\n3 1\n",
+          "expected": "0 2.000000 -2.500000\n1 0.000000\n",
+          "explanation": "With price 0 nothing shrinks: 18 / 9 = 2 and -10 / 4 = -2.5. In case 2 the product is 2 · 3 + 1 · 1 = 7, exactly the price, so the weight is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 3.0\n2\n5\n",
+          "note": "one row, one column"
+        },
+        {
+          "input": "1\n1 1 3.0\n2\n-5\n",
+          "note": "one row, one column, negative weight"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1000000.0\n100 100\n100 -100\n100 -100\n",
+          "note": "the largest price"
+        },
+        {
+          "input": "1\n2 2 0.0\n100 100\n100 -100\n-100 100\n",
+          "note": "price 0 and the largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 6.0\n2 0\n0 3\n3 -2\n",
+          "note": "the product is exactly the price, on both sides of 0"
+        },
+        {
+          "input": "2\n1 1 5.9\n2\n3\n1 1 6.1\n2\n-3\n",
+          "note": "a hair above and below the price"
+        },
+        {
+          "input": "1\n3 2 0.5\n1 0\n0 4\n0 0\n0 0 0\n",
+          "note": "y is all zeros"
+        },
+        {
+          "input": "1\n2 2 50.0\n100 0\n0 1\n100 100\n",
+          "note": "columns of very different length"
+        },
+        {
+          "input": "1\n4 2 0.0\n1 1\n1 -1\n1 1\n1 -1\n4 4 -2 -2\n",
+          "note": "y is orthogonal to a column and the price is 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          6,
+          "edge"
+        ],
+        [
+          13,
+          40,
+          12,
+          8,
+          "heavy"
+        ],
+        [
+          14,
+          40,
+          8,
+          4,
+          "unit"
+        ],
+        [
+          15,
+          30,
+          16,
+          6,
+          "flat"
+        ],
+        [
+          16,
+          40,
+          8,
+          8,
+          "free"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          2048,
+          32,
+          "full"
+        ],
+        [
+          22,
+          50,
+          80,
+          32,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          64,
+          32,
+          "edge"
+        ],
+        [
+          32,
+          60,
+          64,
+          32,
+          "heavy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Open up the square. Because the products of different columns sum to 0, no term holds two weights together. What does that make of one big problem?",
+    "For one weight the cost is half its column's squared length times $w^2$, minus the column's product with `y` times $w$, plus `lam` times $|w|$. Look at $w > 0$ and $w < 0$ apart.",
+    "Let `r` be the column's product with `y`. If the size of `r` is at most `lam`, the weight is 0. If not, bring `r` closer to 0 by `lam`, keep its sign, and only then divide by the column's squared length."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d)",
+      "space": "O(d)",
+      "summary": "Treat each weight alone, work out the lowest point of its cost for positive and for negative weights, and keep whichever of these and 0 costs least."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d)",
+      "space": "O(d)",
+      "summary": "Take the product of every column with y, bring each one closer to 0 by lam but never past it, and divide by the column's squared length."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two bowls side by side, the cost of a strong weight and of a weak weight. A slider raises the price: both bowls get a sharp corner at 0 and their lowest points move towards it, the weak one gets stuck there first.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"slider","label":{"en":"Price of weight","hi-Latn":"Weight ka daam"},"values":["0","0.8","1.6","2.4","3.2","4","4.8","5.6","6","7"],"start":2}],"marks":[{"type":"line","points":[[-2.5,21.25],[-2,16],[-1.5,11.25],[-1,7],[-0.75,5.062],[-0.5,3.25],[-0.25,1.562],[0,0],[0.25,-1.438],[0.5,-2.75],[0.75,-3.938],[1,-5],[1.25,-5.938],[1.5,-6.75],[1.75,-7.438],[2,-8],[2.5,-8.75],[3,-9],[3.5,-8.75],[4,-8]],"tone":"mute","dashed":true},{"type":"line","points":[[-2.5,21.25],[-2,16],[-1.5,11.25],[-1,7],[-0.75,5.062],[-0.5,3.25],[-0.25,1.562],[0,0],[0.25,-1.438],[0.5,-2.75],[0.75,-3.938],[1,-5],[1.25,-5.938],[1.5,-6.75],[1.75,-7.438],[2,-8],[2.5,-8.75],[3,-9],[3.5,-8.75],[4,-8]],"tone":"main"},{"type":"segments","pairs":[[0,-10,0,55]],"tone":"mute"},{"type":"dots","points":[[3,-9]],"tone":"good","big":true},{"type":"line","points":[[-2.5,0.25],[-2,-0.8],[-1.5,-1.35],[-1,-1.4],[-0.75,-1.237],[-0.5,-0.95],[-0.25,-0.5375],[0,0],[0.25,0.6625],[0.5,1.45],[0.75,2.362],[1,3.4],[1.25,4.562],[1.5,5.85],[1.75,7.263],[2,8.8],[2.5,12.25],[3,16.2],[3.5,20.65],[4,25.6]],"tone":"mute","dashed":true},{"type":"line","points":[[-2.5,0.25],[-2,-0.8],[-1.5,-1.35],[-1,-1.4],[-0.75,-1.237],[-0.5,-0.95],[-0.25,-0.5375],[0,0],[0.25,0.6625],[0.5,1.45],[0.75,2.362],[1,3.4],[1.25,4.562],[1.5,5.85],[1.75,7.263],[2,8.8],[2.5,12.25],[3,16.2],[3.5,20.65],[4,25.6]],"tone":"main"},{"type":"dots","points":[[-1.2,-1.44]],"tone":"good","big":true},{"type":"line","points":[[-2.5,23.25],[-2,17.6],[-1.5,12.45],[-1,7.8],[-0.75,5.662],[-0.5,3.65],[-0.25,1.762],[0,0],[0.25,-1.238],[0.5,-2.35],[0.75,-3.337],[1,-4.2],[1.25,-4.938],[1.5,-5.55],[1.75,-6.037],[2,-6.4],[2.5,-6.75],[3,-6.6],[3.5,-5.95],[4,-4.8]],"tone":"main"},{"type":"dots","points":[[2.6,-6.76]],"tone":"good","big":true},{"type":"line","points":[[-2.5,2.25],[-2,0.8],[-1.5,-0.15],[-1,-0.6],[-0.75,-0.6375],[-0.5,-0.55],[-0.25,-0.3375],[0,0],[0.25,0.8625],[0.5,1.85],[0.75,2.962],[1,4.2],[1.25,5.562],[1.5,7.05],[1.75,8.662],[2,10.4],[2.5,14.25],[3,18.6],[3.5,23.45],[4,28.8]],"tone":"main"},{"type":"dots","points":[[-0.8,-0.64]],"tone":"good","big":true},{"type":"line","points":[[-2.5,25.25],[-2,19.2],[-1.5,13.65],[-1,8.6],[-0.75,6.263],[-0.5,4.05],[-0.25,1.962],[0,0],[0.25,-1.038],[0.5,-1.95],[0.75,-2.737],[1,-3.4],[1.25,-3.938],[1.5,-4.35],[1.75,-4.637],[2,-4.8],[2.5,-4.75],[3,-4.2],[3.5,-3.15],[4,-1.6]],"tone":"main"},{"type":"dots","points":[[2.2,-4.84]],"tone":"good","big":true},{"type":"line","points":[[-2.5,4.25],[-2,2.4],[-1.5,1.05],[-1,0.2],[-0.75,-0.0375],[-0.5,-0.15],[-0.25,-0.1375],[0,0],[0.25,1.062],[0.5,2.25],[0.75,3.562],[1,5],[1.25,6.562],[1.5,8.25],[1.75,10.06],[2,12],[2.5,16.25],[3,21],[3.5,26.25],[4,32]],"tone":"main"},{"type":"dots","points":[[-0.4,-0.16]],"tone":"good","big":true},{"type":"line","points":[[-2.5,27.25],[-2,20.8],[-1.5,14.85],[-1,9.4],[-0.75,6.862],[-0.5,4.45],[-0.25,2.163],[0,0],[0.25,-0.8375],[0.5,-1.55],[0.75,-2.138],[1,-2.6],[1.25,-2.938],[1.5,-3.15],[1.75,-3.237],[2,-3.2],[2.5,-2.75],[3,-1.8],[3.5,-0.35],[4,1.6]],"tone":"main"},{"type":"dots","points":[[1.8,-3.24]],"tone":"good","big":true},{"type":"line","points":[[-2.5,6.25],[-2,4],[-1.5,2.25],[-1,1],[-0.75,0.5625],[-0.5,0.25],[-0.25,0.0625],[0,0],[0.25,1.262],[0.5,2.65],[0.75,4.162],[1,5.8],[1.25,7.562],[1.5,9.45],[1.75,11.46],[2,13.6],[2.5,18.25],[3,23.4],[3.5,29.05],[4,35.2]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"bad","big":true},{"type":"line","points":[[-2.5,29.25],[-2,22.4],[-1.5,16.05],[-1,10.2],[-0.75,7.463],[-0.5,4.85],[-0.25,2.362],[0,0],[0.25,-0.6375],[0.5,-1.15],[0.75,-1.537],[1,-1.8],[1.25,-1.938],[1.5,-1.95],[1.75,-1.837],[2,-1.6],[2.5,-0.75],[3,0.6],[3.5,2.45],[4,4.8]],"tone":"main"},{"type":"dots","points":[[1.4,-1.96]],"tone":"good","big":true},{"type":"line","points":[[-2.5,8.25],[-2,5.6],[-1.5,3.45],[-1,1.8],[-0.75,1.163],[-0.5,0.65],[-0.25,0.2625],[0,0],[0.25,1.462],[0.5,3.05],[0.75,4.763],[1,6.6],[1.25,8.562],[1.5,10.65],[1.75,12.86],[2,15.2],[2.5,20.25],[3,25.8],[3.5,31.85],[4,38.4]],"tone":"main"},{"type":"line","points":[[-2.5,31.25],[-2,24],[-1.5,17.25],[-1,11],[-0.75,8.062],[-0.5,5.25],[-0.25,2.562],[0,0],[0.25,-0.4375],[0.5,-0.75],[0.75,-0.9375],[1,-1],[1.25,-0.9375],[1.5,-0.75],[1.75,-0.4375],[2,0],[2.5,1.25],[3,3],[3.5,5.25],[4,8]],"tone":"main"},{"type":"dots","points":[[1,-1]],"tone":"good","big":true},{"type":"line","points":[[-2.5,10.25],[-2,7.2],[-1.5,4.65],[-1,2.6],[-0.75,1.763],[-0.5,1.05],[-0.25,0.4625],[0,0],[0.25,1.663],[0.5,3.45],[0.75,5.362],[1,7.4],[1.25,9.562],[1.5,11.85],[1.75,14.26],[2,16.8],[2.5,22.25],[3,28.2],[3.5,34.65],[4,41.6]],"tone":"main"},{"type":"line","points":[[-2.5,33.25],[-2,25.6],[-1.5,18.45],[-1,11.8],[-0.75,8.662],[-0.5,5.65],[-0.25,2.763],[0,0],[0.25,-0.2375],[0.5,-0.35],[0.75,-0.3375],[1,-0.2],[1.25,0.0625],[1.5,0.45],[1.75,0.9625],[2,1.6],[2.5,3.25],[3,5.4],[3.5,8.05],[4,11.2]],"tone":"main"},{"type":"dots","points":[[0.6,-0.36]],"tone":"good","big":true},{"type":"line","points":[[-2.5,12.25],[-2,8.8],[-1.5,5.85],[-1,3.4],[-0.75,2.362],[-0.5,1.45],[-0.25,0.6625],[0,0],[0.25,1.862],[0.5,3.85],[0.75,5.962],[1,8.2],[1.25,10.56],[1.5,13.05],[1.75,15.66],[2,18.4],[2.5,24.25],[3,30.6],[3.5,37.45],[4,44.8]],"tone":"main"},{"type":"line","points":[[-2.5,35.25],[-2,27.2],[-1.5,19.65],[-1,12.6],[-0.75,9.262],[-0.5,6.05],[-0.25,2.962],[0,0],[0.25,-0.0375],[0.5,0.05],[0.75,0.2625],[1,0.6],[1.25,1.062],[1.5,1.65],[1.75,2.362],[2,3.2],[2.5,5.25],[3,7.8],[3.5,10.85],[4,14.4]],"tone":"main"},{"type":"dots","points":[[0.2,-0.04]],"tone":"good","big":true},{"type":"line","points":[[-2.5,14.25],[-2,10.4],[-1.5,7.05],[-1,4.2],[-0.75,2.962],[-0.5,1.85],[-0.25,0.8625],[0,0],[0.25,2.062],[0.5,4.25],[0.75,6.562],[1,9],[1.25,11.56],[1.5,14.25],[1.75,17.06],[2,20],[2.5,26.25],[3,33],[3.5,40.25],[4,48]],"tone":"main"},{"type":"line","points":[[-2.5,36.25],[-2,28],[-1.5,20.25],[-1,13],[-0.75,9.562],[-0.5,6.25],[-0.25,3.062],[0,0],[0.25,0.0625],[0.5,0.25],[0.75,0.5625],[1,1],[1.25,1.562],[1.5,2.25],[1.75,3.062],[2,4],[2.5,6.25],[3,9],[3.5,12.25],[4,16]],"tone":"main"},{"type":"line","points":[[-2.5,15.25],[-2,11.2],[-1.5,7.65],[-1,4.6],[-0.75,3.263],[-0.5,2.05],[-0.25,0.9625],[0,0],[0.25,2.163],[0.5,4.45],[0.75,6.862],[1,9.4],[1.25,12.06],[1.5,14.85],[1.75,17.76],[2,20.8],[2.5,27.25],[3,34.2],[3.5,41.65],[4,49.6]],"tone":"main"},{"type":"line","points":[[-2.5,38.75],[-2,30],[-1.5,21.75],[-1,14],[-0.75,10.31],[-0.5,6.75],[-0.25,3.312],[0,0],[0.25,0.3125],[0.5,0.75],[0.75,1.312],[1,2],[1.25,2.812],[1.5,3.75],[1.75,4.812],[2,6],[2.5,8.75],[3,12],[3.5,15.75],[4,20]],"tone":"main"},{"type":"line","points":[[-2.5,17.75],[-2,13.2],[-1.5,9.15],[-1,5.6],[-0.75,4.013],[-0.5,2.55],[-0.25,1.212],[0,0],[0.25,2.413],[0.5,4.95],[0.75,7.612],[1,10.4],[1.25,13.31],[1.5,16.35],[1.75,19.51],[2,22.8],[2.5,29.75],[3,37.2],[3.5,45.15],[4,53.6]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Price 0: the lowest points are at 3.00 and -1.20.","hi-Latn":"Daam 0: sabse neeche ke points 3.00 aur -1.20 par hain."},"panels":[{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[0,1,2,3],"xLabel":"weight","yLabel":"cost","title":{"en":"Strong weight","hi-Latn":"Strong weight"}},{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[4,5,2,6],"xLabel":"weight","yLabel":"cost","title":{"en":"Weak weight","hi-Latn":"Weak weight"}}],"readouts":[{"label":"Strong","value":"3.00","tone":"good"},{"label":"Weak","value":"-1.20","tone":"good"}]}]},{"frames":[{"caption":{"en":"Price 0.8: a corner grows at 0. The lowest points come closer to it: 2.60 and -0.80.","hi-Latn":"Daam 0.8: 0 par kona ban raha hai. Sabse neeche ke points uske paas aaye: 2.60 aur -0.80."},"panels":[{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[0,7,2,8],"xLabel":"weight","yLabel":"cost","title":{"en":"Strong weight","hi-Latn":"Strong weight"}},{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[4,9,2,10],"xLabel":"weight","yLabel":"cost","title":{"en":"Weak weight","hi-Latn":"Weak weight"}}],"readouts":[{"label":"Strong","value":"2.60","tone":"good"},{"label":"Weak","value":"-0.80","tone":"good"}]}]},{"frames":[{"caption":{"en":"Price 1.6: a corner grows at 0. The lowest points come closer to it: 2.20 and -0.40.","hi-Latn":"Daam 1.6: 0 par kona ban raha hai. Sabse neeche ke points uske paas aaye: 2.20 aur -0.40."},"panels":[{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[0,11,2,12],"xLabel":"weight","yLabel":"cost","title":{"en":"Strong weight","hi-Latn":"Strong weight"}},{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[4,13,2,14],"xLabel":"weight","yLabel":"cost","title":{"en":"Weak weight","hi-Latn":"Weak weight"}}],"readouts":[{"label":"Strong","value":"2.20","tone":"good"},{"label":"Weak","value":"-0.40","tone":"good"}]}]},{"frames":[{"caption":{"en":"Price 2.4: the weak weight sits in the corner, exactly 0. The strong one is still at 1.80.","hi-Latn":"Daam 2.4: weak weight kone mein baitha hai, theek 0. Strong wala abhi bhi 1.80 par hai."},"panels":[{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[0,15,2,16],"xLabel":"weight","yLabel":"cost","title":{"en":"Strong weight","hi-Latn":"Strong weight"}},{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[4,17,2,18],"xLabel":"weight","yLabel":"cost","title":{"en":"Weak weight","hi-Latn":"Weak weight"}}],"readouts":[{"label":"Strong","value":"1.80","tone":"good"},{"label":"Weak","value":"0.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Price 3.2: the weak weight sits in the corner, exactly 0. The strong one is still at 1.40.","hi-Latn":"Daam 3.2: weak weight kone mein baitha hai, theek 0. Strong wala abhi bhi 1.40 par hai."},"panels":[{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[0,19,2,20],"xLabel":"weight","yLabel":"cost","title":{"en":"Strong weight","hi-Latn":"Strong weight"}},{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[4,21,2,18],"xLabel":"weight","yLabel":"cost","title":{"en":"Weak weight","hi-Latn":"Weak weight"}}],"readouts":[{"label":"Strong","value":"1.40","tone":"good"},{"label":"Weak","value":"0.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Price 4: the weak weight sits in the corner, exactly 0. The strong one is still at 1.00.","hi-Latn":"Daam 4: weak weight kone mein baitha hai, theek 0. Strong wala abhi bhi 1.00 par hai."},"panels":[{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[0,22,2,23],"xLabel":"weight","yLabel":"cost","title":{"en":"Strong weight","hi-Latn":"Strong weight"}},{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[4,24,2,18],"xLabel":"weight","yLabel":"cost","title":{"en":"Weak weight","hi-Latn":"Weak weight"}}],"readouts":[{"label":"Strong","value":"1.00","tone":"good"},{"label":"Weak","value":"0.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Price 4.8: the weak weight sits in the corner, exactly 0. The strong one is still at 0.60.","hi-Latn":"Daam 4.8: weak weight kone mein baitha hai, theek 0. Strong wala abhi bhi 0.60 par hai."},"panels":[{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[0,25,2,26],"xLabel":"weight","yLabel":"cost","title":{"en":"Strong weight","hi-Latn":"Strong weight"}},{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[4,27,2,18],"xLabel":"weight","yLabel":"cost","title":{"en":"Weak weight","hi-Latn":"Weak weight"}}],"readouts":[{"label":"Strong","value":"0.60","tone":"good"},{"label":"Weak","value":"0.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Price 5.6: the weak weight sits in the corner, exactly 0. The strong one is still at 0.20.","hi-Latn":"Daam 5.6: weak weight kone mein baitha hai, theek 0. Strong wala abhi bhi 0.20 par hai."},"panels":[{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[0,28,2,29],"xLabel":"weight","yLabel":"cost","title":{"en":"Strong weight","hi-Latn":"Strong weight"}},{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[4,30,2,18],"xLabel":"weight","yLabel":"cost","title":{"en":"Weak weight","hi-Latn":"Weak weight"}}],"readouts":[{"label":"Strong","value":"0.20","tone":"good"},{"label":"Weak","value":"0.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Price 6: both weights sit in the corner, exactly 0. A higher price changes nothing more.","hi-Latn":"Daam 6: dono weights kone mein hain, theek 0. Isse zyada daam se kuch nahi badlega."},"panels":[{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[0,31,2,18],"xLabel":"weight","yLabel":"cost","title":{"en":"Strong weight","hi-Latn":"Strong weight"}},{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[4,32,2,18],"xLabel":"weight","yLabel":"cost","title":{"en":"Weak weight","hi-Latn":"Weak weight"}}],"readouts":[{"label":"Strong","value":"0.00","tone":"bad"},{"label":"Weak","value":"0.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Price 7: both weights sit in the corner, exactly 0. A higher price changes nothing more.","hi-Latn":"Daam 7: dono weights kone mein hain, theek 0. Isse zyada daam se kuch nahi badlega."},"panels":[{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[0,33,2,18],"xLabel":"weight","yLabel":"cost","title":{"en":"Strong weight","hi-Latn":"Strong weight"}},{"type":"plot","x":[-2.5,4],"y":[-10,55],"marks":[4,34,2,18],"xLabel":"weight","yLabel":"cost","title":{"en":"Weak weight","hi-Latn":"Weak weight"}}],"readouts":[{"label":"Strong","value":"0.00","tone":"bad"},{"label":"Weak","value":"0.00","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the lasso solution when the columns of X are orthogonal?",
+    "back": "Each weight stands alone. With r = xⱼ·y: if |r| ≤ λ it is 0, else sign(r)(|r| − λ) / ‖xⱼ‖². Shrink first, divide after."
+  },
+  "related": [
+    "ml-ridge-leave-base-rent-free",
+    "ml-one-weight-at-a-time"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Weights jo seedhe zero ho jaate hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d lam` se shuru hota hai. Phir `n` lines mein `X` ki ek ek row ke `d` numbers, aur ek line mein `y` ke `n` numbers.",
+      "output_format": "Har case ke liye ek line: kitne weights theek 0 hain, aur phir `d` weights 6 decimals ke saath. Program tumhare return kiye hue array mein zeros ginta hai. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ n ≤ 2048`\n- `d ≤ 32`\n- `the sum of n over all cases ≤ 4096`\n- `-100 ≤ every number of X and y ≤ 100, whole numbers`\n- `0 ≤ lam ≤ 1000000, at most one decimal`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek column hamesha hota hai.",
+        "ties": "Sabse achha jawab hamesha ek hi hai, kyunki columns orthogonal hain aur zero nahi hain.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Square ko khol kar likho. Alag columns ke products ka sum 0 hai, isliye kisi term mein do weights saath nahi aate. To ek badi problem kya ban jaati hai?",
+        "Ek weight ki cost hai: column ki squared length ka aadha guna $w^2$, minus column aur `y` ka product guna $w$, plus `lam` guna $|w|$. $w > 0$ aur $w < 0$ ko alag alag dekho.",
+        "`r` ko column aur `y` ka product maano. `r` ka size `lam` se zyada nahi hai to weight 0 hai. Warna `r` ko `lam` jitna 0 ke paas laao, sign wahi rakho, aur tabhi column ki squared length se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har weight ko akela dekho, positive aur negative weights ke liye uski cost ka sabse neecha point nikalo, aur unmein se ya 0 mein se jo sasta ho use rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har column ka y ke saath product lo, har ek ko lam jitna 0 ke paas laao par 0 ke paar kabhi nahi, aur column ki squared length se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Columns ke y ke saath products 12, -2 aur -8 hain. Daam 2 ke baad 10, 0 aur -6 bachte hain, aur squared lengths 4, 4 aur 16 se divide karne par weights milte hain."
+            },
+            {
+              "explanation": "Daam 0 hai to kuch nahi ghatta: 18 / 9 = 2 aur -10 / 4 = -2.5. Case 2 mein product 2 · 3 + 1 · 1 = 7 hai, theek daam ke barabar, isliye weight 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do katore saath saath, ek strong weight ki cost aur ek weak weight ki cost. Slider daam badhata hai: dono mein 0 par nukeela kona banta hai aur unke sabse neeche ke points uski taraf jaate hain, weak wala pehle wahan atakta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "X ke columns orthogonal hon to lasso ka jawab kya hai?",
+        "back": "Har weight akela hai. r = xⱼ·y lo: |r| ≤ λ ho to 0, warna sign(r)(|r| − λ) / ‖xⱼ‖². Pehle ghatao, baad mein divide karo."
+      }
+    }
+  }
+}

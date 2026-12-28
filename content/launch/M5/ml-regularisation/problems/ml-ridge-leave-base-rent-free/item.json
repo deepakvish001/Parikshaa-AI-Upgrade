@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ridge-leave-base-rent-free",
+  "version": 1,
+  "title": "Leave the base rent out of the penalty",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "regularisation",
+      "linear-regression"
+    ],
+    "patterns": [
+      "centering",
+      "normal-equations"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of ridge regression whose intercept is not penalised.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Regularisation",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d lam`. Then come `n` lines, one a room: its `d` features and then its rent.",
+  "output_format": "For every case one line: `b` and then the `d` rates, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 4000`\n- `1 ≤ d ≤ 20`\n- `the sum of n over all cases ≤ 4000`\n- `-20 ≤ feature ≤ 20, at most 2 decimals`\n- `0 ≤ rent ≤ 500, at most 2 decimals`\n- `0.5 ≤ lam ≤ 10000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "the sum over all cases is at most 4000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "feature",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "rent",
+      "type": "float",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 10000,
+      "note": "at least 0.5"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one room and one feature.",
+    "no_answer": "Never happens, a positive penalty gives exactly one best answer.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-charges-the-base-too.py"
+      },
+      "expect": "WA",
+      "why": "Adds a column of ones and puts the penalty on every number, so the base rent is pulled towards zero as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-penalty-times-rooms.py"
+      },
+      "expect": "WA",
+      "why": "Treats the first part as a mean over the rooms, so the penalty becomes n times too strong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-base-is-the-mean-rent.py"
+      },
+      "expect": "WA",
+      "why": "Returns the mean rent as the base and forgets to move it back by the mean features."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 1 2\n1 5\n2 7\n3 9\n2 1 1\n4 3\n4 5\n",
+          "expected": "5.000000 1.000000\n4.000000 0.000000\n",
+          "explanation": "Case 1: the sizes are 1 off their mean 2 and the rents 2 off their mean 7, so the rate is 4 / (2 + 2) = 1 and the base is 7 - 2 = 5. In case 2 the feature never changes, so its rate is 0 and the base is the mean rent 4."
+        },
+        {
+          "input": "1\n4 2 2\n4 1 10\n2 1 6\n3 2 9\n3 0 7\n",
+          "expected": "4.500000 1.000000 0.500000\n",
+          "explanation": "The means are 3, 1 and 8. The rates are 4 / (2 + 2) = 1 and 2 / (2 + 2) = 0.5, and the base is 8 - 3 - 0.5 = 4.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.5\n3.00 120.00\n",
+          "note": "one room, one feature: the base is the rent"
+        },
+        {
+          "input": "1\n1 3 2\n1.00 -2.00 5.00 80.00\n",
+          "note": "one room, several features"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 10000\n-20.00 20.00 0.00\n20.00 -20.00 500.00\n20.00 20.00 500.00\n",
+          "note": "the largest penalty and the ends of every range"
+        },
+        {
+          "input": "1\n3 1 0.5\n-20.00 0.00\n0.00 0.00\n20.00 0.00\n",
+          "note": "the smallest penalty, all rents 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 3\n1.00 2.00 250.00\n5.00 -3.00 250.00\n2.00 2.50 250.00\n7.00 1.00 250.00\n",
+          "note": "equal rents: every rate is 0 and the base is the rent"
+        },
+        {
+          "input": "1\n4 2 1.5\n1.00 1.00 100.00\n2.00 2.00 130.00\n4.00 4.00 180.00\n5.00 5.00 230.00\n",
+          "note": "two columns with the same values share the rate"
+        },
+        {
+          "input": "1\n2 4 1\n1.00 2.00 3.00 4.00 100.00\n2.00 0.00 3.00 -1.00 160.00\n",
+          "note": "fewer rooms than features"
+        },
+        {
+          "input": "1\n3 2 0.75\n18.00 19.00 300.00\n18.00 17.00 340.00\n18.00 18.00 310.00\n",
+          "note": "a constant column beside a useful one, far from zero"
+        },
+        {
+          "input": "2\n2 1 4\n-1.00 10.00\n1.00 30.00\n4 1 4\n-3.00 90.00\n-1.00 60.00\n1.00 40.00\n3.00 10.00\n",
+          "note": "features whose means are 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          7,
+          4,
+          "flat"
+        ],
+        [
+          13,
+          40,
+          6,
+          5,
+          "wide"
+        ],
+        [
+          14,
+          40,
+          8,
+          3,
+          "far"
+        ],
+        [
+          15,
+          40,
+          8,
+          4,
+          "twin"
+        ],
+        [
+          16,
+          40,
+          6,
+          3,
+          "strong"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          20,
+          "full"
+        ],
+        [
+          22,
+          8,
+          500,
+          13,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          6,
+          "far"
+        ],
+        [
+          32,
+          60,
+          20,
+          20,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose the rates `w` are already known. Which single number `b` is then the best, given what is left of each rent?",
+    "That best `b` is the mean rent minus the rates times the mean features. Put it back in and `b` is gone: only distances from the means are left.",
+    "Take each column's mean off `X` and the mean off `y`. Solve the square system with `lam` added on the diagonal for `w`, then work out `b` from the means."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d^2 + d^3)",
+      "space": "O(d^2)",
+      "summary": "Set the slope of the sum to zero for b and for each rate, and solve these d + 1 equations by elimination, with lam only in the rows of the rates."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d^2 + d^3)",
+      "space": "O(n d)",
+      "summary": "Take the means off the features and the rents, solve the ridge system for the rates alone, and get the base rent back from the means."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight rooms as dots, rent against size, with two lines through them. A slider makes the penalty stronger: the line with a free base turns flat but stays among the rooms, the line whose base also pays sinks below them.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"slider","label":{"en":"Penalty","hi-Latn":"Penalty"},"values":["0","0.5","1","2","4","7","12","20","35","60","100","200"],"start":3}],"marks":[{"type":"line","points":[[0,5.648],[5,15.94]],"tone":"bad","dashed":true},{"type":"line","points":[[0,5.648],[5,15.94]],"tone":"main"},{"type":"segments","pairs":[[1,7.6,1,7.706],[1.4,9.1,1.4,8.53],[1.9,8.7,1.9,9.559],[2.3,10.8,2.3,10.38],[2.8,11.2,2.8,11.41],[3.3,13.1,3.3,12.44],[3.7,12.6,3.7,13.26],[4.4,14.9,4.4,14.71]],"tone":"mute"},{"type":"dots","points":[[1,7.6],[1.4,9.1],[1.9,8.7],[2.3,10.8],[2.8,11.2],[3.3,13.1],[3.7,12.6],[4.4,14.9]],"tone":"second","big":true},{"type":"line","points":[[0,4.229],[5,16.74]],"tone":"bad","dashed":true},{"type":"line","points":[[0,5.914],[5,15.7]],"tone":"main"},{"type":"segments","pairs":[[1,7.6,1,7.87],[1.4,9.1,1.4,8.652],[1.9,8.7,1.9,9.631],[2.3,10.8,2.3,10.41],[2.8,11.2,2.8,11.39],[3.3,13.1,3.3,12.37],[3.7,12.6,3.7,13.15],[4.4,14.9,4.4,14.52]],"tone":"mute"},{"type":"line","points":[[0,3.487],[5,17.1]],"tone":"bad","dashed":true},{"type":"line","points":[[0,6.155],[5,15.47]],"tone":"main"},{"type":"segments","pairs":[[1,7.6,1,8.018],[1.4,9.1,1.4,8.764],[1.9,8.7,1.9,9.695],[2.3,10.8,2.3,10.44],[2.8,11.2,2.8,11.37],[3.3,13.1,3.3,12.3],[3.7,12.6,3.7,13.05],[4.4,14.9,4.4,14.35]],"tone":"mute"},{"type":"line","points":[[0,2.717],[5,17.34]],"tone":"bad","dashed":true},{"type":"line","points":[[0,6.574],[5,15.09]],"tone":"main"},{"type":"segments","pairs":[[1,7.6,1,8.276],[1.4,9.1,1.4,8.957],[1.9,8.7,1.9,9.808],[2.3,10.8,2.3,10.49],[2.8,11.2,2.8,11.34],[3.3,13.1,3.3,12.19],[3.7,12.6,3.7,12.87],[4.4,14.9,4.4,14.06]],"tone":"mute"},{"type":"line","points":[[0,2.068],[5,17.26]],"tone":"bad","dashed":true},{"type":"line","points":[[0,7.227],[5,14.48]],"tone":"main"},{"type":"segments","pairs":[[1,7.6,1,8.678],[1.4,9.1,1.4,9.258],[1.9,8.7,1.9,9.984],[2.3,10.8,2.3,10.56],[2.8,11.2,2.8,11.29],[3.3,13.1,3.3,12.02],[3.7,12.6,3.7,12.6],[4.4,14.9,4.4,13.61]],"tone":"mute"},{"type":"line","points":[[0,1.671],[5,16.8]],"tone":"bad","dashed":true},{"type":"line","points":[[0,7.91],[5,13.85]],"tone":"main"},{"type":"segments","pairs":[[1,7.6,1,9.099],[1.4,9.1,1.4,9.574],[1.9,8.7,1.9,10.17],[2.3,10.8,2.3,10.64],[2.8,11.2,2.8,11.24],[3.3,13.1,3.3,11.83],[3.7,12.6,3.7,12.31],[4.4,14.9,4.4,13.14]],"tone":"mute"},{"type":"line","points":[[0,1.378],[5,15.91]],"tone":"bad","dashed":true},{"type":"line","points":[[0,8.627],[5,13.19]],"tone":"main"},{"type":"segments","pairs":[[1,7.6,1,9.54],[1.4,9.1,1.4,9.905],[1.9,8.7,1.9,10.36],[2.3,10.8,2.3,10.73],[2.8,11.2,2.8,11.18],[3.3,13.1,3.3,11.64],[3.7,12.6,3.7,12],[4.4,14.9,4.4,12.64]],"tone":"mute"},{"type":"line","points":[[0,1.148],[5,14.57]],"tone":"bad","dashed":true},{"type":"line","points":[[0,9.269],[5,12.6]],"tone":"main"},{"type":"segments","pairs":[[1,7.6,1,9.935],[1.4,9.1,1.4,10.2],[1.9,8.7,1.9,10.53],[2.3,10.8,2.3,10.8],[2.8,11.2,2.8,11.13],[3.3,13.1,3.3,11.47],[3.7,12.6,3.7,11.73],[4.4,14.9,4.4,12.2]],"tone":"mute"},{"type":"line","points":[[0,0.922],[5,12.55]],"tone":"bad","dashed":true},{"type":"line","points":[[0,9.852],[5,12.06]],"tone":"main"},{"type":"segments","pairs":[[1,7.6,1,10.29],[1.4,9.1,1.4,10.47],[1.9,8.7,1.9,10.69],[2.3,10.8,2.3,10.87],[2.8,11.2,2.8,11.09],[3.3,13.1,3.3,11.31],[3.7,12.6,3.7,11.49],[4.4,14.9,4.4,11.79]],"tone":"mute"},{"type":"line","points":[[0,0.7162],[5,10.16]],"tone":"bad","dashed":true},{"type":"line","points":[[0,10.26],[5,11.68]],"tone":"main"},{"type":"segments","pairs":[[1,7.6,1,10.55],[1.4,9.1,1.4,10.66],[1.9,8.7,1.9,10.8],[2.3,10.8,2.3,10.92],[2.8,11.2,2.8,11.06],[3.3,13.1,3.3,11.2],[3.7,12.6,3.7,11.31],[4.4,14.9,4.4,11.51]],"tone":"mute"},{"type":"line","points":[[0,0.5355],[5,7.787]],"tone":"bad","dashed":true},{"type":"line","points":[[0,10.53],[5,11.43]],"tone":"main"},{"type":"segments","pairs":[[1,7.6,1,10.71],[1.4,9.1,1.4,10.78],[1.9,8.7,1.9,10.87],[2.3,10.8,2.3,10.95],[2.8,11.2,2.8,11.04],[3.3,13.1,3.3,11.13],[3.7,12.6,3.7,11.2],[4.4,14.9,4.4,11.32]],"tone":"mute"},{"type":"line","points":[[0,0.3314],[5,4.913]],"tone":"bad","dashed":true},{"type":"line","points":[[0,10.76],[5,11.23]],"tone":"main"},{"type":"segments","pairs":[[1,7.6,1,10.85],[1.4,9.1,1.4,10.89],[1.9,8.7,1.9,10.93],[2.3,10.8,2.3,10.97],[2.8,11.2,2.8,11.02],[3.3,13.1,3.3,11.07],[3.7,12.6,3.7,11.1],[4.4,14.9,4.4,11.17]],"tone":"mute"}],"scenes":[{"frames":[{"caption":{"en":"No penalty: both lines are the same, base 5.65 and rate 2.06.","hi-Latn":"Koi penalty nahi: dono lines ek hi hain, base 5.65 aur rate 2.06."},"panels":[{"type":"plot","x":[0,5],"y":[0,18],"marks":[0,1,2,3],"xLabel":"size (100 sq ft)","yLabel":"rent (Rs 1000)"}],"readouts":[{"label":"Free base","value":"5.65","tone":"main"},{"label":"Its rate","value":"2.06","tone":"main"},{"label":"Charged base","value":"5.65","tone":"bad"},{"label":"Its rate too","value":"2.06","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 0.5: the solid line has rate 1.96. The dashed line, whose base pays too, guesses 0.26 too low on average.","hi-Latn":"Penalty 0.5: solid line ka rate 1.96 hai. Dashed line, jiska base bhi penalty deta hai, average mein 0.26 kam bolti hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,18],"marks":[4,5,6,3],"xLabel":"size (100 sq ft)","yLabel":"rent (Rs 1000)"}],"readouts":[{"label":"Free base","value":"5.91","tone":"main"},{"label":"Its rate","value":"1.96","tone":"main"},{"label":"Charged base","value":"4.23","tone":"bad"},{"label":"Its rate too","value":"2.50","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 1: the solid line has rate 1.86. The dashed line, whose base pays too, guesses 0.44 too low on average.","hi-Latn":"Penalty 1: solid line ka rate 1.86 hai. Dashed line, jiska base bhi penalty deta hai, average mein 0.44 kam bolti hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,18],"marks":[7,8,9,3],"xLabel":"size (100 sq ft)","yLabel":"rent (Rs 1000)"}],"readouts":[{"label":"Free base","value":"6.15","tone":"main"},{"label":"Its rate","value":"1.86","tone":"main"},{"label":"Charged base","value":"3.49","tone":"bad"},{"label":"Its rate too","value":"2.72","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 2: the solid line has rate 1.70. The dashed line, whose base pays too, guesses 0.68 too low on average.","hi-Latn":"Penalty 2: solid line ka rate 1.70 hai. Dashed line, jiska base bhi penalty deta hai, average mein 0.68 kam bolti hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,18],"marks":[10,11,12,3],"xLabel":"size (100 sq ft)","yLabel":"rent (Rs 1000)"}],"readouts":[{"label":"Free base","value":"6.57","tone":"main"},{"label":"Its rate","value":"1.70","tone":"main"},{"label":"Charged base","value":"2.72","tone":"bad"},{"label":"Its rate too","value":"2.92","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 4: the solid line has rate 1.45. The dashed line, whose base pays too, guesses 1.03 too low on average.","hi-Latn":"Penalty 4: solid line ka rate 1.45 hai. Dashed line, jiska base bhi penalty deta hai, average mein 1.03 kam bolti hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,18],"marks":[13,14,15,3],"xLabel":"size (100 sq ft)","yLabel":"rent (Rs 1000)"}],"readouts":[{"label":"Free base","value":"7.23","tone":"main"},{"label":"Its rate","value":"1.45","tone":"main"},{"label":"Charged base","value":"2.07","tone":"bad"},{"label":"Its rate too","value":"3.04","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 7: the solid line has rate 1.19. The dashed line, whose base pays too, guesses 1.46 too low on average.","hi-Latn":"Penalty 7: solid line ka rate 1.19 hai. Dashed line, jiska base bhi penalty deta hai, average mein 1.46 kam bolti hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,18],"marks":[16,17,18,3],"xLabel":"size (100 sq ft)","yLabel":"rent (Rs 1000)"}],"readouts":[{"label":"Free base","value":"7.91","tone":"main"},{"label":"Its rate","value":"1.19","tone":"main"},{"label":"Charged base","value":"1.67","tone":"bad"},{"label":"Its rate too","value":"3.03","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 12: the solid line has rate 0.91. The dashed line, whose base pays too, guesses 2.07 too low on average.","hi-Latn":"Penalty 12: solid line ka rate 0.91 hai. Dashed line, jiska base bhi penalty deta hai, average mein 2.07 kam bolti hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,18],"marks":[19,20,21,3],"xLabel":"size (100 sq ft)","yLabel":"rent (Rs 1000)"}],"readouts":[{"label":"Free base","value":"8.63","tone":"main"},{"label":"Its rate","value":"0.91","tone":"main"},{"label":"Charged base","value":"1.38","tone":"bad"},{"label":"Its rate too","value":"2.91","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 20: the solid line has rate 0.67. The dashed line, whose base pays too, guesses 2.87 too low on average.","hi-Latn":"Penalty 20: solid line ka rate 0.67 hai. Dashed line, jiska base bhi penalty deta hai, average mein 2.87 kam bolti hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,18],"marks":[22,23,24,3],"xLabel":"size (100 sq ft)","yLabel":"rent (Rs 1000)"}],"readouts":[{"label":"Free base","value":"9.27","tone":"main"},{"label":"Its rate","value":"0.67","tone":"main"},{"label":"Charged base","value":"1.15","tone":"bad"},{"label":"Its rate too","value":"2.69","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 35: the solid line has rate 0.44. The dashed line, whose base pays too, guesses 4.03 too low on average.","hi-Latn":"Penalty 35: solid line ka rate 0.44 hai. Dashed line, jiska base bhi penalty deta hai, average mein 4.03 kam bolti hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,18],"marks":[25,26,27,3],"xLabel":"size (100 sq ft)","yLabel":"rent (Rs 1000)"}],"readouts":[{"label":"Free base","value":"9.85","tone":"main"},{"label":"Its rate","value":"0.44","tone":"main"},{"label":"Charged base","value":"0.92","tone":"bad"},{"label":"Its rate too","value":"2.32","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 60: the solid line has rate 0.28. The dashed line, whose base pays too, guesses 5.37 too low on average.","hi-Latn":"Penalty 60: solid line ka rate 0.28 hai. Dashed line, jiska base bhi penalty deta hai, average mein 5.37 kam bolti hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,18],"marks":[28,29,30,3],"xLabel":"size (100 sq ft)","yLabel":"rent (Rs 1000)"}],"readouts":[{"label":"Free base","value":"10.26","tone":"main"},{"label":"Its rate","value":"0.28","tone":"main"},{"label":"Charged base","value":"0.72","tone":"bad"},{"label":"Its rate too","value":"1.89","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 100: the solid line has rate 0.18. The dashed line, whose base pays too, guesses 6.69 too low on average.","hi-Latn":"Penalty 100: solid line ka rate 0.18 hai. Dashed line, jiska base bhi penalty deta hai, average mein 6.69 kam bolti hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,18],"marks":[31,32,33,3],"xLabel":"size (100 sq ft)","yLabel":"rent (Rs 1000)"}],"readouts":[{"label":"Free base","value":"10.53","tone":"main"},{"label":"Its rate","value":"0.18","tone":"main"},{"label":"Charged base","value":"0.54","tone":"bad"},{"label":"Its rate too","value":"1.45","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 200: the solid line has rate 0.09. The dashed line, whose base pays too, guesses 8.29 too low on average.","hi-Latn":"Penalty 200: solid line ka rate 0.09 hai. Dashed line, jiska base bhi penalty deta hai, average mein 8.29 kam bolti hai."},"panels":[{"type":"plot","x":[0,5],"y":[0,18],"marks":[34,35,36,3],"xLabel":"size (100 sq ft)","yLabel":"rent (Rs 1000)"}],"readouts":[{"label":"Free base","value":"10.76","tone":"main"},{"label":"Its rate","value":"0.09","tone":"main"},{"label":"Charged base","value":"0.33","tone":"bad"},{"label":"Its rate too","value":"0.92","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does ridge regression leave the intercept out of the penalty, and how do you compute that?",
+    "back": "The intercept only sets the level, so shrinking it makes every guess too low. Centre X and y, solve (ZᵀZ + λI)w = Zᵀy, then b = mean(y) − mean(x)·w."
+  },
+  "related": [
+    "ml-weights-snap-to-zero",
+    "ml-weak-directions-shrink-more"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Base rent ko penalty se bahar rakho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d lam` se shuru hota hai. Phir `n` lines aati hain, har kamre ki ek: uske `d` features aur phir uska rent.",
+      "output_format": "Har case ke liye ek line: `b` aur phir `d` rates, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 4000`\n- `1 ≤ d ≤ 20`\n- `the sum of n over all cases ≤ 4000`\n- `-20 ≤ feature ≤ 20, at most 2 decimals`\n- `0 ≤ rent ≤ 500, at most 2 decimals`\n- `0.5 ≤ lam ≤ 10000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek kamra aur ek feature hamesha hota hai.",
+        "no_answer": "Aisa kabhi nahi hota, positive penalty se sabse achha jawab ek hi hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Maan lo rates `w` pehle se pata hain. Har rent mein se jo bachta hai, uske liye sabse achha akela number `b` kaunsa hai?",
+        "Wo sabse achha `b` hai: mean rent minus rates guna mean features. Ise wapas rakho to `b` gayab ho jaata hai: sirf means se doori bachti hai.",
+        "`X` ke har column se uska mean hatao aur `y` se uska mean. Diagonal par `lam` jodkar square system se `w` nikalo, phir means se `b` nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sum ki slope ko b aur har rate ke liye zero rakho, aur in d + 1 equations ko elimination se solve karo; lam sirf rates ki rows mein judta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Features aur rents se unke means hatao, sirf rates ke liye ridge system solve karo, aur base rent means se wapas nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: sizes apne mean 2 se 1 door hain aur rents apne mean 7 se 2 door, isliye rate 4 / (2 + 2) = 1 aur base 7 - 2 = 5. Case 2 mein feature kabhi nahi badalta, isliye rate 0 hai aur base mean rent 4 hai."
+            },
+            {
+              "explanation": "Means 3, 1 aur 8 hain. Rates 4 / (2 + 2) = 1 aur 2 / (2 + 2) = 0.5 hain, aur base 8 - 3 - 0.5 = 4.5 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath kamre dots hain, size ke saamne rent, aur unke beech do lines. Slider penalty badhata hai: free base wali line seedhi hoti hai par kamron ke beech rehti hai, jiska base bhi penalty deta hai wo line neeche doob jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ridge regression intercept ko penalty se bahar kyun rakhta hai, aur ise nikalte kaise hain?",
+        "back": "Intercept sirf level batata hai, use chhota karne se har andaaza neeche aa jaata hai. X aur y ko centre karo, (ZᵀZ + λI)w = Zᵀy solve karo, phir b = mean(y) − mean(x)·w."
+      }
+    }
+  }
+}
