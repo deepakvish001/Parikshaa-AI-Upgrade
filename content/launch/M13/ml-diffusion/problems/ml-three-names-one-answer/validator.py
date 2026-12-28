@@ -1,4 +1,5 @@
 import sys
+from decimal import Decimal
 
 DATA = sys.stdin.read().split("\n")
 if DATA and DATA[-1] == "":
@@ -42,7 +43,9 @@ for _ in range(t):
         need(len(row) == 2 and row[0] in ("0", "1", "2"), "kind is 0, 1 or 2")
         share = float(row[1])
         need(0 <= share <= 1, "share from 0 to 1")
-        need(not 1.01e-7 < share < 0.99e-4 and not 1.01e-7 < 1 - share < 0.99e-4, "share too near the rule's limit")
+        exact = Decimal(row[1])
+        for gap in (exact, 1 - exact):
+            need(not Decimal("0.0000001") < gap < Decimal("0.0001"), "share too near the rule's limit")
         for _ in range(2):
             row = line().split()
             need(len(row) == D and all(-10 <= float(x) <= 10 for x in row), "D values from -10 to 10")
