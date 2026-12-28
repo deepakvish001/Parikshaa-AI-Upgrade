@@ -1,0 +1,704 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-registration-desk-refusals",
+  "version": 1,
+  "title": "The registration desk's refusals",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "one-error-shape",
+      "whose-fault"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, register, error codes, files, checks and editorial; the common idea of one handler that gives every error the same shape is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Errors, async ones too",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Print each error that arrives, once: its class, its `status`, its `type`. Then go down the table row by row.",
+    "Two errors of the same class can want different answers: one came from the caller's form, one from the desk's own disk. Something that they carry tells them apart, and it is not the class.",
+    "Ask three questions in this order. Is it a `DeskError`? If not, is its `status` from 400 to 499? If not, the answer is 500, whatever the class. Only then look at which of the caller's faults it is."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "errors.js",
+        "content": {
+          "$file": "start/errors.js"
+        }
+      },
+      {
+        "path": "refusals.js",
+        "content": {
+          "$file": "start/refusals.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "errors.js",
+      "content": {
+        "$file": "reference/errors.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "zod-is-always-400",
+      "why": "Answers every zod error with 400, so a broken row in the desk's own register is blamed on the caller.",
+      "files": [
+        {
+          "path": "errors.js",
+          "content": {
+            "$file": "wrong/zod-is-always-400/errors.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "syntax-is-the-caller",
+      "why": "Takes every SyntaxError for a broken body, also the one from a text on the desk's own disk.",
+      "files": [
+        {
+          "path": "errors.js",
+          "content": {
+            "$file": "wrong/syntax-is-the-caller/errors.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-status",
+      "why": "Believes any number in `status`, so the printer's own 3 is used as an HTTP status and the handler itself breaks.",
+      "files": [
+        {
+          "path": "errors.js",
+          "content": {
+            "$file": "wrong/any-status/errors.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-field-only",
+      "why": "Tells only the first wrong field, so the school corrects the form three times.",
+      "files": [
+        {
+          "path": "errors.js",
+          "content": {
+            "$file": "wrong/first-field-only/errors.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "wrong-form",
+      "hidden": false,
+      "title": {
+        "en": "A wrong form names its fields",
+        "hg": "Galat form apni fields batata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "",
+            "age": "14"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "invalid_input"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.fields.name",
+          "type": "string",
+          "say": {
+            "en": "`name` is wrong here too: it needs a text of its own in `fields`.",
+            "hg": "`name` bhi yahan galat hai: `fields` me uska apna text chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error.fields.age",
+          "type": "string",
+          "say": {
+            "en": "`age` is wrong here too: it needs a text of its own in `fields`.",
+            "hg": "`age` bhi yahan galat hai: `fields` me uska apna text chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error.fields.school",
+          "type": "string",
+          "say": {
+            "en": "`school` is wrong here too: it needs a text of its own in `fields`.",
+            "hg": "`school` bhi yahan galat hai: `fields` me uska apna text chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Anandhi Selvam",
+            "age": 14.5,
+            "school": "Karur Municipal School"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "invalid_input"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.fields.age",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.fields",
+          "lacks": "name",
+          "say": {
+            "en": "`name` was right, so it is not in `fields`.",
+            "hg": "`name` sahi tha, isliye wo `fields` me nahi hoga."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Anandhi Selvam",
+            "age": 14,
+            "school": "Karur Municipal School"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "unreadable-body",
+      "hidden": false,
+      "title": {
+        "en": "A body that is not JSON, and one that is too large",
+        "hg": "Body jo JSON nahi, aur body jo bahut badi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"name\": \"Anandhi\", "
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "broken_json"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.fields",
+          "absent": true,
+          "say": {
+            "en": "Only `invalid_input` has `fields`.",
+            "hg": "`fields` sirf `invalid_input` me hota hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Anandhi",
+            "age": 14,
+            "school": "Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 413
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "body_too_large"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.fields",
+          "absent": true,
+          "say": {
+            "en": "Only `invalid_input` has `fields`.",
+            "hg": "`fields` sirf `invalid_input` me hota hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/athletes/701"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "own-refusals",
+      "hidden": false,
+      "title": {
+        "en": "The desk's own refusals keep their words",
+        "hg": "Desk ke apne inkaar ke words wahi rehte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/athletes/799"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": {
+              "code": "no_athlete",
+              "message": "There is no athlete 799"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Lalrinpuia",
+            "age": 15,
+            "school": "Champhai High School"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": {
+              "code": "already_registered",
+              "message": "Lalrinpuia is registered already"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/medals"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": {
+              "code": "unknown_address",
+              "message": "There is nothing at /medals"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "broken-address",
+      "hidden": false,
+      "title": {
+        "en": "A broken % in the address",
+        "hg": "Address me toota hua %"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/athletes/%E0%A4%A"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "bad_address"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.fields",
+          "absent": true,
+          "say": {
+            "en": "Only `invalid_input` has `fields`.",
+            "hg": "`fields` sirf `invalid_input` me hota hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/athletes/701"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Lalrinpuia"
+        }
+      ]
+    },
+    {
+      "id": "broken-row",
+      "hidden": false,
+      "title": {
+        "en": "A broken row on our disk is our fault",
+        "hg": "Hamari disk ki tooti row hamari galti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/athletes/702"
+        },
+        {
+          "expect": "status",
+          "is": 500,
+          "say": {
+            "en": "Athlete 702 has a broken row in the register. The caller asked rightly: 500.",
+            "hg": "Register me athlete 702 ki row tooti hui hai. Caller ne sahi poocha tha: 500."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": {
+              "code": "internal",
+              "message": "Something went wrong"
+            }
+          },
+          "say": {
+            "en": "Athlete 702 has a broken row in the register. The caller asked rightly: 500.",
+            "hg": "Register me athlete 702 ki row tooti hui hai. Caller ne sahi poocha tha: 500."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/athletes/701"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "broken-saved-text",
+      "hidden": true,
+      "title": {
+        "en": "JSON that is broken on our side, then on theirs",
+        "hg": "Toota JSON pehle hamari taraf, phir unki taraf"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/athletes/703/guardian"
+        },
+        {
+          "expect": "status",
+          "is": 500,
+          "say": {
+            "en": "The text on the desk's own disk is cut off. No caller can mend that: 500.",
+            "hg": "Desk ki apni disk par likha text adhoora hai. Ise koi caller theek nahi kar sakta: 500."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": {
+              "code": "internal",
+              "message": "Something went wrong"
+            }
+          },
+          "say": {
+            "en": "The text on the desk's own disk is cut off. No caller can mend that: 500.",
+            "hg": "Desk ki apni disk par likha text adhoora hai. Ise koi caller theek nahi kar sakta: 500."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes/703/badge",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{size: big}"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "broken_json"
+        },
+        {
+          "do": "request",
+          "path": "/athletes/701/guardian"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.relation",
+          "is": "mother"
+        }
+      ]
+    },
+    {
+      "id": "printer-number",
+      "hidden": true,
+      "title": {
+        "en": "The printer's own number is not an HTTP status",
+        "hg": "Printer ka apna number HTTP status nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes/703/badge"
+        },
+        {
+          "expect": "status",
+          "is": 500,
+          "say": {
+            "en": "The printer's error carries `status: 3`. That is the printer's number, not an answer for the caller: 500 and JSON.",
+            "hg": "Printer ke error me `status: 3` hai. Wo printer ka number hai, caller ka jawab nahi: 500 aur JSON."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": {
+              "code": "internal",
+              "message": "Something went wrong"
+            }
+          },
+          "say": {
+            "en": "The printer's error carries `status: 3`. That is the printer's number, not an answer for the caller: 500 and JSON.",
+            "hg": "Printer ke error me `status: 3` hai. Wo printer ka number hai, caller ka jawab nahi: 500 aur JSON."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes/701/badge"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "printed": "Lalrinpuia"
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-refusals",
+      "hidden": true,
+      "title": {
+        "en": "Any other 4xx keeps its status",
+        "hg": "Koi bhi aur 4xx apna status rakhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "headers": {
+            "content-type": "application/json; charset=latin1"
+          },
+          "body": "{\"name\": \"Anandhi\"}"
+        },
+        {
+          "expect": "status",
+          "is": 415
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "refused"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.message",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.fields",
+          "absent": true,
+          "say": {
+            "en": "Only `invalid_input` has `fields`.",
+            "hg": "`fields` sirf `invalid_input` me hota hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/athletes",
+          "json": {
+            "name": "Bhavik Solanki",
+            "school": "Dahod School",
+            "age": 7
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error.code",
+          "is": "invalid_input"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.fields.age",
+          "type": "string"
+        },
+        {
+          "expect": "json",
+          "at": "$.error.fields",
+          "lacks": "school"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-help-desk-reference",
+    "web-relay-squad-sheet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Registration desk ke inkaar",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jo error aaye use ek baar print karo: uski class, uska `status`, uska `type`. Phir table me ek-ek row neeche jao.",
+        "Ek hi class ke do errors ko alag jawab chahiye ho sakta hai: ek caller ke form se aaya, ek desk ki apni disk se. Dono me farak batane wali cheez unke andar hi hai, aur wo class nahi hai.",
+        "Teen sawaal, isi kram me. Kya ye `DeskError` hai? Nahi, to kya iska `status` 400 se 499 ke beech hai? Nahi, to jawab 500 hai, class kuch bhi ho. Uske baad hi dekho ki caller ki kaunsi galti hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
