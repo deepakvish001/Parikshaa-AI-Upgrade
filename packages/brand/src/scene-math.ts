@@ -1,4 +1,4 @@
-import type { SceneFrame, SceneLang, SceneMark, ScenePanel, ScenePoint, SceneText } from "@parikshaa/core/scene";
+import type { SceneFrame, SceneName, SceneLang, SceneMark, ScenePanel, ScenePoint, SceneText } from "@parikshaa/core/scene";
 
 /**
  * The scene player's sums (scene.tsx): ticks and numbers as a reader writes them, a frame with its marks in place, and
@@ -16,6 +16,10 @@ export const say = (text: SceneText | undefined, lang: Lang): string => (text ==
 /** The language `say` answered in, for `lang` on the element that holds it. */
 export const langOfText = (text: SceneText | undefined, lang: Lang): "en" | "en-IN" => (lang === "hi-Latn" && text?.["hi-Latn"] !== undefined ? "en-IN" : "en");
 
+/** A name in the reading language: one of a string alone is that in both. */
+export const nameIn = (name: SceneName | undefined, lang: Lang): string => (typeof name === "string" ? name : say(name, lang));
+export const langOfName = (name: SceneName | undefined, lang: Lang): "en" | "en-IN" => (typeof name === "string" ? "en" : langOfText(name, lang));
+
 export const drawn = (frame: SceneFrame, marks: readonly SceneMark[]): readonly DrawnPanel[] =>
   frame.panels.map((p) => (p.type === "plot" ? { ...p, marks: p.marks.map((i) => marks[i]!) } : p));
 
@@ -25,6 +29,14 @@ export function short(v: number): string {
   const cut = (x: number) => String(Number(x.toPrecision(4)));
   const text = a >= 1e6 ? `${cut(v / 1e6)}M` : a >= 1e4 ? `${cut(v / 1e3)}k` : a !== 0 && a < 1e-3 ? v.toExponential(1).replace("e-", "e-") : cut(v);
   return text.replace(/-/g, "−");
+}
+
+/** A number in full, as a statement writes it: 12500, 0.0004; at most `digits` that count. */
+export function full(v: number, digits = 6): string {
+  if (v === 0) return "0";
+  const places = Math.max(0, Math.min(12, digits - 1 - Math.floor(Math.log10(Math.abs(v)))));
+  const text = v.toFixed(places);
+  return (text.includes(".") ? text.replace(/\.?0+$/, "") : text).replace(/^-/, "−");
 }
 
 /** Round steps (1, 2, 2.5 or 5 times a power of ten) from `lo` to `hi`, about `want` of them. */
@@ -98,7 +110,7 @@ export function between(a: readonly DrawnPanel[], b: readonly DrawnPanel[], t: n
         }),
       };
     }
-    if (to.type === "bars" && from.type === "bars" && from.values.length === to.values.length) return { ...to, range: mixAll(from.range, to.range, t), values: mixAll(from.values, to.values, t) };
+    if (to.type === "bars" && from.type === "bars" && from.values.length === to.values.length) return { ...to, range: mixAll(from.range, to.range, t), values: to.values.map((v, k) => (v === null || from.values[k] == null ? v : mix(from.values[k], v, t))) };
     if (to.type === "net" && from.type === "net") {
       const old = new Map(from.nodes.map((n) => [n.id, n]));
       return { ...to, nodes: to.nodes.map((n) => { const was = old.get(n.id); return was === undefined ? n : { ...n, x: mix(was.x, n.x, t), y: mix(was.y, n.y, t) }; }) };

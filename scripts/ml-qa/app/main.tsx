@@ -19,7 +19,7 @@ w.show = (doc: any, states: [number, number][], width: number, theme: string, la
   root?.unmount(); root = createRoot(document.getElementById("root")!);
   flushSync(() => root.render(<div className="ln-app" style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, ${width}px)`, gap: 12, padding: 10, width: "max-content", height: "auto", gridTemplateRows: "none", gridTemplateAreas: "none", gridAutoRows: "auto", minHeight: 0, alignItems: "start", background: "var(--bg)" }}>
     {states.map(([s, f], i) => <div key={i} style={{ width, minWidth: 0 }} className="qa" data-s={s} data-f={f}>
-      <div style={{ font: "12px monospace", padding: 2 }}>scene {s} frame {f + 1}/{doc.scenes[s].frames.length} [{doc.controls.map((c: any, k: number) => `${c.id}=${turn(doc, s, f).controls[k].values[turn(doc, s, f).controls[k].start]}`).join(" ")}]</div>
+      <div style={{ font: "12px monospace", padding: 2 }}>scene {s} frame {f + 1}/{doc.scenes[s].frames.length} [{doc.controls.map((c: any, k: number) => `${c.id}=${((v: any) => v.en ?? v)(turn(doc, s, f).controls[k].values[turn(doc, s, f).controls[k].start])}`).join(" ")}]</div>
       <section className="lsc lsc-open"><Scene doc={turn(doc, s, f)} alt="ALT ONLY: DOC REFUSED" lang={lang} /></section></div>)}
   </div>));
 };

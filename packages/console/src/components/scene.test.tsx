@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { guardScene, type SceneFrame } from "@parikshaa/core/scene";
 import { markWords, Scene, sceneAt } from "@parikshaa/brand/scene";
 import { SCENE_FIXTURES as F } from "@parikshaa/brand/scene-fixtures";
-import { between, drawn, short, ticks, type DrawnPlot } from "@parikshaa/brand/scene-math";
+import { between, drawn, full, short, ticks, type DrawnPlot } from "@parikshaa/brand/scene-math";
 
 /**
  * The interactive picture's player (packages/brand/src/scene.tsx, docs/learn/ML-WEB-BUILD.md): controls, steps, keys,
@@ -195,6 +195,58 @@ describe("Scene", () => {
     expect(gaps()).toEqual([false, false, true]);
   });
 
+  it("axis names, readouts' names and a control's words speak Hinglish where they have it", () => {
+    const hg = (en: string, inHg: string) => ({ en, "hi-Latn": inHg });
+    const doc = {
+      ...F.plot,
+      controls: [{ id: "k", kind: "choice", label: hg("Kernel", "Kernel"), values: [hg("edge", "kinaara"), "blur"], start: 0 }, { id: "s", kind: "slider", label: { en: "Size" }, values: [hg("small", "chhota"), hg("big", "bada")], start: 1 }],
+      scenes: [0, 1, 2, 3].map(() => ({ frames: [{ caption: hg("Step", "Kadam"), readouts: [{ label: hg("Loss", "Nuksaan"), value: "1" }], panels: [{ type: "plot", x: [0, 3], y: [0, 4], xLabel: hg("step", "kadam"), yLabel: "loss", marks: [0] }] }, { caption: hg("Two", "Do"), panels: [{ type: "plot", x: [0, 3], y: [0, 4], marks: [0] }] }] })),
+    };
+    const { rerender, container } = render(<Scene doc={doc} alt="Alt" lang="hi-Latn" />);
+    expect(screen.getByRole("radio", { name: "kinaara" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "blur" })).toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: "Size" })).toHaveAttribute("aria-valuetext", "bada");
+    expect([...container.querySelectorAll(".sc-axis-name")].map((t) => [t.textContent, t.getAttribute("lang")])).toEqual([["kadam", "en-IN"], ["loss", "en"]]);
+    expect(container.querySelector(".sc-out dt")).toHaveTextContent("Nuksaan");
+    rerender(<Scene doc={doc} alt="Alt" />);
+    expect(screen.getByRole("radio", { name: "edge" })).toBeInTheDocument();
+    expect(container.querySelector(".sc-axis-name")).toHaveTextContent("step");
+  });
+
+  it("hides an axis's numbers, writes numbers in full, leaves a gap for a bar not known yet, and draws lines without heads", async () => {
+    const caption = { en: "Step" };
+    const plot = { type: "plot", x: [0, 20000], y: [0, 1], xLabel: "n", yLabel: "y", marks: [0] };
+    const doc = (panels: object[]) => ({ ...F.net, marks: [{ type: "line", points: [[0, 0], [1, 1]], tone: "main" }], scenes: [{ frames: [{ caption, panels }, { caption, panels }] }] });
+    const numbers = () => [...document.querySelectorAll(".sc-ticks text")].map((t) => t.textContent);
+    const first = render(<Scene doc={doc([plot])} alt="Alt" />);
+    expect(numbers()).toContain("20k");
+    expect(numbers()).toContain("0.2");
+    first.rerender(<Scene doc={doc([{ ...plot, hideNumbers: "y", plain: true }])} alt="Alt" />);
+    expect(numbers()).toContain("20000");
+    expect(numbers()).not.toContain("0.2");
+    first.rerender(<Scene doc={doc([{ ...plot, hideNumbers: "xy" }])} alt="Alt" />);
+    expect(numbers()).toEqual([]);
+    const bars = { type: "bars", names: ["a", "b", "c", "d"], values: [0.0004, null, 16380, 0], range: [0, 20000] };
+    first.rerender(<Scene doc={doc([bars])} alt="Alt" />);
+    const values = () => [...document.querySelectorAll(".sc-value")].map((t) => t.textContent);
+    expect(values()).toEqual(["4.0e−4", "16.38k", "0"]);
+    expect(document.querySelectorAll(".sc-bar-none")).toHaveLength(1);
+    expect([...document.querySelectorAll(".sc-name")].map((t) => t.textContent)).toEqual(["a", "b", "c", "d"]);
+    first.rerender(<Scene doc={doc([{ ...bars, plain: true }])} alt="Alt" />);
+    expect(values()).toEqual(["0.0004", "16380", "0"]);
+    first.rerender(<Scene doc={doc([{ ...bars, shown: ["0.0004", "", "16,380", "none"] }])} alt="Alt" />);
+    expect(values()).toEqual(["0.0004", "16,380", "none"]);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Show as a table" }));
+    expect(screen.getByRole("row", { name: "b not known yet" })).toBeInTheDocument();
+    first.unmount();
+    const net = { type: "net", nodes: [{ id: "a", x: 0, y: 0.5, text: "a", tone: "mute" }, { id: "b", x: 1, y: 0.5, text: "b", tone: "mute" }], edges: [{ from: "a", to: "b" }] };
+    const second = render(<Scene doc={doc([net])} alt="Alt" />);
+    expect(document.querySelectorAll(".sc-edge .sc-head")).toHaveLength(1);
+    second.rerender(<Scene doc={doc([{ ...net, arrows: false }])} alt="Alt" />);
+    expect(document.querySelectorAll(".sc-edge .sc-head")).toHaveLength(0);
+    expect(document.querySelectorAll(".sc-edge .sc-stem")).toHaveLength(1);
+  });
+
   it("puts its controls where the page says, and nowhere while that is not there", () => {
     const slot = document.createElement("div");
     const { rerender } = render(<Scene doc={F.plot} alt="Alt" place={() => null} />);
@@ -207,6 +259,9 @@ describe("Scene", () => {
 describe("the scene's sums", () => {
   it("writes numbers as a reader does", () => {
     expect([0, -1.5, 0.123456, 2000, 12500, 3.2e6, 0.00012].map(short)).toEqual(["0", "−1.5", "0.1235", "2000", "12.5k", "3.2M", "1.2e−4"]);
+  });
+  it("writes them in full where the scene asks", () => {
+    expect([0, -1.5, 0.0004, 0.123456789, 12500, 1e6, 3.2e6, -16380].map((v) => full(v))).toEqual(["0", "−1.5", "0.0004", "0.123457", "12500", "1000000", "3200000", "−16380"]);
   });
   it("puts ticks on round numbers inside the range", () => {
     expect(ticks(0, 1.05, 5)).toEqual([0, 0.25, 0.5, 0.75, 1]);

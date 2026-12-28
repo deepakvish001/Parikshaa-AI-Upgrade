@@ -19,6 +19,9 @@ export interface SceneText {
   readonly "hi-Latn"?: string;
 }
 
+/** A name: English alone, or with its Hinglish. */
+export type SceneName = string | SceneText;
+
 export type SceneLang = "en" | "hi-Latn";
 
 export type ScenePoint = readonly [x: number, y: number];
@@ -31,17 +34,17 @@ export type SceneMark =
   | { readonly type: "words"; readonly at: ScenePoint; readonly text: SceneText; readonly tone: SceneTone };
 
 export type ScenePanel =
-  /** Marks on axes. `equal`: one unit is as long on both. `yDown`: y grows downwards, as the rows of a photo or a matrix do. `marks` are places in the doc's `marks`. */
-  | { readonly type: "plot"; readonly title?: SceneText; readonly x: readonly [lo: number, hi: number]; readonly y: readonly [lo: number, hi: number]; readonly xLabel?: string; readonly yLabel?: string; readonly equal?: boolean; readonly yDown?: boolean; readonly marks: readonly number[] }
+  /** Marks on axes. `equal`: one unit is as long on both. `yDown`: y grows downwards, as the rows of a photo or a matrix do. `hideNumbers`: axes whose numbers mean nothing. `plain`: numbers in full, never 12.5k or 4.0e-4. `marks` are places in the doc's `marks`. */
+  | { readonly type: "plot"; readonly title?: SceneText; readonly x: readonly [lo: number, hi: number]; readonly y: readonly [lo: number, hi: number]; readonly xLabel?: SceneName; readonly yLabel?: SceneName; readonly equal?: boolean; readonly yDown?: boolean; readonly hideNumbers?: "x" | "y" | "xy"; readonly plain?: boolean; readonly marks: readonly number[] }
   /** A table of cells: numbers or short words. `heat` colours by value; `tones` colours cells by hand. */
   | { readonly type: "cells"; readonly title?: SceneText; readonly rows: readonly (readonly (string | number | null)[])[]; readonly rowNames?: readonly string[]; readonly colNames?: readonly string[]; readonly tones?: readonly (readonly (SceneTone | null)[])[]; readonly heat?: readonly [lo: number, hi: number] }
-  | { readonly type: "bars"; readonly title?: SceneText; readonly names: readonly string[]; readonly values: readonly number[]; readonly range: readonly [lo: number, hi: number]; readonly tones?: readonly SceneTone[] }
-  /** Boxes joined by arrows; `x` and `y` run from 0 to 1. */
-  | { readonly type: "net"; readonly title?: SceneText; readonly nodes: readonly { readonly id: string; readonly x: number; readonly y: number; readonly text: string; readonly tone: SceneTone }[]; readonly edges: readonly { readonly from: string; readonly to: string; readonly text?: string; readonly tone?: SceneTone }[] };
+  | { readonly type: "bars"; readonly title?: SceneText; readonly names: readonly string[]; readonly values: readonly (number | null)[]; readonly range: readonly [lo: number, hi: number]; readonly tones?: readonly SceneTone[]; readonly shown?: readonly string[]; readonly plain?: boolean }
+  /** Boxes joined by arrows, or by lines alone (`arrows: false`); `x` and `y` run from 0 to 1. */
+  | { readonly type: "net"; readonly title?: SceneText; readonly nodes: readonly { readonly id: string; readonly x: number; readonly y: number; readonly text: string; readonly tone: SceneTone }[]; readonly edges: readonly { readonly from: string; readonly to: string; readonly text?: string; readonly tone?: SceneTone }[]; readonly arrows?: boolean };
 
 export interface SceneFrame {
   readonly caption: SceneText;
-  readonly readouts?: readonly { readonly label: string; readonly value: string; readonly tone?: SceneTone }[];
+  readonly readouts?: readonly { readonly label: SceneName; readonly value: string; readonly tone?: SceneTone }[];
   readonly panels: readonly ScenePanel[];
 }
 
@@ -49,7 +52,7 @@ export interface SceneControl {
   readonly id: string;
   readonly kind: "slider" | "choice";
   readonly label: SceneText;
-  readonly values: readonly string[];
+  readonly values: readonly SceneName[];
   readonly start: number;
 }
 
@@ -91,6 +94,7 @@ const text = (v: unknown, path: string, max: number): void => {
     if (/[\u0900-\u097f]/.test(t["hi-Latn"] as string)) refuse(`${path}.hi-Latn`, "is written in Latin script");
   }
 };
+const name = (v: unknown, path: string, max: number): void => void (typeof v === "string" ? str(v, path, max) : text(v, path, max));
 const nums = (v: unknown, path: string, n: number): void => arr(v, path, n, n).forEach((x, i) => num(x, `${path}[${i}]`));
 const range = (v: unknown, path: string): void => {
   nums(v, path, 2);
@@ -138,13 +142,15 @@ function panel(v: unknown, path: string, marks: number): void {
   const type = (v as Rec | null)?.type;
   const title = (p: Rec): void => void (p.title === undefined || text(p.title, `${path}.title`, L.label));
   if (type === "plot") {
-    const p = rec(v, path, ["type", "title", "x", "y", "xLabel", "yLabel", "equal", "yDown", "marks"]);
+    const p = rec(v, path, ["type", "title", "x", "y", "xLabel", "yLabel", "equal", "yDown", "hideNumbers", "plain", "marks"]);
     title(p);
     range(p.x, `${path}.x`);
     range(p.y, `${path}.y`);
-    for (const key of ["xLabel", "yLabel"]) if (p[key] !== undefined) str(p[key], `${path}.${key}`, L.label);
+    for (const key of ["xLabel", "yLabel"]) if (p[key] !== undefined) name(p[key], `${path}.${key}`, L.label);
     flag(p.equal, `${path}.equal`);
     flag(p.yDown, `${path}.yDown`);
+    if (p.hideNumbers !== undefined) oneOf(p.hideNumbers, `${path}.hideNumbers`, ["x", "y", "xy"]);
+    flag(p.plain, `${path}.plain`);
     arr(p.marks, `${path}.marks`, 1, L.marksInPanel).forEach((m, i) => (Number.isInteger(m) && (m as number) >= 0 && (m as number) < marks) || refuse(`${path}.marks[${i}]`, "names no mark"));
   } else if (type === "cells") {
     const p = rec(v, path, ["type", "title", "rows", "rowNames", "colNames", "tones", "heat"]);
@@ -157,16 +163,19 @@ function panel(v: unknown, path: string, marks: number): void {
     if (p.tones !== undefined) arr(p.tones, `${path}.tones`, rows.length, rows.length).forEach((row, r) => arr(row, `${path}.tones[${r}]`, cols, cols).forEach((t, i) => void (t === null || tone(t, `${path}.tones[${r}][${i}]`))));
     if (p.heat !== undefined) range(p.heat, `${path}.heat`);
   } else if (type === "bars") {
-    const p = rec(v, path, ["type", "title", "names", "values", "range", "tones"]);
+    const p = rec(v, path, ["type", "title", "names", "values", "range", "tones", "shown", "plain"]);
     title(p);
     const values = arr(p.values, `${path}.values`, 1, L.bars);
-    values.forEach((x, i) => num(x, `${path}.values[${i}]`));
+    values.forEach((x, i) => void (x === null || num(x, `${path}.values[${i}]`)));
+    if (p.shown !== undefined) words(p.shown, `${path}.shown`, values.length, L.cell);
+    flag(p.plain, `${path}.plain`);
     words(p.names, `${path}.names`, values.length, 14);
     range(p.range, `${path}.range`);
     if (p.tones !== undefined) arr(p.tones, `${path}.tones`, values.length, values.length).forEach((t, i) => tone(t, `${path}.tones[${i}]`));
   } else if (type === "net") {
-    const p = rec(v, path, ["type", "title", "nodes", "edges"]);
+    const p = rec(v, path, ["type", "title", "nodes", "edges", "arrows"]);
     title(p);
+    flag(p.arrows, `${path}.arrows`);
     const ids = new Set<unknown>();
     arr(p.nodes, `${path}.nodes`, 1, L.nodes).forEach((n, i) => {
       const at = `${path}.nodes[${i}]`;
@@ -203,7 +212,7 @@ export function guardScene(value: unknown): SceneResult {
       oneOf(c.kind, `${at}.kind`, ["slider", "choice"]);
       text(c.label, `${at}.label`, 24);
       const values = arr(c.values, `${at}.values`, 2, c.kind === "choice" ? 5 : L.scenes);
-      values.forEach((x, k) => str(x, `${at}.values[${k}]`, 16));
+      values.forEach((x, k) => name(x, `${at}.values[${k}]`, 16));
       if (!Number.isInteger(c.start) || (c.start as number) < 0 || (c.start as number) >= values.length) refuse(`${at}.start`, "is not a place in values");
       many *= values.length;
     });
@@ -221,7 +230,7 @@ export function guardScene(value: unknown): SceneResult {
         if (frame.readouts !== undefined)
           arr(frame.readouts, `${at}.readouts`, 1, L.readouts).forEach((r, k) => {
             const out = rec(r, `${at}.readouts[${k}]`, ["label", "value", "tone"]);
-            str(out.label, `${at}.readouts[${k}].label`, 24);
+            name(out.label, `${at}.readouts[${k}].label`, 24);
             str(out.value, `${at}.readouts[${k}].value`, 24);
             if (out.tone !== undefined) tone(out.tone, `${at}.readouts[${k}].tone`);
           });

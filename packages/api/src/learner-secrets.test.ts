@@ -123,7 +123,8 @@ function leak(body: string, secrets: ReadonlyMap<string, string>): string | null
 
 const found = folders();
 /** The ones the owner's checkers named, where the repository has them, every other whose checker is a program, and the web ones. */
-const PICKED = [...found.keys()].filter((slug) => {
+const NAMED = ["ml-guess-unseen-film-stars", "ml-beat-bar-without-leaky-column", "ml-guess-by-similar-rows", "ml-predict-yield-of-unseen-farms"].filter((s) => found.has(s));
+const PICKED = [...new Set([...NAMED, ...found.keys()])].filter((slug) => {
   const raw = JSON.parse(readFileSync(join(found.get(slug)!, "item.json"), "utf8")) as { checker?: { kind?: string } };
   return raw.checker?.kind === "custom";
 }).slice(0, 12);
@@ -270,7 +271,7 @@ describe("every route a learner can call", () => {
 
   it("the repository's problems whose checkers are programs are here, and the document lists the routes", () => {
     expect(PICKED.length).toBeGreaterThan(5);
-    expect(PICKED).toEqual(expect.arrayContaining(["ml-guess-unseen-film-stars", "ml-beat-bar-without-leaky-column"].filter((s) => found.has(s))));
+    expect(PICKED).toEqual(expect.arrayContaining(NAMED));
     expect(WEB.length).toBeGreaterThan(0);
     expect(secrets.size).toBeGreaterThan(200);
     expect(patterns.size).toBeGreaterThan(10);
