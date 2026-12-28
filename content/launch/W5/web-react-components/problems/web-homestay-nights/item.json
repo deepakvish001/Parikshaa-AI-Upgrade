@@ -1,0 +1,1905 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-homestay-nights",
+  "version": 1,
+  "title": "A stay in the hills",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "accessibility"
+    ],
+    "patterns": [
+      "date-range-grid",
+      "derived-state",
+      "roving-tabindex"
+    ],
+    "extra": [
+      "dates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, dates, checks and editorial; the public ARIA pattern for a date grid is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Components for everyone",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write down what the page shows: month, marks, disabled days, price. How much of it follows from the current day and the chosen stay alone?",
+    "Make one function that lists the nights from the arrival to the departure. The count, the price and the test for booked nights can all use it.",
+    "Ask one function whether a day can be chosen now. After an arrival, a later day needs free nights before it; any other day needs its own night. The preview ends at the current day if that function says yes."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "homestay.ts",
+        "content": {
+          "$file": "start/homestay.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "dates.ts",
+        "content": {
+          "$file": "start/dates.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "stay-picker.tsx",
+        "content": {
+          "$file": "start/stay-picker.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "stay-picker.tsx",
+      "content": {
+        "$file": "reference/stay-picker.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-ends-tested",
+      "why": "Tests only the first and the last night, so a stay can lie over a booked night.",
+      "files": [
+        {
+          "path": "stay-picker.tsx",
+          "content": {
+            "$file": "wrong/only-the-ends-tested/stay-picker.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-before-drawing",
+      "why": "Moves the focus before React has drawn the new month, so it is lost at the month's edge.",
+      "files": [
+        {
+          "path": "stay-picker.tsx",
+          "content": {
+            "$file": "wrong/focus-before-drawing/stay-picker.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "departure-night-must-be-free",
+      "why": "Asks for a free night on the departure day too, so nobody can leave as another guest arrives.",
+      "files": [
+        {
+          "path": "stay-picker.tsx",
+          "content": {
+            "$file": "wrong/departure-night-must-be-free/stay-picker.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "preview-kept-twice",
+      "why": "Keeps the end of the preview in its own state, which the month buttons do not change.",
+      "files": [
+        {
+          "path": "stay-picker.tsx",
+          "content": {
+            "$file": "wrong/preview-kept-twice/stay-picker.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-stay",
+      "hidden": false,
+      "title": {
+        "en": "Three nights in April",
+        "hg": "April me teen raatein"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "Choose the day you arrive"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-selected=\"true\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "Expected 0 days with `aria-selected=\"true\"` in this month.",
+            "hg": "Is mahine me `aria-selected=\"true\"` wale 0 din chahiye the."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 12 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "From 12 April: choose the day you leave"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 12 April 2027"
+          },
+          "name": "data-stay",
+          "is": "arrival"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 12 April 2027"
+          },
+          "name": "aria-selected",
+          "is": "true"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 1 din chahiye the."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 15 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "12 to 15 April: 3 nights, ₹4,500"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 15 April 2027"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 12 April 2027"
+          },
+          "name": "data-stay",
+          "is": "arrival"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Tuesday, 13 April 2027"
+          },
+          "name": "data-stay",
+          "is": "between"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Wednesday, 14 April 2027"
+          },
+          "name": "data-stay",
+          "is": "between"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 15 April 2027"
+          },
+          "name": "data-stay",
+          "is": "departure"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 4,
+          "say": {
+            "en": "Expected 4 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 4 din chahiye the."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 15 April 2027"
+          },
+          "name": "aria-selected",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Tuesday, 13 April 2027"
+          },
+          "name": "aria-selected",
+          "is": "false"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-selected=\"true\"]"
+          },
+          "is": 2,
+          "say": {
+            "en": "Expected 2 days with `aria-selected=\"true\"` in this month.",
+            "hg": "Is mahine me `aria-selected=\"true\"` wale 2 din chahiye the."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "hidden": false,
+      "title": {
+        "en": "The keys move the current day",
+        "hg": "Keys current din ko hilati hain"
+      },
+      "steps": [
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=\"gridcell\"][tabindex=\"0\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one day should have `tabindex=\"0\"`.",
+            "hg": "Theek ek din par `tabindex=\"0\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 8 April 2027"
+          },
+          "name": "tabindex",
+          "is": "0"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 8 April 2027"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Friday, 9 April 2027"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Friday, 16 April 2027"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 15 April 2027"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 8 April 2027"
+          }
+        },
+        {
+          "do": "press",
+          "key": "End"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Sunday, 11 April 2027"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Home"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 5 April 2027"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=\"gridcell\"][tabindex=\"0\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one day should have `tabindex=\"0\"`.",
+            "hg": "Theek ek din par `tabindex=\"0\"` hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 29 March 2027"
+          },
+          "say": {
+            "en": "`ArrowUp` on 5 April should turn the grid to March, with the focus on 29 March.",
+            "hg": "5 April par `ArrowUp` grid ko March par le jaaye, focus 29 March par."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#month"
+          },
+          "is": "March 2027"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=\"gridcell\"][tabindex=\"0\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one day should have `tabindex=\"0\"`.",
+            "hg": "Theek ek din par `tabindex=\"0\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 29 March 2027"
+          },
+          "name": "tabindex",
+          "is": "0"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 5 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#month"
+          },
+          "is": "April 2027"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "Choose the day you arrive"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "hidden": false,
+      "title": {
+        "en": "The stay is seen before it is chosen",
+        "hg": "Stay chunne se pehle dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 8 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "From 8 April: choose the day you leave"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 8 April 2027"
+          },
+          "name": "data-stay",
+          "is": "arrival"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay=\"between\"]"
+          },
+          "is": 2,
+          "say": {
+            "en": "Expected 2 days with `data-stay=\"between\"`.",
+            "hg": "`data-stay=\"between\"` wale 2 din chahiye the."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Sunday, 11 April 2027"
+          },
+          "name": "data-stay",
+          "is": "departure"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Sunday, 11 April 2027"
+          },
+          "name": "aria-selected",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "From 8 April: choose the day you leave"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Saturday, 10 April 2027"
+          },
+          "name": "data-stay",
+          "is": "departure"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay=\"between\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with `data-stay=\"between\"`.",
+            "hg": "`data-stay=\"between\"` wale 1 din chahiye the."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Saturday, 3 April 2027"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 1,
+          "say": {
+            "en": "The current day is before the arrival: only the arrival should be marked.",
+            "hg": "Current din arrival se pehle hai: sirf arrival par nishaan hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 8 April 2027"
+          },
+          "name": "data-stay",
+          "is": "arrival"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay=\"between\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with `data-stay=\"between\"`.",
+            "hg": "`data-stay=\"between\"` wale 1 din chahiye the."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "Choose the day you arrive"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 0,
+          "say": {
+            "en": "Expected 0 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 0 din chahiye the."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-selected=\"true\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "Expected 0 days with `aria-selected=\"true\"` in this month.",
+            "hg": "Is mahine me `aria-selected=\"true\"` wale 0 din chahiye the."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Saturday, 10 April 2027"
+          }
+        }
+      ]
+    },
+    {
+      "id": "booked-between",
+      "hidden": false,
+      "title": {
+        "en": "No stay over a booked night",
+        "hg": "Booked raat ke upar se koi stay nahi"
+      },
+      "steps": [
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-disabled=\"true\"]"
+          },
+          "is": 10,
+          "say": {
+            "en": "Expected 10 days in this month that cannot be chosen now.",
+            "hg": "Is mahine me 10 din aise chahiye the jo abhi chune nahi ja sakte."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Wednesday, 14 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "From 14 April: choose the day you leave"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 19 April 2027"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 19 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "From 14 April: choose the day you leave",
+          "say": {
+            "en": "The nights of 16 and 17 April are booked, so 14 to 19 April should not be possible.",
+            "hg": "16 aur 17 April ki raatein booked hain, isliye 14 se 19 April mumkin nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 19 April 2027"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 1 din chahiye the."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-selected=\"true\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with `aria-selected=\"true\"` in this month.",
+            "hg": "Is mahine me `aria-selected=\"true\"` wale 1 din chahiye the."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 15 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "14 to 15 April: 1 night, ₹1,500"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay=\"between\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "Expected 0 days with `data-stay=\"between\"`.",
+            "hg": "`data-stay=\"between\"` wale 0 din chahiye the."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 2,
+          "say": {
+            "en": "Expected 2 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 2 din chahiye the."
+          }
+        }
+      ]
+    },
+    {
+      "id": "changeover",
+      "hidden": true,
+      "title": {
+        "en": "Leave as others arrive, arrive as others leave",
+        "hg": "Doosre aayein to jao, doosre jaayein to aao"
+      },
+      "steps": [
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Friday, 16 April 2027"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Friday, 16 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "Choose the day you arrive"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 12 April 2027"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-disabled=\"true\"]"
+          },
+          "is": 21,
+          "say": {
+            "en": "After 12 April is the arrival, 21 days of April cannot be chosen. 16 April can: only its night is booked.",
+            "hg": "12 April arrival hone ke baad April ke 21 din chune nahi ja sakte. 16 April chuna ja sakta hai: sirf uski raat booked hai."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Friday, 16 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "12 to 16 April: 4 nights, ₹6,000"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Friday, 16 April 2027"
+          },
+          "name": "data-stay",
+          "is": "departure"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay=\"between\"]"
+          },
+          "is": 3,
+          "say": {
+            "en": "Expected 3 days with `data-stay=\"between\"`.",
+            "hg": "`data-stay=\"between\"` wale 3 din chahiye the."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Friday, 16 April 2027"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Friday, 16 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "12 to 16 April: 4 nights, ₹6,000"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 5,
+          "say": {
+            "en": "Expected 5 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 5 din chahiye the."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Sunday, 18 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "From 18 April: choose the day you leave"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Saturday, 24 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "18 to 24 April: 6 nights, ₹9,000"
+        }
+      ]
+    },
+    {
+      "id": "over-the-month",
+      "hidden": true,
+      "title": {
+        "en": "A stay from April into May",
+        "hg": "April se May tak ka stay"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "ArrowDown",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 8 April 2027"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Wednesday, 28 April 2027"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "From 28 April: choose the day you leave"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 29 April 2027"
+          },
+          "name": "data-stay",
+          "is": "departure"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next month"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#month"
+          },
+          "is": "May 2027"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Next month"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Saturday, 1 May 2027"
+          },
+          "name": "data-stay",
+          "is": "departure",
+          "say": {
+            "en": "After `Next month` 1 May is current, so it should have the mark `departure`.",
+            "hg": "`Next month` ke baad 1 May current hai, isliye uspar `departure` ka nishaan hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 1 din chahiye the."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-selected=\"true\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "Expected 0 days with `aria-selected=\"true\"` in this month.",
+            "hg": "Is mahine me `aria-selected=\"true\"` wale 0 din chahiye the."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=\"gridcell\"][tabindex=\"0\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one day should have `tabindex=\"0\"`.",
+            "hg": "Theek ek din par `tabindex=\"0\"` hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Saturday, 1 May 2027"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Saturday, 8 May 2027"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 0,
+          "say": {
+            "en": "Expected 0 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 0 din chahiye the."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 3 May 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "28 April to 3 May: 5 nights, ₹7,500"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay=\"between\"]"
+          },
+          "is": 2,
+          "say": {
+            "en": "Expected 2 days with `data-stay=\"between\"`.",
+            "hg": "`data-stay=\"between\"` wale 2 din chahiye the."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-selected=\"true\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with `aria-selected=\"true\"` in this month.",
+            "hg": "Is mahine me `aria-selected=\"true\"` wale 1 din chahiye the."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Previous month"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Previous month"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#month"
+          },
+          "is": "April 2027"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 1 April 2027"
+          },
+          "name": "tabindex",
+          "is": "0"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=\"gridcell\"][tabindex=\"0\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one day should have `tabindex=\"0\"`.",
+            "hg": "Theek ek din par `tabindex=\"0\"` hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Wednesday, 28 April 2027"
+          },
+          "name": "data-stay",
+          "is": "arrival"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay=\"between\"]"
+          },
+          "is": 2,
+          "say": {
+            "en": "Expected 2 days with `data-stay=\"between\"`.",
+            "hg": "`data-stay=\"between\"` wale 2 din chahiye the."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 3,
+          "say": {
+            "en": "Expected 3 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 3 din chahiye the."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-selected=\"true\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with `aria-selected=\"true\"` in this month.",
+            "hg": "Is mahine me `aria-selected=\"true\"` wale 1 din chahiye the."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "28 April to 3 May: 5 nights, ₹7,500"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "change-of-mind",
+      "hidden": true,
+      "title": {
+        "en": "An earlier day, the same day, a third choice",
+        "hg": "Pehle ka din, wahi din, teesra choice"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Wednesday, 14 April 2027"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Saturday, 10 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "From 10 April: choose the day you leave"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Saturday, 10 April 2027"
+          },
+          "name": "data-stay",
+          "is": "arrival"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 1 din chahiye the."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-selected=\"true\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with `aria-selected=\"true\"` in this month.",
+            "hg": "Is mahine me `aria-selected=\"true\"` wale 1 din chahiye the."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Saturday, 10 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "From 10 April: choose the day you leave"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 1 din chahiye the."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 12 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "10 to 12 April: 2 nights, ₹3,000"
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "10 to 12 April: 2 nights, ₹3,000",
+          "say": {
+            "en": "`Escape` takes back only an arrival without a departure. A full stay remains.",
+            "hg": "`Escape` sirf bina departure wala arrival wapas leta hai. Poora stay rehta hai."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Monday, 12 April 2027"
+          },
+          "name": "data-stay",
+          "is": "departure"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 3,
+          "say": {
+            "en": "Expected 3 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 3 din chahiye the."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Tuesday, 20 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "From 20 April: choose the day you leave"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 1 din chahiye the."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-selected=\"true\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with `aria-selected=\"true\"` in this month.",
+            "hg": "Is mahine me `aria-selected=\"true\"` wale 1 din chahiye the."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Sunday, 11 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "From 11 April: choose the day you leave"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Tuesday, 13 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "11 to 13 April: 2 nights, ₹3,000"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 3,
+          "say": {
+            "en": "Expected 3 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 3 din chahiye the."
+          }
+        }
+      ]
+    },
+    {
+      "id": "escape-elsewhere",
+      "hidden": true,
+      "title": {
+        "en": "Escape in another month",
+        "hg": "Doosre mahine me Escape"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Sunday, 25 April 2027"
+          }
+        },
+        {
+          "do": "press",
+          "key": "End"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Sunday, 25 April 2027"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Sunday, 2 May 2027"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Sunday, 2 May 2027"
+          },
+          "name": "data-stay",
+          "is": "departure"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay=\"between\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with `data-stay=\"between\"`.",
+            "hg": "`data-stay=\"between\"` wale 1 din chahiye the."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Sunday, 9 May 2027"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 0,
+          "say": {
+            "en": "Expected 0 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 0 din chahiye the."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "Choose the day you arrive"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Sunday, 9 May 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#month"
+          },
+          "is": "May 2027"
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Sunday, 2 May 2027"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 0,
+          "say": {
+            "en": "Expected 0 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 0 din chahiye the."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Sunday, 25 April 2027"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 0,
+          "say": {
+            "en": "Expected 0 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 0 din chahiye the."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-selected=\"true\"]"
+          },
+          "is": 0,
+          "say": {
+            "en": "Expected 0 days with `aria-selected=\"true\"` in this month.",
+            "hg": "Is mahine me `aria-selected=\"true\"` wale 0 din chahiye the."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-disabled=\"true\"]"
+          },
+          "is": 10,
+          "say": {
+            "en": "Expected 10 days in this month that cannot be chosen now.",
+            "hg": "Is mahine me 10 din aise chahiye the jo abhi chune nahi ja sakte."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "From 26 April: choose the day you leave"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay=\"between\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with `data-stay=\"between\"`.",
+            "hg": "`data-stay=\"between\"` wale 1 din chahiye the."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "26 to 28 April: 2 nights, ₹3,000"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Wednesday, 28 April 2027"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=\"gridcell\"][tabindex=\"0\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one day should have `tabindex=\"0\"`.",
+            "hg": "Theek ek din par `tabindex=\"0\"` hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "past-days",
+      "hidden": true,
+      "title": {
+        "en": "Past days, on a phone",
+        "hg": "Beete hue din, phone par"
+      },
+      "width": 375,
+      "height": 720,
+      "steps": [
+        {
+          "expect": "fits"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft",
+          "on": {
+            "role": "gridcell",
+            "name": "Thursday, 8 April 2027"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Wednesday, 7 April 2027"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "gridcell",
+            "name": "Wednesday, 7 April 2027"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "Choose the day you arrive"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[data-stay]"
+          },
+          "is": 0,
+          "say": {
+            "en": "Expected 0 days with a `data-stay` mark in this month.",
+            "hg": "Is mahine me `data-stay` ke nishaan wale 0 din chahiye the."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Previous month"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#month"
+          },
+          "is": "March 2027"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-disabled=\"true\"]"
+          },
+          "is": 31,
+          "say": {
+            "en": "Expected 31 days in this month that cannot be chosen now.",
+            "hg": "Is mahine me 31 din aise chahiye the jo abhi chune nahi ja sakte."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Wednesday, 31 March 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "Choose the day you arrive"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "gridcell",
+            "name": "Wednesday, 7 April 2027"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "From 8 April: choose the day you leave"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "gridcell",
+            "name": "Tuesday, 6 April 2027"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#stay"
+          },
+          "is": "From 8 April: choose the day you leave",
+          "say": {
+            "en": "6 April is past. Choosing it should change nothing.",
+            "hg": "6 April beet chuka hai. Use chunne se kuch nahi badalna chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[aria-selected=\"true\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "Expected 1 days with `aria-selected=\"true\"` in this month.",
+            "hg": "Is mahine me `aria-selected=\"true\"` wale 1 din chahiye the."
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A calendar shows a month, a preview, disabled days and a price for a stay. What should be state?",
+    "back": "Only the current day and the chosen stay. Work out the rest while drawing, so nothing can disagree after Escape or a month turn."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Pahaadon me ek stay",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Likho ki page kya dikhata hai: mahina, nishaan, disabled din, price. Isme se kitna sirf current din aur chune hue stay se nikal aata hai?",
+        "Ek function banao jo arrival se departure tak ki raaton ki list de. Ginti, price aur booked raaton ka test, sab use le sakte hain.",
+        "Ek hi function se poocho ki din abhi chuna ja sakta hai ya nahi. Arrival ke baad, baad ke din ko apne pehle ki raatein free chahiye; baaki har din ko apni raat. Preview current din par khatam hota hai agar wo function haan kahe."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Calendar stay ke liye mahina, preview, disabled din aur price dikhata hai. State kya hona chahiye?",
+        "back": "Sirf current din aur chuna hua stay. Baaki sab drawing ke waqt nikalo, taaki Escape ya mahina palatne ke baad kuch alag na ho."
+      }
+    }
+  }
+}
