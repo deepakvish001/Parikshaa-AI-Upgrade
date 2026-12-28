@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rangoli-with-uneven-ink",
+  "version": 1,
+  "title": "Light and dark patches in the rangoli",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2080,
+  "tags": {
+    "topics": [
+      "numpy",
+      "upsampling",
+      "convolution"
+    ],
+    "patterns": [
+      "transposed-convolution",
+      "checkerboard",
+      "residue-classes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic checkerboard pattern left by overlapping stamps when a small picture is made large.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution backward and pooling",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `kh kw H W sh sw`. Then come `kh` lines of `kw` whole numbers: `w`.",
+  "output_format": "For every case one line with four whole numbers: `low high spots even`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ kh, kw ≤ 32`\n- `the sum of kh · kw over all cases ≤ 40000`\n- `1 ≤ H, W ≤ 1000000`\n- `1 ≤ sh, sw ≤ 32`\n- `0 ≤ w ≤ 999, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "kh",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "kw",
+      "type": "int",
+      "min": 1,
+      "max": 32,
+      "note": "the sum of kh * kw over all cases is at most 40000"
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "sh",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "sw",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without an inside `low`, `high` and `spots` are 0; `even` is still counted.",
+    "floating": "All answers are whole numbers and must be exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-size-divides-by-step.py"
+      },
+      "expect": "WA",
+      "why": "Uses the rule for a flat stamp, that the step must divide the stamp's size, for stamps with unequal places too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-and-columns-apart.py"
+      },
+      "expect": "WA",
+      "why": "Checks the row sums and the column sums of the stamp separately, but both can be even while the pixels are not."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-border.py"
+      },
+      "expect": "WA",
+      "why": "Counts the pixels of the whole floor by their remainders, although pixels at the border miss some of their stamps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-remainder-there.py"
+      },
+      "expect": "WA",
+      "why": "Takes the smallest and largest amount over all remainders, even those that no pixel of a narrow inside has."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 3 2 4 1 2\n1 2 1\n1 3 2 4 1 2\n1 1 1\n",
+          "expected": "2 2 10 2\n1 2 6 2\n",
+          "explanation": "The inside is 2 rows and the columns 2 to 6. Stamp 1 2 1 with step 2 leaves 2 everywhere: 1 + 1 or 2. Stamp 1 1 1 leaves 2 on the columns 2, 4, 6 and 1 on 3 and 5. Even steps along the row: 1 and 2 for the first stamp, 1 and 3 for the second."
+        },
+        {
+          "input": "2\n2 2 3 3 2 2\n1 0\n0 1\n2 2 1 3 1 1\n5 5\n5 5\n",
+          "expected": "0 1 8 3\n0 0 0 4\n",
+          "explanation": "In case 1 the inside is rows 1 to 4 and columns 1 to 4, half of them with 1. Steps (1, 1), (1, 2) and (2, 1) are even, (2, 2) is not. In case 2 there is one row of stamps, and rows 1 to 0 are no rows: no inside. All four step pairs are even."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1\n7\n",
+          "note": "a stamp of one place, set down once"
+        },
+        {
+          "input": "1\n1 1 2 3 2 2\n4\n",
+          "note": "one place, step 2: gaps of 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1000000 1000000 32 32\n999 0 999\n0 999 0\n",
+          "note": "the largest floor and step, a small stamp"
+        },
+        {
+          "input": "1\n3 3 1000000 1000000 1 1\n999 999 999\n999 998 999\n999 999 999\n",
+          "note": "largest floor, step 1, the count passes 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 5 5 2 2\n0 0 0 0\n0 0 0 0\n0 0 0 0\n",
+          "note": "a stamp without powder: everything is even"
+        },
+        {
+          "input": "1\n1 4 1 2 1 3\n1 9 5 2\n",
+          "note": "the inside is one single pixel, not the darkest remainder"
+        },
+        {
+          "input": "1\n1 5 4 2 1 3\n1 2 3 4 5\n",
+          "note": "no inside in the column direction only"
+        },
+        {
+          "input": "1\n4 4 5 5 2 2\n2 0 2 0\n0 2 0 2\n2 0 2 0\n0 2 0 2\n",
+          "note": "row sums and column sums are even, the pixels are not"
+        },
+        {
+          "input": "1\n1 4 1 9 1 2\n1 2 2 1\n",
+          "note": "unequal places, still even with step 2 and with step 3"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "flat"
+        ],
+        [
+          13,
+          40,
+          6,
+          "tent"
+        ],
+        [
+          14,
+          40,
+          5,
+          "lift"
+        ],
+        [
+          15,
+          40,
+          5,
+          "bits"
+        ],
+        [
+          16,
+          40,
+          5,
+          "narrow"
+        ],
+        [
+          17,
+          40,
+          5,
+          "cross"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          39,
+          32,
+          "fullflat"
+        ],
+        [
+          22,
+          39,
+          32,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          25,
+          "tent"
+        ],
+        [
+          32,
+          60,
+          25,
+          "lift"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one inside pixel and list the places of the stamp that touch it. What do the row numbers `e` of these places have in common?",
+    "Two inside pixels whose rows differ by `sh` and whose columns differ by `sw` get the same powder. So there are at most `sh · sw` different amounts, and the size of the floor does not matter for them.",
+    "Add up the stamp's places by the remainders of `e` and `f` after dividing by the steps. For `spots` count how often each remainder comes up among the inside rows and columns; a remainder may never come up. For `even` make the same small table for every step pair."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(H · W · kh · kw)",
+      "space": "O(H · W · sh · sw)",
+      "summary": "Print the whole floor stamp by stamp and look at the inside; for each step pair print a floor that is large enough and see whether its inside has one single amount."
+    },
+    {
+      "name": "optimal",
+      "time": "O(kh^2 · kw^2)",
+      "space": "O(kh · kw + sh · sw)",
+      "summary": "Fold the stamp by the remainders of its rows and columns; the folded table holds every amount that can occur, the count of each remainder among the inside rows and columns gives the pixels, and the same folding for all step pairs tells which are even."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A floor of up to 12 by 16 pixels as a heat map of its powder, with bars for one row through the middle. The controls change the stamp and the step. With some pairs the inside becomes one flat colour, with others a pattern of light and dark patches stays.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"stamp","kind":"choice","label":{"en":"Stamp, one side","hi-Latn":"Stamp, ek taraf"},"values":["1 1","1 1 1","1 2 1","1 1 1 1","1 3 3 1"],"start":1},{"id":"step","kind":"choice","label":{"en":"Step","hi-Latn":"Step"},"values":["1","2","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Stamp 1 1 in both directions, step 1: every inside pixel has 4. The print is even.","hi-Latn":"Dono taraf stamp 1 1, step 1: andar ke har pixel par 4 hai. Chhapai ek jaisi hai."},"panels":[{"type":"cells","rows":[[1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1]],"heat":[0,4],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[2,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2],"range":[0,4],"tones":["mute","good","good","good","good","good","good","good","good","good","good","good","good","good","good","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"4","tone":"second"},{"label":"Darkest","value":"4","tone":"good"}]}]},{"frames":[{"caption":{"en":"Stamp 1 1 in both directions, step 2: every inside pixel has 1. The print is even.","hi-Latn":"Dono taraf stamp 1 1, step 2: andar ke har pixel par 1 hai. Chhapai ek jaisi hai."},"panels":[{"type":"cells","rows":[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]],"heat":[0,1],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"range":[0,1],"tones":["mute","good","good","good","good","good","good","good","good","good","good","good","good","good","good","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"1","tone":"second"},{"label":"Darkest","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Stamp 1 1 in both directions, step 3: inside pixels have from 0 to 1. Patches stay.","hi-Latn":"Dono taraf stamp 1 1, step 3: andar ke pixels par 0 se 1 tak hai. Dhabbe rehte hain."},"panels":[{"type":"cells","rows":[[1,1,0,1,1,0,1,1,0,1,1,0,1,1],[1,1,0,1,1,0,1,1,0,1,1,0,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,1,0,1,1,0,1,1,0,1,1,0,1,1],[1,1,0,1,1,0,1,1,0,1,1,0,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,1,0,1,1,0,1,1,0,1,1,0,1,1],[1,1,0,1,1,0,1,1,0,1,1,0,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,1,0,1,1,0,1,1,0,1,1,0,1,1],[1,1,0,1,1,0,1,1,0,1,1,0,1,1]],"heat":[0,1],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"],"values":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["mute","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","bad","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"0","tone":"second"},{"label":"Darkest","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Stamp 1 1 1 in both directions, step 1: every inside pixel has 9. The print is even.","hi-Latn":"Dono taraf stamp 1 1 1, step 1: andar ke har pixel par 9 hai. Chhapai ek jaisi hai."},"panels":[{"type":"cells","rows":[[1,2,3,3,3,3,3,3,3,3,3,3,3,3,2,1],[2,4,6,6,6,6,6,6,6,6,6,6,6,6,4,2],[3,6,9,9,9,9,9,9,9,9,9,9,9,9,6,3],[3,6,9,9,9,9,9,9,9,9,9,9,9,9,6,3],[3,6,9,9,9,9,9,9,9,9,9,9,9,9,6,3],[3,6,9,9,9,9,9,9,9,9,9,9,9,9,6,3],[3,6,9,9,9,9,9,9,9,9,9,9,9,9,6,3],[3,6,9,9,9,9,9,9,9,9,9,9,9,9,6,3],[3,6,9,9,9,9,9,9,9,9,9,9,9,9,6,3],[3,6,9,9,9,9,9,9,9,9,9,9,9,9,6,3],[2,4,6,6,6,6,6,6,6,6,6,6,6,6,4,2],[1,2,3,3,3,3,3,3,3,3,3,3,3,3,2,1]],"heat":[0,9],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[3,6,9,9,9,9,9,9,9,9,9,9,9,9,6,3],"range":[0,9],"tones":["mute","mute","good","good","good","good","good","good","good","good","good","good","good","good","mute","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"9","tone":"second"},{"label":"Darkest","value":"9","tone":"good"}]}]},{"frames":[{"caption":{"en":"Stamp 1 1 1 in both directions, step 2: inside pixels have from 1 to 4. Patches stay.","hi-Latn":"Dono taraf stamp 1 1 1, step 2: andar ke pixels par 1 se 4 tak hai. Dhabbe rehte hain."},"panels":[{"type":"cells","rows":[[1,1,2,1,2,1,2,1,2,1,2,1,2,1,1],[1,1,2,1,2,1,2,1,2,1,2,1,2,1,1],[2,2,4,2,4,2,4,2,4,2,4,2,4,2,2],[1,1,2,1,2,1,2,1,2,1,2,1,2,1,1],[2,2,4,2,4,2,4,2,4,2,4,2,4,2,2],[1,1,2,1,2,1,2,1,2,1,2,1,2,1,1],[2,2,4,2,4,2,4,2,4,2,4,2,4,2,2],[1,1,2,1,2,1,2,1,2,1,2,1,2,1,1],[2,2,4,2,4,2,4,2,4,2,4,2,4,2,2],[1,1,2,1,2,1,2,1,2,1,2,1,2,1,1],[1,1,2,1,2,1,2,1,2,1,2,1,2,1,1]],"heat":[0,4],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"],"values":[1,1,2,1,2,1,2,1,2,1,2,1,2,1,1],"range":[0,4],"tones":["mute","mute","bad","second","bad","second","bad","second","bad","second","bad","second","bad","mute","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"1","tone":"second"},{"label":"Darkest","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Stamp 1 1 1 in both directions, step 3: every inside pixel has 1. The print is even.","hi-Latn":"Dono taraf stamp 1 1 1, step 3: andar ke har pixel par 1 hai. Chhapai ek jaisi hai."},"panels":[{"type":"cells","rows":[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]],"heat":[0,1],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"],"values":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"range":[0,1],"tones":["mute","mute","good","good","good","good","good","good","good","good","good","good","good","mute","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"1","tone":"second"},{"label":"Darkest","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Stamp 1 2 1 in both directions, step 1: every inside pixel has 16. The print is even.","hi-Latn":"Dono taraf stamp 1 2 1, step 1: andar ke har pixel par 16 hai. Chhapai ek jaisi hai."},"panels":[{"type":"cells","rows":[[1,3,4,4,4,4,4,4,4,4,4,4,4,4,3,1],[3,9,12,12,12,12,12,12,12,12,12,12,12,12,9,3],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[3,9,12,12,12,12,12,12,12,12,12,12,12,12,9,3],[1,3,4,4,4,4,4,4,4,4,4,4,4,4,3,1]],"heat":[0,16],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],"range":[0,16],"tones":["mute","mute","good","good","good","good","good","good","good","good","good","good","good","good","mute","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"16","tone":"second"},{"label":"Darkest","value":"16","tone":"good"}]}]},{"frames":[{"caption":{"en":"Stamp 1 2 1 in both directions, step 2: every inside pixel has 4. The print is even.","hi-Latn":"Dono taraf stamp 1 2 1, step 2: andar ke har pixel par 4 hai. Chhapai ek jaisi hai."},"panels":[{"type":"cells","rows":[[1,2,2,2,2,2,2,2,2,2,2,2,2,2,1],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[2,4,4,4,4,4,4,4,4,4,4,4,4,4,2],[1,2,2,2,2,2,2,2,2,2,2,2,2,2,1]],"heat":[0,4],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"],"values":[2,4,4,4,4,4,4,4,4,4,4,4,4,4,2],"range":[0,4],"tones":["mute","mute","good","good","good","good","good","good","good","good","good","good","good","mute","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"4","tone":"second"},{"label":"Darkest","value":"4","tone":"good"}]}]},{"frames":[{"caption":{"en":"Stamp 1 2 1 in both directions, step 3: inside pixels have from 1 to 4. Patches stay.","hi-Latn":"Dono taraf stamp 1 2 1, step 3: andar ke pixels par 1 se 4 tak hai. Dhabbe rehte hain."},"panels":[{"type":"cells","rows":[[1,2,1,1,2,1,1,2,1,1,2,1,1,2,1],[2,4,2,2,4,2,2,4,2,2,4,2,2,4,2],[1,2,1,1,2,1,1,2,1,1,2,1,1,2,1],[1,2,1,1,2,1,1,2,1,1,2,1,1,2,1],[2,4,2,2,4,2,2,4,2,2,4,2,2,4,2],[1,2,1,1,2,1,1,2,1,1,2,1,1,2,1],[1,2,1,1,2,1,1,2,1,1,2,1,1,2,1],[2,4,2,2,4,2,2,4,2,2,4,2,2,4,2],[1,2,1,1,2,1,1,2,1,1,2,1,1,2,1],[1,2,1,1,2,1,1,2,1,1,2,1,1,2,1],[2,4,2,2,4,2,2,4,2,2,4,2,2,4,2],[1,2,1,1,2,1,1,2,1,1,2,1,1,2,1]],"heat":[0,4],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"],"values":[1,2,1,1,2,1,1,2,1,1,2,1,1,2,1],"range":[0,4],"tones":["mute","mute","second","second","bad","second","second","bad","second","second","bad","second","second","mute","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"1","tone":"second"},{"label":"Darkest","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Stamp 1 1 1 1 in both directions, step 1: every inside pixel has 16. The print is even.","hi-Latn":"Dono taraf stamp 1 1 1 1, step 1: andar ke har pixel par 16 hai. Chhapai ek jaisi hai."},"panels":[{"type":"cells","rows":[[1,2,3,4,4,4,4,4,4,4,4,4,4,3,2,1],[2,4,6,8,8,8,8,8,8,8,8,8,8,6,4,2],[3,6,9,12,12,12,12,12,12,12,12,12,12,9,6,3],[4,8,12,16,16,16,16,16,16,16,16,16,16,12,8,4],[4,8,12,16,16,16,16,16,16,16,16,16,16,12,8,4],[4,8,12,16,16,16,16,16,16,16,16,16,16,12,8,4],[4,8,12,16,16,16,16,16,16,16,16,16,16,12,8,4],[4,8,12,16,16,16,16,16,16,16,16,16,16,12,8,4],[4,8,12,16,16,16,16,16,16,16,16,16,16,12,8,4],[3,6,9,12,12,12,12,12,12,12,12,12,12,9,6,3],[2,4,6,8,8,8,8,8,8,8,8,8,8,6,4,2],[1,2,3,4,4,4,4,4,4,4,4,4,4,3,2,1]],"heat":[0,16],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[4,8,12,16,16,16,16,16,16,16,16,16,16,12,8,4],"range":[0,16],"tones":["mute","mute","mute","good","good","good","good","good","good","good","good","good","good","mute","mute","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"16","tone":"second"},{"label":"Darkest","value":"16","tone":"good"}]}]},{"frames":[{"caption":{"en":"Stamp 1 1 1 1 in both directions, step 2: every inside pixel has 4. The print is even.","hi-Latn":"Dono taraf stamp 1 1 1 1, step 2: andar ke har pixel par 4 hai. Chhapai ek jaisi hai."},"panels":[{"type":"cells","rows":[[1,1,2,2,2,2,2,2,2,2,2,2,2,2,1,1],[1,1,2,2,2,2,2,2,2,2,2,2,2,2,1,1],[2,2,4,4,4,4,4,4,4,4,4,4,4,4,2,2],[2,2,4,4,4,4,4,4,4,4,4,4,4,4,2,2],[2,2,4,4,4,4,4,4,4,4,4,4,4,4,2,2],[2,2,4,4,4,4,4,4,4,4,4,4,4,4,2,2],[2,2,4,4,4,4,4,4,4,4,4,4,4,4,2,2],[2,2,4,4,4,4,4,4,4,4,4,4,4,4,2,2],[2,2,4,4,4,4,4,4,4,4,4,4,4,4,2,2],[2,2,4,4,4,4,4,4,4,4,4,4,4,4,2,2],[1,1,2,2,2,2,2,2,2,2,2,2,2,2,1,1],[1,1,2,2,2,2,2,2,2,2,2,2,2,2,1,1]],"heat":[0,4],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[2,2,4,4,4,4,4,4,4,4,4,4,4,4,2,2],"range":[0,4],"tones":["mute","mute","mute","good","good","good","good","good","good","good","good","good","good","mute","mute","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"4","tone":"second"},{"label":"Darkest","value":"4","tone":"good"}]}]},{"frames":[{"caption":{"en":"Stamp 1 1 1 1 in both directions, step 3: inside pixels have from 1 to 4. Patches stay.","hi-Latn":"Dono taraf stamp 1 1 1 1, step 3: andar ke pixels par 1 se 4 tak hai. Dhabbe rehte hain."},"panels":[{"type":"cells","rows":[[1,1,1,2,1,1,2,1,1,2,1,1,2,1,1,1],[1,1,1,2,1,1,2,1,1,2,1,1,2,1,1,1],[1,1,1,2,1,1,2,1,1,2,1,1,2,1,1,1],[2,2,2,4,2,2,4,2,2,4,2,2,4,2,2,2],[1,1,1,2,1,1,2,1,1,2,1,1,2,1,1,1],[1,1,1,2,1,1,2,1,1,2,1,1,2,1,1,1],[2,2,2,4,2,2,4,2,2,4,2,2,4,2,2,2],[1,1,1,2,1,1,2,1,1,2,1,1,2,1,1,1],[1,1,1,2,1,1,2,1,1,2,1,1,2,1,1,1],[1,1,1,2,1,1,2,1,1,2,1,1,2,1,1,1]],"heat":[0,4],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[1,1,1,2,1,1,2,1,1,2,1,1,2,1,1,1],"range":[0,4],"tones":["mute","mute","mute","bad","second","second","bad","second","second","bad","second","second","bad","mute","mute","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"1","tone":"second"},{"label":"Darkest","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Stamp 1 3 3 1 in both directions, step 1: every inside pixel has 64. The print is even.","hi-Latn":"Dono taraf stamp 1 3 3 1, step 1: andar ke har pixel par 64 hai. Chhapai ek jaisi hai."},"panels":[{"type":"cells","rows":[[1,4,7,8,8,8,8,8,8,8,8,8,8,7,4,1],[4,16,28,32,32,32,32,32,32,32,32,32,32,28,16,4],[7,28,49,56,56,56,56,56,56,56,56,56,56,49,28,7],[8,32,56,64,64,64,64,64,64,64,64,64,64,56,32,8],[8,32,56,64,64,64,64,64,64,64,64,64,64,56,32,8],[8,32,56,64,64,64,64,64,64,64,64,64,64,56,32,8],[8,32,56,64,64,64,64,64,64,64,64,64,64,56,32,8],[8,32,56,64,64,64,64,64,64,64,64,64,64,56,32,8],[8,32,56,64,64,64,64,64,64,64,64,64,64,56,32,8],[7,28,49,56,56,56,56,56,56,56,56,56,56,49,28,7],[4,16,28,32,32,32,32,32,32,32,32,32,32,28,16,4],[1,4,7,8,8,8,8,8,8,8,8,8,8,7,4,1]],"heat":[0,64],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[8,32,56,64,64,64,64,64,64,64,64,64,64,56,32,8],"range":[0,64],"tones":["mute","mute","mute","good","good","good","good","good","good","good","good","good","good","mute","mute","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"64","tone":"second"},{"label":"Darkest","value":"64","tone":"good"}]}]},{"frames":[{"caption":{"en":"Stamp 1 3 3 1 in both directions, step 2: every inside pixel has 16. The print is even.","hi-Latn":"Dono taraf stamp 1 3 3 1, step 2: andar ke har pixel par 16 hai. Chhapai ek jaisi hai."},"panels":[{"type":"cells","rows":[[1,3,4,4,4,4,4,4,4,4,4,4,4,4,3,1],[3,9,12,12,12,12,12,12,12,12,12,12,12,12,9,3],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],[3,9,12,12,12,12,12,12,12,12,12,12,12,12,9,3],[1,3,4,4,4,4,4,4,4,4,4,4,4,4,3,1]],"heat":[0,16],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[4,12,16,16,16,16,16,16,16,16,16,16,16,16,12,4],"range":[0,16],"tones":["mute","mute","mute","good","good","good","good","good","good","good","good","good","good","mute","mute","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"16","tone":"second"},{"label":"Darkest","value":"16","tone":"good"}]}]},{"frames":[{"caption":{"en":"Stamp 1 3 3 1 in both directions, step 3: inside pixels have from 4 to 9. Patches stay.","hi-Latn":"Dono taraf stamp 1 3 3 1, step 3: andar ke pixels par 4 se 9 tak hai. Dhabbe rehte hain."},"panels":[{"type":"cells","rows":[[1,3,3,2,3,3,2,3,3,2,3,3,2,3,3,1],[3,9,9,6,9,9,6,9,9,6,9,9,6,9,9,3],[3,9,9,6,9,9,6,9,9,6,9,9,6,9,9,3],[2,6,6,4,6,6,4,6,6,4,6,6,4,6,6,2],[3,9,9,6,9,9,6,9,9,6,9,9,6,9,9,3],[3,9,9,6,9,9,6,9,9,6,9,9,6,9,9,3],[2,6,6,4,6,6,4,6,6,4,6,6,4,6,6,2],[3,9,9,6,9,9,6,9,9,6,9,9,6,9,9,3],[3,9,9,6,9,9,6,9,9,6,9,9,6,9,9,3],[1,3,3,2,3,3,2,3,3,2,3,3,2,3,3,1]],"heat":[0,9],"title":{"en":"Powder on the floor","hi-Latn":"Zameen par rang"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"values":[3,9,9,6,9,9,6,9,9,6,9,9,6,9,9,3],"range":[0,9],"tones":["mute","mute","mute","second","bad","bad","second","bad","bad","second","bad","bad","second","mute","mute","mute"],"title":{"en":"Middle row (grey: border)","hi-Latn":"Beech ki row (grey: border)"}}],"readouts":[{"label":"Lightest","value":"4","tone":"second"},{"label":"Darkest","value":"9","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When does a stamp (transposed convolution) with step s leave no checkerboard?",
+    "back": "When the stamp's places, added up by the remainder of their index modulo s, all give the same sum. For a flat stamp this means that s divides its size; 1 2 1 with step 2 is even too."
+  },
+  "related": [
+    "ml-stamp-out-a-bigger-photo",
+    "ml-channels-unfold-into-pixels"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rangoli mein halke aur gehre dhabbe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `kh kw H W sh sw` line se shuru hota hai. Phir `kh` lines, har ek mein `kw` whole numbers: `w`.",
+      "output_format": "Har case ke liye ek line, chaar whole numbers: `low high spots even`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ kh, kw ≤ 32`\n- `the sum of kh · kw over all cases ≤ 40000`\n- `1 ≤ H, W ≤ 1000000`\n- `1 ≤ sh, sw ≤ 32`\n- `0 ≤ w ≤ 999, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Andar ka hissa na ho to `low`, `high` aur `spots` 0 hain; `even` phir bhi gina jaata hai.",
+        "floating": "Saare jawab whole numbers hain aur bilkul sahi hone chahiye."
+      },
+      "hints": [
+        "Andar ka ek pixel lo aur stamp ki wo jagahen likho jo use chhooti hain. In jagahon ke row numbers `e` mein kya baat ek jaisi hai?",
+        "Andar ke do pixels jinki rows mein `sh` ka aur columns mein `sw` ka farq hai, unhe ek hi maatra milti hai. Isliye zyada se zyada `sh · sw` alag maatra hain, aur zameen ke size se unhe koi farq nahi padta.",
+        "Stamp ki jagahon ko `e` aur `f` ke us remainder ke hisaab se jodo jo steps se divide karne par bachta hai. `spots` ke liye gino ki andar ki rows aur columns mein har remainder kitni baar aata hai; koi remainder kabhi na aaye, ye bhi ho sakta hai. `even` ke liye har step pair ki yahi chhoti table banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori zameen ek ek stamp karke chhaapo aur andar ka hissa dekho; har step pair ke liye kaafi badi zameen chhaapo aur dekho ki andar ek hi maatra hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stamp ko uski rows aur columns ke remainders se fold karo; fold ki hui table mein har mumkin maatra hai, andar ki rows aur columns mein har remainder ki ginti pixels deti hai, aur saare step pairs ke liye yahi fold batata hai ki kaunse even hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Andar 2 rows aur columns 2 se 6 hain. Stamp 1 2 1 step 2 par har jagah 2 chhodta hai: 1 + 1 ya 2. Stamp 1 1 1 columns 2, 4, 6 par 2 aur 3 aur 5 par 1 chhodta hai. Row mein even steps: pehle stamp ke liye 1 aur 2, doosre ke liye 1 aur 3."
+            },
+            {
+              "explanation": "Case 1 mein andar rows 1 se 4 aur columns 1 se 4 hain, aadhe par 1 hai. Steps (1, 1), (1, 2) aur (2, 1) even hain, (2, 2) nahi. Case 2 mein stamps ki ek hi row hai, aur rows 1 se 0 tak koi row nahi: andar ka hissa nahi hai. Chaaron step pairs even hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "12 by 16 pixels tak ki zameen, rang ki maatra ke heat map mein, aur beech ki ek row ke bars. Controls stamp aur step badalte hain. Kuch pairs par andar ek hi rang ho jaata hai, kuch par halke aur gehre dhabbon ka pattern rehta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Step s wala stamp (transposed convolution) kab checkerboard nahi chhodta?",
+        "back": "Jab stamp ki jagahon ko index ke modulo s remainder ke hisaab se jodne par sab sums barabar aayein. Flat stamp ke liye iska matlab hai ki s uske size ko divide kare; 1 2 1 bhi step 2 par even hai."
+      }
+    }
+  }
+}
