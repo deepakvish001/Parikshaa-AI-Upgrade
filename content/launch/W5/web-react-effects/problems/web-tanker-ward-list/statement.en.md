@@ -1,0 +1,12 @@
+When the taps are dry, people look at this page to see when the water tanker comes. The list is right. But look at the panel **Tanker office**: the page rings the office again and again, for ever. **Repair the component `TankerList` in `tanker-list.tsx`** so that it calls only when there is something new to ask. The other files are fixed. Keep the labels, the class `street` and the texts.
+
+- When the page opens, it calls the office **once**.
+- Each change of **Ward** or **Big tankers only** makes **one** more call, also when you return to a choice you had before. The list then shows the answer.
+- **Find a street** shows only the streets that hold the typed text, small or capital letters alike. It works on the trips that are already here, so it calls nobody.
+- When nothing is left to show, the list says `No tanker for this choice`.
+
+The office answers after about 100 ms. The panel counts every call by itself.
+
+Submit does not pass with a type error.
+
+**Example.** Open the page and wait: the four streets of Ward 4, and `Calls to the office: 1`. Choose Ward 7: its three streets, `Calls to the office: 2`, and it stays at 2.
