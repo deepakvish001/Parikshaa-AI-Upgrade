@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-kiosk-other-offer-plan",
+  "version": 1,
+  "title": "What the other offer plan would have earned",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "off-policy-evaluation",
+      "bandits",
+      "standard-error"
+    ],
+    "patterns": [
+      "importance-weighting",
+      "cross-fitting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules and tests; the classic idea of judging a new policy from old logs with a reward guess and a weighted correction.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 23
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n C K`, then `C` lines with `K` numbers, the plan. Then `n` lines `kind offer chance money`, one for every visit in order.",
+  "output_format": "For every case one line: the average value and its standard error, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 40000`\n- `the sum of n over all cases ≤ 40000`\n- `1 ≤ C ≤ 30, 1 ≤ K ≤ 20`\n- `0 ≤ kind < C, 0 ≤ offer < K`\n- `0.01 ≤ chance ≤ 1`\n- `0 ≤ money ≤ 1000`\n- `0 ≤ plan value ≤ 1, every row of the plan adds up to 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "chance",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "money",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two visits, so neither half is empty.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-guesses-from-its-own-half.py"
+      },
+      "expect": "WA",
+      "why": "Uses the averages that already hold the visit's own money, so the correction hides its own surprise."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-corrects-without-the-plan.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the chance but forgets to multiply by the plan's own chance of showing that offer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unseen-offer-earns-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Takes 0 as the guess for a pair the other half never saw and not the average of that half."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-not-error.py"
+      },
+      "expect": "WA",
+      "why": "Returns the spread of single visits and forgets that the average of many visits is steadier."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 2\n0.5 0.5\n0 0 0.8 10\n0 1 0.2 30\n0 0 0.8 20\n0 0 0.8 12\n",
+          "expected": "27.843750 8.628830\n",
+          "explanation": "Visits 0 and 2 use the guesses 12 and 30 of the odd half: 21 - 1.25 = 19.75 and 21 + 5 = 26. Visits 1 and 3 use 15 for both offers, as offer 1 is new to the even half: 15 + 37.5 = 52.5 and 15 - 1.875 = 13.125."
+        },
+        {
+          "input": "1\n2 2 2\n0 1\n1 0\n0 0 0.5 8\n1 1 0.5 4\n",
+          "expected": "6.000000 2.000000\n",
+          "explanation": "The plan never shows what was shown, so there is no correction. Each visit gets the average of the other half: 4 and 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1\n1\n0 0 1 5\n0 0 1 9\n",
+          "note": "two visits, one kind, one offer"
+        },
+        {
+          "input": "1\n3 1 2\n0.25 0.75\n0 0 0.5 10\n0 1 0.5 20\n0 1 0.5 40\n",
+          "note": "three visits, uneven halves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 2\n0 1\n0 1 0.01 1000\n0 0 0.99 0\n0 1 0.01 0\n0 1 0.01 1000\n",
+          "note": "the smallest chance and the most money"
+        },
+        {
+          "input": "1\n4 3 1\n1\n1\n1\n0 0 1 0.5\n2 0 1 1.5\n2 0 1 2.5\n0 0 1 0\n",
+          "note": "one offer and three kinds, one of them never seen"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 3\n0.2 0.3 0.5\n1 0 0\n0 0 0.5 7\n1 1 0.25 7\n0 2 0.25 7\n1 0 0.5 7\n0 1 0.25 7\n",
+          "note": "every visit earned the same"
+        },
+        {
+          "input": "1\n4 1 2\n0.5 0.5\n0 0 0.5 0\n0 1 0.5 0\n0 1 0.5 0\n0 0 0.5 0\n",
+          "note": "nothing earned at all"
+        },
+        {
+          "input": "1\n6 2 2\n0.4 0.6\n0.9 0.1\n0 0 0.5 10\n1 0 0.5 50\n0 1 0.5 20\n1 1 0.5 70\n0 0 0.5 30\n1 0 0.5 60\n",
+          "note": "each kind of visitor is in one half only"
+        },
+        {
+          "input": "1\n6 1 2\n0.75 0.25\n0 0 0.75 12\n0 0 0.75 18\n0 1 0.25 40\n0 0 0.75 15\n0 1 0.25 44\n0 1 0.25 48\n",
+          "note": "the plan is the same as the old draw"
+        },
+        {
+          "input": "1\n6 1 3\n0.1 0.1 0.8\n0 2 0.1 100\n0 2 0.5 90\n0 0 0.3 10\n0 1 0.6 20\n0 2 0.9 80\n0 0 0.2 30\n",
+          "note": "the same pair has another chance on another day"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          20,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          10,
+          3,
+          4,
+          "sure"
+        ],
+        [
+          14,
+          30,
+          30,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          40,
+          2,
+          4,
+          "rare"
+        ],
+        [
+          16,
+          60,
+          6,
+          2,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          30,
+          20,
+          "full"
+        ],
+        [
+          22,
+          20,
+          2000,
+          6,
+          9,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          900,
+          30,
+          20,
+          "rare"
+        ],
+        [
+          32,
+          60,
+          600,
+          25,
+          20,
+          "sure"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out one table of guesses from the even visits and one from the odd visits. Which of the two does an even visit use?",
+    "For each half, add up the money and count the visits for every pair of kind and offer. Divide where the count is not 0 and put the average of the half everywhere else.",
+    "For the visits of one half take the other half's table: the row of the visitor's kind times the plan's row, added up, is the first part. The second part needs only the plan, the guess and the chance at the offer that was shown."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 K)",
+      "space": "O(n)",
+      "summary": "For every visit and every offer walk through the whole log again to find the average of the matching visits in the other half."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n K + C K)",
+      "space": "O(n + C K)",
+      "summary": "Two tables of averages, one from each half, give all guesses by looking up; every visit then needs one row product and one correction."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A log of eighty-eight visits is read eleven more at a time. A table shows how often each offer was shown and what it earned, and a plot compares the plain average of the log and the corrected estimate with what the new plan would really earn.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"juice","kind":"choice","label":{"en":"Plan: juice to, of 100","hi-Latn":"Plan: juice, 100 mein se"},"values":["10","50","90"],"start":2}],"marks":[{"type":"line","points":[[0,33],[95,33]],"tone":"good","dashed":true},{"type":"words","at":[84,37],"text":{"en":"truth","hi-Latn":"sach"},"tone":"good"},{"type":"dots","points":[[11,23.8]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[11,25.8]],"tone":"main","big":true},{"type":"line","points":[[11,23.8],[22,25.4]],"tone":"second"},{"type":"line","points":[[11,25.8],[22,29.7]],"tone":"main"},{"type":"dots","points":[[22,25.4]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[22,29.7]],"tone":"main","big":true},{"type":"line","points":[[11,23.8],[22,25.4],[33,28.1]],"tone":"second"},{"type":"line","points":[[11,25.8],[22,29.7],[33,26]],"tone":"main"},{"type":"dots","points":[[33,28.1]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[33,26]],"tone":"main","big":true},{"type":"line","points":[[11,23.8],[22,25.4],[33,28.1],[44,26.8]],"tone":"second"},{"type":"line","points":[[11,25.8],[22,29.7],[33,26],[44,30.8]],"tone":"main"},{"type":"dots","points":[[44,26.8]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[44,30.8]],"tone":"main","big":true},{"type":"line","points":[[11,23.8],[22,25.4],[33,28.1],[44,26.8],[55,27.1]],"tone":"second"},{"type":"line","points":[[11,25.8],[22,29.7],[33,26],[44,30.8],[55,31.5]],"tone":"main"},{"type":"dots","points":[[55,27.1]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[55,31.5]],"tone":"main","big":true},{"type":"line","points":[[11,23.8],[22,25.4],[33,28.1],[44,26.8],[55,27.1],[66,28.5]],"tone":"second"},{"type":"line","points":[[11,25.8],[22,29.7],[33,26],[44,30.8],[55,31.5],[66,32.8]],"tone":"main"},{"type":"dots","points":[[66,28.5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[66,32.8]],"tone":"main","big":true},{"type":"line","points":[[11,23.8],[22,25.4],[33,28.1],[44,26.8],[55,27.1],[66,28.5],[77,27.5]],"tone":"second"},{"type":"line","points":[[11,25.8],[22,29.7],[33,26],[44,30.8],[55,31.5],[66,32.8],[77,32.8]],"tone":"main"},{"type":"dots","points":[[77,27.5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[77,32.8]],"tone":"main","big":true},{"type":"line","points":[[11,23.8],[22,25.4],[33,28.1],[44,26.8],[55,27.1],[66,28.5],[77,27.5],[88,27.5]],"tone":"second"},{"type":"line","points":[[11,25.8],[22,29.7],[33,26],[44,30.8],[55,31.5],[66,32.8],[77,32.8],[88,32.6]],"tone":"main"},{"type":"dots","points":[[88,27.5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[88,32.6]],"tone":"main","big":true},{"type":"line","points":[[0,35],[95,35]],"tone":"good","dashed":true},{"type":"words","at":[84,39],"text":{"en":"truth","hi-Latn":"sach"},"tone":"good"},{"type":"dots","points":[[11,45]],"tone":"main","big":true},{"type":"line","points":[[11,45],[22,44.6]],"tone":"main"},{"type":"dots","points":[[22,44.6]],"tone":"main","big":true},{"type":"line","points":[[11,45],[22,44.6],[33,32.9]],"tone":"main"},{"type":"dots","points":[[33,32.9]],"tone":"main","big":true},{"type":"line","points":[[11,45],[22,44.6],[33,32.9],[44,34.1]],"tone":"main"},{"type":"dots","points":[[44,34.1]],"tone":"main","big":true},{"type":"line","points":[[11,45],[22,44.6],[33,32.9],[44,34.1],[55,34]],"tone":"main"},{"type":"dots","points":[[55,34]],"tone":"main","big":true},{"type":"line","points":[[11,45],[22,44.6],[33,32.9],[44,34.1],[55,34],[66,34.2]],"tone":"main"},{"type":"dots","points":[[66,34.2]],"tone":"main","big":true},{"type":"line","points":[[11,45],[22,44.6],[33,32.9],[44,34.1],[55,34],[66,34.2],[77,34]],"tone":"main"},{"type":"dots","points":[[77,34]],"tone":"main","big":true},{"type":"line","points":[[11,45],[22,44.6],[33,32.9],[44,34.1],[55,34],[66,34.2],[77,34],[88,34.6]],"tone":"main"},{"type":"dots","points":[[88,34.6]],"tone":"main","big":true},{"type":"line","points":[[0,37],[95,37]],"tone":"good","dashed":true},{"type":"words","at":[84,41],"text":{"en":"truth","hi-Latn":"sach"},"tone":"good"},{"type":"dots","points":[[11,64.3]],"tone":"main","big":true},{"type":"line","points":[[11,64.3],[22,59.5]],"tone":"main"},{"type":"dots","points":[[22,59.5]],"tone":"main","big":true},{"type":"line","points":[[11,64.3],[22,59.5],[33,39.9]],"tone":"main"},{"type":"dots","points":[[33,39.9]],"tone":"main","big":true},{"type":"line","points":[[11,64.3],[22,59.5],[33,39.9],[44,37.3]],"tone":"main"},{"type":"dots","points":[[44,37.3]],"tone":"main","big":true},{"type":"line","points":[[11,64.3],[22,59.5],[33,39.9],[44,37.3],[55,36.6]],"tone":"main"},{"type":"dots","points":[[55,36.6]],"tone":"main","big":true},{"type":"line","points":[[11,64.3],[22,59.5],[33,39.9],[44,37.3],[55,36.6],[66,35.5]],"tone":"main"},{"type":"dots","points":[[66,35.5]],"tone":"main","big":true},{"type":"line","points":[[11,64.3],[22,59.5],[33,39.9],[44,37.3],[55,36.6],[66,35.5],[77,35.3]],"tone":"main"},{"type":"dots","points":[[77,35.3]],"tone":"main","big":true},{"type":"line","points":[[11,64.3],[22,59.5],[33,39.9],[44,37.3],[55,36.6],[66,35.5],[77,35.3],[88,36.6]],"tone":"main"},{"type":"dots","points":[[88,36.6]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"After 11 visits the log's average is 23.8, the corrected estimate is 25.8, and the plan really earns 33.0.","hi-Latn":"11 visits ke baad log ka average 23.8 hai, sudhaara andaaza 25.8, aur plan ki asli kamai 33.0."},"panels":[{"type":"cells","rows":[["student","samosa",5,"16.0","0.80","0.90"],["student","juice",2,"61.0","0.20","0.10"],["family","samosa",0,"-","0.30","0.90"],["family","juice",4,"15.0","0.70","0.10"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[0,1,2,3],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"23.8","tone":"second"},{"label":"Corrected","value":"25.8","tone":"main"},{"label":"Standard error","value":"3.4","tone":"mute"},{"label":"Truth","value":"33.0","tone":"good"}]},{"caption":{"en":"After 22 visits the log's average is 25.4, the corrected estimate is 29.7, and the plan really earns 33.0.","hi-Latn":"22 visits ke baad log ka average 25.4 hai, sudhaara andaaza 29.7, aur plan ki asli kamai 33.0."},"panels":[{"type":"cells","rows":[["student","samosa",8,"17.6","0.80","0.90"],["student","juice",4,"58.8","0.20","0.10"],["family","samosa",1,"36.0","0.30","0.90"],["family","juice",9,"16.2","0.70","0.10"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[0,1,4,5,6,7],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"25.4","tone":"second"},{"label":"Corrected","value":"29.7","tone":"main"},{"label":"Standard error","value":"2.2","tone":"mute"},{"label":"Truth","value":"33.0","tone":"good"}]},{"caption":{"en":"After 33 visits the log's average is 28.1, the corrected estimate is 26.0, and the plan really earns 33.0.","hi-Latn":"33 visits ke baad log ka average 28.1 hai, sudhaara andaaza 26.0, aur plan ki asli kamai 33.0."},"panels":[{"type":"cells","rows":[["student","samosa",12,"17.9","0.80","0.90"],["student","juice",8,"57.6","0.20","0.10"],["family","samosa",2,"34.5","0.30","0.90"],["family","juice",11,"16.6","0.70","0.10"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[0,1,8,9,10,11],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"28.1","tone":"second"},{"label":"Corrected","value":"26.0","tone":"main"},{"label":"Standard error","value":"1.4","tone":"mute"},{"label":"Truth","value":"33.0","tone":"good"}]},{"caption":{"en":"After 44 visits the log's average is 26.8, the corrected estimate is 30.8, and the plan really earns 33.0.","hi-Latn":"44 visits ke baad log ka average 26.8 hai, sudhaara andaaza 30.8, aur plan ki asli kamai 33.0."},"panels":[{"type":"cells","rows":[["student","samosa",16,"19.5","0.80","0.90"],["student","juice",8,"57.6","0.20","0.10"],["family","samosa",4,"42.5","0.30","0.90"],["family","juice",16,"14.7","0.70","0.10"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[0,1,12,13,14,15],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"26.8","tone":"second"},{"label":"Corrected","value":"30.8","tone":"main"},{"label":"Standard error","value":"2.4","tone":"mute"},{"label":"Truth","value":"33.0","tone":"good"}]},{"caption":{"en":"After 55 visits the log's average is 27.1, the corrected estimate is 31.5, and the plan really earns 33.0.","hi-Latn":"55 visits ke baad log ka average 27.1 hai, sudhaara andaaza 31.5, aur plan ki asli kamai 33.0."},"panels":[{"type":"cells","rows":[["student","samosa",20,"19.8","0.80","0.90"],["student","juice",9,"57.7","0.20","0.10"],["family","samosa",7,"43.4","0.30","0.90"],["family","juice",19,"14.4","0.70","0.10"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[0,1,16,17,18,19],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"27.1","tone":"second"},{"label":"Corrected","value":"31.5","tone":"main"},{"label":"Standard error","value":"2.3","tone":"mute"},{"label":"Truth","value":"33.0","tone":"good"}]},{"caption":{"en":"After 66 visits the log's average is 28.5, the corrected estimate is 32.8, and the plan really earns 33.0.","hi-Latn":"66 visits ke baad log ka average 28.5 hai, sudhaara andaaza 32.8, aur plan ki asli kamai 33.0."},"panels":[{"type":"cells","rows":[["student","samosa",22,"20.0","0.80","0.90"],["student","juice",10,"57.8","0.20","0.10"],["family","samosa",12,"44.3","0.30","0.90"],["family","juice",22,"15.1","0.70","0.10"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[0,1,20,21,22,23],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"28.5","tone":"second"},{"label":"Corrected","value":"32.8","tone":"main"},{"label":"Standard error","value":"2.0","tone":"mute"},{"label":"Truth","value":"33.0","tone":"good"}]},{"caption":{"en":"After 77 visits the log's average is 27.5, the corrected estimate is 32.8, and the plan really earns 33.0.","hi-Latn":"77 visits ke baad log ka average 27.5 hai, sudhaara andaaza 32.8, aur plan ki asli kamai 33.0."},"panels":[{"type":"cells","rows":[["student","samosa",27,"19.4","0.80","0.90"],["student","juice",10,"57.8","0.20","0.10"],["family","samosa",14,"44.6","0.30","0.90"],["family","juice",26,"15.0","0.70","0.10"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[0,1,24,25,26,27],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"27.5","tone":"second"},{"label":"Corrected","value":"32.8","tone":"main"},{"label":"Standard error","value":"1.8","tone":"mute"},{"label":"Truth","value":"33.0","tone":"good"}]},{"caption":{"en":"After 88 visits the log's average is 27.5, the corrected estimate is 32.6, and the plan really earns 33.0.","hi-Latn":"88 visits ke baad log ka average 27.5 hai, sudhaara andaaza 32.6, aur plan ki asli kamai 33.0."},"panels":[{"type":"cells","rows":[["student","samosa",33,"19.8","0.80","0.90"],["student","juice",11,"58.4","0.20","0.10"],["family","samosa",15,"44.4","0.30","0.90"],["family","juice",29,"15.7","0.70","0.10"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[0,1,28,29,30,31],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"27.5","tone":"second"},{"label":"Corrected","value":"32.6","tone":"main"},{"label":"Standard error","value":"1.6","tone":"mute"},{"label":"Truth","value":"33.0","tone":"good"}]}]},{"frames":[{"caption":{"en":"After 11 visits the log's average is 23.8, the corrected estimate is 45.0, and the plan really earns 35.0.","hi-Latn":"11 visits ke baad log ka average 23.8 hai, sudhaara andaaza 45.0, aur plan ki asli kamai 35.0."},"panels":[{"type":"cells","rows":[["student","samosa",5,"16.0","0.80","0.50"],["student","juice",2,"61.0","0.20","0.50"],["family","samosa",0,"-","0.30","0.50"],["family","juice",4,"15.0","0.70","0.50"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[32,33,2,34],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"23.8","tone":"second"},{"label":"Corrected","value":"45.0","tone":"main"},{"label":"Standard error","value":"13.3","tone":"mute"},{"label":"Truth","value":"35.0","tone":"good"}]},{"caption":{"en":"After 22 visits the log's average is 25.4, the corrected estimate is 44.6, and the plan really earns 35.0.","hi-Latn":"22 visits ke baad log ka average 25.4 hai, sudhaara andaaza 44.6, aur plan ki asli kamai 35.0."},"panels":[{"type":"cells","rows":[["student","samosa",8,"17.6","0.80","0.50"],["student","juice",4,"58.8","0.20","0.50"],["family","samosa",1,"36.0","0.30","0.50"],["family","juice",9,"16.2","0.70","0.50"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[32,33,4,35,6,36],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"25.4","tone":"second"},{"label":"Corrected","value":"44.6","tone":"main"},{"label":"Standard error","value":"8.0","tone":"mute"},{"label":"Truth","value":"35.0","tone":"good"}]},{"caption":{"en":"After 33 visits the log's average is 28.1, the corrected estimate is 32.9, and the plan really earns 35.0.","hi-Latn":"33 visits ke baad log ka average 28.1 hai, sudhaara andaaza 32.9, aur plan ki asli kamai 35.0."},"panels":[{"type":"cells","rows":[["student","samosa",12,"17.9","0.80","0.50"],["student","juice",8,"57.6","0.20","0.50"],["family","samosa",2,"34.5","0.30","0.50"],["family","juice",11,"16.6","0.70","0.50"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[32,33,8,37,10,38],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"28.1","tone":"second"},{"label":"Corrected","value":"32.9","tone":"main"},{"label":"Standard error","value":"1.7","tone":"mute"},{"label":"Truth","value":"35.0","tone":"good"}]},{"caption":{"en":"After 44 visits the log's average is 26.8, the corrected estimate is 34.1, and the plan really earns 35.0.","hi-Latn":"44 visits ke baad log ka average 26.8 hai, sudhaara andaaza 34.1, aur plan ki asli kamai 35.0."},"panels":[{"type":"cells","rows":[["student","samosa",16,"19.5","0.80","0.50"],["student","juice",8,"57.6","0.20","0.50"],["family","samosa",4,"42.5","0.30","0.50"],["family","juice",16,"14.7","0.70","0.50"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[32,33,12,39,14,40],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"26.8","tone":"second"},{"label":"Corrected","value":"34.1","tone":"main"},{"label":"Standard error","value":"1.6","tone":"mute"},{"label":"Truth","value":"35.0","tone":"good"}]},{"caption":{"en":"After 55 visits the log's average is 27.1, the corrected estimate is 34.0, and the plan really earns 35.0.","hi-Latn":"55 visits ke baad log ka average 27.1 hai, sudhaara andaaza 34.0, aur plan ki asli kamai 35.0."},"panels":[{"type":"cells","rows":[["student","samosa",20,"19.8","0.80","0.50"],["student","juice",9,"57.7","0.20","0.50"],["family","samosa",7,"43.4","0.30","0.50"],["family","juice",19,"14.4","0.70","0.50"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[32,33,16,41,18,42],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"27.1","tone":"second"},{"label":"Corrected","value":"34.0","tone":"main"},{"label":"Standard error","value":"1.5","tone":"mute"},{"label":"Truth","value":"35.0","tone":"good"}]},{"caption":{"en":"After 66 visits the log's average is 28.5, the corrected estimate is 34.2, and the plan really earns 35.0.","hi-Latn":"66 visits ke baad log ka average 28.5 hai, sudhaara andaaza 34.2, aur plan ki asli kamai 35.0."},"panels":[{"type":"cells","rows":[["student","samosa",22,"20.0","0.80","0.50"],["student","juice",10,"57.8","0.20","0.50"],["family","samosa",12,"44.3","0.30","0.50"],["family","juice",22,"15.1","0.70","0.50"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[32,33,20,43,22,44],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"28.5","tone":"second"},{"label":"Corrected","value":"34.2","tone":"main"},{"label":"Standard error","value":"1.3","tone":"mute"},{"label":"Truth","value":"35.0","tone":"good"}]},{"caption":{"en":"After 77 visits the log's average is 27.5, the corrected estimate is 34.0, and the plan really earns 35.0.","hi-Latn":"77 visits ke baad log ka average 27.5 hai, sudhaara andaaza 34.0, aur plan ki asli kamai 35.0."},"panels":[{"type":"cells","rows":[["student","samosa",27,"19.4","0.80","0.50"],["student","juice",10,"57.8","0.20","0.50"],["family","samosa",14,"44.6","0.30","0.50"],["family","juice",26,"15.0","0.70","0.50"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[32,33,24,45,26,46],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"27.5","tone":"second"},{"label":"Corrected","value":"34.0","tone":"main"},{"label":"Standard error","value":"1.1","tone":"mute"},{"label":"Truth","value":"35.0","tone":"good"}]},{"caption":{"en":"After 88 visits the log's average is 27.5, the corrected estimate is 34.6, and the plan really earns 35.0.","hi-Latn":"88 visits ke baad log ka average 27.5 hai, sudhaara andaaza 34.6, aur plan ki asli kamai 35.0."},"panels":[{"type":"cells","rows":[["student","samosa",33,"19.8","0.80","0.50"],["student","juice",11,"58.4","0.20","0.50"],["family","samosa",15,"44.4","0.30","0.50"],["family","juice",29,"15.7","0.70","0.50"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[32,33,28,47,30,48],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"27.5","tone":"second"},{"label":"Corrected","value":"34.6","tone":"main"},{"label":"Standard error","value":"1.0","tone":"mute"},{"label":"Truth","value":"35.0","tone":"good"}]}]},{"frames":[{"caption":{"en":"After 11 visits the log's average is 23.8, the corrected estimate is 64.3, and the plan really earns 37.0.","hi-Latn":"11 visits ke baad log ka average 23.8 hai, sudhaara andaaza 64.3, aur plan ki asli kamai 37.0."},"panels":[{"type":"cells","rows":[["student","samosa",5,"16.0","0.80","0.10"],["student","juice",2,"61.0","0.20","0.90"],["family","samosa",0,"-","0.30","0.10"],["family","juice",4,"15.0","0.70","0.90"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[49,50,2,51],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"23.8","tone":"second"},{"label":"Corrected","value":"64.3","tone":"main"},{"label":"Standard error","value":"24.6","tone":"mute"},{"label":"Truth","value":"37.0","tone":"good"}]},{"caption":{"en":"After 22 visits the log's average is 25.4, the corrected estimate is 59.5, and the plan really earns 37.0.","hi-Latn":"22 visits ke baad log ka average 25.4 hai, sudhaara andaaza 59.5, aur plan ki asli kamai 37.0."},"panels":[{"type":"cells","rows":[["student","samosa",8,"17.6","0.80","0.10"],["student","juice",4,"58.8","0.20","0.90"],["family","samosa",1,"36.0","0.30","0.10"],["family","juice",9,"16.2","0.70","0.90"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[49,50,4,52,6,53],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"25.4","tone":"second"},{"label":"Corrected","value":"59.5","tone":"main"},{"label":"Standard error","value":"15.0","tone":"mute"},{"label":"Truth","value":"37.0","tone":"good"}]},{"caption":{"en":"After 33 visits the log's average is 28.1, the corrected estimate is 39.9, and the plan really earns 37.0.","hi-Latn":"33 visits ke baad log ka average 28.1 hai, sudhaara andaaza 39.9, aur plan ki asli kamai 37.0."},"panels":[{"type":"cells","rows":[["student","samosa",12,"17.9","0.80","0.10"],["student","juice",8,"57.6","0.20","0.90"],["family","samosa",2,"34.5","0.30","0.10"],["family","juice",11,"16.6","0.70","0.90"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[49,50,8,54,10,55],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"28.1","tone":"second"},{"label":"Corrected","value":"39.9","tone":"main"},{"label":"Standard error","value":"3.7","tone":"mute"},{"label":"Truth","value":"37.0","tone":"good"}]},{"caption":{"en":"After 44 visits the log's average is 26.8, the corrected estimate is 37.3, and the plan really earns 37.0.","hi-Latn":"44 visits ke baad log ka average 26.8 hai, sudhaara andaaza 37.3, aur plan ki asli kamai 37.0."},"panels":[{"type":"cells","rows":[["student","samosa",16,"19.5","0.80","0.10"],["student","juice",8,"57.6","0.20","0.90"],["family","samosa",4,"42.5","0.30","0.10"],["family","juice",16,"14.7","0.70","0.90"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[49,50,12,56,14,57],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"26.8","tone":"second"},{"label":"Corrected","value":"37.3","tone":"main"},{"label":"Standard error","value":"3.3","tone":"mute"},{"label":"Truth","value":"37.0","tone":"good"}]},{"caption":{"en":"After 55 visits the log's average is 27.1, the corrected estimate is 36.6, and the plan really earns 37.0.","hi-Latn":"55 visits ke baad log ka average 27.1 hai, sudhaara andaaza 36.6, aur plan ki asli kamai 37.0."},"panels":[{"type":"cells","rows":[["student","samosa",20,"19.8","0.80","0.10"],["student","juice",9,"57.7","0.20","0.90"],["family","samosa",7,"43.4","0.30","0.10"],["family","juice",19,"14.4","0.70","0.90"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[49,50,16,58,18,59],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"27.1","tone":"second"},{"label":"Corrected","value":"36.6","tone":"main"},{"label":"Standard error","value":"2.9","tone":"mute"},{"label":"Truth","value":"37.0","tone":"good"}]},{"caption":{"en":"After 66 visits the log's average is 28.5, the corrected estimate is 35.5, and the plan really earns 37.0.","hi-Latn":"66 visits ke baad log ka average 28.5 hai, sudhaara andaaza 35.5, aur plan ki asli kamai 37.0."},"panels":[{"type":"cells","rows":[["student","samosa",22,"20.0","0.80","0.10"],["student","juice",10,"57.8","0.20","0.90"],["family","samosa",12,"44.3","0.30","0.10"],["family","juice",22,"15.1","0.70","0.90"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[49,50,20,60,22,61],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"28.5","tone":"second"},{"label":"Corrected","value":"35.5","tone":"main"},{"label":"Standard error","value":"2.5","tone":"mute"},{"label":"Truth","value":"37.0","tone":"good"}]},{"caption":{"en":"After 77 visits the log's average is 27.5, the corrected estimate is 35.3, and the plan really earns 37.0.","hi-Latn":"77 visits ke baad log ka average 27.5 hai, sudhaara andaaza 35.3, aur plan ki asli kamai 37.0."},"panels":[{"type":"cells","rows":[["student","samosa",27,"19.4","0.80","0.10"],["student","juice",10,"57.8","0.20","0.90"],["family","samosa",14,"44.6","0.30","0.10"],["family","juice",26,"15.0","0.70","0.90"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[49,50,24,62,26,63],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"27.5","tone":"second"},{"label":"Corrected","value":"35.3","tone":"main"},{"label":"Standard error","value":"2.3","tone":"mute"},{"label":"Truth","value":"37.0","tone":"good"}]},{"caption":{"en":"After 88 visits the log's average is 27.5, the corrected estimate is 36.6, and the plan really earns 37.0.","hi-Latn":"88 visits ke baad log ka average 27.5 hai, sudhaara andaaza 36.6, aur plan ki asli kamai 37.0."},"panels":[{"type":"cells","rows":[["student","samosa",33,"19.8","0.80","0.10"],["student","juice",11,"58.4","0.20","0.90"],["family","samosa",15,"44.4","0.30","0.10"],["family","juice",29,"15.7","0.70","0.90"]],"tones":[[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"],[null,null,"second","second","mute","main"]],"colNames":["visitor","offer","shown","avg Rs","old","plan"],"title":{"en":"What the log holds so far","hi-Latn":"Log mein ab tak kya hai"}},{"type":"plot","x":[0,95],"y":[0,80],"marks":[49,50,28,64,30,65],"xLabel":"visits read","yLabel":"Rs a visit","title":{"en":"Orange: log. Blue: corrected","hi-Latn":"Orange: log. Neela: sudhaara"}}],"readouts":[{"label":"Log average","value":"27.5","tone":"second"},{"label":"Corrected","value":"36.6","tone":"main"},{"label":"Standard error","value":"2.2","tone":"mute"},{"label":"Truth","value":"37.0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you judge a new plan from the log of an old one?",
+    "back": "Start from guessed earnings under the new plan, then add (new chance / old chance) times (real money - guess) for what was shown. Take guesses from visits that do not include the one being judged."
+  },
+  "related": [
+    "ml-round-wall-under-stones",
+    "ml-almost-same-essays"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doosra offer plan kitna kamata",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n C K` se shuru hota hai, phir `C` lines mein `K` numbers, yaani plan. Phir `n` lines `kind offer chance money`, har visit ki ek, kram se.",
+      "output_format": "Har case ke liye ek line: average value aur uska standard error, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 40000`\n- `the sum of n over all cases ≤ 40000`\n- `1 ≤ C ≤ 30, 1 ≤ K ≤ 20`\n- `0 ≤ kind < C, 0 ≤ offer < K`\n- `0.01 ≤ chance ≤ 1`\n- `0 ≤ money ≤ 1000`\n- `0 ≤ plan value ≤ 1, every row of the plan adds up to 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do visits hamesha hoti hain, isliye koi hissa khaali nahi.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek guess table even visits se banao aur ek odd visits se. Even visit dono mein se kaunsi use karegi?",
+        "Har hisse ke liye kind aur offer ki har jodi ka paisa jodo aur visits gino. Jahan ginti 0 nahi hai wahan divide karo, baaki har jagah us hisse ka average rakho.",
+        "Ek hisse ki visits ke liye doosre hisse ki table lo: visitor ke kind ki row guna plan ki row, jod kar, pehla hissa hai. Doosre hisse ko sirf dikhaye gaye offer par plan, guess aur chance chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har visit aur har offer ke liye poora log dobara dekho aur doosre hisse ki milti visits ka average nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Averages ki do tables, har hisse se ek, saare guess seedha de deti hain; phir har visit ko ek row product aur ek sudhaar chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Visits 0 aur 2 odd hisse ke guess 12 aur 30 lete hain: 21 - 1.25 = 19.75 aur 21 + 5 = 26. Visits 1 aur 3 dono offers ke liye 15 lete hain, kyunki offer 1 even hisse mein nahi dikha: 15 + 37.5 = 52.5 aur 15 - 1.875 = 13.125."
+            },
+            {
+              "explanation": "Jo dikhaya gaya wo plan kabhi nahi dikhata, isliye sudhaar nahi hai. Har visit ko doosre hisse ka average milta hai: 4 aur 8."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Atthaasi visits ka log har step mein gyarah aur padha jaata hai. Table batati hai ki har offer kitni baar dikha aur kitna kamaya, aur plot log ke seedhe average aur sudhaare hue andaaze ki tulna naye plan ki asli kamai se karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Purane plan ke log se naye plan ko kaise parkhoge?",
+        "back": "Naye plan ki guess ki hui kamai se shuru karo, phir jo dikhaya gaya uske liye (naya chance / purana chance) guna (asli paisa - guess) jodo. Guess un visits se lo jinme parkhi jaane wali visit na ho."
+      }
+    }
+  }
+}

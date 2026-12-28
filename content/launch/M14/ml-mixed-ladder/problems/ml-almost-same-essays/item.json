@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-almost-same-essays",
+  "version": 1,
+  "title": "Essays with only a few words changed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "deduplication",
+      "set-similarity",
+      "inverted-index"
+    ],
+    "patterns": [
+      "inverted-index",
+      "union-of-pairs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules and tests; the classic idea of finding near duplicates through the words they share.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 25
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n num den common`. Then `n` lines, one for each essay: the number of words written, then the word numbers.",
+  "output_format": "For every case one line with three whole numbers: alike pairs, groups, size of the largest group.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 12000`\n- every essay has at least one word\n- the number of words written, over all essays of all cases, is at most `90000`\n- `1 ≤ num ≤ den ≤ 100`\n- `1 ≤ common ≤ 30`\n- `0 ≤ word number < 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 12000
+    },
+    {
+      "name": "words",
+      "type": "int",
+      "min": 1,
+      "max": 90000,
+      "note": "the sum over all essays of all cases is at most 90000"
+    },
+    {
+      "name": "num",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "den",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "common",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no alike pair the answer is 0 0 0.",
+    "ties": "A share exactly equal to num / den is enough."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-measures-by-the-shorter-essay.py"
+      },
+      "expect": "WA",
+      "why": "Divides the shared words by the size of the shorter essay, so a tiny essay looks copied from every long one that holds it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-common-words-still-make-it-long.py"
+      },
+      "expect": "WA",
+      "why": "Takes the common words out of the shared part but still counts them in the sizes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-a-word-each-time.py"
+      },
+      "expect": "WA",
+      "why": "Counts a word as often as it is written, so repeats change the shared part and the common words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-more-than-the-line-only.py"
+      },
+      "expect": "WA",
+      "why": "Asks for more than the needed share, so a pair exactly on the line is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3 5 2\n4 1 2 3 4\n4 1 2 3 5\n2 7 8\n3 7 8 8\n",
+          "expected": "2 2 2\n",
+          "explanation": "Essays 0 and 1 share 3 of the 5 words, exactly the needed 3/5. Essays 2 and 3 have the same two words, as the second 8 does not count. Two pairs, two groups of two."
+        },
+        {
+          "input": "2\n3 1 2 3\n3 1 2 3\n3 2 3 4\n3 3 4 5\n3 1 2 2\n2 1 9\n2 1 8\n2 1 7\n",
+          "expected": "2 1 3\n0 0 0\n",
+          "explanation": "In case 1 the first and the last essay share only 1 of 5 words, but the middle one shares 2 of 4 with both: one group of three. In case 2 word 1 is in three essays, more than 2, so it is taken out and nothing is shared."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 5\n2 4 4\n",
+          "note": "one essay"
+        },
+        {
+          "input": "1\n2 1 1 2\n1 0\n1 0\n",
+          "note": "two equal essays of one word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 100 1\n2 5 6\n2 5 6\n1 999999\n",
+          "note": "common is 1: every shared word is taken out"
+        },
+        {
+          "input": "1\n3 1 100 30\n3 999999 0 1\n2 999999 2\n1 3\n",
+          "note": "the smallest share, the largest word"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 2 4\n2 1 2\n2 1 2\n2 1 2\n2 1 2\n2 2 1\n",
+          "note": "five copies of one essay, but its words count as common above 4"
+        },
+        {
+          "input": "1\n3 1 2 2\n5 7 7 7 7 7\n2 7 8\n1 9\n",
+          "note": "a word written many times in one essay is still in one essay"
+        },
+        {
+          "input": "1\n3 1 2 5\n2 1 2\n6 1 2 3 4 5 6\n5 3 4 5 6 1\n",
+          "note": "a short essay inside a long one is not alike"
+        },
+        {
+          "input": "1\n4 2 3 3\n4 1 10 11 12\n4 1 10 11 13\n3 1 10 11\n2 1 20\n",
+          "note": "common words must not make the essays longer"
+        },
+        {
+          "input": "1\n7 1 3 2\n2 1 2\n2 2 3\n2 3 4\n2 10 11\n2 11 12\n1 50\n2 4 5\n",
+          "note": "two chains and a lonely essay"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          15,
+          6,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          12,
+          4,
+          15,
+          "tie"
+        ],
+        [
+          14,
+          30,
+          25,
+          6,
+          40,
+          "tie"
+        ],
+        [
+          15,
+          40,
+          8,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          40,
+          8,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12000,
+          7,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          1900,
+          7,
+          6000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          12000,
+          7,
+          900000,
+          "chain"
+        ],
+        [
+          32,
+          1,
+          12000,
+          7,
+          8000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two essays that share no word cannot be alike. Who can tell you which essays share a word?",
+    "Turn the lists round: for each word, the essays that have it. After the common words are gone no such list is longer than `common`, so all pairs inside the lists are few.",
+    "Count how often a pair comes up: that is the number of shared words. The words that at least one essay has are both sizes together minus the shared ones. Compare with whole numbers, `shared * den >= num * either`, and join the pairs that pass."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 L)",
+      "space": "O(n L)",
+      "summary": "Compare every essay with every other one as sets, then walk through the alike essays from each one not seen yet. L is the length of an essay."
+    },
+    {
+      "name": "optimal",
+      "time": "O(W log W + W · common)",
+      "space": "O(W · common)",
+      "summary": "Sort all (word, essay) entries, drop the common words, collect the pairs inside each word's short list, count equal pairs and join those that pass. W is the number of words written."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight short essays as boxes in a circle and a table of how alike each pair is. The needed share goes down step by step: more pairs are joined by a line, groups form and grow. A control sets when a word is called common.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"common","kind":"choice","label":{"en":"Common: in more than","hi-Latn":"Common: isse zyada mein"},"values":["2","8"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Needed share 1.0: 0 alike pairs, 0 groups, the largest has 0. 3 words are common.","hi-Latn":"Zaroori hissa 1.0: 0 alike pairs, 0 groups, sabse bade mein 0. 3 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"mute"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"mute"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"mute"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"mute"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"mute"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"mute"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"mute"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.33",null,null,null,null,null,null,null],["0.00","0.33",null,null,null,null,null,null],["0.00","0.00","0.00",null,null,null,null,null],["0.00","0.00","0.00","0.60",null,null,null,null],["0.00","0.00","0.00","0.00","0.00",null,null,null],["0.00","0.00","0.00","0.00","0.00","0.75",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"1.0","tone":"second"},{"label":"Pairs","value":"0","tone":"main"},{"label":"Groups","value":"0","tone":"main"},{"label":"Largest","value":"0","tone":"good"}]},{"caption":{"en":"Needed share 0.8: 0 alike pairs, 0 groups, the largest has 0. 3 words are common.","hi-Latn":"Zaroori hissa 0.8: 0 alike pairs, 0 groups, sabse bade mein 0. 3 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"mute"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"mute"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"mute"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"mute"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"mute"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"mute"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"mute"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.33",null,null,null,null,null,null,null],["0.00","0.33",null,null,null,null,null,null],["0.00","0.00","0.00",null,null,null,null,null],["0.00","0.00","0.00","0.60",null,null,null,null],["0.00","0.00","0.00","0.00","0.00",null,null,null],["0.00","0.00","0.00","0.00","0.00","0.75",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"0.8","tone":"second"},{"label":"Pairs","value":"0","tone":"main"},{"label":"Groups","value":"0","tone":"main"},{"label":"Largest","value":"0","tone":"good"}]},{"caption":{"en":"Needed share 0.7: 1 alike pairs, 1 groups, the largest has 2. 3 words are common.","hi-Latn":"Zaroori hissa 0.7: 1 alike pairs, 1 groups, sabse bade mein 2. 3 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"mute"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"mute"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"mute"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"mute"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"mute"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"good"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"good"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[{"from":"E6","to":"E7","tone":"main"}],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.33",null,null,null,null,null,null,null],["0.00","0.33",null,null,null,null,null,null],["0.00","0.00","0.00",null,null,null,null,null],["0.00","0.00","0.00","0.60",null,null,null,null],["0.00","0.00","0.00","0.00","0.00",null,null,null],["0.00","0.00","0.00","0.00","0.00","0.75",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"0.7","tone":"second"},{"label":"Pairs","value":"1","tone":"main"},{"label":"Groups","value":"1","tone":"main"},{"label":"Largest","value":"2","tone":"good"}]},{"caption":{"en":"Needed share 0.6: 2 alike pairs, 2 groups, the largest has 2. 3 words are common.","hi-Latn":"Zaroori hissa 0.6: 2 alike pairs, 2 groups, sabse bade mein 2. 3 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"mute"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"mute"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"mute"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"good"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"good"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"good"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"good"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[{"from":"E4","to":"E5","tone":"main"},{"from":"E6","to":"E7","tone":"main"}],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.33",null,null,null,null,null,null,null],["0.00","0.33",null,null,null,null,null,null],["0.00","0.00","0.00",null,null,null,null,null],["0.00","0.00","0.00","0.60",null,null,null,null],["0.00","0.00","0.00","0.00","0.00",null,null,null],["0.00","0.00","0.00","0.00","0.00","0.75",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"0.6","tone":"second"},{"label":"Pairs","value":"2","tone":"main"},{"label":"Groups","value":"2","tone":"main"},{"label":"Largest","value":"2","tone":"good"}]},{"caption":{"en":"Needed share 0.5: 2 alike pairs, 2 groups, the largest has 2. 3 words are common.","hi-Latn":"Zaroori hissa 0.5: 2 alike pairs, 2 groups, sabse bade mein 2. 3 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"mute"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"mute"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"mute"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"good"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"good"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"good"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"good"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[{"from":"E4","to":"E5","tone":"main"},{"from":"E6","to":"E7","tone":"main"}],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.33",null,null,null,null,null,null,null],["0.00","0.33",null,null,null,null,null,null],["0.00","0.00","0.00",null,null,null,null,null],["0.00","0.00","0.00","0.60",null,null,null,null],["0.00","0.00","0.00","0.00","0.00",null,null,null],["0.00","0.00","0.00","0.00","0.00","0.75",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"0.5","tone":"second"},{"label":"Pairs","value":"2","tone":"main"},{"label":"Groups","value":"2","tone":"main"},{"label":"Largest","value":"2","tone":"good"}]},{"caption":{"en":"Needed share 0.4: 2 alike pairs, 2 groups, the largest has 2. 3 words are common.","hi-Latn":"Zaroori hissa 0.4: 2 alike pairs, 2 groups, sabse bade mein 2. 3 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"mute"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"mute"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"mute"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"good"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"good"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"good"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"good"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[{"from":"E4","to":"E5","tone":"main"},{"from":"E6","to":"E7","tone":"main"}],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.33",null,null,null,null,null,null,null],["0.00","0.33",null,null,null,null,null,null],["0.00","0.00","0.00",null,null,null,null,null],["0.00","0.00","0.00","0.60",null,null,null,null],["0.00","0.00","0.00","0.00","0.00",null,null,null],["0.00","0.00","0.00","0.00","0.00","0.75",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"0.4","tone":"second"},{"label":"Pairs","value":"2","tone":"main"},{"label":"Groups","value":"2","tone":"main"},{"label":"Largest","value":"2","tone":"good"}]},{"caption":{"en":"Needed share 0.3: 4 alike pairs, 3 groups, the largest has 3. 3 words are common.","hi-Latn":"Zaroori hissa 0.3: 4 alike pairs, 3 groups, sabse bade mein 3. 3 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"good"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"good"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"good"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"main"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"main"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"main"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"main"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[{"from":"E1","to":"E2","tone":"main"},{"from":"E2","to":"E3","tone":"main"},{"from":"E4","to":"E5","tone":"main"},{"from":"E6","to":"E7","tone":"main"}],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.33",null,null,null,null,null,null,null],["0.00","0.33",null,null,null,null,null,null],["0.00","0.00","0.00",null,null,null,null,null],["0.00","0.00","0.00","0.60",null,null,null,null],["0.00","0.00","0.00","0.00","0.00",null,null,null],["0.00","0.00","0.00","0.00","0.00","0.75",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"0.3","tone":"second"},{"label":"Pairs","value":"4","tone":"main"},{"label":"Groups","value":"3","tone":"main"},{"label":"Largest","value":"3","tone":"good"}]},{"caption":{"en":"Needed share 0.2: 4 alike pairs, 3 groups, the largest has 3. 3 words are common.","hi-Latn":"Zaroori hissa 0.2: 4 alike pairs, 3 groups, sabse bade mein 3. 3 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"good"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"good"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"good"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"main"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"main"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"main"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"main"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[{"from":"E1","to":"E2","tone":"main"},{"from":"E2","to":"E3","tone":"main"},{"from":"E4","to":"E5","tone":"main"},{"from":"E6","to":"E7","tone":"main"}],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.33",null,null,null,null,null,null,null],["0.00","0.33",null,null,null,null,null,null],["0.00","0.00","0.00",null,null,null,null,null],["0.00","0.00","0.00","0.60",null,null,null,null],["0.00","0.00","0.00","0.00","0.00",null,null,null],["0.00","0.00","0.00","0.00","0.00","0.75",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"0.2","tone":"second"},{"label":"Pairs","value":"4","tone":"main"},{"label":"Groups","value":"3","tone":"main"},{"label":"Largest","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Needed share 1.0: 0 alike pairs, 0 groups, the largest has 0. 0 words are common.","hi-Latn":"Zaroori hissa 1.0: 0 alike pairs, 0 groups, sabse bade mein 0. 0 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"mute"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"mute"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"mute"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"mute"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"mute"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"mute"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"mute"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.67",null,null,null,null,null,null,null],["0.43","0.67",null,null,null,null,null,null],["0.11","0.11","0.11",null,null,null,null,null],["0.11","0.11","0.11","0.67",null,null,null,null],["0.12","0.12","0.12","0.12","0.12",null,null,null],["0.11","0.11","0.11","0.11","0.11","0.80",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"1.0","tone":"second"},{"label":"Pairs","value":"0","tone":"main"},{"label":"Groups","value":"0","tone":"main"},{"label":"Largest","value":"0","tone":"good"}]},{"caption":{"en":"Needed share 0.8: 1 alike pairs, 1 groups, the largest has 2. 0 words are common.","hi-Latn":"Zaroori hissa 0.8: 1 alike pairs, 1 groups, sabse bade mein 2. 0 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"mute"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"mute"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"mute"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"mute"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"mute"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"good"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"good"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[{"from":"E6","to":"E7","tone":"main"}],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.67",null,null,null,null,null,null,null],["0.43","0.67",null,null,null,null,null,null],["0.11","0.11","0.11",null,null,null,null,null],["0.11","0.11","0.11","0.67",null,null,null,null],["0.12","0.12","0.12","0.12","0.12",null,null,null],["0.11","0.11","0.11","0.11","0.11","0.80",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"0.8","tone":"second"},{"label":"Pairs","value":"1","tone":"main"},{"label":"Groups","value":"1","tone":"main"},{"label":"Largest","value":"2","tone":"good"}]},{"caption":{"en":"Needed share 0.7: 1 alike pairs, 1 groups, the largest has 2. 0 words are common.","hi-Latn":"Zaroori hissa 0.7: 1 alike pairs, 1 groups, sabse bade mein 2. 0 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"mute"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"mute"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"mute"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"mute"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"mute"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"good"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"good"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[{"from":"E6","to":"E7","tone":"main"}],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.67",null,null,null,null,null,null,null],["0.43","0.67",null,null,null,null,null,null],["0.11","0.11","0.11",null,null,null,null,null],["0.11","0.11","0.11","0.67",null,null,null,null],["0.12","0.12","0.12","0.12","0.12",null,null,null],["0.11","0.11","0.11","0.11","0.11","0.80",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"0.7","tone":"second"},{"label":"Pairs","value":"1","tone":"main"},{"label":"Groups","value":"1","tone":"main"},{"label":"Largest","value":"2","tone":"good"}]},{"caption":{"en":"Needed share 0.6: 4 alike pairs, 3 groups, the largest has 3. 0 words are common.","hi-Latn":"Zaroori hissa 0.6: 4 alike pairs, 3 groups, sabse bade mein 3. 0 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"good"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"good"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"good"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"main"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"main"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"main"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"main"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[{"from":"E1","to":"E2","tone":"main"},{"from":"E2","to":"E3","tone":"main"},{"from":"E4","to":"E5","tone":"main"},{"from":"E6","to":"E7","tone":"main"}],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.67",null,null,null,null,null,null,null],["0.43","0.67",null,null,null,null,null,null],["0.11","0.11","0.11",null,null,null,null,null],["0.11","0.11","0.11","0.67",null,null,null,null],["0.12","0.12","0.12","0.12","0.12",null,null,null],["0.11","0.11","0.11","0.11","0.11","0.80",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"0.6","tone":"second"},{"label":"Pairs","value":"4","tone":"main"},{"label":"Groups","value":"3","tone":"main"},{"label":"Largest","value":"3","tone":"good"}]},{"caption":{"en":"Needed share 0.5: 4 alike pairs, 3 groups, the largest has 3. 0 words are common.","hi-Latn":"Zaroori hissa 0.5: 4 alike pairs, 3 groups, sabse bade mein 3. 0 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"good"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"good"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"good"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"main"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"main"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"main"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"main"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[{"from":"E1","to":"E2","tone":"main"},{"from":"E2","to":"E3","tone":"main"},{"from":"E4","to":"E5","tone":"main"},{"from":"E6","to":"E7","tone":"main"}],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.67",null,null,null,null,null,null,null],["0.43","0.67",null,null,null,null,null,null],["0.11","0.11","0.11",null,null,null,null,null],["0.11","0.11","0.11","0.67",null,null,null,null],["0.12","0.12","0.12","0.12","0.12",null,null,null],["0.11","0.11","0.11","0.11","0.11","0.80",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"0.5","tone":"second"},{"label":"Pairs","value":"4","tone":"main"},{"label":"Groups","value":"3","tone":"main"},{"label":"Largest","value":"3","tone":"good"}]},{"caption":{"en":"Needed share 0.4: 5 alike pairs, 3 groups, the largest has 3. 0 words are common.","hi-Latn":"Zaroori hissa 0.4: 5 alike pairs, 3 groups, sabse bade mein 3. 0 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"good"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"good"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"good"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"main"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"main"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"main"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"main"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[{"from":"E1","to":"E2","tone":"main"},{"from":"E1","to":"E3","tone":"main"},{"from":"E2","to":"E3","tone":"main"},{"from":"E4","to":"E5","tone":"main"},{"from":"E6","to":"E7","tone":"main"}],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.67",null,null,null,null,null,null,null],["0.43","0.67",null,null,null,null,null,null],["0.11","0.11","0.11",null,null,null,null,null],["0.11","0.11","0.11","0.67",null,null,null,null],["0.12","0.12","0.12","0.12","0.12",null,null,null],["0.11","0.11","0.11","0.11","0.11","0.80",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main","main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"0.4","tone":"second"},{"label":"Pairs","value":"5","tone":"main"},{"label":"Groups","value":"3","tone":"main"},{"label":"Largest","value":"3","tone":"good"}]},{"caption":{"en":"Needed share 0.3: 5 alike pairs, 3 groups, the largest has 3. 0 words are common.","hi-Latn":"Zaroori hissa 0.3: 5 alike pairs, 3 groups, sabse bade mein 3. 0 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"good"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"good"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"good"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"main"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"main"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"main"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"main"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[{"from":"E1","to":"E2","tone":"main"},{"from":"E1","to":"E3","tone":"main"},{"from":"E2","to":"E3","tone":"main"},{"from":"E4","to":"E5","tone":"main"},{"from":"E6","to":"E7","tone":"main"}],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.67",null,null,null,null,null,null,null],["0.43","0.67",null,null,null,null,null,null],["0.11","0.11","0.11",null,null,null,null,null],["0.11","0.11","0.11","0.67",null,null,null,null],["0.12","0.12","0.12","0.12","0.12",null,null,null],["0.11","0.11","0.11","0.11","0.11","0.80",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main","main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"0.3","tone":"second"},{"label":"Pairs","value":"5","tone":"main"},{"label":"Groups","value":"3","tone":"main"},{"label":"Largest","value":"3","tone":"good"}]},{"caption":{"en":"Needed share 0.2: 5 alike pairs, 3 groups, the largest has 3. 0 words are common.","hi-Latn":"Zaroori hissa 0.2: 5 alike pairs, 3 groups, sabse bade mein 3. 0 words common hain."},"panels":[{"type":"net","nodes":[{"id":"E1","x":0.5,"y":0.93,"text":"E1","tone":"good"},{"id":"E2","x":0.8041,"y":0.8041,"text":"E2","tone":"good"},{"id":"E3","x":0.93,"y":0.5,"text":"E3","tone":"good"},{"id":"E4","x":0.8041,"y":0.1959,"text":"E4","tone":"main"},{"id":"E5","x":0.5,"y":0.07,"text":"E5","tone":"main"},{"id":"E6","x":0.1959,"y":0.1959,"text":"E6","tone":"main"},{"id":"E7","x":0.07,"y":0.5,"text":"E7","tone":"main"},{"id":"E8","x":0.1959,"y":0.8041,"text":"E8","tone":"mute"}],"edges":[{"from":"E1","to":"E2","tone":"main"},{"from":"E1","to":"E3","tone":"main"},{"from":"E2","to":"E3","tone":"main"},{"from":"E4","to":"E5","tone":"main"},{"from":"E6","to":"E7","tone":"main"}],"title":{"en":"Green: the largest group","hi-Latn":"Hara: sabse bada group"}},{"type":"cells","rows":[[null,null,null,null,null,null,null,null],["0.67",null,null,null,null,null,null,null],["0.43","0.67",null,null,null,null,null,null],["0.11","0.11","0.11",null,null,null,null,null],["0.11","0.11","0.11","0.67",null,null,null,null],["0.12","0.12","0.12","0.12","0.12",null,null,null],["0.11","0.11","0.11","0.11","0.11","0.80",null,null],["0.00","0.00","0.00","0.00","0.00","0.00","0.00",null]],"tones":[[null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main","main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null]],"rowNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"colNames":["E1","E2","E3","E4","E5","E6","E7","E8"],"title":{"en":"Shared part of each pair","hi-Latn":"Har pair ka saanjha hissa"}}],"readouts":[{"label":"Needed","value":"0.2","tone":"second"},{"label":"Pairs","value":"5","tone":"main"},{"label":"Groups","value":"3","tone":"main"},{"label":"Largest","value":"3","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find all nearly equal documents without comparing each with each?",
+    "back": "Keep for each word the list of documents that have it. Only documents in a common list can be alike; counting how often a pair comes up gives the shared words. Leave out very common words."
+  },
+  "related": [
+    "ml-price-board-few-prices",
+    "ml-kiosk-other-offer-plan"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo essays jinme bas kuch words badle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n num den common` se shuru hota hai. Phir `n` lines, har essay ki ek: likhe gaye words ki ginti, phir word numbers.",
+      "output_format": "Har case ke liye ek line mein teen whole numbers: alike pairs, groups, sabse bade group ka size.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 12000`\n- har essay mein kam se kam ek word hai\n- saare cases ke saare essays mein likhe words ki ginti zyada se zyada `90000` hai\n- `1 ≤ num ≤ den ≤ 100`\n- `1 ≤ common ≤ 30`\n- `0 ≤ word number < 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Koi alike pair na ho to jawab 0 0 0 hai.",
+        "ties": "Hissa bilkul num / den ke barabar ho to kaafi hai."
+      },
+      "hints": [
+        "Jin do essays mein koi word saanjha nahi wo alike nahi ho sakte. Kaun bata sakta hai ki kaunse essays ek word baantte hain?",
+        "Lists ko ulta karo: har word ke liye wo essays jinme wo hai. Common words hatne ke baad aisi koi list `common` se lambi nahi hai, isliye lists ke andar ke saare pairs thode hain.",
+        "Gino ki ek pair kitni baar aata hai: wahi saanjhe words ki ginti hai. Kisi ek mein bhi hone wale words, dono sizes ka jod minus saanjhe words hain. Whole numbers se dekho, `shared * den >= num * either`, aur jo pairs paas hon unhe jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har essay ko baaki sabse set ki tarah milao, phir har andekhe essay se alike essays par chalte jao. L essay ki lambai hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari (word, essay) entries sort karo, common words hatao, har word ki chhoti list ke andar ke pairs lo, barabar pairs gino aur jo paas hon unhe jodo. W likhe gaye words ki ginti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Essays 0 aur 1 mein 5 mein se 3 words saanjhe hain, bilkul zaroori 3/5. Essays 2 aur 3 ke dono words ek hi hain, kyunki doosra 8 nahi ginta. Do pairs, do do ke do groups."
+            },
+            {
+              "explanation": "Case 1 mein pehle aur aakhri essay mein 5 mein se 1 hi word saanjha hai, par beech wala dono ke saath 4 mein se 2 baantta hai: teen ka ek group. Case 2 mein word 1 teen essays mein hai, 2 se zyada, isliye hat jaata hai aur kuch saanjha nahi bachta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath chhote essays circle mein boxes hain, aur ek table batati hai ki har pair kitna alike hai. Zaroori hissa har step mein ghatta hai: aur pairs line se judte hain, groups bante aur badhte hain. Control tay karta hai ki word kab common kehlata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Har ek ko har ek se milaye bina lagbhag ek jaise documents kaise milte hain?",
+        "back": "Har word ke liye un documents ki list rakho jinme wo hai. Sirf ek hi list wale documents alike ho sakte hain; pair kitni baar aaya, wahi saanjhe words hain. Bahut common words chhod do."
+      }
+    }
+  }
+}
