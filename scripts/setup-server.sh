@@ -18,6 +18,9 @@
 #   --config-only   write the settings file and the Caddyfile, and stop
 #   --check-runner  only check that the code runner is up, as the end of a
 #                   setup does (docs/STAGING.md, "Code runner"), and stop
+#   --try-runner    only build the code runner and have it try its sandbox in a
+#                   container of its own, as a setup does before it replaces
+#                   the one that runs, and stop
 #
 # Without questions (every value from the environment):
 #
@@ -46,11 +49,13 @@ ENV_FILE="${ENV_FILE:-/etc/parikshaa.env}"
 CADDYFILE="${CADDYFILE:-/etc/caddy/Caddyfile}"
 CONFIG_ONLY=false
 CHECK_RUNNER=false
+TRY_RUNNER=false
 for arg in "$@"; do
   case "$arg" in
     --config-only) CONFIG_ONLY=true ;;
     --check-runner) CHECK_RUNNER=true ;;
-    -h | --help) sed -n '2,41p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --try-runner) TRY_RUNNER=true ;;
+    -h | --help) sed -n '2,44p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -79,14 +84,30 @@ check_runner() {
   die "The code runner is not up (its log is above), so every code run would fail. See docs/STAGING.md, \"Code runner\"."
 }
 
-if [[ "$CHECK_RUNNER" == true ]]; then
+# The new code runner's image, asked to try its sandbox before the container
+# that runs is replaced: in a throwaway container with the very settings the
+# service has (runtime, capabilities, read-only, /tmp). When it cannot run a
+# program there and an older runner is serving, the setup, and so the deploy,
+# stops here with everything as it was. On a machine with none running there is
+# nothing to keep, and the check at the end says what is wrong.
+try_runner() {
+  say "Trying the new code runner before it replaces the one that runs"
+  "${compose[@]}" build runner
+  if "${compose[@]}" run --rm --no-deps -T runner node packages/runner/dist/main.js --self-test </dev/null; then return 0; fi
+  if [[ -n "$("${compose[@]}" ps -q --status running runner)" ]]; then
+    die "The new code runner cannot run a program (above), so nothing was replaced: the API and the runner from before still serve. See docs/STAGING.md, \"Code runner\"."
+  fi
+  echo "The new code runner cannot run a program (above). None is running here to keep, so the setup goes on." >&2
+}
+
+if [[ "$CHECK_RUNNER" == true || "$TRY_RUNNER" == true ]]; then
   [[ -r "$ENV_FILE" ]] || die "$ENV_FILE is missing: set the machine up first."
   compose=(docker compose --project-directory "$REPO" --env-file "$ENV_FILE")
   # As the setup starts it: the API and the runner alone when the database is Supabase's.
   if grep -q "^DATABASE_URL='postgres" "$ENV_FILE"; then
     compose+=(-f "$REPO/docker-compose.yml" -f "$REPO/deploy/vm/external-db.yml")
   fi
-  check_runner
+  if [[ "$TRY_RUNNER" == true ]]; then try_runner; else check_runner; fi
   exit 0
 fi
 
@@ -381,10 +402,12 @@ else
   "${compose[@]}" --profile webjudge rm --stop --force webjudge >/dev/null 2>&1 || true
 fi
 if [[ -z "$DATABASE_URL" ]]; then
+  try_runner
   "${compose[@]}" up -d --build
 else
   # The database is Supabase's: only the API and the runner run here.
   compose+=(-f "$REPO/docker-compose.yml" -f "$REPO/deploy/vm/external-db.yml")
+  try_runner
   "${compose[@]}" up -d --build "${services[@]}"
 fi
 

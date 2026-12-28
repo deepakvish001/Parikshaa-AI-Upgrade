@@ -350,6 +350,18 @@ describe("measuring", () => {
     expect(result.tests[0]!.stdout.trim()).toBe("closed");
   });
 
+  it("calls a crash of Java's or JavaScript's what it says it is, however much memory the program held", async () => {
+    const roomy = { timeMs: 10_000, memoryMb: 256 };
+    const java = "public class Main{public static void main(String[] a){byte[][] k=new byte[190][];for(int i=0;i<190;i++){k[i]=new byte[1<<20];java.util.Arrays.fill(k[i],(byte)1);}int[] x=new int[3];x[5]=k.length;}}";
+    const js = "const k=[];for(let i=0;i<240;i++)k.push(Buffer.alloc(1<<20,1));throw new Error('no answer '+k.length)";
+    for (const [language, source, says] of [["java", java, "ArrayIndexOutOfBoundsException"], ["javascript", js, "no answer"]] as const) {
+      const r = await run(language, source, [{ id: "t", input: "", expected: "" }], roomy);
+      if (!r.compiled) throw new Error("expected to run");
+      expect(r.tests[0]!.memoryKb, language).toBeGreaterThan(256 * 1024 * 0.9);
+      expect(r.tests[0], language).toMatchObject({ status: "runtime_error", stderr: expect.stringContaining(says) });
+    }
+  }, 30_000);
+
   it.skipIf(!isRoot)("cannot be fooled by a report the program writes, or stopped before its own", async () => {
     // The meter is process 1 of the run's namespace and runs as the program's uid. The program tries to
     // copy its descriptor 3 (pidfd_open and pidfd_getfd, 434 and 438 on x86_64 and aarch64 alike), write

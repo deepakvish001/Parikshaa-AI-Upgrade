@@ -41,6 +41,15 @@ jobs:
       - run: sudo -E env "PATH=$PATH" npx vitest run
         working-directory: packages/runner
 
+      # And under gVisor, the kernel its programs run on in production, which counts memory and handles signals its own
+      # way. The release is pinned and checked.
+      - name: Runner under gVisor
+        run: |
+          curl -sSfL -o runsc.deb https://storage.googleapis.com/gvisor/releases/pool/20261228.0/binary-amd64/runsc.deb
+          echo "50767ee670d335ec5fcf7c1ccf477197911b856f732d4b874e0f45c5d743fc24  runsc.deb" | sha256sum -c -
+          dpkg-deb -x runsc.deb gvisor
+          sudo -E env "PATH=$PATH" RUNSC="$PWD/gvisor/usr/bin/runsc" scripts/runner-gvisor.sh
+
       # The web judge's too: its browser in a slot's sandbox, against hostile pages. The hosted image has Chrome.
       - run: sudo -E env "PATH=$PATH" REQUIRE_CHROMIUM=1 npx vitest run
         working-directory: packages/webjudge
@@ -168,7 +177,7 @@ jobs:
       # The machine for the API alone, with Supabase and Vercel (docs/STAGING.md).
       - name: Setup script
         run: |
-          shellcheck -x scripts/setup-server.sh scripts/test/setup-server.test.sh
+          shellcheck -x scripts/setup-server.sh scripts/test/setup-server.test.sh scripts/runner-gvisor.sh
           scripts/test/setup-server.test.sh
 
       # The repository's content import onto the machine (docs/STAGING.md), against a fake ssh and docker.

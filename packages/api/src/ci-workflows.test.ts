@@ -71,6 +71,19 @@ const commands = (j: Job) =>
 const setupStep = (j: Job) => j.steps.find((s) => s.uses === "./.github/actions/e2e-setup");
 const browsersOf = (j: Job) => String(setupStep(j)?.with?.["browsers"] ?? setup.inputs["browsers"]?.default).split(/\s+/).sort();
 
+describe("ci.yml: the code runner", () => {
+  const steps = job(workflow("ci.yml"), "check").steps;
+
+  it("runs its suite as root, and again under a gVisor whose release is pinned and checked", () => {
+    expect(steps.some((s) => s.run?.includes("npx vitest run") && s["working-directory"] === "packages/runner" && s.run.includes("sudo"))).toBe(true);
+    const gvisor = steps.find((s) => s.name === "Runner under gVisor")!.run!;
+    expect(gvisor).toMatch(/pool\/\d{8}\.\d+\/binary-amd64\/runsc\.deb/);
+    expect(gvisor).toMatch(/echo "[0-9a-f]{64}  runsc\.deb" \| sha256sum -c -/);
+    expect(gvisor).toContain("scripts/runner-gvisor.sh");
+    expect(gvisor).not.toContain("|| true");
+  });
+});
+
 describe("ci.yml: e2e in two halves", () => {
   const browsers = job(ci, "e2e-browsers");
   const ops = job(ci, "e2e-ops");
