@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-line-keeps-groups-apart",
+  "version": 1,
+  "title": "The line that keeps the groups apart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "discriminant-analysis",
+      "eigenvectors"
+    ],
+    "patterns": [
+      "generalised-eigenproblem",
+      "cholesky-whitening"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is Fisher's linear discriminant for several classes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Naive Bayes and discriminants",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d K ridge`. Then come `n` lines with `d` numbers each and one line with the `n` groups.",
+  "output_format": "For every case three lines, all numbers with 6 decimals: the `d` entries of `w`, then `J(w)`, then the `K` shadows of the group means. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 60, 2 ≤ K ≤ 10, K ≤ n`\n- `the sum of n · d over all cases ≤ 100000`\n- `-1000 ≤ number ≤ 1000, at most 4 decimals`\n- `0.01 ≤ ridge ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 100000,
+      "note": "n times d is at most 100000 over all cases"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "name": "ridge",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "number",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every group has at least one row, and the group means are not all equal.",
+    "ties": "The best direction is unique up to its sign, and the sign is fixed by the entry of largest absolute value.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-line-through-the-centres.py"
+      },
+      "expect": "WA",
+      "why": "Takes the direction in which the group means are most spread out and never asks how wide the groups are along it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stays-in-the-changed-space.py"
+      },
+      "expect": "WA",
+      "why": "Uses the eigenvector of the changed problem as the answer and forgets to carry it back through the Cholesky factor."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-symmetric-solver-on-the-wrong-matrix.py"
+      },
+      "expect": "WA",
+      "why": "Gives inv(A) times B to eigh, which reads only one half of a matrix that is not symmetric."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-group-counts-once.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the group sizes out of B, so a group of two rows pulls the line as hard as a group of two hundred."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 2 1\n0 0\n0 4\n2 3\n2 7\n0 0 1 1\n",
+          "expected": "0.996130 0.087894\n4.529412\n0.175788 2.431729\n",
+          "explanation": "The means are (0, 2) and (2, 5). They differ more in the second number, but each group also varies a lot there: A has 1 and 17 on its diagonal. So the line leans almost fully on the first number."
+        },
+        {
+          "input": "1\n5 1 3 0.5\n1\n3\n10\n4\n6\n0 0 1 2 2\n",
+          "expected": "1.000000\n9.511111\n2.000000 10.000000 5.000000\n",
+          "explanation": "With one number per row the only direction is 1. The mean of all rows is 4.8, so B = 2 · 7.84 + 27.04 + 2 · 0.04 = 42.8 and A = 0.5 + 2 + 2 = 4.5, which gives J = 9.51."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 1\n3\n5\n0 1\n",
+          "note": "two rows, two groups, one number"
+        },
+        {
+          "input": "1\n2 2 2 0.5\n0 0\n3 4\n1 0\n",
+          "note": "two single rows: the line runs through both"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 10\n-1000 500\n-990 490\n1000 -400\n980 -410\n0 0 1 1\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n3 4 2 0.01\n1 2 0 1\n2 1 1 1\n5 5 0 9\n0 0 1\n",
+          "note": "the smallest ridge, fewer rows than numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 2 3 1\n0 0\n1 2\n2 1\n0 2\n1 0\n2 2\n9 1\n3 8\n0 0 0 0 0 0 1 2\n",
+          "note": "groups of very different sizes"
+        },
+        {
+          "input": "1\n5 3 2 0.1\n1 7 2\n2 7 1\n3 7 4\n8 7 5\n9 7 3\n0 0 0 1 1\n",
+          "note": "a number that never changes gets weight 0"
+        },
+        {
+          "input": "1\n6 2 2 0.5\n0 0\n1 1\n2 3\n4 -5\n5 -4\n6 -2\n1 1 1 0 0 0\n",
+          "note": "the largest entry comes out negative without the sign rule"
+        },
+        {
+          "input": "1\n6 2 2 1\n101 200\n104 203\n108 207\n103 200\n106 203\n110 207\n0 0 0 1 1 1\n",
+          "note": "groups far from the origin, narrow across and long along"
+        },
+        {
+          "input": "1\n6 2 3 1\n0 0\n1 0\n10 1\n11 1\n5 4\n5 6\n2 2 0 0 1 1\n",
+          "note": "three means not on one line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          14,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          14,
+          4,
+          4,
+          "uneven"
+        ],
+        [
+          13,
+          40,
+          14,
+          3,
+          3,
+          "whole"
+        ],
+        [
+          14,
+          30,
+          12,
+          5,
+          4,
+          "short"
+        ],
+        [
+          15,
+          30,
+          14,
+          4,
+          4,
+          "scale"
+        ],
+        [
+          16,
+          20,
+          25,
+          5,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1600,
+          60,
+          8,
+          "full"
+        ],
+        [
+          22,
+          1,
+          30000,
+          3,
+          5,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          8,
+          6,
+          "uneven"
+        ],
+        [
+          32,
+          1,
+          4000,
+          25,
+          6,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If `A` were the identity matrix, the question would be: which unit vector makes `u . B u` largest? You know that answer for a symmetric matrix.",
+    "Change the variable so that the lower part of the fraction becomes a plain squared length. A Cholesky factor `A = L L^T` does it: put `u = L^T w`.",
+    "The matrix in the new variable is `L^-1 B L^-T`, which is symmetric. Take its top eigenvector `u`, go back with `w = L^-T u`, and only then fix length and sign."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d^2 + d^4 + d^3 · steps)",
+      "space": "O(d^2)",
+      "summary": "Solve A z = B w again and again: each round pulls w towards the best direction. Start once from every axis and keep the direction with the largest ratio."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d^2 + d^3)",
+      "space": "O(n · d)",
+      "summary": "Factor A as L times its transpose, which turns the ratio into a plain symmetric eigenproblem; take the top eigenvector, carry it back through L, and fix its length and sign."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three groups of dots and a line through the middle that turns step by step. Dashed lines show where some dots fall on it. In a second picture a curve shows how good each angle is.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"clouds","kind":"choice","label":{"en":"Shape of the groups","hi-Latn":"Groups ka aakaar"},"values":["Long clouds","Round clouds"],"start":0}],"marks":[{"type":"line","points":[[-4,0.03333],[4,0.03333]],"tone":"main"},{"type":"dots","points":[[1.776,2.356],[-0.3332,1.492],[-1.465,0.814],[-3.503,-0.6015],[-2.001,1.504],[-0.5832,1.383],[-1.242,0.8325],[-2.248,0.2192]],"tone":"second"},{"type":"dots","points":[[0.1989,0.1068],[0.8175,0.5466],[-0.396,0.2302],[0.2811,0.08362],[-0.6653,-0.2578],[2.088,1.405],[-0.7442,-0.1739],[-1.58,-1.141]],"tone":"third","shape":"square"},{"type":"dots","points":[[2.599,0.1082],[1.571,-0.5768],[-2.225,-3.099],[0.2044,-2.224],[1.811,-0.4012],[0.8737,-1.583],[1.486,-0.8525],[3.279,0.6291]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[1.776,2.356,1.776,0.03333],[-0.3332,1.492,-0.3332,0.03333],[-1.465,0.814,-1.465,0.03333],[0.1989,0.1068,0.1989,0.03333],[0.8175,0.5466,0.8175,0.03333],[-0.396,0.2302,-0.396,0.03333],[2.599,0.1082,2.599,0.03333],[1.571,-0.5768,1.571,0.03333],[-2.225,-3.099,-2.225,0.03333]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0.5041],[3,0.4324],[6,0.3696],[9,0.3145],[12,0.2659],[15,0.2229],[18,0.1849],[21,0.1513],[24,0.1217],[27,0.09567],[30,0.073],[33,0.05349],[36,0.03703],[39,0.02355],[42,0.01307],[45,0.005652],[48,0.001449],[51,0.0006877],[54,0.003694],[57,0.01091],[60,0.02292],[63,0.04049],[66,0.06464],[69,0.09666],[72,0.1383],[75,0.1918],[78,0.2604],[81,0.348],[84,0.4606],[87,0.606],[90,0.7959],[93,1.047],[96,1.383],[99,1.843],[102,2.485],[105,3.4],[108,4.733],[111,6.7],[114,9.565],[117,13.43],[120,17.56],[123,19.8],[126,18.51],[129,15.01],[132,11.39],[135,8.536],[138,6.469],[141,4.998],[144,3.938],[147,3.16],[150,2.575],[153,2.126],[156,1.774],[159,1.494],[162,1.267],[165,1.08],[168,0.9243],[171,0.7934],[174,0.6821],[177,0.5866],[180,0.5041]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,0.5041]],"tone":"good","big":true},{"type":"line","points":[[-3.864,-1.002],[3.864,1.069]],"tone":"main"},{"type":"segments","pairs":[[1.776,2.356,2.238,0.6331],[-0.3332,1.492,0.05381,0.04775],[-1.465,0.814,-1.172,-0.2807],[0.1989,0.1068,0.204,0.08799],[0.8175,0.5466,0.8911,0.2721],[-0.396,0.2302,-0.3203,-0.05249],[2.599,0.1082,2.444,0.6882],[1.571,-0.5768,1.313,0.3852],[-2.225,-3.099,-2.859,-0.7327]],"tone":"mute","dashed":true},{"type":"dots","points":[[15,0.2229]],"tone":"bad","big":true},{"type":"line","points":[[-3.464,-1.967],[3.464,2.033]],"tone":"main"},{"type":"segments","pairs":[[1.776,2.356,2.338,1.383],[-0.3332,1.492,0.3817,0.2537],[-1.465,0.814,-0.7608,-0.4059],[0.1989,0.1068,0.181,0.1378],[0.8175,0.5466,0.8354,0.5156],[-0.396,0.2302,-0.2118,-0.08895],[2.599,0.1082,1.982,1.178],[1.571,-0.5768,0.914,0.561],[-2.225,-3.099,-3.025,-1.713]],"tone":"mute","dashed":true},{"type":"dots","points":[[30,0.073]],"tone":"bad","big":true},{"type":"line","points":[[-2.828,-2.795],[2.828,2.862]],"tone":"main"},{"type":"segments","pairs":[[1.776,2.356,2.05,2.083],[-0.3332,1.492,0.5627,0.5961],[-1.465,0.814,-0.3423,-0.3089],[0.1989,0.1068,0.1362,0.1695],[0.8175,0.5466,0.6654,0.6987],[-0.396,0.2302,-0.09961,-0.06627],[2.599,0.1082,1.337,1.37],[1.571,-0.5768,0.4804,0.5137],[-2.225,-3.099,-2.679,-2.645]],"tone":"mute","dashed":true},{"type":"dots","points":[[45,0.005652]],"tone":"bad","big":true},{"type":"line","points":[[-2,-3.431],[2,3.497]],"tone":"main"},{"type":"segments","pairs":[[1.776,2.356,1.45,2.545],[-0.3332,1.492,0.5483,0.9831],[-1.465,0.814,-0.02826,-0.01561],[0.1989,0.1068,0.08154,0.1746],[0.8175,0.5466,0.4266,0.7723],[-0.396,0.2302,-0.01378,0.009466],[2.599,0.1082,0.6822,1.215],[1.571,-0.5768,0.1285,0.256],[-2.225,-3.099,-1.913,-3.279]],"tone":"mute","dashed":true},{"type":"dots","points":[[60,0.02292]],"tone":"bad","big":true},{"type":"line","points":[[-1.035,-3.83],[1.035,3.897]],"tone":"main"},{"type":"segments","pairs":[[1.776,2.356,0.6997,2.645],[-0.3332,1.492,0.3423,1.311],[-1.465,0.814,0.09702,0.3954],[0.1989,0.1068,0.03169,0.1516],[0.8175,0.5466,0.1831,0.7166],[-0.396,0.2302,0.02268,0.118],[2.599,0.1082,0.1928,0.753],[1.571,-0.5768,-0.04729,-0.1432],[-2.225,-3.099,-0.9321,-3.445]],"tone":"mute","dashed":true},{"type":"dots","points":[[75,0.1918]],"tone":"bad","big":true},{"type":"line","points":[[-2.449e-16,-3.967],[2.449e-16,4.033]],"tone":"main"},{"type":"segments","pairs":[[1.776,2.356,1.422e-16,2.356],[-0.3332,1.492,8.932e-17,1.492],[-1.465,0.814,4.78e-17,0.814],[0.1989,0.1068,4.497e-18,0.1068],[0.8175,0.5466,3.143e-17,0.5466],[-0.396,0.2302,1.205e-17,0.2302],[2.599,0.1082,4.586e-18,0.1082],[1.571,-0.5768,-3.736e-17,-0.5768],[-2.225,-3.099,-1.918e-16,-3.099]],"tone":"mute","dashed":true},{"type":"dots","points":[[90,0.7959]],"tone":"good","big":true},{"type":"line","points":[[1.035,-3.83],[-1.035,3.897]],"tone":"main"},{"type":"segments","pairs":[[1.776,2.356,-0.4617,1.756],[-0.3332,1.492,-0.387,1.478],[-1.465,0.814,-0.2933,1.128],[0.1989,0.1068,-0.005033,0.05212],[0.8175,0.5466,-0.07356,0.3079],[-0.396,0.2302,-0.07574,0.316],[2.599,0.1082,0.1554,-0.5466],[1.571,-0.5768,0.2578,-0.9286],[-2.225,-3.099,0.6341,-2.333]],"tone":"mute","dashed":true},{"type":"dots","points":[[105,3.4]],"tone":"good","big":true},{"type":"line","points":[[2,-3.431],[-2,3.497]],"tone":"main"},{"type":"segments","pairs":[[1.776,2.356,-0.5617,1.006],[-0.3332,1.492,-0.7149,1.272],[-1.465,0.814,-0.7043,1.253],[0.1989,0.1068,0.01794,0.002269],[0.8175,0.5466,-0.01789,0.06432],[-0.396,0.2302,-0.1842,0.3525],[2.599,0.1082,0.6174,-1.036],[1.571,-0.5768,0.6569,-1.104],[-2.225,-3.099,0.8002,-1.353]],"tone":"mute","dashed":true},{"type":"dots","points":[[120,17.56]],"tone":"good","big":true},{"type":"line","points":[[2.828,-2.795],[-2.828,2.862]],"tone":"main"},{"type":"segments","pairs":[[1.776,2.356,-0.2732,0.3065],[-0.3332,1.492,-0.8959,0.9293],[-1.465,0.814,-1.123,1.156],[0.1989,0.1068,0.06275,-0.02942],[0.8175,0.5466,0.1521,-0.1188],[-0.396,0.2302,-0.2964,0.3298],[2.599,0.1082,1.262,-1.229],[1.571,-0.5768,1.09,-1.057],[-2.225,-3.099,0.4539,-0.4205]],"tone":"mute","dashed":true},{"type":"dots","points":[[135,8.536]],"tone":"bad","big":true},{"type":"line","points":[[3.464,-1.967],[-3.464,2.033]],"tone":"main"},{"type":"segments","pairs":[[1.776,2.356,0.3265,-0.1552],[-0.3332,1.492,-0.8815,0.5423],[-1.465,0.814,-1.437,0.8629],[0.1989,0.1068,0.1174,-0.03445],[0.8175,0.5466,0.3909,-0.1923],[-0.396,0.2302,-0.3823,0.254],[2.599,0.1082,1.917,-1.073],[1.571,-0.5768,1.442,-0.7994],[-2.225,-3.099,-0.3121,0.2135]],"tone":"mute","dashed":true},{"type":"dots","points":[[150,2.575]],"tone":"bad","big":true},{"type":"line","points":[[3.864,-1.002],[-3.864,1.069]],"tone":"main"},{"type":"segments","pairs":[[1.776,2.356,1.077,-0.2552],[-0.3332,1.492,-0.6755,0.2143],[-1.465,0.814,-1.562,0.4519],[0.1989,0.1068,0.1673,-0.01148],[0.8175,0.5466,0.6344,-0.1367],[-0.396,0.2302,-0.4187,0.1455],[2.599,0.1082,2.406,-0.6115],[1.571,-0.5768,1.618,-0.4003],[-2.225,-3.099,-1.293,0.3797]],"tone":"mute","dashed":true},{"type":"dots","points":[[165,1.08]],"tone":"bad","big":true},{"type":"line","points":[[-4,-3.701e-17],[4,-3.701e-17]],"tone":"main"},{"type":"dots","points":[[-0.8262,-2.309],[-1.8,-1.116],[-2.322,-0.9049],[-3.263,-0.9147],[-2.57,1.218],[-1.915,-0.9871],[-2.22,-1.176],[-2.684,-1.01]],"tone":"second"},{"type":"dots","points":[[0.09182,-0.06191],[0.3773,-0.03866],[-0.1828,1.009],[0.1297,-0.2219],[-0.3071,0.4055],[0.9637,-0.08055],[-0.3435,0.6826],[-0.7292,-0.09381]],"tone":"third","shape":"square"},{"type":"dots","points":[[2.846,0.9791],[2.371,1.033],[0.6194,1.244],[1.74,-0.3703],[2.482,1.051],[2.049,-0.01499],[2.332,0.5992],[3.16,1.079]],"tone":"mute","shape":"cross"},{"type":"segments","pairs":[[-0.8262,-2.309,-0.8262,-3.701e-17],[-1.8,-1.116,-1.8,-3.701e-17],[-2.322,-0.9049,-2.322,-3.701e-17],[0.09182,-0.06191,0.09182,-3.701e-17],[0.3773,-0.03866,0.3773,-3.701e-17],[-0.1828,1.009,-0.1828,-3.701e-17],[2.846,0.9791,2.846,-3.701e-17],[2.371,1.033,2.371,-3.701e-17],[0.6194,1.244,0.6194,-3.701e-17]],"tone":"mute","dashed":true},{"type":"line","points":[[0,7.89],[3,8.433],[6,8.962],[9,9.467],[12,9.939],[15,10.37],[18,10.74],[21,11.04],[24,11.26],[27,11.39],[30,11.42],[33,11.34],[36,11.16],[39,10.86],[42,10.47],[45,9.974],[48,9.402],[51,8.764],[54,8.077],[57,7.359],[60,6.627],[63,5.897],[66,5.183],[69,4.497],[72,3.849],[75,3.246],[78,2.692],[81,2.191],[84,1.745],[87,1.354],[90,1.018],[93,0.7345],[96,0.5025],[99,0.3197],[102,0.1839],[105,0.09285],[108,0.04425],[111,0.03597],[114,0.06599],[117,0.1325],[120,0.2337],[123,0.3683],[126,0.5348],[129,0.732],[132,0.9591],[135,1.215],[138,1.499],[141,1.81],[144,2.149],[147,2.513],[150,2.903],[153,3.317],[156,3.755],[159,4.216],[162,4.698],[165,5.199],[168,5.717],[171,6.25],[174,6.793],[177,7.341],[180,7.89]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,7.89]],"tone":"good","big":true},{"type":"line","points":[[-3.864,-1.035],[3.864,1.035]],"tone":"main"},{"type":"segments","pairs":[[-0.8262,-2.309,-1.348,-0.3612],[-1.8,-1.116,-1.958,-0.5248],[-2.322,-0.9049,-2.393,-0.6412],[0.09182,-0.06191,0.07019,0.01881],[0.3773,-0.03866,0.3424,0.09174],[-0.1828,1.009,0.08163,0.02187],[2.846,0.9791,2.9,0.777],[2.371,1.033,2.471,0.662],[0.6194,1.244,0.8888,0.2382]],"tone":"mute","dashed":true},{"type":"dots","points":[[15,10.37]],"tone":"good","big":true},{"type":"line","points":[[-3.464,-2],[3.464,2]],"tone":"main"},{"type":"segments","pairs":[[-0.8262,-2.309,-1.619,-0.935],[-1.8,-1.116,-1.833,-1.058],[-2.322,-0.9049,-2.134,-1.232],[0.09182,-0.06191,0.04206,0.02428],[0.3773,-0.03866,0.2662,0.1537],[-0.1828,1.009,0.2997,0.173],[2.846,0.9791,2.558,1.477],[2.371,1.033,2.226,1.285],[0.6194,1.244,1.003,0.5791]],"tone":"mute","dashed":true},{"type":"dots","points":[[30,11.42]],"tone":"good","big":true},{"type":"line","points":[[-2.828,-2.828],[2.828,2.828]],"tone":"main"},{"type":"segments","pairs":[[-0.8262,-2.309,-1.568,-1.568],[-1.8,-1.116,-1.458,-1.458],[-2.322,-0.9049,-1.614,-1.614],[0.09182,-0.06191,0.01495,0.01495],[0.3773,-0.03866,0.1693,0.1693],[-0.1828,1.009,0.413,0.413],[2.846,0.9791,1.912,1.912],[2.371,1.033,1.702,1.702],[0.6194,1.244,0.9315,0.9315]],"tone":"mute","dashed":true},{"type":"dots","points":[[45,9.974]],"tone":"bad","big":true},{"type":"line","points":[[-2,-3.464],[2,3.464]],"tone":"main"},{"type":"segments","pairs":[[-0.8262,-2.309,-1.206,-2.089],[-1.8,-1.116,-0.9333,-1.617],[-2.322,-0.9049,-0.9724,-1.684],[0.09182,-0.06191,-0.003854,-0.006675],[0.3773,-0.03866,0.07759,0.1344],[-0.1828,1.009,0.3911,0.6774],[2.846,0.9791,1.135,1.967],[2.371,1.033,1.04,1.801],[0.6194,1.244,0.6934,1.201]],"tone":"mute","dashed":true},{"type":"dots","points":[[60,6.627]],"tone":"bad","big":true},{"type":"line","points":[[-1.035,-3.864],[1.035,3.864]],"tone":"main"},{"type":"segments","pairs":[[-0.8262,-2.309,-0.6326,-2.361],[-1.8,-1.116,-0.3996,-1.491],[-2.322,-0.9049,-0.3818,-1.425],[0.09182,-0.06191,-0.009327,-0.03481],[0.3773,-0.03866,0.01561,0.05826],[-0.1828,1.009,0.2399,0.8954],[2.846,0.9791,0.4354,1.625],[2.371,1.033,0.4171,1.557],[0.6194,1.244,0.3524,1.315]],"tone":"mute","dashed":true},{"type":"dots","points":[[75,3.246]],"tone":"bad","big":true},{"type":"line","points":[[-2.449e-16,-4],[2.449e-16,4]],"tone":"main"},{"type":"segments","pairs":[[-0.8262,-2.309,-1.414e-16,-2.309],[-1.8,-1.116,-6.835e-17,-1.116],[-2.322,-0.9049,-5.541e-17,-0.9049],[0.09182,-0.06191,-3.791e-18,-0.06191],[0.3773,-0.03866,-2.367e-18,-0.03866],[-0.1828,1.009,6.177e-17,1.009],[2.846,0.9791,5.995e-17,0.9791],[2.371,1.033,6.325e-17,1.033],[0.6194,1.244,7.615e-17,1.244]],"tone":"mute","dashed":true},{"type":"dots","points":[[90,1.018]],"tone":"bad","big":true},{"type":"line","points":[[1.035,-3.864],[-1.035,3.864]],"tone":"main"},{"type":"segments","pairs":[[-0.8262,-2.309,0.5219,-1.948],[-1.8,-1.116,0.1585,-0.5914],[-2.322,-0.9049,0.07066,-0.2637],[0.09182,-0.06191,0.02163,-0.08072],[0.3773,-0.03866,0.03494,-0.1304],[-0.1828,1.009,-0.2644,0.9868],[2.846,0.9791,-0.05413,0.202],[2.371,1.033,-0.09939,0.3709],[0.6194,1.244,-0.2694,1.005]],"tone":"mute","dashed":true},{"type":"dots","points":[[105,0.09285]],"tone":"bad","big":true},{"type":"line","points":[[2,-3.464],[-2,3.464]],"tone":"main"},{"type":"segments","pairs":[[-0.8262,-2.309,0.7932,-1.374],[-1.8,-1.116,0.03335,-0.05776],[-2.322,-0.9049,-0.1888,0.3269],[0.09182,-0.06191,0.04976,-0.08619],[0.3773,-0.03866,0.1111,-0.1924],[-0.1828,1.009,-0.4825,0.8357],[2.846,0.9791,0.2875,-0.498],[2.371,1.033,0.1455,-0.2521],[0.6194,1.244,-0.3837,0.6645]],"tone":"mute","dashed":true},{"type":"dots","points":[[120,0.2337]],"tone":"bad","big":true},{"type":"line","points":[[2.828,-2.828],[-2.828,2.828]],"tone":"main"},{"type":"segments","pairs":[[-0.8262,-2.309,0.7414,-0.7414],[-1.8,-1.116,-0.3419,0.3419],[-2.322,-0.9049,-0.7087,0.7087],[0.09182,-0.06191,0.07687,-0.07687],[0.3773,-0.03866,0.208,-0.208],[-0.1828,1.009,-0.5958,0.5958],[2.846,0.9791,0.9334,-0.9334],[2.371,1.033,0.6691,-0.6691],[0.6194,1.244,-0.3121,0.3121]],"tone":"mute","dashed":true},{"type":"dots","points":[[135,1.215]],"tone":"bad","big":true},{"type":"line","points":[[3.464,-2],[-3.464,2]],"tone":"main"},{"type":"segments","pairs":[[-0.8262,-2.309,0.3801,-0.2195],[-1.8,-1.116,-0.8666,0.5003],[-2.322,-0.9049,-1.35,0.7794],[0.09182,-0.06191,0.09567,-0.05524],[0.3773,-0.03866,0.2997,-0.173],[-0.1828,1.009,-0.5739,0.3313],[2.846,0.9791,1.71,-0.9875],[2.371,1.033,1.331,-0.7685],[0.6194,1.244,-0.07398,0.04271]],"tone":"mute","dashed":true},{"type":"dots","points":[[150,2.903]],"tone":"bad","big":true},{"type":"line","points":[[3.864,-1.035],[-3.864,1.035]],"tone":"main"},{"type":"segments","pairs":[[-0.8262,-2.309,-0.1937,0.05189],[-1.8,-1.116,-1.4,0.3752],[-2.322,-0.9049,-1.941,0.52],[0.09182,-0.06191,0.1011,-0.0271],[0.3773,-0.03866,0.3617,-0.09692],[-0.1828,1.009,-0.4227,0.1133],[2.846,0.9791,2.41,-0.6459],[2.371,1.033,1.954,-0.5236],[0.6194,1.244,0.267,-0.07154]],"tone":"mute","dashed":true},{"type":"dots","points":[[165,5.199]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"At 0 degrees the group means fall at -1.20, 0.00 and 1.20, and J is 0.50. Best so far: 0.50.","hi-Latn":"0 degree par group means -1.20, 0.00 aur 1.20 par girte hain, aur J 0.50 hai. Ab tak ka best: 0.50."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,2,3,4],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,22.17],"marks":[5,6],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"0 deg","tone":"main"},{"label":"J","value":"0.50","tone":"good"}]},{"caption":{"en":"At 15 degrees the group means fall at -0.90, 0.03 and 0.90, and J is 0.22. Best so far: 0.50.","hi-Latn":"15 degree par group means -0.90, 0.03 aur 0.90 par girte hain, aur J 0.22 hai. Ab tak ka best: 0.50."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[7,1,2,3,8],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,22.17],"marks":[5,9],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"15 deg","tone":"main"},{"label":"J","value":"0.22","tone":"bad"}]},{"caption":{"en":"At 30 degrees the group means fall at -0.54, 0.05 and 0.54, and J is 0.07. Best so far: 0.50.","hi-Latn":"30 degree par group means -0.54, 0.05 aur 0.54 par girte hain, aur J 0.07 hai. Ab tak ka best: 0.50."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[10,1,2,3,11],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,22.17],"marks":[5,12],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"30 deg","tone":"main"},{"label":"J","value":"0.07","tone":"bad"}]},{"caption":{"en":"At 45 degrees the group means fall at -0.14, 0.07 and 0.14, and J is 0.01. Best so far: 0.50.","hi-Latn":"45 degree par group means -0.14, 0.07 aur 0.14 par girte hain, aur J 0.01 hai. Ab tak ka best: 0.50."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[13,1,2,3,14],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,22.17],"marks":[5,15],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"45 deg","tone":"main"},{"label":"J","value":"0.01","tone":"bad"}]},{"caption":{"en":"At 60 degrees the group means fall at 0.27, 0.09 and -0.27, and J is 0.02. Best so far: 0.50.","hi-Latn":"60 degree par group means 0.27, 0.09 aur -0.27 par girte hain, aur J 0.02 hai. Ab tak ka best: 0.50."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[16,1,2,3,17],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,22.17],"marks":[5,18],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"60 deg","tone":"main"},{"label":"J","value":"0.02","tone":"bad"}]},{"caption":{"en":"At 75 degrees the group means fall at 0.66, 0.10 and -0.66, and J is 0.19. Best so far: 0.50.","hi-Latn":"75 degree par group means 0.66, 0.10 aur -0.66 par girte hain, aur J 0.19 hai. Ab tak ka best: 0.50."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[19,1,2,3,20],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,22.17],"marks":[5,21],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"75 deg","tone":"main"},{"label":"J","value":"0.19","tone":"bad"}]},{"caption":{"en":"At 90 degrees the group means fall at 1.00, 0.10 and -1.00, and J is 0.80. Best so far: 0.80.","hi-Latn":"90 degree par group means 1.00, 0.10 aur -1.00 par girte hain, aur J 0.80 hai. Ab tak ka best: 0.80."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[22,1,2,3,23],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,22.17],"marks":[5,24],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"90 deg","tone":"main"},{"label":"J","value":"0.80","tone":"good"}]},{"caption":{"en":"At 105 degrees the group means fall at 1.28, 0.10 and -1.28, and J is 3.40. Best so far: 3.40.","hi-Latn":"105 degree par group means 1.28, 0.10 aur -1.28 par girte hain, aur J 3.40 hai. Ab tak ka best: 3.40."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[25,1,2,3,26],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,22.17],"marks":[5,27],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"105 deg","tone":"main"},{"label":"J","value":"3.40","tone":"good"}]},{"caption":{"en":"At 120 degrees the group means fall at 1.47, 0.09 and -1.47, and J is 17.56. Best so far: 17.56.","hi-Latn":"120 degree par group means 1.47, 0.09 aur -1.47 par girte hain, aur J 17.56 hai. Ab tak ka best: 17.56."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[28,1,2,3,29],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,22.17],"marks":[5,30],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"120 deg","tone":"main"},{"label":"J","value":"17.56","tone":"good"}]},{"caption":{"en":"At 135 degrees the group means fall at 1.56, 0.07 and -1.56, and J is 8.54. Best so far: 17.56.","hi-Latn":"135 degree par group means 1.56, 0.07 aur -1.56 par girte hain, aur J 8.54 hai. Ab tak ka best: 17.56."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[31,1,2,3,32],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,22.17],"marks":[5,33],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"135 deg","tone":"main"},{"label":"J","value":"8.54","tone":"bad"}]},{"caption":{"en":"At 150 degrees the group means fall at 1.54, 0.05 and -1.54, and J is 2.57. Best so far: 17.56.","hi-Latn":"150 degree par group means 1.54, 0.05 aur -1.54 par girte hain, aur J 2.57 hai. Ab tak ka best: 17.56."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[34,1,2,3,35],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,22.17],"marks":[5,36],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"150 deg","tone":"main"},{"label":"J","value":"2.57","tone":"bad"}]},{"caption":{"en":"At 165 degrees the group means fall at 1.42, 0.03 and -1.42, and J is 1.08. Best so far: 17.56.","hi-Latn":"165 degree par group means 1.42, 0.03 aur -1.42 par girte hain, aur J 1.08 hai. Ab tak ka best: 17.56."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[37,1,2,3,38],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,22.17],"marks":[5,39],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"165 deg","tone":"main"},{"label":"J","value":"1.08","tone":"bad"}]}]},{"frames":[{"caption":{"en":"At 0 degrees the group means fall at -2.20, 0.00 and 2.20, and J is 7.89. Best so far: 7.89.","hi-Latn":"0 degree par group means -2.20, 0.00 aur 2.20 par girte hain, aur J 7.89 hai. Ab tak ka best: 7.89."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[40,41,42,43,44],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,12.79],"marks":[45,46],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"0 deg","tone":"main"},{"label":"J","value":"7.89","tone":"good"}]},{"caption":{"en":"At 15 degrees the group means fall at -2.36, 0.05 and 2.31, and J is 10.37. Best so far: 10.37.","hi-Latn":"15 degree par group means -2.36, 0.05 aur 2.31 par girte hain, aur J 10.37 hai. Ab tak ka best: 10.37."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[47,41,42,43,48],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,12.79],"marks":[45,49],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"15 deg","tone":"main"},{"label":"J","value":"10.37","tone":"good"}]},{"caption":{"en":"At 30 degrees the group means fall at -2.36, 0.10 and 2.26, and J is 11.42. Best so far: 11.42.","hi-Latn":"30 degree par group means -2.36, 0.10 aur 2.26 par girte hain, aur J 11.42 hai. Ab tak ka best: 11.42."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[50,41,42,43,51],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,12.79],"marks":[45,52],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"30 deg","tone":"main"},{"label":"J","value":"11.42","tone":"good"}]},{"caption":{"en":"At 45 degrees the group means fall at -2.19, 0.14 and 2.05, and J is 9.97. Best so far: 11.42.","hi-Latn":"45 degree par group means -2.19, 0.14 aur 2.05 par girte hain, aur J 9.97 hai. Ab tak ka best: 11.42."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[53,41,42,43,54],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,12.79],"marks":[45,55],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"45 deg","tone":"main"},{"label":"J","value":"9.97","tone":"bad"}]},{"caption":{"en":"At 60 degrees the group means fall at -1.88, 0.17 and 1.71, and J is 6.63. Best so far: 11.42.","hi-Latn":"60 degree par group means -1.88, 0.17 aur 1.71 par girte hain, aur J 6.63 hai. Ab tak ka best: 11.42."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[56,41,42,43,57],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,12.79],"marks":[45,58],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"60 deg","tone":"main"},{"label":"J","value":"6.63","tone":"bad"}]},{"caption":{"en":"At 75 degrees the group means fall at -1.44, 0.19 and 1.25, and J is 3.25. Best so far: 11.42.","hi-Latn":"75 degree par group means -1.44, 0.19 aur 1.25 par girte hain, aur J 3.25 hai. Ab tak ka best: 11.42."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[59,41,42,43,60],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,12.79],"marks":[45,61],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"75 deg","tone":"main"},{"label":"J","value":"3.25","tone":"bad"}]},{"caption":{"en":"At 90 degrees the group means fall at -0.90, 0.20 and 0.70, and J is 1.02. Best so far: 11.42.","hi-Latn":"90 degree par group means -0.90, 0.20 aur 0.70 par girte hain, aur J 1.02 hai. Ab tak ka best: 11.42."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[62,41,42,43,63],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,12.79],"marks":[45,64],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"90 deg","tone":"main"},{"label":"J","value":"1.02","tone":"bad"}]},{"caption":{"en":"At 105 degrees the group means fall at -0.30, 0.19 and 0.11, and J is 0.09. Best so far: 11.42.","hi-Latn":"105 degree par group means -0.30, 0.19 aur 0.11 par girte hain, aur J 0.09 hai. Ab tak ka best: 11.42."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[65,41,42,43,66],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,12.79],"marks":[45,67],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"105 deg","tone":"main"},{"label":"J","value":"0.09","tone":"bad"}]},{"caption":{"en":"At 120 degrees the group means fall at 0.32, 0.17 and -0.49, and J is 0.23. Best so far: 11.42.","hi-Latn":"120 degree par group means 0.32, 0.17 aur -0.49 par girte hain, aur J 0.23 hai. Ab tak ka best: 11.42."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[68,41,42,43,69],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,12.79],"marks":[45,70],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"120 deg","tone":"main"},{"label":"J","value":"0.23","tone":"bad"}]},{"caption":{"en":"At 135 degrees the group means fall at 0.92, 0.14 and -1.06, and J is 1.21. Best so far: 11.42.","hi-Latn":"135 degree par group means 0.92, 0.14 aur -1.06 par girte hain, aur J 1.21 hai. Ab tak ka best: 11.42."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[71,41,42,43,72],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,12.79],"marks":[45,73],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"135 deg","tone":"main"},{"label":"J","value":"1.21","tone":"bad"}]},{"caption":{"en":"At 150 degrees the group means fall at 1.46, 0.10 and -1.56, and J is 2.90. Best so far: 11.42.","hi-Latn":"150 degree par group means 1.46, 0.10 aur -1.56 par girte hain, aur J 2.90 hai. Ab tak ka best: 11.42."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[74,41,42,43,75],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,12.79],"marks":[45,76],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"150 deg","tone":"main"},{"label":"J","value":"2.90","tone":"bad"}]},{"caption":{"en":"At 165 degrees the group means fall at 1.89, 0.05 and -1.94, and J is 5.20. Best so far: 11.42.","hi-Latn":"165 degree par group means 1.89, 0.05 aur -1.94 par girte hain, aur J 5.20 hai. Ab tak ka best: 11.42."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[77,41,42,43,78],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"The line and some shadows","hi-Latn":"Line aur kuch parchhaiyan"}},{"type":"plot","x":[0,180],"y":[0,12.79],"marks":[45,79],"xLabel":"angle of the line","yLabel":"J","title":{"en":"Quality of each angle","hi-Latn":"Har angle ki quality"}}],"readouts":[{"label":"Angle","value":"165 deg","tone":"main"},{"label":"J","value":"5.20","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you maximise w^T B w / w^T A w when A is not the identity?",
+    "back": "Factor A = L L^T and put u = L^T w. The lower part becomes the squared length of u, so u is the top eigenvector of the symmetric L^-1 B L^-T. Go back with w = L^-T u."
+  },
+  "related": [
+    "ml-kinds-of-day-shared-spread",
+    "ml-plants-own-or-shared-spread"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo line jo groups ko alag rakhe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d K ridge` se shuru hota hai. Phir `n` lines mein `d` numbers aur ek line mein `n` groups.",
+      "output_format": "Har case ke liye teen lines, sab numbers 6 decimals ke saath: `w` ki `d` entries, phir `J(w)`, phir group means ki `K` parchhaiyan. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 60, 2 ≤ K ≤ 10, K ≤ n`\n- `the sum of n · d over all cases ≤ 100000`\n- `-1000 ≤ number ≤ 1000, at most 4 decimals`\n- `0.01 ≤ ridge ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Har group mein kam se kam ek row hai, aur saare group means barabar nahi hain.",
+        "ties": "Sabse achhi direction sign ko chhod kar ek hi hai, aur sign sabse bade absolute value wali entry se tay hota hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Agar `A` identity matrix hota, to sawaal ye hota: kaunsa unit vector `u . B u` ko sabse bada banata hai? Symmetric matrix ke liye iska jawab tum jaante ho.",
+        "Variable aise badlo ki fraction ke neeche sirf ek squared length bache. Cholesky factor `A = L L^T` ye karta hai: `u = L^T w` rakho.",
+        "Naye variable mein matrix `L^-1 B L^-T` hai, jo symmetric hai. Uska sabse bada eigenvector `u` lo, `w = L^-T u` se wapas aao, aur tabhi length aur sign theek karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Baar baar A z = B w solve karo: har round w ko sabse achhi direction ki taraf kheenchta hai. Har axis se ek baar shuru karo aur sabse bade ratio wali direction rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "A ko L guna uske transpose mein todo, jisse ratio ek seedha symmetric eigenproblem ban jaata hai; sabse bada eigenvector lo, use L se wapas lao, aur length aur sign theek karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Means (0, 2) aur (2, 5) hain. Doosre number mein farq zyada hai, par har group wahin sabse zyada failta bhi hai: A ke diagonal par 1 aur 17 hain. Isliye line lagbhag poori tarah pehle number par tiki hai."
+            },
+            {
+              "explanation": "Har row mein ek hi number ho to direction sirf 1 hai. Saari rows ka mean 4.8 hai, isliye B = 2 · 7.84 + 27.04 + 2 · 0.04 = 42.8 aur A = 0.5 + 2 + 2 = 4.5, jisse J = 9.51."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Dots ke teen groups aur beech se guzarti ek line jo step by step ghoomti hai. Dashed lines dikhati hain ki kuch dots us par kahan girte hain. Doosri picture mein ek curve dikhati hai ki har angle kitna achha hai."
+        }
+      ],
+      "revision_card": {
+        "front": "A identity na ho to w^T B w / w^T A w ko maximise kaise karte hain?",
+        "back": "A = L L^T mein todo aur u = L^T w rakho. Neeche ka hissa u ki squared length ban jaata hai, isliye u symmetric L^-1 B L^-T ka sabse bada eigenvector hai. w = L^-T u se wapas aao."
+      }
+    }
+  }
+}

@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-kinds-of-day-shared-spread",
+  "version": 1,
+  "title": "Kinds of day at a weather station",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "discriminant-analysis",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "pooled-covariance",
+      "linear-scores"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is linear discriminant analysis with a pooled covariance matrix.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Naive Bayes and discriminants",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d K m`. Then come `n` lines with `d` readings each, one line with the `n` kinds, and `m` lines with the `d` readings of a new day.",
+  "output_format": "For every case `K` lines, one for each kind: its `d` weights and then its bias, with 6 decimals. Then one line with the `m` kinds of the new days. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 30, 1 ≤ K ≤ 10, 1 ≤ m`\n- `n ≥ K + d`\n- `the sum of (n + m) · d over all cases ≤ 100000`\n- `-1000 ≤ reading ≤ 1000, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 100000,
+      "note": "(n + m) times d is at most 100000 over all cases"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "reading",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every kind has at least one day and there is at least one new day.",
+    "ties": "Scores within 1e-7 of the highest are equal; the smallest kind wins.",
+    "floating": "Weights and biases are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-around-one-centre.py"
+      },
+      "expect": "WA",
+      "why": "Measures the spread around the mean of all days, so the distance between the kinds is counted as noise."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-all-days.py"
+      },
+      "expect": "WA",
+      "why": "Divides by n and forgets that one centre per kind was taken from the same days."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-how-common.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the log of each kind's share, so a rare kind is chosen as easily as a common one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 1 2 2\n1\n3\n6\n8\n10\n0 0 1 1 1\n5\n4\n",
+          "expected": "0.600000 -1.516291\n2.400000 -10.110826\n1 0\n",
+          "explanation": "The centres are 2 and 8, S = (2 + 8) / 3. The reading 5 is exactly half way, but kind 1 has 3 of the 5 days, so it wins 1.89 to 1.48. At 4 kind 0 wins."
+        },
+        {
+          "input": "1\n8 2 2 2\n0 0\n2 0\n0 2\n2 2\n4 1\n6 1\n5 0\n5 2\n0 0 0 0 1 1 1 1\n3 1\n3.5 0\n",
+          "expected": "1.000000 1.000000 -1.693147\n5.000000 1.000000 -13.693147\n0 1\n",
+          "explanation": "The left-over rows give S = the identity matrix, so the weights are the centres (1, 1) and (5, 1). The day (3, 1) is a tie at 2.31 and goes to kind 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1\n4\n6\n0 0\n100\n",
+          "note": "one kind, one reading, two days"
+        },
+        {
+          "input": "1\n3 1 2 3\n0\n2\n9\n0 0 1\n4\n5\n6\n",
+          "note": "two kinds, one of them with a single day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 2 3\n-1000\n-998\n998\n1000\n0 0 1 1\n0\n1\n-1\n",
+          "note": "the largest readings"
+        },
+        {
+          "input": "1\n4 2 2 2\n0 0\n3 1\n5 5\n6 9\n0 0 1 1\n2 3\n4 4\n",
+          "note": "n is exactly K + d"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 1 2 3\n0\n1\n2\n3\n4\n2\n6\n0 0 0 0 0 0 1\n4\n5\n6\n",
+          "note": "a common kind and a rare one: the border moves towards the rare centre"
+        },
+        {
+          "input": "1\n7 1 3 4\n10\n0\n5\n11\n1\n6\n4\n2 0 1 2 0 1 1\n3\n8\n0\n20\n",
+          "note": "labels not in order, three kinds, more kinds than readings"
+        },
+        {
+          "input": "1\n6 2 2 3\n0 0\n1 1\n2 2.5\n2 0\n3 1\n4 1.5\n0 0 0 1 1 1\n2 2\n2 0\n2 1\n",
+          "note": "readings that move together: the second reading matters though the centres agree on it"
+        },
+        {
+          "input": "1\n6 2 2 2\n0 1\n1 0\n2 2\n0 1\n1 0\n2 2\n1 1 1 0 0 0\n5 5\n-1 3\n",
+          "note": "two kinds with the same days: every score is a tie"
+        },
+        {
+          "input": "1\n6 2 2 1\n1 2\n2 1\n3 3\n7 8\n8 7\n9 9\n0 0 0 1 1 1\n5 5\n",
+          "note": "whole numbers and a single new day"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          3,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          15,
+          2,
+          4,
+          4,
+          "rare"
+        ],
+        [
+          13,
+          40,
+          10,
+          4,
+          3,
+          4,
+          "far"
+        ],
+        [
+          14,
+          30,
+          12,
+          3,
+          3,
+          4,
+          "whole"
+        ],
+        [
+          15,
+          30,
+          12,
+          3,
+          4,
+          4,
+          "scale"
+        ],
+        [
+          16,
+          20,
+          20,
+          5,
+          5,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          8000,
+          10,
+          6,
+          1500,
+          "full"
+        ],
+        [
+          22,
+          1,
+          2500,
+          30,
+          10,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          8,
+          6,
+          6,
+          "rare"
+        ],
+        [
+          32,
+          1,
+          40000,
+          2,
+          5,
+          9000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is left of a row after you take away the centre of its own kind? One indexing step does this for all rows.",
+    "Stack those left-over rows in one matrix `R`. The double sum is then a single matrix product, and it is divided by `n - K`, because `K` centres were used up.",
+    "Solve one system with all centres on the right side at once. The bias needs only the row-wise product of the weights and the centres, and the log of each kind's share."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d^2 + d^3 + m · K · d)",
+      "space": "O(d^2 + K · d)",
+      "summary": "Follow the formulas with plain loops: add every product into the matrix entry by entry, then solve for each kind by elimination."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d^2 + d^3 + m · K · d)",
+      "space": "O(n · d)",
+      "summary": "Subtract each row's own centre by indexing, get the shared matrix with one product, and solve once for all centres; scoring is one more matrix product."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two clouds of days, foggy and clear, with one straight border between them. The slider changes how the two readings move together, and the border turns with the shape of the clouds.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"share","kind":"choice","label":{"en":"Share of clear days","hi-Latn":"Saaf dinon ka hissa"},"values":["50%","90%"],"start":0},{"id":"together","kind":"slider","label":{"en":"Move together","hi-Latn":"Saath chalna"},"values":["-0.8","-0.6","-0.4","-0.2","0","0.2","0.4","0.6","0.8"],"start":4}],"marks":[{"type":"dots","points":[[-0.382,-0.5646],[-3.837,1.181],[-0.4198,-0.7602],[-0.7646,-0.4072],[-1.113,-0.6317],[-1.22,-1.411],[-2.202,0.1481],[-1.947,0.4185],[-0.1528,-0.7361],[-1.416,0.05352],[-2.259,-0.4428],[-1.313,-0.6153],[-2.923,-0.3982],[-1.051,-1.434]],"tone":"second"},{"type":"dots","points":[[2.938,-0.5827],[1.719,0.2804],[2.515,-0.5744],[2.772,-1.005],[0.9986,0.3202],[2.112,-0.1381],[0.1363,2.628],[0.8109,0.8107],[1.836,1.115],[1.102,1.072],[1.437,-0.5029],[2.375,0.2457],[0.9783,0.7376],[-0.7283,1.193]],"tone":"third","shape":"square"},{"type":"dots","points":[[-1.5,-0.4],[1.5,0.4]],"tone":"mute","shape":"cross","big":true},{"type":"line","points":[[-5,4.725],[5,-4.725]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.099,1.163]],"tone":"main"},{"type":"dots","points":[[-0.382,-0.09777],[-3.837,0.617],[-0.4198,-0.3762],[-0.7646,-0.06644],[-1.113,-0.5284],[-1.22,-1.617],[-2.202,0.003183],[-1.947,0.4829],[-0.1528,-0.2195],[-1.416,0.2439],[-2.259,-0.8113],[-1.313,-0.5999],[-2.923,-1.062],[-1.051,-1.569]],"tone":"second"},{"type":"dots","points":[[2.938,-0.2393],[1.719,0.3426],[2.515,-0.4258],[2.772,-0.8801],[0.9986,0.05955],[2.112,-0.03201],[0.1363,2.735],[0.8109,0.626],[1.836,1.51],[1.102,1.11],[1.437,-0.8334],[2.375,0.6024],[0.9783,0.6067],[-0.7283,0.418]],"tone":"third","shape":"square"},{"type":"line","points":[[3.932,-5],[-3.932,5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.258,0.9891]],"tone":"main"},{"type":"dots","points":[[-0.382,0.2675],[-3.837,0.09349],[-0.4198,-0.06229],[-0.7646,0.1935],[-1.113,-0.4359],[-1.22,-1.714],[-2.202,-0.1399],[-1.947,0.483],[-0.1528,0.194],[-1.416,0.3618],[-2.259,-1.089],[-1.313,-0.5753],[-2.923,-1.567],[-1.051,-1.61]],"tone":"second"},{"type":"dots","points":[[2.938,0.08087],[1.719,0.3971],[2.515,-0.2545],[2.772,-0.701],[0.9986,-0.1341],[2.112,0.08084],[0.1363,2.683],[0.8109,0.4609],[1.836,1.769],[1.102,1.1],[1.437,-1.031],[2.375,0.8832],[0.9783,0.4869],[-0.7283,-0.2198]],"tone":"third","shape":"square"},{"type":"line","points":[[2.194,-5],[-2.194,5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.465,0.6429]],"tone":"main"},{"type":"dots","points":[[-0.382,0.5681],[-3.837,-0.4044],[-0.4198,0.2069],[-0.7646,0.4018],[-1.113,-0.3503],[-1.22,-1.741],[-2.202,-0.2817],[-1.947,0.4423],[-0.1528,0.5416],[-1.416,0.4336],[-2.259,-1.31],[-1.313,-0.5448],[-2.923,-1.971],[-1.051,-1.591]],"tone":"second"},{"type":"dots","points":[[2.938,0.3861],[1.719,0.4466],[2.515,-0.0687],[2.772,-0.4875],[0.9986,-0.2852],[2.112,0.198],[0.1363,2.53],[0.8109,0.3082],[1.836,1.94],[1.102,1.057],[1.437,-1.144],[2.375,1.116],[0.9783,0.3741],[-0.7283,-0.7698]],"tone":"third","shape":"square"},{"type":"line","points":[[0.6338,-5],[-0.6338,5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.587,0.2012]],"tone":"main"},{"type":"dots","points":[[-0.382,0.8163],[-3.837,-0.8816],[-0.4198,0.4399],[-0.7646,0.5685],[-1.113,-0.2703],[-1.22,-1.712],[-2.202,-0.4226],[-1.947,0.3684],[-0.1528,0.836],[-1.416,0.4679],[-2.259,-1.483],[-1.313,-0.5097],[-2.923,-2.294],[-1.051,-1.524]],"tone":"second"},{"type":"dots","points":[[2.938,0.6793],[1.719,0.4922],[2.515,0.1287],[2.772,-0.2462],[0.9986,-0.4016],[2.112,0.3187],[0.1363,2.296],[0.8109,0.1657],[1.836,2.04],[1.102,0.9897],[1.437,-1.189],[2.375,1.309],[0.9783,0.2671],[-0.7283,-1.249]],"tone":"third","shape":"square"},{"type":"line","points":[[-0.5812,-5],[0.5812,5]],"tone":"main"},{"type":"arrows","pairs":[[-1.11e-16,0,1.589,-0.1847]],"tone":"main"},{"type":"dots","points":[[-0.382,1.015],[-3.837,-1.339],[-0.4198,0.639],[-0.7646,0.696],[-1.113,-0.1956],[-1.22,-1.629],[-2.202,-0.5626],[-1.947,0.2635],[-0.1528,1.08],[-1.416,0.4672],[-2.259,-1.613],[-1.313,-0.4701],[-2.923,-2.54],[-1.051,-1.411]],"tone":"second"},{"type":"dots","points":[[2.938,0.9613],[1.719,0.5341],[2.515,0.3371],[2.772,0.02123],[0.9986,-0.4857],[2.112,0.4427],[0.1363,1.985],[0.8109,0.03259],[1.836,2.074],[1.102,0.8982],[1.437,-1.17],[2.375,1.465],[0.9783,0.1654],[-0.7283,-1.661]],"tone":"third","shape":"square"},{"type":"line","points":[[-1.493,-5],[1.493,5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.533,-0.4579]],"tone":"main"},{"type":"dots","points":[[-0.382,1.162],[-3.837,-1.776],[-0.4198,0.8019],[-0.7646,0.7818],[-1.113,-0.1264],[-1.22,-1.49],[-2.202,-0.7016],[-1.947,0.1255],[-0.1528,1.272],[-1.416,0.4291],[-2.259,-1.696],[-1.313,-0.4257],[-2.923,-2.705],[-1.051,-1.25]],"tone":"second"},{"type":"dots","points":[[2.938,1.231],[1.719,0.572],[2.515,0.5572],[2.772,0.3165],[0.9986,-0.5353],[2.112,0.5701],[0.1363,1.592],[0.8109,-0.09041],[1.836,2.038],[1.102,0.7813],[1.437,-1.082],[2.375,1.583],[0.9783,0.06951],[-0.7283,-2.002]],"tone":"third","shape":"square"},{"type":"line","points":[[-2.204,-5],[2.204,5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.464,-0.6453]],"tone":"main"},{"type":"dots","points":[[-0.382,1.244],[-3.837,-2.188],[-0.4198,0.9201],[-0.7646,0.816],[-1.113,-0.06419],[-1.22,-1.281],[-2.202,-0.8394],[-1.947,-0.05336],[-0.1528,1.397],[-1.416,0.3447],[-2.259,-1.722],[-1.313,-0.3756],[-2.923,-2.769],[-1.051,-1.03]],"tone":"second"},{"type":"dots","points":[[2.938,1.486],[1.719,0.6049],[2.515,0.7917],[2.772,0.6462],[0.9986,-0.5422],[2.112,0.7019],[0.1363,1.098],[0.8109,-0.2009],[1.836,1.914],[1.102,0.6331],[1.437,-0.9094],[2.375,1.652],[0.9783,-0.01935],[-0.7283,-2.256]],"tone":"third","shape":"square"},{"type":"line","points":[[-2.821,-5],[2.821,5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.393,-0.7863]],"tone":"main"},{"type":"dots","points":[[-0.382,1.224],[-3.837,-2.559],[-0.4198,0.9681],[-0.7646,0.7694],[-1.113,-0.01276],[-1.22,-0.9628],[-2.202,-0.9753],[-1.947,-0.2964],[-0.1528,1.419],[-1.416,0.188],[-2.259,-1.657],[-1.313,-0.3163],[-2.923,-2.675],[-1.051,-0.715]],"tone":"second"},{"type":"dots","points":[[2.938,1.718],[1.719,0.6302],[2.515,1.049],[2.772,1.03],[0.9986,-0.4821],[2.112,0.8405],[0.1363,0.4464],[0.8109,-0.2919],[1.836,1.653],[1.102,0.4356],[1.437,-0.6042],[2.375,1.645],[0.9783,-0.09712],[-0.7283,-2.372]],"tone":"third","shape":"square"},{"type":"line","points":[[-3.489,-5],[3.489,5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.312,-0.9155]],"tone":"main"},{"type":"line","points":[[-5,4.435],[4.984,-5]],"tone":"main"},{"type":"arrows","pairs":[[-0.007831,-0.2827,1.091,0.8802]],"tone":"main"},{"type":"line","points":[[3.331,-5],[-4.533,5]],"tone":"main"},{"type":"arrows","pairs":[[-0.6009,0,0.6568,0.9891]],"tone":"main"},{"type":"line","points":[[1.426,-5],[-2.962,5]],"tone":"main"},{"type":"arrows","pairs":[[-0.7681,0,0.697,0.6429]],"tone":"main"},{"type":"line","points":[[-0.1713,-5],[-1.439,5]],"tone":"main"},{"type":"arrows","pairs":[[-0.8051,0,0.7822,0.2012]],"tone":"main"},{"type":"line","points":[[-1.336,-5],[-0.1735,5]],"tone":"main"},{"type":"arrows","pairs":[[-0.7547,0,0.8346,-0.1847]],"tone":"main"},{"type":"line","points":[[-2.149,-5],[0.8374,5]],"tone":"main"},{"type":"arrows","pairs":[[-0.6559,0,0.8772,-0.4579]],"tone":"main"},{"type":"line","points":[[-2.735,-5],[1.672,5]],"tone":"main"},{"type":"arrows","pairs":[[-0.5314,0,0.9327,-0.6453]],"tone":"main"},{"type":"line","points":[[-3.211,-5],[2.432,5]],"tone":"main"},{"type":"arrows","pairs":[[-0.3895,0,1.004,-0.7863]],"tone":"main"},{"type":"line","points":[[-3.714,-5],[3.263,5]],"tone":"main"},{"type":"arrows","pairs":[[-0.2259,0,1.086,-0.9155]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"The readings move together by -0.8 and clear days are 50% of all: the border's arrow points at 47 degrees; 28 of 28 days are right.","hi-Latn":"Readings ka saath -0.8 hai aur saaf din 50% hain: border ka arrow 47 degree par hai; 28 mein se 28 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[0,1,2,3,4],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"14 of 14","tone":"second"},{"label":"Clear right","value":"14 of 14","tone":"third"},{"label":"Arrow","value":"47 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by -0.6 and clear days are 50% of all: the border's arrow points at 38 degrees; 27 of 28 days are right.","hi-Latn":"Readings ka saath -0.6 hai aur saaf din 50% hain: border ka arrow 38 degree par hai; 28 mein se 27 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[5,6,2,7,8],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"14 of 14","tone":"second"},{"label":"Clear right","value":"13 of 14","tone":"third"},{"label":"Arrow","value":"38 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by -0.4 and clear days are 50% of all: the border's arrow points at 24 degrees; 27 of 28 days are right.","hi-Latn":"Readings ka saath -0.4 hai aur saaf din 50% hain: border ka arrow 24 degree par hai; 28 mein se 27 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[9,10,2,11,12],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"14 of 14","tone":"second"},{"label":"Clear right","value":"13 of 14","tone":"third"},{"label":"Arrow","value":"24 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by -0.2 and clear days are 50% of all: the border's arrow points at 7 degrees; 27 of 28 days are right.","hi-Latn":"Readings ka saath -0.2 hai aur saaf din 50% hain: border ka arrow 7 degree par hai; 28 mein se 27 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[13,14,2,15,16],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"14 of 14","tone":"second"},{"label":"Clear right","value":"13 of 14","tone":"third"},{"label":"Arrow","value":"7 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by 0.0 and clear days are 50% of all: the border's arrow points at -7 degrees; 26 of 28 days are right.","hi-Latn":"Readings ka saath 0.0 hai aur saaf din 50% hain: border ka arrow -7 degree par hai; 28 mein se 26 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[17,18,2,19,20],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"14 of 14","tone":"second"},{"label":"Clear right","value":"12 of 14","tone":"third"},{"label":"Arrow","value":"-7 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by 0.2 and clear days are 50% of all: the border's arrow points at -17 degrees; 26 of 28 days are right.","hi-Latn":"Readings ka saath 0.2 hai aur saaf din 50% hain: border ka arrow -17 degree par hai; 28 mein se 26 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[21,22,2,23,24],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"14 of 14","tone":"second"},{"label":"Clear right","value":"12 of 14","tone":"third"},{"label":"Arrow","value":"-17 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by 0.4 and clear days are 50% of all: the border's arrow points at -24 degrees; 27 of 28 days are right.","hi-Latn":"Readings ka saath 0.4 hai aur saaf din 50% hain: border ka arrow -24 degree par hai; 28 mein se 27 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[25,26,2,27,28],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"14 of 14","tone":"second"},{"label":"Clear right","value":"13 of 14","tone":"third"},{"label":"Arrow","value":"-24 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by 0.6 and clear days are 50% of all: the border's arrow points at -29 degrees; 27 of 28 days are right.","hi-Latn":"Readings ka saath 0.6 hai aur saaf din 50% hain: border ka arrow -29 degree par hai; 28 mein se 27 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[29,30,2,31,32],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"14 of 14","tone":"second"},{"label":"Clear right","value":"13 of 14","tone":"third"},{"label":"Arrow","value":"-29 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by 0.8 and clear days are 50% of all: the border's arrow points at -35 degrees; 27 of 28 days are right.","hi-Latn":"Readings ka saath 0.8 hai aur saaf din 50% hain: border ka arrow -35 degree par hai; 28 mein se 27 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[33,34,2,35,36],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"14 of 14","tone":"second"},{"label":"Clear right","value":"13 of 14","tone":"third"},{"label":"Arrow","value":"-35 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by -0.8 and clear days are 90% of all: the border's arrow points at 47 degrees; 28 of 28 days are right.","hi-Latn":"Readings ka saath -0.8 hai aur saaf din 90% hain: border ka arrow 47 degree par hai; 28 mein se 28 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[0,1,2,37,38],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"14 of 14","tone":"second"},{"label":"Clear right","value":"14 of 14","tone":"third"},{"label":"Arrow","value":"47 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by -0.6 and clear days are 90% of all: the border's arrow points at 38 degrees; 26 of 28 days are right.","hi-Latn":"Readings ka saath -0.6 hai aur saaf din 90% hain: border ka arrow 38 degree par hai; 28 mein se 26 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[5,6,2,39,40],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"12 of 14","tone":"second"},{"label":"Clear right","value":"14 of 14","tone":"third"},{"label":"Arrow","value":"38 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by -0.4 and clear days are 90% of all: the border's arrow points at 24 degrees; 23 of 28 days are right.","hi-Latn":"Readings ka saath -0.4 hai aur saaf din 90% hain: border ka arrow 24 degree par hai; 28 mein se 23 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[9,10,2,41,42],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"10 of 14","tone":"second"},{"label":"Clear right","value":"13 of 14","tone":"third"},{"label":"Arrow","value":"24 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by -0.2 and clear days are 90% of all: the border's arrow points at 7 degrees; 23 of 28 days are right.","hi-Latn":"Readings ka saath -0.2 hai aur saaf din 90% hain: border ka arrow 7 degree par hai; 28 mein se 23 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[13,14,2,43,44],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"10 of 14","tone":"second"},{"label":"Clear right","value":"13 of 14","tone":"third"},{"label":"Arrow","value":"7 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by 0.0 and clear days are 90% of all: the border's arrow points at -7 degrees; 25 of 28 days are right.","hi-Latn":"Readings ka saath 0.0 hai aur saaf din 90% hain: border ka arrow -7 degree par hai; 28 mein se 25 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[17,18,2,45,46],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"11 of 14","tone":"second"},{"label":"Clear right","value":"14 of 14","tone":"third"},{"label":"Arrow","value":"-7 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by 0.2 and clear days are 90% of all: the border's arrow points at -17 degrees; 25 of 28 days are right.","hi-Latn":"Readings ka saath 0.2 hai aur saaf din 90% hain: border ka arrow -17 degree par hai; 28 mein se 25 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[21,22,2,47,48],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"11 of 14","tone":"second"},{"label":"Clear right","value":"14 of 14","tone":"third"},{"label":"Arrow","value":"-17 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by 0.4 and clear days are 90% of all: the border's arrow points at -24 degrees; 26 of 28 days are right.","hi-Latn":"Readings ka saath 0.4 hai aur saaf din 90% hain: border ka arrow -24 degree par hai; 28 mein se 26 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[25,26,2,49,50],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"13 of 14","tone":"second"},{"label":"Clear right","value":"13 of 14","tone":"third"},{"label":"Arrow","value":"-24 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by 0.6 and clear days are 90% of all: the border's arrow points at -29 degrees; 27 of 28 days are right.","hi-Latn":"Readings ka saath 0.6 hai aur saaf din 90% hain: border ka arrow -29 degree par hai; 28 mein se 27 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[29,30,2,51,52],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"14 of 14","tone":"second"},{"label":"Clear right","value":"13 of 14","tone":"third"},{"label":"Arrow","value":"-29 deg","tone":"main"}]}]},{"frames":[{"caption":{"en":"The readings move together by 0.8 and clear days are 90% of all: the border's arrow points at -35 degrees; 28 of 28 days are right.","hi-Latn":"Readings ka saath 0.8 hai aur saaf din 90% hain: border ka arrow -35 degree par hai; 28 mein se 28 din sahi."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[33,34,2,53,54],"xLabel":"humidity (scaled)","yLabel":"wind (scaled)","equal":true,"title":{"en":"Circles: fog. Squares: clear","hi-Latn":"Gole: kohra. Chaukor: saaf"}}],"readouts":[{"label":"Fog right","value":"14 of 14","tone":"second"},{"label":"Clear right","value":"14 of 14","tone":"third"},{"label":"Arrow","value":"-35 deg","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a model with one shared covariance matrix give straight borders between classes?",
+    "back": "The squared term of x is the same for every class and cancels. What stays is linear: weights S^-1 mu_k and a bias with the log of the class share. S comes from rows minus their own class mean, divided by n - K."
+  },
+  "related": [
+    "ml-short-sms-wrong-box",
+    "ml-plants-own-or-shared-spread"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Weather station par din ke prakaar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d K m` se shuru hota hai. Phir `n` lines mein `d` readings, ek line mein `n` prakaar, aur `m` lines mein naye din ki `d` readings.",
+      "output_format": "Har case ke liye `K` lines, har prakaar ki ek: uske `d` weights aur phir bias, 6 decimals ke saath. Phir ek line mein `m` naye dinon ke prakaar. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 30, 1 ≤ K ≤ 10, 1 ≤ m`\n- `n ≥ K + d`\n- `the sum of (n + m) · d over all cases ≤ 100000`\n- `-1000 ≤ reading ≤ 1000, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Har prakaar ka kam se kam ek din aur kam se kam ek naya din hamesha hota hai.",
+        "ties": "Sabse bade score se 1e-7 ke andar ke scores barabar hain; sabse chhota prakaar jeetta hai.",
+        "floating": "Weights aur biases 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Har row se uske apne prakaar ka centre ghatane par kya bachta hai? Ek indexing step saari rows ke liye ye kar deta hai.",
+        "Bachi hui rows ko ek matrix `R` mein rakho. Tab double sum sirf ek matrix product hai, aur use `n - K` se divide karte hain, kyunki `K` centres kharch ho chuke hain.",
+        "Saare centres ko daayein taraf rakh kar ek hi system solve karo. Bias ke liye bas weights aur centres ka row-wise product chahiye, aur har prakaar ke hisse ka log."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Formulas ko seedhe loops se chalao: har product ko matrix ki har entry mein jodo, phir har prakaar ke liye elimination se solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Indexing se har row ka apna centre ghatao, ek product se shared matrix nikalo, aur saare centres ke liye ek hi baar solve karo; scoring ek aur matrix product hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Centres 2 aur 8 hain, S = (2 + 8) / 3. Reading 5 bilkul beech mein hai, par prakaar 1 ke 5 mein se 3 din hain, isliye wo 1.89 se 1.48 par jeetta hai. 4 par prakaar 0 jeetta hai."
+            },
+            {
+              "explanation": "Bachi hui rows se S identity matrix banta hai, isliye weights hi centres (1, 1) aur (5, 1) hain. Din (3, 1) par 2.31 ki barabari hai, wo prakaar 0 ko jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Dinon ke do clouds, kohre wale aur saaf, aur unke beech ek seedhi border. Slider badalta hai ki dono readings saath mein kaise chalti hain, aur border clouds ke aakaar ke saath ghoomti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek hi shared covariance matrix wala model classes ke beech seedhi border kyun deta hai?",
+        "back": "x ka squared hissa har class ke liye same hai aur kat jaata hai. Jo bachta hai wo linear hai: weights S^-1 mu_k aur class ke hisse ke log wala bias. S har row se uski class ka mean ghata kar, n - K se divide karke banta hai."
+      }
+    }
+  }
+}
