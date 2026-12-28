@@ -141,13 +141,17 @@ const signal = (pid: number, name: NodeJS.Signals) => {
  * again until none is left. `nsenter` stops itself when its child is stopped, and must go on to see it end.
  */
 function endAll(uid: number, entered: Iterable<ChildProcess>): boolean {
-  for (let round = 0; round < 200; round++) {
-    const all = processesOf(uid);
-    for (const { pid } of all) signal(pid, "SIGSTOP");
-    // Those that were forked between the look and the stop are seen by a second look.
-    for (const { pid } of processesOf(uid)) signal(pid, "SIGKILL");
+  for (let round = 0; round < 100; round++) {
+    // Until a look finds none it has not stopped: whoever forks is stopped with what it made.
+    const stopped = new Set<number>();
+    for (let look = 0; look < 50; look++) {
+      const running = processesOf(uid).filter((p) => !stopped.has(p.pid));
+      if (running.length === 0) break;
+      for (const { pid } of running) signal(pid, "SIGSTOP"), stopped.add(pid);
+    }
+    for (const pid of stopped) signal(pid, "SIGKILL");
     for (const child of entered) if (child.pid !== undefined && child.exitCode === null && child.signalCode === null) signal(child.pid, "SIGCONT");
-    if (all.length === 0) return true;
+    if (stopped.size === 0) return true;
   }
   return false;
 }
@@ -205,9 +209,13 @@ class Caller {
     });
   }
 
+  said(): string {
+    return this.#said.trim().slice(-300) || "it said nothing";
+  }
+
   /** Null when the caller itself has not answered in time: the learner's program has the machine to itself. */
   ask(order: object, ms: number): Promise<unknown> {
-    if (this.child.exitCode !== null || this.child.signalCode !== null) return Promise.reject(new Error(`The caller stopped: ${this.#said.trim().slice(-300)}`));
+    if (this.child.exitCode !== null || this.child.signalCode !== null) return Promise.reject(new Error(`The caller stopped: ${this.said()}`));
     const id = this.#next++;
     return new Promise((resolve) => {
       const timer = setTimeout(() => (this.#waiting.delete(id), resolve(null)), ms);
@@ -230,7 +238,22 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
   /** Every `nsenter` of ours that may still wait for its process. */
   const entered = new Set<ChildProcess>();
   const enter = (child: ChildProcess) => (entered.add(child), child.once("close", () => entered.delete(child)));
+  /**
+   * On a busy machine `nsenter` may stop itself only after `endAll` has sent its last SIGCONT, and would then stand for ever, and with it
+   * whoever waits for its end. So it is told again until it is gone.
+   */
+  const release = () => {
+    // Those there are now: never the caller, nor a program started after this.
+    const going = [...entered].filter((child) => child !== caller?.child);
+    const nudge = setInterval(() => {
+      const left = going.filter((child) => child.pid !== undefined && child.exitCode === null && child.signalCode === null);
+      for (const child of left) signal(child.pid!, "SIGCONT");
+      if (left.length === 0) clearInterval(nudge);
+    }, 50);
+  };
+  let caller: Caller | undefined;
   const end = (who: Slot) => {
+    release();
     if (!endAll(who.uid, entered)) throw new SlotUnclean(who.uid);
   };
   const close = async () => {
@@ -255,11 +278,12 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
   const asRoot = (argv: readonly string[]): string[] => ["nsenter", "-t", String(inside), "--mount", "--net", "--ipc", "--uts", "--pid", "--", ...argv];
 
   // Its processor time is what it needs to ask, and it asks for a whole submission.
-  const caller = new Caller(as(callerOf(slot), [process.execPath, "--max-old-space-size=128", fileURLToPath(new URL("./call-child.js", import.meta.url))], { files: 128, processes: 64, fileBytes: 0, cpuSeconds: 60 }));
+  caller = new Caller(as(callerOf(slot), [process.execPath, "--max-old-space-size=128", fileURLToPath(new URL("./call-child.js", import.meta.url))], { files: 128, processes: 64, fileBytes: 0, cpuSeconds: 60 }));
   enter(caller.child);
-  if (!(await caller.ready)) {
+  const asked = caller;
+  if (!(await asked.ready)) {
     await close();
-    throw new Error("The caller did not start in the server sandbox");
+    throw new Error(`The caller did not start in the server sandbox: ${caller.said()}`);
   }
 
   return {
@@ -280,7 +304,7 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
       const child = spawn(command[0]!, command.slice(1), { cwd: "/", env: { ...env }, stdio: ["pipe", "pipe", "pipe"] });
       enter(child);
       let over: "memory" | null = null;
-      const kill = () => void endAll(slot.uid, entered);
+      const kill = () => (release(), void endAll(slot.uid, entered));
       const watch = setInterval(() => {
         if (memoryOf(slot.uid) <= memoryMb) return;
         over = "memory";
@@ -290,11 +314,11 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
       return { child, stop: () => inner(child).forEach((pid) => signal(pid, "SIGTERM")), kill, over: () => over };
     },
     async listening() {
-      const at = await caller.ask({ port: PORT }, SLACK_MS);
+      const at = await asked.ask({ port: PORT }, SLACK_MS);
       return at === "127.0.0.1" || at === "::1" ? at : null;
     },
     async send(host, requests: readonly ServerSent[]) {
-      const said = await caller.ask({ port: PORT, host, requests }, SERVER_REQUEST_MS + SLACK_MS);
+      const said = await asked.ask({ port: PORT, host, requests }, SERVER_REQUEST_MS + SLACK_MS);
       return said === null ? requests.map((): Called => ({ failed: "slow", detail: "" })) : (said as Called[]);
     },
     database: () => Promise.reject(new Error(NO_DATABASE)),

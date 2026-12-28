@@ -47,8 +47,8 @@ export class NextRun {
   }
 
   /** Builds a project on a stage, which stays its caller's to close: the errors when it does not build. */
-  static async make(files: WebFiles, chromium: string, options: SandboxOptions, stage: Stage, keeps = false): Promise<NextRun | { readonly errors: string }> {
-    const site = new NextSite(stage, keeps);
+  static async make(files: WebFiles, chromium: string, options: SandboxOptions, stage: Stage, keeps = false, buildMs?: number): Promise<NextRun | { readonly errors: string }> {
+    const site = new NextSite(stage, keeps, buildMs);
     const errors = await site.build(files);
     return errors === null ? new NextRun(site, files, chromium, options) : { errors };
   }
@@ -79,7 +79,7 @@ export class NextRun {
       result(status, JSON.stringify({ ...(o.message === undefined ? {} : { message: o.message }), ...(o.step === undefined ? {} : { step: o.step }), seen: o.seen.slice(0, 40).map(brief), log: tail(site.log) }));
     if (check === null) return result("checker_error", "", "This check could not be read.");
     site.clearLog();
-    if (this.#used || check.fresh === true || site.ended !== null) {
+    if (this.#used || check.fresh === true || !site.well) {
       const wrong = await site.fresh();
       if (wrong !== null) return told("wrong_answer", { message: wrong, seen: [] });
       // Next.js's own words of its start are not the learner's log.
@@ -135,14 +135,14 @@ export class NextRun {
 }
 
 /** The judge of Next.js submissions, in the runner's shape: each on a stage of its own, gone with it. */
-export function nextJudge(chromium: string, stageOf: (options: SandboxOptions) => Promise<Stage>): (request: RunRequest, options: SandboxOptions) => Promise<RunResult> {
+export function nextJudge(chromium: string, stageOf: (options: SandboxOptions) => Promise<Stage>, buildMs?: number): (request: RunRequest, options: SandboxOptions) => Promise<RunResult> {
   return async (request, options) => {
     const files = decodeWebFiles(request.source, "next");
     if (files === null) return { compiled: false, compileOutput: "The project could not be read: its files stand in app/, components/, lib/ and public/, with lowercase names." };
     const stage = await stageOf(options);
     let run: NextRun | null = null;
     try {
-      const made = await NextRun.make(files, chromium, options, stage);
+      const made = await NextRun.make(files, chromium, options, stage, false, buildMs);
       if ("errors" in made) return { compiled: false, compileOutput: made.errors };
       run = made;
       const { tests, stop } = await run.checks(request.tests, request.stop);

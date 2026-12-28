@@ -89,15 +89,19 @@ export function nextErrors(output: string, dir = DIR): string {
 export class NextSite {
   readonly #stage: Stage;
   readonly #keeps: boolean;
+  readonly #buildMs: number;
   #program: Program | null = null;
   #exit: number | null | undefined;
   #address = "127.0.0.1";
   #log = "";
+  /** It let a request wait too long: it may be in a loop, and the next check should not pay for that. */
+  #stuck = false;
 
   /** `keeps`: the compiler's cache is wanted by a later build (check-next.ts), so it is written: a judge's, never read again, costs two seconds. */
-  constructor(stage: Stage, keeps = false) {
+  constructor(stage: Stage, keeps = false, buildMs: number = BUILD_MS) {
     this.#stage = stage;
     this.#keeps = keeps;
+    this.#buildMs = buildMs;
   }
 
   #run(...args: string[]): Program {
@@ -114,7 +118,7 @@ export class NextSite {
     this.#log = "";
     const program = this.#run("build");
     let late = false;
-    const timer = setTimeout(() => ((late = true), program.kill()), BUILD_MS);
+    const timer = setTimeout(() => ((late = true), program.kill()), this.#buildMs);
     const code = await closed(program);
     clearTimeout(timer);
     // What it left behind (a worker, a process the learner's own code started while its pages were drawn).
@@ -136,6 +140,11 @@ export class NextSite {
     return this.#exit === undefined ? null : { exit: this.#exit };
   }
 
+  /** Whether the next check can use it as it is. */
+  get well(): boolean {
+    return this.#exit === undefined && !this.#stuck;
+  }
+
   async stop(): Promise<void> {
     const last = this.#program;
     this.#program = null;
@@ -153,6 +162,7 @@ export class NextSite {
   async #start(...how: string[]): Promise<WebWords | null> {
     await this.stop();
     this.#exit = undefined;
+    this.#stuck = false;
     const program = (this.#program = this.#run("start", ...how));
     void closed(program).then((code) => {
       if (program === this.#program) this.#exit = code;
@@ -168,8 +178,10 @@ export class NextSite {
   }
 
   /** The checks' own requests, together. */
-  send(requests: readonly ServerSent[]): Promise<readonly (ServerAnswer | ServerSilence)[]> {
-    return this.#stage.send(this.#address, requests.map((r) => (r.headers.some(([n]) => n === "host") ? r : { ...r, headers: [...r.headers, ["host", new URL(NEXT_ORIGIN).host] as const] })));
+  async send(requests: readonly ServerSent[]): Promise<readonly (ServerAnswer | ServerSilence)[]> {
+    const answers = await this.#stage.send(this.#address, requests.map((r) => (r.headers.some(([n]) => n === "host") ? r : { ...r, headers: [...r.headers, ["host", new URL(NEXT_ORIGIN).host] as const] })));
+    if (answers.some((a) => "failed" in a && a.failed === "slow")) this.#stuck = true;
+    return answers;
   }
   /** A request of the browser's; null when it gave no whole answer. */
   async ask(request: SiteRequest): Promise<SiteAnswer | null> {

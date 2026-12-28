@@ -668,7 +668,8 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
       // What should not be there may still be on its way, too.
       if (step.expect === "log" && (step.lacks !== undefined || step.times !== undefined)) await host.sleep(100);
       wrong = await look(step);
-      for (let waited = 0; wrong !== null && late && waited < settleMs; waited += 50) {
+      // By the clock, for a look may itself take long.
+      for (const until = Date.now() + settleMs; wrong !== null && late && Date.now() < until; ) {
         await host.sleep(50);
         wrong = await look(step);
       }

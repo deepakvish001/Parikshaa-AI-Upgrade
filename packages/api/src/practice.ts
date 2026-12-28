@@ -30,6 +30,7 @@ import {
   type ProblemQA,
   type CodeQuestion,
   decodeWebFiles,
+  encodeProject,
   encodeWebFiles,
   isWebQuestion,
   submittedFiles,
@@ -613,11 +614,11 @@ export interface Talk {
 function webSource(question: CodeQuestion, answer: string): string {
   const setup = webSetupOf(question);
   if (setup === null) throw new PracticeError("not_practicable", "This problem's files could not be read");
-  const sent = decodeWebFiles(answer);
+  const sent = decodeWebFiles(answer, setup.runs);
   if (sent === null) throw new PracticeError("invalid", "These are not a web problem's files");
   const files = submittedFiles(setup, sent);
   if ("problem" in files) throw new PracticeError("invalid", files.problem);
-  return encodeWebFiles(files.files);
+  return setup.runs === "next" ? encodeProject(files.files, { runs: setup.runs }) : encodeWebFiles(files.files);
 }
 
 /** A draft's saves: the Studio sends one every few seconds while the learner types. */

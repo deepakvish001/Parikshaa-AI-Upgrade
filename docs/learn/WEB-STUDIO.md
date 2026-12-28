@@ -277,6 +277,18 @@ A class that presses Submit together is another matter: 30 at once wait up to 6.
 ($0.1785 an hour, by [DoiT](https://www.doit.com/compute/spot/ap-south-1/c7i.xlarge)). Neither price was read from the provider's own page: look there before buying. Not on staging's 2 vCPU: one submission would hold half of it for 13 s, and the code
 runner's time limits are by the clock. A VPS shares its processors with strangers, so time it once there (`check-cli --sandbox`, in the container) before a class uses it.
 
+**The judge for learners** is built and **off**: `Dockerfile.nextjudge`, `docker-compose.nextjudge.yml` (three judges, a processor each), `packages/webjudge/src/next-main.ts`. No script, deploy or
+profile starts it, and the API sends Next.js projects nowhere until `NEXT_RUNNER_URLS` is set ("No Next.js judge is configured"); the web judge refuses them. To turn it on, once there is a machine: install gVisor there as
+`setup-server.sh` does (a release that prints `NoNewPrivs` in `/proc/self/status`: 20261228 does, 20260727 does not, and the self-test then refuses to start), start the compose file on the machine's **private** address, give the API
+`NEXT_RUNNER_URLS` and `NEXT_RUNNER_TOKEN`. Each judge builds and clicks through a site of its own before it serves.
+
+It adds to a server problem's sandbox: a browser in namespaces and a uid of its own; our kit read-only, a submission's copy of the cache thrown away with it. A hostile project's code runs at build time as well as at run time, and
+`next-sandbox.test.ts` (`scripts/nextjudge-gvisor.sh`, by hand: CI has no gVisor) tries both: it finds no token, expected answer or network, can write to nothing of ours and leaves no process; an endless or hungry build, a server that ends itself, hangs
+or answers without end each get a verdict, and the next check gets a server that works.
+
+**Not verified:** the image itself (this session cannot build it; CI's `docker` job does) and the compose file under Docker with `runsc`; the judge was run whole under `runsc do`. Studio's side (editor, preview, types) for Next.js is not built, and learners' submissions
+have not been tried end to end through the API.
+
 **Not measured:** any other machine or processor, gVisor's KVM platform (it wants a bare-metal machine or nested virtualisation, and may be faster), a problem at the limits of size.
 
 ### Order
