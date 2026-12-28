@@ -12,7 +12,7 @@ Do parents now have to queue for one connection? No. A `MongoClient` keeps a **p
 
 ## If the first connection fails
 
-Then `await openDb()` throws, the program ends with an error, and `listen` is never reached. That is good: a server that cannot reach its data should not take requests. The error stands in the log at once, and whatever runs the program, such as Docker or systemd, can start it again. Do not catch the error only to go on without a database.
+The driver keeps trying for 30 seconds (`serverSelectionTimeoutMS`, unless you change it). Then `await openDb()` throws, the program ends with an error, and `listen` is never reached. That is good: a server that cannot reach its data should not take requests. The error stands in the log, and whatever runs the program, such as Docker or systemd, can start it again. Do not catch the error only to go on without a database.
 
 ## Common mistakes
 

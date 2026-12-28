@@ -12,7 +12,7 @@ To kya ab parents ko ek connection ke liye line lagani padegi? Nahi. `MongoClien
 
 ## Agar pehla connection hi fail ho
 
-Tab `await openDb()` error throw karta hai, program error ke saath khatam hota hai, aur `listen` tak baat pahunchti hi nahi. Ye achha hai: jo server apne data tak nahi pahunch sakta, use requests nahi leni chahiye. Error turant log me hota hai, aur jo bhi program ko chalata hai, jaise Docker ya systemd, use phir se start kar sakta hai. Error ko sirf isliye catch mat karo ki bina database ke aage badh sako.
+Driver 30 second tak koshish karta rehta hai (`serverSelectionTimeoutMS`, jab tak aap ise na badlo). Phir `await openDb()` error throw karta hai, program error ke saath khatam hota hai, aur `listen` tak baat pahunchti hi nahi. Ye achha hai: jo server apne data tak nahi pahunch sakta, use requests nahi leni chahiye. Error log me hota hai, aur jo bhi program ko chalata hai, jaise Docker ya systemd, use phir se start kar sakta hai. Error ko sirf isliye catch mat karo ki bina database ke aage badh sako.
 
 ## Aam galtiyan
 
