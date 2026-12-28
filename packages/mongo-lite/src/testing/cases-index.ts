@@ -128,7 +128,7 @@ export function indexes(c: Cases): void {
       // Which of the groups, or of the documents that sort alike, a limit keeps is left open; the order of either too.
       const open = p.some((s) => "$group" in s || ("$sort" in s && !("_id" in s.$sort)));
       const chosen = open && p.some((s, i) => "$limit" in s && !p.slice(0, i).some((b) => "$sort" in b && "_id" in b.$sort));
-      const all = await t.aggregate([...p, { $sort: { _id: 1 } }]).toArray();
+      const all = await t.aggregate([...p, { $sort: { _id: 1, l: 1 } }]).toArray();
       return [brief(await t.aggregate(p).explain("executionStats")), chosen ? all.length : all, await outcome(t.aggregate(p).toArray().then((r: Any[]) => (open ? r.length : r.map((x) => x._id))))];
     });
   }

@@ -370,7 +370,7 @@ export function writes(c: Cases): void {
 
   // ---- $out and $merge
   const out = (name: string, p: Any[], target: string): void => c.steps(`${name} ${JSON.stringify(p)}`, async (db) => ({ r: await outcome(db.collection("orders").aggregate(p).toArray()), after: await db.collection(target).find().sort({ _id: 1 }).toArray() }));
-  // Sorted: `$group` gives its groups in another order at every start of the real server, and the first that fails ends a `$merge`.
+  // Sorted: the order of `$group` is not the same in every build of the real server, and the first that fails ends a `$merge`.
   const sums = [{ $group: { _id: "$item", n: { $sum: "$qty" } } }, { $sort: { _id: 1 } }];
   out("out", [...sums, { $out: "sums" }], "sums");
   out("out over a collection", [...sums, { $out: "items" }], "items");

@@ -96,7 +96,7 @@ MONGO_RECORD=1 MONGO_REAL_URL=… npm test -w @parikshaa/mongo-lite             
 ```
 
 A difference that a problem meets: add the operation to a `cases-*.ts` file, record, then repair. Let no operation rest on an order that
-MongoDB leaves open: `$sort` after a `$group`, `_id` as the last key of a sort. `$group` gives its groups in another order at every start of the real server.
+MongoDB leaves open: `$sort` after a `$group`, `_id` as the last key of a sort. The order of `$group` is not the same in every build of the real server.
 
 ## A problem on both databases
 
