@@ -37,7 +37,7 @@ Simulate step by step. With counts over a billion this never ends.
 
 ### Optimal
 
-Direction i has the loss h/2 times r^(2k) with r = |1 - eta h|, so it needs k at least ln(h / 2eps) / (-2 ln r), and the largest such number rounded up is the count. For the best step fix k: direction i accepts r up to t = (2eps / h)^(1/2k), so eta lies from (1 - t)/h to (1 + t)/h. A step size exists when the largest left end is not past the smallest right end. As every t grows with k, halving on k is exact.
+Direction i has the loss h/2 times r^(2k) with r = |1 - eta h|, so it needs k at least ln(h / 2eps) / (-2 ln r), and the largest such number rounded up is the count. For the best step fix k: direction i accepts r up to t = (2eps / h)^(1/2k), so eta lies from (1 - t)/h to (1 + t)/h. A step size exists when the largest left end is not past the smallest right end. As every t grows with k, halving on k is exact. For slow directions take ln r as log1p(-eta h) and 1 - t as -expm1(ln t), or the last digits of a huge count are lost.
 
 ## Writing The Solution
 

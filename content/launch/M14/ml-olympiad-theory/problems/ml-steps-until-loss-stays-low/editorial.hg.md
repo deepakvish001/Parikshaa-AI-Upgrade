@@ -37,7 +37,7 @@ Step by step chalao. Count ek billion se upar ho to ye kabhi khatam nahi hota.
 
 ### Optimal
 
-Direction i ka loss h/2 guna r^(2k) hai, r = |1 - eta h|, isliye use kam se kam ln(h / 2eps) / (-2 ln r) steps chahiye, aur sabse bada aisa number upar round karke count hai. Best step ke liye k fix karo: direction i r ko t = (2eps / h)^(1/2k) tak maanti hai, isliye eta (1 - t)/h se (1 + t)/h tak hai. Step size tab milta hai jab sabse bada left end sabse chhote right end ke paar na ho. k ke saath har t badhta hai, isliye k par binary search exact hai.
+Direction i ka loss h/2 guna r^(2k) hai, r = |1 - eta h|, isliye use kam se kam ln(h / 2eps) / (-2 ln r) steps chahiye, aur sabse bada aisa number upar round karke count hai. Best step ke liye k fix karo: direction i r ko t = (2eps / h)^(1/2k) tak maanti hai, isliye eta (1 - t)/h se (1 + t)/h tak hai. Step size tab milta hai jab sabse bada left end sabse chhote right end ke paar na ho. k ke saath har t badhta hai, isliye k par binary search exact hai. Dheemi directions ke liye ln r ko log1p(-eta h) se aur 1 - t ko -expm1(ln t) se lo, warna bade count ke aakhri digits kho jaate hain.
 
 ## Code likho
 
