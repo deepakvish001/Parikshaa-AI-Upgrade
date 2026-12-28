@@ -1,0 +1,837 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-wedding-table-guests",
+  "version": 1,
+  "title": "Who sits at which table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react"
+    ],
+    "patterns": [
+      "normalized-state",
+      "immutable-update",
+      "derived-values"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the public idea of keeping nested data flat is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Objects and lists in state",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The file has the guests inside the tables. Nobody says that your state must have the same shape.",
+    "What if each guest knew their own table? Then a move changes one guest, and nobody can sit at two tables. Who sits where can be worked out.",
+    "A guest who moves belongs behind the others: take them out of the list and add them at the end. Closing a table is the same for several guests."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.jsx",
+        "content": {
+          "$file": "start/main.jsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "plan.js",
+        "content": {
+          "$file": "start/plan.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "seating.jsx",
+        "content": {
+          "$file": "start/seating.jsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "seating.jsx",
+      "content": {
+        "$file": "reference/seating.jsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "guest-in-two-places",
+      "why": "Sets the tables twice from the same old value, so the guest is added but never taken out.",
+      "files": [
+        {
+          "path": "seating.jsx",
+          "content": {
+            "$file": "wrong/guest-in-two-places/seating.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "guests-go-with-the-table",
+      "why": "Removes only the table, so its guests are in no list any more.",
+      "files": [
+        {
+          "path": "seating.jsx",
+          "content": {
+            "$file": "wrong/guests-go-with-the-table/seating.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keeps-the-old-place",
+      "why": "Changes the guest's table but not the place in the list, so the guest may sit in front of the others.",
+      "files": [
+        {
+          "path": "seating.jsx",
+          "content": {
+            "$file": "wrong/keeps-the-old-place/seating.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-plan-changed",
+      "why": "Moves guests with `splice` and `push` inside the lists of `plan.js`, so First plan brings back the changed plan.",
+      "files": [
+        {
+          "path": "seating.jsx",
+          "content": {
+            "$file": "wrong/first-plan-changed/seating.jsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "Bittu gets a seat at Jasmine",
+        "hg": "Bittu ko Jasmine par seat milti hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "9 guests, 2 without a table"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move here, Jasmine"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bittu"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Bittu"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move here, Marigold"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move here, No table yet"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Move here, Lotus"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move here, Jasmine"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-jasmine .guest"
+          },
+          "are": [
+            "Colonel Rao",
+            "Bittu"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-waiting .guest"
+          },
+          "are": [
+            "Lata Bua"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#seats-jasmine"
+          },
+          "is": "2 of 4 seats"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "9 guests, 1 without a table"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Bittu"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move here, Lotus"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "hidden": false,
+      "title": {
+        "en": "A closed table sends its guests to wait",
+        "hg": "Band table ke mehmaan intezaar me jaate hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close table, Marigold"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-waiting .guest"
+          },
+          "are": [
+            "Bittu",
+            "Lata Bua",
+            "Pooja",
+            "Imran",
+            "Neha"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "9 guests, 5 without a table"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#guests-marigold"
+          },
+          "is": 0
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Move here, Marigold"
+          },
+          "is": 0
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-lotus .guest"
+          },
+          "are": [
+            "Nani",
+            "Usha Mausi",
+            "Harish Uncle"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "choose",
+      "hidden": false,
+      "title": {
+        "en": "One guest is chosen, or none",
+        "hg": "Ek mehmaan chuna hua, ya koi nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Nani"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pooja"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Nani"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Pooja"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move here, Marigold"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Move here, Lotus"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Pooja"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Pooja"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move here, Lotus"
+          }
+        }
+      ]
+    },
+    {
+      "id": "behind-the-others",
+      "hidden": true,
+      "title": {
+        "en": "A new guest sits behind the others",
+        "hg": "Naya mehmaan baaki logon ke peeche"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Nani"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move here, Jasmine"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-jasmine .guest"
+          },
+          "are": [
+            "Colonel Rao",
+            "Nani"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Usha Mausi"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move here, No table yet"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-waiting .guest"
+          },
+          "are": [
+            "Bittu",
+            "Lata Bua",
+            "Usha Mausi"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-lotus .guest"
+          },
+          "are": [
+            "Harish Uncle"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#seats-lotus"
+          },
+          "is": "1 of 4 seats"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "9 guests, 3 without a table"
+        }
+      ]
+    },
+    {
+      "id": "moved-twice",
+      "hidden": true,
+      "title": {
+        "en": "The same guest moves twice",
+        "hg": "Ek hi mehmaan do baar hilta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Imran"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move here, Lotus"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-lotus .guest"
+          },
+          "are": [
+            "Nani",
+            "Usha Mausi",
+            "Harish Uncle",
+            "Imran"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#seats-lotus"
+          },
+          "is": "4 of 4 seats"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bittu"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Move here, Lotus"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Move here, Marigold"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Imran"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move here, Marigold"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-marigold .guest"
+          },
+          "are": [
+            "Pooja",
+            "Neha",
+            "Imran"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-lotus .guest"
+          },
+          "are": [
+            "Nani",
+            "Usha Mausi",
+            "Harish Uncle"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Imran"
+          },
+          "is": 1
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "9 guests, 2 without a table"
+        }
+      ]
+    },
+    {
+      "id": "first-plan",
+      "hidden": true,
+      "title": {
+        "en": "First plan brings everything back",
+        "hg": "First plan sab wapas laata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Neha"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move here, Jasmine"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Lata Bua"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move here, Marigold"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close table, Lotus"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bittu"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "First plan"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-lotus .guest"
+          },
+          "are": [
+            "Nani",
+            "Usha Mausi",
+            "Harish Uncle"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-marigold .guest"
+          },
+          "are": [
+            "Pooja",
+            "Imran",
+            "Neha"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-jasmine .guest"
+          },
+          "are": [
+            "Colonel Rao"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-waiting .guest"
+          },
+          "are": [
+            "Bittu",
+            "Lata Bua"
+          ]
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Bittu"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "9 guests, 2 without a table"
+        }
+      ]
+    },
+    {
+      "id": "all-closed",
+      "hidden": true,
+      "title": {
+        "en": "Every table closed, one after the other",
+        "hg": "Saari tables ek ek karke band"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Colonel Rao"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Move here, Lotus"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close table, Jasmine"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Nani"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close table, Lotus"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Nani"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close table, Marigold"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#guests-waiting .guest"
+          },
+          "are": [
+            "Bittu",
+            "Lata Bua",
+            "Nani",
+            "Usha Mausi",
+            "Harish Uncle",
+            "Colonel Rao",
+            "Pooja",
+            "Imran",
+            "Neha"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#line"
+          },
+          "is": "9 guests, 9 without a table"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "The data has guests inside tables, and guests move a lot. What shape do you give the state?",
+    "back": "A flat list of guests, each with the id of one table. A move changes one guest, and nobody can be in two places."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaun kis table par baithega",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "File me mehmaan tables ke andar hain. Kisi ne nahi kaha ki tumhari state ka bhi wahi shape ho.",
+        "Agar har mehmaan ko apni table pata ho to? Phir ek move ek hi mehmaan ko badalta hai, aur koi do tables par nahi baith sakta. Kaun kahan hai, ye nikaala ja sakta hai.",
+        "Jo mehmaan hilta hai use baaki logon ke peeche jaana hai: use list se nikaalo aur aakhir me jodo. Table band karna wahi kaam hai, kai mehmaanon ke liye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Data me mehmaan tables ke andar hain, aur wo baar baar hilte hain. State ko kaunsa shape doge?",
+        "back": "Mehmaanon ki seedhi list, har ek ke paas ek table ki id. Move ek mehmaan ko badalta hai, aur koi do jagah nahi ho sakta."
+      }
+    }
+  }
+}

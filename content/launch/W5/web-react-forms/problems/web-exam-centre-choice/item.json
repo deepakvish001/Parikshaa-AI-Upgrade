@@ -1,0 +1,716 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-exam-centre-choice",
+  "version": 1,
+  "title": "The exam centre form",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "forms"
+    ],
+    "patterns": [
+      "dependent-fields",
+      "derived-values",
+      "controlled-select"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the public idea of selects that depend on each other is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Forms",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Three things are chosen here. The lists are not among them: ask what each list can be worked out from.",
+    "When the city or the centre changes, decide in the same moment what happens to the choices after it, and set all of them together.",
+    "A new city sets centre and shift to empty text. A new centre keeps the shift only if it stands in that centre's own shifts. Tell centres apart by their id."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.jsx",
+        "content": {
+          "$file": "start/main.jsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "centres.js",
+        "content": {
+          "$file": "start/centres.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "centre-form.jsx",
+        "content": {
+          "$file": "start/centre-form.jsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "centre-form.jsx",
+      "content": {
+        "$file": "reference/centre-form.jsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "old-shift-waits",
+      "why": "A new city clears the centre alone, so the old shift stands there again with the next centre.",
+      "files": [
+        {
+          "path": "centre-form.jsx",
+          "content": {
+            "$file": "wrong/old-shift-waits/centre-form.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shift-not-looked-at",
+      "why": "A new centre never looks at the shift: the line names a shift the centre does not have.",
+      "files": [
+        {
+          "path": "centre-form.jsx",
+          "content": {
+            "$file": "wrong/shift-not-looked-at/centre-form.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "always-from-the-start",
+      "why": "Every new centre empties the shift, also when the new centre has it.",
+      "files": [
+        {
+          "path": "centre-form.jsx",
+          "content": {
+            "$file": "wrong/always-from-the-start/centre-form.jsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "found-by-name",
+      "why": "Finds the centre by its name alone, so the college in Kanpur gets the shifts of the one in Lucknow.",
+      "files": [
+        {
+          "path": "centre-form.jsx",
+          "content": {
+            "$file": "wrong/found-by-name/centre-form.jsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "Evening goes with a centre that has none",
+        "hg": "Jis centre me Evening nahi, wahan wo hat jaati hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "City"
+          },
+          "value": "Lucknow"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Centre"
+          },
+          "value": "Model Inter College"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Shift"
+          },
+          "value": "Evening"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#choice"
+          },
+          "is": "Lucknow, Model Inter College, Evening shift"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Centre"
+          },
+          "value": "Gomti Girls School"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Shift"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#choice"
+          },
+          "is": "Choose a shift"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Shift"
+          },
+          "value": "Afternoon"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#choice"
+          },
+          "is": "Lucknow, Gomti Girls School, Afternoon shift"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "one-after-the-other",
+      "hidden": false,
+      "title": {
+        "en": "Each list opens after the one before",
+        "hg": "Har list pichhli ke baad khulti hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#choice"
+          },
+          "is": "Choose a city"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "label": "Centre"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "label": "Shift"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "City"
+          },
+          "value": "Jhansi"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#choice"
+          },
+          "is": "Choose a centre"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "label": "Centre"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "label": "Shift"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#centre option"
+          },
+          "are": [
+            "Choose a centre",
+            "Fort Road School"
+          ]
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Centre"
+          },
+          "value": "Fort Road School"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#choice"
+          },
+          "is": "Choose a shift"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "label": "Shift"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#shift option"
+          },
+          "are": [
+            "Choose a shift",
+            "Afternoon",
+            "Evening"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other-city",
+      "hidden": false,
+      "title": {
+        "en": "Another city empties centre and shift",
+        "hg": "Doosra shehar centre aur shift khaali karta hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "City"
+          },
+          "value": "Lucknow"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Centre"
+          },
+          "value": "Gomti Girls School"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Shift"
+          },
+          "value": "Morning"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "City"
+          },
+          "value": "Kanpur"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Centre"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Shift"
+          },
+          "is": ""
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "label": "Shift"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#centre option"
+          },
+          "are": [
+            "Choose a centre",
+            "Model Inter College",
+            "Kidwai Nagar School"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#choice"
+          },
+          "is": "Choose a centre"
+        }
+      ]
+    },
+    {
+      "id": "shift-kept",
+      "hidden": false,
+      "title": {
+        "en": "A shift that both centres have stays",
+        "hg": "Jo shift dono centres me hai wo rehti hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "City"
+          },
+          "value": "Lucknow"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Centre"
+          },
+          "value": "Model Inter College"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Shift"
+          },
+          "value": "Morning"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Centre"
+          },
+          "value": "Gomti Girls School"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "label": "Shift"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#choice"
+          },
+          "is": "Lucknow, Gomti Girls School, Morning shift"
+        }
+      ]
+    },
+    {
+      "id": "nothing-comes-back",
+      "hidden": true,
+      "title": {
+        "en": "What was emptied stays empty",
+        "hg": "Jo khaali hua wo khaali rehta hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "City"
+          },
+          "value": "Lucknow"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Centre"
+          },
+          "value": "Model Inter College"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Shift"
+          },
+          "value": "Evening"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Centre"
+          },
+          "value": "Gomti Girls School"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Centre"
+          },
+          "value": "Model Inter College"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Shift"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#choice"
+          },
+          "is": "Choose a shift"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Shift"
+          },
+          "value": "Evening"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "City"
+          },
+          "value": "Kanpur"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Centre"
+          },
+          "value": "Kidwai Nagar School"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Shift"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#choice"
+          },
+          "is": "Choose a shift"
+        }
+      ]
+    },
+    {
+      "id": "same-name",
+      "hidden": true,
+      "title": {
+        "en": "Two colleges with one name",
+        "hg": "Ek naam ke do colleges"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "City"
+          },
+          "value": "Kanpur"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Centre"
+          },
+          "value": "Model Inter College"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#shift option"
+          },
+          "are": [
+            "Choose a shift",
+            "Afternoon"
+          ]
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Shift"
+          },
+          "value": "Afternoon"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#choice"
+          },
+          "is": "Kanpur, Model Inter College, Afternoon shift"
+        }
+      ]
+    },
+    {
+      "id": "back-to-none",
+      "hidden": true,
+      "title": {
+        "en": "Back to no centre and no city",
+        "hg": "Wapas bina centre aur bina shehar"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "City"
+          },
+          "value": "Kanpur"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Centre"
+          },
+          "value": "Kidwai Nagar School"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Shift"
+          },
+          "value": "Evening"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Centre"
+          },
+          "value": "Choose a centre"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "label": "Shift"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#choice"
+          },
+          "is": "Choose a centre"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Centre"
+          },
+          "value": "Kidwai Nagar School"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#choice"
+          },
+          "is": "Choose a shift"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "City"
+          },
+          "value": "Choose a city"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "label": "Centre"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "label": "Shift"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#centre option"
+          },
+          "are": [
+            "Choose a centre"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#choice"
+          },
+          "is": "Choose a city"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "City, centre, shift: each list hangs on the one before. Where is an impossible choice cleared?",
+    "back": "In the handler that changes the earlier choice, in the same call. An effect would draw the impossible pair first."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Exam centre ka form",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Yahan teen cheezein chuni jaati hain. Lists unme nahi hain: socho ki har list kis se nikal sakti hai.",
+        "Shehar ya centre badle to usi pal tay karo ki uske aage ki choices ka kya hoga, aur sab ek saath set karo.",
+        "Naya shehar centre aur shift ko khaali text karta hai. Naya centre shift ko tabhi rakhta hai jab wo us centre ki apni shifts me ho. Centres ko unki id se pehchano."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "City, centre, shift: har list pichhli par tiki hai. Namumkin choice kahan khaali hoti hai?",
+        "back": "Usi handler me jo pehle wali choice badalta hai, ek hi call me. Effect pehle galat jodi dikha deta."
+      }
+    }
+  }
+}
