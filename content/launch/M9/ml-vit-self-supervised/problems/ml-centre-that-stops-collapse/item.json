@@ -1,0 +1,464 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-centre-that-stops-collapse",
+  "version": 1,
+  "title": "The centre that treats every output fairly",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "self-distillation",
+      "convex-optimization"
+    ],
+    "patterns": [
+      "newton-method",
+      "line-search",
+      "log-softmax"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, tests and the exact centre; the classic idea is centring the teacher in DINO (Caron and others, 2021), where a moving mean is used instead.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Vision transformers and self-supervision",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n`, `V`, `K`; a line with `Tt` and `Ts`; `2 · n` lines with the `K` numbers of the teacher, first all photos of view 0, then of view 1; then `V · n` lines of the student in the same way.",
+  "output_format": "For every case two lines: the `K` numbers of the centre, and the loss. All with 8 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 25`\n- `1 ≤ n ≤ 200`, `2 ≤ V ≤ 6`, `1 ≤ K ≤ 64`\n- `0.02 ≤ Tt ≤ 5`, `0.05 ≤ Ts ≤ 5`\n- every number of the teacher and the student: `-100 ≤ value ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 25
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "Tt",
+      "type": "float",
+      "min": 0,
+      "max": 5,
+      "note": "at least 0.02"
+    },
+    {
+      "name": "Ts",
+      "type": "float",
+      "min": 0,
+      "max": 5,
+      "note": "at least 0.05"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo. With one output the centre is 0 and the loss is 0.",
+    "floating": "The centre and the loss are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-as-centre.py"
+      },
+      "expect": "WA",
+      "why": "Uses the mean of the teacher's numbers as the centre; the mean numbers are equal then, but the mean shares are not."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-and-hopes.py"
+      },
+      "expect": "FAIL",
+      "why": "Corrects each output alone by the log of its share, 2000 times; photos in groups that share few outputs need far more rounds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-the-full-step.py"
+      },
+      "expect": "FAIL",
+      "why": "Trusts every full step of the linear system from the mean on; when the shares are nearly 0 or 1 the step flies far away and never returns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-with-itself.py"
+      },
+      "expect": "WA",
+      "why": "Compares each teacher view with the same student view too, which teaches nothing about the photo."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-centres-the-student.py"
+      },
+      "expect": "WA",
+      "why": "Takes the centre away from the student as well, although only the teacher has one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 2\n1 1\n3 0\n1 0\n0 0\n1 0\n",
+          "expected": "1.00000000 -1.00000000\n0.63767514\n",
+          "explanation": "Two rows with the differences 3 and 1 become fair when 2 is taken off both: the centre is (1, -1). The shares are then (0.731, 0.269) and (0.269, 0.731). Teacher view 0 against student view 1 costs 0.582, teacher view 1 against student view 0 costs log 2 = 0.693, and the mean is 0.638."
+        },
+        {
+          "input": "1\n2 3 3\n0.5 1\n4 0 0\n5 1 0\n4 0 1\n5 0 0\n1 0 0\n0 1 0\n1 0 1\n0 0 0\n2 0 0\n0 0 2\n",
+          "expected": "2.82826596 -1.47031313 -1.35795283\n1.64800377\n",
+          "explanation": "Without a centre output 0 would get nearly everything from all four rows. The fair centre is high for output 0 and lower for the two others, and each output gets one third on average. Student view 2 is compared with both teacher views, views 0 and 1 with one each."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1\n0.5 1\n3\n-4\n2\n7\n",
+          "note": "one output: nothing to choose"
+        },
+        {
+          "input": "1\n1 3 4\n0.1 0.5\n9 -3 2 0\n9 -3 2 0\n1 0 0 0\n0 2 0 0\n0 0 3 0\n",
+          "note": "both teacher rows are the same: all shares become equal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3\n0.02 0.05\n100 99.99 -100\n-100 -99.98 100\n99.98 100 -100\n-100 -99.99 99.98\n1 0 -1\n0 1 0\n1 1 0\n0 0 -1\n",
+          "note": "the largest numbers with the lowest teacher temperature"
+        },
+        {
+          "input": "1\n1 6 3\n5 5\n100 0 -100\n-100 50 0\n1 2 3\n3 2 1\n0 0 100\n-100 0 0\n5 5 5\n0 1 0\n",
+          "note": "the highest temperatures"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3\n0.5 1\n60 1 0\n61 0 1\n60 0.5 0\n60.5 1 1\n1 2 3\n0 0 1\n2 0 0\n1 1 0\n",
+          "note": "collapse: one output leads by far in every row"
+        },
+        {
+          "input": "1\n2 2 3\n1 1\n1 2 3\n51 50 52\n-39 -38 -40\n2 0 1\n0 1 0\n1 0 0\n0 0 1\n1 1 0\n",
+          "note": "a constant added to a whole row must change nothing"
+        },
+        {
+          "input": "1\n2 2 4\n1 1\n7 6.5 0 1\n0 0.7 7.5 6.7\n6.5 6.9 0.6 0\n0.3 0 6.6 6.5\n1 1 0 0\n0 0 1 1\n1 0 0 0\n0 0 0 1\n",
+          "note": "two groups of photos that hardly share outputs"
+        },
+        {
+          "input": "1\n3 2 2\n1 1\n10 0\n10.5 0\n0 9.5\n10.2 0\n9.8 0\n0 10\n1 0\n1 0\n0 1\n2 0\n1 0\n0 0\n",
+          "note": "groups of unequal size: the centre must move across the gap"
+        },
+        {
+          "input": "1\n1 2 5\n0.1 0.5\n1 0.2 0.5 -0.4 0\n0.1 0.9 0.4 0.3 -0.6\n1 0 0 0 0\n0 1 0 0 0\n",
+          "note": "fewer rows than outputs and a low temperature"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          5,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          6,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          12,
+          5,
+          3,
+          5,
+          "collapse"
+        ],
+        [
+          14,
+          12,
+          3,
+          3,
+          8,
+          "few"
+        ],
+        [
+          15,
+          12,
+          6,
+          2,
+          3,
+          "collapse"
+        ],
+        [
+          16,
+          12,
+          4,
+          5,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          4,
+          64,
+          "full"
+        ],
+        [
+          22,
+          1,
+          200,
+          2,
+          48,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          200,
+          2,
+          40,
+          "groups-full"
+        ],
+        [
+          32,
+          20,
+          12,
+          3,
+          6,
+          "groups"
+        ],
+        [
+          33,
+          20,
+          3,
+          3,
+          20,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An output that gets too much needs a larger centre. Look for one bowl-shaped function of `c` whose slope in direction `k` is `1/K` minus the average share of output `k`: the fair centre is its lowest point.",
+    "That function is the mean over the rows of $T_t$ times the log of the row's sum of exponentials, plus the mean of `c`. Going by the slope alone creeps when photos form groups. Use the curvature too: it is a `K` by `K` table made from the shares, and one linear system gives the step.",
+    "Adding the same number to all of `c` changes nothing, so the curvature table is flat in that direction; add a constant to all its entries to make it solvable. A full step can jump too far when the shares are nearly 0 or 1: halve it until the function really falls."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(R n K + V n K) with R rounds",
+      "space": "O(n K)",
+      "summary": "Raise the centre of each output by the temperature times the log of how many times too much it gets, and repeat until nothing changes any more."
+    },
+    {
+      "name": "optimal",
+      "time": "O(R (n K^2 + K^3) + V n K) with about 10 rounds R",
+      "space": "O(V n K + K^2)",
+      "summary": "The fair centre is the lowest point of a convex function; Newton steps from its K by K curvature, halved when they jump too far, reach it in about ten rounds even when the photos form groups."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars show how much each of six outputs gets on average, and a table shows the shares of eight photos. As the centre is brought in bit by bit, the one greedy output shrinks until all six are equal, while each photo still has a clear favourite.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"T","kind":"slider","label":{"en":"Teacher temperature","hi-Latn":"Teacher ka temperature"},"values":["0.2","0.5","1"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"0% of the centre: output 2 gets most, 0.88 on average, and is the favourite of 7 of 8 photos.","hi-Latn":"Centre ka 0%: output 2 ko sabse zyada milta hai, ausatan 0.88, aur wo 8 mein se 7 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.0002036,0.005382,0.8767,0.09689,0.02087,0.000001439],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","0.22","0.78","0.00","0.00"],["0.00","0.00","0.91","0.00","0.09","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.04","0.93","0.00","0.03","0.00"],["0.00","0.00","0.95","0.00","0.05","0.00"]],"tones":[[null,null,"second",null,null,null],[null,null,null,"second",null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.877","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.95","tone":"second"}]},{"caption":{"en":"12% of the centre: output 2 gets most, 0.81 on average, and is the favourite of 7 of 8 photos.","hi-Latn":"Centre ka 12%: output 2 ko sabse zyada milta hai, ausatan 0.81, aur wo 8 mein se 7 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.0008476,0.02348,0.8116,0.1169,0.04717,0.00001296],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.01","0.00","0.99","0.00","0.00","0.00"],["0.00","0.00","0.06","0.93","0.00","0.00"],["0.00","0.00","0.80","0.00","0.20","0.00"],["0.00","0.00","0.99","0.00","0.00","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.19","0.76","0.00","0.06","0.00"],["0.00","0.00","0.88","0.00","0.12","0.00"]],"tones":[[null,null,"second",null,null,null],[null,null,null,"second",null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.812","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.92","tone":"second"}]},{"caption":{"en":"25% of the centre: output 2 gets most, 0.72 on average, and is the favourite of 6 of 8 photos.","hi-Latn":"Centre ka 25%: output 2 ko sabse zyada milta hai, ausatan 0.72, aur wo 8 mein se 6 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.00347,0.06609,0.7156,0.1231,0.09171,0.00007718],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.03","0.00","0.97","0.00","0.00","0.00"],["0.00","0.00","0.02","0.98","0.00","0.00"],["0.00","0.00","0.61","0.00","0.39","0.00"],["0.00","0.00","0.99","0.00","0.01","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.53","0.40","0.00","0.08","0.00"],["0.00","0.00","0.75","0.00","0.25","0.00"]],"tones":[[null,null,"second",null,null,null],[null,null,null,"second",null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,"second",null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.716","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.85","tone":"second"}]},{"caption":{"en":"38% of the centre: output 2 gets most, 0.61 on average, and is the favourite of 5 of 8 photos.","hi-Latn":"Centre ka 38%: output 2 ko sabse zyada milta hai, ausatan 0.61, aur wo 8 mein se 5 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.01342,0.1038,0.6101,0.1252,0.1472,0.0002766],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.10","0.00","0.90","0.00","0.00","0.00"],["0.00","0.00","0.00","1.00","0.00","0.00"],["0.00","0.00","0.37","0.00","0.62","0.00"],["0.01","0.00","0.96","0.01","0.03","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.83","0.12","0.00","0.06","0.00"],["0.00","0.00","0.53","0.00","0.47","0.00"]],"tones":[[null,null,"second",null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,"second",null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.610","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.85","tone":"second"}]},{"caption":{"en":"50% of the centre: output 2 gets most, 0.51 on average, and is the favourite of 4 of 8 photos.","hi-Latn":"Centre ka 50%: output 2 ko sabse zyada milta hai, ausatan 0.51, aur wo 8 mein se 4 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.04311,0.1196,0.5094,0.1278,0.1992,0.0008341],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.32","0.00","0.68","0.00","0.00","0.00"],["0.00","0.00","0.00","1.00","0.00","0.00"],["0.00","0.01","0.18","0.00","0.80","0.00"],["0.03","0.00","0.88","0.02","0.07","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.94","0.02","0.00","0.03","0.00"],["0.00","0.00","0.30","0.00","0.70","0.00"]],"tones":[[null,null,"second",null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.509","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.87","tone":"second"}]},{"caption":{"en":"62% of the centre: output 2 gets most, 0.41 on average, and is the favourite of 3 of 8 photos.","hi-Latn":"Centre ka 62%: output 2 ko sabse zyada milta hai, ausatan 0.41, aur wo 8 mein se 3 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.09364,0.1275,0.4057,0.135,0.2354,0.002726],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.66","0.00","0.34","0.00","0.00","0.00"],["0.00","0.00","0.00","1.00","0.00","0.00"],["0.01","0.03","0.08","0.00","0.88","0.01"],["0.08","0.02","0.68","0.08","0.13","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.97","0.00","0.00","0.02","0.01"],["0.00","0.00","0.14","0.00","0.85","0.01"]],"tones":[["second",null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.406","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.88","tone":"second"}]},{"caption":{"en":"75% of the centre: output 2 gets most, 0.32 on average, and is the favourite of 3 of 8 photos.","hi-Latn":"Centre ka 75%: output 2 ko sabse zyada milta hai, ausatan 0.32, aur wo 8 mein se 3 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.1364,0.1371,0.3189,0.1484,0.2489,0.01033],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.89","0.00","0.11","0.00","0.00","0.00"],["0.00","0.00","0.00","1.00","0.00","0.00"],["0.01","0.06","0.03","0.00","0.88","0.02"],["0.19","0.06","0.37","0.19","0.19","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","0.98","0.00","0.00","0.01"],["0.00","0.97","0.00","0.00","0.01","0.02"],["0.00","0.00","0.06","0.00","0.91","0.03"]],"tones":[["second",null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.319","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.88","tone":"second"}]},{"caption":{"en":"88% of the centre: output 2 gets most, 0.26 on average, and is the favourite of 2 of 8 photos.","hi-Latn":"Centre ka 88%: output 2 ko sabse zyada milta hai, ausatan 0.26, aur wo 8 mein se 2 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.1589,0.1508,0.2553,0.1608,0.2292,0.04499],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.97","0.00","0.03","0.00","0.00","0.00"],["0.00","0.00","0.00","1.00","0.00","0.00"],["0.01","0.11","0.01","0.00","0.79","0.08"],["0.29","0.12","0.13","0.28","0.17","0.00"],["0.00","0.01","0.98","0.00","0.00","0.01"],["0.00","0.02","0.86","0.00","0.01","0.11"],["0.00","0.96","0.00","0.00","0.00","0.04"],["0.00","0.00","0.02","0.00","0.86","0.12"]],"tones":[["second",null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],["second",null,null,null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.255","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.84","tone":"second"}]},{"caption":{"en":"With the whole centre every output gets 0.167 on average, one sixth. Each photo still gives its favourite 0.74.","hi-Latn":"Poore centre ke saath har output ko ausatan 0.167 milta hai, chhatha hissa. Har photo phir bhi apni pasand ko 0.74 deti hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.1667,0.1667,0.1667,0.1667,0.1667,0.1667],"range":[0,1],"tones":["good","good","good","good","good","good"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.99","0.00","0.01","0.00","0.00","0.00"],["0.00","0.00","0.00","1.00","0.00","0.00"],["0.01","0.16","0.00","0.00","0.57","0.25"],["0.33","0.17","0.04","0.33","0.12","0.01"],["0.00","0.04","0.89","0.00","0.00","0.07"],["0.00","0.04","0.39","0.00","0.01","0.56"],["0.00","0.92","0.00","0.00","0.00","0.07"],["0.00","0.00","0.01","0.00","0.63","0.36"]],"tones":[["second",null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],[null,null,null,"second",null,null],[null,null,"second",null,null,null],[null,null,null,null,null,"second"],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.167","tone":"good"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.74","tone":"second"}]}]},{"frames":[{"caption":{"en":"0% of the centre: output 2 gets most, 0.78 on average, and is the favourite of 7 of 8 photos.","hi-Latn":"Centre ka 0%: output 2 ko sabse zyada milta hai, ausatan 0.78, aur wo 8 mein se 7 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.01327,0.02864,0.7801,0.07518,0.1013,0.001552],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.07","0.00","0.92","0.00","0.01","0.00"],["0.00","0.01","0.35","0.57","0.07","0.00"],["0.01","0.02","0.69","0.00","0.27","0.00"],["0.02","0.01","0.88","0.02","0.07","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","0.99","0.00","0.01","0.00"],["0.00","0.19","0.65","0.00","0.16","0.01"],["0.00","0.00","0.76","0.00","0.23","0.00"]],"tones":[[null,null,"second",null,null,null],[null,null,null,"second",null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.780","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.81","tone":"second"}]},{"caption":{"en":"12% of the centre: output 2 gets most, 0.71 on average, and is the favourite of 7 of 8 photos.","hi-Latn":"Centre ka 12%: output 2 ko sabse zyada milta hai, ausatan 0.71, aur wo 8 mein se 7 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.02275,0.04377,0.7104,0.09235,0.1275,0.003246],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.12","0.00","0.87","0.00","0.01","0.00"],["0.00","0.01","0.23","0.69","0.06","0.00"],["0.02","0.03","0.60","0.01","0.35","0.00"],["0.04","0.01","0.82","0.03","0.09","0.00"],["0.00","0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","0.98","0.00","0.01","0.00"],["0.00","0.29","0.51","0.00","0.18","0.01"],["0.00","0.00","0.68","0.00","0.31","0.00"]],"tones":[[null,null,"second",null,null,null],[null,null,null,"second",null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.710","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.77","tone":"second"}]},{"caption":{"en":"25% of the centre: output 2 gets most, 0.63 on average, and is the favourite of 6 of 8 photos.","hi-Latn":"Centre ka 25%: output 2 ko sabse zyada milta hai, ausatan 0.63, aur wo 8 mein se 6 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.03744,0.0621,0.633,0.1073,0.1537,0.006427],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.20","0.00","0.78","0.00","0.01","0.00"],["0.00","0.02","0.14","0.78","0.06","0.00"],["0.03","0.04","0.49","0.01","0.42","0.01"],["0.06","0.02","0.73","0.06","0.12","0.00"],["0.00","0.00","0.99","0.00","0.00","0.00"],["0.00","0.01","0.96","0.00","0.02","0.00"],["0.00","0.40","0.37","0.00","0.20","0.03"],["0.01","0.00","0.59","0.00","0.39","0.01"]],"tones":[[null,null,"second",null,null,null],[null,null,null,"second",null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,"second",null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.633","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.72","tone":"second"}]},{"caption":{"en":"38% of the centre: output 2 gets most, 0.55 on average, and is the favourite of 5 of 8 photos.","hi-Latn":"Centre ka 38%: output 2 ko sabse zyada milta hai, ausatan 0.55, aur wo 8 mein se 5 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.05813,0.08186,0.5506,0.1204,0.1769,0.01209],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.31","0.00","0.67","0.00","0.02","0.00"],["0.00","0.02","0.08","0.84","0.05","0.00"],["0.05","0.06","0.38","0.01","0.48","0.02"],["0.10","0.04","0.62","0.09","0.16","0.00"],["0.00","0.01","0.98","0.00","0.00","0.00"],["0.00","0.01","0.94","0.01","0.03","0.01"],["0.00","0.51","0.25","0.00","0.20","0.04"],["0.01","0.01","0.48","0.01","0.48","0.02"]],"tones":[[null,null,"second",null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,"second",null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.551","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.69","tone":"second"}]},{"caption":{"en":"50% of the centre: output 2 gets most, 0.47 on average, and is the favourite of 4 of 8 photos.","hi-Latn":"Centre ka 50%: output 2 ko sabse zyada milta hai, ausatan 0.47, aur wo 8 mein se 4 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.08371,0.1014,0.4669,0.1322,0.194,0.02181],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.45","0.00","0.52","0.00","0.02","0.01"],["0.00","0.02","0.05","0.88","0.04","0.00"],["0.06","0.08","0.28","0.02","0.53","0.03"],["0.14","0.06","0.49","0.13","0.18","0.01"],["0.00","0.02","0.97","0.00","0.00","0.01"],["0.00","0.02","0.90","0.01","0.04","0.02"],["0.00","0.60","0.15","0.00","0.18","0.07"],["0.01","0.01","0.38","0.01","0.56","0.04"]],"tones":[[null,null,"second",null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.467","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.68","tone":"second"}]},{"caption":{"en":"62% of the centre: output 2 gets most, 0.39 on average, and is the favourite of 3 of 8 photos.","hi-Latn":"Centre ka 62%: output 2 ko sabse zyada milta hai, ausatan 0.39, aur wo 8 mein se 3 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.1108,0.1198,0.3857,0.1431,0.2025,0.03817],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.59","0.00","0.37","0.00","0.02","0.01"],["0.00","0.02","0.03","0.91","0.04","0.00"],["0.08","0.11","0.19","0.02","0.54","0.05"],["0.19","0.08","0.35","0.17","0.20","0.01"],["0.00","0.03","0.94","0.00","0.01","0.02"],["0.01","0.04","0.83","0.02","0.06","0.05"],["0.00","0.66","0.09","0.00","0.15","0.10"],["0.02","0.02","0.28","0.01","0.61","0.07"]],"tones":[["second",null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.386","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.68","tone":"second"}]},{"caption":{"en":"75% of the centre: output 2 gets most, 0.31 on average, and is the favourite of 3 of 8 photos.","hi-Latn":"Centre ka 75%: output 2 ko sabse zyada milta hai, ausatan 0.31, aur wo 8 mein se 3 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.1352,0.1372,0.3089,0.1529,0.2008,0.06504],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.71","0.00","0.24","0.00","0.02","0.02"],["0.00","0.02","0.01","0.93","0.03","0.01"],["0.10","0.14","0.13","0.03","0.52","0.09"],["0.23","0.10","0.24","0.21","0.19","0.02"],["0.01","0.06","0.89","0.00","0.01","0.04"],["0.01","0.07","0.72","0.03","0.07","0.10"],["0.00","0.69","0.05","0.00","0.13","0.13"],["0.02","0.02","0.20","0.01","0.63","0.12"]],"tones":[["second",null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.309","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.67","tone":"second"}]},{"caption":{"en":"88% of the centre: output 2 gets most, 0.24 on average, and is the favourite of 2 of 8 photos.","hi-Latn":"Centre ka 88%: output 2 ko sabse zyada milta hai, ausatan 0.24, aur wo 8 mein se 2 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.1541,0.1534,0.236,0.161,0.1885,0.107],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.80","0.00","0.15","0.00","0.02","0.03"],["0.00","0.02","0.01","0.93","0.02","0.01"],["0.11","0.16","0.08","0.03","0.48","0.14"],["0.27","0.12","0.15","0.25","0.18","0.03"],["0.01","0.10","0.79","0.00","0.01","0.09"],["0.01","0.10","0.56","0.05","0.08","0.19"],["0.00","0.70","0.03","0.00","0.10","0.18"],["0.02","0.02","0.13","0.02","0.61","0.20"]],"tones":[["second",null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],["second",null,null,null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.236","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.64","tone":"second"}]},{"caption":{"en":"With the whole centre every output gets 0.167 on average, one sixth. Each photo still gives its favourite 0.59.","hi-Latn":"Poore centre ke saath har output ko ausatan 0.167 milta hai, chhatha hissa. Har photo phir bhi apni pasand ko 0.59 deti hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.1667,0.1667,0.1667,0.1667,0.1667,0.1667],"range":[0,1],"tones":["good","good","good","good","good","good"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.86","0.00","0.08","0.00","0.02","0.04"],["0.00","0.03","0.00","0.94","0.02","0.01"],["0.12","0.18","0.05","0.03","0.41","0.20"],["0.30","0.14","0.09","0.27","0.16","0.05"],["0.02","0.15","0.64","0.00","0.02","0.18"],["0.02","0.13","0.38","0.06","0.08","0.33"],["0.00","0.68","0.01","0.00","0.07","0.23"],["0.03","0.03","0.08","0.02","0.55","0.30"]],"tones":[["second",null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],["second",null,null,null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.167","tone":"good"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.59","tone":"second"}]}]},{"frames":[{"caption":{"en":"0% of the centre: output 2 gets most, 0.61 on average, and is the favourite of 7 of 8 photos.","hi-Latn":"Centre ka 0%: output 2 ko sabse zyada milta hai, ausatan 0.61, aur wo 8 mein se 7 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.05336,0.0676,0.6109,0.08069,0.1665,0.02098],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.19","0.01","0.71","0.01","0.06","0.01"],["0.01","0.06","0.34","0.43","0.15","0.01"],["0.07","0.07","0.49","0.04","0.31","0.03"],["0.09","0.05","0.59","0.09","0.16","0.01"],["0.01","0.03","0.91","0.01","0.03","0.01"],["0.01","0.04","0.82","0.03","0.08","0.02"],["0.01","0.25","0.46","0.01","0.23","0.05"],["0.03","0.03","0.58","0.02","0.32","0.03"]],"tones":[[null,null,"second",null,null,null],[null,null,null,"second",null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.611","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.62","tone":"second"}]},{"caption":{"en":"12% of the centre: output 2 gets most, 0.55 on average, and is the favourite of 7 of 8 photos.","hi-Latn":"Centre ka 12%: output 2 ko sabse zyada milta hai, ausatan 0.55, aur wo 8 mein se 7 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.06634,0.08058,0.5531,0.09329,0.1777,0.02896],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.24","0.01","0.64","0.02","0.07","0.02"],["0.01","0.07","0.27","0.48","0.15","0.02"],["0.08","0.09","0.43","0.04","0.32","0.03"],["0.11","0.07","0.52","0.11","0.18","0.01"],["0.02","0.04","0.88","0.01","0.03","0.02"],["0.02","0.05","0.78","0.04","0.09","0.03"],["0.01","0.29","0.39","0.01","0.23","0.06"],["0.04","0.03","0.52","0.03","0.35","0.04"]],"tones":[[null,null,"second",null,null,null],[null,null,null,"second",null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.553","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.58","tone":"second"}]},{"caption":{"en":"25% of the centre: output 2 gets most, 0.49 on average, and is the favourite of 6 of 8 photos.","hi-Latn":"Centre ka 25%: output 2 ko sabse zyada milta hai, ausatan 0.49, aur wo 8 mein se 6 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.08081,0.09432,0.4932,0.106,0.1864,0.03931],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.30","0.01","0.57","0.02","0.08","0.02"],["0.01","0.08","0.22","0.53","0.14","0.02"],["0.10","0.10","0.36","0.05","0.34","0.05"],["0.14","0.08","0.45","0.13","0.19","0.02"],["0.02","0.06","0.84","0.01","0.04","0.03"],["0.03","0.06","0.72","0.05","0.10","0.04"],["0.01","0.33","0.32","0.02","0.24","0.08"],["0.04","0.04","0.45","0.04","0.37","0.05"]],"tones":[[null,null,"second",null,null,null],[null,null,null,"second",null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,"second",null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.493","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.53","tone":"second"}]},{"caption":{"en":"38% of the centre: output 2 gets most, 0.43 on average, and is the favourite of 5 of 8 photos.","hi-Latn":"Centre ka 38%: output 2 ko sabse zyada milta hai, ausatan 0.43, aur wo 8 mein se 5 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.09633,0.1084,0.4325,0.1185,0.1918,0.05242],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.36","0.01","0.49","0.03","0.08","0.03"],["0.01","0.08","0.17","0.57","0.13","0.03"],["0.11","0.12","0.30","0.06","0.34","0.06"],["0.16","0.09","0.38","0.15","0.19","0.03"],["0.03","0.07","0.80","0.02","0.05","0.04"],["0.03","0.07","0.66","0.06","0.12","0.06"],["0.01","0.37","0.26","0.02","0.23","0.10"],["0.05","0.05","0.39","0.04","0.39","0.07"]],"tones":[[null,null,"second",null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,"second",null,null,null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.433","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.50","tone":"second"}]},{"caption":{"en":"50% of the centre: output 2 gets most, 0.37 on average, and is the favourite of 3 of 8 photos.","hi-Latn":"Centre ka 50%: output 2 ko sabse zyada milta hai, ausatan 0.37, aur wo 8 mein se 3 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.1123,0.1224,0.3725,0.1305,0.1937,0.06865],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.42","0.02","0.41","0.03","0.08","0.04"],["0.01","0.09","0.13","0.61","0.13","0.03"],["0.13","0.13","0.25","0.07","0.34","0.08"],["0.18","0.10","0.32","0.17","0.19","0.03"],["0.04","0.09","0.74","0.02","0.05","0.06"],["0.04","0.09","0.59","0.07","0.13","0.08"],["0.01","0.40","0.21","0.02","0.23","0.13"],["0.06","0.05","0.33","0.05","0.40","0.10"]],"tones":[["second",null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.373","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.48","tone":"second"}]},{"caption":{"en":"62% of the centre: output 2 gets most, 0.31 on average, and is the favourite of 3 of 8 photos.","hi-Latn":"Centre ka 62%: output 2 ko sabse zyada milta hai, ausatan 0.31, aur wo 8 mein se 3 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.1279,0.1357,0.3147,0.1415,0.1919,0.08822],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.48","0.02","0.34","0.03","0.08","0.05"],["0.02","0.09","0.10","0.64","0.12","0.04"],["0.14","0.15","0.20","0.08","0.33","0.10"],["0.21","0.11","0.26","0.19","0.19","0.04"],["0.05","0.12","0.67","0.03","0.06","0.08"],["0.05","0.11","0.51","0.09","0.13","0.11"],["0.01","0.43","0.16","0.02","0.21","0.16"],["0.07","0.06","0.28","0.06","0.41","0.13"]],"tones":[["second",null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.315","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.47","tone":"second"}]},{"caption":{"en":"75% of the centre: output 2 gets most, 0.26 on average, and is the favourite of 2 of 8 photos.","hi-Latn":"Centre ka 75%: output 2 ko sabse zyada milta hai, ausatan 0.26, aur wo 8 mein se 2 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.1426,0.1479,0.2604,0.1514,0.1865,0.1112],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.53","0.02","0.27","0.04","0.08","0.06"],["0.02","0.09","0.08","0.66","0.11","0.05"],["0.16","0.16","0.16","0.08","0.32","0.12"],["0.23","0.12","0.20","0.21","0.18","0.05"],["0.06","0.14","0.59","0.03","0.06","0.11"],["0.06","0.12","0.43","0.10","0.14","0.15"],["0.01","0.45","0.13","0.02","0.20","0.19"],["0.08","0.07","0.22","0.06","0.40","0.16"]],"tones":[["second",null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],["second",null,null,null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.260","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.45","tone":"second"}]},{"caption":{"en":"88% of the centre: output 2 gets most, 0.21 on average, and is the favourite of 2 of 8 photos.","hi-Latn":"Centre ka 88%: output 2 ko sabse zyada milta hai, ausatan 0.21, aur wo 8 mein se 2 photos ki pasand hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.1556,0.1584,0.2107,0.1599,0.1779,0.1375],"range":[0,1],"tones":["main","main","bad","main","main","main"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.57","0.02","0.21","0.04","0.08","0.08"],["0.02","0.10","0.06","0.68","0.10","0.05"],["0.17","0.17","0.12","0.09","0.30","0.15"],["0.25","0.13","0.16","0.22","0.17","0.06"],["0.07","0.17","0.51","0.04","0.06","0.15"],["0.06","0.14","0.36","0.12","0.14","0.19"],["0.02","0.46","0.09","0.02","0.18","0.22"],["0.09","0.07","0.18","0.07","0.39","0.20"]],"tones":[["second",null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],["second",null,null,null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.211","tone":"bad"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.44","tone":"second"}]},{"caption":{"en":"With the whole centre every output gets 0.167 on average, one sixth. Each photo still gives its favourite 0.42.","hi-Latn":"Poore centre ke saath har output ko ausatan 0.167 milta hai, chhatha hissa. Har photo phir bhi apni pasand ko 0.42 deti hai."},"panels":[{"type":"bars","names":["out 0","out 1","out 2","out 3","out 4","out 5"],"values":[0.1667,0.1667,0.1667,0.1667,0.1667,0.1667],"range":[0,1],"tones":["good","good","good","good","good","good"],"title":{"en":"Average share of each output","hi-Latn":"Har output ka mean share"}},{"type":"cells","rows":[["0.61","0.02","0.16","0.04","0.07","0.09"],["0.02","0.10","0.04","0.69","0.09","0.06"],["0.18","0.18","0.09","0.09","0.28","0.18"],["0.26","0.14","0.12","0.24","0.16","0.08"],["0.08","0.19","0.42","0.04","0.07","0.20"],["0.07","0.15","0.28","0.13","0.13","0.23"],["0.02","0.47","0.07","0.02","0.16","0.26"],["0.10","0.08","0.14","0.08","0.37","0.24"]],"tones":[["second",null,null,null,null,null],[null,null,null,"second",null,null],[null,null,null,null,"second",null],["second",null,null,null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,"second",null,null,null,null],[null,null,null,null,"second",null]],"rowNames":["photo 1","photo 2","photo 3","photo 4","photo 5","photo 6","photo 7","photo 8"],"colNames":["out 0","out 1","out 2","out 3","out 4","out 5"],"title":{"en":"Shares of each photo","hi-Latn":"Har photo ke shares"}}],"readouts":[{"label":"Largest average","value":"0.167","tone":"good"},{"label":"Fair share","value":"0.167","tone":"mute"},{"label":"Favourite's share","value":"0.42","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a teacher need a centre, and how is the exactly fair one found?",
+    "back": "Without it one output can win for every photo (collapse). The centre that gives each output the average share 1/K is the lowest point of a convex function: mean of T times log-sum-exp plus the mean of c. Newton steps with halving find it fast."
+  },
+  "related": [
+    "ml-two-views-same-field",
+    "ml-queue-of-old-keys",
+    "ml-hide-most-tiles-loss"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo centre jo har output ke saath barabari kare",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `n`, `V`, `K`; ek line mein `Tt` aur `Ts`; `2 · n` lines mein teacher ke `K` numbers, pehle view 0 ki saari photos, phir view 1 ki; phir isi tarah student ki `V · n` lines.",
+      "output_format": "Har case ke liye do lines: centre ke `K` numbers, aur loss. Sab 8 decimals ke saath; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 25`\n- `1 ≤ n ≤ 200`, `2 ≤ V ≤ 6`, `1 ≤ K ≤ 64`\n- `0.02 ≤ Tt ≤ 5`, `0.05 ≤ Ts ≤ 5`\n- teacher aur student ka har number: `-100 ≤ value ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo hamesha hoti hai. Ek hi output ho to centre 0 aur loss 0 hai.",
+        "floating": "Centre aur loss 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Jis output ko zyada mil raha hai use bada centre chahiye. `c` ka ek katore jaisa function dhoondo jiski dhalaan direction `k` mein `1/K` minus output `k` ka mean share ho: barabar centre uska sabse neecha point hai.",
+        "Wo function hai rows par mean, $T_t$ guna row ke exponentials ke sum ka log, plus `c` ka mean. Photos ke groups hon to sirf dhalaan se chalna reengna hai. Curvature bhi lo: wo shares se bani `K` by `K` table hai, aur ek linear system se kadam milta hai.",
+        "Poore `c` mein ek hi number jodne se kuch nahi badalta, isliye curvature table us direction mein sapaat hai; uski saari entries mein ek constant jodo taaki system hal ho. Shares lagbhag 0 ya 1 hon to poora kadam bahut door ja sakta hai: use aadha karte jao jab tak function sach mein na gire."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har output ka centre temperature guna us baat ke log se badhao ki use kitne guna zyada mil raha hai, aur dohraate raho jab tak kuch na badle."
+        },
+        {
+          "name": "optimal",
+          "summary": "Barabar centre ek convex function ka sabse neecha point hai; uski K by K curvature se Newton steps, zyada door jaayein to aadhe karke, lagbhag das rounds mein pahuncha dete hain, chahe photos groups mein hon."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do rows jinke farq 3 aur 1 hain, tab barabar hoti hain jab dono se 2 ghate: centre (1, -1) hai. Shares ab (0.731, 0.269) aur (0.269, 0.731) hain. Teacher view 0 ki student view 1 se tulna 0.582 deti hai, teacher view 1 ki student view 0 se log 2 = 0.693, aur mean 0.638 hai."
+            },
+            {
+              "explanation": "Centre ke bina output 0 ko chaaron rows se lagbhag sab kuch milta. Barabar centre output 0 ke liye bada hai aur baaki dono ke liye chhota, aur har output ko ausatan ek tihaayi milta hai. Student view 2 ki tulna dono teacher views se hoti hai, views 0 aur 1 ki ek ek se."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bars dikhate hain ki chhah outputs mein se har ek ko ausatan kitna milta hai, aur table aath photos ke shares dikhati hai. Centre thoda thoda karke aata hai to ek laalchi output ghatta hai jab tak sab barabar na ho jaayein, par har photo ki apni pasand bani rehti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Teacher ko centre kyon chahiye, aur bilkul barabar wala kaise milta hai?",
+        "back": "Uske bina ek hi output har photo par jeet sakta hai (collapse). Jo centre har output ko mean share 1/K deta hai wo ek convex function ka sabse neecha point hai: T guna log-sum-exp ka mean plus c ka mean. Halving wale Newton steps use jaldi dhoondte hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,492 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-queue-of-old-keys",
+  "version": 1,
+  "title": "Old pictures stay in the ring a while",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2020,
+  "tags": {
+    "topics": [
+      "numpy",
+      "contrastive-loss",
+      "momentum-encoder"
+    ],
+    "patterns": [
+      "ring-buffer",
+      "moving-average",
+      "stateful-training"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the queue and the slowly moving key encoder of MoCo (He and others, 2019).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Vision transformers and self-supervision",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `S`, `n`, `D`, `d`, `Q`; a line with `m`, `lr`, `T`; `D` lines with the `d` numbers of a row of `A`; then for each step `n` lines of `left` and `n` lines of `right`, `D` numbers each.",
+  "output_format": "For every case: a line with the `S` losses; a line with the next slot; then `Q` lines with the `d` numbers of each slot, slot 0 first. Decimal numbers have 6 decimals, and a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ S ≤ 60`, `1 ≤ n ≤ 64`\n- `1 ≤ D ≤ 16`, `1 ≤ d ≤ 16`\n- `1 ≤ Q ≤ 2000`\n- `0 ≤ m ≤ 1`, `0 ≤ lr ≤ 1`, `0.05 ≤ T ≤ 5`\n- every number of `A`, `left` and `right`: `-10 ≤ value ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "Q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "T",
+      "type": "float",
+      "min": 0,
+      "max": 5,
+      "note": "at least 0.05"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "In the first step the ring is empty, so each key stands alone in the sum: the loss is 0 and the asker does not change.",
+    "floating": "Losses and keys are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-slots-count.py"
+      },
+      "expect": "WA",
+      "why": "Compares with all Q slots from the start, so the zeros of empty slots act as strangers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stores-before-the-loss.py"
+      },
+      "expect": "WA",
+      "why": "Puts the new keys into the ring first, so every picture meets its own key a second time as a stranger."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-momentum-turned-round.py"
+      },
+      "expect": "WA",
+      "why": "Gives the weight m to the asker, so the keeper jumps instead of moving slowly."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-follows-the-old-asker.py"
+      },
+      "expect": "WA",
+      "why": "Moves the keeper before the asker has learned, so it always follows a table that is one step old."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-falls-off-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Writes into one straight piece of the ring, so keys that should go round to slot 0 are lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2 2 3\n0.5 1 1\n1 0\n0 1\n3 4\n0 2\n4 3\n0 1\n1 0\n0 1\n2 0\n0 5\n0 1\n1 1\n3 0\n-1 1\n",
+          "expected": "0.000000 0.882275 2.068580\n0\n0.000000 1.000000\n0.995211 -0.097754\n-0.691130 0.722731\n",
+          "explanation": "The ring is empty in step 1, so the loss is 0 and nothing changes; the keys (0.8, 0.6) and (0, 1) go to slots 0 and 1. In step 2 they are the strangers, the asker learns, and the keys (1, 0) and (0, 1) go to slot 2 and, round the end, to slot 0. After step 3 six keys were stored in three slots, so the next one is slot 0."
+        },
+        {
+          "input": "1\n2 1 1 2 4\n0.9 0.1 0.5\n3 4\n1\n-2\n-1\n1\n",
+          "expected": "0.000000 4.018150\n2\n-0.600000 -0.800000\n0.600000 0.800000\n0.000000 0.000000\n0.000000 0.000000\n",
+          "explanation": "Two keys are stored and slots 2 and 3 stay empty with zeros. In step 2 the question points opposite to its own key and exactly along the old one, so the loss is large."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n0.9 0.1 1\n2\n3\n-4\n",
+          "note": "one step, one picture, one slot"
+        },
+        {
+          "input": "1\n3 1 2 2 1\n0.5 0.5 1\n1 0\n0 1\n1 2\n2 1\n0 1\n1 0\n1 1\n1 -1\n",
+          "note": "one slot that is written again in each step"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 2 4\n1 1 0.05\n1 0.5\n-0.5 1\n1 2\n0 1\n1 1\n1 3\n2 1\n1 0\n2 2\n1 -1\n0 3\n1 1\n1 1\n-1 2\n",
+          "note": "the keeper never moves (m is 1) and the lowest temperature"
+        },
+        {
+          "input": "1\n3 1 2 3 2\n0 1 5\n10 -10 3\n1 10 10\n10 10\n10 9\n-10 10\n-9 10\n10 0\n10 -1\n",
+          "note": "the keeper is always the asker (m is 0) and the largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 2 2 2\n0.9 0.5 0.5\n1 0\n0 1\n1 0\n0 1\n1 1\n1 2\n2 1\n1 0.1\n0.1 1\n1 0.8\n1 2.2\n2 0.9\n1 -1\n-1 1\n0 1\n1 3\n3 1\n1 -0.8\n-1 0.7\n0.2 1\n1 2.7\n3 1.2\n",
+          "note": "more pictures than slots: only the last keys remain"
+        },
+        {
+          "input": "1\n3 2 2 2 2\n0.8 1 0.5\n1 0\n0 1\n1 1\n1 0\n1 2\n2 1\n0 1\n1 1\n0.5 1\n1 0\n2 -1\n1 3\n1 -1\n1 2\n",
+          "note": "the batch fills the ring exactly"
+        },
+        {
+          "input": "1\n2 2 2 2 3\n0.5 1 1\n1 2\n3 -1\n1 0\n0 1\n1 1\n0 2\n0 0\n1 1\n1 2\n0 0\n",
+          "note": "a view of zeros: its row stays zero and teaches nothing"
+        },
+        {
+          "input": "1\n3 2 3 1 5\n0.9 0 0.5\n1\n-1\n2\n1 0 0\n0 1 0\n1 0 1\n0 1 1\n1 1 1\n2 0 0\n1 1 0\n0 0 1\n0 0 1\n0 3 0\n1 0 0\n0 1 1\n",
+          "note": "no learning at all: both tables stay the same"
+        },
+        {
+          "input": "1\n2 2 2 3 9\n0.99 0.5 0.2\n1 0 1\n0 1 -1\n1 0.2\n0.1 1\n0.9 0\n0 1\n1 1\n-1 1\n1 0.8\n-1 1.2\n",
+          "note": "the ring is never full"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          6,
+          4,
+          3,
+          3,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          5,
+          6,
+          3,
+          2,
+          4,
+          "wide"
+        ],
+        [
+          13,
+          12,
+          5,
+          3,
+          3,
+          4,
+          9,
+          "roomy"
+        ],
+        [
+          14,
+          12,
+          6,
+          4,
+          4,
+          3,
+          9,
+          "exact"
+        ],
+        [
+          15,
+          12,
+          6,
+          3,
+          3,
+          3,
+          6,
+          "ends"
+        ],
+        [
+          16,
+          15,
+          9,
+          3,
+          2,
+          3,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60,
+          60,
+          12,
+          16,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          60,
+          64,
+          10,
+          8,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          12,
+          8,
+          5,
+          4,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          32,
+          10,
+          8,
+          7,
+          3,
+          5,
+          5,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Three things live from step to step: the two tables and the ring. Keep also two numbers for the ring: the next slot, and how many slots have ever been filled.",
+    "Put the own score in front of the ring scores, so that each picture has one row of `1 + filled` scores. One softmax over the rows gives the loss and all the shares.",
+    "The slots of the new keys are the next slot plus 0, 1, 2 and so on, each taken modulo `Q`. If more than `Q` keys come at once, only the last `Q` of them remain."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(S n (Q d + D d))",
+      "space": "O(Q d)",
+      "summary": "Keep the ring as a plain list with one entry a slot, handle one picture and one key at a time, and add up every sum by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S n (Q d + D d))",
+      "space": "O(Q d)",
+      "summary": "The same steps with whole batches: one product of the batch with the filled part of the ring, one softmax, and one write into slots counted modulo Q."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A ring of eight slots. Every step writes three new keys and moves on, and after the last slot it starts over the oldest ones. Bars show how well each stored key still fits today's keeper; a slider sets how slowly the keeper moves.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"m","kind":"slider","label":{"en":"Momentum m","hi-Latn":"Momentum m"},"values":["0","0.8","0.99"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Step 1: new keys go to slots 0, 1, 2, into empty places. Next slot: 3. Stored keys fit today's keeper 1.00 on average.","hi-Latn":"Step 1: nayi keys slots 0, 1, 2 mein, khaali jagah mein. Agla slot: 3. Rakhi keys aaj ke keeper se ausatan 1.00 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 1","tone":"main"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 1","tone":"main"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 1","tone":"main"},{"id":"n3","x":0.797,"y":0.797,"text":"3: empty","tone":"mute"},{"id":"n4","x":0.5,"y":0.92,"text":"4: empty","tone":"mute"},{"id":"n5","x":0.203,"y":0.797,"text":"5: empty","tone":"mute"},{"id":"n6","x":0.08,"y":0.5,"text":"6: empty","tone":"mute"},{"id":"n7","x":0.203,"y":0.203,"text":"7: empty","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[1,1,1,0,0,0,0,0],"range":[-1,1],"tones":["main","main","main","mute","mute","mute","mute","mute"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"0.00","tone":"bad"},{"label":"Fit","value":"1.00","tone":"second"},{"label":"Next slot","value":"3","tone":"main"}]},{"caption":{"en":"Step 2: new keys go to slots 3, 4, 5, into empty places. Next slot: 6. Stored keys fit today's keeper 0.33 on average.","hi-Latn":"Step 2: nayi keys slots 3, 4, 5 mein, khaali jagah mein. Agla slot: 6. Rakhi keys aaj ke keeper se ausatan 0.33 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 1","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 1","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 1","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 2","tone":"main"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 2","tone":"main"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 2","tone":"main"},{"id":"n6","x":0.08,"y":0.5,"text":"6: empty","tone":"mute"},{"id":"n7","x":0.203,"y":0.203,"text":"7: empty","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[-0.5746,0.945,-0.6271,0.6662,0.7617,0.7865,0,0],"range":[-1,1],"tones":["second","second","second","main","main","main","mute","mute"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"0.69","tone":"bad"},{"label":"Fit","value":"0.33","tone":"second"},{"label":"Next slot","value":"6","tone":"main"}]},{"caption":{"en":"Step 3: new keys go to slots 6, 7, 0, over keys of step 1. Next slot: 1. Stored keys fit today's keeper 0.66 on average.","hi-Latn":"Step 3: nayi keys slots 6, 7, 0 mein, step 1 ki keys ke upar. Agla slot: 1. Rakhi keys aaj ke keeper se ausatan 0.66 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 3","tone":"main"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 1","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 1","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 2","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 2","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 2","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 3","tone":"main"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 3","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.9881,0.8717,-0.5683,0.5097,0.7365,0.7928,0.9932,0.9868],"range":[-1,1],"tones":["main","second","second","second","second","second","main","main"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"0.65","tone":"bad"},{"label":"Fit","value":"0.66","tone":"second"},{"label":"Next slot","value":"1","tone":"main"}]},{"caption":{"en":"Step 4: new keys go to slots 1, 2, 3, over keys of step 1, 2. Next slot: 4. Stored keys fit today's keeper 0.85 on average.","hi-Latn":"Step 4: nayi keys slots 1, 2, 3 mein, step 1, 2 ki keys ke upar. Agla slot: 4. Rakhi keys aaj ke keeper se ausatan 0.85 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 3","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 4","tone":"main"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 4","tone":"main"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 4","tone":"main"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 2","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 2","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 3","tone":"second"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 3","tone":"second"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.7225,0.8797,0.9984,0.9479,0.8406,0.6731,0.7235,0.9889],"range":[-1,1],"tones":["second","main","main","main","second","second","second","second"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"1.75","tone":"bad"},{"label":"Fit","value":"0.85","tone":"second"},{"label":"Next slot","value":"4","tone":"main"}]},{"caption":{"en":"Step 5: new keys go to slots 4, 5, 6, over keys of step 2, 3. Next slot: 7. Stored keys fit today's keeper 0.92 on average.","hi-Latn":"Step 5: nayi keys slots 4, 5, 6 mein, step 2, 3 ki keys ke upar. Agla slot: 7. Rakhi keys aaj ke keeper se ausatan 0.92 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 3","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 4","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 4","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 4","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 5","tone":"main"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 5","tone":"main"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 5","tone":"main"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 3","tone":"second"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.5808,0.9127,0.9997,0.9607,0.9894,0.9489,0.9924,0.9549],"range":[-1,1],"tones":["second","second","second","second","main","main","main","second"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"1.20","tone":"bad"},{"label":"Fit","value":"0.92","tone":"second"},{"label":"Next slot","value":"7","tone":"main"}]},{"caption":{"en":"Step 6: new keys go to slots 7, 0, 1, over keys of step 3, 4. Next slot: 2. Stored keys fit today's keeper 0.98 on average.","hi-Latn":"Step 6: nayi keys slots 7, 0, 1 mein, step 3, 4 ki keys ke upar. Agla slot: 2. Rakhi keys aaj ke keeper se ausatan 0.98 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 6","tone":"main"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 6","tone":"main"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 4","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 4","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 5","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 5","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 5","tone":"second"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 6","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.9971,0.9852,0.9999,0.9629,0.9673,0.9651,0.9776,0.9637],"range":[-1,1],"tones":["main","main","second","second","second","second","second","main"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"1.73","tone":"bad"},{"label":"Fit","value":"0.98","tone":"second"},{"label":"Next slot","value":"2","tone":"main"}]},{"caption":{"en":"Step 7: new keys go to slots 2, 3, 4, over keys of step 4, 5. Next slot: 5. Stored keys fit today's keeper 0.95 on average.","hi-Latn":"Step 7: nayi keys slots 2, 3, 4 mein, step 4, 5 ki keys ke upar. Agla slot: 5. Rakhi keys aaj ke keeper se ausatan 0.95 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 6","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 6","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 7","tone":"main"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 7","tone":"main"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 7","tone":"main"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 5","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 5","tone":"second"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 6","tone":"second"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.997,0.9851,0.8279,1,0.9985,0.9662,0.9655,0.8302],"range":[-1,1],"tones":["second","second","main","main","main","second","second","second"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"0.93","tone":"bad"},{"label":"Fit","value":"0.95","tone":"second"},{"label":"Next slot","value":"5","tone":"main"}]},{"caption":{"en":"Step 8: new keys go to slots 5, 6, 7, over keys of step 5, 6. Next slot: 0. Stored keys fit today's keeper 0.85 on average.","hi-Latn":"Step 8: nayi keys slots 5, 6, 7 mein, step 5, 6 ki keys ke upar. Agla slot: 0. Rakhi keys aaj ke keeper se ausatan 0.85 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 6","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 6","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 7","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 7","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 7","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 8","tone":"main"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 8","tone":"main"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 8","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[1,0.4989,0.7445,0.9536,0.9922,0.9929,0.6137,0.9976],"range":[-1,1],"tones":["second","second","second","second","second","main","main","main"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"1.68","tone":"bad"},{"label":"Fit","value":"0.85","tone":"second"},{"label":"Next slot","value":"0","tone":"main"}]},{"caption":{"en":"Step 9: new keys go to slots 0, 1, 2, over keys of step 6, 7. Next slot: 3. Stored keys fit today's keeper 0.94 on average.","hi-Latn":"Step 9: nayi keys slots 0, 1, 2 mein, step 6, 7 ki keys ke upar. Agla slot: 3. Rakhi keys aaj ke keeper se ausatan 0.94 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 9","tone":"main"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 9","tone":"main"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 9","tone":"main"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 7","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 7","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 8","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 8","tone":"second"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 8","tone":"second"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.9801,0.9861,0.9903,0.9793,0.9888,0.9611,0.6775,0.9895],"range":[-1,1],"tones":["main","main","main","second","second","second","second","second"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"1.28","tone":"bad"},{"label":"Fit","value":"0.94","tone":"second"},{"label":"Next slot","value":"3","tone":"main"}]}]},{"frames":[{"caption":{"en":"Step 1: new keys go to slots 0, 1, 2, into empty places. Next slot: 3. Stored keys fit today's keeper 1.00 on average.","hi-Latn":"Step 1: nayi keys slots 0, 1, 2 mein, khaali jagah mein. Agla slot: 3. Rakhi keys aaj ke keeper se ausatan 1.00 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 1","tone":"main"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 1","tone":"main"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 1","tone":"main"},{"id":"n3","x":0.797,"y":0.797,"text":"3: empty","tone":"mute"},{"id":"n4","x":0.5,"y":0.92,"text":"4: empty","tone":"mute"},{"id":"n5","x":0.203,"y":0.797,"text":"5: empty","tone":"mute"},{"id":"n6","x":0.08,"y":0.5,"text":"6: empty","tone":"mute"},{"id":"n7","x":0.203,"y":0.203,"text":"7: empty","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[1,1,1,0,0,0,0,0],"range":[-1,1],"tones":["main","main","main","mute","mute","mute","mute","mute"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"0.00","tone":"bad"},{"label":"Fit","value":"1.00","tone":"second"},{"label":"Next slot","value":"3","tone":"main"}]},{"caption":{"en":"Step 2: new keys go to slots 3, 4, 5, into empty places. Next slot: 6. Stored keys fit today's keeper 0.84 on average.","hi-Latn":"Step 2: nayi keys slots 3, 4, 5 mein, khaali jagah mein. Agla slot: 6. Rakhi keys aaj ke keeper se ausatan 0.84 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 1","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 1","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 1","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 2","tone":"main"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 2","tone":"main"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 2","tone":"main"},{"id":"n6","x":0.08,"y":0.5,"text":"6: empty","tone":"mute"},{"id":"n7","x":0.203,"y":0.203,"text":"7: empty","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.9889,0.9988,0.2191,0.9772,0.966,0.8656,0,0],"range":[-1,1],"tones":["second","second","second","main","main","main","mute","mute"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"0.69","tone":"bad"},{"label":"Fit","value":"0.84","tone":"second"},{"label":"Next slot","value":"6","tone":"main"}]},{"caption":{"en":"Step 3: new keys go to slots 6, 7, 0, over keys of step 1. Next slot: 1. Stored keys fit today's keeper 0.79 on average.","hi-Latn":"Step 3: nayi keys slots 6, 7, 0 mein, step 1 ki keys ke upar. Agla slot: 1. Rakhi keys aaj ke keeper se ausatan 0.79 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 3","tone":"main"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 1","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 1","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 2","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 2","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 2","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 3","tone":"main"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 3","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.9964,0.9919,-0.3291,0.9525,0.9413,0.8079,0.9946,0.995],"range":[-1,1],"tones":["main","second","second","second","second","second","main","main"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"0.99","tone":"bad"},{"label":"Fit","value":"0.79","tone":"second"},{"label":"Next slot","value":"1","tone":"main"}]},{"caption":{"en":"Step 4: new keys go to slots 1, 2, 3, over keys of step 1, 2. Next slot: 4. Stored keys fit today's keeper 0.95 on average.","hi-Latn":"Step 4: nayi keys slots 1, 2, 3 mein, step 1, 2 ki keys ke upar. Agla slot: 4. Rakhi keys aaj ke keeper se ausatan 0.95 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 3","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 4","tone":"main"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 4","tone":"main"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 4","tone":"main"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 2","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 2","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 3","tone":"second"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 3","tone":"second"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.9565,0.9971,0.9941,0.9665,0.9353,0.7587,0.998,0.9894],"range":[-1,1],"tones":["second","main","main","main","second","second","second","second"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"1.28","tone":"bad"},{"label":"Fit","value":"0.95","tone":"second"},{"label":"Next slot","value":"4","tone":"main"}]},{"caption":{"en":"Step 5: new keys go to slots 4, 5, 6, over keys of step 2, 3. Next slot: 7. Stored keys fit today's keeper 0.97 on average.","hi-Latn":"Step 5: nayi keys slots 4, 5, 6 mein, step 2, 3 ki keys ke upar. Agla slot: 7. Rakhi keys aaj ke keeper se ausatan 0.97 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 3","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 4","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 4","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 4","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 5","tone":"main"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 5","tone":"main"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 5","tone":"main"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 3","tone":"second"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.8773,0.9943,0.9845,0.9429,0.9999,0.9951,0.9584,0.9846],"range":[-1,1],"tones":["second","second","second","second","main","main","main","second"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"3.36","tone":"bad"},{"label":"Fit","value":"0.97","tone":"second"},{"label":"Next slot","value":"7","tone":"main"}]},{"caption":{"en":"Step 6: new keys go to slots 7, 0, 1, over keys of step 3, 4. Next slot: 2. Stored keys fit today's keeper 0.97 on average.","hi-Latn":"Step 6: nayi keys slots 7, 0, 1 mein, step 3, 4 ki keys ke upar. Agla slot: 2. Rakhi keys aaj ke keeper se ausatan 0.97 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 6","tone":"main"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 6","tone":"main"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 4","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 4","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 5","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 5","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 5","tone":"second"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 6","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.9766,0.9995,0.9894,0.8916,0.9986,0.9999,0.9648,0.9395],"range":[-1,1],"tones":["main","main","second","second","second","second","second","main"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"2.40","tone":"bad"},{"label":"Fit","value":"0.97","tone":"second"},{"label":"Next slot","value":"2","tone":"main"}]},{"caption":{"en":"Step 7: new keys go to slots 2, 3, 4, over keys of step 4, 5. Next slot: 5. Stored keys fit today's keeper 0.98 on average.","hi-Latn":"Step 7: nayi keys slots 2, 3, 4 mein, step 4, 5 ki keys ke upar. Agla slot: 5. Rakhi keys aaj ke keeper se ausatan 0.98 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 6","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 6","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 7","tone":"main"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 7","tone":"main"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 7","tone":"main"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 5","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 5","tone":"second"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 6","tone":"second"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.9468,0.9999,0.9959,1,1,0.9974,0.9578,0.9227],"range":[-1,1],"tones":["second","second","main","main","main","second","second","second"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"1.33","tone":"bad"},{"label":"Fit","value":"0.98","tone":"second"},{"label":"Next slot","value":"5","tone":"main"}]},{"caption":{"en":"Step 8: new keys go to slots 5, 6, 7, over keys of step 5, 6. Next slot: 0. Stored keys fit today's keeper 0.99 on average.","hi-Latn":"Step 8: nayi keys slots 5, 6, 7 mein, step 5, 6 ki keys ke upar. Agla slot: 0. Rakhi keys aaj ke keeper se ausatan 0.99 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 6","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 6","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 7","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 7","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 7","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 8","tone":"main"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 8","tone":"main"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 8","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.9223,0.9954,0.9887,0.9999,1,0.9998,0.9952,0.9992],"range":[-1,1],"tones":["second","second","second","second","second","main","main","main"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"1.36","tone":"bad"},{"label":"Fit","value":"0.99","tone":"second"},{"label":"Next slot","value":"0","tone":"main"}]},{"caption":{"en":"Step 9: new keys go to slots 0, 1, 2, over keys of step 6, 7. Next slot: 3. Stored keys fit today's keeper 1.00 on average.","hi-Latn":"Step 9: nayi keys slots 0, 1, 2 mein, step 6, 7 ki keys ke upar. Agla slot: 3. Rakhi keys aaj ke keeper se ausatan 1.00 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 9","tone":"main"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 9","tone":"main"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 9","tone":"main"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 7","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 7","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 8","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 8","tone":"second"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 8","tone":"second"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[1,0.9993,0.9998,0.9991,0.9999,0.9999,0.9957,0.9989],"range":[-1,1],"tones":["main","main","main","second","second","second","second","second"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"0.95","tone":"bad"},{"label":"Fit","value":"1.00","tone":"second"},{"label":"Next slot","value":"3","tone":"main"}]}]},{"frames":[{"caption":{"en":"Step 1: new keys go to slots 0, 1, 2, into empty places. Next slot: 3. Stored keys fit today's keeper 1.00 on average.","hi-Latn":"Step 1: nayi keys slots 0, 1, 2 mein, khaali jagah mein. Agla slot: 3. Rakhi keys aaj ke keeper se ausatan 1.00 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 1","tone":"main"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 1","tone":"main"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 1","tone":"main"},{"id":"n3","x":0.797,"y":0.797,"text":"3: empty","tone":"mute"},{"id":"n4","x":0.5,"y":0.92,"text":"4: empty","tone":"mute"},{"id":"n5","x":0.203,"y":0.797,"text":"5: empty","tone":"mute"},{"id":"n6","x":0.08,"y":0.5,"text":"6: empty","tone":"mute"},{"id":"n7","x":0.203,"y":0.203,"text":"7: empty","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[1,1,1,0,0,0,0,0],"range":[-1,1],"tones":["main","main","main","mute","mute","mute","mute","mute"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"0.00","tone":"bad"},{"label":"Fit","value":"1.00","tone":"second"},{"label":"Next slot","value":"3","tone":"main"}]},{"caption":{"en":"Step 2: new keys go to slots 3, 4, 5, into empty places. Next slot: 6. Stored keys fit today's keeper 1.00 on average.","hi-Latn":"Step 2: nayi keys slots 3, 4, 5 mein, khaali jagah mein. Agla slot: 6. Rakhi keys aaj ke keeper se ausatan 1.00 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 1","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 1","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 1","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 2","tone":"main"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 2","tone":"main"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 2","tone":"main"},{"id":"n6","x":0.08,"y":0.5,"text":"6: empty","tone":"mute"},{"id":"n7","x":0.203,"y":0.203,"text":"7: empty","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[1,1,0.9992,0.9999,0.9999,0.9968,0,0],"range":[-1,1],"tones":["second","second","second","main","main","main","mute","mute"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"0.69","tone":"bad"},{"label":"Fit","value":"1.00","tone":"second"},{"label":"Next slot","value":"6","tone":"main"}]},{"caption":{"en":"Step 3: new keys go to slots 6, 7, 0, over keys of step 1. Next slot: 1. Stored keys fit today's keeper 1.00 on average.","hi-Latn":"Step 3: nayi keys slots 6, 7, 0 mein, step 1 ki keys ke upar. Agla slot: 1. Rakhi keys aaj ke keeper se ausatan 1.00 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 3","tone":"main"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 1","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 1","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 2","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 2","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 2","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 3","tone":"main"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 3","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[1,1,0.9967,0.9998,0.9997,0.9883,1,0.9999],"range":[-1,1],"tones":["main","second","second","second","second","second","main","main"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"1.30","tone":"bad"},{"label":"Fit","value":"1.00","tone":"second"},{"label":"Next slot","value":"1","tone":"main"}]},{"caption":{"en":"Step 4: new keys go to slots 1, 2, 3, over keys of step 1, 2. Next slot: 4. Stored keys fit today's keeper 1.00 on average.","hi-Latn":"Step 4: nayi keys slots 1, 2, 3 mein, step 1, 2 ki keys ke upar. Agla slot: 4. Rakhi keys aaj ke keeper se ausatan 1.00 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 3","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 4","tone":"main"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 4","tone":"main"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 4","tone":"main"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 2","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 2","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 3","tone":"second"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 3","tone":"second"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.9998,1,0.9997,0.9999,0.9995,0.9771,0.9999,0.9999],"range":[-1,1],"tones":["second","main","main","main","second","second","second","second"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"1.39","tone":"bad"},{"label":"Fit","value":"1.00","tone":"second"},{"label":"Next slot","value":"4","tone":"main"}]},{"caption":{"en":"Step 5: new keys go to slots 4, 5, 6, over keys of step 2, 3. Next slot: 7. Stored keys fit today's keeper 1.00 on average.","hi-Latn":"Step 5: nayi keys slots 4, 5, 6 mein, step 2, 3 ki keys ke upar. Agla slot: 7. Rakhi keys aaj ke keeper se ausatan 1.00 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 3","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 4","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 4","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 4","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 5","tone":"main"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 5","tone":"main"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 5","tone":"main"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 3","tone":"second"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.9992,0.999,0.9981,0.9998,1,0.9996,0.9958,0.9997],"range":[-1,1],"tones":["second","second","second","second","main","main","main","second"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"1.53","tone":"bad"},{"label":"Fit","value":"1.00","tone":"second"},{"label":"Next slot","value":"7","tone":"main"}]},{"caption":{"en":"Step 6: new keys go to slots 7, 0, 1, over keys of step 3, 4. Next slot: 2. Stored keys fit today's keeper 1.00 on average.","hi-Latn":"Step 6: nayi keys slots 7, 0, 1 mein, step 3, 4 ki keys ke upar. Agla slot: 2. Rakhi keys aaj ke keeper se ausatan 1.00 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 6","tone":"main"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 6","tone":"main"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 4","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 4","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 5","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 5","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 5","tone":"second"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 6","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.9896,0.999,0.9948,0.9984,1,0.9984,0.9865,0.9997],"range":[-1,1],"tones":["main","main","second","second","second","second","second","main"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"2.56","tone":"bad"},{"label":"Fit","value":"1.00","tone":"second"},{"label":"Next slot","value":"2","tone":"main"}]},{"caption":{"en":"Step 7: new keys go to slots 2, 3, 4, over keys of step 4, 5. Next slot: 5. Stored keys fit today's keeper 0.99 on average.","hi-Latn":"Step 7: nayi keys slots 2, 3, 4 mein, step 4, 5 ki keys ke upar. Agla slot: 5. Rakhi keys aaj ke keeper se ausatan 0.99 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 6","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 6","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 7","tone":"main"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 7","tone":"main"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 7","tone":"main"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 5","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 5","tone":"second"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 6","tone":"second"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.9621,0.9963,0.9999,0.9988,0.9975,0.9965,0.9742,0.9991],"range":[-1,1],"tones":["second","second","main","main","main","second","second","second"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"1.14","tone":"bad"},{"label":"Fit","value":"0.99","tone":"second"},{"label":"Next slot","value":"5","tone":"main"}]},{"caption":{"en":"Step 8: new keys go to slots 5, 6, 7, over keys of step 5, 6. Next slot: 0. Stored keys fit today's keeper 0.99 on average.","hi-Latn":"Step 8: nayi keys slots 5, 6, 7 mein, step 5, 6 ki keys ke upar. Agla slot: 0. Rakhi keys aaj ke keeper se ausatan 0.99 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 6","tone":"second"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 6","tone":"second"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 7","tone":"second"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 7","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 7","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 8","tone":"main"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 8","tone":"main"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 8","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[0.9262,0.9924,0.9997,0.9957,0.9912,0.9995,0.9997,0.9997],"range":[-1,1],"tones":["second","second","second","second","second","main","main","main"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"1.27","tone":"bad"},{"label":"Fit","value":"0.99","tone":"second"},{"label":"Next slot","value":"0","tone":"main"}]},{"caption":{"en":"Step 9: new keys go to slots 0, 1, 2, over keys of step 6, 7. Next slot: 3. Stored keys fit today's keeper 1.00 on average.","hi-Latn":"Step 9: nayi keys slots 0, 1, 2 mein, step 6, 7 ki keys ke upar. Agla slot: 3. Rakhi keys aaj ke keeper se ausatan 1.00 milti hain."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.08,"text":"0: step 9","tone":"main"},{"id":"n1","x":0.797,"y":0.203,"text":"1: step 9","tone":"main"},{"id":"n2","x":0.92,"y":0.5,"text":"2: step 9","tone":"main"},{"id":"n3","x":0.797,"y":0.797,"text":"3: step 7","tone":"second"},{"id":"n4","x":0.5,"y":0.92,"text":"4: step 7","tone":"second"},{"id":"n5","x":0.203,"y":0.797,"text":"5: step 8","tone":"second"},{"id":"n6","x":0.08,"y":0.5,"text":"6: step 8","tone":"second"},{"id":"n7","x":0.203,"y":0.203,"text":"7: step 8","tone":"second"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"},{"from":"n4","to":"n5"},{"from":"n5","to":"n6"},{"from":"n6","to":"n7"},{"from":"n7","to":"n0"}],"title":{"en":"The ring","hi-Latn":"Ring"}},{"type":"bars","names":["slot 0","slot 1","slot 2","slot 3","slot 4","slot 5","slot 6","slot 7"],"values":[1,0.9995,1,0.9916,0.9827,0.9982,0.9991,0.999],"range":[-1,1],"tones":["main","main","main","second","second","second","second","second"],"title":{"en":"Cosine with today's key","hi-Latn":"Aaj ki key se cosine"}}],"readouts":[{"label":"Loss","value":"1.43","tone":"bad"},{"label":"Fit","value":"1.00","tone":"second"},{"label":"Next slot","value":"3","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does contrastive training keep a ring of old keys, and why must the key encoder move slowly?",
+    "back": "The ring gives many strangers without a huge batch. Old keys came from older encoders, so they can be compared only if the encoder hardly changed: it is a moving average of the trained one and gets no gradient."
+  },
+  "related": [
+    "ml-two-views-same-field",
+    "ml-photo-meets-caption-zero-shot",
+    "ml-centre-that-stops-collapse"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purani tasveerein kuch der ring mein rehti hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `S`, `n`, `D`, `d`, `Q`; ek line mein `m`, `lr`, `T`; `D` lines mein `A` ki ek ek row ke `d` numbers; phir har step ke liye `left` ki `n` lines aur `right` ki `n` lines, har ek mein `D` numbers.",
+      "output_format": "Har case ke liye: ek line mein `S` losses; ek line mein agla slot; phir `Q` lines mein har slot ke `d` numbers, slot 0 pehle. Decimal numbers 6 decimals ke saath, aur `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ S ≤ 60`, `1 ≤ n ≤ 64`\n- `1 ≤ D ≤ 16`, `1 ≤ d ≤ 16`\n- `1 ≤ Q ≤ 2000`\n- `0 ≤ m ≤ 1`, `0 ≤ lr ≤ 1`, `0.05 ≤ T ≤ 5`\n- `A`, `left` aur `right` ka har number: `-10 ≤ value ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Pehle step mein ring khaali hai, isliye sum mein har key akeli hai: loss 0 hai aur asker nahi badalta.",
+        "floating": "Losses aur keys 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Teen cheezein ek step se doosre tak zinda rehti hain: dono tables aur ring. Ring ke liye do numbers bhi rakho: agla slot, aur ab tak kitne slots bhare hain.",
+        "Apna score ring ke scores ke aage lagao, taaki har tasveer ki `1 + filled` scores ki ek row ho. Rows par ek softmax se loss aur saare shares mil jaate hain.",
+        "Nayi keys ke slots hain agla slot plus 0, 1, 2 waghera, har ek modulo `Q`. Agar ek saath `Q` se zyada keys aayein to unmein se sirf aakhri `Q` bachti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ring ko ek saadi list rakho jismein har slot ki ek entry ho, ek baar mein ek tasveer aur ek key dekho, aur har sum haath se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wahi steps poore batch ke saath: batch ka ring ke bhare hisse se ek product, ek softmax, aur modulo Q gine slots mein ek baar likhna."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Step 1 mein ring khaali hai, isliye loss 0 hai aur kuch nahi badalta; keys (0.8, 0.6) aur (0, 1) slots 0 aur 1 mein jaati hain. Step 2 mein wahi anjaan hain, asker seekhta hai, aur keys (1, 0) aur (0, 1) slot 2 mein aur ghoomkar slot 0 mein jaati hain. Step 3 ke baad teen slots mein chhah keys rakhi ja chuki hain, isliye agla slot 0 hai."
+            },
+            {
+              "explanation": "Do keys rakhi gayi hain aur slots 2 aur 3 zeros ke saath khaali hain. Step 2 mein sawaal apni key se ulti disha mein hai aur purani key ki theek disha mein, isliye loss bada hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath slots ki ek ring. Har step teen nayi keys likhta hai aur aage badhta hai, aur aakhri slot ke baad sabse purani keys par phir se shuru hota hai. Bars dikhate hain ki har rakhi key aaj ke keeper se kitni milti hai; slider keeper ki raftaar set karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Contrastive training purani keys ki ring kyon rakhti hai, aur key encoder dheere kyon chalna chahiye?",
+        "back": "Ring bade batch ke bina bahut saare anjaan deti hai. Purani keys purane encoder se bani hain, isliye compare tabhi ho sakti hain jab encoder kam badla ho: wo trained encoder ka moving average hai aur use gradient nahi milta."
+      }
+    }
+  }
+}
