@@ -1,0 +1,459 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-more-rain-never-less-yield",
+  "version": 1,
+  "title": "More rain, never less yield",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "boosting",
+      "decision-trees"
+    ],
+    "patterns": [
+      "monotone-constraint",
+      "second-order-gain",
+      "bound-passing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the monotone constraint of second-order boosted trees.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Boosting",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `q`, `lam`, `gamma`, `depth` and a line with the `d` values of `up`. Then come `n` lines with the `d` features of a row, its `g` and its `h`; then `q` lines with the `d` features of a new row.",
+  "output_format": "For every case two lines: the number of leaves, then the `q` answers with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, q ≤ 5000, and over all cases the sum of n and the sum of q are at most 5000 each`\n- `1 ≤ d ≤ 8`\n- `0 ≤ x ≤ 1000, whole numbers`\n- `-100 ≤ g ≤ 100, whole numbers`\n- `1 ≤ h ≤ 5, whole numbers`\n- `0 ≤ lam ≤ 100, 0 ≤ gamma ≤ 1000, both multiples of 0.5`\n- `0 ≤ depth ≤ 6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "up",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "depth",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one new row.",
+    "ties": "Gains closer than 1e-9 are equal; then the smallest feature, then the smallest cut point.",
+    "floating": "Answers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-only-the-cut.py"
+      },
+      "expect": "WA",
+      "why": "Forbids falling cuts but passes no walls down, so a grandchild on the dry side can still answer more than one on the wet side."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walls-for-one-level.py"
+      },
+      "expect": "WA",
+      "why": "A cut on a free feature gives its children an open range, so the walls set higher up are forgotten."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-short-gain-formula.py"
+      },
+      "expect": "WA",
+      "why": "Uses the squared-sum formula for the gain although a value stopped at a wall does not reach the bottom of the bowl."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wall-at-the-old-value.py"
+      },
+      "expect": "WA",
+      "why": "Puts the wall at the value of the node before the cut and not halfway between the two new values."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 5 0.0 0.5 2\n1 0\n1 1 0 1\n1 2 -5 1\n2 1 -6 1\n2 2 -7 1\n1 1\n1 2\n2 1\n2 2\n0 9\n",
+          "expected": "3\n0.000000 4.500000 6.500000 6.500000 4.500000\n",
+          "explanation": "The first cut is on rain: values 2.5 and 6.5, wall 4.5. The dry side is cut again by soil; its better group wants 5 but may answer only 4.5. On the wet side the gain 0.25 is not above 0.5."
+        },
+        {
+          "input": "2\n4 1 4 0.0 0.0 2\n1\n1 -2 1\n2 -6 1\n3 -4 1\n4 -8 1\n1\n2\n3\n4\n3 1 2 0.0 0.0 3\n1\n1 -9 1\n2 -5 1\n3 -1 1\n1\n3\n",
+          "expected": "3\n2.000000 5.000000 5.000000 8.000000\n1\n5.000000 5.000000\n",
+          "explanation": "In case 1 the cuts at 1.5 and 3.5 both gain 6, so 1.5 wins; then the right side is cut at 3.5. In case 2 the yield only falls, every cut is forbidden, and one leaf stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.0 0.0 6\n1\n5 7 2\n0\n",
+          "note": "one row"
+        },
+        {
+          "input": "1\n2 1 2 1.0 0.0 0\n0\n1 -10 1\n9 10 3\n1\n9\n",
+          "note": "two rows, depth 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 3 100.0 1000.0 1\n0\n0 -100 5\n1000 100 5\n0\n500\n1000\n",
+          "note": "largest numbers, smallest table"
+        },
+        {
+          "input": "1\n2 8 3 0.0 0.0 1\n0 0 0 0 0 0 0 1\n4 4 4 4 4 4 4 0 -10 1\n4 4 4 4 4 4 4 10 -30 1\n4 4 4 4 4 4 4 5\n4 4 4 4 4 4 4 6\n0 0 0 0 0 0 0 0\n",
+          "note": "a new value right on the cut goes left; eight features, only the last one says anything"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 0.5 0.0 4\n1 1\n3 3 -4 1\n3 3 5 2\n3 3 -9 1\n3 3\n",
+          "note": "all rows are the same field"
+        },
+        {
+          "input": "1\n2 1 2 0.0 1.0 3\n1\n1 -4 1\n2 -6 1\n1\n2\n",
+          "note": "the gain is exactly gamma: no cut"
+        },
+        {
+          "input": "1\n4 2 4 0.0 0.0 1\n0 1\n1 1 -1 1\n2 2 -3 1\n3 3 -5 1\n4 4 -9 1\n1 4\n4 1\n2 3\n3 2\n",
+          "note": "two equal features: the first one wins and only it is held"
+        },
+        {
+          "input": "1\n6 2 6 0.0 0.0 3\n1 0\n1 1 0 1\n1 2 -20 1\n1 3 -40 1\n2 1 -24 1\n2 2 -30 1\n2 3 -36 1\n1 3\n2 3\n1 2\n2 1\n1 1\n2 2\n",
+          "note": "the wall holds after a cut on a free feature"
+        },
+        {
+          "input": "1\n4 1 4 0.0 0.0 6\n0\n1 -8 1\n2 -6 2\n3 -9 1\n4 -1 1\n1\n2\n3\n4\n",
+          "note": "no feature is held: a plain tree that may fall"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          14,
+          "walls"
+        ],
+        [
+          13,
+          40,
+          10,
+          "ties"
+        ],
+        [
+          14,
+          30,
+          12,
+          "all"
+        ],
+        [
+          15,
+          30,
+          10,
+          "free"
+        ],
+        [
+          16,
+          40,
+          25,
+          "walls"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          2500,
+          "deep"
+        ],
+        [
+          32,
+          60,
+          80,
+          "walls"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Without a range the best value is $-G/(H + \\lambda)$. The loss is a bowl, so what is the best value when that point lies outside the range?",
+    "The short formula $G^2/(H + \\lambda)$ is true only at the bottom of the bowl. A value stopped at the wall of the range needs the full loss.",
+    "Sort every column of the node, take running sums of `g` and `h`, and pull all left and right values into the range at once. Then hand each child its own range, which every node below it can only make narrower."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(leaves · d · n^2)",
+      "space": "O(n · depth)",
+      "summary": "For every node and every halfway point, split the rows into two lists, add up both sides from the start and compare the losses."
+    },
+    {
+      "name": "optimal",
+      "time": "O(depth · d · n log n)",
+      "space": "O(n · d)",
+      "summary": "In each node sort all columns, clip the values of every possible cut into the node's range with running sums, use the full loss for the gain, and pass the walls down with the rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Fourteen fields by rain and yield with the step line of a growing tree. With the rule on, a grey box over each step shows where its answer may lie, and the boxes get lower and narrower. With the rule off the line falls in places.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rule","kind":"choice","label":{"en":"Rain rule","hi-Latn":"Baarish ka rule"},"values":["off","on"],"start":1}],"marks":[{"type":"dots","points":[[4,6],[9,11],[14,9],[21,19],[27,24],[33,12],[40,15],[46,30],[53,27],[60,20],[68,33],[75,44],[84,36],[93,41]],"tone":"second"},{"type":"segments","pairs":[[0,23.36,100,23.36]],"tone":"main"},{"type":"segments","pairs":[[0,13.71,43,13.71],[43,33,100,33]],"tone":"main"},{"type":"segments","pairs":[[0,13.71,43,13.71],[43,25.67,64,25.67],[64,38.5,100,38.5]],"tone":"main"},{"type":"segments","pairs":[[0,8.667,17.5,8.667],[17.5,17.5,43,17.5],[43,25.67,64,25.67],[64,38.5,100,38.5]],"tone":"main"},{"type":"segments","pairs":[[0,8.667,17.5,8.667],[17.5,21.5,30,21.5],[30,13.5,43,13.5],[43,25.67,64,25.67],[64,38.5,100,38.5]],"tone":"main"},{"type":"segments","pairs":[[30,21.5,30,13.5]],"tone":"bad"},{"type":"segments","pairs":[[0,8.667,17.5,8.667],[17.5,21.5,30,21.5],[30,13.5,43,13.5],[43,28.5,56.5,28.5],[56.5,20,64,20],[64,38.5,100,38.5]],"tone":"main"},{"type":"segments","pairs":[[30,21.5,30,13.5],[56.5,28.5,56.5,20]],"tone":"bad"},{"type":"segments","pairs":[[0,8.667,17.5,8.667],[17.5,21.5,30,21.5],[30,13.5,43,13.5],[43,28.5,56.5,28.5],[56.5,20,64,20],[64,33,71.5,33],[71.5,40.33,100,40.33]],"tone":"main"},{"type":"segments","pairs":[[0,8.667,17.5,8.667],[17.5,21.5,30,21.5],[30,13.5,43,13.5],[43,28.5,56.5,28.5],[56.5,20,64,20],[64,33,71.5,33],[71.5,44,79.5,44],[79.5,38.5,100,38.5]],"tone":"main"},{"type":"segments","pairs":[[30,21.5,30,13.5],[56.5,28.5,56.5,20],[79.5,44,79.5,38.5]],"tone":"bad"},{"type":"segments","pairs":[[0,8.667,17.5,8.667],[17.5,19,24,19],[24,24,30,24],[30,13.5,43,13.5],[43,28.5,56.5,28.5],[56.5,20,64,20],[64,33,71.5,33],[71.5,44,79.5,44],[79.5,38.5,100,38.5]],"tone":"main"},{"type":"segments","pairs":[[30,24,30,13.5],[56.5,28.5,56.5,20],[79.5,44,79.5,38.5]],"tone":"bad"},{"type":"rects","boxes":[[0,0,100,50]],"tone":"mute"},{"type":"rects","boxes":[[0,0,43,23.36],[43,23.36,100,50]],"tone":"mute"},{"type":"rects","boxes":[[0,0,43,23.36],[43,23.36,64,32.08],[64,32.08,100,50]],"tone":"mute"},{"type":"rects","boxes":[[0,0,17.5,13.08],[17.5,13.08,43,23.36],[43,23.36,64,32.08],[64,32.08,100,50]],"tone":"mute"},{"type":"rects","boxes":[[0,0,17.5,13.08],[17.5,13.08,43,23.36],[43,23.36,64,32.08],[64,32.08,71.5,36.67],[71.5,36.67,100,50]],"tone":"mute"},{"type":"segments","pairs":[[0,8.667,17.5,8.667],[17.5,17.5,43,17.5],[43,25.67,64,25.67],[64,33,71.5,33],[71.5,40.33,100,40.33]],"tone":"main"},{"type":"rects","boxes":[[0,0,6.5,8],[6.5,8,17.5,13.08],[17.5,13.08,43,23.36],[43,23.36,64,32.08],[64,32.08,71.5,36.67],[71.5,36.67,100,50]],"tone":"mute"},{"type":"segments","pairs":[[0,6,6.5,6],[6.5,10,17.5,10],[17.5,17.5,43,17.5],[43,25.67,64,25.67],[64,33,71.5,33],[71.5,40.33,100,40.33]],"tone":"main"},{"type":"rects","boxes":[[0,0,6.5,8],[6.5,8,17.5,13.08],[17.5,13.08,43,23.36],[43,23.36,64,32.08],[64,32.08,71.5,36.67],[71.5,36.67,88.5,40.5],[88.5,40.5,100,50]],"tone":"mute"},{"type":"segments","pairs":[[0,6,6.5,6],[6.5,10,17.5,10],[17.5,17.5,43,17.5],[43,25.67,64,25.67],[64,33,71.5,33],[71.5,40,88.5,40],[88.5,41,100,41]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"One leaf: every field gets the mean yield of 23.4.","hi-Latn":"Ek leaf: har khet ko mean yield 23.4 milti hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[0,1],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"1"},{"label":"Mean squared error","value":"138.4","tone":"second"},{"label":"Places where it falls","value":"0","tone":"good"}]},{"caption":{"en":"Cut at rain 43.0: 13.7 on the left and 33.0 on the right.","hi-Latn":"Baarish 43.0 par cut: left mein 13.7 aur right mein 33.0."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[0,2],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"2"},{"label":"Mean squared error","value":"45.4","tone":"second"},{"label":"Places where it falls","value":"0","tone":"good"}]},{"caption":{"en":"Cut at rain 64.0: 25.7 on the left and 38.5 on the right.","hi-Latn":"Baarish 64.0 par cut: left mein 25.7 aur right mein 38.5."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[0,3],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"3"},{"label":"Mean squared error","value":"25.2","tone":"second"},{"label":"Places where it falls","value":"0","tone":"good"}]},{"caption":{"en":"Cut at rain 17.5: 8.7 on the left and 17.5 on the right.","hi-Latn":"Baarish 17.5 par cut: left mein 8.7 aur right mein 17.5."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[0,4],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"4"},{"label":"Mean squared error","value":"15.7","tone":"second"},{"label":"Places where it falls","value":"0","tone":"good"}]},{"caption":{"en":"Cut at rain 30.0: 21.5 on the left and 13.5 on the right. More rain, less yield.","hi-Latn":"Baarish 30.0 par cut: left mein 21.5 aur right mein 13.5. Zyada baarish, kam yield."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[0,5,6],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"5"},{"label":"Mean squared error","value":"11.1","tone":"second"},{"label":"Places where it falls","value":"1","tone":"bad"}]},{"caption":{"en":"Cut at rain 56.5: 28.5 on the left and 20.0 on the right. More rain, less yield.","hi-Latn":"Baarish 56.5 par cut: left mein 28.5 aur right mein 20.0. Zyada baarish, kam yield."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[0,7,8],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"6"},{"label":"Mean squared error","value":"7.7","tone":"second"},{"label":"Places where it falls","value":"2","tone":"bad"}]},{"caption":{"en":"Cut at rain 71.5: 33.0 on the left and 40.3 on the right.","hi-Latn":"Baarish 71.5 par cut: left mein 33.0 aur right mein 40.3."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[0,9,8],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"7"},{"label":"Mean squared error","value":"4.8","tone":"second"},{"label":"Places where it falls","value":"2","tone":"bad"}]},{"caption":{"en":"Cut at rain 79.5: 44.0 on the left and 38.5 on the right. More rain, less yield.","hi-Latn":"Baarish 79.5 par cut: left mein 44.0 aur right mein 38.5. Zyada baarish, kam yield."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[0,10,11],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"8"},{"label":"Mean squared error","value":"3.3","tone":"second"},{"label":"Places where it falls","value":"3","tone":"bad"}]},{"caption":{"en":"Cut at rain 24.0: 19.0 on the left and 24.0 on the right.","hi-Latn":"Baarish 24.0 par cut: left mein 19.0 aur right mein 24.0."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[0,12,13],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"9"},{"label":"Mean squared error","value":"2.4","tone":"second"},{"label":"Places where it falls","value":"3","tone":"bad"}]}]},{"frames":[{"caption":{"en":"One leaf: every field gets the mean yield of 23.4.","hi-Latn":"Ek leaf: har khet ko mean yield 23.4 milti hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[14,0,1],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"1"},{"label":"Mean squared error","value":"138.4","tone":"second"},{"label":"Places where it falls","value":"0","tone":"good"}]},{"caption":{"en":"Cut at rain 43.0: 13.7 and 33.0. The wall between them is at 23.4, and nothing below may cross it.","hi-Latn":"Baarish 43.0 par cut: 13.7 aur 33.0. Beech ki deewar 23.4 par hai, neeche koi use paar nahi kar sakta."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[15,0,2],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"2"},{"label":"Mean squared error","value":"45.4","tone":"second"},{"label":"Places where it falls","value":"0","tone":"good"}]},{"caption":{"en":"Cut at rain 64.0: 25.7 and 38.5. The wall between them is at 32.1, and nothing below may cross it.","hi-Latn":"Baarish 64.0 par cut: 25.7 aur 38.5. Beech ki deewar 32.1 par hai, neeche koi use paar nahi kar sakta."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[16,0,3],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"3"},{"label":"Mean squared error","value":"25.2","tone":"second"},{"label":"Places where it falls","value":"0","tone":"good"}]},{"caption":{"en":"Cut at rain 17.5: 8.7 and 17.5. The wall between them is at 13.1, and nothing below may cross it.","hi-Latn":"Baarish 17.5 par cut: 8.7 aur 17.5. Beech ki deewar 13.1 par hai, neeche koi use paar nahi kar sakta."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[17,0,4],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"4"},{"label":"Mean squared error","value":"15.7","tone":"second"},{"label":"Places where it falls","value":"0","tone":"good"}]},{"caption":{"en":"Cut at rain 71.5: 33.0 and 40.3. The wall between them is at 36.7, and nothing below may cross it.","hi-Latn":"Baarish 71.5 par cut: 33.0 aur 40.3. Beech ki deewar 36.7 par hai, neeche koi use paar nahi kar sakta."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[18,0,19],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"5"},{"label":"Mean squared error","value":"12.8","tone":"second"},{"label":"Places where it falls","value":"0","tone":"good"}]},{"caption":{"en":"Cut at rain 6.5: 6.0 and 10.0. The wall between them is at 8.0, and nothing below may cross it.","hi-Latn":"Baarish 6.5 par cut: 6.0 aur 10.0. Beech ki deewar 8.0 par hai, neeche koi use paar nahi kar sakta."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[20,0,21],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"6"},{"label":"Mean squared error","value":"12.0","tone":"second"},{"label":"Places where it falls","value":"0","tone":"good"}]},{"caption":{"en":"Cut at rain 88.5: 40.0 and 41.0. The wall between them is at 40.5, and nothing below may cross it.","hi-Latn":"Baarish 88.5 par cut: 40.0 aur 41.0. Beech ki deewar 40.5 par hai, neeche koi use paar nahi kar sakta."},"panels":[{"type":"plot","x":[0,100],"y":[0,50],"marks":[22,0,23],"xLabel":"rain","yLabel":"yield"}],"readouts":[{"label":"Leaves","value":"7"},{"label":"Mean squared error","value":"12.0","tone":"second"},{"label":"Places where it falls","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a tree promise that its answer never falls when one feature rises?",
+    "back": "Forbid falling cuts on that feature, and after each such cut put a wall at the middle of the two values. All nodes below keep their values on their side, and gains use the clipped values."
+  },
+  "related": [
+    "ml-gain-from-slope-and-bend",
+    "ml-richest-leaf-grows-next",
+    "ml-yield-with-broken-scales"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Zyada baarish, kabhi kam paidawaar nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n`, `d`, `q`, `lam`, `gamma`, `depth` se shuru hota hai, phir `up` ki `d` values ki line. Phir `n` lines, har ek mein row ke `d` features, uska `g` aur uska `h`; phir `q` lines, har ek mein nayi row ke `d` features.",
+      "output_format": "Har case ke liye do lines: leaves ki ginti, phir `q` jawab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, q ≤ 5000, and over all cases the sum of n and the sum of q are at most 5000 each`\n- `1 ≤ d ≤ 8`\n- `0 ≤ x ≤ 1000, whole numbers`\n- `-100 ≤ g ≤ 100, whole numbers`\n- `1 ≤ h ≤ 5, whole numbers`\n- `0 ≤ lam ≤ 100, 0 ≤ gamma ≤ 1000, both multiples of 0.5`\n- `0 ≤ depth ≤ 6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek nayi row hamesha hoti hai.",
+        "ties": "1e-9 se kam farq wale gains barabar hain; tab sabse chhota feature, phir sabse chhota cut point.",
+        "floating": "Jawab 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Range na ho to best value $-G/(H + \\lambda)$ hai. Loss ek katori jaisa hai, to jab wo point range ke bahar ho tab best value kya hogi?",
+        "Chhota formula $G^2/(H + \\lambda)$ sirf katori ke tale par sahi hai. Jo value range ki deewar par ruki ho use poora loss chahiye.",
+        "Node ka har column sort karo, `g` aur `h` ke running sums lo, aur saari left aur right values ek saath range mein kheencho. Phir har child ko uski apni range do, jise neeche ka har node sirf aur chhota kar sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har node aur har beech ke point ke liye rows ko do lists mein baanto, dono sides shuru se jodo aur losses ki tulna karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har node mein saare columns sort karo, running sums se har cut ki values ko node ki range mein clip karo, gain ke liye poora loss lo, aur deewarein rows ke saath neeche bhejo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla cut baarish par hai: values 2.5 aur 6.5, deewar 4.5. Sookhi side soil se phir katti hai; uska behtar group 5 chahta hai par sirf 4.5 de sakta hai. Geeli side par gain 0.25, 0.5 se upar nahi hai."
+            },
+            {
+              "explanation": "Case 1 mein 1.5 aur 3.5 dono cuts ka gain 6 hai, isliye 1.5 jeetta hai; phir right side 3.5 par katti hai. Case 2 mein yield sirf girti hai, har cut mana hai, aur ek hi leaf rehti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baarish aur yield ke hisaab se chaudah khet aur ek badhte tree ki step line. Rule on ho to har step par grey box dikhata hai ki jawab kahan ho sakta hai, aur box patle hote jaate hain. Rule off ho to line kahin kahin girti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Tree kaise pakka karta hai ki ek feature badhne par jawab kabhi na gire?",
+        "back": "Us feature par girne wale cuts mana karo, aur har aise cut ke baad dono values ke beech mein deewar lagao. Neeche ke saare nodes apni side mein rehte hain, aur gain clipped values se nikalta hai."
+      }
+    }
+  }
+}

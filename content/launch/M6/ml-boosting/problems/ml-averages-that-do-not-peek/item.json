@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-averages-that-do-not-peek",
+  "version": 1,
+  "title": "The loan number that looks too good",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "boosting",
+      "encoding"
+    ],
+    "patterns": [
+      "ordered-target-statistics",
+      "group-prefix-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the ordered target statistic for categories in boosting.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Boosting",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `n`, `q`, `prior` and `a`; then `n` trades; then `n` days; then `n` values of `y`; then `q` trades of new loans.",
+  "output_format": "For every case two lines: the `n` codes of the old loans, then the `q` codes of the new loans, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, q ≤ 40000, and over all cases the sum of n and the sum of q are at most 40000 each`\n- `0 ≤ trade < 100000`\n- `1 ≤ day ≤ 1000000`\n- `0 ≤ prior ≤ 1, at most 4 decimals`\n- `1 ≤ a ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "trade",
+      "type": "int",
+      "min": 0,
+      "max": 99999
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "prior",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one old and one new loan.",
+    "no_answer": "A trade with nothing in the register yet gets the code prior.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-starter-as-given.py"
+      },
+      "expect": "WA",
+      "why": "The running sum already holds the loan's own answer, so the code tells the model what it should guess."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-own-answer-taken-out.py"
+      },
+      "expect": "WA",
+      "why": "Takes out the loan's own answer but keeps those of other loans given on the same morning."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-everyone-but-me.py"
+      },
+      "expect": "WA",
+      "why": "Uses all other loans of the trade, also those of later days, so the future leaks into the code."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-row-order.py"
+      },
+      "expect": "WA",
+      "why": "Groups by trade only and believes that the rows already come in the order of their days."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 3 0.2500 2.00\n4 9 4 4 9 4\n3 1 1 3 2 5\n1 0 1 0 0 1\n4 9 5\n",
+          "expected": "0.500000 0.250000 0.250000 0.500000 0.166667 0.500000\n0.583333 0.125000 0.250000\n",
+          "explanation": "Trade 4 has one missed loan before day 3, so both loans of day 3 get (1 + 0.5) / (1 + 2) = 0.5; on day 5 it is (2 + 0.5) / (3 + 2) = 0.5. Trade 5 was never seen: 0.25."
+        },
+        {
+          "input": "2\n1 1 0.4000 1.00\n7\n10\n1\n7\n3 1 0.5000 1.00\n2 2 2\n5 5 5\n1 1 0\n2\n",
+          "expected": "0.400000\n0.700000\n0.500000 0.500000 0.500000\n0.625000\n",
+          "explanation": "In case 1 nothing was known, so the old loan gets the prior 0.4. In case 2 all three loans are of one morning: each gets 0.5, and the new loan (2 + 0.5) / (3 + 1)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.3000 2.00\n0\n1\n0\n1\n",
+          "note": "one paid loan and an unseen trade"
+        },
+        {
+          "input": "1\n1 1 0.0000 1.00\n99999\n1000000\n1\n99999\n",
+          "note": "one missed loan, the new loan of the same trade"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 2 0.0000 1.00\n1 1 1\n1 2 3\n1 0 1\n1 0\n3 2 1.0000 100.00\n1 1 1\n3 2 1\n0 0 1\n1 0\n",
+          "note": "prior 0 and prior 1, smallest and largest a"
+        },
+        {
+          "input": "1\n4 2 0.5000 1.00\n99999 0 99999 0\n1000000 1000000 999999 1\n1 1 0 1\n0 99999\n",
+          "note": "largest trade and day numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 0.2000 1.00\n3 3 3 3 3\n8 8 8 8 8\n1 1 1 0 1\n3 4\n",
+          "note": "all loans on one morning"
+        },
+        {
+          "input": "1\n5 1 0.4000 1.00\n6 6 6 6 6\n5 4 3 2 1\n1 0 0 1 1\n6\n",
+          "note": "days falling, so the rows are in the wrong order"
+        },
+        {
+          "input": "1\n5 3 0.3500 1.50\n5 1 4 2 3\n1 2 3 4 5\n1 1 0 1 0\n1 2 9\n",
+          "note": "every trade appears once"
+        },
+        {
+          "input": "1\n6 3 0.6000 3.00\n1 2 3 1 2 3\n4 4 4 4 4 9\n1 1 1 0 1 0\n1 2 3\n",
+          "note": "neighbours in the sorted order share the day but not the trade"
+        },
+        {
+          "input": "1\n5 1 0.1000 1.00\n2 2 2 2 2\n7 3 7 3 9\n1 1 0 0 1\n2\n",
+          "note": "two mornings with two loans each, then one more"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          10,
+          "same"
+        ],
+        [
+          14,
+          30,
+          10,
+          "sorted"
+        ],
+        [
+          15,
+          30,
+          12,
+          "gaps"
+        ],
+        [
+          16,
+          40,
+          15,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          8,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40000,
+          "rare"
+        ],
+        [
+          32,
+          60,
+          600,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a trade that appears only once. What should its code be, and what does the starter print for a missed loan and for a paid one?",
+    "The running sum at a loan's place holds more than the register did that morning. List everything in it that was not known yet.",
+    "Loans of one trade and one day share one code. Read the running sum and the count just before the first loan of that trade on that day."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every loan go through the whole register, keep the loans of the same trade with a smaller day, and count them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + q)",
+      "space": "O(n)",
+      "summary": "Sort by trade and then day; a running sum read just before each group of one trade and one day, minus its value at the start of the trade, gives S and C for the whole group."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Loans of three trades arrive day by day on a time line, crosses for missed and circles for paid. A table shows what the register holds for each trade each morning and the code that a loan of that day gets.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"a","kind":"choice","label":{"en":"Weight of the prior","hi-Latn":"Prior ka wazan"},"values":["1","4"],"start":0}],"marks":[{"type":"dots","points":[[1,3],[1,2]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[0.5,0.4,1.5,3.6]],"tone":"mute"},{"type":"dots","points":[[1,2]],"tone":"good","big":true},{"type":"dots","points":[[1,3]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2,3],[2,1]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[0.5,0.4,2.5,3.6]],"tone":"mute"},{"type":"dots","points":[[1,2],[2,1]],"tone":"good","big":true},{"type":"dots","points":[[1,3],[2,3]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[3,2]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[0.5,0.4,3.5,3.6]],"tone":"mute"},{"type":"dots","points":[[1,2],[2,1],[3,2.2]],"tone":"good","big":true},{"type":"dots","points":[[1,3],[2,3],[3,1.8]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[4,3],[4,1]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[0.5,0.4,4.5,3.6]],"tone":"mute"},{"type":"dots","points":[[1,2],[2,1],[3,2.2],[4,3],[4,1]],"tone":"good","big":true},{"type":"dots","points":[[5,2]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[0.5,0.4,5.5,3.6]],"tone":"mute"},{"type":"dots","points":[[1,2],[2,1],[3,2.2],[4,3],[4,1],[5,2]],"tone":"good","big":true},{"type":"dots","points":[[6,3],[6,1]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[0.5,0.4,6.5,3.6]],"tone":"mute"},{"type":"dots","points":[[1,3],[2,3],[3,1.8],[6,3],[6,1]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[7,2]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[0.5,0.4,7.5,3.6]],"tone":"mute"},{"type":"dots","points":[[1,2],[2,1],[3,2.2],[4,3],[4,1],[5,2],[7,2]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Morning of day 1. A tailor gets 0.30. A tea stall gets 0.30. Today's results are not written yet.","hi-Latn":"Din 1 ki subah. Tailor ko 0.30 milta hai. Tea stall ko 0.30 milta hai. Aaj ke result abhi likhe nahi hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[0],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",0,0,"0.30"],["tea stall",0,0,"0.30"],["farmer",0,0,"0.30"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,null]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"0"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"1","tone":"second"}]},{"caption":{"en":"Morning of day 2. A tailor gets 0.65. A farmer gets 0.30. Today's results are not written yet.","hi-Latn":"Din 2 ki subah. Tailor ko 0.65 milta hai. Farmer ko 0.30 milta hai. Aaj ke result abhi likhe nahi hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[1,2,3,4],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",1,1,"0.65"],["tea stall",1,0,"0.15"],["farmer",0,0,"0.30"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,"main"]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"2"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"1","tone":"second"}]},{"caption":{"en":"Morning of day 3. A tea stall gets 0.15. Today's results are not written yet.","hi-Latn":"Din 3 ki subah. Tea stall ko 0.15 milta hai. Aaj ke result abhi likhe nahi hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[5,6,7,8],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",2,2,"0.77"],["tea stall",1,0,"0.15"],["farmer",1,0,"0.15"]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"4"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"1","tone":"second"}]},{"caption":{"en":"Morning of day 4. A tailor gets 0.77. A farmer gets 0.15. Today's results are not written yet.","hi-Latn":"Din 4 ki subah. Tailor ko 0.77 milta hai. Farmer ko 0.15 milta hai. Aaj ke result abhi likhe nahi hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[9,10,11,12],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",2,2,"0.77"],["tea stall",3,1,"0.33"],["farmer",1,0,"0.15"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,"main"]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"6"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"1","tone":"second"}]},{"caption":{"en":"Morning of day 5. A tea stall gets 0.33. Today's results are not written yet.","hi-Latn":"Din 5 ki subah. Tea stall ko 0.33 milta hai. Aaj ke result abhi likhe nahi hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[13,14,11,15],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",3,2,"0.57"],["tea stall",3,1,"0.33"],["farmer",2,0,"0.10"]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"8"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"1","tone":"second"}]},{"caption":{"en":"Morning of day 6. A tailor gets 0.57. A farmer gets 0.10. Today's results are not written yet.","hi-Latn":"Din 6 ki subah. Tailor ko 0.57 milta hai. Farmer ko 0.10 milta hai. Aaj ke result abhi likhe nahi hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[16,17,11,18],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",3,2,"0.57"],["tea stall",4,1,"0.26"],["farmer",2,0,"0.10"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,"main"]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"9"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"1","tone":"second"}]},{"caption":{"en":"Morning of day 7. A tea stall gets 0.26. Today's results are not written yet.","hi-Latn":"Din 7 ki subah. Tea stall ko 0.26 milta hai. Aaj ke result abhi likhe nahi hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[19,17,20,21],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",4,3,"0.66"],["tea stall",4,1,"0.26"],["farmer",3,1,"0.33"]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"11"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"1","tone":"second"}]},{"caption":{"en":"Day 8: the new loans come. All 12 old loans are in the register now, so each trade has its final code.","hi-Latn":"Din 8: naye loans aate hain. Ab saare 12 purane loans register mein hain, isliye har trade ka final code taiyaar hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[22,23,20],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",4,3,"0.66"],["tea stall",5,1,"0.22"],["farmer",3,1,"0.33"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"12"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"Morning of day 1. A tailor gets 0.30. A tea stall gets 0.30. Today's results are not written yet.","hi-Latn":"Din 1 ki subah. Tailor ko 0.30 milta hai. Tea stall ko 0.30 milta hai. Aaj ke result abhi likhe nahi hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[0],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",0,0,"0.30"],["tea stall",0,0,"0.30"],["farmer",0,0,"0.30"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,null]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"0"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"4","tone":"second"}]},{"caption":{"en":"Morning of day 2. A tailor gets 0.44. A farmer gets 0.30. Today's results are not written yet.","hi-Latn":"Din 2 ki subah. Tailor ko 0.44 milta hai. Farmer ko 0.30 milta hai. Aaj ke result abhi likhe nahi hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[1,2,3,4],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",1,1,"0.44"],["tea stall",1,0,"0.24"],["farmer",0,0,"0.30"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,"main"]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"2"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"4","tone":"second"}]},{"caption":{"en":"Morning of day 3. A tea stall gets 0.24. Today's results are not written yet.","hi-Latn":"Din 3 ki subah. Tea stall ko 0.24 milta hai. Aaj ke result abhi likhe nahi hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[5,6,7,8],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",2,2,"0.53"],["tea stall",1,0,"0.24"],["farmer",1,0,"0.24"]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"4"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"4","tone":"second"}]},{"caption":{"en":"Morning of day 4. A tailor gets 0.53. A farmer gets 0.24. Today's results are not written yet.","hi-Latn":"Din 4 ki subah. Tailor ko 0.53 milta hai. Farmer ko 0.24 milta hai. Aaj ke result abhi likhe nahi hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[9,10,11,12],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",2,2,"0.53"],["tea stall",3,1,"0.31"],["farmer",1,0,"0.24"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,"main"]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"6"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"4","tone":"second"}]},{"caption":{"en":"Morning of day 5. A tea stall gets 0.31. Today's results are not written yet.","hi-Latn":"Din 5 ki subah. Tea stall ko 0.31 milta hai. Aaj ke result abhi likhe nahi hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[13,14,11,15],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",3,2,"0.46"],["tea stall",3,1,"0.31"],["farmer",2,0,"0.20"]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"8"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"4","tone":"second"}]},{"caption":{"en":"Morning of day 6. A tailor gets 0.46. A farmer gets 0.20. Today's results are not written yet.","hi-Latn":"Din 6 ki subah. Tailor ko 0.46 milta hai. Farmer ko 0.20 milta hai. Aaj ke result abhi likhe nahi hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[16,17,11,18],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",3,2,"0.46"],["tea stall",4,1,"0.28"],["farmer",2,0,"0.20"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,"main"]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"9"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"4","tone":"second"}]},{"caption":{"en":"Morning of day 7. A tea stall gets 0.28. Today's results are not written yet.","hi-Latn":"Din 7 ki subah. Tea stall ko 0.28 milta hai. Aaj ke result abhi likhe nahi hain."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[19,17,20,21],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",4,3,"0.53"],["tea stall",4,1,"0.28"],["farmer",3,1,"0.31"]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"11"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"4","tone":"second"}]},{"caption":{"en":"Day 8: the new loans come. All 12 old loans are in the register now, so each trade has its final code.","hi-Latn":"Din 8: naye loans aate hain. Ab saare 12 purane loans register mein hain, isliye har trade ka final code taiyaar hai."},"panels":[{"type":"plot","x":[0.5,8.5],"y":[0.4,3.6],"marks":[22,23,20],"xLabel":"day","yLabel":"3 tailor, 2 tea, 1 farmer","title":{"en":"Grey: written in the register","hi-Latn":"Grey: register mein likha hua"}},{"type":"cells","rows":[["tailor",4,3,"0.53"],["tea stall",5,1,"0.24"],["farmer",3,1,"0.31"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"]],"colNames":["trade","loans","missed","code"],"title":{"en":"What is known this morning","hi-Latn":"Aaj subah jo pata hai"}}],"readouts":[{"label":"In the register","value":"12"},{"label":"prior","value":"0.30","tone":"second"},{"label":"a","value":"4","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A category is coded by the mean of the answers. Which answers may a training row use?",
+    "back": "Only those known before it: earlier rows in time, never its own and never those of the same moment. Mix in a prior for the first rows. New rows may use all."
+  },
+  "related": [
+    "ml-louder-voice-for-missed-loans",
+    "ml-any-loss-one-recipe",
+    "ml-count-in-bins-then-subtract"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Loan ka number jo zyada hi accha dikhta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `n`, `q`, `prior` aur `a`; phir `n` trades; phir `n` days; phir `y` ki `n` values; phir naye loans ke `q` trades.",
+      "output_format": "Har case ke liye do lines: purane loans ke `n` codes, phir naye loans ke `q` codes, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, q ≤ 40000, and over all cases the sum of n and the sum of q are at most 40000 each`\n- `0 ≤ trade < 100000`\n- `1 ≤ day ≤ 1000000`\n- `0 ≤ prior ≤ 1, at most 4 decimals`\n- `1 ≤ a ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek purana aur ek naya loan hamesha hota hai.",
+        "no_answer": "Jis trade ka register mein abhi kuch nahi hai, uska code prior hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Aisa trade lo jo sirf ek baar aata hai. Uska code kya hona chahiye, aur starter chhoote loan aur chukaye loan ke liye kya print karta hai?",
+        "Loan ki jagah par running sum mein us subah ke register se zyada kuch hai. Usmein jo jo abhi pata nahi tha, sab ki list banao.",
+        "Ek trade aur ek din ke loans ka code ek hi hota hai. Running sum aur ginti us din us trade ke pehle loan se theek pehle padho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har loan ke liye poora register dekho, usi trade ke chhote din wale loans rakho aur unhe gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Trade aur phir day se sort karo; ek trade aur ek din ke har group se theek pehle ka running sum, minus trade ki shuruaat ki value, poore group ka S aur C deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Trade 4 ka din 3 se pehle ek chhoota loan hai, isliye din 3 ke dono loans ko (1 + 0.5) / (1 + 2) = 0.5 milta hai; din 5 par (2 + 0.5) / (3 + 2) = 0.5. Trade 5 kabhi nahi dikha: 0.25."
+            },
+            {
+              "explanation": "Case 1 mein kuch pata nahi tha, isliye purane loan ko prior 0.4 milta hai. Case 2 mein teeno loans ek hi subah ke hain: har ek ko 0.5, aur naye loan ko (2 + 0.5) / (3 + 1)."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen trades ke loans din ke hisaab se time line par aate hain, chhoote hue cross hain aur chukaye hue gol. Table dikhata hai ki har subah register mein har trade ka kya likha hai aur us din ke loan ko kaunsa code milta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Category ko answers ke mean se code karte hain. Training row kaunse answers use kar sakti hai?",
+        "back": "Sirf wo jo usse pehle pata the: time mein pehle ki rows, apna answer kabhi nahi, aur usi pal ke bhi nahi. Pehli rows ke liye prior milao. Nayi rows sab use kar sakti hain."
+      }
+    }
+  }
+}
